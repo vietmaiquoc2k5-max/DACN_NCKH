@@ -74,7 +74,10 @@ class TestV2Gates(unittest.TestCase):
 
     def test_timeout(self):
         with tempfile.TemporaryDirectory() as name:
-            result = run_tool([sys.executable, "-c", "import time; time.sleep(2)"], Path(name), "timeout", 0.02)
+            # Time out the worker itself, rather than a Windows venv launcher
+            # whose child can retain a redirected file handle after the launcher exits.
+            python = getattr(sys, "_base_executable", sys.executable)
+            result = run_tool([python, "-c", "import time; time.sleep(2)"], Path(name), "timeout", 0.02)
             self.assertTrue(result["timed_out"])
         row = evidence()
         row["tools"]["ffmpeg"]["timed_out"] = True

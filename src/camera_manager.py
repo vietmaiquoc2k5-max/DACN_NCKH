@@ -469,11 +469,12 @@ class CameraStreamWorker:
         self.infer_event.set()
         t = self.thread
         if t and t.is_alive() and t is not threading.current_thread():
-            t.join(timeout=1.5)
+            t.join(timeout=3.0)
         it = self.infer_thread
         if it and it.is_alive() and it is not threading.current_thread():
-            it.join(timeout=1.0)
-        if any(t and t.is_alive() for t in (t, it)):
+            it.join(timeout=5.0)
+        alive = [th for th in (t, it) if th and th.is_alive() and th is not threading.current_thread()]
+        if alive:
             raise RuntimeError("Camera shutdown timed out; retained thread handles for safe retry")
         self.thread = None
         self.infer_thread = None
@@ -1080,6 +1081,10 @@ class MultiCameraManager:
     def stop_all(self):
         """Ngắt kết nối toàn bộ 9 camera và tắt còi báo động."""
         for w in self.workers.values():
+            w.running = False
+            w.stop_event.set()
+            w.infer_event.set()
+        for w in self.workers.values():
             w.stop()
         self.alert_manager.stop_alarm()
 
@@ -1193,6 +1198,7 @@ class MultiCameraManager:
         """
         target_ids = set(selected_cam_ids)
         newly_started: List[CameraStreamWorker] = []
+        to_stop = []
         for cfg in self.camera_configs:
             cid = cfg.cam_id
             w = self.workers[cid]
@@ -1210,7 +1216,14 @@ class MultiCameraManager:
                 cfg.enabled = False
                 w.config.enabled = False
                 if w.running:
-                    w.stop()
+                    to_stop.append(w)
+
+        for w in to_stop:
+            w.running = False
+            w.stop_event.set()
+            w.infer_event.set()
+        for w in to_stop:
+            w.stop()
 
         # Khởi chạy bất đồng bộ hoàn toàn không block luồng Streamlit (0ms delay)
         self.add_log(f"Đã cập nhật danh sách camera giám sát: {sorted(list(target_ids))}")

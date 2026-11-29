@@ -16,7 +16,6 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from ultralytics import YOLO
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -45,10 +44,33 @@ def check_split_protection(split: str) -> None:
         raise ValueError(f'INVALID_SPLIT: Expected "val", got "{split}"')
 
 
+def require_phase3_authorization(gate_path: Path | None, approved: bool) -> None:
+    """Require an explicit execution decision and a current passing gate receipt."""
+    if not approved or gate_path is None:
+        raise PermissionError("PHASE3_APPROVAL_REQUIRED: explicit approval and a gate receipt are required")
+    receipt = json.loads(gate_path.read_text(encoding="utf-8"))
+    if receipt.get("validation_gate_status") != "PASSED" or receipt.get("phase_3_eligible") is not True:
+        raise PermissionError("VALIDATION_GATE_BLOCKED: a passing gate receipt is required")
+
+    provenance = receipt.get("provenance_gate", {})
+    required = {
+        "events.jsonl", "split_manifest.csv", "validation_gt_review_worksheet.csv",
+        "validation_negative_review_manifest.csv", "far_exposure_reconciliation.json",
+    }
+    artifacts = provenance.get("artifacts", [])
+    if provenance.get("status") != "VALID" or {item.get("artifact") for item in artifacts} != required:
+        raise PermissionError("VALIDATION_GATE_PROVENANCE_REQUIRED")
+    for item in artifacts:
+        path = Path(item["path"])
+        if not path.is_file() or sha256_file(path) != item.get("sha256"):
+            raise PermissionError(f"VALIDATION_GATE_STALE: {item['artifact']}")
+
+
 def check_validation_gt_status(gt_path: Path) -> dict[str, Any]:
     """Inspect Ground Truth verification status for validation positive videos."""
     if not gt_path.exists():
-        return {'status': 'MISSING_GT_FILE', 'verified_count': 0, 'pending_count': 0, 'blocked': True}
+        return {'status': 'MISSING_GT_FILE', 'verified_count': 0, 'pending_count': 0,
+                'is_blocked': True, 'reason': 'Ground Truth file is missing'}
 
     lines = [json.loads(l) for l in gt_path.read_text(encoding='utf-8').splitlines() if l.strip()]
     val_videos = {'POS_07', 'POS_08', 'POS_17', 'POS_18', 'VN_POS_07', 'VN_POS_08', 'VN_POS_17', 'VN_POS_18'}
@@ -57,7 +79,7 @@ def check_validation_gt_status(gt_path: Path) -> dict[str, Any]:
     verified_val = [e for e in val_events if e.get('verification_status') == 'cross_verified']
     pending_val = [e for e in val_events if e.get('verification_status') == 'pending_verification']
 
-    is_blocked = len(val_events) == 0 or len(verified_val) == 0
+    is_blocked = len(val_events) != 5 or len(verified_val) != 5
     return {
         'total_gt_events': len(lines),
         'val_events_count': len(val_events),
@@ -65,9 +87,8 @@ def check_validation_gt_status(gt_path: Path) -> dict[str, Any]:
         'pending_val_events': len(pending_val),
         'is_blocked': is_blocked,
         'reason': (
-            'VALIDATION_EVENT_GROUND_TRUTH_PENDING_VERIFICATION: All validation positive events '
-            f'({[e.get("video_id") for e in val_events]}) are pending second annotator verification. '
-            'Event-level positive recall cannot be tuned without validated ground truth.'
+            'VALIDATION_EVENT_GROUND_TRUTH_PENDING_VERIFICATION: '
+            f'{len(verified_val)}/5 validation positive events are cross-verified.'
         ) if is_blocked else 'VERIFIED'
     }
 
@@ -80,12 +101,14 @@ def run_ablation_sweep(
     output_dir: Path,
     split: str = 'val',
     resume: bool = True,
-    dry_run: bool = False
+    dry_run: bool = False,
+    gate_result_path: Path | None = None,
+    phase3_approved: bool = False,
 ) -> dict[str, Any]:
     """Execute one-factor sensitivity ablation according to plan."""
     check_split_protection(split)
-    
-    output_dir.mkdir(parents=True, exist_ok=True)
+    if not dry_run:
+        require_phase3_authorization(gate_result_path, phase3_approved)
     plan = json.loads(plan_path.read_text(encoding='utf-8'))
     protocol = yaml.safe_load(protocol_path.read_text(encoding='utf-8'))
     
@@ -97,6 +120,9 @@ def run_ablation_sweep(
 
     gt_path = ROOT / protocol['manifests']['ground_truth_events']['path']
     gt_check = check_validation_gt_status(gt_path)
+    if not dry_run and gt_check['is_blocked']:
+        raise PermissionError(gt_check['reason'])
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     results_csv = output_dir / 'ablation_results.csv'
     results_json = output_dir / 'ablation_results.json'
@@ -114,7 +140,11 @@ def run_ablation_sweep(
 
     executed_runs = list(existing_runs.values())
     matrix = plan.get('ablation_one_factor_matrix', [])
-    model = None if dry_run else YOLO(str(checkpoint_path))
+    model = None
+    if not dry_run:
+        from ultralytics import YOLO
+
+        model = YOLO(str(checkpoint_path))
 
     for item in matrix:
         axis = item['axis']
@@ -245,6 +275,8 @@ def main() -> int:
     parser.add_argument('--split', type=str, default='val', help='Evaluation split (strictly val only)')
     parser.add_argument('--no-resume', action='store_true', help='Do not resume from existing results')
     parser.add_argument('--dry-run', action='store_true', help='Validate setup and generate plan without running inference')
+    parser.add_argument('--gate-result', type=Path, help='Current Validation Gate receipt')
+    parser.add_argument('--phase3-approved', action='store_true', help='Phase 3 has received explicit approval')
     args = parser.parse_args()
 
     try:
@@ -256,7 +288,9 @@ def main() -> int:
             output_dir=args.output_dir,
             split=args.split,
             resume=not args.no_resume,
-            dry_run=args.dry_run
+            dry_run=args.dry_run,
+            gate_result_path=args.gate_result,
+            phase3_approved=args.phase3_approved,
         )
         return 0
     except Exception as err:

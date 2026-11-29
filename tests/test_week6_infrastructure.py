@@ -189,6 +189,25 @@ class TestErrorCasesExtraction:
                 f"Error case {r['error_id']} suspected_cause must be UNASSIGNED_REQUIRES_HUMAN_REVIEW"
             )
 
+    def test_checkpoint_must_match_run_manifest(self, tmp_path):
+        source = tmp_path / "archived_events.json"
+        source.write_text(json.dumps({"pipeline_b2_events": [
+            {"video_id": "TEST_VID", "label": "FIRE", "start_sec": 1.0,
+             "end_sec": 2.0, "confidence": 0.4},
+        ]}), encoding="utf-8")
+        expected = "a" * 64
+        (tmp_path / "run_manifest.json").write_text(
+            json.dumps({"checkpoint_sha256": expected}), encoding="utf-8"
+        )
+        output = tmp_path / "out.csv"
+        with pytest.raises(ValueError, match="MODEL_PROVENANCE_MISMATCH"):
+            extract_and_catalog_errors(source, tmp_path / "missing.json", output, "b" * 64)
+        assert not output.exists()
+        records = extract_and_catalog_errors(source, tmp_path / "missing.json", output, None)
+        assert records[0]["model_sha256"] == expected
+        with pytest.raises(FileExistsError):
+            extract_and_catalog_errors(source, tmp_path / "missing.json", output, None)
+
     def test_deduplication_merges_consecutive_events(self):
         with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
             fake_log = {
@@ -217,6 +236,8 @@ class TestErrorCasesExtraction:
             # Event at 30-32s (gap 15.0s > 5.0s) is a second case.
             assert len(results) == 2, f"Expected 2 merged cases, got {len(results)}"
             assert results[0]['severity'] == 'HIGH'  # peak_conf is 0.6 >= 0.50
+            assert results[0]['error_type'] == 'UNVERIFIED'
+            assert results[0]['ground_truth'] == ''
         finally:
             if temp_log.exists():
                 temp_log.unlink()

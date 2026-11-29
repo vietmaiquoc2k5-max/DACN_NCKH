@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Error Case Extraction Tool for Week 6.
-Extracts real false positive (FP) and false negative (FN) error incidents from measured evaluation logs.
+Extracts alert candidates from measured evaluation logs for independent review.
 Merges consecutive detections to avoid duplicate counts; enforces strict PENDING_REVIEW status.
 """
 from __future__ import annotations
@@ -25,13 +25,25 @@ def extract_and_catalog_errors(
     input_events_json: Path,
     negative_manifest_json: Path,
     output_csv: Path,
-    model_sha256: str,
+    model_sha256: str | None,
     merge_gap_sec: float = 5.0,
     max_cases: int = 60
 ) -> list[dict[str, Any]]:
-    """Extract real error cases from pipeline B2 evaluation logs on negative videos."""
+    """Extract pending review candidates from pipeline B2 logs."""
     if not input_events_json.exists():
         raise FileNotFoundError(f'Input events file not found: {input_events_json}')
+
+    manifest_path = input_events_json.with_name("run_manifest.json")
+    if manifest_path.is_file():
+        run_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        recorded_sha = run_manifest.get("checkpoint_sha256")
+        if not isinstance(recorded_sha, str) or len(recorded_sha) != 64:
+            raise ValueError("MODEL_PROVENANCE_MISSING: invalid checkpoint fingerprint in run manifest")
+        if model_sha256 is not None and model_sha256.lower() != recorded_sha.lower():
+            raise ValueError("MODEL_PROVENANCE_MISMATCH: supplied checkpoint differs from run manifest")
+        model_sha256 = recorded_sha
+    if not model_sha256:
+        raise ValueError("MODEL_PROVENANCE_MISSING: supply a checkpoint fingerprint or a run manifest")
 
     data = json.loads(input_events_json.read_text(encoding='utf-8'))
     raw_events = data.get('pipeline_b2_events', [])
@@ -74,7 +86,7 @@ def extract_and_catalog_errors(
             merged_episodes.append(current)
 
     LOG.info(
-        'Processed %d raw FP events into %d distinct merged error episodes (gap <= %.1fs).',
+        'Processed %d archived alerts into %d candidate episodes (gap <= %.1fs).',
         len(raw_events), len(merged_episodes), merge_gap_sec
     )
 
@@ -120,8 +132,8 @@ def extract_and_catalog_errors(
             'frame_index': frame_idx,
             'model_sha256': model_sha256,
             'prediction': f'{label} (peak_conf: {peak_conf:.4f}, count: {ep["detection_count"]})',
-            'ground_truth': 'BACKGROUND (NO_FIRE_NO_SMOKE)',
-            'error_type': 'FP',
+            'ground_truth': '',
+            'error_type': 'UNVERIFIED',
             'severity': severity,
             'suspected_cause': 'UNASSIGNED_REQUIRES_HUMAN_REVIEW',
             'reviewer_status': 'PENDING_REVIEW',
@@ -135,7 +147,7 @@ def extract_and_catalog_errors(
         'prediction', 'ground_truth', 'error_type', 'severity',
         'suspected_cause', 'reviewer_status', 'evidence_path'
     ]
-    with open(output_csv, 'w', newline='', encoding='utf-8') as f:
+    with output_csv.open('x', newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(catalog)
@@ -159,12 +171,13 @@ def main() -> int:
     parser.add_argument(
         '--output-csv',
         type=Path,
-        default=ROOT / 'data/error_cases_catalog.csv'
+        required=True,
+        help='New output CSV; existing artifacts cannot be overwritten'
     )
     parser.add_argument(
         '--model-sha256',
         type=str,
-        default='356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df'
+        help='Checkpoint SHA-256; defaults to the input run manifest'
     )
     parser.add_argument('--gap', type=float, default=5.0)
     parser.add_argument('--max-cases', type=int, default=60, help='Number of error cases to catalog (>= 50 required)')
