@@ -297,8 +297,8 @@ class SystemSettings:
     imgsz: int = 416
     capture_width: int = 480
     target_fps_per_cam: int = 24
-    display_width: int = 420
-    jpeg_quality: int = 72
+    display_width: int = 960
+    jpeg_quality: int = 85
     ui_refresh_sec: float = 0.2
     frame_skip: int = 2
     window_size_n: int = 8

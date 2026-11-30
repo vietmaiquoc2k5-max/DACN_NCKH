@@ -235,7 +235,7 @@ class TestTemporalVerifierByteTrack(unittest.TestCase):
         self.assertLess(compute_dynamic_feature_score(static_feat), 0.05)
         self.assertGreaterEqual(compute_dynamic_feature_score(dynamic_feat), 0.05)
 
-        # Static object đạt 3/5 khung nhưng feature_score = 0.0 < 0.05 -> chỉ dừng ở SUSPECT, không báo FIRE
+        # Static fire reaches 3/5 frames but stays SUSPECT when the feature gate is on.
         for t in (1.0, 1.2, 1.4):
             res_static = verifier_feat.update(
                 [static_box],
@@ -246,7 +246,7 @@ class TestTemporalVerifierByteTrack(unittest.TestCase):
         self.assertEqual(res_static["alert_level"], "SUSPECT")
         self.assertFalse(res_static["should_trigger_db_alert"])
 
-        # Dynamic object đạt 3/5 khung và feature_score >= 0.05 -> xác nhận FIRE
+        # Dynamic fire reaches 3/5 frames and passes the feature gate.
         dynamic_box = DetectionBox(
             cls_id=1,
             label="FIRE",
@@ -265,6 +265,40 @@ class TestTemporalVerifierByteTrack(unittest.TestCase):
         self.assertEqual(res_dyn["alert_level"], "FIRE")
         self.assertTrue(res_dyn["should_trigger_db_alert"])
         self.assertGreater(res_dyn["temporal_score"], 0.5)
+
+    def test_video_test_mode_allows_persistent_static_fire(self):
+        verifier = TemporalVerifier(
+            window_size_n=5,
+            confirm_frames_k=3,
+            suspect_frames_k=2,
+            cooldown_sec=2.0,
+            feature_threshold=0.05,
+            allow_static_fire=True,
+        )
+        box = DetectionBox(
+            cls_id=1,
+            label="FIRE",
+            confidence=0.90,
+            xyxy=(100, 100, 150, 150),
+            norm_xywh=(0.2, 0.2, 0.1, 0.1),
+            track_id=77,
+        )
+        static_feature = TemporalFeatureResult(
+            area_growth_rate=0.0,
+            centroid_speed=0.0,
+            roi_intensity_variance=0.0,
+            flicker_score=0.0,
+            smoke_expansion_score=0.0,
+        )
+        for t in (1.0, 1.2, 1.4):
+            result = verifier.update(
+                [box],
+                tracks_assigned=True,
+                feature_map={77: static_feature},
+                timestamp_sec=t,
+            )
+        self.assertEqual(result["alert_level"], "FIRE")
+        self.assertTrue(result["should_trigger_db_alert"])
 
     def test_fire_priority_over_smoke(self):
         """10. Kiểm tra ưu tiên nhãn FIRE hơn SMOKE khi cả hai xuất hiện đồng thời."""

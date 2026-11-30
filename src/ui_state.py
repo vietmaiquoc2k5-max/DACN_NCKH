@@ -9,6 +9,15 @@ PREVIEW_LAYOUTS = (1, 4, 9)
 _VIETNAM_TIMEZONE = ZoneInfo("Asia/Ho_Chi_Minh")
 
 
+def normalize_preview_layout_count(value, default: int = 4) -> int:
+    """Return a supported preview layout even when Streamlit supplies a cleared value."""
+    try:
+        count = int(value)
+    except (TypeError, ValueError, OverflowError):
+        return default
+    return count if count in PREVIEW_LAYOUTS else default
+
+
 def visible_preview_ids(camera_ids: Iterable[str], layout_count: int) -> List[str]:
     """Return only the selected camera IDs that fit in the requested preview grid.
 

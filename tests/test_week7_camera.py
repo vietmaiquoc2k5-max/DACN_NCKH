@@ -52,6 +52,40 @@ def _prime_successful_temporal_pass(worker, timestamp, monkeypatch):
     )
 
 
+def test_video_test_worker_uses_high_resolution_and_wider_k_n_window(tmp_path, monkeypatch):
+    manager = MultiCameraManager(
+        db_path=str(tmp_path / "video-test-resolution.db"),
+        auto_assign_videos=False,
+        detector=_detector(monkeypatch),
+    )
+    try:
+        worker = manager.workers["CAM-01"]
+        assert worker.inference_imgsz == 416
+        assert worker.verification_window_n == 8
+
+        manager.update_camera_source(
+            "CAM-01",
+            "Test camera",
+            "uploads/flame-test.mp4",
+            source_type="VIDEO_TEST",
+            enabled=True,
+            auto_restart=False,
+        )
+
+        assert worker.inference_imgsz == 832
+        assert worker.verification_window_n == 16
+        assert worker.get_snapshot()["inference_imgsz"] == 832
+
+        # Live feeds keep the operator-selected values.
+        worker.config.source_type = "IP_CAMERA"
+        manager.settings.imgsz = 640
+        manager.settings.window_size_n = 12
+        assert worker.inference_imgsz == 640
+        assert worker.verification_window_n == 12
+    finally:
+        manager.close()
+
+
 def test_camera_settings_restore_with_stable_id_without_opening_camera(tmp_path, monkeypatch):
     monkeypatch.setenv("FIREWATCH_RTSP_HOSTS", "camera.internal")
     monkeypatch.setenv("CAMERA_RTSP_CAM01", "rtsps://operator:private-secret@camera.internal/live")

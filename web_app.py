@@ -18,9 +18,11 @@ import secrets
 import sys
 import time
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
 from typing import Dict, Any, List, Optional, Tuple
 from urllib.parse import quote_plus
+from zoneinfo import ZoneInfo
 
 import cv2
 import numpy as np
@@ -45,6 +47,7 @@ from src.ui_state import (
     event_ai_confirmation_label as _ai_confirmation_label,
     event_operator_handling_label as _operator_handling_label,
     format_display_timestamp,
+    normalize_preview_layout_count,
     visible_preview_ids,
 )
 
@@ -280,6 +283,9 @@ st.session_state.setdefault("cam_count_preset", len(default_ids) if len(default_
 st.session_state.setdefault("selected_cams", list(default_ids))
 st.session_state.setdefault("pending_cams", list(default_ids))
 st.session_state.setdefault("preview_layout_count", 4)
+st.session_state["preview_layout_count"] = normalize_preview_layout_count(
+    st.session_state.get("preview_layout_count")
+)
 st.session_state.setdefault("preview_cams", list(default_ids[:9]))
 st.session_state.setdefault("edit_camera_id", None)
 st.session_state.setdefault("view_mode", "Lưới")
@@ -1130,6 +1136,192 @@ render_html(
 """
 )
 
+# V4 shared design system. Keep all six operational pages on the same palette,
+# spacing, type scale, and control treatment while leaving Streamlit widgets
+# responsible for their real interactions.
+render_html(
+    """
+<style>
+    :root {
+        --fw-bg: #0B1120;
+        --fw-sidebar: #0F172A;
+        --fw-surface: #131E2F;
+        --fw-surface-raised: #172438;
+        --fw-border: #263449;
+        --fw-primary: #38BDF8;
+        --fw-text: #F1F5F9;
+        --fw-secondary: #94A3B8;
+        --fw-success: #22C55E;
+        --fw-warning: #F59E0B;
+        --fw-danger: #EF4444;
+        --fw-radius: 10px;
+    }
+    html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+        background: var(--fw-bg) !important;
+        color: var(--fw-text) !important;
+        color-scheme: dark;
+        font-family: "Segoe UI", "Noto Sans", Arial, sans-serif !important;
+        font-size: 15px;
+    }
+    .block-container {
+        max-width: 100% !important;
+        padding: 2.2rem 1.5rem 1.5rem !important;
+    }
+    header[data-testid="stHeader"] { background: var(--fw-bg) !important; }
+    section[data-testid="stSidebar"] {
+        background: var(--fw-sidebar) !important;
+        border-right: 1px solid var(--fw-border) !important;
+        width: 228px !important;
+        min-width: 228px !important;
+    }
+    section[data-testid="stSidebar"] > div:first-child {
+        padding: 14px 12px 12px !important;
+    }
+    section[data-testid="stSidebar"] div[role="radiogroup"] > label {
+        border-radius: 8px !important;
+        min-height: 40px;
+        padding: 7px 10px !important;
+        margin: 3px 0 !important;
+        border-left: 3px solid transparent !important;
+    }
+    section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) {
+        background: #102D43 !important;
+        border-left-color: var(--fw-primary) !important;
+    }
+    section[data-testid="stSidebar"] div[role="radiogroup"] > label p,
+    section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) p {
+        color: var(--fw-text) !important;
+        font-size: 14px !important;
+    }
+    .fw3-page-header {
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 16px; padding: 3px 2px 14px; margin-bottom: 2px;
+        border-bottom: 1px solid rgba(38,52,73,.72);
+    }
+    .fw3-page-title { color:var(--fw-text); font-size:27px; font-weight:750; line-height:1.2; }
+    .fw3-page-subtitle { color:var(--fw-secondary); font-size:14px; margin-top:5px; }
+    .fw3-state { display:inline-flex; align-items:center; gap:8px; color:#CBD5E1; font-size:14px; }
+    .fw3-dot { width:9px; height:9px; border-radius:50%; display:inline-block; flex:none; }
+    .fw3-stat-card {
+        min-height:92px; background:var(--fw-surface); border:1px solid var(--fw-border);
+        border-radius:var(--fw-radius); padding:14px 16px;
+    }
+    .fw3-stat-label { color:var(--fw-secondary); font-size:13px; font-weight:600; }
+    .fw3-stat-value { color:var(--fw-text); font-size:27px; font-weight:750; margin-top:6px; line-height:1.12; }
+    .fw3-stat-note { color:var(--fw-secondary); font-size:12px; margin-top:5px; line-height:1.35; }
+    .stApp [data-testid="stMetric"] {
+        background:var(--fw-surface); border:1px solid var(--fw-border);
+        border-radius:var(--fw-radius); padding:12px 14px;
+    }
+    .stApp [data-testid="stMetricLabel"] { color:var(--fw-secondary) !important; font-size:13px !important; }
+    .stApp [data-testid="stMetricValue"] { color:var(--fw-text) !important; font-size:24px !important; }
+    .fw3-section-title { color:var(--fw-text); font-size:18px; font-weight:700; margin:0 0 10px; }
+    .fw3-panel, .fw-panel-card {
+        background:var(--fw-surface); border:1px solid var(--fw-border);
+        border-radius:var(--fw-radius); padding:16px;
+    }
+    .fw-panel-title {
+        color:var(--fw-text); font-size:16px; font-weight:700; letter-spacing:0;
+        text-transform:none; border-bottom:1px solid var(--fw-border); padding-bottom:10px;
+        margin-bottom:12px;
+    }
+    .fw3-empty { background:var(--fw-surface); border:1px dashed #40516A; border-radius:var(--fw-radius); padding:24px 16px; color:#CBD5E1; text-align:center; }
+    .fw3-alert-title { color:var(--fw-text); font-size:15px; font-weight:700; }
+    .fw3-alert-meta { color:#AAB8C9; font-size:13px; margin-top:4px; line-height:1.4; }
+    .fw3-source { color:var(--fw-secondary); font-size:12px; }
+    .fw3-alert-thumb { width:100%; max-width:156px; height:98px; object-fit:cover; border-radius:7px; background:#0B1120; border:1px solid var(--fw-border); }
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        border-color:var(--fw-border) !important;
+        border-radius:var(--fw-radius) !important;
+        background:rgba(19,30,47,.72) !important;
+    }
+    .stApp [data-testid="stCaptionContainer"] p { color:var(--fw-secondary) !important; font-size:13px !important; line-height:1.45; }
+    .stApp label p, .stApp label { color:#CBD5E1 !important; font-size:14px !important; }
+    .stApp [data-baseweb="select"] > div,
+    .stApp [data-baseweb="input"] > div,
+    .stApp textarea,
+    .stApp [data-testid="stDateInput"] input {
+        background:#101B2B !important; border-color:#34445A !important; color:var(--fw-text) !important;
+        border-radius:8px !important;
+    }
+    .stApp div.stButton > button,
+    .stApp [data-testid="stFormSubmitButton"] button,
+    .stApp [data-testid="stDownloadButton"] button {
+        min-height:38px; border-radius:8px !important; font-weight:650 !important;
+        border-color:#34445A !important; background:#172438 !important; color:var(--fw-text) !important;
+        box-shadow:none !important;
+    }
+    .stApp div.stButton > button:hover,
+    .stApp [data-testid="stFormSubmitButton"] button:hover,
+    .stApp [data-testid="stDownloadButton"] button:hover {
+        border-color:var(--fw-primary) !important; background:#1B3045 !important;
+    }
+    .stApp div.stButton > button[kind="primary"],
+    .stApp [data-testid="stFormSubmitButton"] button[kind="primary"] {
+        background:var(--fw-primary) !important; color:#071522 !important;
+        border-color:var(--fw-primary) !important;
+    }
+    .stApp div.stButton > button[kind="primary"]:hover,
+    .stApp [data-testid="stFormSubmitButton"] button[kind="primary"]:hover {
+        background:#7DD3FC !important; border-color:#7DD3FC !important;
+    }
+    .stApp div[role="radiogroup"][aria-orientation="horizontal"] {
+        display:flex; width:max-content; max-width:100%; gap:4px; padding:4px;
+        border:1px solid var(--fw-border); border-radius:9px; background:#101B2B;
+    }
+    .stApp div[role="radiogroup"][aria-orientation="horizontal"] > label {
+        margin:0 !important; padding:6px 12px !important; border-radius:6px !important;
+        background:transparent; color:var(--fw-secondary) !important;
+    }
+    .stApp div[role="radiogroup"][aria-orientation="horizontal"] > label:has(input:checked) {
+        background:#16324A !important; color:var(--fw-text) !important;
+    }
+    .stApp [data-testid="stSegmentedControl"] button[aria-pressed="true"],
+    .stApp button[data-testid="stBaseButton-segmented_controlActive"] {
+        background:#16324A !important; color:var(--fw-text) !important; border-color:#31516B !important;
+    }
+    .stApp button[data-testid="stBaseButton-segmented_control"] {
+        background:#101B2B !important; color:#CBD5E1 !important; border-color:var(--fw-border) !important;
+    }
+    .stApp [data-testid="stExpander"] { background:var(--fw-surface) !important; border:1px solid var(--fw-border) !important; border-radius:var(--fw-radius) !important; }
+    .stApp [data-testid="stExpander"] summary { color:var(--fw-text) !important; }
+    .stApp [data-testid="stDataFrame"], .stApp [data-testid="stTable"] { border:1px solid var(--fw-border); border-radius:8px; overflow:hidden; }
+    .stApp hr { border-color:var(--fw-border) !important; }
+    .fw-overview-table { width:100%; border-collapse:collapse; font-size:14px; }
+    .fw-overview-table th { color:var(--fw-secondary); font-size:12px; font-weight:650; text-align:left; padding:9px 10px; border-bottom:1px solid var(--fw-border); white-space:nowrap; }
+    .fw-overview-table td { color:#D7E0EA; padding:10px; border-bottom:1px solid rgba(38,52,73,.78); vertical-align:middle; }
+    .fw-overview-table tr:last-child td { border-bottom:0; }
+    .fw-camera-name { color:var(--fw-text); font-weight:650; white-space:nowrap; }
+    .fw-table-muted { color:var(--fw-secondary); font-size:12px; }
+    .fw-pill { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:4px 9px; font-size:12px; font-weight:650; white-space:nowrap; }
+    .fw-pill-running { background:rgba(34,197,94,.14); color:#86EFAC; }
+    .fw-pill-connecting { background:rgba(245,158,11,.14); color:#FCD34D; }
+    .fw-pill-error { background:rgba(239,68,68,.14); color:#FCA5A5; }
+    .fw-pill-stopped { background:rgba(148,163,184,.13); color:#CBD5E1; }
+    .fw-settings-section-header { background:var(--fw-surface); border:1px solid var(--fw-border); border-radius:var(--fw-radius); padding:14px 16px; margin:6px 0 14px; }
+    .fw-settings-section-header strong { display:block; color:var(--fw-text); font-size:17px; }
+    .fw-settings-section-header span { display:block; color:var(--fw-secondary); font-size:13px; margin-top:4px; }
+    .fw-management-row { margin:5px 0 !important; }
+    .fw-telegram-state { border:1px solid var(--fw-border); background:#101B2B; padding:12px 14px; border-radius:9px; }
+    .fw-cam-standby-screen, .fw-cam-video-el { aspect-ratio:16/9 !important; height:auto !important; max-height:none !important; object-fit:contain !important; }
+    .fw-cam-card { border-color:var(--fw-border) !important; border-radius:9px !important; }
+    @media (max-height:820px) and (min-width:901px) {
+        .block-container { padding-top:1.6rem !important; }
+        .fw3-stat-card { min-height:78px; padding:10px 13px; }
+        .fw-cam-standby-screen, .fw-cam-video-el { height:auto !important; max-height:none !important; aspect-ratio:16/9 !important; }
+    }
+    @media (max-width:900px) {
+        .block-container { padding:1.4rem .75rem 1rem !important; }
+        .fw3-page-header { align-items:flex-start; flex-direction:column; padding-bottom:12px; }
+        .fw3-page-title { font-size:23px; }
+        section[data-testid="stSidebar"] { width:100% !important; min-width:0 !important; }
+        .fw3-stat-card { min-height:76px; padding:10px 11px; }
+        .fw3-stat-value { font-size:22px; }
+    }
+</style>
+"""
+)
+
 
 # ==============================================================================
 # 5. HÀM TIỆN ÍCH CHUYỂN ĐỔI TRẠNG THÁI (STATE MACHINE) & DỮ LIỆU
@@ -1545,6 +1737,9 @@ def render_camera_frame(
                 cam_system.reconnect_camera(cid)
             else:
                 cam_system.start_camera(cid)
+            # The connect control is rendered inside a fragment. A full app rerun
+            # recomputes run_every so the preview starts polling immediately.
+            st.rerun()
 
 all_cam_ids = [c.cam_id for c in cam_system.camera_configs]
 total_configured_cams = len(all_cam_ids)
@@ -1707,6 +1902,7 @@ page_subtitles = {
     "Cài đặt hệ thống": "Cấu hình vận hành và chẩn đoán nâng cao",
 }
 current_page_title = st.session_state.nav_page
+page_updated_at = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).strftime("%H:%M:%S · %d/%m/%Y")
 
 render_html(
     f"""
@@ -1717,7 +1913,7 @@ render_html(
         </div>
         <div style="text-align:right;">
             <div class="fw3-state"><span class="fw3-dot" style="background:{hdr_led};"></span>{esc(hdr_state)}</div>
-            <div class="fw3-page-subtitle">Trạng thái thiết bị đang hoạt động</div>
+            <div class="fw3-page-subtitle">Cập nhật lúc {esc(page_updated_at)}</div>
         </div>
     </div>
     """
@@ -1759,6 +1955,7 @@ if st.session_state.inspect_cam_id:
                         <div>• <b>Mã & Tên camera:</b> <code>{esc(insp_snap['cam_id'])}</code> – <b>{esc(insp_snap['name'])}</b></div>
                         <div>• <b>Trạng thái kết nối:</b> <b>{esc(lc_vn)}</b></div>
                         <div>• <b>Nguồn cấu hình:</b> <code>{esc(insp_snap['masked_source'])}</code> ({esc(insp_snap['resolution'])})</div>
+                        <div>• <b>Kích thước ảnh suy luận AI:</b> <b>{insp_snap.get('inference_imgsz', 0)} px</b></div>
                         <div>• <b>FPS riêng:</b> Đọc <b>{insp_snap['capture_fps']:.1f} FPS</b> • AI <b>{insp_snap['inference_fps']:.1f} FPS</b> ({insp_snap['infer_ms']:.1f} ms)</div>
                         <div>• <b>Xác minh chuỗi thời gian (K/N):</b> <b>{insp_snap['active_hits']} / {insp_snap['window_size']}</b> khung (K={insp_snap['confirm_k']})</div>
                         <div>• <b>Điểm biến động hình học:</b> <code>{insp_snap.get('temporal_score', 0.0)}</code></div>
@@ -2156,7 +2353,7 @@ def render_camera_workspace_grid(
         st.info("Chưa có camera nào trong danh sách chọn.")
         return
 
-    count = min(len(snaps), int(st.session_state.preview_layout_count))
+    count = min(len(snaps), normalize_preview_layout_count(st.session_state.get("preview_layout_count")))
     visible_snaps = snaps[:count]
     columns_count = 1 if count <= 1 else (2 if count <= 4 else 3)
     for row_start in range(0, count, columns_count):
@@ -2538,9 +2735,10 @@ def _telegram_api_ack_label(detail: Optional[Dict[str, Any]]) -> str:
     return f"Telegram API: Chưa xác nhận · {delivery or 'Chưa rõ trạng thái'}"
 
 
-def render_recent_alerts(limit: int = 4) -> None:
+def render_recent_alerts(limit: int = 3) -> None:
     """Compact overview list using only stored event and location snapshots."""
     summary = get_cached_event_summary(cam_system, cam_system.event_db.db_path)
+    limit = min(max(int(limit), 0), 3)
     events = [event for event in summary["real_records"] if not event.get("is_demo")][:limit]
     render_html('<div class="fw3-section-title">Cảnh báo gần đây</div>')
     if not events:
@@ -2550,7 +2748,6 @@ def render_recent_alerts(limit: int = 4) -> None:
         )
         return
 
-    delivery_details = _telegram_delivery_details([int(event["id"]) for event in events])
     for event in events:
         event_id = int(event["id"])
         label = str(event.get("label") or "").upper()
@@ -2560,16 +2757,6 @@ def render_recent_alerts(limit: int = 4) -> None:
         camera_id = str(event.get("camera_name") or "Chưa rõ camera").split()[0]
         worker = cam_system.workers.get(camera_id)
         camera_name = clean_camera_display_name(camera_id, worker.config.name if worker else camera_id)
-        location = _event_location(event_id)
-        location_text = _event_location_text(location)
-        maps_url = (location or {}).get("maps_url")
-        if not maps_url and location and location.get("latitude") is not None and location.get("longitude") is not None:
-            maps_url = (
-                "https://www.google.com/maps/search/?api=1&query="
-                f"{float(location['latitude']):.6f},{float(location['longitude']):.6f}"
-            )
-        if not maps_url and location and location.get("address"):
-            maps_url = "https://www.google.com/maps/search/?api=1&query=" + quote_plus(str(location["address"]))
         image_b64 = load_image_b64(event.get("image_path", ""))
         with st.container(border=True):
             thumb_col, detail_col = st.columns([0.8, 1.5], gap="small")
@@ -2582,20 +2769,12 @@ def render_recent_alerts(limit: int = 4) -> None:
                 else:
                     render_html('<div class="fw3-alert-thumb" aria-label="Không có ảnh"></div>')
             with detail_col:
-                map_link = (
-                    f'<a href="{esc(maps_url)}" target="_blank" rel="noopener">Mở vị trí camera</a>'
-                    if maps_url else ""
-                )
                 render_html(
                     f"""
                     <div class="fw3-alert-title" style="color:{accent};">#{event_id} · {event_type}</div>
                     <div class="fw3-alert-meta">{esc(camera_id)} · {esc(camera_name)}</div>
                     <div class="fw3-alert-meta">{esc(format_display_timestamp(event.get('event_confirmed_at') or event.get('timestamp')))}</div>
-                    <div class="fw3-alert-meta">{esc(_ai_confirmation_label(event))} · Tin cậy {float(event.get('confidence') or 0.0):.1%}</div>
                     <div class="fw3-alert-meta">{esc(_operator_handling_label(event))}</div>
-                    <div class="fw3-alert-meta">{esc(_telegram_api_ack_label(delivery_details.get(event_id)))}</div>
-                    <div class="fw3-alert-meta">{esc(location_text)} {('· ' + map_link) if map_link else ''}</div>
-                    <div class="fw3-alert-meta">GPS là vị trí camera đã cấu hình; với VIDEO_TEST, GPS không phải vị trí thực tế của vụ cháy trong video.</div>
                     """
                 )
             if st.button("Xem chi tiết", key=f"fw3_recent_detail_{event_id}", use_container_width=True):
@@ -2649,11 +2828,22 @@ def render_summary_cards() -> None:
             )
 
 
+def _queue_preview_camera_selection(camera_ids: List[str]) -> None:
+    """Apply selection changes on the next run, before the keyed multiselect exists."""
+    st.session_state["_pending_preview_cams"] = list(dict.fromkeys(camera_ids))
+
+
 def render_preview_controls() -> None:
+    pending_preview_cams = st.session_state.pop("_pending_preview_cams", None)
+    if pending_preview_cams is not None:
+        st.session_state["preview_cams"] = [
+            camera_id for camera_id in pending_preview_cams if camera_id in all_cam_ids
+        ]
     c_layout, c_cameras = st.columns([0.75, 2.25])
     with c_layout:
-        if int(st.session_state.get("preview_layout_count", 4)) not in PREVIEW_LAYOUTS:
-            st.session_state.preview_layout_count = 4
+        layout_count = normalize_preview_layout_count(st.session_state.get("preview_layout_count"))
+        if st.session_state.get("preview_layout_count") != layout_count:
+            st.session_state.preview_layout_count = layout_count
         segmented_control = getattr(st, "segmented_control", None)
         if segmented_control is not None:
             segmented_control(
@@ -2684,16 +2874,19 @@ def render_preview_controls() -> None:
             st.caption("Chưa chọn camera để hiển thị. Camera đang chạy vẫn tiếp tục giám sát nền.")
 
 
-def render_operational_controls(prefix: str) -> None:
+def render_operational_controls(prefix: str, show_monitor_link: bool = False) -> None:
     enabled_configured = [
         cfg.cam_id for cfg in cam_system.camera_configs
         if cfg.enabled and _camera_has_source(cfg) and not cam_system.workers[cfg.cam_id].running
     ]
     running_ids = _running_camera_ids()
-    left, right, info = st.columns([1.05, 1.0, 2.0])
+    if show_monitor_link:
+        left, right, info, monitor_link = st.columns([1.05, 0.9, 1.55, 0.9])
+    else:
+        left, right, info = st.columns([1.05, 1.0, 2.0])
     with left:
         if st.button(
-            "▶  Bắt đầu tất cả camera đang bật",
+            "▶  Bắt đầu giám sát",
             key=f"{prefix}_start_all",
             type="primary",
             use_container_width=True,
@@ -2709,7 +2902,7 @@ def render_operational_controls(prefix: str) -> None:
             st.rerun()
     with right:
         if st.button(
-            "■  Dừng tất cả",
+            "■  Dừng giám sát",
             key=f"{prefix}_stop_all",
             use_container_width=True,
             disabled=not running_ids,
@@ -2724,6 +2917,11 @@ def render_operational_controls(prefix: str) -> None:
             st.caption(f"Đang chạy {len(running_ids)} camera · Ẩn khỏi lưới không làm dừng giám sát.")
         else:
             st.caption("Camera chỉ kết nối sau khi bạn chọn Bắt đầu hoặc Kết nối riêng.")
+    if show_monitor_link:
+        with monitor_link:
+            if st.button("Mở camera", key=f"{prefix}_open_monitor", use_container_width=True):
+                st.session_state.nav_page = "Giám sát camera"
+                st.rerun()
 
 
 def render_camera_location_editor(camera_id: str) -> None:
@@ -2952,16 +3150,156 @@ def render_webpush_settings() -> None:
             st.info("Chưa có thông báo Web Push.")
 
 
+def render_overview_camera_table() -> None:
+    """Show current backend camera state without embedding or starting video feeds."""
+    try:
+        location_by_camera = {
+            item["camera_id"]: item for item in cam_system.notification_manager.queue.locations()
+        }
+    except Exception:
+        location_by_camera = {}
+
+    rows = []
+    for config in cam_system.camera_configs:
+        worker = cam_system.workers.get(config.cam_id)
+        if worker is None:
+            continue
+        snapshot = worker.get_snapshot()
+        _, status_label, status_class = get_camera_lifecycle_info(
+            snapshot, bool(worker.running)
+        )
+        if config.source_type == "UNASSIGNED":
+            status_label, status_class = "Chưa gán nguồn", "fw-pill-stopped"
+        elif not config.enabled:
+            status_label, status_class = "Đã tắt", "fw-pill-stopped"
+
+        location = location_by_camera.get(config.cam_id, {})
+        area = str(location.get("location_name") or location.get("address") or "Chưa cấu hình")
+        if config.source_type == "VIDEO_TEST":
+            source_label = "Video kiểm thử"
+        elif config.source_type == "WEBCAM":
+            source_label = f"Webcam {config.webcam_index}"
+        elif config.source_type == "IP_CAMERA":
+            source_label = "RTSP"
+        else:
+            source_label = "Chưa gán"
+        rows.append(
+            "<tr>"
+            f'<td><span class="fw-camera-name">{esc(config.cam_id)} · {esc(config.name)}</span></td>'
+            f'<td>{esc(area)}</td>'
+            f'<td><span class="fw-table-muted">{esc(source_label)}</span></td>'
+            f'<td><span class="fw-pill {esc(status_class)}">{esc(status_label)}</span></td>'
+            f'<td><span class="fw-table-muted">{"Bật" if config.telegram_enabled else "Tắt"}</span></td>'
+            "</tr>"
+        )
+
+    if not rows:
+        render_html('<div class="fw3-empty">Chưa có camera được cấu hình.</div>')
+        return
+
+    render_html(
+        '<table class="fw-overview-table"><thead><tr>'
+        '<th>Camera</th><th>Khu vực</th><th>Nguồn</th><th>Kết nối</th><th>Telegram</th>'
+        '</tr></thead><tbody>' + "".join(rows) + '</tbody></table>'
+    )
+
+
+def render_overview_event_timeline() -> None:
+    """Plot actual FIRE/SMOKE events recorded in SQLite during the previous 24 hours."""
+    import plotly.graph_objects as go
+
+    summary = get_cached_event_summary(cam_system, cam_system.event_db.db_path)
+    records = [event for event in summary.get("real_records", []) if not event.get("is_demo")]
+    if not records:
+        st.info("Biểu đồ sẽ xuất hiện khi SQLite có sự kiện FIRE hoặc SMOKE thực tế.")
+        return
+
+    frame = pd.DataFrame(records)
+    timestamps = pd.to_datetime(
+        frame.get("event_confirmed_at", pd.Series(index=frame.index, dtype="object"))
+        .fillna(frame.get("timestamp", pd.Series(index=frame.index, dtype="object"))),
+        errors="coerce",
+        utc=True,
+    )
+    now_local = pd.Timestamp.now(tz="Asia/Ho_Chi_Minh")
+    local_timestamps = timestamps.dt.tz_convert("Asia/Ho_Chi_Minh")
+    since = now_local - pd.Timedelta(hours=24)
+    event_types = []
+    for label in frame.get("label", pd.Series(index=frame.index, dtype="object")).fillna(""):
+        normalized = str(label).upper()
+        event_types.append(
+            "FIRE" if "FIRE" in normalized or "LỬA" in normalized
+            else "SMOKE" if "SMOKE" in normalized or "KHÓI" in normalized
+            else ""
+        )
+    plotted = pd.DataFrame({"hour": local_timestamps.dt.floor("h"), "type": event_types})
+    plotted = plotted[(plotted["hour"] >= since) & (plotted["type"].isin(["FIRE", "SMOKE"]))]
+    if plotted.empty:
+        st.info("Không có sự kiện FIRE/SMOKE trong 24 giờ gần nhất.")
+        return
+
+    hour_index = pd.date_range(end=now_local.floor("h"), periods=24, freq="h")
+    counts = plotted.groupby(["hour", "type"]).size().unstack(fill_value=0)
+    counts = counts.reindex(index=hour_index, columns=["FIRE", "SMOKE"], fill_value=0)
+    figure = go.Figure()
+    figure.add_bar(name="FIRE", x=counts.index, y=counts["FIRE"], marker_color="#EF4444")
+    figure.add_bar(name="SMOKE", x=counts.index, y=counts["SMOKE"], marker_color="#38BDF8")
+    figure.update_layout(
+        barmode="stack", height=248, margin=dict(l=8, r=8, t=8, b=8),
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#CBD5E1", size=12),
+        legend=dict(orientation="h", y=1.12, x=0, bgcolor="rgba(0,0,0,0)"),
+        xaxis=dict(title=None, showgrid=False, tickformat="%H:%M", nticks=8, color="#94A3B8"),
+        yaxis=dict(title=None, rangemode="tozero", gridcolor="#263449", color="#94A3B8", dtick=1),
+    )
+    st.plotly_chart(figure, use_container_width=True, config={"displayModeBar": False})
+
+
+def render_overview_telegram_status() -> None:
+    summary = _telegram_summary(cam_system)
+    state = str(summary.get("state") or "UNKNOWN")
+    labels = {
+        "ENABLED": ("Đang bật", "#22C55E"),
+        "DISABLED": ("Đang tắt", "#F59E0B"),
+        "NOT CONFIGURED": ("Chưa cấu hình", "#94A3B8"),
+        "WAITING TEST": ("Chờ kiểm tra", "#F59E0B"),
+        "ERROR": ("Có lỗi", "#EF4444"),
+        "BACKEND UNAVAILABLE": ("API không kết nối", "#EF4444"),
+    }
+    state_label, state_color = labels.get(state, (TELEGRAM_STATE_LABELS_VI.get(state, "Không xác định"), "#94A3B8"))
+    last_ack = (
+        format_display_timestamp(summary["last_ack"])
+        if summary.get("last_ack") else "Chưa có API acknowledgment"
+    )
+    render_html(
+        '<div class="fw3-panel">'
+        '<div class="fw3-section-title">Telegram</div>'
+        f'<div class="fw3-state"><span class="fw3-dot" style="background:{state_color};"></span>'
+        f'<b>{esc(state_label)}</b></div>'
+        f'<div class="fw3-alert-meta">Đang chờ: {int(summary.get("pending") or 0)} · '
+        f'Lỗi: {int(summary.get("failed") or 0)}</div>'
+        f'<div class="fw3-alert-meta">API xác nhận gần nhất: {esc(last_ack)}</div>'
+        '</div>'
+    )
+    if st.button("Mở quản lý Telegram", key="overview_open_telegram"):
+        st.session_state.nav_page = "Kết nối Telegram"
+        st.rerun()
+
+
 def render_overview_page() -> None:
     render_summary_cards()
-    render_operational_controls("overview")
-    left, right = st.columns([2.15, 1.0], gap="medium")
+    render_operational_controls("overview", show_monitor_link=True)
+    left, right = st.columns([1.7, 1.0], gap="medium")
     with left:
-        render_html('<div class="fw3-section-title">Giám sát trực tiếp</div>')
-        render_preview_controls()
-        render_live_camera_feed_fragment()
+        render_html('<div class="fw3-section-title">Trạng thái camera</div>')
+        with st.container(border=True):
+            render_overview_camera_table()
+        render_html('<div class="fw3-section-title" style="margin-top:18px;">Sự kiện FIRE / SMOKE · 24 giờ</div>')
+        with st.container(border=True):
+            render_overview_event_timeline()
     with right:
-        render_live_alert_panel_fragment()
+        render_recent_alerts(limit=3)
+        render_overview_telegram_status()
 
 
 def render_test_video_tools() -> None:
@@ -3030,7 +3368,7 @@ def render_test_video_tools() -> None:
                 (st.success if ok else st.error)(message)
                 if ok:
                     st.session_state.is_monitoring = True
-                    st.session_state.preview_cams = list(dict.fromkeys(st.session_state.preview_cams + [target]))
+                    _queue_preview_camera_selection(st.session_state.preview_cams + [target])
                     st.rerun()
 
         st.markdown("#### Phát hiện webcam")
@@ -3054,7 +3392,7 @@ def render_test_video_tools() -> None:
             )
             if st.button("Gán webcam vào camera trống", key="v3_bind_webcams", disabled=not chosen):
                 ids = cam_system.assign_active_hardware_cameras(chosen, auto_start=False)
-                st.session_state.preview_cams = list(dict.fromkeys(st.session_state.preview_cams + ids))
+                _queue_preview_camera_selection(st.session_state.preview_cams + ids)
                 st.success(f"Đã gán {len(ids)} webcam. Stream chưa được mở.")
                 st.rerun()
         else:
@@ -3154,9 +3492,13 @@ def render_alert_history_page() -> None:
         with filters[1]:
             label_filter = st.selectbox("Loại", ["Tất cả", "FIRE", "SMOKE"], key="pending_filter_label")
         with filters[2]:
-            start_date = st.text_input("Từ ngày", placeholder="YYYY-MM-DD", key="pending_filter_start")
+            start_date = st.date_input(
+                "Từ ngày", value=None, format="DD/MM/YYYY", key="pending_filter_start_date"
+            )
         with filters[3]:
-            end_date = st.text_input("Đến ngày", placeholder="YYYY-MM-DD", key="pending_filter_end")
+            end_date = st.date_input(
+                "Đến ngày", value=None, format="DD/MM/YYYY", key="pending_filter_end_date"
+            )
         with filters[4]:
             delivery_filter = st.selectbox(
                 "Telegram",
@@ -3173,8 +3515,8 @@ def render_alert_history_page() -> None:
             camera_filter=cam_filter,
             label_filter=label_filter,
             status_filter="UNREAD",
-            start_date=start_date.strip(),
-            end_date=end_date.strip(),
+            start_date=start_date.isoformat() if start_date else "",
+            end_date=end_date.isoformat() if end_date else "",
             include_demo=False,
         )
         events = _filter_events_by_telegram(events, delivery_filter)
@@ -3191,9 +3533,13 @@ def render_alert_history_page() -> None:
                 "Trạng thái", ["Tất cả", "UNREAD", "ACKNOWLEDGED", "DISMISSED"], key="history_filter_status"
             )
         with filters[3]:
-            start_date = st.text_input("Từ ngày", placeholder="YYYY-MM-DD", key="history_filter_start")
+            start_date = st.date_input(
+                "Từ ngày", value=None, format="DD/MM/YYYY", key="history_filter_start_date"
+            )
         with filters[4]:
-            end_date = st.text_input("Đến ngày", placeholder="YYYY-MM-DD", key="history_filter_end")
+            end_date = st.date_input(
+                "Đến ngày", value=None, format="DD/MM/YYYY", key="history_filter_end_date"
+            )
         delivery_filter = st.selectbox(
             "Telegram",
             ["Tất cả", "Đã gửi", "Đang chờ", "Thất bại", "Chưa có bản ghi giao nhận"],
@@ -3204,8 +3550,8 @@ def render_alert_history_page() -> None:
             camera_filter=cam_filter,
             label_filter=label_filter,
             status_filter=status_filter,
-            start_date=start_date.strip(),
-            end_date=end_date.strip(),
+            start_date=start_date.isoformat() if start_date else "",
+            end_date=end_date.isoformat() if end_date else "",
             include_demo=False,
         )
         events = _filter_events_by_telegram(events, delivery_filter)
@@ -3248,34 +3594,69 @@ def render_camera_management_page() -> None:
         location["camera_id"]: location
         for location in cam_system.notification_manager.queue.locations()
     }
-    for config in cam_system.camera_configs:
+    search_col, source_col, count_col = st.columns([1.5, 1.0, 0.8])
+    with search_col:
+        search_text = st.text_input(
+            "Tìm camera", placeholder="Mã camera hoặc tên khu vực", key="v4_camera_search"
+        ).strip().casefold()
+    with source_col:
+        source_filter = st.selectbox(
+            "Loại nguồn", ["Tất cả", "IP_CAMERA", "WEBCAM", "VIDEO_TEST", "UNASSIGNED"],
+            key="v4_camera_source_filter",
+        )
+    with count_col:
+        st.metric("Tổng camera", len(cam_system.camera_configs))
+
+    filtered_configs = [
+        config for config in cam_system.camera_configs
+        if (source_filter == "Tất cả" or config.source_type == source_filter)
+        and (not search_text or search_text in f"{config.cam_id} {config.name}".casefold())
+    ]
+    header_cells = st.columns([1.35, 1.1, 0.85, 0.95, 0.85, 0.8, 0.65], gap="small")
+    for column, label in zip(header_cells, ["Camera", "Tên khu vực", "Nguồn", "Kết nối", "GPS", "Telegram", ""]):
+        with column:
+            st.caption(label)
+
+    for config in filtered_configs:
         snapshot = cam_system.workers[config.cam_id].get_snapshot()
-        _, lifecycle, _ = get_camera_lifecycle_info(snapshot, st.session_state.is_monitoring)
+        _, lifecycle, lifecycle_class = get_camera_lifecycle_info(snapshot, st.session_state.is_monitoring)
         location = location_by_camera.get(config.cam_id, {})
         has_location = bool(
             location.get("address") or location.get("latitude") is not None
         )
-        one, two, three, four = st.columns([1.5, 1.0, 1.0, 0.9], gap="small")
-        with one:
-            render_html(
-                f'<div class="fw3-alert-title">{esc(config.cam_id)} · {esc(config.name)}</div>'
-                f'<div class="fw3-source">{esc(config.source_type)} · {esc(config.masked_source)}</div>'
-            )
-        with two:
-            st.caption(f"Kết nối · {lifecycle}")
-        with three:
-            location_state = "Đã xác minh" if location.get("location_verified") else (
-                "Đã cấu hình" if has_location else "Chưa cấu hình"
-            )
-            st.caption(f"Vị trí · {location_state}")
-        with four:
-            st.caption("Telegram · Bật" if config.telegram_enabled else "Telegram · Tắt")
-            if st.button("Chỉnh sửa", key=f"v3_edit_camera_{config.cam_id}", use_container_width=True):
-                st.session_state.edit_camera_id = config.cam_id
-                st.rerun()
-        st.markdown("---")
+        location_state = "Đã xác minh" if location.get("location_verified") else (
+            "Đã cấu hình" if has_location else "Chưa cấu hình"
+        )
+        source_labels = {
+            "IP_CAMERA": "RTSP", "WEBCAM": f"Webcam {config.webcam_index}",
+            "VIDEO_TEST": "Video thử nghiệm", "UNASSIGNED": "Chưa gán",
+        }
+        with st.container(border=True):
+            columns = st.columns([1.35, 1.1, 0.85, 0.95, 0.85, 0.8, 0.65], gap="small")
+            with columns[0]:
+                render_html(
+                    f'<div class="fw3-alert-title">{esc(config.cam_id)}</div>'
+                    f'<div class="fw3-source">{esc(config.name)}</div>'
+                )
+            with columns[1]:
+                st.caption(str(location.get("location_name") or location.get("address") or "Chưa cấu hình"))
+            with columns[2]:
+                st.caption(source_labels.get(config.source_type, config.source_type))
+            with columns[3]:
+                render_html(f'<span class="fw-pill {esc(lifecycle_class)}">{esc(lifecycle)}</span>')
+            with columns[4]:
+                st.caption(location_state)
+            with columns[5]:
+                st.caption("Bật" if config.telegram_enabled else "Tắt")
+            with columns[6]:
+                if st.button("Chỉnh sửa", key=f"v3_edit_camera_{config.cam_id}"):
+                    st.session_state.edit_camera_id = config.cam_id
+                    st.rerun()
 
-    with st.expander("Thêm camera", expanded=False):
+    if not filtered_configs:
+        st.info("Không tìm thấy camera theo bộ lọc hiện tại.")
+
+    with st.expander("＋ Thêm camera", expanded=False):
         new_name = st.text_input("Tên camera", value="Khu vực mới", key="v3_new_camera_name")
         new_type = st.selectbox("Loại nguồn", SOURCE_TYPES, key="v3_new_camera_type")
         webcam_index = 0
@@ -3524,6 +3905,19 @@ def render_system_settings_page() -> None:
         label_visibility="collapsed",
         key="v3_system_settings_section",
     )
+    section_descriptions = {
+        "Cấu hình chung": "Âm thanh cảnh báo và trạng thái vận hành thực tế của các camera.",
+        "Mô hình AI": "Checkpoint đang dùng và các tham số nhận diện do hệ thống hỗ trợ.",
+        "Hiệu năng": "Chế độ xử lý và chỉ số lấy từ cấu hình worker hiện tại.",
+        "Thông báo": "Web Push là kênh bổ sung; Telegram được quản lý riêng.",
+        "Chẩn đoán hệ thống": "Thông tin backend, worker camera và nhật ký đã lọc thông tin nhạy cảm.",
+    }
+    render_html(
+        '<div class="fw-settings-section-header">'
+        f'<strong>{esc(active_section)}</strong>'
+        f'<span>{esc(section_descriptions[active_section])}</span>'
+        '</div>'
+    )
     if active_section == "Cấu hình chung":
         st.markdown("#### Âm thanh cảnh báo")
         muted = st.checkbox(
@@ -3685,110 +4079,139 @@ def render_telegram_page() -> None:
     telegram = cam_system.telegram_alerts
     summary = _telegram_summary(cam_system)
     label = TELEGRAM_STATE_LABELS_VI.get(summary["state"], summary["state"])
-    metrics = st.columns(4)
-    metrics[0].metric("Trạng thái", label)
-    metrics[1].metric("Đang chờ", summary["pending"])
-    metrics[2].metric("Lỗi / chưa rõ", summary["failed"])
-    metrics[3].metric(
-        "Telegram API xác nhận gần nhất",
-        format_display_timestamp(summary["last_ack"]) if summary["last_ack"] else "Chưa có",
-    )
-    if not summary["api_ready"]:
-        st.error("API quản trị chưa sẵn sàng.")
-    if not os.getenv("FIREWATCH_API_TOKEN", ""):
-        st.error("Thiếu FIREWATCH_API_TOKEN. Hãy cấu hình service API trước khi quản lý Telegram.")
+    left, right = st.columns([1.05, 0.95], gap="medium")
+    with left:
+        with st.container(border=True):
+            render_html(
+                '<div class="fw3-section-title">Kết nối Telegram</div>'
+                '<div class="fw3-alert-meta">Telegram là kênh gửi cảnh báo chính. '
+                'Kiểm tra sẽ gửi một tin thử tới Chat ID đã cấu hình.</div>'
+            )
+            state_color = "#22C55E" if summary["state"] == "ENABLED" else (
+                "#EF4444" if summary["state"] in ("ERROR", "BACKEND UNAVAILABLE") else "#F59E0B"
+            )
+            render_html(
+                f'<div class="fw-telegram-state"><span class="fw3-state">'
+                f'<span class="fw3-dot" style="background:{state_color};"></span>'
+                f'<b>{esc(label)}</b></span></div>'
+            )
+            if not summary["api_ready"]:
+                st.error("API quản trị chưa sẵn sàng.")
+            if not os.getenv("FIREWATCH_API_TOKEN", ""):
+                st.error("Thiếu FIREWATCH_API_TOKEN. Hãy cấu hình service API trước khi quản lý Telegram.")
 
-    with st.form("v3_telegram_connect_form", clear_on_submit=True):
-        st.markdown("#### Kiểm tra bot và bật cảnh báo")
-        st.caption("Token chỉ được gửi để kiểm tra và giữ trong bộ nhớ backend. Không hiển thị lại sau khi gửi.")
-        token = st.text_input("Bot token", type="password", autocomplete="off")
-        chat_id = st.text_input(
-            "Chat ID hoặc group ID",
-            help="Group ID âm được hỗ trợ, ví dụ -1001234567890.",
-        )
-        connect = st.form_submit_button(
-            "Gửi tin kiểm tra và bật Telegram",
-            type="primary",
-            use_container_width=True,
-        )
-    if connect:
-        payload = {}
-        if token.strip():
-            payload["token"] = token.strip()
-        if chat_id.strip():
-            payload["chat_id"] = chat_id.strip()
-        try:
-            result = _telegram_api_request("/api/telegram/connect", payload)
-            st.success("Telegram đã xác nhận tin kiểm tra; dispatcher đã được bật.")
+            with st.form("v3_telegram_connect_form", clear_on_submit=True):
+                st.markdown("#### Bot và đích nhận")
+                st.caption("Bot token được che khi nhập và không hiển thị lại sau khi gửi.")
+                token = st.text_input("Bot token", type="password", autocomplete="off")
+                chat_id = st.text_input(
+                    "Chat ID hoặc group ID",
+                    help="Group ID âm được hỗ trợ.",
+                )
+                connect = st.form_submit_button(
+                    "Kiểm tra kết nối và bật cảnh báo",
+                    type="primary",
+                    use_container_width=True,
+                )
+            if connect:
+                payload = {}
+                if token.strip():
+                    payload["token"] = token.strip()
+                if chat_id.strip():
+                    payload["chat_id"] = chat_id.strip()
+                try:
+                    result = _telegram_api_request("/api/telegram/connect", payload)
+                    st.success("Telegram đã xác nhận tin kiểm tra; dispatcher đã được bật.")
+                    st.caption(
+                        f"Tin kiểm tra #{result.get('test_id')} · API xác nhận "
+                        f"{format_display_timestamp(result.get('acknowledged_at'))}"
+                    )
+                    st.rerun()
+                except Exception as exc:
+                    st.error("Không kết nối được Telegram: " + str(exc))
+
+            if telegram.enabled:
+                if st.button("Tắt cảnh báo Telegram", key="v3_telegram_disable"):
+                    try:
+                        _telegram_api_request("/api/telegram/disable")
+                        st.success("Đã tắt Telegram.")
+                        st.rerun()
+                    except Exception as exc:
+                        st.error("Không tắt được Telegram: " + str(exc))
+            elif not telegram.token or not telegram.chat_id:
+                st.info("Chưa cấu hình bot và đích nhận trong service environment hoặc biểu mẫu phía trên.")
+            else:
+                st.caption("Thông tin đăng nhập đang được giữ trong bộ nhớ backend; giá trị bí mật không được hiển thị lại.")
+
+    with right:
+        with st.container(border=True):
+            render_html('<div class="fw3-section-title">Tình trạng giao nhận</div>')
+            metric_left, metric_right = st.columns(2)
+            metric_left.metric("Đang chờ", summary["pending"])
+            metric_right.metric("Lỗi / chưa rõ", summary["failed"])
             st.caption(
-                f"Tin kiểm tra #{result.get('test_id')} · API xác nhận "
-                f"{format_display_timestamp(result.get('acknowledged_at'))}"
+                "Telegram API acknowledgment gần nhất: "
+                + (format_display_timestamp(summary["last_ack"]) if summary["last_ack"] else "Chưa có")
             )
-            st.rerun()
-        except Exception as exc:
-            st.error("Không kết nối được Telegram: " + str(exc))
+            if summary.get("last_test"):
+                test_status, test_ack, used_service, test_error = summary["last_test"]
+                st.caption(
+                    "Kiểm tra gần nhất: " + str(test_status)
+                    + (" · API xác nhận " + format_display_timestamp(test_ack) if test_ack else "")
+                    + (" · " + str(test_error) if test_error else "")
+                )
+            elif summary["state"] == "ENABLED":
+                st.caption("Dispatcher đang bật; lịch sử API acknowledgment bên dưới được lưu riêng theo từng cảnh báo.")
 
-    if telegram.enabled:
-        if st.button("Tắt cảnh báo Telegram", key="v3_telegram_disable"):
-            try:
-                _telegram_api_request("/api/telegram/disable")
-                st.success("Đã tắt Telegram.")
-                st.rerun()
-            except Exception as exc:
-                st.error("Không tắt được Telegram: " + str(exc))
-    elif not telegram.token or not telegram.chat_id:
-        st.info("Chưa cấu hình bot và đích nhận trong service environment hoặc biểu mẫu phía trên.")
-    else:
-        st.caption("Thông tin đăng nhập đang được giữ trong bộ nhớ backend; giá trị bí mật không được hiển thị lại.")
-
-    with st.expander("Lịch sử giao nhận và lỗi", expanded=False):
-        with telegram._connection() as conn:
-            rows = conn.execute(
-                "SELECT d.event_id,e.camera_name,e.label,d.event_confirmed_at,d.queued_at,"
-                "d.attempt_started_at,d.telegram_acknowledged_at,d.status,d.attempt_count,"
-                "d.error_category,d.error_message FROM alert_deliveries d "
-                "JOIN alert_logs e ON e.id=d.event_id WHERE d.channel='telegram' "
-                "ORDER BY d.queued_at DESC LIMIT 100"
-            ).fetchall()
-            tests = conn.execute(
-                "SELECT requested_at,status,acknowledged_at,error_category "
-                "FROM telegram_test_deliveries ORDER BY test_id DESC LIMIT 10"
-            ).fetchall()
-        if rows:
-            display_rows = []
-            for row in rows:
-                item = list(row)
-                for index in (3, 4, 5, 6):
-                    item[index] = format_display_timestamp(item[index]) if item[index] else "Chưa có"
-                display_rows.append(item)
-            st.dataframe(
-                pd.DataFrame(display_rows, columns=[
-                    "ID sự kiện", "Camera", "Loại", "Thời điểm xác nhận", "Xếp hàng",
-                    "Bắt đầu gửi", "Telegram xác nhận", "Trạng thái", "Số lần thử", "Mã lỗi", "Chi tiết lỗi",
-                ]),
-                use_container_width=True,
-                hide_index=True,
-            )
-        else:
-            st.info("Chưa có lịch sử giao Telegram.")
-        if tests:
-            st.markdown("**Tin kiểm tra (không phải sự kiện cháy)**")
-            display_tests = [
-                [
-                    format_display_timestamp(row[0]) if row[0] else "Chưa có",
-                    row[1],
-                    format_display_timestamp(row[2]) if row[2] else "Chưa có",
-                    row[3],
+        with st.expander("Lịch sử giao nhận và lỗi", expanded=True):
+            with telegram._connection() as conn:
+                rows = conn.execute(
+                    "SELECT d.event_id,e.camera_name,e.label,d.event_confirmed_at,d.queued_at,"
+                    "d.attempt_started_at,d.telegram_acknowledged_at,d.status,d.attempt_count,"
+                    "d.error_category,d.error_message FROM alert_deliveries d "
+                    "JOIN alert_logs e ON e.id=d.event_id WHERE d.channel='telegram' "
+                    "ORDER BY d.queued_at DESC LIMIT 100"
+                ).fetchall()
+                tests = conn.execute(
+                    "SELECT requested_at,status,acknowledged_at,error_category "
+                    "FROM telegram_test_deliveries ORDER BY test_id DESC LIMIT 10"
+                ).fetchall()
+            if rows:
+                display_rows = []
+                for row in rows:
+                    item = list(row)
+                    for index in (3, 4, 5, 6):
+                        item[index] = format_display_timestamp(item[index]) if item[index] else "Chưa có"
+                    display_rows.append(item)
+                st.dataframe(
+                    pd.DataFrame(display_rows, columns=[
+                        "ID sự kiện", "Camera", "Loại", "Thời điểm xác nhận", "Xếp hàng",
+                        "Bắt đầu gửi", "Telegram xác nhận", "Trạng thái", "Số lần thử", "Mã lỗi", "Chi tiết lỗi",
+                    ]),
+                    use_container_width=True,
+                    hide_index=True,
+                )
+            else:
+                st.info("Chưa có lịch sử giao Telegram.")
+            if tests:
+                st.markdown("**Tin kiểm tra (không phải sự kiện cháy)**")
+                display_tests = [
+                    [
+                        format_display_timestamp(row[0]) if row[0] else "Chưa có",
+                        row[1],
+                        format_display_timestamp(row[2]) if row[2] else "Chưa có",
+                        row[3],
+                    ]
+                    for row in tests
                 ]
-                for row in tests
-            ]
-            st.dataframe(
-                pd.DataFrame(display_tests, columns=["Yêu cầu lúc", "Trạng thái", "API xác nhận", "Mã lỗi"]),
-                use_container_width=True,
-                hide_index=True,
-            )
+                st.dataframe(
+                    pd.DataFrame(display_tests, columns=["Yêu cầu lúc", "Trạng thái", "API xác nhận", "Mã lỗi"]),
+                    use_container_width=True,
+                    hide_index=True,
+                )
 _visible_preview_ids = visible_preview_ids(
-    st.session_state.preview_cams, int(st.session_state.preview_layout_count)
+    st.session_state.preview_cams,
+    normalize_preview_layout_count(st.session_state.get("preview_layout_count")),
 )
 _selected_camera_count = len(_visible_preview_ids)
 _refresh_floor = {1: 0.15, 2: 0.20, 4: 0.30, 6: 0.40, 9: 0.50}.get(
@@ -3809,7 +4232,8 @@ _live_alert_interval = 1.0
 def render_live_camera_feed_fragment() -> None:
     """Refresh visible previews without changing worker selection or lifecycle."""
     preview_ids = visible_preview_ids(
-        st.session_state.preview_cams, int(st.session_state.preview_layout_count)
+        st.session_state.preview_cams,
+        normalize_preview_layout_count(st.session_state.get("preview_layout_count")),
     )
     live_snaps = cam_system.get_selected_snapshots(preview_ids)
     render_camera_workspace_grid(

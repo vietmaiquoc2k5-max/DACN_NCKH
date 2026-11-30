@@ -6,6 +6,7 @@ from streamlit.testing.v1 import AppTest
 from streamlit.testing.v1.element_tree import ButtonGroup
 
 import src.camera_manager as camera_manager
+import src.config as app_config
 import src.database as database
 
 
@@ -29,6 +30,12 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
     monkeypatch.setenv("FIREWATCH_DB_PATH", str(tmp_path / "ui_v3_alerts.db"))
     monkeypatch.setenv("FIREWATCH_MODEL_PATH", "best.pt")
     monkeypatch.setenv("WEB_PUSH_ENABLED", "false")
+    synthetic_video = str(tmp_path / "synthetic_test_video.mp4")
+    monkeypatch.setattr(
+        app_config,
+        "get_available_test_videos",
+        lambda: {"Video tổng hợp": synthetic_video},
+    )
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         monkeypatch.setenv("FIREWATCH_API_PORT", str(sock.getsockname()[1]))
@@ -38,6 +45,7 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
     event_queries = []
     original_init = camera_manager.MultiCameraManager.__init__
     original_start = camera_manager.MultiCameraManager.start_monitoring
+    assigned_test_videos = []
     original_query = database.EventDatabase.query_events
 
     def tracked_init(self, *args, **kwargs):
@@ -48,12 +56,21 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
         start_calls.append(args)
         return original_start(self, *args, **kwargs)
 
+    def tracked_test_video_assignment(self, camera_id, video_path, auto_start=False):
+        assigned_test_videos.append((camera_id, video_path, auto_start))
+        return True, "Synthetic test video assigned"
+
     def tracked_query(self, *args, **kwargs):
         event_queries.append((args, kwargs))
         return original_query(self, *args, **kwargs)
 
     monkeypatch.setattr(camera_manager.MultiCameraManager, "__init__", tracked_init)
     monkeypatch.setattr(camera_manager.MultiCameraManager, "start_monitoring", tracked_start)
+    monkeypatch.setattr(
+        camera_manager.MultiCameraManager,
+        "assign_test_video_to_camera",
+        tracked_test_video_assignment,
+    )
     monkeypatch.setattr(database.EventDatabase, "query_events", tracked_query)
 
     app = AppTest.from_file(str(project_root / "web_app.py"), default_timeout=90).run()
@@ -73,6 +90,8 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
     assert all(not worker.running for worker in manager.workers.values())
 
     for page in navigation[1:]:
+        if page == "Giám sát camera":
+            app.session_state["preview_cams"] = []
         nav_widget = next(
             widget for widget in app.radio if widget.label == "Điều hướng hệ thống:"
         )
@@ -82,6 +101,23 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
         assert app.session_state["nav_page"] == page
         assert id(instances[-1]) == manager_id
         assert {camera_id: id(worker) for camera_id, worker in manager.workers.items()} == workers
+
+        if page == "Giám sát camera":
+            source_mode = next(widget for widget in app.radio if widget.label == "Nguồn video thử")
+            source_mode.set_value("Video có sẵn")
+            app.run()
+            video_widget = next(widget for widget in app.selectbox if widget.label == "Video")
+            video_widget.set_value("Video tổng hợp")
+            app.run()
+            connect_video = next(
+                widget for widget in app.button if widget.label == "Gán và kết nối camera này"
+            )
+            connect_video.click().run()
+            assert not app.exception, [exception.message for exception in app.exception]
+            assert assigned_test_videos == [("CAM-01", synthetic_video, True)]
+            assert "CAM-01" in app.session_state["preview_cams"]
+            assert "_pending_preview_cams" not in app.session_state
+            assert not start_calls
 
         if page == "Cảnh báo & lịch sử":
             assert len(event_queries) == 1
@@ -117,7 +153,7 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
                 assert not app.exception, [exception.message for exception in app.exception]
 
     nav_widget = next(widget for widget in app.radio if widget.label == "Điều hướng hệ thống:")
-    nav_widget.set_value("Tổng quan")
+    nav_widget.set_value("Giám sát camera")
     app.run()
     for layout_count in (1, 4, 9):
         app.session_state["preview_layout_count"] = layout_count

@@ -20,6 +20,7 @@ import json
 import sqlite3
 import logging
 import math
+from dataclasses import replace
 from contextlib import closing
 import threading
 from pathlib import Path
@@ -62,6 +63,42 @@ def encode_rgb_to_jpeg_b64(rgb_img: np.ndarray, quality: int = 72) -> str:
     """Nén nhanh khung hình RGB sang chuỗi Base64 JPEG."""
     bgr = cv2.cvtColor(rgb_img, cv2.COLOR_RGB2BGR)
     return encode_bgr_to_jpeg_b64(bgr, quality=quality)
+
+
+def prepare_display_frame(
+    source_frame: np.ndarray,
+    inference_shape: Tuple[int, int],
+    boxes: List[DetectionBox],
+    max_side: int = 960,
+) -> Tuple[np.ndarray, List[DetectionBox]]:
+    """Resize a full-resolution source for display and map inference boxes onto it."""
+    source_h, source_w = source_frame.shape[:2]
+    max_side = max(320, int(max_side))
+    scale = min(1.0, max_side / float(max(source_w, source_h)))
+    if scale < 1.0:
+        display_w = max(1, int(round(source_w * scale)))
+        display_h = max(1, int(round(source_h * scale)))
+        display_frame = cv2.resize(
+            source_frame, (display_w, display_h), interpolation=cv2.INTER_AREA
+        )
+    else:
+        display_frame = source_frame.copy()
+        display_h, display_w = source_h, source_w
+
+    infer_h, infer_w = inference_shape
+    scale_x = display_w / float(max(1, infer_w))
+    scale_y = display_h / float(max(1, infer_h))
+    display_boxes = [
+        replace(
+            box,
+            xyxy=tuple(
+                int(round(value * factor))
+                for value, factor in zip(box.xyxy, (scale_x, scale_y, scale_x, scale_y))
+            ),
+        )
+        for box in boxes
+    ]
+    return display_frame, display_boxes
 
 
 def create_status_placeholder_rgb(
@@ -341,12 +378,13 @@ class CameraStreamWorker:
         self.log_callback = log_callback
 
         self.verifier = TemporalVerifier(
-            window_size_n=settings.window_size_n,
+            window_size_n=self.verification_window_n,
             confirm_frames_k=settings.confirm_frames_k,
             suspect_frames_k=settings.suspect_frames_k,
             cooldown_sec=settings.alert_cooldown_sec,
             exclusion_zones=config.exclusion_zones,
             feature_threshold=getattr(settings, "feature_threshold", 0.0),
+            allow_static_fire=str(config.source_type).upper() == "VIDEO_TEST",
         )
         self.tracker = ByteTrackAdapter(
             settings=getattr(settings, "bytetrack", None),
@@ -430,7 +468,7 @@ class CameraStreamWorker:
         self.primary_label: str = ""
         self.max_confidence: float = 0.0
         self.active_hits: int = 0
-        self.window_size: int = settings.window_size_n
+        self.window_size: int = self.verification_window_n
         self.temporal_score: float = 0.0
         self.last_boxes: List[DetectionBox] = []
 
@@ -653,13 +691,19 @@ class CameraStreamWorker:
             boxes, infer_ms = self.detector.detect_frame(
                 proc,
                 conf_threshold=self.settings.conf_threshold,
-                imgsz=self.settings.imgsz,
+                imgsz=self.inference_imgsz,
                 non_blocking=False,
             )
             boxes = boxes or []
+            display_frame, display_boxes = prepare_display_frame(
+                frame,
+                proc.shape[:2],
+                boxes,
+                max_side=self.settings.display_width,
+            )
             annotated = SharedFireSmokeDetector.draw_annotations(
-                frame=proc,
-                boxes=boxes,
+                frame=display_frame,
+                boxes=display_boxes,
                 cam_name=self.config.name,
                 alert_level="FIRE" if any(b.label == "FIRE" for b in boxes) else "SAFE",
                 fps=1000.0 / infer_ms if infer_ms > 0 else 0.0,
@@ -729,11 +773,12 @@ class CameraStreamWorker:
             frame_age_ms = max(0.0, inference_started_at - captured_at) * 1000.0
 
             self.verifier.update_params(
-                window_size_n=self.settings.window_size_n,
+                window_size_n=self.verification_window_n,
                 confirm_frames_k=self.settings.confirm_frames_k,
                 suspect_frames_k=self.settings.suspect_frames_k,
                 cooldown_sec=self.settings.alert_cooldown_sec,
                 feature_threshold=getattr(self.settings, "feature_threshold", 0.0),
+                allow_static_fire=str(self.config.source_type).upper() == "VIDEO_TEST",
             )
 
             with self.lock:
@@ -743,7 +788,7 @@ class CameraStreamWorker:
                 result = self.detector.detect_frame_result(
                     infer_input,
                     conf_threshold=self.settings.conf_threshold,
-                    imgsz=self.settings.imgsz,
+                    imgsz=self.inference_imgsz,
                     non_blocking=True,
                 )
             except Exception as exc:
@@ -1083,11 +1128,16 @@ class CameraStreamWorker:
                     if len(capture_ticks) > 1 else 0.0
                 )
 
-                # Vẽ bounding box mới nhất lên bản sao hiển thị
-                disp_canvas = proc_frame.copy()
+                # Keep the original capture resolution for viewing; AI still uses proc_frame.
+                display_frame, display_boxes = prepare_display_frame(
+                    frame,
+                    proc_frame.shape[:2],
+                    valid_boxes,
+                    max_side=self.settings.display_width,
+                )
                 annotated_bgr = SharedFireSmokeDetector.draw_annotations(
-                    frame=disp_canvas,
-                    boxes=valid_boxes,
+                    frame=display_frame,
+                    boxes=display_boxes,
                     cam_name=f"{self.config.cam_id} ({self.config.name})",
                     alert_level=curr_alert_level,
                     fps=actual_capture_fps,
@@ -1095,16 +1145,8 @@ class CameraStreamWorker:
                     inplace=True,
                 )
 
-                disp_w = max(320, int(self.settings.display_width))
-                ah, aw = annotated_bgr.shape[:2]
-                if aw > disp_w:
-                    disp_h = max(180, int(ah * (disp_w / float(aw))))
-                    disp_bgr = cv2.resize(annotated_bgr, (disp_w, disp_h), interpolation=cv2.INTER_LINEAR)
-                else:
-                    disp_bgr = annotated_bgr
-
-                jpeg_b64 = encode_bgr_to_jpeg_b64(disp_bgr, quality=self.settings.jpeg_quality)
-                rgb_img = cv2.cvtColor(disp_bgr, cv2.COLOR_BGR2RGB)
+                jpeg_b64 = encode_bgr_to_jpeg_b64(annotated_bgr, quality=self.settings.jpeg_quality)
+                rgb_img = cv2.cvtColor(annotated_bgr, cv2.COLOR_BGR2RGB)
                 now_str = time.strftime("%H:%M:%S")
 
                 with self.lock:
@@ -1144,6 +1186,22 @@ class CameraStreamWorker:
                     cap.release()
                 except Exception:
                     pass
+
+    @property
+    def inference_imgsz(self) -> int:
+        """Use more detector pixels for test videos; live/multicamera feeds retain the chosen preset."""
+        configured = max(320, int(self.settings.imgsz))
+        if str(self.config.source_type).upper() == "VIDEO_TEST":
+            return max(configured, 832)
+        return configured
+
+    @property
+    def verification_window_n(self) -> int:
+        """Allow intermittent video-test detections enough time to accumulate K hits."""
+        configured = max(2, int(self.settings.window_size_n))
+        if str(self.config.source_type).upper() == "VIDEO_TEST":
+            return max(configured, 16)
+        return configured
 
     def get_snapshot(self) -> Dict[str, Any]:
         """Lấy bản sao trạng thái hiện tại của camera một cách an toàn đa luồng (đã ẩn mật khẩu RTSP)."""
@@ -1187,6 +1245,7 @@ class CameraStreamWorker:
                 "queue_depth": self.queue_depth,
                 "displayed_frames": self.displayed_frames,
                 "resolution": self.resolution_str,
+                "inference_imgsz": self.inference_imgsz,
                 "last_update_str": self.last_update_str,
                 "disconnected_at_str": self.disconnected_at_str,
                 "alert_level": self.alert_level,
@@ -1397,6 +1456,25 @@ class MultiCameraManager:
             self.add_log(f"Camera configuration {cfg.cam_id} could not be persisted ({type(exc).__name__}).")
             return False
 
+    def _persist_camera_configs_async(self, configs: List[CameraConfig]) -> None:
+        """Persist start-state changes off the Streamlit request thread."""
+        snapshots = [
+            replace(cfg, exclusion_zones=list(cfg.exclusion_zones))
+            for cfg in configs
+        ]
+        if not snapshots:
+            return
+
+        def persist_snapshots() -> None:
+            for config_snapshot in snapshots:
+                self._persist_camera_config(config_snapshot)
+
+        threading.Thread(
+            target=persist_snapshots,
+            name="firewatch-camera-config-save",
+            daemon=True,
+        ).start()
+
     def add_log(self, message: str):
         """Ghi nhật ký hệ thống, tự động che mật khẩu RTSP nếu có."""
         ts = time.strftime("%H:%M:%S")
@@ -1477,9 +1555,10 @@ class MultiCameraManager:
 
     def start_camera(self, cam_id: str):
         if cam_id in self.workers:
-            self.workers[cam_id].config.enabled = True
-            self._persist_camera_config(self.workers[cam_id].config)
-            self.workers[cam_id].start()
+            worker = self.workers[cam_id]
+            worker.config.enabled = True
+            worker.start()
+            self._persist_camera_configs_async([worker.config])
 
     def pause_camera(self, cam_id: str):
         if cam_id in self.workers:
@@ -1676,27 +1755,27 @@ class MultiCameraManager:
         if mode == "Low Resource":
             self.settings.imgsz = 320
             self.settings.capture_width = 380
-            self.settings.display_width = 360
+            self.settings.display_width = 640
             self.settings.frame_skip = 3
             self.settings.target_fps_per_cam = 15
-            self.settings.jpeg_quality = 65
+            self.settings.jpeg_quality = 78
             self.settings.ui_refresh_sec = 0.5
         elif mode == "High Performance":
             self.settings.imgsz = 640
             self.settings.capture_width = 640
-            self.settings.display_width = 540
+            self.settings.display_width = 1280
             self.settings.frame_skip = 1
             self.settings.target_fps_per_cam = 30
-            self.settings.jpeg_quality = 82
+            self.settings.jpeg_quality = 90
             self.settings.ui_refresh_sec = 0.3
         else:
             mode = "Balanced"
             self.settings.imgsz = 416
             self.settings.capture_width = 480
-            self.settings.display_width = 420
+            self.settings.display_width = 960
             self.settings.frame_skip = 2
             self.settings.target_fps_per_cam = 24
-            self.settings.jpeg_quality = 72
+            self.settings.jpeg_quality = 85
             self.settings.ui_refresh_sec = 0.2
         self.performance_preset = mode
         self.add_log(
@@ -1806,11 +1885,13 @@ class MultiCameraManager:
         for cid in assigned_ids:
             worker = self.workers[cid]
             worker.config.enabled = True
-            self._persist_camera_config(worker.config)
             if worker.status == "ERROR" and not worker.running:
                 worker.status = "DISCONNECTED"
                 worker.lifecycle_state = "STOPPED"
             worker.start()
+        self._persist_camera_configs_async(
+            [self.workers[cid].config for cid in assigned_ids]
+        )
         snaps = self.get_selected_snapshots(target_ids)
         return {
             "requested": target_ids,

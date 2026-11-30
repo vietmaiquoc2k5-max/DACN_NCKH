@@ -84,6 +84,7 @@ class TemporalVerifier:
         exclusion_zones: Optional[List[Tuple[float, float, float, float]]] = None,
         feature_threshold: float = 0.0,
         max_missing_frames: Optional[int] = None,
+        allow_static_fire: bool = False,
     ):
         self.window_size_n = max(2, int(window_size_n))
         self.confirm_frames_k = max(1, min(int(confirm_frames_k), self.window_size_n))
@@ -94,6 +95,7 @@ class TemporalVerifier:
         self.exclusion_zones: List[Tuple[float, float, float, float]] = exclusion_zones or []
         self.feature_threshold = max(0.0, float(feature_threshold))
         self.max_missing_frames = int(max_missing_frames) if max_missing_frames is not None else self.window_size_n
+        self.allow_static_fire = bool(allow_static_fire)
 
         self.frame_history: deque = deque(maxlen=self.window_size_n)
         self.label_history: deque = deque(maxlen=self.window_size_n)
@@ -113,6 +115,7 @@ class TemporalVerifier:
         suspect_frames_k: int,
         cooldown_sec: float,
         feature_threshold: Optional[float] = None,
+        allow_static_fire: Optional[bool] = None,
     ):
         """Cập nhật động tham số cửa sổ trượt k/N và thời gian giãn cách cảnh báo."""
         new_n = max(2, int(window_size_n))
@@ -126,6 +129,8 @@ class TemporalVerifier:
         self.cooldown_sec = max(0.0, float(cooldown_sec))
         if feature_threshold is not None:
             self.feature_threshold = max(0.0, float(feature_threshold))
+        if allow_static_fire is not None:
+            self.allow_static_fire = bool(allow_static_fire)
 
     def reset(self):
         """Đặt lại hoàn toàn trạng thái bộ xác minh khi khởi động lại hoặc kết nối lại camera."""
@@ -268,6 +273,10 @@ class TemporalVerifier:
 
     def _passes_feature_gate(self, trk: TrackState, has_external_features: bool) -> bool:
         """Kiểm tra track có vượt qua ngưỡng biến động thời gian để xác nhận cảnh báo hay không."""
+        # Video-test clips may contain a stationary flame; repeated detections in
+        # their K/N window are sufficient for that explicitly selected test mode.
+        if str(trk.label).upper() == "FIRE" and self.allow_static_fire:
+            return True
         if self.feature_threshold <= 0.0:
             return True
         if trk.feature_scores:

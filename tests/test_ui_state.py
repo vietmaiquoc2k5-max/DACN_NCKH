@@ -6,6 +6,7 @@ from src.ui_state import (
     event_ai_confirmation_label,
     event_operator_handling_label,
     format_display_timestamp,
+    normalize_preview_layout_count,
     visible_preview_ids,
 )
 
@@ -23,6 +24,14 @@ def test_preview_layout_only_selects_visible_camera_ids(layout_count):
 def test_preview_layout_rejects_unsupported_count():
     with pytest.raises(ValueError, match="Unsupported camera preview layout"):
         visible_preview_ids(["CAM-01"], 6)
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [(None, 4), ("9", 9), (1, 1), (6, 4), ("invalid", 4)],
+)
+def test_preview_layout_count_normalizes_cleared_or_unsupported_values(value, expected):
+    assert normalize_preview_layout_count(value) == expected
 
 
 @pytest.mark.parametrize(
