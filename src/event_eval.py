@@ -630,14 +630,12 @@ def max_cardinality_min_cost_matching(
     for j in range(n):
         add_edge(m + j, sink, 1, 0.0)
 
-    BIG_REWARD = 10_000.0
     for i in range(m):
         for j in range(n):
             c = cost_matrix[i][j]
             if c is not None:
-                add_edge(i, m + j, 1, float(c) - BIG_REWARD)
+                add_edge(i, m + j, 1, float(c))
 
-    flow = 0
     while True:
         dist = [float("inf")] * num_nodes
         prev_node = [-1] * num_nodes
@@ -663,7 +661,8 @@ def max_cardinality_min_cost_matching(
                         queue.append(e.to)
                         in_queue[e.to] = True
 
-        if dist[sink] >= -BIG_REWARD / 2.0:
+        # Augment at any reachable cost to maximize cardinality before minimizing delay.
+        if prev_node[sink] == -1:
             break
 
         curr = sink
@@ -674,8 +673,6 @@ def max_cardinality_min_cost_matching(
             rev_idx = graph[p][e_idx].rev
             graph[curr][rev_idx].cap += 1
             curr = p
-
-        flow += 1
 
     matches: list[tuple[int, int]] = []
     for i in range(m):
