@@ -17,3 +17,7 @@ GitHub CI checkout dc8c4f1451907c3128d6835840a85195533c61f8 có tree trùng cand
 ## V5
 
 PR #4 đã merged, RC e7962431 có cùng patch test V4, môi trường và log được kiểm lại. [Báo cáo V5](SECURITY_AND_RELEASE_CLOSURE_REPORT.md) là trạng thái hiện tại. Không dùng thời điểm V4 để suy ra kết quả triển khai thật.
+
+## V6
+
+[Trạng thái phát hành cập nhật](SECURITY_AND_RELEASE_CLOSURE_REPORT.md) phản ánh archive/restore, tài liệu Office và kết quả staging trên 3643d511. GitHub main đã đổi UI sau snapshot V5. Không áp kết quả V6 cho mã mới trên main.

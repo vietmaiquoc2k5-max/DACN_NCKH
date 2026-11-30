@@ -164,5 +164,16 @@
       "external_service",
       "stability"
     ]
+  },
+  "v6": {
+    "rc_sha": "3643d51121bc0782f580735bf5271547ca09591c",
+    "receipt": "validation/V6_STAGING_EXECUTION_RECEIPT.json",
+    "archive_restore_verified": 6,
+    "human_publication_approval": false,
+    "reported_soak_status": "RUNNING",
+    "scientific_gate": "BLOCKED",
+    "phase_3_eligible": false,
+    "op": "PROVISIONAL",
+    "official_far": null
   }
 }

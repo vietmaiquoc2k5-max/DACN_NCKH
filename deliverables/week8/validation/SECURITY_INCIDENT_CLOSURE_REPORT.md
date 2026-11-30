@@ -28,3 +28,9 @@ Tra cứu [tham chiếu cấu hình MediaMTX](https://mediamtx.org/docs/referenc
 Ưu tiên thay/thu hồi và kiểm trust. Chủ repo quyết định có cần làm sạch lịch sử theo rủi ro còn lại hay không. Nếu duyệt, lập inventory các branch, tag, PR ref, release/artifact/cache và các fork/clone, khóa ghi trong cửa sổ bảo trì, giữ backup hạn chế và lập bảng đối chiếu SHA cũ/mới cho bằng chứng khoa học. Dùng clone quản trị riêng và quy trình GitHub để lọc path đã duyệt, kiểm lại refs và tránh tái đưa lịch sử cũ. Phối hợp chủ fork, yêu cầu cộng tác viên đồng bộ từ lịch sử sạch và liên hệ GitHub Support khi PR/cache còn lưu tham chiếu thuộc phạm vi hỗ trợ. Kiểm lại từ clone mới, ghi những phần không kiểm soát được. Không thể bảo đảm xóa bản sao của bên thứ ba. [Quy trình GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)
 
 V5 chỉ chuẩn bị quy trình và thu bằng chứng chỉ đọc. Không tạo khóa mới, thay cấu hình dịch vụ, truy cập endpoint ngoài hoặc rewrite lịch sử.
+
+## V6 • Staging local đã xác minh
+
+MediaMTX v1.21.4, FFmpeg/FFprobe 9.0.2. TLS 1.3 trên loopback qua SAN 127.0.0.1; hostname sai bị từ chối. Public fingerprint SHA-256: b50de70411263c73ddbc8e25d0a51859781fcaeb3ee1d2b989479d819885cc21. Cặp khóa/chứng thư mới tương thích; fingerprint khác cert lịch sử; Windows ACL chỉ user chạy hiện tại và SYSTEM. Tệp key nằm trong temp_pytest ignored, check-ignore exit 0, không tracked. Handshake kiểm TLS riêng, các luồng đo dùng RTSP TCP plaintext trên loopback. Tiến trình preflight đã dừng. Không đọc khóa cũ, không đổi trust production.
+
+Staging đã được cấp khóa mới. ROTATION_PENDING và OLD_KEY_USAGE NOT_VERIFIED vẫn áp dụng ngoài staging. HISTORY_REMEDIATION_PENDING và RELEASE_SECURITY_BLOCKED giữ nguyên. [Receipt V6](V6_STAGING_EXECUTION_RECEIPT.json).

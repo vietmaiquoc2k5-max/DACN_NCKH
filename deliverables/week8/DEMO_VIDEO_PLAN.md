@@ -13,3 +13,7 @@
 | 3:20–4:00 | FPS từng luồng, dừng và slide giới hạn | Ghi số thực đo cùng backend. Đánh dấu rõ file replay, RTSP giả lập hay camera thật. Nêu gate BLOCKED và OP PROVISIONAL. |
 
 Checklist trước ghi hình: checkout cô lập, video được duyệt, DB riêng, chặn đường gửi thật, che URI/token/GPS, đóng app ngoài. Checklist sau ghi hình: rà từng cảnh và âm thanh, ghi SHA video/checkpoint và thông số quay, xuất MP4 theo quy định trường. Dùng nhãn “minh họa” ở các cảnh mock. Kịch bản đã soạn, chưa có bản ghi hoặc biên nhận diễn tập.
+
+## Chuẩn bị ghi V6
+
+Demo vẫn PENDING_RECORDING. Dùng bốn nguồn tổng hợp từ staging, hiển thị nhãn SIMULATED_RTSP. Quay startup rồi Connect, chọn lưới 4, ngắt và reconnect một nguồn, ACK/lịch sử SQLite, Disconnect. Nếu cần sự kiện minh họa, dùng event fixture và ghi rõ synthetic/mock; không minh họa như detector đã nhận ra cháy thật. Chèn số đo luồng chậm nhất cùng backend và cảnh báo ngưỡng GPU chưa đạt. Ảnh điện thoại chờ đích và giờ được duyệt; trong bản quay demo nội bộ có thể trình bày mock với nhãn rõ. Không chụp credentials, host riêng, tọa độ hoặc nhãn GT. Khi có các clip đã duyệt, dựng 3–5 phút theo timeline trên rồi dùng ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 và SHA-256. Chưa có file demo đã quay.

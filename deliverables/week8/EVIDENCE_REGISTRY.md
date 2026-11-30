@@ -34,3 +34,7 @@ E11 [provenance CI](validation/RC_GIT_PROVENANCE.json), E12 [suite gốc](valida
 ## V5 — bằng chứng quản trị, riêng với khoa học
 
 E15 [trạng thái sự cố](validation/SECURITY_INCIDENT_CLOSURE_REPORT.md), E16 [checksum và custody sáu tệp](validation/APPROVED_STORAGE_MANIFEST.csv), E17 [checklist MT5](validation/DEPLOYMENT_ACCEPTANCE_CHECKLIST.md). Tất cả chờ duyệt riêng. Không thay Gate, OP, dataset hoặc GT.
+
+## V6
+
+E18 [receipt runtime STAGING](validation/V6_STAGING_EXECUTION_RECEIPT.json) gồm TLS loopback, 4 stream mô phỏng, ONNX, CUDA, Telegram mock và snapshot soak. E19 [manifest restore local](validation/APPROVED_STORAGE_MANIFEST.csv). Hai nguồn là biên nhận kỹ thuật, không thay GROUND TRUTH, Operating Point hay khoa học MT3.

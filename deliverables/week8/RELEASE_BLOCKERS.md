@@ -9,3 +9,7 @@
 ## V5
 
 Rotation pending, tình trạng dùng khóa cũ chưa xác minh. 0/6 tệp có kho hạn chế được duyệt và restore receipt. Xem [báo cáo sự cố](validation/SECURITY_INCIDENT_CLOSURE_REPORT.md) và [quyết định công bố](validation/PUBLICATION_DECISION_MATRIX.csv). CI và pytest không thay thế các quyết định này.
+
+## V6
+
+Staging TLS và local restore 6/6 đã có bằng chứng. Quản trị viên vẫn phải xác nhận thu hồi/thay khóa và client trust ngoài staging. Chủ dữ liệu chưa duyệt công bố hoặc untrack. GPU theo luồng dưới mục tiêu trong phép đo RTSP mô phỏng. Soak chưa kết thúc tại snapshot, phone receipt chưa được phép. Xem [receipt V6](validation/V6_STAGING_EXECUTION_RECEIPT.json).

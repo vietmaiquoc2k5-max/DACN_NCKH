@@ -38,3 +38,7 @@ Mở [hồ sơ RC](RELEASE_CANDIDATE_REPORT.md) và [môi trường cô lập](v
 ## V5 • Bàn giao có kiểm soát
 
 Xem [trạng thái đóng sự cố và phát hành](SECURITY_AND_RELEASE_CLOSURE_REPORT.md), [ma trận quyền công bố](validation/PUBLICATION_DECISION_MATRIX.csv) và [checklist MT5](validation/DEPLOYMENT_ACCEPTANCE_CHECKLIST.md). PR #4 đã merge vào main. Stage, publish và archive chưa được phê duyệt.
+
+## V6 • Hiện vật và kiểm chứng
+
+[Báo cáo DOCX](FINAL_SCIENTIFIC_REPORT.docx), [slide PPTX có ghi chú](DEFENSE_PRESENTATION.pptx), [receipt V6](validation/V6_STAGING_EXECUTION_RECEIPT.json), [kết quả MT5 staging](validation/DEPLOYMENT_ACCEPTANCE_CHECKLIST.md). Archive local đã kiểm khôi phục 6/6, chưa duyệt công bố. Chỉ truy cập các đường dẫn staging/receipt nếu có quyền máy local.

@@ -30,3 +30,11 @@ V5 làm việc tại D:/workspace/DACN_NCKH_week8_rc, nhánh week8/rc-7d6cb0ac. 
 ## Duyệt cần có
 
 Quản trị viên xác nhận lịch sử triển khai và client trust, phê duyệt thay khóa/cert và ghi biên nhận retirement. Chủ dữ liệu và bảo mật duyệt kho hạn chế, quyền cho từng tệp và bản restore đúng hash. Người phụ trách MT5 cấp staging, nguồn, runtime và điện thoại được phép. GVHD duyệt số liệu, tài liệu và nghĩa vụ còn mở. Lê Minh Thiên đối chiếu mô hình và IEEE, Mai Quốc Việt kiểm GT/quyền footage và điều phối demo. Chưa có commit, push, merge, untrack hoặc phát hành trong V5.
+
+## Cập nhật V6 • 2026-11-30T11:54:21.590157+00:00
+
+RC 3643d51121bc0782f580735bf5271547ca09591c, main c24d7cefcef76ac31dd13004fdc606963ee0b71f (đã đổi UI sau snapshot V5), fix-4 giữ 80ccf6ae. Thử nghiệm V6 chỉ gắn RC. Không ghép lịch sử.
+
+**Phát hành BLOCKED.** Staging TLS xác minh, chưa chứng minh khóa production cũ đã ngừng. Copy và restore đã xác minh 6/6 trong kho NTFS chỉ user/SYSTEM, quyền công bố/untrack còn chờ. GPU RTSP mô phỏng 4.82–5.57 FPS ở luồng chậm nhất, dưới mục tiêu 15. CPU ONNX adapter 8.06–8.15 FPS ở luồng chậm nhất trong staging ngắn, vượt 5 FPS phạm vi này. Soak RUNNING tại snapshot, phone receipt chưa chạy. Gate BLOCKED, OP PROVISIONAL, FAR chính thức undefined. MT1–MT5 và ngưỡng chính thức giữ nguyên.
+
+Tài liệu bổ sung [DOCX chỉnh sửa](FINAL_SCIENTIFIC_REPORT.docx) và [PPTX 8 slide kèm notes](DEFENSE_PRESENTATION.pptx) đã mở lại được. IEEE PDF/source giữ nguyên. Demo PENDING_RECORDING và GVHD chưa ký. [Receipt thực thi](validation/V6_STAGING_EXECUTION_RECEIPT.json).

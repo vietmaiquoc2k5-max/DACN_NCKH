@@ -1,6 +1,6 @@
 # Checklist nghiệm thu vận hành MT5
 
-**BLOCKED/NOT_RUN.** Chưa có bốn nguồn staging được phép, MediaMTX/cấu hình HTTPS/RTSPS đã duyệt, GPU/export runtime và đích Telegram thật. Các lần smoke fixture và benchmark PyTorch local là bằng chứng phạm vi riêng. Chỉ chạy các bước dưới sau duyệt endpoint, giờ vận hành và quyền footage.
+**Nghiệm thu production BLOCKED.** Checklist ban đầu và kết quả staging V6 được tách riêng bên dưới. Chưa có nguồn camera thật và đích Telegram được phép. Các lần smoke fixture và benchmark PyTorch local là bằng chứng phạm vi riêng. Chỉ chạy các bước dưới sau duyệt endpoint, giờ vận hành và quyền footage.
 
 | Bước | Cách chạy sau khi có điều kiện | Biên nhận và ngưỡng |
 |---|---|---|
@@ -21,3 +21,11 @@ Lệnh soak mẫu để người vận hành điền secret qua môi trường v
 ~~~
 
 Người vận hành thiết lập FIREWATCH_RTSP_HOSTS theo host được duyệt. Kiểm đường dẫn runtime/checkpoint và chính sách Telegram trước khi khởi chạy. Chưa chạy lệnh mẫu này.
+
+## V6 • Kết quả đã chạy
+
+- 4/4 nguồn H.264 320×240/15 FPS tổng hợp publish/read. Runtime CPU PyTorch giữ worker qua refresh, tracker/verifier riêng, một nguồn reconnect 4.52 s, ba nguồn còn lại tiếp tục, Disconnect và cleanup đạt. SQLite lưu event bơm thử. Luồng chậm nhất CPU PyTorch 2.00 FPS trong 15.03 s.
+- ONNX CPU adapter trên RTSP mô phỏng: luồng chậm nhất 8.06–8.15 FPS, vượt 5 FPS trong **hai cửa sổ thử ngắn**, chưa xác nhận deployment. CUDA FP16 worker chuẩn: 4.82–5.57 FPS, **dưới 15 FPS**. Queue giới hạn 1; có frame drop và GPU utilization mẫu thấp. Chưa profile để quy nguyên nhân duy nhất cho decode, lịch chạy worker hoặc dùng chung detector. Hai phép đo RTSP dùng chung publisher với soak đang chạy. Không so với tensor-only như cùng hệ thống.
+- ONNX parity 4 tensor cố định, max |Δ| 0.00125122; NMS cùng output rỗng trên 4 tensor, probe dương synthetic riêng đạt. ORT CPU được pin, không fallback. OpenVINO không chạy.
+- Mock sendPhoto: FIRE/SMOKE, event/camera, confidence, ảnh bytes và thời điểm đã kiểm. Location fixture không GPS, chưa xác minh, không có link Maps trong caption theo hợp đồng. Một assertion lúc đầu giả định link cho địa chỉ-only và định dạng 92%; chạy lại theo hợp đồng, exit 0. Không thực hiện phone receipt.
+- Soak 7.200 giây **RUNNING tại snapshot**, chương trình thu số mẫu đang tiếp diễn. Đã ghi ngắt và phục hồi publisher. Chưa có thời lượng cuối hoặc chứng nhận đủ 2 giờ. Theo dõi supervisor receipt và stability_summary trong output ignored. [Receipt và lệnh](V6_STAGING_EXECUTION_RECEIPT.json).

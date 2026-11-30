@@ -24,3 +24,7 @@ Commit đề xuất: `docs(week8): finalize research deliverables and acceptance
 ## V5
 
 [Đóng sự cố và phát hành](SECURITY_AND_RELEASE_CLOSURE_REPORT.md) cập nhật refs, bản archive chờ duyệt và các mục MT5. Vẫn giữ bản IEEE đã kiểm, demo chờ quay và chữ ký chờ duyệt.
+
+## V6
+
+Xem [trạng thái đóng và phát hành](SECURITY_AND_RELEASE_CLOSURE_REPORT.md). Đã chạy staging TLS, RTSP mô phỏng, ONNX parity, benchmark CUDA/CPU và Telegram mock. Đã xuất DOCX/PPTX. Soak chưa có kết quả cuối tại snapshot. Chưa có receipt trên điện thoại. Không chạy Phase 3. Không chạy lại regression V4 để thay số lịch sử.
