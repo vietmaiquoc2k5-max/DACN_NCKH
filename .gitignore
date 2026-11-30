@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
+temp_pytest/
 .mypy_cache/
 .ruff_cache/
 .coverage
@@ -29,6 +30,8 @@ ENV/
 
 # Runtime data
 alerts.db
+alerts.db-shm
+alerts.db-wal
 alerts/
 
 # Large datasets & raw archives (keep datasets/vn_dataset tracked on Git)
@@ -363,3 +366,13 @@ $RECYCLE.BIN/
 # ============================================================
 # END FIREWATCH WEEK 8 LOCAL DEVELOPMENT ARTIFACTS
 # ============================================================
+# MediaMTX generated TLS material (exposed files must never be reused)
+auto.key
+auto.crt
+.tools/mediamtx/*.key
+.tools/mediamtx/*.crt
+
+# Local Telegram diagnostic outputs (tracked already; remove from index separately)
+/telegram_test_error.txt
+/telegram_test_result.txt
+

@@ -15,10 +15,17 @@ import os
 import sys
 import time
 import base64
+import re
+import json
+import sqlite3
+import logging
+import math
+from contextlib import closing
 import threading
 from pathlib import Path
 from collections import deque
 from typing import Dict, List, Optional, Tuple, Any
+from urllib.parse import urlsplit
 
 import cv2
 import numpy as np
@@ -31,12 +38,16 @@ from src.config import (
     mask_rtsp_credentials,
     infer_source_type,
 )
-from src.detector import SharedFireSmokeDetector
+from src.detector import InferenceStatus, SharedFireSmokeDetector
 from src.temporal_verifier import TemporalVerifier, DetectionBox
 from src.bytetrack_adapter import ByteTrackAdapter
 from src.temporal_features import TemporalFeatureExtractor
 from src.database import EventDatabase
 from alert_manager import AlertManager
+from src.telegram_alerts import TelegramAlertDispatcher, utc_now
+from src.notifications import NotificationManager
+
+LOGGER = logging.getLogger(__name__)
 
 
 def encode_bgr_to_jpeg_b64(bgr_img: np.ndarray, quality: int = 72) -> str:
@@ -318,10 +329,14 @@ class CameraStreamWorker:
         event_db: EventDatabase,
         settings: SystemSettings,
         log_callback=None,
+        telegram_alerts: Optional[TelegramAlertDispatcher] = None,
+        notification_manager: Optional[NotificationManager] = None,
     ):
         self.config = config
         self.detector = detector
         self.event_db = event_db
+        self.telegram_alerts = telegram_alerts
+        self.notification_manager = notification_manager
         self.settings = settings
         self.log_callback = log_callback
 
@@ -353,11 +368,47 @@ class CameraStreamWorker:
         self.stop_event = threading.Event()
         self.lifecycle_lock = threading.RLock()
         self.lock = threading.Lock()
+        self.pipeline_counters = {
+            # Legacy totals are retained; detector_inference_calls now counts
+            # actual API attempts, including bounded lock-busy outcomes.
+            "capture_frames_skipped_sampling": 0,
+            "inference_requests": 0,
+            "inference_skipped_rate_limit": 0,
+            "inference_skipped_out_of_order_timestamp": 0,
+            "temporal_timestamp_fallbacks": 0,
+            "inference_attempts": 0,
+            "inference_completed": 0,
+            "inference_skipped_busy": 0,
+            "inference_unavailable": 0,
+            "inference_invalid_input": 0,
+            "inference_errors": 0,
+            "inference_frames_processed": 0,
+            "detector_inference_calls": 0,
+            "detector_output_detections": 0,
+            "tracker_calls": 0,
+            "tracker_input_detections": 0,
+            "tracker_output_tracks": 0,
+            "temporal_verifier_calls": 0,
+            "temporal_input_tracks_detections": 0,
+            "temporal_confirmation_outputs": 0,
+            "event_evaluation_calls": 0,
+            "confirmed_events": 0,
+        }
+        self._last_inference_error_log_at = 0.0
 
         # Chỉ số FPS đọc khung hình và FPS suy luận model riêng biệt
         self.capture_fps: float = 0.0
         self.inference_fps: float = 0.0
+        self.display_fps: float = 0.0
         self.infer_ms: float = 0.0
+        self.end_to_end_latency_ms: float = 0.0
+        self.inference_frames: int = 0
+        self.dropped_frames: int = 0
+        self.queue_depth: int = 0
+        self._inference_ticks = deque(maxlen=50)
+        self._display_ticks = deque(maxlen=100)
+        self._displayed_by_client: Dict[str, int] = {}
+        self.displayed_frames = 0
         self.last_update_ts: float = 0.0
         self.last_update_str: str = "--:--:--"
         self.disconnected_at_str: str = time.strftime("%H:%M:%S")
@@ -366,6 +417,13 @@ class CameraStreamWorker:
         self.reconnect_attempts: int = 0
         self.resolution_str: str = "N/A"
         self.latest_raw_bgr: Optional[np.ndarray] = None
+        # Same-frame acquisition clock; monotonic seconds are used only for
+        # durations inside this process (never persisted as calendar time).
+        self.latest_capture_monotonic: float = 0.0
+        self.last_successful_inference_monotonic: Optional[float] = None
+        self.max_inference_gap_seconds: float = 0.0
+        self.frame_age_at_inference_ms: float = 0.0
+        self._last_temporal_timestamp: Optional[float] = None
 
         # Trạng thái phát hiện hiện tại
         self.alert_level: str = "SAFE"  # "SAFE" | "SUSPECT" | "FIRE" | "CONN_ERROR"
@@ -404,6 +462,15 @@ class CameraStreamWorker:
     def _start(self, reconnecting: bool = False):
         """Khởi chạy kết nối camera (tách biệt luồng đọc khung hình và luồng suy luận YOLO)."""
         with self.lock:
+            if getattr(self.detector, "model_loaded", True) is False:
+                detail = getattr(self.detector, "error_message", "") or "A valid fire/smoke checkpoint is not loaded."
+                self.running = False
+                self.status = "ERROR"
+                self.lifecycle_state = "ERROR"
+                self.error_detail = str(detail)
+                self._set_placeholder("ERROR", self.error_detail)
+                self._log(f"Camera connect rejected: {self.error_detail}")
+                return
             if self.config.source_type == "UNASSIGNED" or (
                 self.config.source_type != "WEBCAM" and not str(self.config.source).strip()
             ):
@@ -428,6 +495,17 @@ class CameraStreamWorker:
             self.reconnect_attempts = 0
             self.frame_count = 0
             self.last_inferred_frame_id = 0
+            self.inference_frames = 0
+            self.dropped_frames = 0
+            self.queue_depth = 0
+            self.inference_fps = 0.0
+            self.infer_ms = 0.0
+            self.end_to_end_latency_ms = 0.0
+            self._inference_ticks.clear()
+            self.last_successful_inference_monotonic = None
+            self.max_inference_gap_seconds = 0.0
+            self.frame_age_at_inference_ms = 0.0
+            self._last_temporal_timestamp = None
             self.latest_raw_bgr = None
             self.status = "RECONNECTING" if reconnecting else "CONNECTING"
             self.lifecycle_state = self.status
@@ -437,8 +515,12 @@ class CameraStreamWorker:
             self.tracker.reset()
             self.features_extractor.reset()
             self.infer_event.clear()
-            self.thread = threading.Thread(target=self._run_loop, daemon=True)
-            self.infer_thread = threading.Thread(target=self._infer_loop, daemon=True)
+            self.thread = threading.Thread(
+                target=self._run_loop, name=f"firewatch-capture-{self.config.cam_id}", daemon=True
+            )
+            self.infer_thread = threading.Thread(
+                target=self._infer_loop, name=f"firewatch-inference-{self.config.cam_id}", daemon=True
+            )
             self.thread.start()
             self.infer_thread.start()
         self._log(f"Đang kết nối nguồn [{self.config.source_type}]: {self.config.masked_source}")
@@ -463,18 +545,40 @@ class CameraStreamWorker:
 
     def _stop(self):
         """Ngắt kết nối hoàn toàn luồng camera và giải phóng VideoCapture, đưa về trạng thái STOPPED."""
+        shutdown_started = time.monotonic()
         self.running = False
         self.stop_event.set()
         self.paused = False
         self.infer_event.set()
         t = self.thread
-        if t and t.is_alive() and t is not threading.current_thread():
-            t.join(timeout=3.0)
         it = self.infer_thread
-        if it and it.is_alive() and it is not threading.current_thread():
-            it.join(timeout=5.0)
-        alive = [th for th in (t, it) if th and th.is_alive() and th is not threading.current_thread()]
-        if alive:
+        current_thread = threading.current_thread()
+        for thread, timeout in ((t, 3.0), (it, 5.0)):
+            if thread and thread.is_alive() and thread is not current_thread:
+                thread.join(timeout=timeout)
+
+        alive_threads = [
+            thread
+            for thread in (t, it)
+            if thread and thread.is_alive() and thread is not current_thread
+        ]
+        for thread in alive_threads:
+            thread.join(timeout=3.0)
+        alive_threads = [
+            thread
+            for thread in (t, it)
+            if thread and thread.is_alive() and thread is not current_thread
+        ]
+        if alive_threads:
+            LOGGER.error(
+                "camera_shutdown_timeout camera_id=%s source_type=%s status=%s elapsed_seconds=%.3f "
+                "alive_threads=%s",
+                self.config.cam_id,
+                self.config.source_type,
+                self.status,
+                time.monotonic() - shutdown_started,
+                [f"{thread.name}(ident={thread.ident})" for thread in alive_threads],
+            )
             raise RuntimeError("Camera shutdown timed out; retained thread handles for safe retry")
         self.thread = None
         self.infer_thread = None
@@ -584,7 +688,7 @@ class CameraStreamWorker:
 
     def _infer_loop(self):
         """Luồng suy luận YOLO bất đồng bộ: chạy song song với luồng đọc video để video luôn đạt 24-30 FPS."""
-        infer_fps_win = deque(maxlen=15)
+        last_inference_at = 0.0
         while self.running:
             self.infer_event.wait(timeout=0.05)
             self.infer_event.clear()
@@ -597,12 +701,32 @@ class CameraStreamWorker:
             with self.lock:
                 raw_frame = self.latest_raw_bgr
                 fid = self.frame_count
+                captured_at = self.latest_capture_monotonic
 
             if raw_frame is None or fid <= self.last_inferred_frame_id:
                 continue
 
             self.last_inferred_frame_id = fid
+            with self.lock:
+                self.pipeline_counters["inference_requests"] += 1
+            min_interval = 1.0 / max(1, min(60, int(self.config.inference_fps)))
+            now_perf = time.perf_counter()
+            if now_perf - last_inference_at < min_interval:
+                with self.lock:
+                    self.pipeline_counters["inference_skipped_rate_limit"] += 1
+                continue
+            last_inference_at = now_perf
             infer_input = raw_frame.copy()
+            inference_started_at = time.monotonic()
+            if not math.isfinite(captured_at) or captured_at <= 0:
+                captured_at = inference_started_at
+                with self.lock:
+                    self.pipeline_counters["temporal_timestamp_fallbacks"] += 1
+            if self._last_temporal_timestamp is not None and captured_at <= self._last_temporal_timestamp:
+                with self.lock:
+                    self.pipeline_counters["inference_skipped_out_of_order_timestamp"] += 1
+                continue
+            frame_age_ms = max(0.0, inference_started_at - captured_at) * 1000.0
 
             self.verifier.update_params(
                 window_size_n=self.settings.window_size_n,
@@ -612,20 +736,87 @@ class CameraStreamWorker:
                 feature_threshold=getattr(self.settings, "feature_threshold", 0.0),
             )
 
-            raw_boxes, new_infer_ms = self.detector.detect_frame(
-                infer_input,
-                conf_threshold=self.settings.conf_threshold,
-                imgsz=self.settings.imgsz,
-                non_blocking=False,
-            )
-            if raw_boxes is None or not self.running:
+            with self.lock:
+                self.pipeline_counters["inference_attempts"] += 1
+                self.pipeline_counters["detector_inference_calls"] += 1
+            try:
+                result = self.detector.detect_frame_result(
+                    infer_input,
+                    conf_threshold=self.settings.conf_threshold,
+                    imgsz=self.settings.imgsz,
+                    non_blocking=True,
+                )
+            except Exception as exc:
+                now_log = time.monotonic()
+                with self.lock:
+                    self.pipeline_counters["inference_errors"] += 1
+                if not self._last_inference_error_log_at or now_log - self._last_inference_error_log_at >= 30.0:
+                    LOGGER.error(
+                        "Camera %s detector inference failed (%s)",
+                        self.config.cam_id,
+                        type(exc).__name__,
+                    )
+                    self._last_inference_error_log_at = now_log
                 continue
+
+            with self.lock:
+                if result.status == InferenceStatus.BUSY:
+                    self.pipeline_counters["inference_skipped_busy"] += 1
+                elif result.status == InferenceStatus.UNAVAILABLE:
+                    self.pipeline_counters["inference_unavailable"] += 1
+                elif result.status == InferenceStatus.INVALID_INPUT:
+                    self.pipeline_counters["inference_invalid_input"] += 1
+                elif result.status == InferenceStatus.COMPLETED and result.detections is not None:
+                    self.pipeline_counters["inference_completed"] += 1
+                    self.pipeline_counters["detector_output_detections"] += len(result.detections)
+                else:
+                    self.pipeline_counters["inference_errors"] += 1
+                    result = None
+            if result is None:
+                now_log = time.monotonic()
+                if not self._last_inference_error_log_at or now_log - self._last_inference_error_log_at >= 30.0:
+                    LOGGER.error("Camera %s detector returned an invalid result", self.config.cam_id)
+                    self._last_inference_error_log_at = now_log
+                continue
+            if result.status != InferenceStatus.COMPLETED or not self.running:
+                continue
+            self._last_temporal_timestamp = captured_at
+            raw_boxes = result.detections
+            new_infer_ms = result.inference_ms
+            processed_at = time.monotonic()
+            with self.lock:
+                self.inference_frames += 1
+                self.pipeline_counters["inference_frames_processed"] += 1
+                self._inference_ticks.append(processed_at)
+                self.inference_fps = (
+                    round((len(self._inference_ticks) - 1) / max(1e-6, self._inference_ticks[-1] - self._inference_ticks[0]), 2)
+                    if len(self._inference_ticks) > 1 else 0.0
+                )
+                self.end_to_end_latency_ms = round(max(0.0, processed_at - captured_at) * 1000.0, 2)
+                if self.last_successful_inference_monotonic is not None:
+                    self.max_inference_gap_seconds = max(
+                        self.max_inference_gap_seconds,
+                        max(0.0, inference_started_at - self.last_successful_inference_monotonic),
+                    )
+                self.last_successful_inference_monotonic = inference_started_at
+                self.frame_age_at_inference_ms = round(frame_age_ms, 2)
+                self.dropped_frames = max(0, self.frame_count - self.inference_frames)
+                self.queue_depth = min(1, max(0, self.frame_count - fid))
 
             # 1. ByteTrack Association (gán track_id ổn định 2 giai đoạn)
             tracked_boxes = self.tracker.update(raw_boxes, frame=infer_input)
+            with self.lock:
+                self.pipeline_counters["tracker_calls"] += 1
+                self.pipeline_counters["tracker_input_detections"] += len(raw_boxes)
+                self.pipeline_counters["tracker_output_tracks"] += sum(1 for b in tracked_boxes if b.track_id > 0)
 
             # 2. Cập nhật Temporal Visual Features cho từng track
-            now_ts = time.time()
+            # Temporal calculations use the acquisition timestamp attached to
+            # this exact frame. Detector wait/inference time must not extend
+            # the observed event duration. For prerecorded sources this is
+            # playback acquisition time, not media PTS (backend PTS is not
+            # assumed reliable); event/database timestamps remain UTC wall time.
+            now_ts = captured_at
             feature_map = {}
             for b in tracked_boxes:
                 if b.track_id > 0:
@@ -647,15 +838,15 @@ class CameraStreamWorker:
                 feature_map=feature_map,
                 timestamp_sec=now_ts,
             )
+            with self.lock:
+                self.pipeline_counters["temporal_verifier_calls"] += 1
+                self.pipeline_counters["temporal_input_tracks_detections"] += len(tracked_boxes)
+                self.pipeline_counters["temporal_confirmation_outputs"] += len(ver_res.get("confirmed_track_ids", []))
+                self.pipeline_counters["event_evaluation_calls"] += 1
             valid_boxes = ver_res["valid_boxes"]
-            if new_infer_ms > 0:
-                infer_fps_win.append(1000.0 / new_infer_ms)
-            actual_infer_fps = float(sum(infer_fps_win) / len(infer_fps_win)) if infer_fps_win else 0.0
-
             with self.lock:
                 self.last_boxes = valid_boxes
                 self.infer_ms = round(new_infer_ms, 1)
-                self.inference_fps = round(actual_infer_fps, 1)
                 if self.status == "CONNECTED":
                     self.alert_level = ver_res["alert_level"]
                 self.primary_label = ver_res["primary_label"]
@@ -666,6 +857,8 @@ class CameraStreamWorker:
                 curr_cap_fps = self.capture_fps
 
             if ver_res["should_trigger_db_alert"]:
+                with self.lock:
+                    self.pipeline_counters["confirmed_events"] += 1
                 lbl = ver_res["primary_label"] or "FIRE"
                 conf_val = ver_res["max_confidence"]
                 snap_bgr = SharedFireSmokeDetector.draw_annotations(
@@ -677,14 +870,47 @@ class CameraStreamWorker:
                     exclusion_zones=self.config.exclusion_zones,
                     inplace=True,
                 )
-                self.event_db.record_event(
+                saved_event = self.event_db.record_event(
                     frame=snap_bgr,
                     camera_name=self.config.cam_id,
                     label=lbl,
                     confidence=conf_val,
                     alert_level=ver_res["alert_level"],
                     is_demo=0,
+                    event_confirmed_at=utc_now(),
                 )
+                # Snapshot camera location associated with this confirmed event
+                loc_snapshot = None
+                if self.notification_manager is not None:
+                    try:
+                        loc_snapshot = self.notification_manager.queue.snapshot_location(
+                            saved_event["id"], self.config.cam_id
+                        )
+                    except Exception as exc:
+                        LOGGER.debug("NotificationManager location snapshot failed for %s: %s", self.config.cam_id, exc)
+                else:
+                    try:
+                        from src.notifications import NotificationQueue
+                        loc_snapshot = NotificationQueue(self.event_db.db_path).snapshot_location(
+                            saved_event["id"], self.config.cam_id
+                        )
+                    except Exception as exc:
+                        LOGGER.debug("Direct location snapshot fallback failed for %s: %s", self.config.cam_id, exc)
+
+                saved_event["camera_display_name"] = self.config.name
+                saved_event["location"] = loc_snapshot
+
+                if self.telegram_alerts is not None and self.config.telegram_enabled:
+                    try:
+                        self.telegram_alerts.enqueue(saved_event)
+                    except Exception as exc:
+                        LOGGER.error("Failed to enqueue event %s to Telegram dispatcher: %s", saved_event.get("id"), exc)
+
+                if self.notification_manager is not None:
+                    try:
+                        self.notification_manager.enqueue_event(saved_event, self.config.cam_id)
+                    except Exception as exc:
+                        LOGGER.error("Failed to enqueue event %s to Web Push manager: %s", saved_event.get("id"), exc)
                 if not self.settings.mute_audio and self.config.cam_id not in self.event_db.alert_manager.acknowledged_cameras:
                     self.event_db.alert_manager.play_alarm(camera_name=self.config.cam_id)
                 self._log(
@@ -696,14 +922,12 @@ class CameraStreamWorker:
         """Vòng lặp đọc frame tốc độ cao (24-30 FPS), hoàn toàn không bị chặn bởi thời gian suy luận YOLO."""
         cap: Optional[cv2.VideoCapture] = None
         is_file: bool = False
-        capture_fps_win = deque(maxlen=25)
-        last_tick = time.perf_counter()
+        capture_ticks = deque(maxlen=25)
 
         try:
             while self.running:
                 if self.paused:
                     time.sleep(0.08)
-                    last_tick = time.perf_counter()
                     continue
 
                 # 1. Mở kết nối (hoặc tự kết nối lại khi mất tín hiệu)
@@ -777,7 +1001,6 @@ class CameraStreamWorker:
                         if self.alert_level == "CONN_ERROR":
                             self.alert_level = "SAFE"
                     self._log(f"Đã kết nối thành công ({self.config.masked_source}).")
-                    last_tick = time.perf_counter()
 
                 # 2. Đọc khung hình từ VideoCapture
                 loop_start = time.perf_counter()
@@ -819,9 +1042,10 @@ class CameraStreamWorker:
                             self._log("Mất tín hiệu hoặc kết thúc luồng video.")
                             break
 
-                self.frame_count += 1
+                next_frame_count = self.frame_count + 1
+                captured_at = time.monotonic()
                 fh, fw = frame.shape[:2]
-                if self.frame_count == 1 or self.frame_count % 30 == 0:
+                if next_frame_count == 1 or next_frame_count % 30 == 0:
                     self.resolution_str = f"{fw}x{fh}"
 
                 # Thu phóng khung hình xử lý cực nhanh bằng INTER_LINEAR, giới hạn cạnh dài nhất theo capture_width
@@ -837,20 +1061,27 @@ class CameraStreamWorker:
 
                 # Gửi khung hình mới cho luồng _infer_loop theo chu kỳ frame_skip mà không chặn luồng hiển thị
                 skip_n = max(1, int(self.settings.frame_skip))
+                should_infer = (next_frame_count % skip_n == 0) or (next_frame_count == 1)
                 with self.lock:
+                    self.frame_count = next_frame_count
                     self.latest_raw_bgr = proc_frame
+                    self.latest_capture_monotonic = captured_at
+                    self.queue_depth = min(1, max(0, self.frame_count - self.last_inferred_frame_id))
+                    if not should_infer:
+                        self.pipeline_counters["capture_frames_skipped_sampling"] += 1
                     valid_boxes = list(self.last_boxes)
                     curr_alert_level = self.alert_level if self.alert_level != "CONN_ERROR" else "SAFE"
 
-                if (self.frame_count % skip_n == 0) or (self.frame_count == 1):
+                if should_infer:
                     self.infer_event.set()
 
                 # Tính FPS đọc khung hình (capture_fps)
                 now_perf = time.perf_counter()
-                dt = max(1e-4, now_perf - last_tick)
-                last_tick = now_perf
-                capture_fps_win.append(1.0 / dt)
-                actual_capture_fps = float(sum(capture_fps_win) / len(capture_fps_win))
+                capture_ticks.append(now_perf)
+                actual_capture_fps = (
+                    (len(capture_ticks) - 1) / max(1e-6, capture_ticks[-1] - capture_ticks[0])
+                    if len(capture_ticks) > 1 else 0.0
+                )
 
                 # Vẽ bounding box mới nhất lên bản sao hiển thị
                 disp_canvas = proc_frame.copy()
@@ -924,6 +1155,8 @@ class CameraStreamWorker:
                 "masked_source": self.config.masked_source,
                 "webcam_index": self.config.webcam_index,
                 "enabled": self.config.enabled,
+                "telegram_enabled": self.config.telegram_enabled,
+                "inference_target_fps": self.config.inference_fps,
                 "auto_reconnect": self.config.auto_reconnect,
                 "status": self.status,  # "CONNECTED" | "DISCONNECTED" | "RECONNECTING" | "ERROR" | "PAUSED"
                 "lifecycle_state": self.lifecycle_state,  # "STOPPED" | "CONNECTING" | "RUNNING" | "RECONNECTING" | "ERROR" | "PAUSED"
@@ -932,7 +1165,27 @@ class CameraStreamWorker:
                 "fps": self.capture_fps,
                 "capture_fps": self.capture_fps,
                 "inference_fps": self.inference_fps,
+                "display_fps": self.display_fps,
                 "infer_ms": self.infer_ms,
+                "end_to_end_latency_ms": self.end_to_end_latency_ms,
+                "temporal_clock_semantics": "capture_monotonic; prerecorded inputs use playback acquisition time, not media PTS",
+                "captured_frames": self.frame_count,
+                "processed_frames": self.inference_frames,
+                # Lifetime totals since this worker instance was created.
+                "inference_accounting": dict(self.pipeline_counters),
+                "inference_busy_ratio": round(
+                    self.pipeline_counters["inference_skipped_busy"] /
+                    max(1, self.pipeline_counters["inference_attempts"]), 4
+                ),
+                "last_successful_inference_age_seconds": (
+                    round(max(0.0, time.monotonic() - self.last_successful_inference_monotonic), 3)
+                    if self.last_successful_inference_monotonic is not None else None
+                ),
+                "max_inference_gap_seconds": round(self.max_inference_gap_seconds, 3),
+                "frame_age_at_inference_ms": self.frame_age_at_inference_ms,
+                "dropped_frames": self.dropped_frames,
+                "queue_depth": self.queue_depth,
+                "displayed_frames": self.displayed_frames,
                 "resolution": self.resolution_str,
                 "last_update_str": self.last_update_str,
                 "disconnected_at_str": self.disconnected_at_str,
@@ -960,6 +1213,23 @@ class CameraStreamWorker:
                 "reconnect_attempts": self.reconnect_attempts,
             }
 
+    def record_displayed_frame(self, client_id: str, frame_id: int) -> None:
+        """Record client display acknowledgment without doing image encoding."""
+        with self.lock:
+            previous = self._displayed_by_client.get(client_id, 0)
+            if frame_id > previous:
+                self._displayed_by_client[client_id] = frame_id
+                self._display_ticks.append(time.perf_counter())
+                self.displayed_frames += 1
+                if len(self._display_ticks) > 1:
+                    elapsed = self._display_ticks[-1] - self._display_ticks[0]
+                    self.display_fps = round((len(self._display_ticks) - 1) / max(1e-6, elapsed), 2)
+
+    def remove_display_client(self, client_id: str) -> None:
+        """Release per-client display accounting after a WebSocket closes."""
+        with self.lock:
+            self._displayed_by_client.pop(client_id, None)
+
 
 class MultiCameraManager:
     """Bộ điều phối trung tâm quản lý 9 luồng camera (bố cục 3x3), Detector dùng chung và SQLite."""
@@ -969,6 +1239,7 @@ class MultiCameraManager:
         db_path: str = "alerts.db",
         model_path: str = "best.pt",
         auto_assign_videos: bool = True,
+        detector: Optional[SharedFireSmokeDetector] = None,
     ):
         self.start_time = time.time()
         self.performance_preset = "Balanced"
@@ -976,11 +1247,15 @@ class MultiCameraManager:
         self.settings = SystemSettings(model_path=model_path)
         self.alert_manager = AlertManager(db_path=db_path)
         self.event_db = EventDatabase(alert_manager=self.alert_manager, db_path=db_path)
-        self.detector = SharedFireSmokeDetector(
+        self.telegram_alerts = TelegramAlertDispatcher(db_path=db_path)
+        self.notification_manager = NotificationManager(db_path=db_path)
+        self.detector = detector or SharedFireSmokeDetector(
             model_path=self.settings.model_path,
             conf_threshold=self.settings.conf_threshold,
             imgsz=self.settings.imgsz,
         )
+        self._model_switch_lock = threading.Lock()
+        self._model_switch_status: Dict[str, Any] = {"state": "idle"}
 
         self.logs: deque = deque(maxlen=100)
         self.log_lock = threading.Lock()
@@ -988,6 +1263,9 @@ class MultiCameraManager:
         self.camera_configs: List[CameraConfig] = get_default_9_cameras(
             auto_assign_videos=auto_assign_videos
         )
+        self.camera_restore_errors: List[Dict[str, str]] = []
+        self._initialize_camera_config_table()
+        self._restore_camera_configs()
         self.workers: Dict[str, CameraStreamWorker] = {}
         for cfg in self.camera_configs:
             self.workers[cfg.cam_id] = CameraStreamWorker(
@@ -996,6 +1274,8 @@ class MultiCameraManager:
                 event_db=self.event_db,
                 settings=self.settings,
                 log_callback=self.add_log,
+                telegram_alerts=self.telegram_alerts,
+                notification_manager=self.notification_manager,
             )
 
         self.add_log("Khởi tạo trung tâm điều hành 9 Camera (3x3 Grid) thành công.")
@@ -1006,6 +1286,116 @@ class MultiCameraManager:
             )
         else:
             self.add_log(f"⚠️ CẢNH BÁO MODEL: {model_info['error']}")
+
+    def _initialize_camera_config_table(self) -> None:
+        """Create the additive camera configuration table without touching event history."""
+        with closing(sqlite3.connect(self.event_db.db_path, timeout=10)) as conn, conn:
+            conn.execute("PRAGMA busy_timeout=10000")
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute("""CREATE TABLE IF NOT EXISTS cameras (
+                camera_id TEXT PRIMARY KEY, name TEXT NOT NULL, source_type TEXT NOT NULL,
+                source TEXT NOT NULL, webcam_index INTEGER NOT NULL DEFAULT 0,
+                enabled INTEGER NOT NULL DEFAULT 1, auto_reconnect INTEGER NOT NULL DEFAULT 1,
+                inference_fps INTEGER NOT NULL DEFAULT 8, exclusion_zones TEXT NOT NULL DEFAULT '[]',
+                telegram_enabled INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+
+    def _resolve_persisted_source(self, source_type: str, source_reference: str, webcam_index: int) -> str:
+        """Resolve a safe source reference only in memory when restoring a camera."""
+        if source_type == "WEBCAM":
+            return str(webcam_index)
+        if source_type == "IP_CAMERA" and source_reference.startswith("env:"):
+            variable = source_reference[4:]
+            if not re.fullmatch(r"[A-Z][A-Z0-9_]{0,127}", variable):
+                raise ValueError("Invalid environment reference (expected env:VARIABLE_NAME)")
+            resolved = os.getenv(variable, "").strip()
+            if not resolved:
+                raise ValueError(f"Environment reference {variable} is not configured")
+            parsed = urlsplit(resolved)
+            allowed = {host.strip().lower() for host in os.getenv("FIREWATCH_RTSP_HOSTS", "").split(",") if host.strip()}
+            if parsed.scheme not in ("rtsp", "rtsps") or not parsed.hostname or parsed.hostname.lower() not in allowed:
+                raise ValueError("Referenced RTSP URL is invalid or its hostname is not allowlisted")
+            return resolved
+        if source_type == "IP_CAMERA":
+            parsed = urlsplit(source_reference)
+            if parsed.username is not None or parsed.password is not None:
+                raise ValueError("Inline RTSP credentials are forbidden; use env:VARIABLE_NAME")
+            allowed = {host.strip().lower() for host in os.getenv("FIREWATCH_RTSP_HOSTS", "").split(",") if host.strip()}
+            if parsed.scheme not in ("rtsp", "rtsps") or not parsed.hostname:
+                raise ValueError("IP camera source must be an RTSP or RTSPS URL")
+            if parsed.hostname.lower() not in allowed:
+                raise ValueError("RTSP host is not present in FIREWATCH_RTSP_HOSTS")
+        return source_reference
+
+    def _restore_camera_configs(self) -> None:
+        """Restore persisted camera settings while leaving all capture workers stopped."""
+        with closing(sqlite3.connect(self.event_db.db_path, timeout=10)) as conn, conn:
+            columns = {row[1] for row in conn.execute("PRAGMA table_info(cameras)")}
+            if "telegram_enabled" not in columns:
+                conn.execute("ALTER TABLE cameras ADD COLUMN telegram_enabled INTEGER NOT NULL DEFAULT 1")
+            rows = conn.execute("""SELECT camera_id,name,source_type,source,webcam_index,enabled,
+                auto_reconnect,inference_fps,exclusion_zones,telegram_enabled FROM cameras ORDER BY camera_id""").fetchall()
+        by_id = {cfg.cam_id: cfg for cfg in self.camera_configs}
+        for row in rows:
+            camera_id, name, source_type, source_ref, device, enabled, reconnect, fps, zones_json, telegram_enabled = row
+            try:
+                if not re.fullmatch(r"CAM-\d{2,}", str(camera_id)):
+                    raise ValueError("Invalid camera id; expected CAM- followed by at least two digits")
+                zones = json.loads(zones_json or "[]")
+                if not isinstance(zones, list):
+                    raise ValueError("Exclusion zones must be a list")
+                resolved = self._resolve_persisted_source(source_type, source_ref, int(device))
+                cfg = by_id.get(camera_id)
+                if cfg is None:
+                    cfg = CameraConfig(cam_id=camera_id, name=name, source=resolved, source_reference=source_ref,
+                                       source_type=source_type, webcam_index=int(device), enabled=bool(enabled),
+                                       inference_fps=int(fps), exclusion_zones=[tuple(z) for z in zones],
+                                       telegram_enabled=bool(telegram_enabled))
+                    self.camera_configs.append(cfg)
+                    by_id[camera_id] = cfg
+                else:
+                    cfg.name = name
+                    cfg.source = resolved
+                    cfg.source_reference = source_ref
+                    cfg.source_type = source_type
+                    cfg.webcam_index = int(device)
+                    cfg.enabled = bool(enabled)
+                    cfg.auto_reconnect = bool(reconnect)
+                    cfg.inference_fps = max(1, min(60, int(fps)))
+                    cfg.exclusion_zones = [tuple(z) for z in zones]
+                    cfg.telegram_enabled = bool(telegram_enabled)
+            except Exception as exc:
+                safe_error = mask_rtsp_credentials(str(exc))
+                self.camera_restore_errors.append({"camera_id": str(camera_id), "error": safe_error})
+                self.add_log(f"Camera configuration {camera_id} restore failed: {safe_error}")
+
+    def _persist_camera_config(self, cfg: CameraConfig) -> bool:
+        """Persist only the safe source reference, never a resolved credential URL."""
+        source_ref = cfg.source_reference or cfg.source
+        if cfg.source_type == "IP_CAMERA":
+            parsed = urlsplit(source_ref) if not source_ref.startswith("env:") else None
+            if parsed and (parsed.username is not None or parsed.password is not None):
+                self.add_log(f"{cfg.cam_id} settings were not persisted: authenticated RTSP sources require an environment reference.")
+                return False
+        try:
+            with closing(sqlite3.connect(self.event_db.db_path, timeout=10)) as conn, conn:
+                conn.execute("PRAGMA busy_timeout=10000")
+                conn.execute("""INSERT INTO cameras(camera_id,name,source_type,source,webcam_index,enabled,
+                    auto_reconnect,inference_fps,exclusion_zones,telegram_enabled,updated_at)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)
+                    ON CONFLICT(camera_id) DO UPDATE SET name=excluded.name,source_type=excluded.source_type,
+                    source=excluded.source,webcam_index=excluded.webcam_index,enabled=excluded.enabled,
+                    auto_reconnect=excluded.auto_reconnect,inference_fps=excluded.inference_fps,
+                    exclusion_zones=excluded.exclusion_zones,telegram_enabled=excluded.telegram_enabled,
+                    updated_at=CURRENT_TIMESTAMP""",
+                    (cfg.cam_id,cfg.name,cfg.source_type,source_ref,cfg.webcam_index,int(cfg.enabled),
+                     int(cfg.auto_reconnect),cfg.inference_fps,json.dumps(cfg.exclusion_zones),
+                     int(cfg.telegram_enabled)))
+            return True
+        except sqlite3.Error as exc:
+            self.add_log(f"Camera configuration {cfg.cam_id} could not be persisted ({type(exc).__name__}).")
+            return False
 
     def add_log(self, message: str):
         """Ghi nhật ký hệ thống, tự động che mật khẩu RTSP nếu có."""
@@ -1019,17 +1409,42 @@ class MultiCameraManager:
             return list(self.logs)[:limit]
 
     def switch_model(self, model_path: str) -> Dict[str, Any]:
-        """Chuyển đổi trực tiếp mô hình YOLO đang sử dụng cho toàn bộ 9 luồng camera."""
-        self.settings.model_path = model_path
-        ok = self.detector.load_model(model_path)
-        info = self.detector.get_model_info()
-        if ok:
-            self.add_log(
-                f"Đã chuyển sang model: {info['path']} trên {info.get('device', 'CPU')}"
-            )
-        else:
-            self.add_log(f"⚠️ Lỗi khi nạp model '{model_path}': {info.get('error')}")
-        return info
+        """Reload a shared YOLO model on a worker thread to keep the UI responsive."""
+        target = str(Path(model_path).resolve())
+        with self._model_switch_lock:
+            if self._model_switch_status.get("state") == "loading":
+                if self._model_switch_status.get("path") == target:
+                    return dict(self._model_switch_status)
+                return {**self._model_switch_status, "busy": True}
+            current_path = self.detector.resolved_path or self.detector.requested_path
+            current = str(Path(current_path).resolve()) if current_path else ""
+            if target == current and self.detector.model_loaded:
+                return {"state": "ready", "path": target, **self.detector.get_model_info()}
+            self._model_switch_status = {"state": "loading", "path": target}
+
+        def load_in_background() -> None:
+            try:
+                ok, message = self.detector.load_model(target)
+                info = self.detector.get_model_info()
+                if ok:
+                    self.settings.model_path = target
+                    self.add_log(f"Switched model to {info['path']} on {info.get('device', 'CPU')}")
+                    result = {"state": "ready", "path": target, "message": message, **info}
+                else:
+                    self.add_log(f"Model load failed for '{target}': {info.get('error')}")
+                    result = {"state": "error", "path": target, "message": info.get("error", message), **info}
+            except Exception as exc:
+                result = {"state": "error", "path": target, "message": str(exc)}
+                self.add_log(f"Model load failed for '{target}': {type(exc).__name__}")
+            with self._model_switch_lock:
+                self._model_switch_status = result
+
+        threading.Thread(target=load_in_background, name="firewatch-model-reload", daemon=True).start()
+        return self.get_model_switch_status()
+
+    def get_model_switch_status(self) -> Dict[str, Any]:
+        with self._model_switch_lock:
+            return dict(self._model_switch_status)
 
     def set_camera_enabled(self, cam_id: str, enabled: bool):
         """Bật hoặc tắt quyền kích hoạt của một camera độc lập."""
@@ -1038,11 +1453,32 @@ class MultiCameraManager:
             w.config.enabled = bool(enabled)
             if not enabled and w.running:
                 w.stop()
+            self._persist_camera_config(w.config)
             self.add_log(f"Đã chuyển trạng thái kích hoạt {cam_id} -> {'BẬT' if enabled else 'TẮT'}.")
+
+    def set_camera_telegram_enabled(self, cam_id: str, enabled: bool) -> None:
+        """Set the per-camera notification policy without changing detection."""
+        if cam_id not in self.workers:
+            raise ValueError(f"Unknown camera id: {cam_id}")
+        config = self.workers[cam_id].config
+        config.telegram_enabled = bool(enabled)
+        self._persist_camera_config(config)
+
+    def update_camera_inference_fps(self, cam_id: str, inference_fps: int) -> None:
+        """Persist the per-camera inference scheduling cap."""
+        if cam_id not in self.workers:
+            raise ValueError(f"Unknown camera id: {cam_id}")
+        fps = int(inference_fps)
+        if not 1 <= fps <= 60:
+            raise ValueError("inference_fps must be between 1 and 60")
+        worker = self.workers[cam_id]
+        worker.config.inference_fps = fps
+        self._persist_camera_config(worker.config)
 
     def start_camera(self, cam_id: str):
         if cam_id in self.workers:
             self.workers[cam_id].config.enabled = True
+            self._persist_camera_config(self.workers[cam_id].config)
             self.workers[cam_id].start()
 
     def pause_camera(self, cam_id: str):
@@ -1104,6 +1540,7 @@ class MultiCameraManager:
         enabled: Optional[bool] = None,
         auto_reconnect: Optional[bool] = None,
         auto_restart: bool = False,
+        source_reference: Optional[str] = None,
     ):
         """Lưu cấu hình mới cho một camera (che mật khẩu RTSP trong log)."""
         if cam_id not in self.workers:
@@ -1118,11 +1555,14 @@ class MultiCameraManager:
         else:
             w.config.source_type = infer_source_type(new_source)
 
+        safe_reference = str(source_reference if source_reference is not None else new_source).strip()
         if w.config.source_type == "WEBCAM":
             w.config.webcam_index = int(webcam_index)
             w.config.source = str(webcam_index)
+            w.config.source_reference = str(webcam_index)
         else:
-            w.config.source = new_source.strip()
+            w.config.source = self._resolve_persisted_source(w.config.source_type, safe_reference, int(webcam_index))
+            w.config.source_reference = safe_reference
 
         if enabled is not None:
             w.config.enabled = bool(enabled)
@@ -1134,6 +1574,7 @@ class MultiCameraManager:
         self.add_log(
             f"Đã lưu cấu hình {cam_id} [{w.config.source_type}]: '{w.config.name}' -> '{w.config.masked_source}'"
         )
+        self._persist_camera_config(w.config)
         if auto_restart:
             w.start()
         else:
@@ -1217,6 +1658,7 @@ class MultiCameraManager:
                 w.config.enabled = False
                 if w.running:
                     to_stop.append(w)
+            self._persist_camera_config(cfg)
 
         for w in to_stop:
             w.running = False
@@ -1255,7 +1697,7 @@ class MultiCameraManager:
             self.settings.frame_skip = 2
             self.settings.target_fps_per_cam = 24
             self.settings.jpeg_quality = 72
-            self.settings.ui_refresh_sec = 0.4
+            self.settings.ui_refresh_sec = 0.2
         self.performance_preset = mode
         self.add_log(
             f"Đã áp dụng chế độ hiệu năng '{mode}' (imgsz={self.settings.imgsz}, skip={self.settings.frame_skip}, target_fps={self.settings.target_fps_per_cam})"
@@ -1271,22 +1713,37 @@ class MultiCameraManager:
         auto_reconnect: bool = True,
         exclusion_zones: Optional[List[Tuple[float, float, float, float]]] = None,
         auto_start: bool = False,
+        inference_fps: int = 24,
+        camera_id: Optional[str] = None,
+        source_reference: Optional[str] = None,
+        telegram_enabled: bool = True,
     ) -> str:
         """Thêm một camera mới vào hệ thống và khởi tạo CameraStreamWorker độc lập."""
-        next_num = len(self.camera_configs) + 1
-        while f"CAM-{next_num:02d}" in self.workers:
-            next_num += 1
-        cam_id = f"CAM-{next_num:02d}"
+        if camera_id is not None:
+            if not re.fullmatch(r"CAM-\d{2,}", str(camera_id)):
+                raise ValueError("camera_id must match CAM- followed by at least two digits")
+            if camera_id in self.workers:
+                raise ValueError(f"Camera id already exists: {camera_id}")
+            cam_id = str(camera_id)
+        else:
+            next_num = 1
+            while f"CAM-{next_num:02d}" in self.workers:
+                next_num += 1
+            cam_id = f"CAM-{next_num:02d}"
         s_type = source_type if source_type in ("VIDEO_TEST", "WEBCAM", "IP_CAMERA") else infer_source_type(source)
-        src_str = str(webcam_index) if s_type == "WEBCAM" else source.strip()
+        safe_reference = str(source_reference if source_reference is not None else source).strip()
+        src_str = str(webcam_index) if s_type == "WEBCAM" else self._resolve_persisted_source(s_type, safe_reference, webcam_index)
 
         cfg = CameraConfig(
             cam_id=cam_id,
             name=name.strip() or cam_id,
             source=src_str,
+            source_reference=str(webcam_index) if s_type == "WEBCAM" else safe_reference,
+            telegram_enabled=bool(telegram_enabled),
             source_type=s_type,
             webcam_index=int(webcam_index) if s_type == "WEBCAM" else 0,
             enabled=bool(enabled),
+            inference_fps=max(1, min(60, int(inference_fps))),
             loop_video=True,
             auto_reconnect=bool(auto_reconnect),
             exclusion_zones=list(exclusion_zones) if exclusion_zones else [],
@@ -1298,8 +1755,11 @@ class MultiCameraManager:
             event_db=self.event_db,
             settings=self.settings,
             log_callback=self.add_log,
+            telegram_alerts=self.telegram_alerts,
+            notification_manager=self.notification_manager,
         )
         self.workers[cam_id] = worker
+        self._persist_camera_config(cfg)
         self.add_log(f"Đã thêm camera mới {cam_id} ({cfg.name}) -> {cfg.masked_source}")
         if auto_start and cfg.enabled:
             worker.start()
@@ -1313,6 +1773,8 @@ class MultiCameraManager:
         if w.running:
             w.stop()
         self.camera_configs = [c for c in self.camera_configs if c.cam_id != cam_id]
+        with closing(sqlite3.connect(self.event_db.db_path, timeout=10)) as conn, conn:
+            conn.execute("DELETE FROM cameras WHERE camera_id=?", (cam_id,))
         if cam_id in self.default_camera_ids:
             self.default_camera_ids = [c for c in self.default_camera_ids if c != cam_id]
             if not self.default_camera_ids and self.camera_configs:
@@ -1339,7 +1801,16 @@ class MultiCameraManager:
             if w.status == "ERROR" and not w.running:
                 w.status = "DISCONNECTED"
                 w.lifecycle_state = "STOPPED"
-        self.set_active_camera_selection(target_ids, auto_start=bool(assigned_ids))
+        # Connecting a chosen camera must not stop already-running cameras that
+        # are hidden by the current dashboard layout or another browser session.
+        for cid in assigned_ids:
+            worker = self.workers[cid]
+            worker.config.enabled = True
+            self._persist_camera_config(worker.config)
+            if worker.status == "ERROR" and not worker.running:
+                worker.status = "DISCONNECTED"
+                worker.lifecycle_state = "STOPPED"
+            worker.start()
         snaps = self.get_selected_snapshots(target_ids)
         return {
             "requested": target_ids,
@@ -1445,11 +1916,14 @@ class MultiCameraManager:
         w.stop()
         with w.lock:
             w.config.source = ""
+            w.config.source_reference = ""
             w.config.source_type = "UNASSIGNED"
             w.status = "DISCONNECTED"
             w.lifecycle_state = "STOPPED"
             w.error_detail = "Chưa gán nguồn camera. Hãy chọn Camera đang hoạt động hoặc gắn File Video để test."
             w._set_placeholder("DISCONNECTED", w.error_detail)
+        with closing(sqlite3.connect(self.event_db.db_path, timeout=10)) as conn, conn:
+            conn.execute("DELETE FROM cameras WHERE camera_id=?", (cam_id,))
         self.add_log(f"Đã gỡ nguồn khỏi {cam_id} (Trạng thái: Chưa gán nguồn).")
         return True
 
@@ -1464,6 +1938,11 @@ class MultiCameraManager:
         self.stop_all()
         self.alert_manager.reset_alarm_acknowledgment()
         self.add_log("Đã dừng giám sát toàn bộ camera (Tất cả trở về trạng thái STOPPED).")
+
+    def close(self) -> None:
+        """Release camera workers and background delivery resources."""
+        self.stop_all()
+        self.telegram_alerts.close(timeout=10.0)
 
     def acknowledge_event(
         self,
@@ -1518,6 +1997,7 @@ class MultiCameraManager:
             w.config.exclusion_zones = list(clean_zones)
             w.verifier.exclusion_zones = list(clean_zones)
         self.add_log(f"Đã cập nhật {len(clean_zones)} vùng loại trừ ROI cho {cam_id}.")
+        self._persist_camera_config(w.config)
 
     def set_default_cameras(self, cam_ids: List[str]):
         """Thiết lập danh sách camera mặc định khi khởi động trung tâm chỉ huy."""

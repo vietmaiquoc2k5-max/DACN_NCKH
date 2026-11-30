@@ -1,0 +1,83 @@
+"""Pure UI state helpers that keep preview selection separate from camera workers."""
+
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+from typing import Iterable, List
+
+
+PREVIEW_LAYOUTS = (1, 4, 9)
+_VIETNAM_TIMEZONE = ZoneInfo("Asia/Ho_Chi_Minh")
+
+
+def visible_preview_ids(camera_ids: Iterable[str], layout_count: int) -> List[str]:
+    """Return only the selected camera IDs that fit in the requested preview grid.
+
+    This function deliberately has no camera manager dependency: changing the
+    visible grid can never start, stop, or recreate an inference worker.
+    """
+    if layout_count not in PREVIEW_LAYOUTS:
+        raise ValueError(f"Unsupported camera preview layout: {layout_count}")
+    return list(camera_ids)[:layout_count]
+
+
+def format_display_timestamp(value) -> str:
+    """Format a UTC database timestamp for display in Vietnam local time.
+
+    Naive database timestamps are UTC, matching the event and delivery writers.
+    The input is never mutated, so this helper is safe for display-only use.
+    """
+    if value is None or value == "":
+        return "Chưa rõ thời gian"
+    if isinstance(value, datetime):
+        parsed = value
+    else:
+        text = str(value).strip()
+        if not text:
+            return "Chưa rõ thời gian"
+        try:
+            parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        except (TypeError, ValueError):
+            return text
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(_VIETNAM_TIMEZONE).strftime("%H:%M:%S – %d/%m/%Y")
+
+
+def camera_lifecycle_info(snap, is_monitoring: bool):
+    """Map backend worker states to the dashboard's four connection colors."""
+    raw_status = str(snap.get("status", "DISCONNECTED")).upper()
+    lifecycle = str(snap.get("lifecycle_state", "STOPPED")).upper()
+
+    if raw_status == "CONNECTED":
+        return "RUNNING", "Đang giám sát", "fw-pill-running"
+    if raw_status == "ERROR" or lifecycle == "ERROR":
+        return "ERROR", "Lỗi kết nối", "fw-pill-error"
+    if raw_status == "RECONNECTING" or lifecycle == "RECONNECTING":
+        if lifecycle == "CONNECTING" or snap.get("reconnect_attempts", 0) == 0:
+            return "CONNECTING", "Đang kết nối", "fw-pill-connecting"
+        return "RECONNECTING", "Đang kết nối lại", "fw-pill-connecting"
+    if raw_status == "CONNECTING" or lifecycle == "CONNECTING":
+        return "CONNECTING", "Đang kết nối", "fw-pill-connecting"
+    if raw_status == "PAUSED" or lifecycle == "PAUSED":
+        return "PAUSED", "Đã tạm dừng", "fw-pill-stopped"
+    return "STOPPED", "Chưa kết nối", "fw-pill-stopped"
+
+
+def event_ai_confirmation_label(event) -> str:
+    """Describe the recorded AI verification level independently of operator handling."""
+    level = str(event.get("alert_level") or "").upper()
+    if level == "FIRE":
+        return "AI: Đã xác nhận"
+    if level == "SUSPECT":
+        return "AI: Nghi ngờ"
+    return "AI: Chưa xác nhận"
+
+
+def event_operator_handling_label(event) -> str:
+    """Describe only the persisted human workflow state."""
+    status = str(event.get("status") or "").upper()
+    return {
+        "UNREAD": "Người xử lý: Chờ xử lý",
+        "ACKNOWLEDGED": "Người xử lý: Đã xác nhận",
+        "DISMISSED": "Người xử lý: Đã bỏ qua",
+    }.get(status, "Người xử lý: Chưa rõ")
