@@ -36,8 +36,8 @@ class ModelInputs(unittest.TestCase):
             self.assertEqual(coco["annotations"][0]["category_id"],1)
             self.assertEqual([v["id"] for v in coco["categories"]],[0,1])
             from ultralytics.data.utils import img2label_paths
-            generated=Path((output/"train.txt").read_text().strip())
-            self.assertEqual(Path(img2label_paths([generated])[0]),p/rows[0]["label"])
+            generated=Path((output/"train.txt").read_text(encoding="utf-8").strip())
+            self.assertEqual(Path(img2label_paths([str(generated)])[0]),p/rows[0]["label"])
             displaced=p/"alternative.txt"
             displaced.write_bytes((p/rows[0]["label"]).read_bytes())
             rows[0]["label"]=displaced.name

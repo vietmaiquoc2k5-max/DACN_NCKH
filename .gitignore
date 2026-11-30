@@ -266,6 +266,10 @@ htmlcov/
 temp_pytest/
 pytestdebug.log
 
+# Windows executable build output
+/build/
+/dist/
+
 # Node.js development artifacts
 node_modules/
 .npm/

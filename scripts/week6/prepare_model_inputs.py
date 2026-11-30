@@ -50,7 +50,9 @@ def prepare(path, approval, protocol, root, output):
                     raise ValueError("Image geometry disagrees with the approved manifest")
                 decoded.verify()
             coco["images"].append(dict(id=imgid,file_name=image.relative_to(root).as_posix(),width=w,height=h))
-            images.append(image.as_posix())
+            # Ultralytics uses the platform path separator when mapping image
+            # paths to labels, so keep native separators in its list files.
+            images.append(str(image))
             for entry in label.read_text(encoding="utf-8-sig").splitlines():
                 if not entry.strip():continue
                 k,*coords=entry.split()
