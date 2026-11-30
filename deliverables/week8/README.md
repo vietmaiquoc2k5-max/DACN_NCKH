@@ -34,3 +34,7 @@ Trước khi mở dashboard chỉ bind localhost, dùng DB staging riêng và no
 ## Kiểm chứng V4
 
 Mở [hồ sơ RC](RELEASE_CANDIDATE_REPORT.md) và [môi trường cô lập](validation/RC_TEST_ENVIRONMENT.md). Gate/OP/pilot raw mà registry đánh dấu cục bộ vẫn ở kho gốc D:/workspace/DACN_NCKH hoặc kho hạn chế, chưa sao sang RC. Đọc lại qua máy có quyền và đối chiếu SHA-256 registry. Dùng loopback và fixtures được cấp trước chạy staging.
+
+## V5 • Bàn giao có kiểm soát
+
+Xem [trạng thái đóng sự cố và phát hành](SECURITY_AND_RELEASE_CLOSURE_REPORT.md), [ma trận quyền công bố](validation/PUBLICATION_DECISION_MATRIX.csv) và [checklist MT5](validation/DEPLOYMENT_ACCEPTANCE_CHECKLIST.md). PR #4 đã merge vào main. Stage, publish và archive chưa được phê duyệt.

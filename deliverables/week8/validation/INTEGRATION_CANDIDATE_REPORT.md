@@ -43,3 +43,7 @@ Regression cục bộ chờ duyệt worktree và lớp test. Xem [môi trường
 ## Xác minh V4
 
 [Git provenance](RC_GIT_PROVENANCE.json) xác nhận merge ref CI dc8c4f1451907c3128d6835840a85195533c61f8 có cùng tree 5c144d3b193dbad015c4a7b8742063513f2fd20d với 7d6cb0ac. [Targeted](RC_TARGETED_TEST_RESULTS.json) chạy các nhóm camera, tracker, temporal, matching, gate, cohort, SQLite, Telegram, security và domain adaptation. Smoke có refresh giữ worker và teardown. Báo cáo V3 ở trên là snapshot lịch sử trước chạy local.
+
+## V5 — commit RC
+
+PR #4 đã merge, main cùng tree với 7d6cb0ac, worktree RC e7962431. Patch fixture/hygiene khớp SHA-256 V4. Pip check exit 0 và freeze không chênh. Tái sử dụng log trước/sau đúng scope, không chạy suite lại khi chỉ đổi tài liệu. [Phương án tích hợp chọn lọc](../INTEGRATION_PLAN.md).

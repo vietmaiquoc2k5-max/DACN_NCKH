@@ -96,3 +96,7 @@ Chi tiết ở [CSV](TRACKED_ARTIFACT_REVIEW.csv). [Lệnh dự thảo](PROPOSED
 Gate và raw provenance đã lưu trong workspace/kho nội bộ hạn chế theo registry. Bằng chứng chưa qua duyệt không được mở allowlist công khai tự động. Với các metrics/biên nhận cần phát hành, yêu cầu chủ dữ liệu duyệt bản tổng hợp đã khử nhạy cảm và ngoại lệ đúng tên tệp. Các tệp đã tracked vẫn giữ nguyên ngay cả khi rule baseline match.
 
 Final worktree branch: week8/rc-7d6cb0ac. git status --short --untracked-files=all, git ls-files -ci --exclude-standard, git diff -- .gitignore, git diff --check và git diff --cached --exit-code đều exit 0. .gitignore +101/-1. Hai tệp test fixture đổi riêng. Sau regression đối chiếu lại tracked diff, tài liệu benchmark được phục hồi từ đúng blob HEAD và các hiện vật khoa học tracked giữ nguyên. Xem chính sách kho hạn chế tại docs/ARTIFACT_RETENTION_POLICY.md khi phân loại raw evidence.
+
+## V5 — kiểm tra lại trên commit RC
+
+V5 chạy lại 53 đường dẫn TC01–TC09 bằng git check-ignore -v --no-index, tất cả khớp. Index giữ nguyên, 3.937 tracked khớp ignore như V4. Gate receipt và benchmark audit vẫn theo chính sách kho hạn chế đã nêu. .gitignore không cần sửa thêm.

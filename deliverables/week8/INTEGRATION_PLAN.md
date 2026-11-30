@@ -11,3 +11,9 @@
 | 5. Release | Kiểm manifest chỉ chứa artifact được duyệt. Chụp receipt và checksum, xác nhận bản chạy/pin phiên bản trong README. | Giảng viên duyệt, maintainer cho phép thao tác Git. Rollback trỏ về baseline kỹ thuật, khôi phục DB staging từ bản sao nếu cần. |
 
 Phase 3 mở bằng biên nhận gate mới và phê duyệt khoa học riêng. Kế hoạch tích hợp không cấp quyền chạy Phase 3.
+
+## Cập nhật V5
+
+PR #4 đã merge vào 1f4fd02b. Main và 7d6cb0ac cùng tree. RC e7962431 có đúng ba thay đổi ngoài tài liệu: .gitignore, tests/test_scientific_validation_integrity.py, tests/test_week6_model_inputs.py. Hash diff ba tệp trùng patch V4. Fixture RTSP chuyển output vào temp và vẫn check trạng thái thiếu nguồn. Fixture ModelInputs giữ guard, thêm ca từ chối bên trong protected root và chạy Train/Val bên ngoài. Báo cáo benchmark tracked khớp blob HEAD.
+
+Giữa fix-4 và RC trùng 23 path tài liệu. 15 giống, 8 khác: EVIDENCE_REGISTRY.json, EVIDENCE_REGISTRY.md, FINAL_SCIENTIFIC_REPORT.md, README.md, RELEASE_FILE_MANIFEST.csv, WEEK8_COMPLETION_REPORT.md, validation/INTEGRATION_CANDIDATE_REPORT.md, validation/REGRESSION_RESULTS.json. Chọn bản RC/V5 trên cùng path vì có thêm biên nhận, không tạo bản thứ hai. Raw evidence giữ kho hạn chế theo manifest. Khi có phép tích hợp: dựng nhánh từ main, chọn ba thay đổi hygiene/fixture và tài liệu được duyệt theo nhóm A–E, kiểm scoped diff và replay các ca liên quan nếu mã hoặc môi trường đổi. Không merge RC nguyên trạng chỉ để lấy tài liệu.

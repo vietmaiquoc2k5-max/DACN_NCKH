@@ -148,5 +148,21 @@
     "official_far": null,
     "smoke_scope": "engineering fixture only",
     "scientific_artifact_custody": "original workspace or approved protected storage"
+  },
+  "v5": {
+    "rc_commit": "e7962431b3feb88477dc8dda66965010abd0abdc",
+    "main_commit": "1f4fd02bd7796ef033bec96d4684bf8c36ab3d87",
+    "gate": "BLOCKED",
+    "phase_3_eligible": false,
+    "operating_point": "PROVISIONAL",
+    "official_far": null,
+    "incident": "RELEASE_SECURITY_BLOCKED",
+    "approved_archives": 0,
+    "prior_full_pytest_passed": 741,
+    "prior_marker_exclusions": [
+      "hardware",
+      "external_service",
+      "stability"
+    ]
   }
 }

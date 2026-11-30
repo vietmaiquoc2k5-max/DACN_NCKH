@@ -20,3 +20,7 @@ Commit đề xuất: `docs(week8): finalize research deliverables and acceptance
 ## Cập nhật V4
 
 [Hồ sơ ứng viên](RELEASE_CANDIDATE_REPORT.md) ghi provenance CI tree trùng ứng viên, pytest targeted 210 đạt, suite gốc 740 đạt / 1 lỗi fixture và suite sau sửa 741 đạt / 5 skip / 4 deselect. Smoke fixture exit 0. Audit xác nhận private key trong lịch sử công khai và phạm vi công bố còn chặn.
+
+## V5
+
+[Đóng sự cố và phát hành](SECURITY_AND_RELEASE_CLOSURE_REPORT.md) cập nhật refs, bản archive chờ duyệt và các mục MT5. Vẫn giữ bản IEEE đã kiểm, demo chờ quay và chữ ký chờ duyệt.

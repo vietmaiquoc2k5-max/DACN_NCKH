@@ -5,3 +5,7 @@
 3. Chưa có live RTSP, soak, đo GPU hoặc CPU export và receipt ảnh điện thoại.
 4. Gate BLOCKED, Phase 3 bị chặn, OP PROVISIONAL. FAR chính thức undefined. MT1 BLOCKED/PARTIAL, MT2 PARTIAL, MT3 BLOCKED, MT4 pilot không đạt, MT5 PARTIAL.
 5. Demo PENDING_RECORDING. Affiliation và chữ ký GVHD chờ xác nhận.
+
+## V5
+
+Rotation pending, tình trạng dùng khóa cũ chưa xác minh. 0/6 tệp có kho hạn chế được duyệt và restore receipt. Xem [báo cáo sự cố](validation/SECURITY_INCIDENT_CLOSURE_REPORT.md) và [quyết định công bố](validation/PUBLICATION_DECISION_MATRIX.csv). CI và pytest không thay thế các quyết định này.

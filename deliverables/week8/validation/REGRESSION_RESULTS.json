@@ -76,5 +76,16 @@
     "baseline_full": "RC_FULL_REGRESSION_RESULTS.json",
     "post_fixture_patch": "RC_POST_FIX_RESULTS.json",
     "smoke": "RC_SMOKE_TEST_REPORT.md"
+  },
+  "v5": {
+    "rc_sha": "e7962431b3feb88477dc8dda66965010abd0abdc",
+    "test_execution": "REUSED_V4_AFTER_PATCH_AND_LOG_VERIFICATION",
+    "base_tested_sha": "7d6cb0ac38006d9028e0ce0fdc85c8297f766916",
+    "post_fixture_patch_sha256": "4e45293f8c83dab1c26adf6cd42b1e61eba27957ada5f662e2641cc6b9b93e66",
+    "pip_check_exit": 0,
+    "package_inventory_delta": 0,
+    "ignored_path_cases_rechecked": 53,
+    "new_pytest_execution": false,
+    "test_evidence": "RC_POST_FIX_RESULTS.json"
   }
 }

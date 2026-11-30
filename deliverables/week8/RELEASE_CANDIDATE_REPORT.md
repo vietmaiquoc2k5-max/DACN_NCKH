@@ -13,3 +13,7 @@ Lê Minh Thiên duyệt nguồn mô hình, số liệu, IEEE. Mai Quốc Việt 
 ## Kết quả đã chạy
 
 GitHub CI checkout dc8c4f1451907c3128d6835840a85195533c61f8 có tree trùng candidate. 66/66 audit và 387 đạt/3 skip trong 390 discovery. Số không cộng do có thể trùng. Local targeted 210 đạt/4 skip/1 deselect. Local full gốc 740 đạt/1 lỗi/5 skip/4 deselect. Sau bản vá fixture, specific 22 đạt, related 49 đạt/2 skip, full 741 đạt/5 skip/4 deselect. Smoke đã qua lifecycle và refresh với 6 frame fixture.
+
+## V5
+
+PR #4 đã merged, RC e7962431 có cùng patch test V4, môi trường và log được kiểm lại. [Báo cáo V5](SECURITY_AND_RELEASE_CLOSURE_REPORT.md) là trạng thái hiện tại. Không dùng thời điểm V4 để suy ra kết quả triển khai thật.

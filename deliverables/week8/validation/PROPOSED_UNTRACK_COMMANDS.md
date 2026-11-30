@@ -1,12 +1,5 @@
-# Lệnh dự thảo — chưa chạy
+# Danh sách gỡ khỏi index — HOLD
 
-Chỉ xem xét sau duyệt từng mục CSV và xác nhận kho lưu trữ. Lệnh thực hiện từ worktree ứng viên, gỡ khỏi index nhưng giữ tệp cục bộ. Quy tắc ignore không xóa public history.
+V5 thay danh sách lệnh dự thảo V4 bằng điều kiện phát hành có thể kiểm chứng. **Hiện đủ điều kiện đề xuất: 0/6.** Chưa có archive hạn chế được duyệt hoặc restore receipt. Không chạy các lệnh dự thảo V4.
 
-```powershell
-git rm --cached -- 'runs/benchmarks/week7/rtsp_phase2.db'
-git rm --cached -- 'runs/benchmarks/week7/rtsp_phase2_metrics.db'
-git rm --cached -- 'telegram_test_error.txt'
-git rm --cached -- 'telegram_test_result.txt'
-git rm --cached -- 'uploads/VN_POS_07.mp4'
-git rm --cached -- 'uploads/VN_POS_10.mp4'
-```
+Sáu đường dẫn xem tại [ma trận quyết định](PUBLICATION_DECISION_MATRIX.csv). Với từng dòng đã được chủ dữ liệu duyệt và restore đúng SHA-256/size, duyệt lại tham chiếu khoa học và thay bằng manifest/bản đã che khi cần. Sau đó lập lệnh riêng dạng `git rm --cached -- '<path được duyệt>'`, kiểm preview thay đổi index. Quyền chạy là quyết định riêng. Tệp trên lịch sử công khai vẫn cần phương án riêng.
