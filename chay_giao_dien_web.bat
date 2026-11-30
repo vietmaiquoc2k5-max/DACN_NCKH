@@ -1,13 +1,19 @@
 @echo off
-title AI Fire Sentinel - Web Dashboard
-echo ====================================================================
-echo   🚨 KICH HOAT HE THONG CANH BAO CHAY THONG MINH (WEB DASHBOARD) 🚨
-echo ====================================================================
-echo.
-echo [*] Dang khoi dong server Streamlit bang moi truong ao (.venv)...
-.venv\Scripts\python.exe -m streamlit run web_app.py
-if %errorlevel% neq 0 (
-    echo.
-    echo [X] Co loi xay ra khi chay chuong trinh.
+setlocal
+cd /d "%~dp0"
+title FireWatch - Web Dashboard
+
+if not exist ".venv\Scripts\python.exe" (
+    echo Chua co moi truong Python cua du an.
+    echo Hay chay cai_dat_moi_truong.bat truoc.
     pause
+    exit /b 1
+)
+
+".venv\Scripts\python.exe" -m streamlit run web_app.py
+if errorlevel 1 (
+    echo.
+    echo FireWatch dung do co loi. Kiem tra thong bao o tren.
+    pause
+    exit /b 1
 )
