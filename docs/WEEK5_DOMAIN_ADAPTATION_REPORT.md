@@ -126,7 +126,10 @@ Toàn bộ artifact đã được xuất xưởng và lưu trữ tại `runs/ben
 
 ---
 *Báo cáo được hoàn thành và nghiệm thu lúc 02:55 ngày 17/11/2026 trên môi trường GPU trạm nhận.*
-# Báo Cáo Nghiệm Thu Khoa Học Tuần 5 – Thích Nghi Miền (Domain Adaptation)
+
+---
+
+# Báo Cáo Nghiệm Thu Khoa Học Tuần 5 – Bản đối chiếu từ nhánh main
 
 **Đề tài:** Nghiên cứu ứng dụng computer vision để phát hiện và cảnh báo cháy từ hình ảnh camera giám sát  
 **Tác giả phụ trách:** Lê Minh Thiên (Chủ nhiệm đề tài – Mô hình phát hiện & Thích nghi miền), Mai Quốc Việt (Kỹ sư hệ thống & Dữ liệu)  

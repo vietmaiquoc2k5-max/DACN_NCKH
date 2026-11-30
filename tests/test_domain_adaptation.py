@@ -232,13 +232,7 @@ class TestMetricsAndSelection(unittest.TestCase):
         self.assertEqual(select_adapted_model([b,a])['selected'],b)
 
 
-if __name__=='__main__':
-    unittest.main()
 """Unit tests for Domain Adaptation module (Tuần 5 - MT4)."""
-import os
-import tempfile
-import unittest
-from pathlib import Path
 
 from src.domain_adaptation.prepare_replay_data import (
     sample_dfire_train,

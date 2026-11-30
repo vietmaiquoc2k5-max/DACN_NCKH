@@ -551,15 +551,24 @@ class CameraStreamWorker:
         self.paused = False
         self.infer_event.set()
         t = self.thread
-        if t and t.is_alive() and t is not threading.current_thread():
-            t.join(timeout=3.0)
         it = self.infer_thread
-        if it and it.is_alive() and it is not threading.current_thread():
-            it.join(timeout=5.0)
-        alive = [th for th in (t, it) if th and th.is_alive() and th is not threading.current_thread()]
-        if alive:
-            it.join(timeout=3.0)
-        alive_threads = [thread for thread in (t, it) if thread and thread.is_alive()]
+        current_thread = threading.current_thread()
+        for thread, timeout in ((t, 3.0), (it, 5.0)):
+            if thread and thread.is_alive() and thread is not current_thread:
+                thread.join(timeout=timeout)
+
+        alive_threads = [
+            thread
+            for thread in (t, it)
+            if thread and thread.is_alive() and thread is not current_thread
+        ]
+        for thread in alive_threads:
+            thread.join(timeout=3.0)
+        alive_threads = [
+            thread
+            for thread in (t, it)
+            if thread and thread.is_alive() and thread is not current_thread
+        ]
         if alive_threads:
             LOGGER.error(
                 "camera_shutdown_timeout camera_id=%s source_type=%s status=%s elapsed_seconds=%.3f "
@@ -1649,6 +1658,7 @@ class MultiCameraManager:
                 w.config.enabled = False
                 if w.running:
                     to_stop.append(w)
+            self._persist_camera_config(cfg)
 
         for w in to_stop:
             w.running = False
@@ -1656,8 +1666,6 @@ class MultiCameraManager:
             w.infer_event.set()
         for w in to_stop:
             w.stop()
-                    w.stop()
-            self._persist_camera_config(cfg)
 
         # Khởi chạy bất đồng bộ hoàn toàn không block luồng Streamlit (0ms delay)
         self.add_log(f"Đã cập nhật danh sách camera giám sát: {sorted(list(target_ids))}")
