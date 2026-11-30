@@ -1,0 +1,77 @@
+{
+  "run_id": "W8V4-20261130-7d6cb0ac",
+  "tested_sha": "7d6cb0ac38006d9028e0ce0fdc85c8297f766916",
+  "patch_sha256": "4e45293f8c83dab1c26adf6cd42b1e61eba27957ada5f662e2641cc6b9b93e66",
+  "scope": "Post-fixture patch",
+  "specific": {
+    "command": [
+      "D:\\workspace\\DACN_NCKH_week8_rc\\.venv-test\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "-ra",
+      "tests/test_week6_model_inputs.py",
+      "tests/test_scientific_validation_integrity.py"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 3.578,
+    "log_path": "temp_pytest\\v4_test\\post_fix_specific.log",
+    "log_sha256": "aad7ebc74f08ca6d94e5307c1d62e0ad7181533473913afc98c513a6883422a1",
+    "summary": "22 passed in 2.62s",
+    "passed": 22,
+    "failed": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "errors": 0,
+    "xfailed": 0,
+    "xpassed": 0
+  },
+  "related": {
+    "command": [
+      "D:\\workspace\\DACN_NCKH_week8_rc\\.venv-test\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "-ra",
+      "tests/test_week6_cohort.py",
+      "tests/test_week6_ablation_execution_guard.py",
+      "tests/test_week6_infrastructure.py",
+      "tests/test_week6_validation_verification.py"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 7.312,
+    "log_path": "temp_pytest\\v4_test\\post_fix_related.log",
+    "log_sha256": "1cb09ba73484faac8e843c454602088be9ca0011c8004b80b892edd130fbd52e",
+    "summary": "49 passed, 2 skipped in 6.31s",
+    "passed": 49,
+    "failed": 0,
+    "skipped": 2,
+    "deselected": 0,
+    "errors": 0,
+    "xfailed": 0,
+    "xpassed": 0
+  },
+  "full": {
+    "command": [
+      "D:\\workspace\\DACN_NCKH_week8_rc\\.venv-test\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-ra",
+      "--durations=20",
+      "-m",
+      "not hardware and not external_service and not stability"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 127.0,
+    "log_path": "temp_pytest\\v4_test\\post_fix_full.log",
+    "log_sha256": "9765f2773889f3175e46f5924c9de53ed70cb74f40bde4ae8ec346bff768a56f",
+    "summary": "===== 741 passed, 5 skipped, 4 deselected, 1 warning in 124.99s (0:02:04) =====",
+    "passed": 741,
+    "failed": 0,
+    "skipped": 5,
+    "deselected": 4,
+    "errors": 0,
+    "xfailed": 0,
+    "xpassed": 0
+  }
+}

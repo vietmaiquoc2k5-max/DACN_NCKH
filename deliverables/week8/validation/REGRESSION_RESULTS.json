@@ -1,0 +1,80 @@
+{
+  "run_id": "W8V3-20261130-7d6cb0ac",
+  "candidate_sha": "7d6cb0ac38006d9028e0ce0fdc85c8297f766916",
+  "tested_sha": null,
+  "status": "NOT_RUN",
+  "reason": "Waiting for candidate worktree and isolated pytest authorization; pytest and API dependencies are absent in the baseline interpreter.",
+  "static_ast": {
+    "files": 47,
+    "syntax_errors": 0,
+    "execution": false
+  },
+  "commands": [],
+  "exit_code": null,
+  "collected": null,
+  "passed": null,
+  "failed": null,
+  "skipped": null,
+  "deselected": null,
+  "errors": null,
+  "duration_seconds": null,
+  "log_paths": [],
+  "priority": [
+    "tests/test_camera_tracker_isolation.py",
+    "tests/test_temporal_verifier_bytetrack.py",
+    "tests/test_week4_event_eval.py",
+    "tests/test_week6_event_metrics.py",
+    "tests/test_validation_gate.py",
+    "tests/test_week6_cohort.py",
+    "tests/test_week7_camera.py",
+    "tests/test_week7_database.py",
+    "tests/test_telegram_location_alerts.py",
+    "tests/test_week7_api.py",
+    "tests/test_week7_dashboard.py",
+    "tests/test_week7_integration.py"
+  ],
+  "github_ci": {
+    "run_id": 46396331397,
+    "job_id": 141771159164,
+    "status": "completed",
+    "conclusion": "success",
+    "sha": "7d6cb0ac38006d9028e0ce0fdc85c8297f766916",
+    "environment": "GitHub Actions Linux, Python 3.10, FFmpeg",
+    "runner": "unittest",
+    "log_url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/actions/runs/46396331397/job/141771159164",
+    "note": "Counts are per step and can overlap. Exit 0 inferred from successful workflow steps and unittest OK summaries. No local regression.",
+    "steps": [
+      {
+        "command": "python -m unittest tests/test_video_audit_and_consistency.py tests/test_poisson_ci.py -v",
+        "exit_code": 0,
+        "ran": 66,
+        "passed": 66,
+        "failed": 0,
+        "skipped": 0,
+        "deselected": null,
+        "errors": 0,
+        "duration_seconds": 6.385
+      },
+      {
+        "command": "python -m unittest discover tests -p \"test_*.py\" -v",
+        "exit_code": 0,
+        "ran": 390,
+        "passed": 387,
+        "failed": 0,
+        "skipped": 3,
+        "deselected": null,
+        "errors": 0,
+        "duration_seconds": 92.544
+      }
+    ],
+    "actual_checkout_sha": "dc8c4f1451907c3128d6835840a85195533c61f8",
+    "matching_tree_sha": "5c144d3b193dbad015c4a7b8742063513f2fd20d"
+  },
+  "scope": "V3 historical receipt preserved; V4 execution recorded separately",
+  "v4": {
+    "targeted": "RC_TARGETED_TEST_RESULTS.json",
+    "baseline_full": "RC_FULL_REGRESSION_RESULTS.json",
+    "post_fixture_patch": "RC_POST_FIX_RESULTS.json",
+    "smoke": "RC_SMOKE_TEST_REPORT.md"
+  }
+}

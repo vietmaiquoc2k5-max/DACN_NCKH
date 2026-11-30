@@ -52,7 +52,6 @@ downloads/
 # Graphify generated files
 graphify-out/
 .graphify/
-**/graphify-out/
 
 # Generated run outputs: default deny; explicitly retain curated metadata.
 /runs/*
@@ -211,3 +210,104 @@ auto.crt
 /telegram_test_error.txt
 /telegram_test_result.txt
 
+# Week 8: third-party agent installations. Review specific custom-skill
+# exceptions separately. Project rules and workflows remain shareable.
+/.agents/skills/
+/.codex/skills/
+/.claude/skills/
+/.gemini/skills/
+/.cursor/skills/
+/.antigravity/skills/
+/.skills/
+
+# Per-agent local state; .agent/ is already excluded above.
+/.agents/cache/
+/.agents/memory/
+/.agents/sessions/
+/.codex/cache/
+/.codex/sessions/
+/.codex/memories/
+/.codex/memories_v2/
+/.codex/history.jsonl
+/.codex/log/
+/.codex/auth.json
+/.claude/cache/
+/.claude/projects/
+/.claude/settings.local.json
+/.claude/.credentials.json
+/.gemini/cache/
+/.gemini/tmp/
+/.gemini/oauth_creds.json
+/.cursor/cache/
+/.cursor/sessions/
+/.antigravity/cache/
+/.antigravity/sessions/
+/.superpowers/
+/.ui-ux-pro-max/
+
+# Additional Python and JavaScript local environments and caches.
+.venv-*/
+.venv_*/
+.tox/
+.nox/
+.hypothesis/
+.pytype/
+*.egg-info/
+.coverage.*
+node_modules/
+.npm/
+.npm-cache/
+.pnpm-store/
+.yarn/cache/
+.turbo/
+.parcel-cache/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local application state. Retain reviewable run summaries and fixtures.
+.alert-snapshots/
+/camera_snapshots/
+/alerts.db-journal
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite3-journal
+/runs/benchmarks/week7/**/rtsp_phase2.db
+/runs/benchmarks/week7/**/rtsp_phase2_metrics.db
+
+# Local secret stores; sanitized configuration templates remain trackable.
+!/.env.template
+/secrets/
+/credentials/
+/.streamlit/secrets.toml
+/.streamlit/secrets.local.toml
+/.envrc
+/.npmrc.local
+/.pypirc
+/id_rsa
+/id_ed25519
+/private_key.pem
+
+# Week 8 TeX intermediates only; preserve PDF, source, and regression logs.
+/deliverables/week8/**/*.aux
+/deliverables/week8/**/*.bbl
+/deliverables/week8/**/*.bcf
+/deliverables/week8/**/*.blg
+/deliverables/week8/**/*.fdb_latexmk
+/deliverables/week8/**/*.fls
+/deliverables/week8/**/*.synctex.gz
+/deliverables/week8/**/*.toc
+/deliverables/week8/**/*.lof
+/deliverables/week8/**/*.lot
+/deliverables/week8/**/*.xdv
+/deliverables/week8/**/*.dvi
+/deliverables/week8/**/IEEE_MANUSCRIPT.log
+
+# Office lock files and editor scratch output.
+~$*.docx
+~$*.pptx
+~$*.xlsx
+.~lock.*#
+*.temp

@@ -1,0 +1,208 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{cite}
+\usepackage{url}
+\title{FireWatch: Event-Level Smoke and Fire Verification for Multi-Camera Monitoring}
+\author{\IEEEauthorblockN{L\^e Minh Thi\^en and Mai Qu\'{\^o}c Vi\d{\^e}t}
+\IEEEauthorblockA{FireWatch Research Team\\Institutional affiliation pending confirmation}}
+\begin{document}
+\maketitle
+\begin{abstract}
+FireWatch combines frame-level smoke and fire detection with camera-local tracking and temporal verification. We distinguish image detection, video event scoring, adaptation to Vietnamese camera imagery, and operational performance. In a historical validation and negative-exposure artifact, the provisional operating point reduced false alarms per hour by 57.39\% with a mean event delay of 2.13\,s. The scientific gate remains blocked. In a single-seed adaptation pilot, replay increased Vietnamese imagery mAP at IoU 0.5 by 1.58 percentage points and decreased D-Fire mAP by 3.05 points. A historical four-file PyTorch benchmark recorded mean slowest-stream rates of 5.05 frames/s on CUDA and 1.39 frames/s on CPU. We delimit the populations represented by these observations and specify the remaining acceptance tests.
+\end{abstract}
+\begin{IEEEkeywords}
+smoke detection, fire detection, temporal verification, multi-camera monitoring, domain adaptation
+\end{IEEEkeywords}
+\section{Introduction}
+Smoke and flames evolve in space and time. Reflections, mist, glare, and background motion can generate detections that resemble early signs of fire. Reporting every positive observation as an incident risks repeated alerts and operator overload. Requiring more observations can reduce this noise while delaying genuine warnings or increasing misses. This trade-off motivates measurement at the level of a camera event rather than an individual image.
+ 
+FireWatch is a research prototype for RGB surveillance. The proposal \cite{proposal} asks whether image detectors reach useful accuracy, temporal verification reduces false alarms without excessive recall loss or delay, adaptation improves Vietnamese imaging performance while retaining accuracy on D-Fire, and a concurrent system meets stream and delivery constraints. Our contribution is an integrated pipeline and an evidence protocol connecting each metric to its population, configuration, backend, and revision. We report available historical results with the conditions still preventing official acceptance.
+\section{Related Work}
+D-Fire \cite{dfire} provides annotated images of fire and smoke. Video evaluation requires additional reference data, including onset times and a defensible denominator for negative coverage. Scene continuity introduces dependence between observations. Adding adjacent frames does not provide independent positive incidents. ByteTrack \cite{bytetrack} connects detections and tracks using staged association, including information in lower-scoring detections. FireWatch uses identities as input to a distinct event policy. A stable track can represent a persistent distractor, while weak observations can precede a clear fire. Tracking scores therefore cannot establish event recall.
+ 
+RT-DETR \cite{rtdetr} is a real-time transformer detector design in the proposed comparison alongside YOLO models. Its published benchmarks cannot establish FireWatch performance. Internal baselines include a color-and-motion rule pipeline and a frame classifier. Each raw output needs a defined conversion to the scoring unit. Bounding boxes are suitable for image overlap measurement, whereas a warning system needs incident identity, scope, and time.
+\section{Proposed Method}
+\begin{figure}[t]
+\centering
+\fbox{\begin{minipage}{0.86\columnwidth}\centering
+RTSP / webcam / approved video file\\
+$\downarrow$\\
+Frame detector $\rightarrow$ camera-local ByteTrack\\
+$\downarrow$\\
+Temporal verification $\rightarrow$ event grouping\\
+$\downarrow$\\
+Event history, dashboard, and notification queue
+\end{minipage}}
+\caption{FireWatch pipeline derived from the repository architecture.}
+\label{fig:pipeline}
+\end{figure}
+Fig.~\ref{fig:pipeline} distinguishes acquisition, detection, tracking, temporal verification, and delivery. The detector yields confidence, class, and bounding box observations. The tracker links observations within one camera. Given indicator $d_t$ for an eligible observation on a track, the temporal count is $S_t=\sum_{i=0}^{N-1}d_{t-i}$. The count gate requires $S_t\geq k$; the implementation also uses feature changes, configurable exclusions, and cooldown. Dropping observations changes what the window covers in wall time. Delay therefore needs measured timestamps instead of a calculation from the nominal frame rate.
+ 
+The historical provisional operating point uses confidence 0.35, a $3/8$ window, feature threshold 0.02, cooldown of 5\,s, and a maximum event gap of 2\,s \cite{op}. The values identify the historical artifact and are not independently locked. Results using this artifact do not authorize a gated run.
+ 
+Tracking state must remain camera-local even when inference resources are shared. A confirmed alert links an event identifier with its originating camera. A location snapshot preserves historical context when a camera is moved or renamed. Notification enqueue, provider acknowledgment, and phone receipt are distinct stages. MT5 is tied to observed phone receipt after verification.
+\section{Dataset and Experimental Setup}
+\subsection{Populations and annotation}
+D-Fire is the primary image-training source. The project requires at least 20 positive videos, five hours of valid negative footage with distractors, at least 1,000 manually annotated Vietnamese frames, and cross-review of 10\% of those annotations. Splits group by video. Exact hashing detects duplicate bytes but does not identify all derivatives. The manifest records group identity, split, and approved source lineage.
+ 
+Human annotators define event type and onset using a pinned rendition. Independent review and adjudication use the same clip and timebase. An onset outside the pinned clip requires investigation of the parent recording and cut. Negative exposure counts only approved and decodable footage. Detector-generated boxes can assist annotation; unreviewed outputs cannot serve as independent test truth. Public examples require authorization and de-identification.
+\subsection{Image-level evaluation}
+MT2 compares at least four detectors with two baselines. The D-Fire test target is mAP at IoU 0.5 of 0.75. Report per-class metrics and three-seed evaluation under consistent conditions. MT4 compares full fine-tuning, a frozen backbone, and frozen backbone with 20\% D-Fire replay. Evaluation on Vietnamese imagery and D-Fire uses the pinned baseline and measures both transfer and forgetting. The joint target requires a gain of at least five percentage points on Vietnamese mAP50 and a decline of at most two on D-Fire mAP50.
+\subsection{Event-level evaluation}
+Event matching uses common video and class identity and an explicit time tolerance. It assigns each reference and hypothesis at most once and accounts for duplicate alerts. For $M$ matches, $G$ reference events and $P$ predictions, instance recall is $M/G$ and precision $M/P$ when the denominators exist. F1 is their harmonic mean. Video-level recall uses a coarser unit. Delay is measured from reference onset to verification on matched incidents; a short mean delay may coexist with substantial misses.
+ 
+For $F$ false event alarms and $H$ admissible negative hours, FAR is $F/H$ for $H>0$. FAR and its confidence interval are undefined at zero exposure. Two pipelines share the denominator and clip scope. The interval should state the count model and acknowledge clustering by camera or video. MT3 requires at least 50\% FAR reduction, at most five percentage points of event recall loss, and mean delay of at most ten seconds. Tune on validation and freeze the setting before independent test.
+\subsection{Operational evaluation}
+MT5 requires four or more camera streams, at least 15 frames/s per GPU stream, at least five frames/s per CPU stream after supported export, and an image delivered to the phone within five seconds after confirmation. Testing records decoder, backend, per-stream throughput, queue drops, p95 latency, recovery, and resource use. Separate provider and phone timestamps are necessary. A two-hour staging soak should include a controlled loss of one stream to assess recovery and isolation.
+\section{Results and Discussion}
+\subsection{Evidence scope}
+The available gate receipt records \texttt{BLOCKED} and \texttt{phase\_3\_eligible=false} \cite{gate}. The Week 6 report records zero of five consensus positive events, zero of thirteen approved negative videos, and zero admissible seconds out of 18,000 required in its gate scope \cite{week6}. The temporal ablation was not run. This cohort differs from the historical provisional artifact in Table~\ref{tab:op}.
+\begin{table}[t]
+\caption{Historical provisional event observations \cite{op}.}
+\label{tab:op}
+\centering
+\begin{tabular}{lr}\hline
+Quantity & Historical value\\\hline
+Negative exposure & 7.2026 h\\
+False alarms per hour & 58.4511\\
+95\% FAR interval & [53.0003, 64.3103]\\
+FAR reduction vs.\ frame baseline & 57.39\%\\
+Event-instance recall & 0.7143\\
+Event F1 & 0.7576\\
+Video-level recall & 0.9583\\
+Mean delay & 2.13 s\\\hline
+\end{tabular}
+\end{table}
+The historical FAR reduction motivates a controlled comparison under approved conditions. The distinction between instance and video recall matters because one found incident can mask another missed incident in the same clip. The numbers in Table~\ref{tab:op} do not establish official MT3. For MT2, the Week 6 report refers to five runs across two YOLO architectures plus historical baselines. Repeated runs do not increase the number of distinct detectors. The full comparison with per-class and three-seed results is not established by these sources.
+\begin{table}[t]
+\caption{Single-seed adaptation pilot, mAP50 changes in percentage points \cite{pilot}.}
+\label{tab:pilot}
+\centering
+\begin{tabular}{lrr}\hline
+Strategy & Vietnamese & D-Fire\\\hline
+Frozen backbone & $-0.54$ & $-2.60$\\
+Full fine-tuning & $-0.12$ & $-4.02$\\
+Replay & $+1.58$ & $-3.05$\\\hline
+\end{tabular}
+\end{table}
+\subsection{Domain adaptation}
+Table~\ref{tab:pilot} compares three strategies against a 47.72\% Vietnamese and 83.88\% D-Fire baseline in a seed-42 pilot. Replay shows the only positive Vietnamese delta but falls short of both thresholds. The data do not estimate variation across seeds or certify an independent test outcome. Replication should preserve split membership and checkpoint lineage and log the effective replay ratio.
+\subsection{Engineering observations}
+The historical four-file PyTorch benchmark reports mean slowest-stream rates of 5.05 frames/s on CUDA and 1.39 on CPU \cite{week6}. Per-stream accounting keeps a fast source from masking starvation elsewhere. Local-file scope cannot establish RTSP or exported backend performance. Export was blocked by the environment. The error catalog had 60 candidates and zero verified entries. These entries support triage without supporting a validated failure taxonomy. Phone receipt and current candidate regression require separate receipts.
+\section{Limitations}
+Video onset is partly subjective and the same incident can look different across cameras. Correlation between repeated false alarms also limits the interpretation of count-based intervals. A small number of long recordings may dominate exposure. Camera-level sensitivity analysis would make the scope of aggregate results clearer. A single adaptation seed does not establish robustness. Hardware, decoding, source type, and scheduling constrain runtime applicability. Protected video, checkpoints, and private metadata require authorized access, so public release cannot carry each raw artifact. The historical benchmark revision and integration candidate require distinct identifiers.
+\section{Conclusion}
+FireWatch integrates camera-level acquisition and temporal confirmation with operator-facing events. Provisional results suggest a potential improvement in repeated alarms; the current gate precludes official confirmation. The adaptation pilot falls short of the joint thresholds. Deployment evidence is still limited to previously reported environments. Scientific acceptance requires cross-reviewed Ground Truth, approved negative exposure, and a validation-selected operating point frozen before test. Engineering acceptance requires an independently verified candidate and staging evidence. Every reproducible run should record revision, checkpoint hash, split manifest, device, backend, command, and exit code.
+\appendices
+\section{Reproducibility and Evidence Contract}
+The current source checkout and the reported integration candidate serve different purposes. The former preserves the working documents and local evidence, whereas the latter is the intended deployment verification target. A candidate test receipt should record the candidate hash, working-tree status, interpreter, dependency versions, backend, command, and exit status. It should identify all test selections, including cases deselected due to real hardware or external services. Historical results remain linked to the revision on their own receipt. A recent syntax check of the candidate is useful for screening but cannot stand in for execution of its regressions.
+ 
+\begin{table}[t]
+\caption{Evidence required to interpret each measurement.}
+\label{tab:provenance}
+\centering
+\begin{tabular}{p{0.22\columnwidth}p{0.62\columnwidth}}\hline
+Measurement & Minimum artifact identity\\\hline
+Detection & Checkpoint hash, split manifest, per-class metric summary, backend and seed.\\
+Event & Clip hash, annotated onset, matcher configuration, prediction logs and eligible exposure.\\
+Adaptation & Both split manifests, base checkpoint, replay recipe, strategy, seed and per-domain scores.\\
+Runtime & Source type, codec, hardware, backend, stream counts, failures, timing and delivery receipt.\\\hline
+\end{tabular}
+\end{table}
+Table~\ref{tab:provenance} gives a compact evidence contract. Raw predictions and receipts should be retained even when an aggregate metric cannot be published. Access to identifiable footage, camera locations and delivery destinations must remain limited to authorized reviewers. Versioned aggregate artifacts preserve the denominator and decision status without including raw footage or private identifiers. Public material must be derived from separately approved inputs and should identify its own scope.
+ 
+\subsection{Measurement denominators}
+Negative evaluation should compute exposure from approved eligible intervals, not nominal media lengths. Every prediction counted as a negative false alarm must have a timestamp inside those intervals and be grouped using the same policy as the comparator. If exposure remains zero, record the status and leave FAR and CI undefined. Counting excluded intervals would incorrectly reduce the measured false alarm rate by expanding the denominator. Sparse alarms also make a zero count compatible with a nonzero underlying rate even when valid exposure exists.
+ 
+The reference matching policy should be fixed before looking at results. For example, two overlapping alert hypotheses can be eligible for the same annotated event. Assigning both to that event would inflate precision and may distort delay. A deterministic one-to-one matcher should resolve competition on each source and class. Ordering and ties must be reproducible; report the fate of unassigned predictions and clarify how alerts before onset are treated. The same checks are needed when the baseline emits a sequence of positive frames and the proposed method emits a sequence of grouped events.
+ 
+\subsection{Verification scenarios}
+The candidate should be tested with one source intentionally interrupted while other streams remain active. Record whether the unrelated workers continue, their stream identity remains stable, and capture and inference threads eventually terminate when stopped. Exercise selection changes before and after Connect; camera configuration persistence and visual selection should not silently start capture. Simulate dashboard refresh, and distinguish ordinary UI reruns from a deliberate application restart or singleton replacement. These checks require instrumentation of capture, inference and event counters per camera.
+ 
+With a database fixture representing an earlier version, capture the record count and stable identifiers before opening the candidate. Verify the migrated schema, continued access to existing events and stable event IDs after repeated initialization. Schedule a mock delivery, update camera metadata and retry the delivery. The message must retain the original event and snapshot rather than acquiring new location metadata. Provider acknowledgments can be captured with a mock while end-to-end phone receipt must be measured separately in an approved staging environment.
+ 
+\subsection{Interpreting a blocked result}
+A blocked result should identify the absent prerequisite and record the last admissible state. A gate failure does not show that the temporal method failed its quantitative threshold; it shows that available evaluation cannot support that decision. An unsuccessful pilot, in contrast, supplies measurements that can be compared to its target within the pilot scope. Separating these cases prevents a scientific gap from being converted into either a fabricated positive claim or an unsupported assertion that the method cannot work.
+\section{Acceptance Matrix and Validation Design}
+This appendix relates the proposal to the observation required for a final decision. It is a protocol record, rather than an additional experiment. The point of recording the decision rule is to avoid retrospective selection of a favorable detector, camera, or clip subset. If the latest available artifact represents a different population, the artifact remains useful as historical evidence and the acceptance cell remains open.
+
+\begin{table}[t]
+\caption{Acceptance decisions from available evidence and the missing discriminator, derived from the proposal and historical receipts \cite{proposal,gate,op,week6,pilot}.}
+\label{tab:accept}
+\centering
+\begin{tabular}{p{0.10\columnwidth}p{0.27\columnwidth}p{0.48\columnwidth}}\hline
+Goal & Evidence state & Missing discriminator\\\hline
+MT1 & Partial inventory & Admissible negative footage and verification of human annotation and cross-review.\\
+MT2 & Partial comparison & Common detector and baseline comparison at required model, class, split, and seed coverage.\\
+MT3 & Provisional & Approved validation population, frozen operating point and independent event evaluation.\\
+MT4 & Pilot below target & Replication on approved independent data and uncertainty across seeds.\\
+MT5 & Local benchmark & Concurrent live sources, supported CPU backend and timed image receipt.\\\hline
+\end{tabular}
+\end{table}
+Table~\ref{tab:accept} shows that MT1 and MT3 share data evidence but ask different questions. MT1 examines membership, label review, and admissible footage. MT3 compares the event behavior of two policies on an approved population. A larger inventory alone cannot resolve the evaluation bottleneck. Any additional video must enter through the same lineage and review procedure as the existing cohort. Adding a clip after seeing a detector's false alarms also changes the inferential population and needs a new predefined split.
+
+\subsection{Dataset review and split independence}
+A frame-level review packet should bind every annotation to source ID, recording rendition, timestamp, and spatial box coordinates. A video-level packet adds time origin, onset, and end or censoring state if applicable. The annotators should have independent access to the agreed rendition and work without seeing the model's output when constructing an evaluation reference. In a disagreement, retain the two original interpretations and the adjudication outcome. A later change to a video rendition needs a mapping and an independent review receipt. In particular, matching a frame count or file name does not demonstrate a shared time origin or identical playback.
+
+To test split independence, group related recordings by provenance and check that the groups do not cross train, validation, and test. Image similarity searches are useful for finding candidates, but the final decision should reflect recording lineage and an explicit rule for related captures. Record exact counts by class and split after that decision. A model trained on one recording should not be credited for generalizing to a resized copy of the same incident. The same principle applies to replay: the 20\% component is drawn from approved original-domain training examples, with no reuse of reserved evaluation data. Preserve the recipe and membership so any future study can determine whether a changed result reflects the training strategy or a changed cohort.
+
+In the negative-video review, eligibility should be defined as a set of disjoint intervals on pinned clips. A reviewed recording may contain both eligible and excluded intervals. Summing only eligible intervals prevents an excluded segment from improving the denominator without adding evaluated observations. The shortfall in the current receipt is a validation-scope shortfall. It does not invalidate the record that an earlier historical comparison used a separate exposure set, and it cannot be filled by reusing those hours without approval.
+
+\subsection{Detector and adaptation comparisons}
+A detector benchmark should control image size, training duration, augmentation policy, and selection procedure across compatible architectures. If one architecture requires a different optimizer or schedule, report the difference with the rationale and checkpoint identity. Use the same test manifest where methods permit the same prediction unit. A rule baseline can yield regions or frame flags, while a classifier may not yield bounding boxes. Preserve the distinction when building an image or event comparison; a frame classifier should not be credited with localization it does not perform.
+
+For each seed, record the exact result table and summarize the distribution across seeds separately from pooled data across images. Seed averages do not repair a change of test population. Per-class scores matter because smoke and flame may be differently represented and may have different onset dynamics. A combined result can hide deterioration on the less common class. The evidence used here supports describing the historical runs and pilot rather than certifying a complete detector study. In future adaptation trials, report changes on both domains with the same checkpoint lineage and paired evaluation conditions. The observed replay trade-off is scientifically informative even though both target inequalities were missed in the pilot.
+
+\subsection{Event comparison and ambiguity}
+For a fair event comparison, derive baseline and verified predictions from the same video access and class mapping. Define any suppression, cooldown, and grouping policy before scoring. The denominator for each comparison must be identical, and the result should retain both the raw false-alarm count and exposure. If baseline FAR is zero over valid exposure, percentage reduction has no denominator; preserve the absolute difference and annotate the missing ratio. If either population is empty, mark the affected measure undefined. These cases require distinct treatment from a genuine measured zero false alarm count over valid hours.
+
+Two hypotheses in one clip can compete for a single reference event. Conversely, one long prediction can overlap more than one reference. A matching policy must specify all eligibility edges, its cost and time tolerance, and the handling of ambiguous ties. Maximizing cardinality before minimizing matching cost protects the event-level count from a cheap but incomplete assignment. This policy cannot resolve uncertainty in the underlying annotation. For example, disagreement about earliest visible smoke propagates to measured delay even with a deterministic matcher. Report ambiguous annotations as an adjudication issue rather than moving an onset to favor a method.
+
+To give an interpretable result, include counts of duplicate alerts, missed events, and unmatched alerts on positive videos. The negative FAR answers a different practical question from event precision on incident clips. A system can produce a high event recall and still cause a high operator burden during benign periods. To test this, report event recall and F1, delay distribution or a central summary with scope, and false alarms per valid negative hour. If enough independent groups are available, use sensitivity analysis by video or camera to expose concentration of false alarms.
+
+\section{Operational Verification Protocol}
+\subsection{Startup and lifecycle}
+Begin with an approved fixture database and disconnected sources. Confirm initial state and count worker starts before selecting a source. Exercise a change of grid and configuration before Connect and verify no unintended capture starts. After Connect, use two independently identifiable fixture sources and remove one. The unaffected stream should preserve its identity and progress through the observation window. For the affected stream, distinguish suspended capture, waiting on reconnect, active acquisition and a terminal error. Stop should release capture resources and end inference cleanly. Record a timeout with requested and observed stop times rather than treating a return from the UI callback as proof that workers have exited.
+
+State persistence also needs an explicit boundary. A configuration describing a camera can persist across processes while a camera connection should still require the agreed user action. Reopen the candidate with an existing configuration and verify that persistence does not automatically change startup policy. A deliberate environment or model reload may require replacement of shared resources, so test that path separately from ordinary Streamlit refresh. If the dashboard starts a companion API, confirm its actual bind address and verify the expected authentication and destination policy in the staging configuration.
+
+\subsection{Runtime and receipt timing}
+A benchmark record should distinguish the frame rate supplied by the source, the rate decoded, and the rate completing inference. When displaying the most recent frame, an apparently smooth display can conceal dropped or delayed inference. Record the slowest stream and each stream's distribution. Use the same duration and warm-up policy when comparing configurations. Test service recovery during a soak by interrupting a single staging stream for a documented period and recording when useful inference resumes. Report decoder and backend differences separately to avoid attributing all throughput changes to the model.
+
+For the alert path, bind each queued delivery to its event ID, originating camera and location snapshot. When retrying a delivery, timestamp the retry and preserve the original event confirmation time. A queue time measures scheduling; provider response measures the server request; only observation on the phone measures receipt. Clocks should use a shared time reference or an explicitly measured offset. A mock can test association, error handling and retry logic without claiming the timing of live receipt. The intended final measurement is elapsed time from the event confirmation to the image visible on the approved phone.
+
+\subsection{Release evidence}
+The release candidate must have its own tests and artifacts. A merge commit establishes Git ancestry but does not validate dependencies, event semantics, or migration. Review the exact revision and keep regulated inputs isolated under separate permission. The release manifest distinguishes documentation, trained weights, data, generated outputs, runtime logs and database artifacts. Only authorized assets belong in a public package. Keep reproducibility receipts internally if the metadata would disclose locations or credentials, and publish sanitized aggregates only after review. This separation protects the original evidence and makes it possible to reproduce a conclusion within an appropriate access boundary.
+\subsection{Decision worksheet for a staged run}
+The staging team should describe the expected persistence behavior before enabling a service. In the camera fixture, show the same stored event before and after migration, after an operator acknowledgment, and after a dashboard refresh. For an event with a known snapshot, update the camera's location between initial enqueue and retry. Validate that the delivery still associates with the correct event and the original snapshot. For a legacy event without a snapshot, the absence must be explicit; substituting a new location silently changes the meaning of the audit record. The same distinction applies to missing image evidence: a text-only alert should not be counted as successful image receipt.
+
+\begin{table}[t]
+\caption{Proposed staging checks, not measured results.}
+\label{tab:staging}
+\centering
+\begin{tabular}{p{0.20\columnwidth}p{0.64\columnwidth}}\hline
+Trigger & Evidence expected\\\hline
+Open dashboard & No source read before user action; record worker and inference counters.\\
+Lose one source & Other worker and tracker identities persist; record recovery of the selected stream.\\
+Update location & Existing event and retry payload retain snapshot; inspect event ID and camera ID.\\
+Change backend & Recheck class mapping and report speed, latency and parity for the same input.\\
+Receive image & Observe on approved phone with confirmation and receipt times tied to the same event.\\\hline
+\end{tabular}
+\end{table}
+Table~\ref{tab:staging} records predeclared checks, not claims of successful execution. A backend change requires a separate numerical parity and throughput check because score shifts can affect which observations enter the temporal gate. A backend can be faster while causing a different event sequence. Keep the model weights, preprocessing, test inputs, and event policy fixed where possible and report any backend-specific exception.
+
+When recording a demonstration, label file replay, simulated RTSP, and real capture as different source modes. The viewer should be able to tell whether a frame came from a stored clip, a local streaming simulator, or an approved camera. An illustrative interface view is useful for explaining the workflow when software is offline, but it does not establish speed or notification delivery. Show only measurements from the actual run and record their evidence ID. This provides a verifiable instructional artifact without claiming that a short demonstration could replace a research experiment or deployment soak.
+\section*{Acknowledgment}
+The project was supervised by ThS.\ Nguy\~{\^{e}}n H\~{u}u Trung. Institutional affiliation and final attribution remain subject to confirmation.
+\begin{thebibliography}{00}
+\bibitem{proposal} FireWatch Research Team, Research proposal: computer vision for fire detection and warning from surveillance cameras, internal project document, 2026.
+\bibitem{dfire} Gaia, D-Fire: an image dataset for fire and smoke detection. [Online]. Available: \url{https://github.com/gaiasd/DFireDataset}
+\bibitem{bytetrack} Y. Zhang et al., ByteTrack: Multi-object tracking by associating every detection box, in \emph{Proc. ECCV}, 2022. [Online]. Available: \url{https://arxiv.org/abs/2110.06864}
+\bibitem{rtdetr} Y. Zhao et al., DETRs beat YOLOs on real-time object detection, in \emph{Proc. IEEE/CVF CVPR}, 2024.
+\bibitem{op} FireWatch Research Team, Week 4 provisional operating point, internal JSON artifact, 2026.
+\bibitem{gate} FireWatch Research Team, Week 6 validation gate result, internal gate receipt, 2026.
+\bibitem{week6} FireWatch Research Team, Week 6 final scientific acceptance report, internal report, run \texttt{run\_20261129\_cbb0ad36}, 2026.
+\bibitem{pilot} FireWatch Research Team, Week 5 GPU handoff comparison, internal pilot comparison CSV, 2026.
+\end{thebibliography}
+\end{document}

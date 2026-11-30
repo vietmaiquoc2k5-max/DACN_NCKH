@@ -1,0 +1,152 @@
+{
+  "run_id": "W8V3-20261130-7d6cb0ac",
+  "sources": {
+    "E01": {
+      "path": "DeCuong_NCKH_PhatHienChay_Camera.docx",
+      "sha256": "768a0d0b6ecd6a4e86fe077296e178303555e226fb80e0e566ab35682b995951",
+      "scope": "proposal"
+    },
+    "E02": {
+      "path": "runs/audits/week6/validation_gate_result.json",
+      "sha256": "0b5ed84a4c77d63572c35a7628ed4e8db6b06ac54a6a516b350fe81fb9caed56",
+      "scope": "local receipt"
+    },
+    "E03": {
+      "path": "runs/benchmarks/week4_final/operating_point.json",
+      "sha256": "21f11e415f1e521d941f516ad4221f378b2ca472534e2009a390fec4c8e595b8",
+      "scope": "historical provisional validation/exposure"
+    },
+    "E04": {
+      "path": "FIREWATCH_WEEK6_FINAL_ACCEPTANCE_REPORT.md",
+      "sha256": "c1540926ea24ead8d19679cbc3c0b76f3f766b04c4c0173ce4a519a837052c9c",
+      "scope": "secondary report; raw run directory unavailable at cited path"
+    },
+    "E05": {
+      "path": "runs/benchmarks/week5_domain_adaptation/final_gpu_handoff/comparison.csv",
+      "sha256": "5394a5c203d95887335c8af6aac2dc994fa352e1869d6e5f0d62d20a6b323d65",
+      "scope": "seed 42 pilot"
+    },
+    "E06": {
+      "path": "FIREWATCH_WEEK7_READINESS_REPORT.md",
+      "sha256": "02d6d01fa012569b09876c4d82018fc25dba37d54fe8e11ad97c111b6957ebcb",
+      "scope": "staging plan"
+    },
+    "E07": {
+      "path": "src/camera_manager.py",
+      "sha256": "e134b1de7ebc6171e76678d33d0c10af61327e5fda46f10399331d865b83ca13",
+      "scope": "fix-4 architecture"
+    },
+    "E08": {
+      "path": "docs/benchmark_detectors_dfire.md",
+      "sha256": "770d3bcc1e1ba5a79a526d80223bb153871906614094d9714639f5016aa963ea",
+      "scope": "historical detector results"
+    },
+    "E09": {
+      "path": "deliverables/week8/validation/SKILL_READINESS_REPORT.md",
+      "sha256": "622ddf169be2a8bc5f24b3c38c61d1028bff0cc22c2d8df40cdeaf6b4fc3d474",
+      "scope": "earlier readiness"
+    },
+    "E10": {
+      "path": "deliverables/week8/validation/INTEGRATION_CANDIDATE_REPORT.md",
+      "sha256": "6e4883e29b7ab0151a66ca5a4b7fcd36167db6c0dca750e587b43114bba7c43b",
+      "scope": "static review 7d6cb0ac and merge lineage"
+    }
+  },
+  "gate": {
+    "status": "BLOCKED",
+    "phase_3_eligible": false,
+    "positive_events_agreed": 0,
+    "positive_events_target": 5,
+    "negative_videos_verified": 0,
+    "negative_videos_target": 13,
+    "admissible_far_exposure_hours": 0.0,
+    "target_far_exposure_hours": 5.0,
+    "shortfall_exposure_hours": 5.0,
+    "official_far": null,
+    "official_far_ci95": null
+  },
+  "historical_operating_point": {
+    "status": "PROVISIONAL",
+    "metrics": {
+      "video_event_recall": 0.9583,
+      "event_instance_recall": 0.7143,
+      "event_precision": 0.8065,
+      "event_f1": 0.7576,
+      "mean_detection_delay_sec": 2.13,
+      "valid_negative_exposure_hours": 7.2026,
+      "false_alarms_per_hour": 58.4511,
+      "far_95_ci": [
+        53.0003,
+        64.3103
+      ],
+      "far_reduction_vs_frame_baseline_pct": 57.39
+    }
+  },
+  "historical_adaptation_pilot": [
+    {
+      "model": "Baseline",
+      "seed": "42",
+      "vn_map50": "0.4772311488186418",
+      "dfire_map50": "0.8387699019070076",
+      "delta_vn_map50": "0.0",
+      "delta_dfire_map50": "0.0"
+    },
+    {
+      "model": "freeze_backbone",
+      "seed": "42",
+      "vn_map50": "0.47186950467492694",
+      "dfire_map50": "0.8127236388787922",
+      "delta_vn_map50": "-0.005361644143714872",
+      "delta_dfire_map50": "-0.026046263028215444"
+    },
+    {
+      "model": "full_finetune",
+      "seed": "42",
+      "vn_map50": "0.4759836093246743",
+      "dfire_map50": "0.7985699080260099",
+      "delta_vn_map50": "-0.0012475394939674977",
+      "delta_dfire_map50": "-0.04019999388099771"
+    },
+    {
+      "model": "replay_20_percent",
+      "seed": "42",
+      "vn_map50": "0.4930422318848344",
+      "dfire_map50": "0.8083195169674757",
+      "delta_vn_map50": "0.01581108306619261",
+      "delta_dfire_map50": "-0.030450384939531894"
+    }
+  ],
+  "historical_week6_report_only": {
+    "ablation": "NOT_RUN",
+    "export": "BLOCKED_ENVIRONMENT",
+    "slowest_stream_fps_mean_local_pytorch": {
+      "cuda": 5.05,
+      "cpu": 1.39
+    },
+    "error_catalog": {
+      "candidates": 60,
+      "verified": 0
+    },
+    "broad_regression": {
+      "passed": 576,
+      "failed": 3,
+      "skipped": 10,
+      "deselected": 1
+    },
+    "targeted_rerun": {
+      "passed": 44
+    }
+  },
+  "current_candidate_regression": "NOT_RUN",
+  "v4": {
+    "run_id": "W8V4-20261130-7d6cb0ac",
+    "candidate_sha": "7d6cb0ac38006d9028e0ce0fdc85c8297f766916",
+    "gate_protected": true,
+    "ci_tree": "5c144d3b193dbad015c4a7b8742063513f2fd20d",
+    "targeted_passed": 210,
+    "post_patch_full_passed": 741,
+    "official_far": null,
+    "smoke_scope": "engineering fixture only",
+    "scientific_artifact_custody": "original workspace or approved protected storage"
+  }
+}
