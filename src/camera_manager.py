@@ -551,12 +551,24 @@ class CameraStreamWorker:
         self.paused = False
         self.infer_event.set()
         t = self.thread
-        if t and t.is_alive() and t is not threading.current_thread():
-            t.join(timeout=3.0)
         it = self.infer_thread
-        if it and it.is_alive() and it is not threading.current_thread():
-            it.join(timeout=3.0)
-        alive_threads = [thread for thread in (t, it) if thread and thread.is_alive()]
+        current_thread = threading.current_thread()
+        for thread, timeout in ((t, 3.0), (it, 5.0)):
+            if thread and thread.is_alive() and thread is not current_thread:
+                thread.join(timeout=timeout)
+
+        alive_threads = [
+            thread
+            for thread in (t, it)
+            if thread and thread.is_alive() and thread is not current_thread
+        ]
+        for thread in alive_threads:
+            thread.join(timeout=3.0)
+        alive_threads = [
+            thread
+            for thread in (t, it)
+            if thread and thread.is_alive() and thread is not current_thread
+        ]
         if alive_threads:
             LOGGER.error(
                 "camera_shutdown_timeout camera_id=%s source_type=%s status=%s elapsed_seconds=%.3f "
@@ -1505,6 +1517,10 @@ class MultiCameraManager:
     def stop_all(self):
         """Ngắt kết nối toàn bộ 9 camera và tắt còi báo động."""
         for w in self.workers.values():
+            w.running = False
+            w.stop_event.set()
+            w.infer_event.set()
+        for w in self.workers.values():
             w.stop()
         self.alert_manager.stop_alarm()
 
@@ -1623,6 +1639,7 @@ class MultiCameraManager:
         """
         target_ids = set(selected_cam_ids)
         newly_started: List[CameraStreamWorker] = []
+        to_stop = []
         for cfg in self.camera_configs:
             cid = cfg.cam_id
             w = self.workers[cid]
@@ -1640,8 +1657,15 @@ class MultiCameraManager:
                 cfg.enabled = False
                 w.config.enabled = False
                 if w.running:
-                    w.stop()
+                    to_stop.append(w)
             self._persist_camera_config(cfg)
+
+        for w in to_stop:
+            w.running = False
+            w.stop_event.set()
+            w.infer_event.set()
+        for w in to_stop:
+            w.stop()
 
         # Khởi chạy bất đồng bộ hoàn toàn không block luồng Streamlit (0ms delay)
         self.add_log(f"Đã cập nhật danh sách camera giám sát: {sorted(list(target_ids))}")
