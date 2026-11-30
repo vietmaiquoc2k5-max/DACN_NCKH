@@ -3,6 +3,7 @@ import hashlib
 import json
 
 import pytest
+import scripts.run_week6_ablation as ablation
 
 from scripts.run_week6_ablation import (
     check_validation_gt_status,
@@ -64,3 +65,44 @@ def test_gate_receipt_cannot_be_reused_after_evidence_changes(tmp_path):
     (tmp_path / "events.jsonl").write_bytes(b"changed synthetic fixture")
     with pytest.raises(PermissionError, match="VALIDATION_GATE_STALE"):
         require_phase3_authorization(receipt, approved=True)
+
+
+def test_image_runner_rejects_event_axes_after_authorization(tmp_path, monkeypatch):
+    plan = tmp_path / 'plan.json'
+    plan.write_text(json.dumps({'ablation_one_factor_matrix': [{'axis': 'k_n', 'value': [3, 8]}]}))
+    protocol = tmp_path / 'protocol.yaml'
+    protocol.write_text('{}')
+    monkeypatch.setattr(ablation, 'require_phase3_authorization', lambda *_: None)
+    output = tmp_path / 'results'
+    with pytest.raises(ValueError, match='EVENT_ABLATION_RUNNER_REQUIRED'):
+        run_ablation_sweep(plan, protocol, tmp_path / 'model', tmp_path / 'data', output)
+    assert not output.exists()
+
+
+def test_dry_run_resume_keeps_current_configs_and_no_event_metrics(tmp_path, monkeypatch):
+    monkeypatch.setattr(ablation, 'check_validation_gt_status', lambda _: {'is_blocked': False, 'reason': 'fixture'})
+    checkpoint = tmp_path / 'model'
+    checkpoint.write_bytes(b'fixture')
+    protocol = tmp_path / 'protocol.yaml'
+    protocol.write_text(json.dumps({
+        'checkpoints': {'winning_model': {'sha256': ablation.sha256_file(checkpoint)}},
+        'manifests': {'ground_truth_events': {'path': 'unused.jsonl'}},
+    }))
+    plan = tmp_path / 'plan.json'
+    output = tmp_path / 'results'
+    data = tmp_path / 'data.yaml'
+    data.write_text('{}')
+
+    def sweep(rows):
+        plan.write_text(json.dumps({'ablation_one_factor_matrix': rows}))
+        return run_ablation_sweep(plan, protocol, checkpoint, data, output, dry_run=True)
+
+    first = sweep([{'axis': 'imgsz', 'value': 416}, {'axis': 'imgsz', 'value': 640}])
+    assert all(row['event_level_status'] == 'NOT_RUN' and row['map50'] is None for row in first['runs'])
+    second = sweep([{'axis': 'imgsz', 'value': 416, 'baseline': {'conf': 0.5}}])
+    assert [row['value'] for row in second['runs']] == [416]
+    assert second['runs'][0]['config_hash'] != first['runs'][0]['config_hash']
+
+    data.write_text('changed: true')
+    with pytest.raises(ValueError, match='ABLATION_RESUME_MISMATCH'):
+        sweep([{'axis': 'imgsz', 'value': 416}])
