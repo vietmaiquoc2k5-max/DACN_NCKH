@@ -111,6 +111,10 @@ def run_ablation_sweep(
         require_phase3_authorization(gate_result_path, phase3_approved)
     plan = json.loads(plan_path.read_text(encoding='utf-8'))
     protocol = yaml.safe_load(protocol_path.read_text(encoding='utf-8'))
+    matrix = plan.get('ablation_one_factor_matrix', [])
+    unsupported_axes = {item['axis'] for item in matrix} - {'imgsz', 'conf'}
+    if unsupported_axes and not dry_run:
+        raise ValueError(f'EVENT_ABLATION_RUNNER_REQUIRED: {sorted(unsupported_axes)}')
     
     # Verify checkpoint
     ckpt_sha = sha256_file(checkpoint_path)
@@ -126,20 +130,27 @@ def run_ablation_sweep(
 
     results_csv = output_dir / 'ablation_results.csv'
     results_json = output_dir / 'ablation_results.json'
+    inputs = {
+        'protocol_sha256': sha256_file(protocol_path),
+        'data_yaml': str(data_yaml.resolve()),
+        'data_yaml_sha256': sha256_file(data_yaml) if data_yaml.is_file() else None,
+        'gate_receipt_sha256': sha256_file(gate_result_path) if not dry_run else None,
+    }
 
     existing_runs = {}
-    if resume and results_json.exists():
-        try:
-            prev = json.loads(results_json.read_text(encoding='utf-8'))
-            for r in prev.get('runs', []):
-                key = f"{r.get('axis')}_{r.get('value')}"
-                existing_runs[key] = r
-            LOG.info('Resuming ablation sweep: %d runs already recorded.', len(existing_runs))
-        except Exception as e:
-            LOG.warning('Failed to load existing results for resume: %s', e)
+    if results_json.exists() or results_csv.exists():
+        if not resume or not results_json.exists():
+            raise FileExistsError('Use a fresh output directory to preserve existing ablation results.')
+        previous = json.loads(results_json.read_text(encoding='utf-8'))
+        if (previous.get('dry_run') is not dry_run or previous.get('checkpoint_sha256') != ckpt_sha
+                or previous.get('inputs') != inputs):
+            raise ValueError('ABLATION_RESUME_MISMATCH: use a fresh output directory.')
+        existing_runs = {
+            (r['axis'], str(r['value']), r['config_hash']): r
+            for r in previous['runs'] if r['status'] in {'DRY_RUN', 'MEASURED'}
+        }
 
-    executed_runs = list(existing_runs.values())
-    matrix = plan.get('ablation_one_factor_matrix', [])
+    executed_runs = []
     model = None
     if not dry_run:
         from ultralytics import YOLO
@@ -151,10 +162,6 @@ def run_ablation_sweep(
         val = item['value']
         run_key = f"{axis}_{val}"
 
-        if run_key in existing_runs:
-            LOG.info('Skipping already completed run: %s', run_key)
-            continue
-
         baseline_cfg = item.get('baseline', {'imgsz': 640, 'conf': 0.35, 'k': 3, 'n': 8})
         current_cfg = dict(baseline_cfg)
         if axis == 'k_n':
@@ -165,6 +172,10 @@ def run_ablation_sweep(
 
         config_str = json.dumps(current_cfg, sort_keys=True)
         config_hash = hashlib.sha256(config_str.encode('utf-8')).hexdigest()[:16]
+        previous_run = existing_runs.get((axis, str(val), config_hash))
+        if previous_run is not None:
+            executed_runs.append(previous_run)
+            continue
 
         LOG.info('Executing ablation run [%s]: axis=%s, value=%s, cfg=%s', run_key, axis, val, current_cfg)
 
@@ -177,7 +188,7 @@ def run_ablation_sweep(
             'model_sha256': ckpt_sha,
             'split': split,
             'timestamp': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
-            'event_level_status': 'BLOCKED' if gt_check['is_blocked'] else 'MEASURED',
+            'event_level_status': 'BLOCKED' if gt_check['is_blocked'] else 'NOT_RUN',
             'event_level_block_reason': gt_check['reason'] if gt_check['is_blocked'] else None
         }
 
@@ -229,6 +240,8 @@ def run_ablation_sweep(
         executed_runs.append(run_record)
 
     summary = {
+        'dry_run': dry_run,
+        'inputs': inputs,
         'protocol_version': protocol.get('protocol_version'),
         'checkpoint_path': str(checkpoint_path),
         'checkpoint_sha256': ckpt_sha,
