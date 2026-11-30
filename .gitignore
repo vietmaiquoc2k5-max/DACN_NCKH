@@ -201,6 +201,171 @@ $RECYCLE.BIN/
 *.prof
 *.pstats
 *.single_reviewer_backup
+
+
+# ============================================================
+# FIREWATCH WEEK 8 - LOCAL DEVELOPMENT ARTIFACTS
+# ============================================================
+
+# Third-party AI agent skills
+/.agents/skills/
+/.agent/skills/
+/.codex/skills/
+/.claude/skills/
+/.gemini/skills/
+/.cursor/skills/
+/.antigravity/skills/
+/.skills/
+/skills/.cache/
+
+# AI agent local state
+/.agent/memory/
+/.agents/cache/
+/.agents/memory/
+/.codex/cache/
+/.codex/sessions/
+/.codex/history.jsonl
+/.codex/log/
+/.codex/auth.json
+/.claude/cache/
+/.claude/settings.local.json
+/.gemini/cache/
+/.antigravity/cache/
+/.superpowers/
+/.ui-ux-pro-max/
+/.uipro/
+
+# Graphify generated artifacts
+/graphify-out/
+/.graphify/
+**/graphify-out/
+
+# Python virtual environments
+.venv/
+.venv-*/
+.venv_*/
+venv/
+venv-*/
+env/
+ENV/
+.tox/
+.nox/
+
+# Python generated artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.pytype/
+.coverage
+.coverage.*
+htmlcov/
+temp_pytest/
+pytestdebug.log
+
+# Node.js development artifacts
+node_modules/
+.npm/
+.npm-cache/
+.pnpm-store/
+.turbo/
+.parcel-cache/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local application state
+/alerts/
+/uploads/
+/downloads/
+/FireSmokeLabeler/videos/
+/FireSmokeLabeler/visualized/
+/ground_truth_studio/private/
+
+# Runtime database and sidecar files
+/alerts.db
+/alerts.db-*
+*.sqlite3-shm
+*.sqlite3-wal
+*.sqlite3-journal
+*.db-shm
+*.db-wal
+*.db-journal
+
+# Week 7 generated benchmark databases
+/runs/benchmarks/week7/**/*.db
+
+# Local Telegram diagnostic outputs
+/telegram_test_error.txt
+/telegram_test_result.txt
+
+# Local credentials
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+/secrets/
+/credentials/
+.streamlit/secrets.toml
+auto.key
+auto.crt
+
+# Generated LaTeX files - Week 8 only
+/deliverables/week8/**/*.aux
+/deliverables/week8/**/*.bbl
+/deliverables/week8/**/*.blg
+/deliverables/week8/**/*.fdb_latexmk
+/deliverables/week8/**/*.fls
+/deliverables/week8/**/*.synctex.gz
+/deliverables/week8/**/*.toc
+/deliverables/week8/**/*.lof
+/deliverables/week8/**/*.lot
+/deliverables/week8/**/*.out
+/deliverables/week8/**/*.nav
+/deliverables/week8/**/*.snm
+/deliverables/week8/**/*.log
+
+# Temporary office document lock files
+~$*.docx
+~$*.pptx
+~$*.xlsx
+.~lock.*#
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.orig
+*.swp
+*.swo
+*.prof
+*.pstats
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+$RECYCLE.BIN/
+
+# Preserve project-specific shared instructions
+!/AGENTS.md
+!/.agents/rules/
+!/.agents/rules/**
+!/.agents/workflows/
+!/.agents/workflows/**
+
+# ============================================================
+# END FIREWATCH WEEK 8 LOCAL DEVELOPMENT ARTIFACTS
+# ============================================================
 # MediaMTX generated TLS material (exposed files must never be reused)
 auto.key
 auto.crt

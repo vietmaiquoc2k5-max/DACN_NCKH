@@ -1,0 +1,15 @@
+# Kịch bản quay demo FireWatch
+
+**PENDING_RECORDING.** Dự kiến 4:00. Ghi SHA và bối cảnh ở cảnh mở đầu.
+
+| Thời gian dự kiến | Hình | Lời thuyết minh |
+|---|---|---|
+| 0:00–0:20 | Màn hình tiêu đề và SHA rút gọn | FireWatch phát hiện khói/lửa theo frame và xác nhận theo thời gian. |
+| 0:20–0:50 | Dashboard chưa kết nối, gán file đã làm mờ, bấm kết nối | Nguồn được chủ động mở từ giao diện. |
+| 0:50–1:30 | Clip được phép có khói/lửa, hộp phát hiện và lịch sử | Hộp frame và sự kiện là hai cấp kết quả. Chỉ minh họa cảnh báo nếu phiên quay thực sự tạo được. |
+| 1:30–2:05 | Clip âm tính và bố cục 1/4/9, có thể dùng dữ liệu mock ghi nhãn | Một demo âm tính không đủ để tính FAR. Ô trống không phải luồng camera đang chạy. |
+| 2:05–2:40 | Lịch sử SQLite và ACK/dismiss | Đọc cùng event ID và camera, xác nhận trạng thái sau refresh. |
+| 2:40–3:20 | Ảnh và vị trí trong notifier mock. Cảnh điện thoại chỉ khi được phép | Gắn nhãn mock. Với điện thoại thật, ghi thời điểm xác nhận và thời điểm nhận, che thông tin cá nhân. |
+| 3:20–4:00 | FPS từng luồng, dừng và slide giới hạn | Ghi số thực đo cùng backend. Đánh dấu rõ file replay, RTSP giả lập hay camera thật. Nêu gate BLOCKED và OP PROVISIONAL. |
+
+Checklist trước ghi hình: checkout cô lập, video được duyệt, DB riêng, chặn đường gửi thật, che URI/token/GPS, đóng app ngoài. Checklist sau ghi hình: rà từng cảnh và âm thanh, ghi SHA video/checkpoint và thông số quay, xuất MP4 theo quy định trường. Dùng nhãn “minh họa” ở các cảnh mock. Kịch bản đã soạn, chưa có bản ghi hoặc biên nhận diễn tập.
