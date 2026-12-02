@@ -11,6 +11,7 @@
 import os
 import time
 import threading
+from collections import deque
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -76,6 +77,8 @@ class SharedFireSmokeDetector:
         self.error_message: str = ""
         self.class_map: Dict[int, str] = {}  # {0: 'SMOKE', 1: 'FIRE'}
         self.infer_lock = threading.Lock()
+        self._inference_condition = threading.Condition()
+        self._inference_waiters = deque()
         self.last_infer_ms: float = 0.0
 
         self.load_model(model_path)
@@ -185,6 +188,41 @@ class SharedFireSmokeDetector:
             "last_infer_ms": round(self.last_infer_ms, 2),
         }
 
+    def acquire_inference_slot(
+        self,
+        timeout: float = 5.0,
+        cancel_event: Optional[threading.Event] = None,
+    ) -> bool:
+        """Acquire the shared model lock in FIFO order for a camera worker."""
+        waiter = object()
+        deadline = time.monotonic() + max(0.0, float(timeout))
+        with self._inference_condition:
+            self._inference_waiters.append(waiter)
+            while True:
+                if cancel_event is not None and cancel_event.is_set():
+                    self._inference_waiters.remove(waiter)
+                    self._inference_condition.notify_all()
+                    return False
+
+                is_first = bool(self._inference_waiters) and self._inference_waiters[0] is waiter
+                if is_first and self.infer_lock.acquire(blocking=False):
+                    self._inference_waiters.popleft()
+                    self._inference_condition.notify_all()
+                    return True
+
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    self._inference_waiters.remove(waiter)
+                    self._inference_condition.notify_all()
+                    return False
+                self._inference_condition.wait(timeout=min(remaining, 0.05))
+
+    def release_inference_slot(self) -> None:
+        """Release a camera worker's slot and wake the next FIFO waiter."""
+        self.infer_lock.release()
+        with self._inference_condition:
+            self._inference_condition.notify_all()
+
     def detect_frame(
         self,
         frame: np.ndarray,
@@ -211,6 +249,7 @@ class SharedFireSmokeDetector:
         conf_threshold: Optional[float] = None,
         imgsz: Optional[int] = None,
         non_blocking: bool = False,
+        lock_already_acquired: bool = False,
     ) -> DetectionResult:
         """Run one inference and report completion, contention or availability.
 
@@ -233,7 +272,9 @@ class SharedFireSmokeDetector:
         conf_val = float(conf_threshold) if conf_threshold is not None else self.conf_threshold
         run_imgsz = int(imgsz) if imgsz is not None else self.imgsz
 
-        if non_blocking:
+        if lock_already_acquired:
+            acquired = True
+        elif non_blocking:
             acquired = self.infer_lock.acquire(blocking=True, timeout=0.004)
             if not acquired:
                 return DetectionResult(InferenceStatus.BUSY, None, 0.0)
@@ -260,7 +301,10 @@ class SharedFireSmokeDetector:
             infer_ms = (time.perf_counter() - t0) * 1000.0
             self.last_infer_ms = infer_ms
         finally:
-            self.infer_lock.release()
+            if not lock_already_acquired:
+                self.infer_lock.release()
+                with self._inference_condition:
+                    self._inference_condition.notify_all()
 
         detections: List[DetectionBox] = []
         if not results:

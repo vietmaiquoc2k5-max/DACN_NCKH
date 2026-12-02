@@ -743,14 +743,10 @@ class CameraStreamWorker:
                 continue
 
             with self.lock:
-                raw_frame = self.latest_raw_bgr
-                fid = self.frame_count
-                captured_at = self.latest_capture_monotonic
-
-            if raw_frame is None or fid <= self.last_inferred_frame_id:
+                requested_frame_id = self.frame_count
+            if requested_frame_id <= self.last_inferred_frame_id:
                 continue
 
-            self.last_inferred_frame_id = fid
             with self.lock:
                 self.pipeline_counters["inference_requests"] += 1
             min_interval = 1.0 / max(1, min(60, int(self.config.inference_fps)))
@@ -759,50 +755,79 @@ class CameraStreamWorker:
                 with self.lock:
                     self.pipeline_counters["inference_skipped_rate_limit"] += 1
                 continue
-            last_inference_at = now_perf
-            infer_input = raw_frame.copy()
-            inference_started_at = time.monotonic()
-            if not math.isfinite(captured_at) or captured_at <= 0:
-                captured_at = inference_started_at
-                with self.lock:
-                    self.pipeline_counters["temporal_timestamp_fallbacks"] += 1
-            if self._last_temporal_timestamp is not None and captured_at <= self._last_temporal_timestamp:
-                with self.lock:
-                    self.pipeline_counters["inference_skipped_out_of_order_timestamp"] += 1
-                continue
-            frame_age_ms = max(0.0, inference_started_at - captured_at) * 1000.0
+            acquire_slot = getattr(self.detector, "acquire_inference_slot", None)
+            release_slot = getattr(self.detector, "release_inference_slot", None)
+            uses_fair_slot = callable(acquire_slot) and callable(release_slot)
+            slot_acquired = False
+            if uses_fair_slot:
+                slot_acquired = acquire_slot(timeout=5.0, cancel_event=self.stop_event)
+                if not slot_acquired:
+                    if self.running:
+                        with self.lock:
+                            self.pipeline_counters["inference_skipped_busy"] += 1
+                    continue
 
-            self.verifier.update_params(
-                window_size_n=self.verification_window_n,
-                confirm_frames_k=self.settings.confirm_frames_k,
-                suspect_frames_k=self.settings.suspect_frames_k,
-                cooldown_sec=self.settings.alert_cooldown_sec,
-                feature_threshold=getattr(self.settings, "feature_threshold", 0.0),
-                allow_static_fire=str(self.config.source_type).upper() == "VIDEO_TEST",
-            )
-
-            with self.lock:
-                self.pipeline_counters["inference_attempts"] += 1
-                self.pipeline_counters["detector_inference_calls"] += 1
             try:
-                result = self.detector.detect_frame_result(
-                    infer_input,
-                    conf_threshold=self.settings.conf_threshold,
-                    imgsz=self.inference_imgsz,
-                    non_blocking=True,
-                )
-            except Exception as exc:
-                now_log = time.monotonic()
+                # Take the frame only after our FIFO turn so another camera's
+                # inference cannot leave this worker processing a stale frame.
                 with self.lock:
-                    self.pipeline_counters["inference_errors"] += 1
-                if not self._last_inference_error_log_at or now_log - self._last_inference_error_log_at >= 30.0:
-                    LOGGER.error(
-                        "Camera %s detector inference failed (%s)",
-                        self.config.cam_id,
-                        type(exc).__name__,
-                    )
-                    self._last_inference_error_log_at = now_log
-                continue
+                    raw_frame = self.latest_raw_bgr
+                    fid = self.frame_count
+                    captured_at = self.latest_capture_monotonic
+
+                if raw_frame is None or fid <= self.last_inferred_frame_id:
+                    continue
+
+                self.last_inferred_frame_id = fid
+                last_inference_at = time.perf_counter()
+                infer_input = raw_frame.copy()
+                inference_started_at = time.monotonic()
+                if not math.isfinite(captured_at) or captured_at <= 0:
+                    captured_at = inference_started_at
+                    with self.lock:
+                        self.pipeline_counters["temporal_timestamp_fallbacks"] += 1
+                if self._last_temporal_timestamp is not None and captured_at <= self._last_temporal_timestamp:
+                    with self.lock:
+                        self.pipeline_counters["inference_skipped_out_of_order_timestamp"] += 1
+                    continue
+                frame_age_ms = max(0.0, inference_started_at - captured_at) * 1000.0
+
+                self.verifier.update_params(
+                    window_size_n=self.verification_window_n,
+                    confirm_frames_k=self.settings.confirm_frames_k,
+                    suspect_frames_k=self.settings.suspect_frames_k,
+                    cooldown_sec=self.settings.alert_cooldown_sec,
+                    feature_threshold=getattr(self.settings, "feature_threshold", 0.0),
+                    allow_static_fire=str(self.config.source_type).upper() == "VIDEO_TEST",
+                )
+
+                with self.lock:
+                    self.pipeline_counters["inference_attempts"] += 1
+                    self.pipeline_counters["detector_inference_calls"] += 1
+                infer_kwargs = {
+                    "conf_threshold": self.settings.conf_threshold,
+                    "imgsz": self.inference_imgsz,
+                    "non_blocking": True,
+                }
+                if uses_fair_slot:
+                    infer_kwargs["lock_already_acquired"] = True
+                try:
+                    result = self.detector.detect_frame_result(infer_input, **infer_kwargs)
+                except Exception as exc:
+                    now_log = time.monotonic()
+                    with self.lock:
+                        self.pipeline_counters["inference_errors"] += 1
+                    if not self._last_inference_error_log_at or now_log - self._last_inference_error_log_at >= 30.0:
+                        LOGGER.error(
+                            "Camera %s detector inference failed (%s)",
+                            self.config.cam_id,
+                            type(exc).__name__,
+                        )
+                        self._last_inference_error_log_at = now_log
+                    continue
+            finally:
+                if slot_acquired:
+                    release_slot()
 
             with self.lock:
                 if result.status == InferenceStatus.BUSY:

@@ -13,6 +13,7 @@ Thiết kế theo chuẩn Industrial Command Center (Dark Professional Graphite/
 import base64
 import html
 import os
+import random
 import re
 import secrets
 import sys
@@ -1572,6 +1573,14 @@ def render_camera_frame(
     lifecycle, lifecycle_label, pill_class = get_camera_lifecycle_info(
         snap, st.session_state.is_monitoring
     )
+    last_inference_age = snap.get("last_successful_inference_age_seconds")
+    try:
+        last_inference_age = float(last_inference_age) if last_inference_age is not None else None
+    except (TypeError, ValueError):
+        last_inference_age = None
+    inference_stale = lifecycle == "RUNNING" and (
+        last_inference_age is None or last_inference_age > 2.0
+    )
     corners_html = (
         '<div class="fw-corner-tl"></div>'
         '<div class="fw-corner-tr"></div>'
@@ -1621,6 +1630,8 @@ def render_camera_frame(
                 f'<span class="fw-pill fw-pill-suspect">AI nghi ngờ: {esc(detection_label)} '
                 f'({confidence:.0f}%)</span>'
             )
+    if inference_stale:
+        alert_badge += '<span class="fw-pill fw-pill-suspect">AI cập nhật trễ</span>'
     status_group_html = (
         f'<div class="fw-cam-status-group">{connection_badge}{alert_badge}</div>'
     )
@@ -1641,6 +1652,9 @@ def render_camera_frame(
         elif snap.get("box_count", 0) > 0:
             overlay_color, overlay_background = "#BAE6FD", "rgba(12,74,110,0.90)"
             overlay_text = f"AI nhận diện · {detection_label} ({confidence:.0f}%)"
+        elif inference_stale:
+            overlay_color, overlay_background = "#FDE68A", "rgba(120,77,12,0.92)"
+            overlay_text = "AI cập nhật trễ · Chưa thể kết luận an toàn"
         else:
             overlay_color, overlay_background = "#BBF7D0", "rgba(6,95,70,0.84)"
             overlay_text = "Đang giám sát · Chưa phát hiện"
@@ -1710,9 +1724,15 @@ def render_camera_frame(
         capture_fps = float(snap.get("capture_fps") or 0.0)
         inference_fps = float(snap.get("inference_fps") or 0.0)
         infer_ms = float(snap.get("infer_ms") or 0.0)
+        max_gap = float(snap.get("max_inference_gap_seconds") or 0.0)
+        busy_ratio = float(snap.get("inference_busy_ratio") or 0.0)
+        inference_age_text = (
+            f"{last_inference_age:.1f}s trước" if last_inference_age is not None else "chưa có lượt chạy AI"
+        )
         status_line += (
             f" · Đọc {capture_fps:.1f} FPS · AI {inference_fps:.1f} FPS"
-            f" · {infer_ms:.1f} ms"
+            f" · {infer_ms:.1f} ms · AI lần cuối {inference_age_text}"
+            f" · gap max {max_gap:.1f}s · tranh chấp {busy_ratio:.0%}"
         )
     stat_col, action_col = st.columns([1.0, 1.1])
     with stat_col:
@@ -3612,8 +3632,13 @@ def render_camera_management_page() -> None:
         if (source_filter == "Tất cả" or config.source_type == source_filter)
         and (not search_text or search_text in f"{config.cam_id} {config.name}".casefold())
     ]
-    header_cells = st.columns([1.35, 1.1, 0.85, 0.95, 0.85, 0.8, 0.65], gap="small")
-    for column, label in zip(header_cells, ["Camera", "Tên khu vực", "Nguồn", "Kết nối", "GPS", "Telegram", ""]):
+    random_test_videos = list(dict.fromkeys(get_available_test_videos().values()))
+    row_widths = [1.25, 1.05, 0.9, 0.9, 0.75, 0.65, 0.95, 1.05]
+    header_cells = st.columns(row_widths, gap="small")
+    for column, label in zip(
+        header_cells,
+        ["Camera", "Tên khu vực", "Nguồn", "Kết nối", "GPS", "Telegram", "", ""],
+    ):
         with column:
             st.caption(label)
 
@@ -3632,7 +3657,7 @@ def render_camera_management_page() -> None:
             "VIDEO_TEST": "Video thử nghiệm", "UNASSIGNED": "Chưa gán",
         }
         with st.container(border=True):
-            columns = st.columns([1.35, 1.1, 0.85, 0.95, 0.85, 0.8, 0.65], gap="small")
+            columns = st.columns(row_widths, gap="small")
             with columns[0]:
                 render_html(
                     f'<div class="fw3-alert-title">{esc(config.cam_id)}</div>'
@@ -3642,6 +3667,8 @@ def render_camera_management_page() -> None:
                 st.caption(str(location.get("location_name") or location.get("address") or "Chưa cấu hình"))
             with columns[2]:
                 st.caption(source_labels.get(config.source_type, config.source_type))
+                if config.source_type == "VIDEO_TEST" and config.source:
+                    st.caption(Path(config.source).name)
             with columns[3]:
                 render_html(f'<span class="fw-pill {esc(lifecycle_class)}">{esc(lifecycle)}</span>')
             with columns[4]:
@@ -3649,12 +3676,62 @@ def render_camera_management_page() -> None:
             with columns[5]:
                 st.caption("Bật" if config.telegram_enabled else "Tắt")
             with columns[6]:
+                if st.button(
+                    "🎲 Video random",
+                    key=f"v3_random_test_video_{config.cam_id}",
+                    help=(
+                        "Gán video test ngẫu nhiên; camera đang chạy sẽ tiếp tục chạy bằng video mới, "
+                        "camera đang dừng sẽ chờ lệnh bắt đầu giám sát."
+                    ),
+                    disabled=not random_test_videos,
+                    use_container_width=True,
+                ):
+                    candidates = [
+                        video_path
+                        for video_path in random_test_videos
+                        if video_path != config.source
+                    ] or random_test_videos
+                    selected_video = random.choice(candidates)
+                    was_running = cam_system.workers[config.cam_id].running
+                    ok, message = cam_system.assign_test_video_to_camera(
+                        cam_id=config.cam_id,
+                        video_path=selected_video,
+                        auto_start=was_running,
+                    )
+                    if ok:
+                        st.session_state.preview_cams = list(
+                            dict.fromkeys(st.session_state.preview_cams + [config.cam_id])
+                        )
+                        if not was_running:
+                            if st.session_state.is_monitoring:
+                                st.session_state.pending_cams = list(
+                                    dict.fromkeys(st.session_state.pending_cams + [config.cam_id])
+                                )
+                            else:
+                                st.session_state.selected_cams = list(
+                                    dict.fromkeys(st.session_state.selected_cams + [config.cam_id])
+                                )
+                                st.session_state.pending_cams = list(st.session_state.selected_cams)
+                                st.session_state["_sync_camera_selector"] = True
+                        if was_running:
+                            state_note = "Camera tiếp tục chạy với video mới."
+                        elif st.session_state.is_monitoring:
+                            state_note = "Áp dụng cấu hình mới để chạy camera này."
+                        else:
+                            state_note = "Camera đang chờ lệnh bắt đầu giám sát."
+                        st.toast(f"🎲 {message}. {state_note}")
+                        st.rerun()
+                    else:
+                        st.error(message)
+            with columns[7]:
                 if st.button("Chỉnh sửa", key=f"v3_edit_camera_{config.cam_id}"):
                     st.session_state.edit_camera_id = config.cam_id
                     st.rerun()
 
     if not filtered_configs:
         st.info("Không tìm thấy camera theo bộ lọc hiện tại.")
+    if not random_test_videos:
+        st.caption("Chưa tìm thấy video kiểm thử có sẵn để gán ngẫu nhiên.")
 
     with st.expander("＋ Thêm camera", expanded=False):
         new_name = st.text_input("Tên camera", value="Khu vực mới", key="v3_new_camera_name")
