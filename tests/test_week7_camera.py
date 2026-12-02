@@ -52,6 +52,61 @@ def _prime_successful_temporal_pass(worker, timestamp, monkeypatch):
     )
 
 
+def test_disconnect_during_temporal_verification_suppresses_new_alert(tmp_path, monkeypatch):
+    manager = MultiCameraManager(
+        db_path=str(tmp_path / "disconnect-during-alert.db"),
+        auto_assign_videos=False,
+        detector=_detector(monkeypatch),
+    )
+    worker = manager.workers["CAM-01"]
+    _prime_successful_temporal_pass(worker, timestamp=100.0, monkeypatch=monkeypatch)
+    verifier_result = dict(worker.verifier.update.return_value)
+    verifier_result["should_trigger_db_alert"] = True
+    worker.verifier.update.side_effect = lambda *_args, **_kwargs: (
+        setattr(worker, "running", False) or verifier_result
+    )
+    worker.event_db.record_event = MagicMock()
+
+    try:
+        worker._infer_loop()
+        worker.event_db.record_event.assert_not_called()
+    finally:
+        manager.close()
+
+
+def test_droidcam_source_persists_and_restores_as_wifi_stream(tmp_path, monkeypatch):
+    db_path = str(tmp_path / "droidcam-source.db")
+    manager = MultiCameraManager(
+        db_path=db_path,
+        auto_assign_videos=False,
+        detector=_detector(monkeypatch),
+    )
+    try:
+        camera_id = manager.add_camera(
+            "Phone camera",
+            "192.168.1.50",
+            source_type="DROIDCAM",
+            auto_start=False,
+        )
+        camera = manager.workers[camera_id].config
+        assert camera.source_type == "DROIDCAM"
+        assert camera.source == "http://192.168.1.50:4747/video"
+    finally:
+        manager.close()
+
+    restored = MultiCameraManager(
+        db_path=db_path,
+        auto_assign_videos=False,
+        detector=_detector(monkeypatch),
+    )
+    try:
+        camera = restored.workers[camera_id].config
+        assert camera.source_type == "DROIDCAM"
+        assert camera.source == "http://192.168.1.50:4747/video"
+    finally:
+        restored.close()
+
+
 def test_video_test_worker_uses_high_resolution_and_wider_k_n_window(tmp_path, monkeypatch):
     manager = MultiCameraManager(
         db_path=str(tmp_path / "video-test-resolution.db"),

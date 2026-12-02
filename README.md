@@ -32,9 +32,17 @@ Streamlit mở ứng dụng trong trình duyệt tại `http://localhost:8501` (
 
 ### 3. Kết nối camera
 
-1. Mở **Quản lý camera**, chọn nguồn video, webcam hoặc RTSP và lưu cấu hình.
+1. Mở **Quản lý camera**, chọn nguồn video, webcam, DroidCam hoặc RTSP và lưu cấu hình.
 2. Mở **Giám sát camera** và bấm **Kết nối** cho camera cần xem. Camera không tự kết nối khi khởi động ứng dụng.
 3. Mở **Cảnh báo & lịch sử** để xem sự kiện đã ghi. Các sự kiện được lưu vào SQLite.
+
+#### Dùng điện thoại DroidCam
+
+1. Cài và mở ứng dụng DroidCam trên điện thoại; điện thoại và máy tính phải cùng mạng Wi-Fi.
+2. Trong **Quản lý camera**, thêm camera mới với loại nguồn **DroidCam qua Wi-Fi**.
+3. Nhập IP Wi-Fi đang hiển thị trong DroidCam và cổng (mặc định `4747`), lưu camera rồi kết nối. FireWatch đọc trực tiếp luồng `http://IP:port/video`; không cần chọn webcam ảo trong Windows.
+
+Nếu dùng DroidCam như webcam ảo của Windows, giữ loại nguồn **Webcam máy tính** và chọn đúng chỉ số webcam đã được Windows nhận diện.
 
 Giao diện có thêm các trang **Kết nối Telegram** và **Cài đặt hệ thống**. Hướng dẫn cấu hình Telegram nằm tại [docs/telegram-setup.md](docs/telegram-setup.md) và [docs/TELEGRAM_RECONNECT.md](docs/TELEGRAM_RECONNECT.md). Chỉ bật gửi cảnh báo sau khi đã cấu hình và kiểm tra thông tin bot.
 

@@ -22,7 +22,7 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, Any, List, Optional, Tuple
-from urllib.parse import quote_plus
+from urllib.parse import quote_plus, urlsplit
 from zoneinfo import ZoneInfo
 
 import cv2
@@ -40,6 +40,7 @@ from src.config import (
     get_available_model_choices,
     get_available_test_videos,
     mask_rtsp_credentials,
+    normalize_droidcam_source,
 )
 from src.camera_manager import MultiCameraManager, list_system_cameras
 from src.ui_state import (
@@ -51,6 +52,14 @@ from src.ui_state import (
     normalize_preview_layout_count,
     visible_preview_ids,
 )
+
+SOURCE_TYPE_LABELS = {
+    "VIDEO_TEST": "Video kiểm thử",
+    "WEBCAM": "Webcam máy tính",
+    "DROIDCAM": "DroidCam qua Wi-Fi",
+    "IP_CAMERA": "Camera RTSP",
+    "UNASSIGNED": "Chưa gán nguồn",
+}
 
 # ==============================================================================
 # 1. CẤU HÌNH TRANG STREAMLIT
@@ -1751,15 +1760,21 @@ def render_camera_frame(
         if camera_action and st.button(
             action_label, key=f"{key_prefix}_camera_action_{cid}", use_container_width=True
         ):
-            if camera_action == "disconnect":
-                cam_system.stop_camera(cid)
-            elif camera_action == "reconnect":
-                cam_system.reconnect_camera(cid)
+            try:
+                if camera_action == "disconnect":
+                    cam_system.stop_camera(cid)
+                    st.toast(
+                        f"Đã ngắt {cid}. Cảnh báo được ghi nhận trước lúc ngắt vẫn có thể được gửi."
+                    )
+                elif camera_action == "reconnect":
+                    cam_system.reconnect_camera(cid)
+                else:
+                    cam_system.start_camera(cid)
+            except RuntimeError as exc:
+                st.error(f"{cid} chưa ngắt hoàn toàn: {exc}")
             else:
-                cam_system.start_camera(cid)
-            # The connect control is rendered inside a fragment. A full app rerun
-            # recomputes run_every so the preview starts polling immediately.
-            st.rerun()
+                # Recompute run_every after the worker lifecycle transition.
+                st.rerun()
 
 all_cam_ids = [c.cam_id for c in cam_system.camera_configs]
 total_configured_cams = len(all_cam_ids)
@@ -3201,6 +3216,8 @@ def render_overview_camera_table() -> None:
             source_label = f"Webcam {config.webcam_index}"
         elif config.source_type == "IP_CAMERA":
             source_label = "RTSP"
+        elif config.source_type == "DROIDCAM":
+            source_label = "DroidCam Wi-Fi"
         else:
             source_label = "Chưa gán"
         rows.append(
@@ -3621,7 +3638,7 @@ def render_camera_management_page() -> None:
         ).strip().casefold()
     with source_col:
         source_filter = st.selectbox(
-            "Loại nguồn", ["Tất cả", "IP_CAMERA", "WEBCAM", "VIDEO_TEST", "UNASSIGNED"],
+            "Loại nguồn", ["Tất cả", "IP_CAMERA", "DROIDCAM", "WEBCAM", "VIDEO_TEST", "UNASSIGNED"],
             key="v4_camera_source_filter",
         )
     with count_col:
@@ -3654,6 +3671,7 @@ def render_camera_management_page() -> None:
         )
         source_labels = {
             "IP_CAMERA": "RTSP", "WEBCAM": f"Webcam {config.webcam_index}",
+            "DROIDCAM": "DroidCam Wi-Fi",
             "VIDEO_TEST": "Video thử nghiệm", "UNASSIGNED": "Chưa gán",
         }
         with st.container(border=True):
@@ -3735,8 +3753,13 @@ def render_camera_management_page() -> None:
 
     with st.expander("＋ Thêm camera", expanded=False):
         new_name = st.text_input("Tên camera", value="Khu vực mới", key="v3_new_camera_name")
-        new_type = st.selectbox("Loại nguồn", SOURCE_TYPES, key="v3_new_camera_type")
+        new_type = st.selectbox(
+            "Loại nguồn", SOURCE_TYPES,
+            format_func=lambda value: SOURCE_TYPE_LABELS.get(value, value),
+            key="v3_new_camera_type",
+        )
         webcam_index = 0
+        droidcam_port = 4747
         if new_type == "IP_CAMERA":
             new_source = st.text_input(
                 "Tham chiếu biến môi trường RTSP",
@@ -3744,6 +3767,21 @@ def render_camera_management_page() -> None:
                 key="v3_new_camera_source_rtsp",
                 help="Không nhập mật khẩu trực tiếp; khai báo URL trong service environment.",
             )
+        elif new_type == "DROIDCAM":
+            droidcam_col, port_col = st.columns([2, 1])
+            with droidcam_col:
+                new_source = st.text_input(
+                    "IP Wi-Fi trên điện thoại DroidCam",
+                    placeholder="192.168.1.50",
+                    key="v3_new_droidcam_host",
+                    help="Điện thoại và máy tính cần cùng mạng; mở DroidCam trên điện thoại trước khi kết nối.",
+                )
+            with port_col:
+                droidcam_port = int(st.number_input(
+                    "Cổng DroidCam", min_value=1024, max_value=65535, value=4747,
+                    key="v3_new_droidcam_port",
+                ))
+            st.caption("Ứng dụng sẽ nhận luồng trực tiếp tại http://IP:port/video (mặc định cổng 4747).")
         elif new_type == "WEBCAM":
             webcams = get_cached_hardware_cameras(max_check=4)
             webcam_options = [camera["index"] for camera in webcams]
@@ -3767,6 +3805,8 @@ def render_camera_management_page() -> None:
         create = st.button("Thêm camera ở trạng thái chờ", type="primary", key="v3_create_camera")
         if create:
             try:
+                if new_type == "DROIDCAM":
+                    new_source = normalize_droidcam_source(new_source, droidcam_port)
                 camera_id = cam_system.add_camera(
                     name=new_name,
                     source=new_source,
@@ -3814,9 +3854,11 @@ def render_camera_management_page() -> None:
         source_type = st.selectbox(
             "Loại nguồn", source_types,
             index=source_types.index(current_type),
+            format_func=lambda value: SOURCE_TYPE_LABELS.get(value, value),
             key=f"v3_source_type_{edit_id}",
         )
         source_reference = getattr(config, "source_reference", "") or config.source
+        droidcam_port = 4747
         if source_type == "IP_CAMERA":
             source = st.text_input(
                 "Tham chiếu biến môi trường RTSP",
@@ -3825,6 +3867,29 @@ def render_camera_management_page() -> None:
                 key=f"v3_source_{edit_id}",
                 help="Không lưu URL chứa thông tin đăng nhập trực tiếp trong giao diện.",
             )
+        elif source_type == "DROIDCAM":
+            droidcam_host_default = ""
+            try:
+                droidcam_url = urlsplit(normalize_droidcam_source(source_reference))
+                droidcam_host_default = droidcam_url.hostname or ""
+                droidcam_port = droidcam_url.port or 4747
+            except ValueError:
+                pass
+            droidcam_col, port_col = st.columns([2, 1])
+            with droidcam_col:
+                source = st.text_input(
+                    "IP Wi-Fi trên điện thoại DroidCam",
+                    value=droidcam_host_default,
+                    placeholder="192.168.1.50",
+                    key=f"v3_droidcam_host_{edit_id}",
+                    help="Điện thoại và máy tính cần cùng mạng; mở DroidCam trên điện thoại trước khi kết nối.",
+                )
+            with port_col:
+                droidcam_port = int(st.number_input(
+                    "Cổng DroidCam", min_value=1024, max_value=65535,
+                    value=droidcam_port, key=f"v3_droidcam_port_{edit_id}",
+                ))
+            st.caption("Luồng video trực tiếp dùng đường dẫn /video; cổng mặc định là 4747.")
         elif source_type == "WEBCAM":
             webcams = get_cached_hardware_cameras(max_check=4)
             indexes = [camera["index"] for camera in webcams]
@@ -3865,6 +3930,8 @@ def render_camera_management_page() -> None:
             st.warning("Lưu nguồn hoặc tên camera sẽ ngắt camera này. Hãy kết nối lại thủ công sau khi lưu.")
         if st.button("Lưu thông tin cơ bản", type="primary", key=f"v3_save_basic_{edit_id}"):
             try:
+                if source_type == "DROIDCAM":
+                    source = normalize_droidcam_source(source, droidcam_port)
                 if source_type == "UNASSIGNED":
                     cam_system.detach_camera_source(edit_id)
                     config.name = name.strip() or edit_id
@@ -3880,7 +3947,7 @@ def render_camera_management_page() -> None:
                         enabled=enabled,
                         auto_reconnect=config.auto_reconnect,
                         auto_restart=False,
-                        source_reference=source if source_type == "IP_CAMERA" else None,
+                        source_reference=source if source_type in ("IP_CAMERA", "DROIDCAM") else None,
                     )
                 cam_system.set_camera_telegram_enabled(edit_id, telegram_enabled)
                 st.success("Đã lưu cấu hình. Camera không tự kết nối lại.")

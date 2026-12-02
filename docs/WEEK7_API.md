@@ -42,8 +42,10 @@ when a valid detector checkpoint was not loaded.
 | `POST` | `/api/ws-tickets` | Issue one 45-second, single-use camera-stream ticket. |
 | WebSocket | `/ws/cameras?ticket=…` | Receive latest camera frames/status after ticket and origin validation. |
 
-Camera creation accepts `WEBCAM`, repository-local `VIDEO_TEST`, or allowlisted
-`IP_CAMERA` RTSP/RTSPS sources. Authenticated RTSP URLs must be stored in an
+Camera creation accepts `WEBCAM`, repository-local `VIDEO_TEST`, private-LAN
+`DROIDCAM` HTTP video sources, or allowlisted `IP_CAMERA` RTSP/RTSPS sources.
+DroidCam sources accept a private IPv4 address (or its `/video` URL) and default
+to port 4747. Authenticated RTSP URLs must be stored in an
 environment variable and referenced as `env:VARIABLE_NAME`; their resolved value
 is held in memory and not returned or written to the camera configuration table.
 Configure exact destination hostnames with `FIREWATCH_RTSP_HOSTS`.

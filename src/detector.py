@@ -303,8 +303,10 @@ class SharedFireSmokeDetector:
         finally:
             if not lock_already_acquired:
                 self.infer_lock.release()
-                with self._inference_condition:
-                    self._inference_condition.notify_all()
+                condition = getattr(self, "_inference_condition", None)
+                if condition is not None:
+                    with condition:
+                        condition.notify_all()
 
         detections: List[DetectionBox] = []
         if not results:

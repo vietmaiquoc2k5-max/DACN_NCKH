@@ -42,3 +42,13 @@ else:
         monkeypatch.setenv("CAMERA_RTSP_CAM01", "rtsp://operator:secret@camera.internal/live")
         assert _validate_source("IP_CAMERA", "env:CAMERA_RTSP_CAM01", 0) == "rtsp://operator:secret@camera.internal/live"
 
+    def test_droidcam_accepts_only_private_wifi_video_endpoint():
+        assert _validate_source("DROIDCAM", "192.168.1.50", 0) == "http://192.168.1.50:4747/video"
+        assert _validate_source("DROIDCAM", "http://10.0.0.8:5000/video", 0) == "http://10.0.0.8:5000/video"
+        with pytest.raises(HTTPException):
+            _validate_source("DROIDCAM", "http://8.8.8.8:4747/video", 0)
+        with pytest.raises(HTTPException):
+            _validate_source("DROIDCAM", "http://192.168.1.50:4747/admin", 0)
+        with pytest.raises(HTTPException):
+            _validate_source("DROIDCAM", "http://user:pass@192.168.1.50:4747/video", 0)
+

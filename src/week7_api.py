@@ -26,14 +26,14 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, validator
 
 from src.camera_manager import MultiCameraManager
-from src.config import PROJECT_ROOT, mask_rtsp_credentials
+from src.config import PROJECT_ROOT, mask_rtsp_credentials, normalize_droidcam_source
 from src.telegram_alerts import TelegramTestError, send_test_message
 from src.notifications import CameraLocation
 
 
 class CameraInput(BaseModel):
     name: str = Field(min_length=1, max_length=120)
-    source_type: str = Field(pattern="^(WEBCAM|VIDEO_TEST|IP_CAMERA)$")
+    source_type: str = Field(pattern="^(WEBCAM|VIDEO_TEST|DROIDCAM|IP_CAMERA)$")
     source: str = Field(min_length=1, max_length=2048)
     webcam_index: int = Field(default=0, ge=0, le=64)
     enabled: bool = True
@@ -122,6 +122,11 @@ def _validate_source(source_type: str, source: str, webcam_index: int) -> str:
         if not resolved.is_file():
             raise HTTPException(422, detail={"code": "SOURCE_NOT_FOUND", "message": "Video file does not exist"})
         return str(resolved)
+    if source_type == "DROIDCAM":
+        try:
+            return normalize_droidcam_source(value)
+        except ValueError as exc:
+            raise HTTPException(422, detail={"code": "INVALID_DROIDCAM", "message": str(exc)}) from exc
     is_env_reference = value.startswith("env:")
     try:
         parsed = urlsplit(value)

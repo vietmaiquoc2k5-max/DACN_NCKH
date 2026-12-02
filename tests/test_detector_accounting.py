@@ -1,3 +1,4 @@
+from collections import deque
 import threading
 
 import numpy as np
@@ -44,6 +45,27 @@ def test_busy_lock_is_distinct_and_legacy_api_keeps_none_sentinel():
     assert result.status is InferenceStatus.BUSY
     assert result.detections is None
     assert legacy_result == (None, 0.0)
+
+
+def test_fair_camera_slot_keeps_lock_until_worker_releases_it():
+    detector = _detector()
+    detector._inference_condition = threading.Condition()
+    detector._inference_waiters = deque()
+    frame = np.zeros((32, 32, 3), dtype=np.uint8)
+
+    assert detector.acquire_inference_slot(timeout=0.0)
+    try:
+        result = detector.detect_frame_result(
+            frame,
+            non_blocking=True,
+            lock_already_acquired=True,
+        )
+        assert detector.infer_lock.locked()
+    finally:
+        detector.release_inference_slot()
+
+    assert result.status is InferenceStatus.COMPLETED
+    assert not detector.infer_lock.locked()
 
 
 def test_unavailable_and_invalid_input_have_distinct_statuses():

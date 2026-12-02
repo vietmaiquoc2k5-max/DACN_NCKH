@@ -1,9 +1,11 @@
 """Cấu hình trung tâm cho ứng dụng Web Dashboard Phát hiện & Cảnh báo Cháy 9 Camera."""
+import ipaddress
 import os
 import re
 from pathlib import Path
 from dataclasses import dataclass, field
 from typing import List, Dict, Tuple, Any, Optional
+from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
 
@@ -31,7 +33,7 @@ OPERATING_MODES: Dict[str, str] = {
 }
 
 # Các loại nguồn đầu vào cho từng camera
-SOURCE_TYPES: List[str] = ["VIDEO_TEST", "WEBCAM", "IP_CAMERA"]
+SOURCE_TYPES: List[str] = ["VIDEO_TEST", "WEBCAM", "DROIDCAM", "IP_CAMERA"]
 
 # Danh sách các đường dẫn model đã huấn luyện của dự án (ưu tiên best.pt)
 CANDIDATE_MODEL_PATHS: List[str] = [
@@ -138,13 +140,66 @@ def infer_source_type(source: str) -> str:
     return "VIDEO_TEST"
 
 
+def normalize_droidcam_source(source: str, port: int = 4747) -> str:
+    """Build or validate the local DroidCam HTTP video endpoint.
+
+    DroidCam's Wi-Fi stream is exposed at ``http://<phone-ip>:<port>/video``.
+    Restrict this source type to a private IPv4 address and the video path so
+    that a camera configuration cannot be used to open arbitrary public URLs.
+    """
+    value = str(source or "").strip()
+    if not value:
+        raise ValueError("Nhập địa chỉ IP Wi-Fi đang hiển thị trong DroidCam.")
+
+    host = value
+    selected_port = port
+    if "://" in value:
+        try:
+            parsed = urlsplit(value)
+            parsed_port = parsed.port
+        except ValueError as exc:
+            raise ValueError("Địa chỉ DroidCam không hợp lệ.") from exc
+        if (
+            parsed.scheme.lower() != "http"
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.path not in ("", "/", "/video")
+            or parsed.query
+            or parsed.fragment
+        ):
+            raise ValueError("DroidCam cần dùng địa chỉ HTTP /video, không kèm thông tin đăng nhập.")
+        host = parsed.hostname or ""
+        selected_port = parsed_port if parsed_port is not None else port
+
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError as exc:
+        raise ValueError("IP DroidCam phải là địa chỉ IPv4 trong mạng nội bộ, ví dụ 192.168.1.50.") from exc
+    if (
+        not isinstance(address, ipaddress.IPv4Address)
+        or not address.is_private
+        or address.is_loopback
+        or address.is_link_local
+        or address.is_multicast
+        or address.is_reserved
+    ):
+        raise ValueError("Chỉ chấp nhận IP IPv4 nội bộ của điện thoại DroidCam.")
+    try:
+        selected_port = int(selected_port)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Cổng DroidCam phải là số từ 1024 đến 65535.") from exc
+    if not 1024 <= selected_port <= 65535:
+        raise ValueError("Cổng DroidCam phải nằm trong khoảng 1024 đến 65535.")
+    return f"http://{address.compressed}:{selected_port}/video"
+
+
 @dataclass
 class CameraConfig:
     """Cấu hình cho từng luồng camera trong lưới 3x3 (9 camera)."""
     cam_id: str
     name: str
     source: str
-    source_type: str = "VIDEO_TEST"  # "VIDEO_TEST" | "WEBCAM" | "IP_CAMERA"
+    source_type: str = "VIDEO_TEST"  # "VIDEO_TEST" | "WEBCAM" | "DROIDCAM" | "IP_CAMERA"
     webcam_index: int = 0
     enabled: bool = True
     inference_fps: int = 24

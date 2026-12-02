@@ -1,7 +1,7 @@
 """Module quản lý đa luồng 9 Camera (3x3 Grid) & Camera Thực Tế (`src/camera_manager.py`).
 
 Đáp ứng toàn bộ yêu cầu Mục 5, Mục 10 & Tối ưu hóa FPS / Chống giật lag:
-- Hỗ trợ 4 chế độ hoạt động: `VIDEO_TEST`, `WEBCAM`, `IP_CAMERA`, `MULTI_CAMERA` (tối đa 9 camera).
+- Hỗ trợ nguồn `VIDEO_TEST`, `WEBCAM`, `DROIDCAM`, `IP_CAMERA` và lưới tối đa 9 camera.
 - Hiển thị chuẩn xác trạng thái: `CONNECTED`, `DISCONNECTED`, `RECONNECTING`, `PAUSED`, `ERROR`.
 - Có timeout, xử lý lỗi và cơ chế tự động kết nối lại (`RECONNECTING`) khi camera mất tín hiệu.
 - Giải phóng `VideoCapture` (`cap.release()`) an toàn khi ngắt kết nối hoặc dừng ứng dụng.
@@ -27,6 +27,7 @@ from pathlib import Path
 from collections import deque
 from typing import Dict, List, Optional, Tuple, Any
 from urllib.parse import urlsplit
+from urllib.request import urlopen
 
 import cv2
 import numpy as np
@@ -38,6 +39,7 @@ from src.config import (
     get_default_9_cameras,
     mask_rtsp_credentials,
     infer_source_type,
+    normalize_droidcam_source,
 )
 from src.detector import InferenceStatus, SharedFireSmokeDetector
 from src.temporal_verifier import TemporalVerifier, DetectionBox
@@ -49,6 +51,26 @@ from src.telegram_alerts import TelegramAlertDispatcher, utc_now
 from src.notifications import NotificationManager
 
 LOGGER = logging.getLogger(__name__)
+
+
+def _droidcam_http_failure_hint(source_url: str) -> str:
+    """Inspect a failed DroidCam endpoint for its explicit busy response."""
+    try:
+        with urlopen(source_url, timeout=2.0) as response:
+            content_type = str(response.headers.get("Content-Type", "")).lower()
+            if "text/html" not in content_type:
+                return ""
+            body = response.read(4096).decode("utf-8", errors="ignore").casefold()
+    except Exception:
+        return ""
+
+    if "droidcam is busy" in body:
+        return (
+            "DroidCam đang bận (máy chủ trả ‘DroidCam is Busy’). Hãy ngắt DroidCam Client, OBS hoặc ứng dụng "
+            "đang dùng điện thoại rồi thử lại. Nếu giữ Client đang kết nối, chọn nguồn Webcam máy tính và "
+            "thiết bị ‘DroidCam Video’."
+        )
+    return "DroidCam trả trang HTML thay vì video; hãy kiểm tra ứng dụng DroidCam và đường dẫn /video."
 
 
 def encode_bgr_to_jpeg_b64(bgr_img: np.ndarray, quality: int = 72) -> str:
@@ -266,27 +288,47 @@ def open_opencv_capture(
         idx = int(raw_src) if raw_src.isdigit() else int(webcam_index)
         try:
             cap = None
-            # Ưu tiên các backend an toàn trên Windows: CAP_MSMF -> CAP_ANY -> CAP_DSHOW
+            # Match hardware discovery on Windows and keep the other APIs as fallbacks.
+            backend_names = (
+                ("CAP_DSHOW", "CAP_MSMF", "CAP_ANY")
+                if os.name == "nt"
+                else ("CAP_ANY", "CAP_MSMF", "CAP_DSHOW")
+            )
+            if preferred_backend:
+                backend_names = (preferred_backend,) + tuple(
+                    name for name in backend_names if name != preferred_backend
+                )
             backend_candidates = []
-            if preferred_backend == "CAP_DSHOW" and hasattr(cv2, "CAP_DSHOW"):
-                backend_candidates.append(cv2.CAP_DSHOW)
-            if hasattr(cv2, "CAP_MSMF"):
-                backend_candidates.append(cv2.CAP_MSMF)
-            backend_candidates.append(cv2.CAP_ANY)
-            if hasattr(cv2, "CAP_DSHOW"):
-                backend_candidates.append(cv2.CAP_DSHOW)
+            for backend_name in backend_names:
+                backend_value = getattr(cv2, backend_name, None)
+                if backend_value is not None and backend_value not in backend_candidates:
+                    backend_candidates.append(backend_value)
 
             last_err = ""
+            black_backend = None
             for b in backend_candidates:
                 try:
                     cap = cv2.VideoCapture(idx, b)
                     if cap is not None and cap.isOpened():
-                        ret, test_f = cap.read()
-                        if ret and test_f is not None:
+                        if capture_width > 0:
+                            cap.set(cv2.CAP_PROP_FRAME_WIDTH, float(capture_width))
+                            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, float(int(capture_width * 9 / 16)))
+                        got_frame = False
+                        has_image = False
+                        for _ in range(4):
+                            ret, test_f = cap.read()
+                            if not ret or test_f is None:
+                                break
+                            got_frame = True
+                            if np.any(test_f):
+                                has_image = True
+                                break
+                        if has_image:
                             break
-                        else:
-                            cap.release()
-                            cap = None
+                        if got_frame and black_backend is None:
+                            black_backend = b
+                        cap.release()
+                        cap = None
                 except Exception as ex:
                     last_err = str(ex)
                     if cap:
@@ -296,6 +338,15 @@ def open_opencv_capture(
                             pass
                     cap = None
 
+            # If every usable backend returned only all-zero frames, retain the
+            # first such backend instead of treating a genuinely dark scene as
+            # a connection failure.
+            if (cap is None or not cap.isOpened()) and black_backend is not None:
+                cap = cv2.VideoCapture(idx, black_backend)
+                if cap is not None and cap.isOpened() and capture_width > 0:
+                    cap.set(cv2.CAP_PROP_FRAME_WIDTH, float(capture_width))
+                    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, float(int(capture_width * 9 / 16)))
+
             if cap is None or not cap.isOpened():
                 if cap:
                     try:
@@ -304,37 +355,61 @@ def open_opencv_capture(
                         pass
                 return None, False, f"Không tìm thấy tín hiệu hình ảnh từ Webcam chỉ số #{idx} ({last_err or 'Thiết bị đang bận hoặc chưa bật'})"
 
-            if capture_width > 0:
-                cap.set(cv2.CAP_PROP_FRAME_WIDTH, float(capture_width))
-                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, float(int(capture_width * 9 / 16)))
             cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
             return cap, False, ""
         except Exception as e:
             return None, False, f"Lỗi mở Webcam #{idx}: {e}"
 
-    if s_type == "IP_CAMERA" or raw_src.lower().startswith(("rtsp://", "rtsps://", "http://", "https://", "rtmp://")):
+    if s_type in ("IP_CAMERA", "DROIDCAM") or raw_src.lower().startswith(("rtsp://", "rtsps://", "http://", "https://", "rtmp://")):
         masked = mask_rtsp_credentials(raw_src)
         if not raw_src:
-            return None, False, "Chưa nhập địa chỉ RTSP/IP Camera"
+            return None, False, "Chưa nhập địa chỉ luồng camera"
         try:
-            # Thiết lập timeout 5 giây và tắt bộ đệm (fflags;nobuffer) để giảm độ trễ RTSP
-            os.environ["OPENCV_FFMPEG_CAPTURE_OPTIONS"] = (
-                "rtsp_transport;tcp|fflags;nobuffer|flags;low_delay|stimeout;5000000|rw_timeout;5000000"
-            )
-            cap = cv2.VideoCapture(raw_src, cv2.CAP_FFMPEG)
+            # Use RTSP-only transport options for RTSP URLs; DroidCam's HTTP
+            # MJPEG endpoint must not inherit the rtsp_transport option.
+            if raw_src.lower().startswith(("rtsp://", "rtsps://")):
+                os.environ["OPENCV_FFMPEG_CAPTURE_OPTIONS"] = (
+                    "rtsp_transport;tcp|fflags;nobuffer|flags;low_delay|stimeout;5000000|rw_timeout;5000000"
+                )
+            else:
+                os.environ["OPENCV_FFMPEG_CAPTURE_OPTIONS"] = (
+                    "fflags;nobuffer|flags;low_delay|rw_timeout;5000000"
+                )
+            capture_params = []
             if hasattr(cv2, "CAP_PROP_OPEN_TIMEOUT_MSEC"):
-                cap.set(cv2.CAP_PROP_OPEN_TIMEOUT_MSEC, 5000)
+                capture_params.extend([cv2.CAP_PROP_OPEN_TIMEOUT_MSEC, 5000])
             if hasattr(cv2, "CAP_PROP_READ_TIMEOUT_MSEC"):
-                cap.set(cv2.CAP_PROP_READ_TIMEOUT_MSEC, 5000)
+                capture_params.extend([cv2.CAP_PROP_READ_TIMEOUT_MSEC, 5000])
+            if capture_params:
+                try:
+                    cap = cv2.VideoCapture(raw_src, cv2.CAP_FFMPEG, capture_params)
+                except (TypeError, cv2.error):
+                    # Older OpenCV builds may expose the timeout constants but
+                    # not accept open parameters. Keep their usual open path.
+                    cap = cv2.VideoCapture(raw_src, cv2.CAP_FFMPEG)
+            else:
+                cap = cv2.VideoCapture(raw_src, cv2.CAP_FFMPEG)
             cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
 
             if not cap or not cap.isOpened():
                 if cap:
                     cap.release()
-                return None, False, f"Không thể kết nối luồng RTSP: {masked}"
+                if s_type == "DROIDCAM":
+                    detail = _droidcam_http_failure_hint(raw_src)
+                    if detail:
+                        return None, False, detail
+                    return (
+                        None,
+                        False,
+                        f"Không thể kết nối luồng DroidCam {masked}. Hãy mở ứng dụng DroidCam trên điện thoại, "
+                        "kiểm tra đúng IP/cổng, cùng mạng Wi-Fi và cho phép kết nối qua tường lửa.",
+                    )
+                source_name = "DroidCam" if s_type == "DROIDCAM" else "RTSP/IP Camera"
+                return None, False, f"Không thể kết nối luồng {source_name}: {masked}"
             return cap, False, ""
         except Exception as e:
-            return None, False, f"Lỗi kết nối RTSP ({masked}): {mask_rtsp_credentials(str(e))}"
+            source_name = "DroidCam" if s_type == "DROIDCAM" else "camera mạng"
+            return None, False, f"Lỗi kết nối {source_name} ({masked}): {mask_rtsp_credentials(str(e))}"
 
     # Mặc định: VIDEO_TEST (file video cục bộ)
     if not raw_src:
@@ -926,6 +1001,11 @@ class CameraStreamWorker:
                 self.temporal_score = round(float(ver_res.get("temporal_score", 0.0)), 3)
                 curr_cap_fps = self.capture_fps
 
+            # A stop request can arrive while tracker/temporal processing is
+            # finishing. Do not create or enqueue a new alert after disconnect.
+            if not self.running or self.stop_event.is_set():
+                continue
+
             if ver_res["should_trigger_db_alert"]:
                 with self.lock:
                     self.pipeline_counters["confirmed_events"] += 1
@@ -1075,6 +1155,8 @@ class CameraStreamWorker:
                 # 2. Đọc khung hình từ VideoCapture
                 loop_start = time.perf_counter()
                 ret, frame = cap.read()
+                if not self.running or self.stop_event.is_set():
+                    break
 
                 if not ret or frame is None:
                     if is_file and self.config.loop_video:
@@ -1389,6 +1471,8 @@ class MultiCameraManager:
         """Resolve a safe source reference only in memory when restoring a camera."""
         if source_type == "WEBCAM":
             return str(webcam_index)
+        if source_type == "DROIDCAM":
+            return normalize_droidcam_source(source_reference)
         if source_type == "IP_CAMERA" and source_reference.startswith("env:"):
             variable = source_reference[4:]
             if not re.fullmatch(r"[A-Z][A-Z0-9_]{0,127}", variable):
@@ -1457,6 +1541,12 @@ class MultiCameraManager:
     def _persist_camera_config(self, cfg: CameraConfig) -> bool:
         """Persist only the safe source reference, never a resolved credential URL."""
         source_ref = cfg.source_reference or cfg.source
+        if cfg.source_type == "DROIDCAM":
+            try:
+                source_ref = normalize_droidcam_source(source_ref)
+            except ValueError as exc:
+                self.add_log(f"{cfg.cam_id} DroidCam configuration was not persisted: {exc}")
+                return False
         if cfg.source_type == "IP_CAMERA":
             parsed = urlsplit(source_ref) if not source_ref.startswith("env:") else None
             if parsed and (parsed.username is not None or parsed.password is not None):
@@ -1654,7 +1744,7 @@ class MultiCameraManager:
         w.stop()
 
         w.config.name = new_name.strip() or cam_id
-        if source_type in ("VIDEO_TEST", "WEBCAM", "IP_CAMERA"):
+        if source_type in ("VIDEO_TEST", "WEBCAM", "DROIDCAM", "IP_CAMERA"):
             w.config.source_type = source_type
         else:
             w.config.source_type = infer_source_type(new_source)
@@ -1834,7 +1924,7 @@ class MultiCameraManager:
             while f"CAM-{next_num:02d}" in self.workers:
                 next_num += 1
             cam_id = f"CAM-{next_num:02d}"
-        s_type = source_type if source_type in ("VIDEO_TEST", "WEBCAM", "IP_CAMERA") else infer_source_type(source)
+        s_type = source_type if source_type in ("VIDEO_TEST", "WEBCAM", "DROIDCAM", "IP_CAMERA") else infer_source_type(source)
         safe_reference = str(source_reference if source_reference is not None else source).strip()
         src_str = str(webcam_index) if s_type == "WEBCAM" else self._resolve_persisted_source(s_type, safe_reference, webcam_index)
 
@@ -2150,7 +2240,7 @@ class MultiCameraManager:
         )
 
         real_cam_count = sum(
-            1 for s in connected_cams if s["source_type"] in ("WEBCAM", "IP_CAMERA")
+            1 for s in connected_cams if s["source_type"] in ("WEBCAM", "DROIDCAM", "IP_CAMERA")
         )
         test_vid_count = sum(
             1 for s in connected_cams if s["source_type"] == "VIDEO_TEST"
