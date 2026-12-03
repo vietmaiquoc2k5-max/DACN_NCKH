@@ -15,3 +15,7 @@
 | yolov8n.pt | `f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36` | Provenance và quyền cần đối chiếu |
 
 Cả ba tệp có tên trong cây ứng viên. SHA-256 trên là tệp cục bộ, chưa dùng để chứng nhận giấy phép của bất kỳ trọng số nào. Metadata dependency cục bộ ghi Ultralytics 8.4.198 AGPL-3.0, Streamlit 1.66.1 và OpenCV 5.0.0.93 Apache 2.0; torch và NumPy có nhiều giấy phép cấu phần. Duyệt bộ license/NOTICE và phạm vi phân phối trước khi đưa runtime hoặc weights vào gói phát hành.
+
+## V8 — hồ sơ triển khai
+
+Checkpoint dùng trong phép đo có SHA-256 b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f, ánh xạ SMOKE 0 và FIRE 1. Đường chạy hiện tại giữ detector PyTorch của main. Profiler dùng CUDA FP16, imgsz 416 và benchmark camera vòng lặp cục bộ. ONNX CPU chọn export V6 theo provider tường minh, trạng thái tích hợp OFFICIAL_PATH_VERIFIED; parity ảnh công khai PASS_FIXTURE_SCOPE. Các kết quả throughput, batch mapping và kiểm soak theo [biên nhận triển khai](validation/FINAL_DEPLOYMENT_RECEIPT.json). MT5 PARTIAL, OP PROVISIONAL và Gate BLOCKED.

@@ -23,3 +23,15 @@ D-Fire dùng cho mô hình gốc. Khung Việt Nam cần tách theo video và x�
 Các đợt chạy dùng phần cứng, HEAD, splits và định nghĩa sự kiện khác nhau. Với một ban kiểm duyệt, mọi số cần kèm nguồn, phạm vi, trạng thái GT và giới hạn. Chưa thể xác nhận Phase 3, temporal ablation, test với OP khóa hoặc nghiệm thu hệ thống hoàn chỉnh. Ưu tiên xác nhận timeline GT và exposure, truy xuất raw bundle Tuần 6, phân xử khác biệt artifact và chính sách rồi đo staging trên nhánh ứng viên đã kiểm tra. Các quyết định và người duyệt nằm trong [phiếu nghiệm thu](SUPERVISOR_ACCEPTANCE.md).
 
 Đối chiếu V3: temporal ablation NOT_RUN, export BLOCKED_ENVIRONMENT, catalog 60 ứng viên và 0 lỗi được xác minh theo E04. E04 ghi regression rộng 576 passed, 3 failed, 10 skipped, 1 deselected và rerun 44 passed. Các số test này thuộc lần chạy lịch sử, không gán cho candidate. E02 và E03 xác thực riêng từ JSON. FAR và CI chính thức của gate hiện chưa xác định vì mẫu số bằng 0.
+
+Cập nhật V4: regression engineering và smoke fixture có receipt riêng E12–E14. MT1–MT5 giữ phạm vi và status ở ma trận. Chưa chạy Phase 3 hoặc đo mới trên khoa học.
+
+## Cập nhật kỹ thuật V8
+
+Profiler RTSP mô phỏng 4 luồng, nguồn 30 FPS, GPU FP16 RTX 3060 và một cửa sổ khoảng 12 giây cho mỗi cấu hình. Luồng chậm nhất trước/sau: 15,55 → 15,00 FPS. Tổng detector BUSY: 248 → 0. Tổng FPS: 74,94 → 75,26. Đây là kiểm ngắn, chưa đủ protocol nghiệm thu 3 lượt. Soak V6 dừng sau khoảng 1.299 giây của tiến trình đo, thiếu summary và chưa xác nhận 7.200 giây. Kết quả không thay Gate hoặc trạng thái khoa học của ma trận MT1–MT5.
+
+Ở ma trận bản scheduler đầu, đủ ba lượt 60 giây mỗi tải với bốn luồng. Luồng chậm nhất đạt 15,23–15,47 FPS ở nguồn 30 FPS và 7,57–7,86 FPS ở nguồn 15 FPS. Ca hồi quy sau đó xác nhận frame đến sớm bị bỏ vì pacing. Bản sửa giữ frame đến lượt suy luận, có biên nhận riêng. MT5 vẫn PARTIAL.
+
+Sau sửa pacing, ba lượt đủ thời lượng với bốn luồng ghi luồng chậm nhất 16,91–17,41 FPS ở nguồn 30 FPS và 13,04–13,10 FPS ở nguồn 15 FPS. Bản sửa cải thiện luồng chậm nhất ở cả hai tải. Tải 15 FPS vẫn dưới ngưỡng 15 FPS, nên MT5 giữ PARTIAL.
+
+ONNX CPU chọn tường minh qua detector chính thức có luồng chậm nhất 10,70–11,04 FPS ở nguồn 30 FPS và 11,04–11,07 FPS trong ba lượt chạy lại nguồn 15 FPS sau gián đoạn host. Soak native đo 7200,26 giây, luồng chậm nhất 20,42 FPS, SQLite quick_check ok và worker đã dừng. Log soak có lỗi H.264. Kết quả này xác minh riêng thời lượng của cấu hình PyTorch CUDA và phạm vi engineering. MT5 giữ PARTIAL.

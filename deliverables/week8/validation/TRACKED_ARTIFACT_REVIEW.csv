@@ -1,0 +1,10 @@
+path,category,ignored_on_head,ignored_on_v8,approved_to_untrack,disposition,proposed_command
+best.pt,MUST_KEEP_TRACKED,False,False,False,Provenance nghiên cứu và bằng chứng khoa học đã được viện dẫn,
+runs/benchmarks/week4_final/operating_point.json,MUST_KEEP_TRACKED,False,False,False,Provenance nghiên cứu và bằng chứng khoa học đã được viện dẫn,
+runs/benchmarks/week5_domain_adaptation/final_gpu_handoff/comparison.csv,MUST_KEEP_TRACKED,False,False,False,Provenance nghiên cứu và bằng chứng khoa học đã được viện dẫn,
+runs/benchmarks/week7/rtsp_phase2.db,REQUIRES_SCIENTIFIC_REVIEW,True,True,False,"SQLite minh chứng staging, giữ bản archive và biên nhận khoa học trước khi xét","git rm --cached -- ""runs/benchmarks/week7/rtsp_phase2.db"""
+runs/benchmarks/week7/rtsp_phase2_metrics.db,REQUIRES_SCIENTIFIC_REVIEW,True,True,False,"SQLite metrics staging, cần duyệt phạm vi lưu và giá trị chứng cứ","git rm --cached -- ""runs/benchmarks/week7/rtsp_phase2_metrics.db"""
+telegram_test_error.txt,SENSITIVE_SECURITY_REVIEW,True,True,False,Log chẩn đoán Telegram cần soát secrets trước phạm vi lưu/công bố,"git rm --cached -- ""telegram_test_error.txt"""
+telegram_test_result.txt,SENSITIVE_SECURITY_REVIEW,True,True,False,Log chẩn đoán Telegram cần soát secrets trước phạm vi lưu/công bố,"git rm --cached -- ""telegram_test_result.txt"""
+uploads/VN_POS_07.mp4,REQUIRES_PUBLICATION_REVIEW,True,True,False,Video có quyền riêng tư và nguồn nghiên cứu,"git rm --cached -- ""uploads/VN_POS_07.mp4"""
+uploads/VN_POS_10.mp4,REQUIRES_PUBLICATION_REVIEW,True,True,False,Video có quyền riêng tư và nguồn nghiên cứu,"git rm --cached -- ""uploads/VN_POS_10.mp4"""

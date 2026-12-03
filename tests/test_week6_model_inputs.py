@@ -1,5 +1,6 @@
 import json,tempfile,unittest
 from pathlib import Path
+from unittest.mock import patch
 from PIL import Image
 from scripts.week6.prepare_model_inputs import prepare, sha
 
@@ -29,7 +30,13 @@ class ModelInputs(unittest.TestCase):
             protocol.write_text("{bad}")
             with self.assertRaises(ValueError):prepare(manifest,receipt,protocol,p,output)
             protocol.write_text("{}")
-            prepare(manifest,receipt,protocol,p,output)
+            protected_root = p / "protected-research"
+            protected_root.mkdir()
+            with patch.dict("os.environ", {"FIREWATCH_RESEARCH_ROOT": str(protected_root)}):
+                with self.assertRaisesRegex(ValueError, "outside protected research workspace"):
+                    prepare(manifest, receipt, protocol, p, protected_root / "forbidden")
+                self.assertFalse((protected_root / "forbidden").exists())
+                prepare(manifest, receipt, protocol, p, output)
             self.assertFalse((output/"test.txt").exists())
             coco=json.loads((output/"train_coco.json").read_text())
             self.assertEqual(coco["annotations"][0]["bbox"],[6.,6.,4.,4.])
@@ -44,7 +51,8 @@ class ModelInputs(unittest.TestCase):
             manifest.write_text(json.dumps(dict(status="APPROVED_RELEASE",candidates=rows)))
             approval["dataset_sha256"]=sha(manifest)
             receipt.write_text(json.dumps(approval))
-            with self.assertRaisesRegex(ValueError,"image-to-label mapping"):
-                prepare(manifest,receipt,protocol,p,p/"forbidden-output")
+            with patch.dict("os.environ", {"FIREWATCH_RESEARCH_ROOT": str(protected_root)}):
+                with self.assertRaisesRegex(ValueError, "image-to-label mapping"):
+                    prepare(manifest, receipt, protocol, p, p / "forbidden-output")
             self.assertFalse((p/"forbidden-output").exists())
 if __name__=="__main__":unittest.main(verbosity=2)
