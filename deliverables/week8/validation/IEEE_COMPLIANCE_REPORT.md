@@ -11,3 +11,7 @@ Biên dịch cục bộ bằng [Tectonic portable 0.17.0](https://github.com/tec
 tectonic IEEE_MANUSCRIPT.tex --outdir <scratch> --keep-logs --only-cached
 ```
 Đã đếm 6 trang bằng cả log và Windows renderer, render toàn bộ trang, xem bố cục, trang tiêu đề, pipeline và bảng. So key cho 8 trích dẫn và figure/table references. Log không báo overfull, thiếu ký tự hoặc unresolved references/citations. Có underfull ở đoạn và ô bảng hẹp; Fontconfig báo fallback ở bước đầu. Hai tên tác giả và tên giảng viên hiển thị có dấu. Trang cuối còn khoảng trắng ở cột phải. Cần GVHD xác nhận affiliation, thứ tự tác giả và yêu cầu của hội nghị trước nộp.
+
+## V8 — bản thảo ứng viên cuối
+
+Kết xuất từ IEEEtran cache cục bộ trên V8, 6 trang theo log Tectonic và cấu trúc PDF. Bổ sung profiler RTSP, hai tải đã đo với bốn luồng và giới hạn engineering. Biên nhận local ghi hash PDF. Phạm vi hội nghị, affiliation và quyền nộp chờ xác nhận.

@@ -1,0 +1,5875 @@
+{
+  "run_id": "W8V8-20261203-ecd122bb",
+  "as_of_utc": "2026-12-03T14:05:43.726201+00:00",
+  "acceptance": "PARTIAL",
+  "git": {
+    "worktree": "week8/final-integration",
+    "head": "ecd122bb78457f517f8189c6a81011d122296990",
+    "rc": "53bf2002a06680c3696dad063b892d287c8a5935",
+    "release": "dd46fc22fbbcfd810353b4ea7de45abe1afdd769",
+    "publish_week6_hardening": "7d6cb0ac38006d9028e0ce0fdc85c8297f766916",
+    "fix4_remote": "ABSENT",
+    "main_only": 12,
+    "rc_only": 3,
+    "application_patch_sha256": "a0eec8933ae5c69afb19f03701d920a491aa4f439947f0f653fd4510a93620c5",
+    "patch_encoding": "git diff --binary HEAD -- src tests scripts, followed by each listed new relative path plus NUL and its filesystem bytes",
+    "patch_extra_paths": [
+      "src/inference_admission.py",
+      "tests/test_inference_admission.py",
+      "src/onnx_cpu_model.py",
+      "tests/test_onnx_cpu_backend.py",
+      "requirements-onnx.txt"
+    ],
+    "scheduler_source": {
+      "path": "src/inference_admission.py",
+      "sha256": "2124f939f6f80f23e08a23198cc19b51b54b0d862d6f6dc44adb0f67aac79007"
+    },
+    "gitignore_sha256": "85dcca93f0b20109038dc4734592f9484251d35e9b32c4f96329a6dfbeac3ee5",
+    "index_changed": false,
+    "remote_check_command": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "origin",
+      "refs/heads/main",
+      "refs/heads/fix-4",
+      "refs/heads/publish/week6-hardening",
+      "refs/heads/release/week6-engineering-selective",
+      "refs/heads/week8/rc-7d6cb0ac"
+    ],
+    "remote_check_exit": 0,
+    "remote_recheck": {
+      "path": "runs/benchmarks/week8_v8/remote_ref_attestation.json",
+      "sha256": "2c9745b343ce03898c15602b55a11face963494c1cd81a0c337f4bab8ea60dc6"
+    },
+    "remote_main_at_recheck": "5b0034aea227a8832ee8b84840d3a8f70a3d34b0",
+    "upstream_overlap": [
+      "src/camera_manager.py",
+      "src/detector.py",
+      "tests/test_week7_camera.py"
+    ]
+  },
+  "science": {
+    "preexisting_gate_artifact_sha256": "0b5ed84a4c77d63572c35a7628ed4e8db6b06ac54a6a516b350fe81fb9caed56",
+    "operating_point_artifact": {
+      "path": "runs/benchmarks/week4_final/operating_point.json",
+      "sha256": "21f11e415f1e521d941f516ad4221f378b2ca472534e2009a390fec4c8e595b8"
+    },
+    "validation_gate": "BLOCKED",
+    "phase_3_eligible": false,
+    "operating_point": "PROVISIONAL",
+    "official_far": null,
+    "mt1": "PARTIAL",
+    "mt2": "PARTIAL",
+    "mt3": "PROVISIONAL",
+    "mt4": "PILOT_TARGET_NOT_MET",
+    "mt5": "PARTIAL"
+  },
+  "performance": {
+    "host": {
+      "os_build": "10.0.26300.0",
+      "cpu": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+      "logical_cpus": 12,
+      "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU"
+    },
+    "backend_environment": {
+      "onnx": "1.19.1",
+      "onnxruntime": "1.23.2",
+      "onnxruntime_gpu": "NOT_INSTALLED_IN_TEST_OVERLAY",
+      "tensorrt": "NOT_AVAILABLE_IN_TEST_OVERLAY",
+      "openvino": "NOT_AVAILABLE_IN_TEST_OVERLAY"
+    },
+    "checkpoint_sha256": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f",
+    "application_config": {
+      "path": "src/config.py",
+      "sha256": "657a6d45cf99fe411e6725cada76970292a3e8f83c5b062197af2d1003da438c"
+    },
+    "summary_csv": {
+      "path": "deliverables/week8/validation/MULTICAMERA_PERFORMANCE_RESULTS.csv",
+      "sha256": "ebbea22004e615116ccd2e3c741eec7aced135d6c3101292384633f976380b27"
+    },
+    "latency_scope": "detector call is separate from sampled capture-to-result latency",
+    "completed_windows": [
+      {
+        "run_id": "v8_profile_before",
+        "status": "COMPLETED",
+        "windows": 1,
+        "config_sha256": "eb7294630a606795c5139b7a862de2882b6e3aa96ef0603aadbf8c15d0f8baa5",
+        "raw_rows": [
+          {
+            "path": "runs/benchmarks/week8_v8/v8_profile_before/30fps-4cam-r1_raw.json",
+            "sha256": "0661a9b86b3ef0cb038a553b9635dab28138f618677bae8e269b0d138b645280"
+          }
+        ]
+      },
+      {
+        "run_id": "v8_profile_after",
+        "status": "COMPLETED",
+        "windows": 1,
+        "config_sha256": "b1cb0faec2fc1913afa2966a3adeddae3c226d71e66500d417cb3db4e9881dd1",
+        "raw_rows": [
+          {
+            "path": "runs/benchmarks/week8_v8/v8_profile_after/30fps-4cam-r1_raw.json",
+            "sha256": "d47e096d11b542a0a195d772385ecc0d936da1d5a064cc4cc529d147b7c25c9b"
+          }
+        ]
+      },
+      {
+        "run_id": "v8_rtsp_final",
+        "status": "COMPLETED",
+        "windows": 18,
+        "config_sha256": "fc73566970bcafc9028c07c24ed1141568a6baa3fbff6646b2c5dbffaf1695f9",
+        "raw_rows": [
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_final/30fps-4cam-r1_raw.json",
+            "sha256": "a2dcffcdb7ccf10a8d2c1a45799b8493d3204a7582da329541d2b1d819b27c97"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_final/30fps-4cam-r2_raw.json",
+            "sha256": "d9f2594e82ab131c32c14d1a7e75cbf75c28c5baaac40b8ca14345ed4d5c2347"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_final/30fps-4cam-r3_raw.json",
+            "sha256": "969b84b80ff6269a64b2fe5f35ec70b278d49cf45407c73042eca9637ae3c1c6"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_final/30fps-2cam-r1_raw.json",
+            "sha256": "c792508e1c3876c16b79ea8575e2b9275b98b90bbf967ea0b8c755bd62570326"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_final/30fps-2cam-r2_raw.json",
+            "sha256": "304d2f3034ee5d1bee3af8f6b4f02070477088df6040c224d68fc99bdafe47bf"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_final/30fps-2cam-r3_raw.json",
+            "sha256": "103d633b7e3653506921d1edc237854a7461347e9ee2f3faa26c1dae5034f385"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_final/30fps-1cam-r1_raw.json",
+            "sha256": "8330c0bc88488dd8653caac13ec354f5b8b1069e7ca49cfd0b9cd845f45b2b15"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_final/30fps-1cam-r2_raw.json",
+            "sha256": "5cf2081ea23ac1bba188bb300f8f202e31f256dc54ded5b58d5fd19304cc961d"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_final/30fps-1cam-r3_raw.json",
+            "sha256": "60254258a263dbe38ec9140bd05a686d6824617170edd20aa67de90eed2fa545"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_final/15fps-4cam-r1_raw.json",
+            "sha256": "1990811efe90e3116a353be28752ce094aca0c3e73588aa8c9ae7a8a6c7c0a3a"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_final/15fps-4cam-r2_raw.json",
+            "sha256": "27c815113764491c81a985c31d5668b11d626194899749110188a0753388ad55"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_final/15fps-4cam-r3_raw.json",
+            "sha256": "bc27c3cde1814cf1be52d816cfc9b9ce118b08d96a3df94bb2365e24f14bb502"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_final/15fps-2cam-r1_raw.json",
+            "sha256": "ee356443ff86820a63d41eb26cc9640be8a7eb43c2c046ac6a8a9b5b99dae69e"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_final/15fps-2cam-r2_raw.json",
+            "sha256": "28713803b99dc2d655775c710dfc7ebf60b1b8367234bea8d9b45b3014ef0f64"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_final/15fps-2cam-r3_raw.json",
+            "sha256": "a7acd7b8aaf22ce2f0122d3f69d26bfcc614c7c23df4c9d1d495842f0ffc2c76"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_final/15fps-1cam-r1_raw.json",
+            "sha256": "de185c5bcd3e6d4eac94857530e0d0d12f87c5a6e43c70a2248551cf27b47345"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_final/15fps-1cam-r2_raw.json",
+            "sha256": "59ce8b2096e5315603b64974f36e9e64fd443a41dda72cbcc7ad3425b0a7ce6e"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_final/15fps-1cam-r3_raw.json",
+            "sha256": "ac886f7a8da8170dcc98969dccdba7add1b8e49f66bce4e1cbd7b1190286ba5f"
+          }
+        ]
+      },
+      {
+        "run_id": "v8_pacing_profile_15",
+        "status": "COMPLETED",
+        "windows": 1,
+        "config_sha256": "e7222e258af65ab050bddef845491825bc929861286e786b4d934e5e11eb9adf",
+        "raw_rows": [
+          {
+            "path": "runs/benchmarks/week8_v8/v8_pacing_profile_15/15fps-4cam-r1_raw.json",
+            "sha256": "511adeec0b43e613d6b6ef2956197da826ac0f84054f0f694c4f1f45ee23faa2"
+          }
+        ]
+      },
+      {
+        "run_id": "v8_rtsp_pacing_final",
+        "status": "COMPLETED",
+        "windows": 18,
+        "config_sha256": "12f7c6dcbb85041fccf4ffa096c3a716697c19b140482077f3624d4c2b0a79b9",
+        "raw_rows": [
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_pacing_final/30fps-4cam-r1_raw.json",
+            "sha256": "87685dbe76d1dbf0eaaa140be2cf4c73cda88701d5eff150bea0355b2fd33c82"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_pacing_final/30fps-4cam-r2_raw.json",
+            "sha256": "5760a09374a58ee5f9c2f303ac1a0b9a16af311c38f828eef0af2bf247f45117"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_pacing_final/30fps-4cam-r3_raw.json",
+            "sha256": "de3ad9e01d43ac94b50f80282288e00ca6ea4cc61c9e0a512527d45cc2589b1a"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_pacing_final/30fps-2cam-r1_raw.json",
+            "sha256": "cf3898b7a1a27ee64aa14e1509e212e6fc728c8eb30b87b9decd043a5e7dbf22"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_pacing_final/30fps-2cam-r2_raw.json",
+            "sha256": "4833c6dcfe8379c1c5720b5c71db36797c65049c0b98be9f7adf59a43b67c8e7"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_pacing_final/30fps-2cam-r3_raw.json",
+            "sha256": "78ba1e519783fd43cb5557878f12ec670530674b368b76d778c4c53f40e5a635"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_pacing_final/30fps-1cam-r1_raw.json",
+            "sha256": "fb8e3fe8e064fdb53ed5ac730f9e7b3706ebc576c71bf966497a4689c2c07cdd"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_pacing_final/30fps-1cam-r2_raw.json",
+            "sha256": "cef9c8eafc28cf780f63090fdfb0a72eaf596dd883dc32a1395a6d2e3073c460"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_pacing_final/30fps-1cam-r3_raw.json",
+            "sha256": "8598b78eefe30877597d5c301bd405ab774e2d1621840af2322b220218077252"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_pacing_final/15fps-4cam-r1_raw.json",
+            "sha256": "7da2df471296bd60e3b914e429c025db888526fa4ee2978ccf6d4165579b2b0f"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_pacing_final/15fps-4cam-r2_raw.json",
+            "sha256": "989f69ee2a76a6e1439cf48497dc6841eae800daba3bdd04192b6c7adb2eace2"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_pacing_final/15fps-4cam-r3_raw.json",
+            "sha256": "9932d6ab9a9b335d2f34d741a1e4fdccec3cb7c7349f11d46f1d4b9663b5360d"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_pacing_final/15fps-2cam-r1_raw.json",
+            "sha256": "a992ff354a769bb12139e4b3f92cca3b52eb959bdb6b78d1e8c9a76a8cedeeb3"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_pacing_final/15fps-2cam-r2_raw.json",
+            "sha256": "8631e1407ff30be5ec506f5a2d0b581e27693c8016484feac90f068de8b90331"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_pacing_final/15fps-2cam-r3_raw.json",
+            "sha256": "bb0f9f92ae735daae64b637cf412b442c3c335794b084c3b97ac1d1e05fa643a"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_pacing_final/15fps-1cam-r1_raw.json",
+            "sha256": "9e074c0a8ff0106df97e7366910796436aacc71d9d6a76448b9bbdf901fe266b"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_pacing_final/15fps-1cam-r2_raw.json",
+            "sha256": "18c91a7d63e7b73b9ce9599cd018e11ada68383aca7943bb425a247da5087e1b"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_rtsp_pacing_final/15fps-1cam-r3_raw.json",
+            "sha256": "7158db03e21181dcf7eb8a60dff5e9d0548e877f9cd5f3ac2bd75c9b1a41ca4f"
+          }
+        ]
+      },
+      {
+        "run_id": "v8_model_only_final",
+        "status": "COMPLETED",
+        "windows": 18,
+        "config_sha256": "9ce7f44b7f7a12e53a1c5a9dd0f8bb43694c7f1f33ab53cb3068c891f0b16596",
+        "raw_rows": [
+          {
+            "path": "runs/benchmarks/week8_v8/v8_model_only_final/30fps-4cam-r1_raw.json",
+            "sha256": "ca46deceeb73e63f7032191ac025d63e63476fa8f1a63bc79e8d9d3a7ed71adb"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_model_only_final/30fps-4cam-r2_raw.json",
+            "sha256": "d2188bd9a1c20543a83eb2f29596148f87f2c23f83eb2a78c56002c65bf8faed"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_model_only_final/30fps-4cam-r3_raw.json",
+            "sha256": "e85358fc04e1be3349adc62f226f70c99433b01d3eeffb9ced065a7a7b3dca00"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_model_only_final/30fps-2cam-r1_raw.json",
+            "sha256": "008abbdaa6d4ca0fa163c874b5c75bc29204b560977ca371ddac21b5f751ed8a"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_model_only_final/30fps-2cam-r2_raw.json",
+            "sha256": "93ae979d70c7cf4c5f42e58e1641c2170de5fa0d2eadfb040589eee7e3c193bb"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_model_only_final/30fps-2cam-r3_raw.json",
+            "sha256": "66991eda6fff5f0c23d341b1db19159b2444de71d6941d57b1a1a70095931ddf"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_model_only_final/30fps-1cam-r1_raw.json",
+            "sha256": "10f98110bb4d5e73354143c65b8f31b36bcb4ce94c62d05af3489185dda20c84"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_model_only_final/30fps-1cam-r2_raw.json",
+            "sha256": "64eec91bd5b6450f52d8c70444bcb4b7a840e2bff0181927ef730ee9cf8ba3c5"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_model_only_final/30fps-1cam-r3_raw.json",
+            "sha256": "c88c6aef08ed89c27e4b1f4f2925bc2b19c0b2abe03a09136b7ee6a0f2e3ca41"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_model_only_final/15fps-4cam-r1_raw.json",
+            "sha256": "0359a20d6cd39d7aea1e6caeb46dc22d01e2a4eafc812a58d3b0369e2f135810"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_model_only_final/15fps-4cam-r2_raw.json",
+            "sha256": "c9bc60a999e910e26c4a925c698270dc0a1e244fbb79185cdaff1cff3e968316"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_model_only_final/15fps-4cam-r3_raw.json",
+            "sha256": "caef36a936eaed8014e8bb6bebd3d28d4bc75f223e0ec39f8b4360e9ce3b2e76"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_model_only_final/15fps-2cam-r1_raw.json",
+            "sha256": "4a7837e2d295fdf72be0dc71b2926eba45e4aa1b7685a7f640e7affd64d81dd8"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_model_only_final/15fps-2cam-r2_raw.json",
+            "sha256": "ef3810933b7ff4ea543155c2cf6ef4b22dce87be0041ac7d5bb3283f05e12cf6"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_model_only_final/15fps-2cam-r3_raw.json",
+            "sha256": "2627305f7c9f911965ed5ab702cbcd2b04cda7e6b6b75a45186ee2acb33f72ea"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_model_only_final/15fps-1cam-r1_raw.json",
+            "sha256": "b6bb4422e472429b8b9385602ca1d26e43c033be7c7614302e8a507d8217cf13"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_model_only_final/15fps-1cam-r2_raw.json",
+            "sha256": "88343fedc381f9233760a37b822d62b7ab8eb0830669e6bd2436c50062a0271f"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_model_only_final/15fps-1cam-r3_raw.json",
+            "sha256": "36092f49ef4e5257bed7edbdfb71926bf18862b052a5dfe8d530237bf0bb2185"
+          }
+        ]
+      },
+      {
+        "run_id": "v8_final_soak",
+        "status": "COMPLETED",
+        "windows": 1,
+        "config_sha256": "0ef40c6959656220ea59644f42b4f6ddfb31eba941a0330cc43e0df693649158",
+        "raw_rows": [
+          {
+            "path": "runs/benchmarks/week8_v8/v8_final_soak/30fps-4cam-r1_raw.json",
+            "sha256": "03f76b1b490210f610a456b224735d5ae1e005466dde7b3c8f3a5eee9a7770c1"
+          }
+        ]
+      },
+      {
+        "run_id": "v8_onnx_cpu_rtsp_verified",
+        "status": "COMPLETED",
+        "windows": 18,
+        "config_sha256": "8b9a3bf7dca3083b8003777025c07c8d046085b04f8d2d0cd0c3a8a8cd65a32b",
+        "raw_rows": [
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_verified/30fps-4cam-r1_raw.json",
+            "sha256": "357f846b68dd7f710b4c855bd269797e918c82cc095733c0ad084d9f5bfdc9a2"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_verified/30fps-4cam-r2_raw.json",
+            "sha256": "68ddc872e6a6b58e5c3debcd4526bb78b05e7da69a1d3e5c5ba43e0d50df6995"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_verified/30fps-4cam-r3_raw.json",
+            "sha256": "bfaebde9fe0fe587d469cd48d7b85acd6034fc02a43e2a7ec8d4776fa3f6835e"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_verified/30fps-2cam-r1_raw.json",
+            "sha256": "dac6bf443846bbe9c3b19d3e1fec7591e4fb393ce94a83b8f542f575485aba00"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_verified/30fps-2cam-r2_raw.json",
+            "sha256": "efcc26573a2571d28e83db828e48276e5b61452126c121173d84253132d0d427"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_verified/30fps-2cam-r3_raw.json",
+            "sha256": "69a60b0f50e96e2b1f8749ade28c5969193383c7da0d7cdc84b8fda0db064c8d"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_verified/30fps-1cam-r1_raw.json",
+            "sha256": "1432703365e44b13dfd19fc4e5d697ad5846ad34f493310ed834e808ed879759"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_verified/30fps-1cam-r2_raw.json",
+            "sha256": "0765c272691ca4ae823cad9667a1f35e2b227b0fad89d8901c36d9fa5258710e"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_verified/30fps-1cam-r3_raw.json",
+            "sha256": "85cf9b218942e37766c0688d96b41d553a934175434143a5c8d741db06443c01"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_verified/15fps-4cam-r1_raw.json",
+            "sha256": "797f4d9622b9aea6901d020352e9c8860792d458db2555cc1405b1886919204a"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_verified/15fps-4cam-r2_raw.json",
+            "sha256": "2eba43150b848c71952db9693fe256260b9d80ee9ad42332bb90f18c31f62151"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_verified/15fps-4cam-r3_raw.json",
+            "sha256": "b6ceb298066d5b2bca2db8be2a8d6ef61565bf7e5405cac15d053da1c416e5e0"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_verified/15fps-2cam-r1_raw.json",
+            "sha256": "b36e4f6cc6451b9ec36478afedfe51c0841eb67a92300c533b8b941639962c82"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_verified/15fps-2cam-r2_raw.json",
+            "sha256": "55d6c3c37a14d906688ce56fb27f60d8a951b5e7cc599c8f532a6061b905f84e"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_verified/15fps-2cam-r3_raw.json",
+            "sha256": "1cd924803bbd7aa4cd19e0f75146d71070db566bcee0f9aafe56dd734ffded84"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_verified/15fps-1cam-r1_raw.json",
+            "sha256": "a4d8df6a1c0c0a8a6ee613706fe5033c605354756be770365af6d52c7e87181a"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_verified/15fps-1cam-r2_raw.json",
+            "sha256": "4c2392d61eb4d553e41a0f6ed77c80bc3166e598d8b9a5177d1e48730122d8dc"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_verified/15fps-1cam-r3_raw.json",
+            "sha256": "17d7796d69b6d61a5db8272073989c64babc88a9239d28baa0fff5121637c9ad"
+          }
+        ]
+      },
+      {
+        "run_id": "v8_onnx_cpu_rtsp_15fps_repeat",
+        "status": "COMPLETED",
+        "windows": 3,
+        "config_sha256": "4d3e089dc018c3f794ca42aedf97c302deb2155e1b41f47545e228c6b26fbe0b",
+        "raw_rows": [
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_15fps_repeat/15fps-4cam-r1_raw.json",
+            "sha256": "a3fdc935bb67eb30375017e5e4ae9827fc2f7da978980f9b39ae29d8e7f8b27d"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_15fps_repeat/15fps-4cam-r2_raw.json",
+            "sha256": "9f75a9c9f6014fa8dee43b08a877d9c120dc7bb9a7f7725713c2790a19930e6c"
+          },
+          {
+            "path": "runs/benchmarks/week8_v8/v8_onnx_cpu_rtsp_15fps_repeat/15fps-4cam-r3_raw.json",
+            "sha256": "f5146b9a6da89963ae2b3b4f9c861bf2b38388c255a4624be87560247958fc2f"
+          }
+        ]
+      }
+    ],
+    "local_harness_current": {
+      "path": "runs/benchmarks/week8_v8/v8_benchmark_harness.py",
+      "sha256": "485eaca05fd68b77601dab2af46ef41b181c3b9bf79fef4b6e43188ef3647de4"
+    },
+    "local_runner": {
+      "path": "runs/benchmarks/week8_v8/v8_pacing_verified_runner.py",
+      "sha256": "d733a95afb9113477ba721c81076418a28f5d43de0c3f3cd8dc8e2dc52890a97"
+    },
+    "parity_script": {
+      "path": "runs/benchmarks/week8_v8/v8_backend_parity.py",
+      "sha256": "0403303d29221e3ec44ce6aa6c8ab72a3287ae3ff6b647c2527ffceac336897a"
+    },
+    "public_fixture_sources": {
+      "path": "runs/benchmarks/week8_v8/backend_fixture_usgs/manifest.json",
+      "sha256": "0aefdfd6e7fbba8560c00b5884ff08fd85ff3d487699ea3c3b66e583bbd7fb4a"
+    },
+    "grouped_fps": [
+      {
+        "run_id": "v8_rtsp_final",
+        "source_fps": 30,
+        "cameras": 4,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 69.34184539455116,
+          "sample_sd": 0.6492463567997276,
+          "minimum": 68.65503472827908
+        },
+        "slowest_fps": {
+          "mean": 15.351458742114973,
+          "sample_sd": 0.1201222252975524,
+          "minimum": 15.233022986709738
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 16.478661622616762,
+            "sample_sd": 0.9730450543902224,
+            "minimum": 15.399322364293907
+          },
+          "CAM-11": {
+            "mean": 19.380093777281143,
+            "sample_sd": 3.3837994173363017,
+            "minimum": 15.473199238857658
+          },
+          "CAM-12": {
+            "mean": 16.82837614136674,
+            "sample_sd": 2.1735800010237347,
+            "minimum": 15.233022986709738
+          },
+          "CAM-13": {
+            "mean": 16.654713853286513,
+            "sample_sd": 1.3405528297797964,
+            "minimum": 15.348154000777521
+          }
+        }
+      },
+      {
+        "run_id": "v8_rtsp_final",
+        "source_fps": 30,
+        "cameras": 2,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 43.061674585379805,
+          "sample_sd": 0.701700495953217,
+          "minimum": 42.63743319097367
+        },
+        "slowest_fps": {
+          "mean": 16.119758286028947,
+          "sample_sd": 1.5670125149328662,
+          "minimum": 15.076740959792733
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 26.941916299350858,
+            "sample_sd": 0.8741365834531496,
+            "minimum": 25.949881807365642
+          },
+          "CAM-11": {
+            "mean": 16.119758286028947,
+            "sample_sd": 1.5670125149328662,
+            "minimum": 15.076740959792733
+          }
+        }
+      },
+      {
+        "run_id": "v8_rtsp_final",
+        "source_fps": 30,
+        "cameras": 1,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 26.66258010263997,
+          "sample_sd": 0.9975707386910088,
+          "minimum": 25.510827921433574
+        },
+        "slowest_fps": {
+          "mean": 26.66258010263997,
+          "sample_sd": 0.9975707386910088,
+          "minimum": 25.510827921433574
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 26.66258010263997,
+            "sample_sd": 0.9975707386910088,
+            "minimum": 25.510827921433574
+          }
+        }
+      },
+      {
+        "run_id": "v8_rtsp_final",
+        "source_fps": 15,
+        "cameras": 4,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 38.89761939763175,
+          "sample_sd": 2.377507499964627,
+          "minimum": 36.6890514447683
+        },
+        "slowest_fps": {
+          "mean": 7.722647675439007,
+          "sample_sd": 0.14486915839351144,
+          "minimum": 7.573656613315684
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 9.555369123062189,
+            "sample_sd": 3.0823692599696644,
+            "minimum": 7.689918885888512
+          },
+          "CAM-11": {
+            "mean": 8.311062679781479,
+            "sample_sd": 0.9683409063361683,
+            "minimum": 7.731277277454102
+          },
+          "CAM-12": {
+            "mean": 11.881411595780111,
+            "sample_sd": 1.9465151597213382,
+            "minimum": 9.797394480911663
+          },
+          "CAM-13": {
+            "mean": 9.14977599900797,
+            "sample_sd": 2.413091930483644,
+            "minimum": 7.573656613315684
+          }
+        }
+      },
+      {
+        "run_id": "v8_rtsp_final",
+        "source_fps": 15,
+        "cameras": 2,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 23.558390102908966,
+          "sample_sd": 1.6763219124420257,
+          "minimum": 21.69346132216395
+        },
+        "slowest_fps": {
+          "mean": 10.663437002330324,
+          "sample_sd": 2.5657309255330296,
+          "minimum": 7.707324696389031
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 12.789581317101481,
+            "sample_sd": 1.0432365650460582,
+            "minimum": 12.07074630872465
+          },
+          "CAM-11": {
+            "mean": 10.768808785807483,
+            "sample_sd": 2.6715869732223454,
+            "minimum": 7.707324696389031
+          }
+        }
+      },
+      {
+        "run_id": "v8_rtsp_final",
+        "source_fps": 15,
+        "cameras": 1,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 11.808425322717866,
+          "sample_sd": 0.2160692538945675,
+          "minimum": 11.559151615004241
+        },
+        "slowest_fps": {
+          "mean": 11.808425322717866,
+          "sample_sd": 0.2160692538945675,
+          "minimum": 11.559151615004241
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 11.808425322717866,
+            "sample_sd": 0.2160692538945675,
+            "minimum": 11.559151615004241
+          }
+        }
+      },
+      {
+        "run_id": "v8_rtsp_pacing_final",
+        "source_fps": 30,
+        "cameras": 4,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 69.14162737670489,
+          "sample_sd": 1.0691732841572223,
+          "minimum": 67.93824436200262
+        },
+        "slowest_fps": {
+          "mean": 17.198048825275464,
+          "sample_sd": 0.25935800694911343,
+          "minimum": 16.909739235476426
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 17.331169605028716,
+            "sample_sd": 0.2679961233334252,
+            "minimum": 17.02612878773634
+          },
+          "CAM-11": {
+            "mean": 17.247941032330584,
+            "sample_sd": 0.3268251490276905,
+            "minimum": 16.909739235476426
+          },
+          "CAM-12": {
+            "mean": 17.30899650971225,
+            "sample_sd": 0.2601523572432588,
+            "minimum": 17.009501708842066
+          },
+          "CAM-13": {
+            "mean": 17.253520229633345,
+            "sample_sd": 0.22752246071588014,
+            "minimum": 16.992874629947792
+          }
+        }
+      },
+      {
+        "run_id": "v8_rtsp_pacing_final",
+        "source_fps": 30,
+        "cameras": 2,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 49.13887498743273,
+          "sample_sd": 1.2461796465431778,
+          "minimum": 47.82247052035967
+        },
+        "slowest_fps": {
+          "mean": 24.452836420870515,
+          "sample_sd": 0.6407408561298814,
+          "minimum": 23.861385568879946
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 24.486069548403776,
+            "sample_sd": 0.5957305449860759,
+            "minimum": 23.961084951479723
+          },
+          "CAM-11": {
+            "mean": 24.652805439028953,
+            "sample_sd": 0.6955259674236628,
+            "minimum": 23.861385568879946
+          }
+        }
+      },
+      {
+        "run_id": "v8_rtsp_pacing_final",
+        "source_fps": 30,
+        "cameras": 1,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 27.898529295439893,
+          "sample_sd": 0.14629707606720313,
+          "minimum": 27.732901680515983
+        },
+        "slowest_fps": {
+          "mean": 27.898529295439893,
+          "sample_sd": 0.14629707606720313,
+          "minimum": 27.732901680515983
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 27.898529295439893,
+            "sample_sd": 0.14629707606720313,
+            "minimum": 27.732901680515983
+          }
+        }
+      },
+      {
+        "run_id": "v8_rtsp_pacing_final",
+        "source_fps": 15,
+        "cameras": 4,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 52.40219550135765,
+          "sample_sd": 0.170958748118882,
+          "minimum": 52.289443624073584
+        },
+        "slowest_fps": {
+          "mean": 13.063133635081495,
+          "sample_sd": 0.029199703287862346,
+          "minimum": 13.03914016674008
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 13.113014043990683,
+            "sample_sd": 0.029240496129878946,
+            "minimum": 13.088971275657556
+          },
+          "CAM-11": {
+            "mean": 13.107477264330553,
+            "sample_sd": 0.06414897237788515,
+            "minimum": 13.054615550710201
+          },
+          "CAM-12": {
+            "mean": 13.101940474450833,
+            "sample_sd": 0.06718965765690225,
+            "minimum": 13.054615550710201
+          },
+          "CAM-13": {
+            "mean": 13.079763718585586,
+            "sample_sd": 0.03545888239904981,
+            "minimum": 13.03914016674008
+          }
+        }
+      },
+      {
+        "run_id": "v8_rtsp_pacing_final",
+        "source_fps": 15,
+        "cameras": 2,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 27.2925090569887,
+          "sample_sd": 0.23330533020495714,
+          "minimum": 27.14265247631457
+        },
+        "slowest_fps": {
+          "mean": 13.615810660706492,
+          "sample_sd": 0.14283687528181244,
+          "minimum": 13.52875200008309
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 13.615810660706492,
+            "sample_sd": 0.14283687528181244,
+            "minimum": 13.52875200008309
+          },
+          "CAM-11": {
+            "mean": 13.676698396282207,
+            "sample_sd": 0.09224529280600686,
+            "minimum": 13.604630106226383
+          }
+        }
+      },
+      {
+        "run_id": "v8_rtsp_pacing_final",
+        "source_fps": 15,
+        "cameras": 1,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 14.152122611566359,
+          "sample_sd": 0.11248064521065064,
+          "minimum": 14.046696758818715
+        },
+        "slowest_fps": {
+          "mean": 14.152122611566359,
+          "sample_sd": 0.11248064521065064,
+          "minimum": 14.046696758818715
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 14.152122611566359,
+            "sample_sd": 0.11248064521065064,
+            "minimum": 14.046696758818715
+          }
+        }
+      },
+      {
+        "run_id": "v8_model_only_final",
+        "source_fps": 30,
+        "cameras": 4,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 83.70939924124465,
+          "sample_sd": 4.18151365133725,
+          "minimum": 80.98283784706044
+        },
+        "slowest_fps": {
+          "mean": 20.927349810311163,
+          "sample_sd": 1.0453784128343124,
+          "minimum": 20.24570946176511
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 20.927349810311163,
+            "sample_sd": 1.0453784128343124,
+            "minimum": 20.24570946176511
+          },
+          "CAM-11": {
+            "mean": 20.927349810311163,
+            "sample_sd": 1.0453784128343124,
+            "minimum": 20.24570946176511
+          },
+          "CAM-12": {
+            "mean": 20.927349810311163,
+            "sample_sd": 1.0453784128343124,
+            "minimum": 20.24570946176511
+          },
+          "CAM-13": {
+            "mean": 20.927349810311163,
+            "sample_sd": 1.0453784128343124,
+            "minimum": 20.24570946176511
+          }
+        }
+      },
+      {
+        "run_id": "v8_model_only_final",
+        "source_fps": 30,
+        "cameras": 2,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 50.56623924894021,
+          "sample_sd": 12.905538955763454,
+          "minimum": 35.66570989906498
+        },
+        "slowest_fps": {
+          "mean": 25.283119624470103,
+          "sample_sd": 6.452769477881727,
+          "minimum": 17.83285494953249
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 25.283119624470103,
+            "sample_sd": 6.452769477881727,
+            "minimum": 17.83285494953249
+          },
+          "CAM-11": {
+            "mean": 25.283119624470103,
+            "sample_sd": 6.452769477881727,
+            "minimum": 17.83285494953249
+          }
+        }
+      },
+      {
+        "run_id": "v8_model_only_final",
+        "source_fps": 30,
+        "cameras": 1,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 29.538667546285996,
+          "sample_sd": 0.053534999044168856,
+          "minimum": 29.49990068366806
+        },
+        "slowest_fps": {
+          "mean": 29.538667546285996,
+          "sample_sd": 0.053534999044168856,
+          "minimum": 29.49990068366806
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 29.538667546285996,
+            "sample_sd": 0.053534999044168856,
+            "minimum": 29.49990068366806
+          }
+        }
+      },
+      {
+        "run_id": "v8_model_only_final",
+        "source_fps": 15,
+        "cameras": 4,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 59.55511953325488,
+          "sample_sd": 0.6048294344101155,
+          "minimum": 58.866349082713285
+        },
+        "slowest_fps": {
+          "mean": 14.88877988331372,
+          "sample_sd": 0.15120735860252887,
+          "minimum": 14.716587270678321
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 14.88877988331372,
+            "sample_sd": 0.15120735860252887,
+            "minimum": 14.716587270678321
+          },
+          "CAM-11": {
+            "mean": 14.88877988331372,
+            "sample_sd": 0.15120735860252887,
+            "minimum": 14.716587270678321
+          },
+          "CAM-12": {
+            "mean": 14.88877988331372,
+            "sample_sd": 0.15120735860252887,
+            "minimum": 14.716587270678321
+          },
+          "CAM-13": {
+            "mean": 14.88877988331372,
+            "sample_sd": 0.15120735860252887,
+            "minimum": 14.716587270678321
+          }
+        }
+      },
+      {
+        "run_id": "v8_model_only_final",
+        "source_fps": 15,
+        "cameras": 2,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 29.999861534143978,
+          "sample_sd": 8.79251869397553e-05,
+          "minimum": 29.999773851704436
+        },
+        "slowest_fps": {
+          "mean": 14.999930767071989,
+          "sample_sd": 4.396259346987765e-05,
+          "minimum": 14.999886925852218
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 14.999930767071989,
+            "sample_sd": 4.396259346987765e-05,
+            "minimum": 14.999886925852218
+          },
+          "CAM-11": {
+            "mean": 14.999930767071989,
+            "sample_sd": 4.396259346987765e-05,
+            "minimum": 14.999886925852218
+          }
+        }
+      },
+      {
+        "run_id": "v8_model_only_final",
+        "source_fps": 15,
+        "cameras": 1,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 14.999927933924695,
+          "sample_sd": 7.426813471537173e-05,
+          "minimum": 14.99984220166037
+        },
+        "slowest_fps": {
+          "mean": 14.999927933924695,
+          "sample_sd": 7.426813471537173e-05,
+          "minimum": 14.99984220166037
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 14.999927933924695,
+            "sample_sd": 7.426813471537173e-05,
+            "minimum": 14.99984220166037
+          }
+        }
+      },
+      {
+        "run_id": "v8_onnx_cpu_rtsp_verified",
+        "source_fps": 30,
+        "cameras": 4,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 43.580767336411775,
+          "sample_sd": 0.6585258971551083,
+          "minimum": 42.87690141649455
+        },
+        "slowest_fps": {
+          "mean": 10.88688181212855,
+          "sample_sd": 0.1698469578031164,
+          "minimum": 10.702606400086236
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 10.897962204731536,
+            "sample_sd": 0.16845030926179058,
+            "minimum": 10.719225354123637
+          },
+          "CAM-11": {
+            "mean": 10.88688181212855,
+            "sample_sd": 0.1698469578031164,
+            "minimum": 10.702606400086236
+          },
+          "CAM-12": {
+            "mean": 10.89242146347435,
+            "sample_sd": 0.16086512264353103,
+            "minimum": 10.719225354123637
+          },
+          "CAM-13": {
+            "mean": 10.903501856077337,
+            "sample_sd": 0.15967827152261335,
+            "minimum": 10.735844308161038
+          }
+        }
+      },
+      {
+        "run_id": "v8_onnx_cpu_rtsp_verified",
+        "source_fps": 30,
+        "cameras": 2,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 43.87941232833067,
+          "sample_sd": 0.16098072489975168,
+          "minimum": 43.74141587182459
+        },
+        "slowest_fps": {
+          "mean": 21.93416440429885,
+          "sample_sd": 0.08506932404766512,
+          "minimum": 21.862395238103133
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 21.939706125492382,
+            "sample_sd": 0.08342579427027584,
+            "minimum": 21.862395238103133
+          },
+          "CAM-11": {
+            "mean": 21.939706202838295,
+            "sample_sd": 0.07833092432673498,
+            "minimum": 21.87902063372146
+          }
+        }
+      },
+      {
+        "run_id": "v8_onnx_cpu_rtsp_verified",
+        "source_fps": 30,
+        "cameras": 1,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 28.504376455117995,
+          "sample_sd": 0.039107797773358356,
+          "minimum": 28.48060401784702
+        },
+        "slowest_fps": {
+          "mean": 28.504376455117995,
+          "sample_sd": 0.039107797773358356,
+          "minimum": 28.48060401784702
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 28.504376455117995,
+            "sample_sd": 0.039107797773358356,
+            "minimum": 28.48060401784702
+          }
+        }
+      },
+      {
+        "run_id": "v8_onnx_cpu_rtsp_verified",
+        "source_fps": 15,
+        "cameras": 4,
+        "repetitions": 2,
+        "protocol_complete": false,
+        "aggregate_fps": {
+          "mean": 37.694438749870145,
+          "sample_sd": 10.71071750378689,
+          "minimum": 30.120817771568987
+        },
+        "slowest_fps": {
+          "mean": 9.413224402347218,
+          "sample_sd": 2.6747336187399715,
+          "minimum": 7.521902122668552
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 9.421536569025179,
+            "sample_sd": 2.686488797588649,
+            "minimum": 7.521902122668552
+          },
+          "CAM-11": {
+            "mean": 9.421526722570915,
+            "sample_sd": 2.662992364880456,
+            "minimum": 7.538506763115944
+          },
+          "CAM-12": {
+            "mean": 9.429838889248876,
+            "sample_sd": 2.6747475437291337,
+            "minimum": 7.538506763115944
+          },
+          "CAM-13": {
+            "mean": 9.421536569025179,
+            "sample_sd": 2.686488797588649,
+            "minimum": 7.521902122668552
+          }
+        }
+      },
+      {
+        "run_id": "v8_onnx_cpu_rtsp_verified",
+        "source_fps": 15,
+        "cameras": 2,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 25.50569037652205,
+          "sample_sd": 1.399399079882409,
+          "minimum": 23.90794285755034
+        },
+        "slowest_fps": {
+          "mean": 12.747299967196803,
+          "sample_sd": 0.7027148699332346,
+          "minimum": 11.94564113509658
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 12.752853496315863,
+            "sample_sd": 0.6932132474783301,
+            "minimum": 11.962301722453757
+          },
+          "CAM-11": {
+            "mean": 12.752836880206189,
+            "sample_sd": 0.7062242268974362,
+            "minimum": 11.94564113509658
+          }
+        }
+      },
+      {
+        "run_id": "v8_onnx_cpu_rtsp_verified",
+        "source_fps": 15,
+        "cameras": 1,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 13.786964783086306,
+          "sample_sd": 0.06795633968804007,
+          "minimum": 13.725359168846468
+        },
+        "slowest_fps": {
+          "mean": 13.786964783086306,
+          "sample_sd": 0.06795633968804007,
+          "minimum": 13.725359168846468
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 13.786964783086306,
+            "sample_sd": 0.06795633968804007,
+            "minimum": 13.725359168846468
+          }
+        }
+      },
+      {
+        "run_id": "v8_onnx_cpu_rtsp_15fps_repeat",
+        "source_fps": 15,
+        "cameras": 4,
+        "repetitions": 3,
+        "protocol_complete": true,
+        "aggregate_fps": {
+          "mean": 44.25208014479918,
+          "sample_sd": 0.08460613784502977,
+          "minimum": 44.16644440904962
+        },
+        "slowest_fps": {
+          "mean": 11.054708133782986,
+          "sample_sd": 0.01699663775773883,
+          "minimum": 11.037455433800883
+        },
+        "streams": {
+          "CAM-10": {
+            "mean": 11.06579086320098,
+            "sample_sd": 0.025842044424570745,
+            "minimum": 11.037455433800883
+          },
+          "CAM-11": {
+            "mean": 11.065790284614234,
+            "sample_sd": 0.019295082714352527,
+            "minimum": 11.05407810764697
+          },
+          "CAM-12": {
+            "mean": 11.060249603651762,
+            "sample_sd": 0.019741448282344934,
+            "minimum": 11.037455433800883
+          },
+          "CAM-13": {
+            "mean": 11.060249393332205,
+            "sample_sd": 0.025672793835225173,
+            "minimum": 11.037455433800883
+          }
+        }
+      }
+    ],
+    "pacing_capacity_diagnostic": {
+      "path": "runs/benchmarks/week8_v8/pacing_capacity_diagnostic.json",
+      "sha256": "9b2fc1483ee5f63be636fa9b3c54bb58331ef04fe612116773934eb8edefcb73"
+    },
+    "execution_stages": [
+      {
+        "name": "exe_runtime",
+        "server_http": 200,
+        "dashboard_frames": 41,
+        "script_success": true,
+        "sqlite_exists": true,
+        "start_utc": "2026-12-03T09:01:30.358939+00:00",
+        "status": "VERIFIED_LOOPBACK_DASHBOARD",
+        "children_stopped": true,
+        "exe_sha256": "bda24c3e7fe0bd2a3bc00d3b98bab6ad99902fa91c185747dd280d9501ca982d",
+        "end_utc": "2026-12-03T09:01:40.052640+00:00"
+      },
+      {
+        "name": "v8_pacing_profile_15",
+        "mode": "pacing-profile",
+        "start_utc": "2026-12-03T09:01:40.052640+00:00",
+        "status": "COMPLETED",
+        "timeout_seconds": 100,
+        "command": [
+          "python",
+          "temp_pytest/v8_bench.py",
+          "pacing-profile",
+          "v8_pacing_profile_15"
+        ],
+        "exit_code": 0,
+        "end_utc": "2026-12-03T09:02:30.187626+00:00"
+      },
+      {
+        "name": "v8_rtsp_pacing_final",
+        "mode": "full",
+        "start_utc": "2026-12-03T09:02:30.189130+00:00",
+        "status": "COMPLETED",
+        "timeout_seconds": 2300,
+        "command": [
+          "python",
+          "temp_pytest/v8_bench.py",
+          "full",
+          "v8_rtsp_pacing_final"
+        ],
+        "exit_code": 0,
+        "end_utc": "2026-12-03T09:31:40.515863+00:00"
+      },
+      {
+        "name": "v8_model_only_final",
+        "mode": "model-only",
+        "start_utc": "2026-12-03T09:31:40.516859+00:00",
+        "status": "COMPLETED",
+        "timeout_seconds": 2100,
+        "command": [
+          "python",
+          "temp_pytest/v8_bench.py",
+          "model-only",
+          "v8_model_only_final"
+        ],
+        "exit_code": 0,
+        "end_utc": "2026-12-03T09:58:54.199537+00:00"
+      },
+      {
+        "name": "v8_final_soak",
+        "mode": "soak",
+        "start_utc": "2026-12-03T09:58:54.200537+00:00",
+        "status": "COMPLETED",
+        "timeout_seconds": 7500,
+        "command": [
+          "python",
+          "temp_pytest/v8_bench.py",
+          "soak",
+          "v8_final_soak"
+        ],
+        "exit_code": 0,
+        "end_utc": "2026-12-03T11:59:42.438488+00:00"
+      }
+    ],
+    "background_state": "runs/benchmarks/week8_v8/execution_pacing_state.json",
+    "pacing_revision_state": {
+      "path": "runs/benchmarks/week8_v8/pacing_revision_state.json",
+      "sha256": "a7fef004f6fefe84c200f61e80a99f35142c461aa0896ce3c0bd78806410bc0d"
+    },
+    "initial_gpu_execution": "runs/benchmarks/week8_v8/execution_state.json",
+    "gpu_target": "TARGET_NOT_MET_AT_TESTED_WORKLOAD",
+    "cpu_export_target": {
+      "official_opt_in_detector": "VERIFIED_FIXTURE_SCOPE",
+      "real_camera_deployment": "NOT_VERIFIED",
+      "staging_scope": "MEETS_OFFICIAL_CPU_PATH_IN_STAGING",
+      "execution": {
+        "status": "COMPLETED",
+        "utc": "2026-12-03T12:04:27.918940+00:00",
+        "scope": "ONNX Runtime CPU with explicit detector integration preflight",
+        "command": [
+          "python",
+          "temp_pytest/v8_bench.py",
+          "full-cpu-onnx",
+          "v8_onnx_cpu_rtsp_verified"
+        ],
+        "exit_code": 0,
+        "finished_utc": "2026-12-03T12:37:03.835119+00:00"
+      },
+      "retry_execution": {
+        "status": "COMPLETED",
+        "utc": "2026-12-03T14:03:55.956768+00:00",
+        "temporary_idle_sleep_inhibition_active": true,
+        "repeat_exit_code": 0,
+        "h264_followup_exit_code": 0,
+        "temporary_idle_sleep_inhibition_cleared": true
+      },
+      "interruption_evidence": {
+        "path": "runs/benchmarks/week8_v8/cpu_window_interruption.json",
+        "sha256": "f444af42275578c25dee9dab1354b2d7f56097056145ea8a497cee5901b49b46"
+      },
+      "adapter": {
+        "path": "runs/benchmarks/week8_v8/v8_staging_onnx.py",
+        "sha256": "4f118435a16aab50051ff463ff6909e4255c194395cf405aa3a5ff3ed2adc5d6"
+      }
+    },
+    "positive_backend_parity": {
+      "scope": "PyTorch CPU FP32 vs existing ONNX CPU export at matched 416x416 preprocessing/NMS, separate from the scientific split and runtime backend",
+      "raw_atol": 0.01,
+      "raw_rtol": 0.001,
+      "confidence": 0.35,
+      "iou_nms": 0.7,
+      "fixtures": [
+        {
+          "asset": "fire_managed.jpg",
+          "source_page": "https://www.usgs.gov/media/images/flames-a-managed-wildfire-consume-surface-fuels-new-mexico",
+          "expected": "FIRE",
+          "fixture_sha256": "978df255eaf058f9490b1d024986e3d9a194262927570953e56b132392752cf2",
+          "input_sha256": "d42406551dc95883dea03460aba99f18526c47066f2ac33317b72ef8281f2dde",
+          "observed_native_classes": [
+            "FIRE",
+            "FIRE",
+            "FIRE"
+          ],
+          "observed_onnx_classes": [
+            "FIRE",
+            "FIRE",
+            "FIRE"
+          ],
+          "raw_match": true,
+          "post_nms_match": true,
+          "max_abs_raw_error": 0.000518798828125
+        },
+        {
+          "asset": "fire_night.jpg",
+          "source_page": "https://www.usgs.gov/media/images/fire-night",
+          "expected": "FIRE",
+          "fixture_sha256": "e7f3451ac784ec6d3a43846da622491be84371097e40e9946d9a7ee519cb1784",
+          "input_sha256": "265567816755de36b75d0d5b0bcc563896b5c71277654246cde28ea085ee16fa",
+          "observed_native_classes": [
+            "FIRE"
+          ],
+          "observed_onnx_classes": [
+            "FIRE"
+          ],
+          "raw_match": true,
+          "post_nms_match": true,
+          "max_abs_raw_error": 0.0003662109375
+        },
+        {
+          "asset": "smoke_plume.jpg",
+          "source_page": "https://www.usgs.gov/media/images/dji-s1000-uas-flying-smoke-plume",
+          "expected": "SMOKE",
+          "fixture_sha256": "5af26ae13172d9b37fdfd2f741a1499838eb683ce1f3bc02f4e491783cbee41a",
+          "input_sha256": "9e07a03c0ec6d733a431402e2ee0b5973075df02e5d65e88e4dae08c9bd1c642",
+          "observed_native_classes": [
+            "SMOKE",
+            "FIRE"
+          ],
+          "observed_onnx_classes": [
+            "SMOKE",
+            "FIRE"
+          ],
+          "raw_match": true,
+          "post_nms_match": true,
+          "max_abs_raw_error": 0.000701904296875
+        },
+        {
+          "asset": "smoke_prescribed.png",
+          "source_page": "https://www.usgs.gov/media/images/prescribed-burn-a-forest",
+          "expected": "SMOKE",
+          "fixture_sha256": "1c62675a2a1f3585f487c9d85a1a1d547eea9f3a2c65503f46ef44eccd118968",
+          "input_sha256": "fcfed4f56f5eae1325c51d6c01ae443547af8b5ec9b37caa80c4c4ff3dea15e5",
+          "observed_native_classes": [
+            "SMOKE"
+          ],
+          "observed_onnx_classes": [
+            "SMOKE"
+          ],
+          "raw_match": true,
+          "post_nms_match": true,
+          "max_abs_raw_error": 0.0006103515625
+        },
+        {
+          "asset": "synthetic_flat_color",
+          "source_page": null,
+          "expected": "NEGATIVE",
+          "fixture_sha256": "8a3bf07d33ad59206c3e0c5002e0b8bf7c62147e50c14e294b25051272eb0295",
+          "input_sha256": "e596fad165890a9ecb6ffaf7b4d0d798b46c6f6802bb1c33f84ef653087cfc70",
+          "observed_native_classes": [],
+          "observed_onnx_classes": [],
+          "raw_match": true,
+          "post_nms_match": true,
+          "max_abs_raw_error": 0.00067138671875
+        }
+      ],
+      "checkpoint_sha256": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f",
+      "onnx_sha256": "4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18",
+      "torch_version": "2.15.0+cpu",
+      "ort_version": "1.23.2",
+      "providers": [
+        "CPUExecutionProvider"
+      ],
+      "covered": [
+        "FIRE",
+        "NEGATIVE",
+        "SMOKE"
+      ],
+      "raw_match": true,
+      "post_nms_match": true,
+      "status": "PASS_FIXTURE_SCOPE",
+      "exit_code": 0,
+      "receipt": {
+        "path": "runs/benchmarks/week8_v8/backend_fixture_usgs/parity_receipt.json",
+        "sha256": "89ccd7ff95055a195ee6792a40ab7bdcfff0ed8385d1a72ffc01df544436893a"
+      }
+    },
+    "backend_production": "Default PyTorch CUDA; ONNX CPU may be selected explicitly when the dedicated status is verified",
+    "onnx_integration": {
+      "status": "OFFICIAL_PATH_VERIFIED",
+      "tests": [
+        {
+          "name": "onnx_official_red_retry",
+          "command": [
+            "<isolated RC .venv-test>/Scripts/python.exe",
+            "-m",
+            "pytest",
+            "-q",
+            "tests\\test_onnx_cpu_backend.py"
+          ],
+          "exit": 1,
+          "summary": "2 failed in 2.48s",
+          "log": "runs/benchmarks/week8_v8/onnx_official_red_retry.log",
+          "log_sha256": "1c55208e319c11dfff2fc14e542807a629f027f48c8ffca897a1c2529f81d255"
+        },
+        {
+          "name": "onnx_official_targeted_retry",
+          "command": [
+            "<isolated RC .venv-test>/Scripts/python.exe",
+            "-m",
+            "pytest",
+            "-q",
+            "tests\\test_onnx_cpu_backend.py",
+            "tests/test_detector_accounting.py",
+            "tests/test_week7_camera.py",
+            "tests/test_inference_admission.py"
+          ],
+          "exit": 0,
+          "summary": "19 passed in 3.66s",
+          "log": "runs/benchmarks/week8_v8/onnx_official_targeted_retry.log",
+          "log_sha256": "d73a4277760e9dc0e9e56115509b750bb1450511db997067e268b990a3b2fe7b"
+        },
+        {
+          "name": "onnx_official_full_regression_retry",
+          "command": [
+            "<isolated RC .venv-test>/Scripts/python.exe",
+            "-m",
+            "pytest",
+            "-q",
+            "-ra",
+            "-m",
+            "not hardware and not external_service and not stability",
+            "--ignore=temp_pytest/v8_initial_package",
+            "--ignore=temp_pytest/v8_onnx_integration",
+            "--ignore=temp_pytest/v8_pacing_exe_backup"
+          ],
+          "exit": 0,
+          "summary": "773 passed, 5 skipped, 4 deselected, 1 warning in 136.47s (0:02:16)",
+          "log": "runs/benchmarks/week8_v8/onnx_official_full_regression_retry.log",
+          "log_sha256": "d41e94f3da9b7a93b5a29d29d70ed61da1073db2b03bd5d34f489a3e86ccdcff"
+        },
+        {
+          "name": "onnx_official_fixture_smoke_retry",
+          "command": [
+            "<isolated RC .venv-test>/Scripts/python.exe",
+            "D:\\workspace\\DACN_NCKH_week8_final\\runs\\benchmarks\\week8_v8\\v8_onnx_official_smoke.py"
+          ],
+          "exit": 0,
+          "summary": "Official ONNX detector produced the same outputs across all five fixtures.",
+          "log": "runs/benchmarks/week8_v8/onnx_official_fixture_smoke_retry.log",
+          "log_sha256": "ce758afcb846b361c61ca85130288ba90d96071df9ff5c8f535bd75366d58720"
+        }
+      ],
+      "scope": "Explicit ONNX CPU, default native PyTorch preserved",
+      "updated_utc": "2026-12-03T12:07:03.880950+00:00",
+      "soak_source_decode_checks": [
+        {
+          "fixture": "fixture_h264_30_1.mp4",
+          "sha256": "861724e974ce9e12a70f43a9c200bf0ca1c7ae699563564fc0d49b3c08672ff3",
+          "command": [
+            "D:\\workspace\\DACN_NCKH\\.tools\\ffmpeg\\ffmpeg.exe",
+            "-v",
+            "error",
+            "-xerror",
+            "-i",
+            "D:\\workspace\\DACN_NCKH_week8_final\\runs\\benchmarks\\week8_v8\\fixture_h264_30_1.mp4",
+            "-map",
+            "0:v:0",
+            "-f",
+            "null",
+            "NUL"
+          ],
+          "exit_code": 0,
+          "log": "runs/benchmarks/week8_v8/decode_only_fixture_h264_30_1.log"
+        },
+        {
+          "fixture": "fixture_h264_30_2.mp4",
+          "sha256": "bf4b6896fa32c5efab0051bbb03bcb58941bcdad289636caa044d4344e1cf0aa",
+          "command": [
+            "D:\\workspace\\DACN_NCKH\\.tools\\ffmpeg\\ffmpeg.exe",
+            "-v",
+            "error",
+            "-xerror",
+            "-i",
+            "D:\\workspace\\DACN_NCKH_week8_final\\runs\\benchmarks\\week8_v8\\fixture_h264_30_2.mp4",
+            "-map",
+            "0:v:0",
+            "-f",
+            "null",
+            "NUL"
+          ],
+          "exit_code": 0,
+          "log": "runs/benchmarks/week8_v8/decode_only_fixture_h264_30_2.log"
+        },
+        {
+          "fixture": "fixture_h264_30_3.mp4",
+          "sha256": "03fb8c9cb7e33e9d0d4ab794cb90527b300e32de39e57d1f4b2677c239da6c62",
+          "command": [
+            "D:\\workspace\\DACN_NCKH\\.tools\\ffmpeg\\ffmpeg.exe",
+            "-v",
+            "error",
+            "-xerror",
+            "-i",
+            "D:\\workspace\\DACN_NCKH_week8_final\\runs\\benchmarks\\week8_v8\\fixture_h264_30_3.mp4",
+            "-map",
+            "0:v:0",
+            "-f",
+            "null",
+            "NUL"
+          ],
+          "exit_code": 0,
+          "log": "runs/benchmarks/week8_v8/decode_only_fixture_h264_30_3.log"
+        },
+        {
+          "fixture": "fixture_h264_30_4.mp4",
+          "sha256": "34d7093292d3e58666f36e0f072ecf2a90f60ca0cf2f08227c39cd7d91335b66",
+          "command": [
+            "D:\\workspace\\DACN_NCKH\\.tools\\ffmpeg\\ffmpeg.exe",
+            "-v",
+            "error",
+            "-xerror",
+            "-i",
+            "D:\\workspace\\DACN_NCKH_week8_final\\runs\\benchmarks\\week8_v8\\fixture_h264_30_4.mp4",
+            "-map",
+            "0:v:0",
+            "-f",
+            "null",
+            "NUL"
+          ],
+          "exit_code": 0,
+          "log": "runs/benchmarks/week8_v8/decode_only_fixture_h264_30_4.log"
+        }
+      ],
+      "source_sha256": {
+        "src/detector.py": "28388f2f7f06b3f6e5d3548e59e3a880382c727bc5738746f9146ca36c5ea24b",
+        "src/onnx_cpu_model.py": "4d650a7510f79655ac35d5a2209e92e544d6506e00731498ce19ef19d92c8c57",
+        "tests/test_onnx_cpu_backend.py": "8c8021ae6cc49c05cda9c7a4be3bc89a764c5a67c1edf5c7c5851c26f577e54a",
+        "requirements-onnx.txt": "cc6bf134d9aa3a75db0ab58571e28eeb2c1bf0e5238c8ed835e0f6ef5e90e827"
+      }
+    },
+    "onnx_integration_receipt": {
+      "path": "runs/benchmarks/week8_v8/onnx_integration_state.json",
+      "sha256": "ad0aebe2320addd0d2bbf1db8a18088b945b11613064059108abaef7f3c7ac12"
+    },
+    "h264_followup": {
+      "path": "runs/benchmarks/week8_v8/h264_followup/receipt.json",
+      "sha256": "d2c4531fbe29b0db0e71dde2858e17e330f946e43322f205bcdd6aa9db89fda9"
+    },
+    "archived_first_onnx_attempt": {
+      "path": "runs/benchmarks/week8_v8/onnx_initial_preflight/onnx_integration_state.json",
+      "sha256": "043f73d630e560e19c39e608886319474af60ced53ea9225ed700908e414d1e2"
+    },
+    "aborted_staging_run": {
+      "path": "runs/benchmarks/week8_v8/onnx_cpu_initial_cancellation.json",
+      "sha256": "3f1ad142535b740763e148b400517b4660c9ef6897ef8ecbb314fc1b16e838f1"
+    },
+    "official_path_fixture_receipt": {
+      "path": "runs/benchmarks/week8_v8/backend_fixture_usgs/official_path_receipt.json",
+      "sha256": "f40a3f87606d233f10a96b5b54ec3e444a06e54f76c0ad929777f2064fd98102"
+    },
+    "new_soak": {
+      "tag": "v8_final_soak",
+      "mode": "soak",
+      "tested_sha": "ecd122bb78457f517f8189c6a81011d122296990",
+      "application_patch_sha256": "7ee4ce70d4dbe87e9a7a68b053c084942ff1bd339aa992f5c3125c34514c66da",
+      "checkpoint_sha256": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f",
+      "torch": "2.7.1+cu126",
+      "cuda": "12.6",
+      "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+      "status": "COMPLETED",
+      "rows": [
+        {
+          "view": "end_to_end_RTSP",
+          "backend": "GPU: NVIDIA GeForce RTX 3060 Laptop GPU (FP16)",
+          "seconds": 7200.260365599997,
+          "warmup": 30,
+          "streams": [
+            {
+              "cam_id": "CAM-10",
+              "processed": 147227,
+              "fps": 20.447455025847745,
+              "drops": 66273,
+              "queue_max": 1,
+              "busy": 0,
+              "attempts": 147227,
+              "rate_limit": 61536,
+              "latency_p50_ms": 10.422800064086914,
+              "latency_p95_ms": 17.35860958099363,
+              "e2e_sampled_p50_ms": 31.0,
+              "e2e_sampled_p95_ms": 63.0,
+              "admission_skips": 13,
+              "reconnect_samples": 7
+            },
+            {
+              "cam_id": "CAM-11",
+              "processed": 147032,
+              "fps": 20.42037267186349,
+              "drops": 66663,
+              "queue_max": 1,
+              "busy": 0,
+              "attempts": 147032,
+              "rate_limit": 62278,
+              "latency_p50_ms": 10.06434965133667,
+              "latency_p95_ms": 16.764134693145746,
+              "e2e_sampled_p50_ms": 31.0,
+              "e2e_sampled_p95_ms": 63.0,
+              "admission_skips": 14,
+              "reconnect_samples": 0
+            },
+            {
+              "cam_id": "CAM-12",
+              "processed": 147402,
+              "fps": 20.471759702500286,
+              "drops": 66306,
+              "queue_max": 1,
+              "busy": 0,
+              "attempts": 147403,
+              "rate_limit": 61710,
+              "latency_p50_ms": 10.431950092315674,
+              "latency_p95_ms": 17.306045818328837,
+              "e2e_sampled_p50_ms": 31.0,
+              "e2e_sampled_p95_ms": 63.0,
+              "admission_skips": 17,
+              "reconnect_samples": 0
+            },
+            {
+              "cam_id": "CAM-13",
+              "processed": 147332,
+              "fps": 20.46203783183927,
+              "drops": 66356,
+              "queue_max": 1,
+              "busy": 0,
+              "attempts": 147331,
+              "rate_limit": 61737,
+              "latency_p50_ms": 10.162099838256836,
+              "latency_p95_ms": 16.972580051422113,
+              "e2e_sampled_p50_ms": 31.0,
+              "e2e_sampled_p95_ms": 63.0,
+              "admission_skips": 19,
+              "reconnect_samples": 0
+            }
+          ],
+          "aggregate_fps": 81.8016252320508,
+          "slowest_fps": 20.42037267186349,
+          "process_cpu_mean_percent": 103.29021479713604,
+          "rss_peak_bytes": 1957969920,
+          "gpu_util_vram_used_mib_samples": [
+            [
+              21,
+              712
+            ],
+            [
+              26,
+              728
+            ],
+            [
+              20,
+              729
+            ],
+            [
+              20,
+              729
+            ],
+            [
+              22,
+              726
+            ],
+            [
+              20,
+              729
+            ],
+            [
+              20,
+              737
+            ],
+            [
+              23,
+              729
+            ],
+            [
+              21,
+              726
+            ],
+            [
+              22,
+              721
+            ],
+            [
+              25,
+              736
+            ],
+            [
+              21,
+              717
+            ],
+            [
+              21,
+              722
+            ],
+            [
+              22,
+              720
+            ],
+            [
+              22,
+              725
+            ],
+            [
+              23,
+              727
+            ],
+            [
+              22,
+              723
+            ],
+            [
+              20,
+              724
+            ],
+            [
+              22,
+              722
+            ],
+            [
+              25,
+              729
+            ],
+            [
+              22,
+              724
+            ],
+            [
+              23,
+              724
+            ],
+            [
+              23,
+              713
+            ],
+            [
+              23,
+              724
+            ],
+            [
+              19,
+              726
+            ],
+            [
+              21,
+              736
+            ],
+            [
+              20,
+              733
+            ],
+            [
+              20,
+              740
+            ],
+            [
+              22,
+              740
+            ],
+            [
+              21,
+              722
+            ],
+            [
+              22,
+              729
+            ],
+            [
+              22,
+              733
+            ],
+            [
+              20,
+              731
+            ],
+            [
+              24,
+              733
+            ],
+            [
+              22,
+              732
+            ],
+            [
+              22,
+              729
+            ],
+            [
+              22,
+              732
+            ],
+            [
+              22,
+              731
+            ],
+            [
+              16,
+              732
+            ],
+            [
+              26,
+              692
+            ],
+            [
+              20,
+              689
+            ],
+            [
+              24,
+              708
+            ],
+            [
+              26,
+              701
+            ],
+            [
+              23,
+              692
+            ],
+            [
+              23,
+              677
+            ],
+            [
+              21,
+              690
+            ],
+            [
+              21,
+              690
+            ],
+            [
+              20,
+              684
+            ],
+            [
+              26,
+              690
+            ],
+            [
+              23,
+              690
+            ],
+            [
+              22,
+              684
+            ],
+            [
+              23,
+              687
+            ],
+            [
+              23,
+              684
+            ],
+            [
+              24,
+              682
+            ],
+            [
+              21,
+              695
+            ],
+            [
+              23,
+              694
+            ],
+            [
+              24,
+              693
+            ],
+            [
+              22,
+              684
+            ],
+            [
+              21,
+              693
+            ],
+            [
+              23,
+              691
+            ],
+            [
+              24,
+              694
+            ],
+            [
+              23,
+              687
+            ],
+            [
+              20,
+              692
+            ],
+            [
+              21,
+              687
+            ],
+            [
+              20,
+              693
+            ],
+            [
+              21,
+              691
+            ],
+            [
+              22,
+              682
+            ],
+            [
+              21,
+              693
+            ],
+            [
+              21,
+              694
+            ],
+            [
+              21,
+              692
+            ],
+            [
+              24,
+              692
+            ],
+            [
+              23,
+              687
+            ],
+            [
+              21,
+              689
+            ],
+            [
+              23,
+              688
+            ],
+            [
+              21,
+              694
+            ],
+            [
+              23,
+              683
+            ],
+            [
+              18,
+              676
+            ],
+            [
+              22,
+              694
+            ],
+            [
+              27,
+              690
+            ],
+            [
+              21,
+              691
+            ],
+            [
+              21,
+              692
+            ],
+            [
+              22,
+              690
+            ],
+            [
+              22,
+              689
+            ],
+            [
+              23,
+              694
+            ],
+            [
+              24,
+              693
+            ],
+            [
+              23,
+              692
+            ],
+            [
+              21,
+              693
+            ],
+            [
+              26,
+              688
+            ],
+            [
+              21,
+              693
+            ],
+            [
+              22,
+              690
+            ],
+            [
+              22,
+              685
+            ],
+            [
+              24,
+              690
+            ],
+            [
+              23,
+              691
+            ],
+            [
+              23,
+              690
+            ],
+            [
+              22,
+              692
+            ],
+            [
+              21,
+              690
+            ],
+            [
+              27,
+              687
+            ],
+            [
+              23,
+              685
+            ],
+            [
+              26,
+              694
+            ],
+            [
+              21,
+              693
+            ],
+            [
+              22,
+              692
+            ],
+            [
+              21,
+              689
+            ],
+            [
+              21,
+              689
+            ],
+            [
+              19,
+              689
+            ],
+            [
+              22,
+              690
+            ],
+            [
+              21,
+              687
+            ],
+            [
+              22,
+              678
+            ],
+            [
+              27,
+              687
+            ],
+            [
+              20,
+              690
+            ],
+            [
+              22,
+              689
+            ],
+            [
+              23,
+              679
+            ],
+            [
+              21,
+              688
+            ],
+            [
+              20,
+              686
+            ],
+            [
+              25,
+              697
+            ],
+            [
+              19,
+              691
+            ],
+            [
+              22,
+              678
+            ],
+            [
+              26,
+              689
+            ],
+            [
+              19,
+              676
+            ],
+            [
+              22,
+              688
+            ],
+            [
+              20,
+              676
+            ],
+            [
+              21,
+              685
+            ],
+            [
+              16,
+              684
+            ],
+            [
+              21,
+              686
+            ],
+            [
+              22,
+              687
+            ],
+            [
+              21,
+              683
+            ],
+            [
+              27,
+              691
+            ],
+            [
+              20,
+              691
+            ],
+            [
+              23,
+              688
+            ],
+            [
+              22,
+              691
+            ],
+            [
+              20,
+              694
+            ],
+            [
+              22,
+              692
+            ],
+            [
+              22,
+              691
+            ],
+            [
+              23,
+              678
+            ],
+            [
+              20,
+              694
+            ],
+            [
+              24,
+              684
+            ],
+            [
+              21,
+              691
+            ],
+            [
+              30,
+              692
+            ],
+            [
+              20,
+              694
+            ],
+            [
+              21,
+              692
+            ],
+            [
+              20,
+              693
+            ],
+            [
+              22,
+              689
+            ],
+            [
+              21,
+              693
+            ],
+            [
+              24,
+              688
+            ],
+            [
+              21,
+              685
+            ],
+            [
+              21,
+              696
+            ],
+            [
+              27,
+              690
+            ],
+            [
+              19,
+              691
+            ],
+            [
+              23,
+              691
+            ],
+            [
+              23,
+              700
+            ],
+            [
+              22,
+              691
+            ],
+            [
+              24,
+              686
+            ],
+            [
+              23,
+              697
+            ],
+            [
+              24,
+              686
+            ],
+            [
+              24,
+              694
+            ],
+            [
+              26,
+              691
+            ],
+            [
+              23,
+              695
+            ],
+            [
+              23,
+              691
+            ],
+            [
+              24,
+              695
+            ],
+            [
+              23,
+              690
+            ],
+            [
+              20,
+              687
+            ],
+            [
+              20,
+              694
+            ],
+            [
+              22,
+              688
+            ],
+            [
+              22,
+              694
+            ],
+            [
+              27,
+              690
+            ],
+            [
+              22,
+              694
+            ],
+            [
+              22,
+              694
+            ],
+            [
+              15,
+              700
+            ],
+            [
+              23,
+              699
+            ],
+            [
+              26,
+              692
+            ],
+            [
+              21,
+              701
+            ],
+            [
+              21,
+              691
+            ],
+            [
+              23,
+              694
+            ],
+            [
+              22,
+              684
+            ],
+            [
+              22,
+              712
+            ],
+            [
+              30,
+              716
+            ],
+            [
+              20,
+              701
+            ],
+            [
+              22,
+              699
+            ],
+            [
+              20,
+              696
+            ],
+            [
+              28,
+              698
+            ],
+            [
+              22,
+              693
+            ],
+            [
+              23,
+              700
+            ],
+            [
+              23,
+              694
+            ],
+            [
+              22,
+              693
+            ],
+            [
+              19,
+              693
+            ],
+            [
+              22,
+              694
+            ],
+            [
+              19,
+              690
+            ],
+            [
+              21,
+              693
+            ],
+            [
+              28,
+              698
+            ],
+            [
+              23,
+              693
+            ],
+            [
+              22,
+              697
+            ],
+            [
+              21,
+              693
+            ],
+            [
+              21,
+              699
+            ],
+            [
+              21,
+              701
+            ],
+            [
+              24,
+              694
+            ],
+            [
+              20,
+              682
+            ],
+            [
+              23,
+              683
+            ],
+            [
+              26,
+              694
+            ],
+            [
+              22,
+              681
+            ],
+            [
+              24,
+              690
+            ],
+            [
+              26,
+              710
+            ],
+            [
+              20,
+              694
+            ],
+            [
+              22,
+              682
+            ],
+            [
+              21,
+              690
+            ],
+            [
+              23,
+              689
+            ],
+            [
+              22,
+              694
+            ],
+            [
+              23,
+              681
+            ],
+            [
+              22,
+              683
+            ],
+            [
+              22,
+              690
+            ],
+            [
+              22,
+              683
+            ],
+            [
+              20,
+              715
+            ],
+            [
+              18,
+              689
+            ],
+            [
+              23,
+              702
+            ],
+            [
+              19,
+              703
+            ],
+            [
+              21,
+              708
+            ],
+            [
+              18,
+              721
+            ],
+            [
+              20,
+              709
+            ],
+            [
+              22,
+              689
+            ],
+            [
+              23,
+              694
+            ],
+            [
+              24,
+              690
+            ],
+            [
+              25,
+              716
+            ],
+            [
+              29,
+              711
+            ],
+            [
+              20,
+              698
+            ],
+            [
+              21,
+              690
+            ],
+            [
+              20,
+              692
+            ],
+            [
+              24,
+              710
+            ],
+            [
+              21,
+              690
+            ],
+            [
+              22,
+              683
+            ],
+            [
+              22,
+              688
+            ],
+            [
+              22,
+              691
+            ],
+            [
+              26,
+              692
+            ],
+            [
+              19,
+              725
+            ],
+            [
+              23,
+              687
+            ],
+            [
+              23,
+              693
+            ],
+            [
+              21,
+              697
+            ],
+            [
+              22,
+              700
+            ],
+            [
+              20,
+              702
+            ],
+            [
+              21,
+              700
+            ],
+            [
+              17,
+              701
+            ],
+            [
+              25,
+              700
+            ],
+            [
+              22,
+              698
+            ],
+            [
+              26,
+              696
+            ],
+            [
+              20,
+              696
+            ],
+            [
+              24,
+              696
+            ],
+            [
+              24,
+              696
+            ],
+            [
+              22,
+              696
+            ],
+            [
+              20,
+              698
+            ],
+            [
+              21,
+              677
+            ],
+            [
+              24,
+              675
+            ],
+            [
+              22,
+              696
+            ],
+            [
+              26,
+              684
+            ],
+            [
+              22,
+              696
+            ],
+            [
+              22,
+              699
+            ],
+            [
+              21,
+              699
+            ],
+            [
+              21,
+              702
+            ],
+            [
+              22,
+              696
+            ],
+            [
+              22,
+              695
+            ],
+            [
+              22,
+              687
+            ],
+            [
+              20,
+              696
+            ],
+            [
+              28,
+              698
+            ],
+            [
+              24,
+              705
+            ],
+            [
+              22,
+              698
+            ],
+            [
+              23,
+              683
+            ],
+            [
+              22,
+              695
+            ],
+            [
+              22,
+              681
+            ],
+            [
+              24,
+              693
+            ],
+            [
+              19,
+              701
+            ],
+            [
+              21,
+              692
+            ],
+            [
+              22,
+              687
+            ],
+            [
+              21,
+              692
+            ],
+            [
+              21,
+              679
+            ],
+            [
+              20,
+              681
+            ],
+            [
+              22,
+              688
+            ],
+            [
+              21,
+              679
+            ],
+            [
+              20,
+              691
+            ],
+            [
+              23,
+              686
+            ],
+            [
+              21,
+              690
+            ],
+            [
+              21,
+              679
+            ],
+            [
+              21,
+              687
+            ],
+            [
+              23,
+              681
+            ],
+            [
+              23,
+              681
+            ],
+            [
+              23,
+              691
+            ],
+            [
+              22,
+              679
+            ],
+            [
+              22,
+              688
+            ],
+            [
+              20,
+              689
+            ],
+            [
+              21,
+              691
+            ],
+            [
+              20,
+              678
+            ],
+            [
+              21,
+              689
+            ],
+            [
+              23,
+              678
+            ],
+            [
+              22,
+              678
+            ],
+            [
+              21,
+              687
+            ],
+            [
+              21,
+              682
+            ],
+            [
+              23,
+              705
+            ],
+            [
+              22,
+              676
+            ],
+            [
+              23,
+              689
+            ],
+            [
+              21,
+              676
+            ],
+            [
+              24,
+              687
+            ],
+            [
+              20,
+              676
+            ],
+            [
+              20,
+              690
+            ],
+            [
+              21,
+              690
+            ],
+            [
+              20,
+              679
+            ],
+            [
+              25,
+              687
+            ],
+            [
+              21,
+              685
+            ],
+            [
+              22,
+              686
+            ],
+            [
+              22,
+              679
+            ],
+            [
+              20,
+              685
+            ],
+            [
+              23,
+              677
+            ],
+            [
+              22,
+              676
+            ],
+            [
+              30,
+              688
+            ],
+            [
+              22,
+              689
+            ],
+            [
+              21,
+              688
+            ],
+            [
+              21,
+              676
+            ],
+            [
+              20,
+              689
+            ],
+            [
+              20,
+              684
+            ],
+            [
+              23,
+              689
+            ],
+            [
+              21,
+              676
+            ],
+            [
+              20,
+              676
+            ],
+            [
+              27,
+              685
+            ],
+            [
+              22,
+              693
+            ],
+            [
+              22,
+              692
+            ],
+            [
+              20,
+              708
+            ],
+            [
+              21,
+              695
+            ],
+            [
+              20,
+              706
+            ],
+            [
+              22,
+              707
+            ],
+            [
+              21,
+              683
+            ],
+            [
+              21,
+              683
+            ],
+            [
+              23,
+              688
+            ],
+            [
+              17,
+              683
+            ],
+            [
+              22,
+              704
+            ],
+            [
+              18,
+              705
+            ],
+            [
+              20,
+              702
+            ],
+            [
+              18,
+              713
+            ],
+            [
+              18,
+              705
+            ],
+            [
+              21,
+              713
+            ],
+            [
+              20,
+              702
+            ],
+            [
+              22,
+              699
+            ],
+            [
+              19,
+              714
+            ],
+            [
+              21,
+              697
+            ],
+            [
+              19,
+              706
+            ],
+            [
+              18,
+              705
+            ],
+            [
+              19,
+              706
+            ],
+            [
+              15,
+              701
+            ],
+            [
+              16,
+              704
+            ],
+            [
+              21,
+              710
+            ],
+            [
+              16,
+              708
+            ],
+            [
+              23,
+              705
+            ],
+            [
+              16,
+              706
+            ],
+            [
+              17,
+              706
+            ],
+            [
+              15,
+              706
+            ],
+            [
+              14,
+              706
+            ],
+            [
+              18,
+              705
+            ],
+            [
+              19,
+              706
+            ],
+            [
+              19,
+              695
+            ],
+            [
+              15,
+              702
+            ],
+            [
+              12,
+              705
+            ],
+            [
+              15,
+              703
+            ],
+            [
+              18,
+              681
+            ],
+            [
+              15,
+              699
+            ],
+            [
+              17,
+              706
+            ],
+            [
+              18,
+              684
+            ],
+            [
+              21,
+              683
+            ],
+            [
+              17,
+              684
+            ],
+            [
+              20,
+              701
+            ],
+            [
+              18,
+              702
+            ],
+            [
+              18,
+              690
+            ],
+            [
+              16,
+              707
+            ],
+            [
+              19,
+              693
+            ],
+            [
+              19,
+              704
+            ],
+            [
+              22,
+              698
+            ],
+            [
+              18,
+              685
+            ],
+            [
+              19,
+              690
+            ],
+            [
+              18,
+              683
+            ],
+            [
+              17,
+              694
+            ],
+            [
+              16,
+              683
+            ],
+            [
+              16,
+              693
+            ],
+            [
+              18,
+              688
+            ],
+            [
+              19,
+              693
+            ],
+            [
+              15,
+              683
+            ],
+            [
+              17,
+              683
+            ],
+            [
+              18,
+              683
+            ],
+            [
+              16,
+              684
+            ],
+            [
+              23,
+              693
+            ],
+            [
+              16,
+              684
+            ],
+            [
+              21,
+              693
+            ],
+            [
+              18,
+              680
+            ],
+            [
+              19,
+              693
+            ],
+            [
+              16,
+              682
+            ],
+            [
+              18,
+              691
+            ],
+            [
+              16,
+              682
+            ],
+            [
+              18,
+              693
+            ],
+            [
+              18,
+              682
+            ],
+            [
+              18,
+              693
+            ],
+            [
+              18,
+              680
+            ],
+            [
+              18,
+              685
+            ],
+            [
+              18,
+              681
+            ],
+            [
+              17,
+              681
+            ],
+            [
+              21,
+              688
+            ],
+            [
+              15,
+              679
+            ],
+            [
+              23,
+              691
+            ],
+            [
+              20,
+              681
+            ],
+            [
+              17,
+              692
+            ],
+            [
+              20,
+              681
+            ],
+            [
+              17,
+              689
+            ],
+            [
+              17,
+              678
+            ],
+            [
+              20,
+              691
+            ],
+            [
+              20,
+              681
+            ],
+            [
+              19,
+              691
+            ],
+            [
+              19,
+              681
+            ],
+            [
+              21,
+              681
+            ],
+            [
+              19,
+              686
+            ],
+            [
+              17,
+              678
+            ],
+            [
+              20,
+              688
+            ],
+            [
+              18,
+              690
+            ],
+            [
+              21,
+              691
+            ],
+            [
+              16,
+              681
+            ],
+            [
+              17,
+              688
+            ],
+            [
+              20,
+              689
+            ],
+            [
+              20,
+              695
+            ],
+            [
+              18,
+              680
+            ],
+            [
+              17,
+              693
+            ],
+            [
+              17,
+              681
+            ],
+            [
+              17,
+              690
+            ],
+            [
+              16,
+              683
+            ],
+            [
+              17,
+              683
+            ],
+            [
+              15,
+              688
+            ],
+            [
+              19,
+              683
+            ],
+            [
+              21,
+              692
+            ],
+            [
+              23,
+              683
+            ],
+            [
+              21,
+              693
+            ],
+            [
+              23,
+              680
+            ],
+            [
+              21,
+              689
+            ],
+            [
+              21,
+              692
+            ],
+            [
+              19,
+              719
+            ],
+            [
+              21,
+              729
+            ],
+            [
+              21,
+              719
+            ],
+            [
+              22,
+              719
+            ],
+            [
+              25,
+              742
+            ],
+            [
+              21,
+              752
+            ],
+            [
+              21,
+              739
+            ],
+            [
+              21,
+              728
+            ],
+            [
+              23,
+              738
+            ],
+            [
+              18,
+              729
+            ],
+            [
+              20,
+              723
+            ],
+            [
+              21,
+              728
+            ],
+            [
+              24,
+              730
+            ],
+            [
+              23,
+              733
+            ],
+            [
+              24,
+              740
+            ],
+            [
+              29,
+              719
+            ],
+            [
+              26,
+              734
+            ],
+            [
+              20,
+              731
+            ],
+            [
+              21,
+              733
+            ],
+            [
+              22,
+              730
+            ],
+            [
+              22,
+              733
+            ],
+            [
+              20,
+              721
+            ],
+            [
+              22,
+              732
+            ],
+            [
+              21,
+              724
+            ],
+            [
+              27,
+              735
+            ],
+            [
+              24,
+              733
+            ],
+            [
+              19,
+              697
+            ],
+            [
+              22,
+              692
+            ],
+            [
+              22,
+              691
+            ],
+            [
+              23,
+              696
+            ],
+            [
+              20,
+              693
+            ],
+            [
+              21,
+              694
+            ],
+            [
+              22,
+              693
+            ],
+            [
+              22,
+              691
+            ],
+            [
+              22,
+              695
+            ],
+            [
+              22,
+              685
+            ],
+            [
+              20,
+              693
+            ],
+            [
+              15,
+              691
+            ],
+            [
+              16,
+              693
+            ],
+            [
+              16,
+              693
+            ],
+            [
+              17,
+              694
+            ],
+            [
+              14,
+              691
+            ],
+            [
+              15,
+              692
+            ],
+            [
+              14,
+              691
+            ],
+            [
+              18,
+              696
+            ],
+            [
+              19,
+              695
+            ],
+            [
+              15,
+              680
+            ],
+            [
+              17,
+              680
+            ],
+            [
+              18,
+              685
+            ],
+            [
+              18,
+              693
+            ],
+            [
+              18,
+              696
+            ],
+            [
+              14,
+              692
+            ],
+            [
+              15,
+              696
+            ],
+            [
+              17,
+              692
+            ],
+            [
+              16,
+              697
+            ],
+            [
+              19,
+              695
+            ],
+            [
+              19,
+              695
+            ],
+            [
+              17,
+              695
+            ],
+            [
+              16,
+              697
+            ],
+            [
+              16,
+              697
+            ],
+            [
+              21,
+              694
+            ],
+            [
+              16,
+              695
+            ],
+            [
+              21,
+              703
+            ],
+            [
+              17,
+              695
+            ],
+            [
+              16,
+              702
+            ],
+            [
+              17,
+              695
+            ],
+            [
+              17,
+              699
+            ],
+            [
+              19,
+              695
+            ],
+            [
+              17,
+              695
+            ],
+            [
+              16,
+              693
+            ],
+            [
+              17,
+              695
+            ],
+            [
+              16,
+              686
+            ],
+            [
+              16,
+              679
+            ],
+            [
+              16,
+              684
+            ],
+            [
+              22,
+              691
+            ],
+            [
+              14,
+              695
+            ],
+            [
+              21,
+              686
+            ],
+            [
+              17,
+              692
+            ],
+            [
+              23,
+              692
+            ],
+            [
+              21,
+              685
+            ],
+            [
+              19,
+              695
+            ],
+            [
+              20,
+              689
+            ],
+            [
+              18,
+              696
+            ],
+            [
+              22,
+              693
+            ],
+            [
+              24,
+              695
+            ],
+            [
+              22,
+              696
+            ],
+            [
+              23,
+              695
+            ],
+            [
+              21,
+              691
+            ],
+            [
+              17,
+              694
+            ],
+            [
+              23,
+              695
+            ],
+            [
+              19,
+              696
+            ],
+            [
+              23,
+              695
+            ],
+            [
+              16,
+              696
+            ],
+            [
+              18,
+              692
+            ],
+            [
+              15,
+              698
+            ],
+            [
+              18,
+              692
+            ],
+            [
+              19,
+              697
+            ],
+            [
+              16,
+              695
+            ],
+            [
+              16,
+              690
+            ],
+            [
+              17,
+              695
+            ],
+            [
+              17,
+              690
+            ],
+            [
+              17,
+              697
+            ],
+            [
+              20,
+              695
+            ],
+            [
+              18,
+              694
+            ],
+            [
+              19,
+              695
+            ],
+            [
+              16,
+              695
+            ],
+            [
+              16,
+              698
+            ],
+            [
+              18,
+              696
+            ],
+            [
+              19,
+              695
+            ],
+            [
+              17,
+              686
+            ],
+            [
+              16,
+              692
+            ],
+            [
+              17,
+              696
+            ],
+            [
+              18,
+              695
+            ],
+            [
+              18,
+              695
+            ],
+            [
+              17,
+              692
+            ],
+            [
+              18,
+              683
+            ],
+            [
+              18,
+              692
+            ],
+            [
+              15,
+              685
+            ],
+            [
+              17,
+              694
+            ],
+            [
+              21,
+              684
+            ],
+            [
+              16,
+              696
+            ],
+            [
+              20,
+              694
+            ],
+            [
+              18,
+              696
+            ],
+            [
+              23,
+              696
+            ],
+            [
+              20,
+              696
+            ],
+            [
+              20,
+              695
+            ],
+            [
+              18,
+              696
+            ],
+            [
+              20,
+              695
+            ],
+            [
+              19,
+              696
+            ],
+            [
+              19,
+              695
+            ],
+            [
+              24,
+              695
+            ],
+            [
+              24,
+              702
+            ],
+            [
+              20,
+              701
+            ],
+            [
+              21,
+              688
+            ],
+            [
+              25,
+              693
+            ],
+            [
+              23,
+              683
+            ],
+            [
+              22,
+              693
+            ],
+            [
+              20,
+              683
+            ],
+            [
+              22,
+              696
+            ],
+            [
+              22,
+              682
+            ],
+            [
+              19,
+              692
+            ],
+            [
+              21,
+              679
+            ],
+            [
+              23,
+              679
+            ],
+            [
+              25,
+              688
+            ],
+            [
+              22,
+              681
+            ],
+            [
+              21,
+              688
+            ],
+            [
+              22,
+              679
+            ],
+            [
+              20,
+              688
+            ],
+            [
+              24,
+              690
+            ],
+            [
+              22,
+              691
+            ],
+            [
+              22,
+              691
+            ],
+            [
+              24,
+              687
+            ],
+            [
+              25,
+              678
+            ],
+            [
+              21,
+              678
+            ],
+            [
+              25,
+              689
+            ],
+            [
+              24,
+              686
+            ],
+            [
+              21,
+              693
+            ],
+            [
+              26,
+              700
+            ],
+            [
+              24,
+              697
+            ],
+            [
+              21,
+              699
+            ],
+            [
+              21,
+              686
+            ],
+            [
+              22,
+              686
+            ],
+            [
+              20,
+              702
+            ],
+            [
+              22,
+              694
+            ],
+            [
+              21,
+              696
+            ],
+            [
+              20,
+              692
+            ],
+            [
+              24,
+              694
+            ],
+            [
+              22,
+              702
+            ],
+            [
+              24,
+              695
+            ],
+            [
+              21,
+              696
+            ],
+            [
+              22,
+              697
+            ],
+            [
+              20,
+              691
+            ],
+            [
+              29,
+              694
+            ],
+            [
+              23,
+              688
+            ],
+            [
+              22,
+              697
+            ],
+            [
+              24,
+              696
+            ],
+            [
+              22,
+              697
+            ],
+            [
+              23,
+              699
+            ],
+            [
+              24,
+              694
+            ],
+            [
+              25,
+              695
+            ],
+            [
+              23,
+              697
+            ],
+            [
+              27,
+              697
+            ],
+            [
+              22,
+              691
+            ],
+            [
+              21,
+              698
+            ],
+            [
+              20,
+              697
+            ],
+            [
+              19,
+              702
+            ],
+            [
+              19,
+              687
+            ],
+            [
+              21,
+              697
+            ],
+            [
+              22,
+              686
+            ],
+            [
+              24,
+              685
+            ],
+            [
+              24,
+              697
+            ],
+            [
+              21,
+              697
+            ],
+            [
+              22,
+              697
+            ],
+            [
+              23,
+              683
+            ],
+            [
+              22,
+              692
+            ],
+            [
+              21,
+              685
+            ],
+            [
+              21,
+              695
+            ],
+            [
+              23,
+              683
+            ],
+            [
+              24,
+              693
+            ],
+            [
+              22,
+              685
+            ],
+            [
+              22,
+              684
+            ],
+            [
+              22,
+              695
+            ],
+            [
+              21,
+              682
+            ],
+            [
+              20,
+              692
+            ],
+            [
+              23,
+              682
+            ],
+            [
+              19,
+              691
+            ],
+            [
+              20,
+              685
+            ],
+            [
+              21,
+              694
+            ],
+            [
+              22,
+              707
+            ],
+            [
+              22,
+              685
+            ],
+            [
+              24,
+              694
+            ],
+            [
+              23,
+              685
+            ],
+            [
+              22,
+              692
+            ],
+            [
+              18,
+              690
+            ],
+            [
+              21,
+              694
+            ],
+            [
+              23,
+              684
+            ],
+            [
+              20,
+              697
+            ],
+            [
+              22,
+              686
+            ],
+            [
+              21,
+              686
+            ],
+            [
+              23,
+              698
+            ],
+            [
+              22,
+              686
+            ],
+            [
+              23,
+              695
+            ],
+            [
+              20,
+              697
+            ],
+            [
+              23,
+              700
+            ],
+            [
+              19,
+              734
+            ],
+            [
+              28,
+              734
+            ],
+            [
+              18,
+              748
+            ],
+            [
+              22,
+              728
+            ],
+            [
+              30,
+              727
+            ],
+            [
+              22,
+              723
+            ],
+            [
+              19,
+              723
+            ],
+            [
+              21,
+              729
+            ],
+            [
+              21,
+              698
+            ],
+            [
+              22,
+              696
+            ],
+            [
+              21,
+              700
+            ],
+            [
+              22,
+              697
+            ],
+            [
+              22,
+              696
+            ],
+            [
+              26,
+              703
+            ],
+            [
+              21,
+              700
+            ],
+            [
+              22,
+              700
+            ],
+            [
+              22,
+              701
+            ],
+            [
+              20,
+              702
+            ],
+            [
+              22,
+              696
+            ],
+            [
+              22,
+              699
+            ],
+            [
+              22,
+              694
+            ],
+            [
+              21,
+              701
+            ],
+            [
+              25,
+              689
+            ],
+            [
+              22,
+              687
+            ],
+            [
+              27,
+              695
+            ],
+            [
+              22,
+              680
+            ],
+            [
+              22,
+              690
+            ],
+            [
+              22,
+              680
+            ],
+            [
+              23,
+              693
+            ],
+            [
+              22,
+              680
+            ],
+            [
+              20,
+              689
+            ],
+            [
+              23,
+              682
+            ],
+            [
+              23,
+              682
+            ],
+            [
+              29,
+              689
+            ],
+            [
+              21,
+              691
+            ],
+            [
+              21,
+              694
+            ],
+            [
+              23,
+              680
+            ],
+            [
+              20,
+              692
+            ],
+            [
+              21,
+              680
+            ],
+            [
+              21,
+              689
+            ],
+            [
+              23,
+              682
+            ],
+            [
+              21,
+              687
+            ],
+            [
+              29,
+              702
+            ],
+            [
+              22,
+              697
+            ],
+            [
+              20,
+              696
+            ],
+            [
+              23,
+              696
+            ],
+            [
+              21,
+              697
+            ],
+            [
+              21,
+              696
+            ],
+            [
+              21,
+              702
+            ],
+            [
+              21,
+              687
+            ],
+            [
+              22,
+              698
+            ],
+            [
+              27,
+              698
+            ],
+            [
+              22,
+              682
+            ],
+            [
+              23,
+              697
+            ],
+            [
+              19,
+              694
+            ],
+            [
+              22,
+              704
+            ],
+            [
+              22,
+              689
+            ],
+            [
+              21,
+              698
+            ],
+            [
+              21,
+              699
+            ],
+            [
+              19,
+              696
+            ],
+            [
+              25,
+              696
+            ],
+            [
+              21,
+              694
+            ],
+            [
+              26,
+              700
+            ],
+            [
+              23,
+              699
+            ],
+            [
+              24,
+              700
+            ],
+            [
+              24,
+              689
+            ],
+            [
+              24,
+              697
+            ],
+            [
+              21,
+              694
+            ],
+            [
+              21,
+              698
+            ],
+            [
+              24,
+              690
+            ],
+            [
+              21,
+              698
+            ],
+            [
+              30,
+              694
+            ],
+            [
+              23,
+              697
+            ],
+            [
+              22,
+              699
+            ],
+            [
+              23,
+              697
+            ],
+            [
+              21,
+              693
+            ],
+            [
+              23,
+              685
+            ],
+            [
+              21,
+              692
+            ],
+            [
+              21,
+              686
+            ],
+            [
+              21,
+              685
+            ],
+            [
+              30,
+              694
+            ],
+            [
+              23,
+              685
+            ],
+            [
+              22,
+              692
+            ],
+            [
+              21,
+              682
+            ],
+            [
+              23,
+              694
+            ],
+            [
+              23,
+              685
+            ],
+            [
+              20,
+              697
+            ],
+            [
+              20,
+              687
+            ],
+            [
+              21,
+              684
+            ],
+            [
+              28,
+              694
+            ],
+            [
+              22,
+              689
+            ],
+            [
+              21,
+              705
+            ],
+            [
+              21,
+              688
+            ],
+            [
+              22,
+              697
+            ],
+            [
+              21,
+              690
+            ],
+            [
+              20,
+              699
+            ],
+            [
+              23,
+              690
+            ],
+            [
+              21,
+              688
+            ],
+            [
+              25,
+              697
+            ],
+            [
+              21,
+              688
+            ],
+            [
+              23,
+              698
+            ],
+            [
+              23,
+              701
+            ],
+            [
+              22,
+              696
+            ],
+            [
+              19,
+              684
+            ],
+            [
+              22,
+              694
+            ],
+            [
+              20,
+              682
+            ],
+            [
+              22,
+              691
+            ],
+            [
+              25,
+              683
+            ],
+            [
+              22,
+              685
+            ],
+            [
+              25,
+              694
+            ],
+            [
+              20,
+              682
+            ],
+            [
+              21,
+              692
+            ],
+            [
+              19,
+              682
+            ],
+            [
+              19,
+              691
+            ],
+            [
+              22,
+              682
+            ],
+            [
+              23,
+              698
+            ],
+            [
+              23,
+              682
+            ],
+            [
+              21,
+              686
+            ],
+            [
+              30,
+              692
+            ],
+            [
+              20,
+              686
+            ],
+            [
+              23,
+              695
+            ],
+            [
+              22,
+              688
+            ],
+            [
+              20,
+              703
+            ],
+            [
+              23,
+              690
+            ],
+            [
+              21,
+              702
+            ],
+            [
+              21,
+              699
+            ],
+            [
+              21,
+              700
+            ],
+            [
+              30,
+              697
+            ],
+            [
+              20,
+              687
+            ],
+            [
+              21,
+              694
+            ],
+            [
+              22,
+              685
+            ],
+            [
+              20,
+              697
+            ],
+            [
+              21,
+              688
+            ],
+            [
+              21,
+              698
+            ],
+            [
+              20,
+              685
+            ],
+            [
+              22,
+              685
+            ],
+            [
+              26,
+              697
+            ],
+            [
+              22,
+              697
+            ],
+            [
+              23,
+              694
+            ],
+            [
+              21,
+              699
+            ],
+            [
+              23,
+              698
+            ],
+            [
+              21,
+              699
+            ],
+            [
+              20,
+              694
+            ],
+            [
+              21,
+              685
+            ],
+            [
+              21,
+              694
+            ],
+            [
+              21,
+              685
+            ],
+            [
+              20,
+              697
+            ],
+            [
+              23,
+              685
+            ],
+            [
+              23,
+              687
+            ],
+            [
+              25,
+              697
+            ],
+            [
+              22,
+              694
+            ],
+            [
+              21,
+              705
+            ],
+            [
+              21,
+              701
+            ],
+            [
+              22,
+              700
+            ],
+            [
+              22,
+              703
+            ],
+            [
+              20,
+              702
+            ],
+            [
+              21,
+              691
+            ],
+            [
+              21,
+              701
+            ],
+            [
+              26,
+              702
+            ],
+            [
+              20,
+              691
+            ],
+            [
+              22,
+              700
+            ],
+            [
+              21,
+              689
+            ],
+            [
+              22,
+              702
+            ],
+            [
+              16,
+              694
+            ],
+            [
+              21,
+              699
+            ],
+            [
+              22,
+              697
+            ],
+            [
+              22,
+              703
+            ],
+            [
+              24,
+              697
+            ],
+            [
+              24,
+              701
+            ],
+            [
+              24,
+              703
+            ],
+            [
+              23,
+              694
+            ],
+            [
+              22,
+              699
+            ],
+            [
+              24,
+              703
+            ],
+            [
+              23,
+              700
+            ],
+            [
+              22,
+              697
+            ],
+            [
+              22,
+              705
+            ],
+            [
+              25,
+              700
+            ],
+            [
+              23,
+              705
+            ],
+            [
+              20,
+              701
+            ],
+            [
+              21,
+              703
+            ],
+            [
+              21,
+              701
+            ],
+            [
+              23,
+              705
+            ],
+            [
+              23,
+              702
+            ],
+            [
+              22,
+              705
+            ],
+            [
+              21,
+              706
+            ],
+            [
+              21,
+              703
+            ],
+            [
+              21,
+              703
+            ],
+            [
+              30,
+              703
+            ],
+            [
+              23,
+              700
+            ],
+            [
+              19,
+              704
+            ],
+            [
+              22,
+              704
+            ],
+            [
+              26,
+              706
+            ],
+            [
+              22,
+              700
+            ],
+            [
+              23,
+              703
+            ],
+            [
+              22,
+              703
+            ],
+            [
+              23,
+              700
+            ],
+            [
+              22,
+              700
+            ],
+            [
+              21,
+              699
+            ],
+            [
+              23,
+              704
+            ],
+            [
+              20,
+              707
+            ],
+            [
+              22,
+              691
+            ],
+            [
+              21,
+              703
+            ],
+            [
+              21,
+              704
+            ],
+            [
+              21,
+              703
+            ],
+            [
+              18,
+              703
+            ],
+            [
+              21,
+              703
+            ],
+            [
+              21,
+              707
+            ],
+            [
+              23,
+              704
+            ],
+            [
+              21,
+              692
+            ],
+            [
+              18,
+              697
+            ],
+            [
+              21,
+              704
+            ],
+            [
+              20,
+              699
+            ],
+            [
+              19,
+              701
+            ],
+            [
+              20,
+              700
+            ],
+            [
+              21,
+              705
+            ],
+            [
+              21,
+              701
+            ],
+            [
+              22,
+              690
+            ],
+            [
+              21,
+              699
+            ],
+            [
+              22,
+              690
+            ],
+            [
+              22,
+              693
+            ],
+            [
+              27,
+              699
+            ],
+            [
+              20,
+              703
+            ],
+            [
+              20,
+              700
+            ],
+            [
+              21,
+              701
+            ],
+            [
+              21,
+              711
+            ],
+            [
+              21,
+              691
+            ],
+            [
+              22,
+              703
+            ],
+            [
+              22,
+              691
+            ],
+            [
+              21,
+              702
+            ],
+            [
+              29,
+              699
+            ],
+            [
+              20,
+              691
+            ],
+            [
+              22,
+              702
+            ],
+            [
+              20,
+              691
+            ],
+            [
+              21,
+              698
+            ],
+            [
+              23,
+              691
+            ],
+            [
+              21,
+              701
+            ]
+          ],
+          "raw_path": "runs\\benchmarks\\week8_v8\\v8_final_soak\\30fps-4cam-r1_raw.json",
+          "raw_sha256": "03f76b1b490210f610a456b224735d5ae1e005466dde7b3c8f3a5eee9a7770c1",
+          "source_fps": 30,
+          "cameras": 4,
+          "rep": 1,
+          "fixture_sha256": [
+            "861724e974ce9e12a70f43a9c200bf0ca1c7ae699563564fc0d49b3c08672ff3",
+            "bf4b6896fa32c5efab0051bbb03bcb58941bcdad289636caa044d4344e1cf0aa",
+            "03fb8c9cb7e33e9d0d4ab794cb90527b300e32de39e57d1f4b2677c239da6c62",
+            "34d7093292d3e58666f36e0f072ecf2a90f60ca0cf2f08227c39cd7d91335b66"
+          ],
+          "fixture_codec": "H264 320x240",
+          "inference_shape": 416
+        }
+      ],
+      "attempts": [],
+      "mediamtx": "v1.21.4",
+      "harness_filtered_repeated_ultralytics_deprecation": true,
+      "config_sha256": "0ef40c6959656220ea59644f42b4f6ddfb31eba941a0330cc43e0df693649158",
+      "model_parameter_device": "cuda:0",
+      "model_parameter_dtype": "torch.float16",
+      "native_precision_fallback": false,
+      "worker_cleanup_checks_completed": 1,
+      "sqlite_quick_check": "ok",
+      "reconnect_events": [
+        {
+          "event": "publisher_stopped",
+          "elapsed_s": 300.24036539999906
+        },
+        {
+          "event": "publisher_started",
+          "elapsed_s": 307.32322869999916
+        }
+      ],
+      "partial_metrics_sha256": "14ff4ffdb100e397bc0be478c9ac4c7af79af4094c74fcd969e2c5d60eed0aa9",
+      "exit_code": 0,
+      "rtsp_server_stopped": true,
+      "receipt": {
+        "path": "runs/benchmarks/week8_v8/v8_final_soak/receipt.json",
+        "sha256": "2847a2fa8f48abca8f1bea1629eea947e3456c1642b56bacbe024e8b983f8a4b"
+      },
+      "progress_path": "runs/benchmarks/week8_v8/v8_final_soak/progress_metrics.jsonl",
+      "progress_snapshot": {
+        "elapsed_s": 7199.259612699998,
+        "cpu_percent": 117.2,
+        "rss_bytes": 1957969920,
+        "streams": [
+          {
+            "cam_id": "CAM-10",
+            "captured_frames": 214460,
+            "processed_frames": 147912,
+            "dropped_frames": 66547,
+            "queue_depth": 1,
+            "inference_busy_ratio": 0.0,
+            "end_to_end_latency_ms": 47.0,
+            "status": "CONNECTED",
+            "inference_completed": 147912,
+            "inference_skipped_busy": 0,
+            "inference_skipped_admission": 17,
+            "inference_skipped_rate_limit": 61791
+          },
+          {
+            "cam_id": "CAM-11",
+            "captured_frames": 214628,
+            "processed_frames": 147698,
+            "dropped_frames": 66929,
+            "queue_depth": 1,
+            "inference_busy_ratio": 0.0,
+            "end_to_end_latency_ms": 15.0,
+            "status": "CONNECTED",
+            "inference_completed": 147698,
+            "inference_skipped_busy": 0,
+            "inference_skipped_admission": 18,
+            "inference_skipped_rate_limit": 62524
+          },
+          {
+            "cam_id": "CAM-12",
+            "captured_frames": 214582,
+            "processed_frames": 148029,
+            "dropped_frames": 66553,
+            "queue_depth": 1,
+            "inference_busy_ratio": 0.0,
+            "end_to_end_latency_ms": 46.0,
+            "status": "CONNECTED",
+            "inference_completed": 148029,
+            "inference_skipped_busy": 0,
+            "inference_skipped_admission": 17,
+            "inference_skipped_rate_limit": 61944
+          },
+          {
+            "cam_id": "CAM-13",
+            "captured_frames": 214590,
+            "processed_frames": 147972,
+            "dropped_frames": 66617,
+            "queue_depth": 1,
+            "inference_busy_ratio": 0.0,
+            "end_to_end_latency_ms": 31.0,
+            "status": "CONNECTED",
+            "inference_completed": 147972,
+            "inference_skipped_busy": 0,
+            "inference_skipped_admission": 21,
+            "inference_skipped_rate_limit": 61982
+          }
+        ]
+      },
+      "partial_checkpoint_3600s": {
+        "path": "runs/benchmarks/week8_v8/v8_final_soak/checkpoint_3600s.json",
+        "sha256": "dbc88e390e29b110c53d59b4fcbd9cdfcfc5e214c85bf95831dc261f683e56b5"
+      },
+      "decoder_warning_or_error_log_lines": 7160,
+      "sqlite_error_log_matches": 0,
+      "acceptance": "DURATION_VERIFIED_WITH_H264_DECODER_ERRORS"
+    }
+  },
+  "v6_soak": {
+    "run_id": "W8V6-3643d511-soak",
+    "historical_rc": "3643d51121bc0782f580735bf5271547ca09591c",
+    "status": "NOT_VERIFIED",
+    "requested_seconds": 7200,
+    "supervisor_elapsed_seconds": 1301.921,
+    "benchmark_wall_seconds": 1298.982582,
+    "benchmark_exit_code": 1073807364,
+    "benchmark_exit_hex": "0x40010004",
+    "termination_actor": "NOT_VERIFIED",
+    "stability_summary_present": false,
+    "children_stopped": true,
+    "application_cleanup_receipt": "NOT_VERIFIED",
+    "interruptions": [
+      {
+        "camera_alias": "v6cam1",
+        "publisher_stopped_utc": "2026-11-30T11:50:35.370752+00:00",
+        "publisher_restarted_utc": "2026-11-30T11:50:42.388632+00:00",
+        "new_pid": 13900
+      }
+    ],
+    "log_sqlite_error_matches": 0,
+    "invalid_rows": 0,
+    "cameras": [
+      {
+        "cam_id": "CAM-10",
+        "samples": 259,
+        "sample_window_seconds": 1291.384857,
+        "observed_fps": 8.399509984342336,
+        "latency_p50_sampled_ms": 47.0,
+        "latency_p95_sampled_ms": 78.0,
+        "queue_max": 1,
+        "drop_counter_increases": 8362,
+        "status_counts": {
+          "CONNECTING": 1,
+          "CONNECTED": 256,
+          "RECONNECTING": 2
+        },
+        "rss_peak_bytes": 624123904,
+        "vram_peak_bytes": null
+      },
+      {
+        "cam_id": "CAM-11",
+        "samples": 259,
+        "sample_window_seconds": 1291.384857,
+        "observed_fps": 10.575468595571428,
+        "latency_p50_sampled_ms": 31.0,
+        "latency_p95_sampled_ms": 94.0,
+        "queue_max": 1,
+        "drop_counter_increases": 5664,
+        "status_counts": {
+          "CONNECTING": 1,
+          "CONNECTED": 258
+        },
+        "rss_peak_bytes": 624123904,
+        "vram_peak_bytes": null
+      },
+      {
+        "cam_id": "CAM-12",
+        "samples": 259,
+        "sample_window_seconds": 1291.384857,
+        "observed_fps": 8.706157532401667,
+        "latency_p50_sampled_ms": 47.0,
+        "latency_p95_sampled_ms": 78.0,
+        "queue_max": 1,
+        "drop_counter_increases": 8032,
+        "status_counts": {
+          "CONNECTING": 2,
+          "CONNECTED": 257
+        },
+        "rss_peak_bytes": 624123904,
+        "vram_peak_bytes": null
+      },
+      {
+        "cam_id": "CAM-13",
+        "samples": 259,
+        "sample_window_seconds": 1291.384857,
+        "observed_fps": 6.369131522191916,
+        "latency_p50_sampled_ms": 47.0,
+        "latency_p95_sampled_ms": 78.14999999999998,
+        "queue_max": 1,
+        "drop_counter_increases": 11079,
+        "status_counts": {
+          "CONNECTING": 1,
+          "CONNECTED": 258
+        },
+        "rss_peak_bytes": 624123904,
+        "vram_peak_bytes": null
+      }
+    ],
+    "source_metrics_sha256": "b20e2e76505acaaf628bc2ddb75b889cb450801d696e95096e54202b16715fe5",
+    "source_supervisor_sha256": "2e13f75820c350474995b494c3d6cd187d01cec62f3bece1deb2bde638244f3b",
+    "metrics_sanitized_path": "runs/benchmarks/week8_v8/v6_soak_recovered/metrics_sanitized.jsonl",
+    "metrics_sanitized_sha256": "c56ad19a8b2ec7e5250b7b869d0c32838f2df5c40ce89259ec634c5c089c52bb",
+    "ntstatus_name": "DBG_TERMINATE_PROCESS",
+    "ntstatus_source": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-erref/596a1078-e883-4972-9bbc-49e60bebca55",
+    "receipt": {
+      "path": "runs/benchmarks/week8_v8/v6_soak_recovered/receipt.json",
+      "sha256": "7166c2e597d172551b0dd3f047661f0b3f18742d7873e6697e1b5b6350f757c0"
+    }
+  },
+  "regression_initial_patch_sha256": "ec2dec1553a5babf443cfaa43477cbf43a72daedb0ab265572570df02926fb9f",
+  "regression": [
+    {
+      "name": "v8_targeted",
+      "command": [
+        "<isolated RC .venv-test>/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-ra",
+        "-m",
+        "not hardware and not external_service and not stability",
+        "tests/test_inference_admission.py",
+        "tests/test_week7_camera.py",
+        "tests/test_camera_tracker_isolation.py",
+        "tests/test_camera_preview_performance.py",
+        "tests/test_dynamic_camera_selection.py",
+        "tests/test_ui_state.py",
+        "tests/test_web_app_ui_v3.py",
+        "tests/test_week7_database.py",
+        "tests/test_telegram_location_alerts.py",
+        "tests/test_week7_telegram.py",
+        "tests/test_week6_ablation_execution_guard.py",
+        "tests/test_week6_model_inputs.py",
+        "tests/test_scientific_validation_integrity.py",
+        "tests/test_detector_accounting.py"
+      ],
+      "exit": 0,
+      "seconds": 27.406,
+      "summary": "123 passed, 1 warning in 25.26s",
+      "log": "runs/benchmarks/week8_v8/v8_targeted.log",
+      "log_sha256": "5a582b7e714742f7fcb8db3dbf4b898c12dee09c9456dd10afedffd951ae1520"
+    },
+    {
+      "name": "v8_full",
+      "command": [
+        "<isolated RC .venv-test>/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-ra",
+        "-m",
+        "not hardware and not external_service and not stability"
+      ],
+      "exit": 2,
+      "seconds": 34.016,
+      "summary": "4 deselected, 1 warning, 10 errors in 32.35s",
+      "log": "runs/benchmarks/week8_v8/v8_full.log",
+      "log_sha256": "efc7c853a7378849e1d0da8e086bdcbfd10d8f944984a217fac4d64d089efcf5"
+    },
+    {
+      "name": "v8_full_retry",
+      "command": [
+        "<isolated RC .venv-test>/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-ra",
+        "-m",
+        "not hardware and not external_service and not stability"
+      ],
+      "tests_py_path": true,
+      "exit": 0,
+      "seconds": 151.269,
+      "summary": "770 passed, 5 skipped, 4 deselected, 1 warning in 148.61s (0:02:28)",
+      "log": "runs/benchmarks/week8_v8/v8_full_retry.log",
+      "log_sha256": "74da9af1700fafe5bb4217040ffa3cf4444cb771a766dfec45320c825a135a43"
+    },
+    {
+      "name": "pacing_red",
+      "command": [
+        "<isolated RC .venv-test>/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-ra",
+        "tests/test_week7_camera.py::test_camera_processes_an_early_frame_on_the_next_rate_slot"
+      ],
+      "exit": 1,
+      "seconds": 6.609000000000378,
+      "summary": "1 failed in 4.60s",
+      "log": "runs/benchmarks/week8_v8/pacing_red.log",
+      "log_sha256": "8cb5e854dc4fa49d9cb1724f8c9c60e7bc3b661ecb13e5dae308e21fbee30854"
+    },
+    {
+      "name": "pacing_targeted",
+      "command": [
+        "<isolated RC .venv-test>/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-ra",
+        "tests/test_week7_camera.py",
+        "tests/test_inference_admission.py"
+      ],
+      "exit": 0,
+      "seconds": 7.108999999999469,
+      "summary": "14 passed in 5.32s",
+      "log": "runs/benchmarks/week8_v8/pacing_targeted.log",
+      "log_sha256": "080363224627fa5429c936dd0a9e32cd3e86ff7ead25000be4128c06bad25805"
+    },
+    {
+      "name": "pacing_final_targeted",
+      "command": [
+        "<isolated RC .venv-test>/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-ra",
+        "-m",
+        "not hardware and not external_service and not stability",
+        "tests/test_inference_admission.py",
+        "tests/test_week7_camera.py",
+        "tests/test_camera_tracker_isolation.py",
+        "tests/test_camera_preview_performance.py",
+        "tests/test_dynamic_camera_selection.py",
+        "tests/test_ui_state.py",
+        "tests/test_web_app_ui_v3.py",
+        "tests/test_week7_database.py",
+        "tests/test_telegram_location_alerts.py",
+        "tests/test_week7_telegram.py",
+        "tests/test_week6_ablation_execution_guard.py",
+        "tests/test_week6_model_inputs.py",
+        "tests/test_scientific_validation_integrity.py",
+        "tests/test_detector_accounting.py"
+      ],
+      "exit": 0,
+      "seconds": 33.875,
+      "summary": "124 passed, 1 warning in 30.19s",
+      "log": "runs/benchmarks/week8_v8/pacing_final_targeted.log",
+      "log_sha256": "45bda196b960e5daebbe7c62718b5c9102082909ba1c8ace82cfc43b6e3e6d53"
+    },
+    {
+      "name": "pacing_final_full",
+      "command": [
+        "<isolated RC .venv-test>/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-ra",
+        "-m",
+        "not hardware and not external_service and not stability"
+      ],
+      "exit": 0,
+      "seconds": 200.57800000000043,
+      "summary": "771 passed, 5 skipped, 4 deselected, 1 warning in 196.87s (0:03:16)",
+      "log": "runs/benchmarks/week8_v8/pacing_final_full.log",
+      "log_sha256": "c001d75b1bd5934f0cbee9c11304ddd81700f3f78b1f7104c1cde0cc6e9a3d34"
+    },
+    {
+      "name": "onnx_official_red_retry",
+      "command": [
+        "<isolated RC .venv-test>/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "tests\\test_onnx_cpu_backend.py"
+      ],
+      "exit": 1,
+      "summary": "2 failed in 2.48s",
+      "log": "runs/benchmarks/week8_v8/onnx_official_red_retry.log",
+      "log_sha256": "1c55208e319c11dfff2fc14e542807a629f027f48c8ffca897a1c2529f81d255"
+    },
+    {
+      "name": "onnx_official_targeted_retry",
+      "command": [
+        "<isolated RC .venv-test>/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "tests\\test_onnx_cpu_backend.py",
+        "tests/test_detector_accounting.py",
+        "tests/test_week7_camera.py",
+        "tests/test_inference_admission.py"
+      ],
+      "exit": 0,
+      "summary": "19 passed in 3.66s",
+      "log": "runs/benchmarks/week8_v8/onnx_official_targeted_retry.log",
+      "log_sha256": "d73a4277760e9dc0e9e56115509b750bb1450511db997067e268b990a3b2fe7b"
+    },
+    {
+      "name": "onnx_official_full_regression_retry",
+      "command": [
+        "<isolated RC .venv-test>/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-ra",
+        "-m",
+        "not hardware and not external_service and not stability",
+        "--ignore=temp_pytest/v8_initial_package",
+        "--ignore=temp_pytest/v8_onnx_integration",
+        "--ignore=temp_pytest/v8_pacing_exe_backup"
+      ],
+      "exit": 0,
+      "summary": "773 passed, 5 skipped, 4 deselected, 1 warning in 136.47s (0:02:16)",
+      "log": "runs/benchmarks/week8_v8/onnx_official_full_regression_retry.log",
+      "log_sha256": "d41e94f3da9b7a93b5a29d29d70ed61da1073db2b03bd5d34f489a3e86ccdcff"
+    },
+    {
+      "name": "onnx_official_fixture_smoke_retry",
+      "command": [
+        "<isolated RC .venv-test>/Scripts/python.exe",
+        "D:\\workspace\\DACN_NCKH_week8_final\\runs\\benchmarks\\week8_v8\\v8_onnx_official_smoke.py"
+      ],
+      "exit": 0,
+      "summary": "Official ONNX detector produced the same outputs across all five fixtures.",
+      "log": "runs/benchmarks/week8_v8/onnx_official_fixture_smoke_retry.log",
+      "log_sha256": "ce758afcb846b361c61ca85130288ba90d96071df9ff5c8f535bd75366d58720"
+    }
+  ],
+  "exe": {
+    "name": "exe_runtime",
+    "server_http": 200,
+    "dashboard_frames": 41,
+    "script_success": true,
+    "sqlite_exists": true,
+    "start_utc": "2026-12-03T13:57:18.241866+00:00",
+    "status": "VERIFIED_LOOPBACK_DASHBOARD",
+    "children_stopped": true,
+    "exe_sha256": "c552f027c42372ab3b7e4e3098a20bafc13746bf57af99bfbcee648476677f5d",
+    "end_utc": "2026-12-03T13:57:26.315064+00:00",
+    "build_script": "powershell -NoProfile -File scripts/build_firewatch_exe.ps1",
+    "revision": "official_onnx_opt_in_source_default_pytorch_smoke",
+    "build_exit_code": 0,
+    "official_onnx_package_stage": "COMPLETED",
+    "host_sleep_during_build": {
+      "path": "runs/benchmarks/week8_v8/exe_build_host_sleep.json",
+      "sha256": "fd824f5c3125d82365ddc947767c7f25c953f38f4ffcbd19a468d06d595b8ab7"
+    },
+    "build_stdout": {
+      "path": "runs/benchmarks/week8_v8/onnx_exe_build.log",
+      "sha256": "6846b20fad321a2dfb202ab3728a4e6dadc6e528c306ab967cdbe5e0f3744667"
+    },
+    "build_stderr": {
+      "path": "runs/benchmarks/week8_v8/onnx_exe_build_stderr.log",
+      "sha256": "8be5165ea24c49417e7a5978cd1be67dda05d80ae0bf34975674b4887f04dfe8"
+    },
+    "runtime_log": {
+      "path": "runs/benchmarks/week8_v8/onnx_exe_runtime.log",
+      "sha256": "9134804b945cbbd98dbfd359f2b268ea1bf37705e2bf5a8914dfc3a6e358991d"
+    },
+    "runtime_scope": "Loopback Streamlit session, UI messages, isolated SQLite and cleanup; no camera connection"
+  },
+  "docker": {
+    "compose_yaml": "PARSED",
+    "services": [
+      "firewatch-api",
+      "mediamtx"
+    ],
+    "status": "BLOCKED",
+    "operator_confirmed_no_runner": true,
+    "detail": "Docker/Podman/nerdctl CLI and service unavailable; WSL --list --quiet returned 0 outside the sandbox with no registered distribution; no build/runtime verified"
+  },
+  "gitignore": {
+    "path_cases_matched": 58,
+    "path_cases_total": 58,
+    "tracked_ignored": 3937,
+    "archived_still_tracked": 6,
+    "detail": {
+      "path": "runs/benchmarks/week8_v8/gitignore_receipt.json",
+      "sha256": "166f20fce867606960e06f71957b3815a6a0cc7dc7904b71d390113144d52a07"
+    },
+    "tracked_reclassification": {
+      "head": "ecd122bb78457f517f8189c6a81011d122296990",
+      "probe_used_head_gitignore_files": 1,
+      "baseline_command": [
+        "git",
+        "--git-dir=<worktree gitdir>",
+        "--work-tree=<staging containing HEAD ignore files>",
+        "check-ignore",
+        "--no-index",
+        "--verbose",
+        "--stdin",
+        "-z"
+      ],
+      "baseline_exit": 0,
+      "v8_full_ignored_count": 3937,
+      "newly_ignored_tracked_count": 0,
+      "classification_counts": {
+        "SAFE_TO_UNTRACK": 0,
+        "REQUIRES_SCIENTIFIC_REVIEW": 2,
+        "REQUIRES_PUBLICATION_REVIEW": 2,
+        "SENSITIVE_SECURITY_REVIEW": 2,
+        "MUST_KEEP_TRACKED": 3
+      }
+    },
+    "review_csv": {
+      "path": "deliverables/week8/validation/TRACKED_ARTIFACT_REVIEW.csv",
+      "sha256": "184566f8c182f3760393036989ddca5625ba10ca1177d73aefa4e0cb850f6dd9"
+    }
+  },
+  "formats": {
+    "FINAL_SCIENTIFIC_REPORT.pdf": {
+      "path": "deliverables/week8/FINAL_SCIENTIFIC_REPORT.pdf",
+      "sha256": "a09bef9160259eccf2c8c4e38fa2578f9dc61d7fa99e9d0b06dd6f0f7ae176e2",
+      "pages": 2,
+      "page_count_method": "Windows.Data.Pdf.PdfDocument.PageCount",
+      "validated_structure": true
+    },
+    "FINAL_SCIENTIFIC_REPORT.docx": {
+      "path": "deliverables/week8/FINAL_SCIENTIFIC_REPORT.docx",
+      "sha256": "0c0e334da95c22907a9860f693c0897be717ecf7d3c4fd7fbf2fac39e2393a59",
+      "validated_structure": true
+    },
+    "IEEE_MANUSCRIPT.pdf": {
+      "path": "deliverables/week8/IEEE_MANUSCRIPT.pdf",
+      "sha256": "3623c08492a126044900d4e145131aba5fdd0c4e3e13428fbd2d5c997cf8f158",
+      "pages": 6,
+      "page_count_method": "Windows.Data.Pdf.PdfDocument.PageCount",
+      "validated_structure": true
+    },
+    "DEFENSE_PRESENTATION.pptx": {
+      "path": "deliverables/week8/DEFENSE_PRESENTATION.pptx",
+      "sha256": "a72117f6be4fe75c0d121b72ca1b0141647d7eb857fb61f859955c029443f153",
+      "slides": 9,
+      "validated_structure": true
+    }
+  },
+  "publication": {
+    "demo": "PENDING_RECORDING",
+    "supervisor_signoff": "PENDING",
+    "telegram_phone_receipt": "NOT_VERIFIED",
+    "archive_byte_restore": 6,
+    "archive_untrack_and_publication": "PENDING_HUMAN_APPROVAL",
+    "legacy_key_retirement_outside_staging": "NOT_VERIFIED",
+    "historical_staging_certificate_not_after_utc": "2026-12-07T11:44:48+00:00",
+    "historical_staging_certificate_expired_at_snapshot": false,
+    "staging_certificate_recheck_before_demo": true
+  }
+}

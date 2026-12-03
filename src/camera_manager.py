@@ -40,6 +40,7 @@ from src.config import (
     infer_source_type,
 )
 from src.detector import InferenceStatus, SharedFireSmokeDetector
+from src.inference_admission import InferenceAdmission
 from src.temporal_verifier import TemporalVerifier, DetectionBox
 from src.bytetrack_adapter import ByteTrackAdapter
 from src.temporal_features import TemporalFeatureExtractor
@@ -368,12 +369,14 @@ class CameraStreamWorker:
         log_callback=None,
         telegram_alerts: Optional[TelegramAlertDispatcher] = None,
         notification_manager: Optional[NotificationManager] = None,
+        inference_admission: Optional[InferenceAdmission] = None,
     ):
         self.config = config
         self.detector = detector
         self.event_db = event_db
         self.telegram_alerts = telegram_alerts
         self.notification_manager = notification_manager
+        self.inference_admission = inference_admission
         self.settings = settings
         self.log_callback = log_callback
 
@@ -417,6 +420,7 @@ class CameraStreamWorker:
             "inference_attempts": 0,
             "inference_completed": 0,
             "inference_skipped_busy": 0,
+            "inference_skipped_admission": 0,
             "inference_unavailable": 0,
             "inference_invalid_input": 0,
             "inference_errors": 0,
@@ -733,9 +737,12 @@ class CameraStreamWorker:
     def _infer_loop(self):
         """Luồng suy luận YOLO bất đồng bộ: chạy song song với luồng đọc video để video luôn đạt 24-30 FPS."""
         last_inference_at = 0.0
+        deferred_frame_id = 0
+        wait_timeout = 0.05
         while self.running:
-            self.infer_event.wait(timeout=0.05)
+            self.infer_event.wait(timeout=wait_timeout)
             self.infer_event.clear()
+            wait_timeout = 0.05
             if not self.running:
                 break
             if self.paused or self.status != "CONNECTED":
@@ -750,16 +757,25 @@ class CameraStreamWorker:
             if raw_frame is None or fid <= self.last_inferred_frame_id:
                 continue
 
+            if deferred_frame_id and deferred_frame_id != fid:
+                with self.lock:
+                    self.pipeline_counters["inference_requests"] += 1
+                    self.pipeline_counters["inference_skipped_rate_limit"] += 1
+                deferred_frame_id = 0
+
+            min_interval = 1.0 / max(1, min(60, int(self.config.inference_fps)))
+            remaining = last_inference_at + min_interval - time.perf_counter()
+            if remaining > 0:
+                # Keep the latest frame available until the next rate slot.
+                # Capture can still replace it, and the queue stays at one.
+                deferred_frame_id = fid
+                wait_timeout = min(wait_timeout, remaining)
+                continue
+
+            deferred_frame_id = 0
             self.last_inferred_frame_id = fid
             with self.lock:
                 self.pipeline_counters["inference_requests"] += 1
-            min_interval = 1.0 / max(1, min(60, int(self.config.inference_fps)))
-            now_perf = time.perf_counter()
-            if now_perf - last_inference_at < min_interval:
-                with self.lock:
-                    self.pipeline_counters["inference_skipped_rate_limit"] += 1
-                continue
-            last_inference_at = now_perf
             infer_input = raw_frame.copy()
             inference_started_at = time.monotonic()
             if not math.isfinite(captured_at) or captured_at <= 0:
@@ -781,10 +797,18 @@ class CameraStreamWorker:
                 allow_static_fire=str(self.config.source_type).upper() == "VIDEO_TEST",
             )
 
-            with self.lock:
-                self.pipeline_counters["inference_attempts"] += 1
-                self.pipeline_counters["detector_inference_calls"] += 1
+            admission = self.inference_admission
+            if admission is not None and not admission.acquire():
+                with self.lock:
+                    self.pipeline_counters["inference_skipped_admission"] += 1
+                continue
             try:
+                if not self.running or self.paused or self.status != "CONNECTED":
+                    continue
+                with self.lock:
+                    self.pipeline_counters["inference_attempts"] += 1
+                    self.pipeline_counters["detector_inference_calls"] += 1
+                admitted_at = time.perf_counter()
                 result = self.detector.detect_frame_result(
                     infer_input,
                     conf_threshold=self.settings.conf_threshold,
@@ -803,6 +827,9 @@ class CameraStreamWorker:
                     )
                     self._last_inference_error_log_at = now_log
                 continue
+            finally:
+                if admission is not None:
+                    admission.release()
 
             with self.lock:
                 if result.status == InferenceStatus.BUSY:
@@ -825,6 +852,9 @@ class CameraStreamWorker:
                 continue
             if result.status != InferenceStatus.COMPLETED or not self.running:
                 continue
+            # Camera pacing is start-to-start for completed model calls only.
+            # A lock-busy request does not spend the next inference slot.
+            last_inference_at = admitted_at
             self._last_temporal_timestamp = captured_at
             raw_boxes = result.detections
             new_infer_ms = result.inference_ms
@@ -1313,6 +1343,7 @@ class MultiCameraManager:
             conf_threshold=self.settings.conf_threshold,
             imgsz=self.settings.imgsz,
         )
+        self._inference_admission = InferenceAdmission()
         self._model_switch_lock = threading.Lock()
         self._model_switch_status: Dict[str, Any] = {"state": "idle"}
 
@@ -1335,6 +1366,7 @@ class MultiCameraManager:
                 log_callback=self.add_log,
                 telegram_alerts=self.telegram_alerts,
                 notification_manager=self.notification_manager,
+                inference_admission=self._inference_admission,
             )
 
         self.add_log("Khởi tạo trung tâm điều hành 9 Camera (3x3 Grid) thành công.")
@@ -1836,6 +1868,7 @@ class MultiCameraManager:
             log_callback=self.add_log,
             telegram_alerts=self.telegram_alerts,
             notification_manager=self.notification_manager,
+            inference_admission=self._inference_admission,
         )
         self.workers[cam_id] = worker
         self._persist_camera_config(cfg)

@@ -1,0 +1,80 @@
+{
+  "run_id": "W8V4-20261130-7d6cb0ac",
+  "original_checkout_branch": "fix-4",
+  "original_checkout_sha": "0275afeb5456428fe88ea9ca71021404f7ad8a67",
+  "worktree_path": "D:\\workspace\\DACN_NCKH_week8_rc",
+  "worktree_branch": "week8/rc-7d6cb0ac",
+  "worktree_sha": "7d6cb0ac38006d9028e0ce0fdc85c8297f766916",
+  "remote_main": "59ad331b9a47c14cb59d4f1b8736e0c6304eac8b",
+  "remote_fix4": "0275afeb5456428fe88ea9ca71021404f7ad8a67",
+  "candidate_tree": "5c144d3b193dbad015c4a7b8742063513f2fd20d",
+  "ci_workflow_head_sha": "7d6cb0ac38006d9028e0ce0fdc85c8297f766916",
+  "ci_checkout_sha": "dc8c4f1451907c3128d6835840a85195533c61f8",
+  "ci_checkout_tree": "5c144d3b193dbad015c4a7b8742063513f2fd20d",
+  "tree_equal": true,
+  "ci_run_id": 46396331397,
+  "ci_job_id": 141771159164,
+  "commands": [
+    {
+      "command": "git status --short",
+      "exit_code": 0
+    },
+    {
+      "command": "git branch --show-current",
+      "exit_code": 0
+    },
+    {
+      "command": "git rev-parse HEAD",
+      "exit_code": 0
+    },
+    {
+      "command": "git fetch origin",
+      "exit_code": 0
+    },
+    {
+      "command": "git worktree list",
+      "exit_code": 0
+    },
+    {
+      "command": "git ls-remote --symref origin HEAD refs/heads/main refs/heads/fix-4 refs/heads/publish/week6-hardening",
+      "exit_code": 0
+    },
+    {
+      "command": "git rev-parse <remote ref>",
+      "exit_code": 0
+    },
+    {
+      "command": "git rev-list --left-right --count origin/main...origin/publish/week6-hardening",
+      "exit_code": 0
+    },
+    {
+      "command": "git rev-list --left-right --count origin/fix-4...origin/publish/week6-hardening",
+      "exit_code": 0
+    },
+    {
+      "command": "git fetch origin refs/pull/4/merge",
+      "exit_code": 0
+    },
+    {
+      "command": "git rev-parse <candidate/merge>^{tree}",
+      "exit_code": 0
+    }
+  ],
+  "main_candidate_left_right": [
+    0,
+    42
+  ],
+  "fix4_candidate_left_right": [
+    0,
+    25
+  ],
+  "ignored_artifact_logic_only": true,
+  "post_fixture_patch_sha256": "4e45293f8c83dab1c26adf6cd42b1e61eba27957ada5f662e2641cc6b9b93e66",
+  "tracked_changed_files": [
+    ".gitignore",
+    "tests/test_scientific_validation_integrity.py",
+    "tests/test_week6_model_inputs.py"
+  ],
+  "index_diff_empty": true,
+  "original_gitignore_unchanged": true
+}

@@ -137,5 +137,120 @@
       "passed": 44
     }
   },
-  "current_candidate_regression": "NOT_RUN"
+  "current_candidate_regression": "NOT_RUN",
+  "v4": {
+    "run_id": "W8V4-20261130-7d6cb0ac",
+    "candidate_sha": "7d6cb0ac38006d9028e0ce0fdc85c8297f766916",
+    "gate_protected": true,
+    "ci_tree": "5c144d3b193dbad015c4a7b8742063513f2fd20d",
+    "targeted_passed": 210,
+    "post_patch_full_passed": 741,
+    "official_far": null,
+    "smoke_scope": "engineering fixture only",
+    "scientific_artifact_custody": "original workspace or approved protected storage"
+  },
+  "v5": {
+    "rc_commit": "e7962431b3feb88477dc8dda66965010abd0abdc",
+    "main_commit": "1f4fd02bd7796ef033bec96d4684bf8c36ab3d87",
+    "gate": "BLOCKED",
+    "phase_3_eligible": false,
+    "operating_point": "PROVISIONAL",
+    "official_far": null,
+    "incident": "RELEASE_SECURITY_BLOCKED",
+    "approved_archives": 0,
+    "prior_full_pytest_passed": 741,
+    "prior_marker_exclusions": [
+      "hardware",
+      "external_service",
+      "stability"
+    ]
+  },
+  "v6": {
+    "rc_sha": "3643d51121bc0782f580735bf5271547ca09591c",
+    "receipt": "validation/V6_STAGING_EXECUTION_RECEIPT.json",
+    "archive_restore_verified": 6,
+    "human_publication_approval": false,
+    "reported_soak_status": "RUNNING",
+    "scientific_gate": "BLOCKED",
+    "phase_3_eligible": false,
+    "op": "PROVISIONAL",
+    "official_far": null
+  },
+  "v8": {
+    "status": "PARTIAL",
+    "run_id": "W8V8-20261203-ecd122bb",
+    "deployment_receipt": {
+      "path": "deliverables/week8/validation/FINAL_DEPLOYMENT_RECEIPT.json",
+      "sha256": "8d443a65cf4e3167685fb136aa5e03986e9c1e9e4b970035ceb5db93836e9831"
+    },
+    "performance_csv": {
+      "path": "deliverables/week8/validation/MULTICAMERA_PERFORMANCE_RESULTS.csv",
+      "sha256": "ebbea22004e615116ccd2e3c741eec7aced135d6c3101292384633f976380b27"
+    },
+    "historical_v6_soak": {
+      "path": "runs/benchmarks/week8_v8/v6_soak_recovered/receipt.json",
+      "sha256": "7166c2e597d172551b0dd3f047661f0b3f18742d7873e6697e1b5b6350f757c0"
+    },
+    "gitignore": {
+      "path": "runs/benchmarks/week8_v8/gitignore_receipt.json",
+      "sha256": "166f20fce867606960e06f71957b3815a6a0cc7dc7904b71d390113144d52a07"
+    },
+    "regression": [
+      {
+        "path": "runs/benchmarks/week8_v8/v8_targeted.log",
+        "sha256": "5a582b7e714742f7fcb8db3dbf4b898c12dee09c9456dd10afedffd951ae1520",
+        "exit": 0
+      },
+      {
+        "path": "runs/benchmarks/week8_v8/v8_full.log",
+        "sha256": "efc7c853a7378849e1d0da8e086bdcbfd10d8f944984a217fac4d64d089efcf5",
+        "exit": 2
+      },
+      {
+        "path": "runs/benchmarks/week8_v8/v8_full_retry.log",
+        "sha256": "74da9af1700fafe5bb4217040ffa3cf4444cb771a766dfec45320c825a135a43",
+        "exit": 0
+      },
+      {
+        "path": "runs/benchmarks/week8_v8/pacing_red.log",
+        "sha256": "8cb5e854dc4fa49d9cb1724f8c9c60e7bc3b661ecb13e5dae308e21fbee30854",
+        "exit": 1
+      },
+      {
+        "path": "runs/benchmarks/week8_v8/pacing_targeted.log",
+        "sha256": "080363224627fa5429c936dd0a9e32cd3e86ff7ead25000be4128c06bad25805",
+        "exit": 0
+      },
+      {
+        "path": "runs/benchmarks/week8_v8/pacing_final_targeted.log",
+        "sha256": "45bda196b960e5daebbe7c62718b5c9102082909ba1c8ace82cfc43b6e3e6d53",
+        "exit": 0
+      },
+      {
+        "path": "runs/benchmarks/week8_v8/pacing_final_full.log",
+        "sha256": "c001d75b1bd5934f0cbee9c11304ddd81700f3f78b1f7104c1cde0cc6e9a3d34",
+        "exit": 0
+      },
+      {
+        "path": "runs/benchmarks/week8_v8/onnx_official_red_retry.log",
+        "sha256": "1c55208e319c11dfff2fc14e542807a629f027f48c8ffca897a1c2529f81d255",
+        "exit": 1
+      },
+      {
+        "path": "runs/benchmarks/week8_v8/onnx_official_targeted_retry.log",
+        "sha256": "d73a4277760e9dc0e9e56115509b750bb1450511db997067e268b990a3b2fe7b",
+        "exit": 0
+      },
+      {
+        "path": "runs/benchmarks/week8_v8/onnx_official_full_regression_retry.log",
+        "sha256": "d41e94f3da9b7a93b5a29d29d70ed61da1073db2b03bd5d34f489a3e86ccdcff",
+        "exit": 0
+      },
+      {
+        "path": "runs/benchmarks/week8_v8/onnx_official_fixture_smoke_retry.log",
+        "sha256": "ce758afcb846b361c61ca85130288ba90d96071df9ff5c8f535bd75366d58720",
+        "exit": 0
+      }
+    ]
+  }
 }

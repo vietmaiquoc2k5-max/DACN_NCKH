@@ -307,3 +307,87 @@ def test_camera_accounts_for_detector_exceptions_and_keeps_thread_loop_safe(tmp_
         assert accounting["inference_completed"] == 0
     finally:
         manager.close()
+
+def test_busy_request_does_not_spend_camera_rate_budget(tmp_path, monkeypatch):
+    manager = MultiCameraManager(
+        db_path=str(tmp_path / "busy-retry.db"),
+        auto_assign_videos=False, detector=_detector(monkeypatch),
+    )
+    worker = manager.workers["CAM-01"]
+    worker.running = True
+    worker.status = "CONNECTED"
+    worker.latest_raw_bgr = np.zeros((48, 64, 3), dtype=np.uint8)
+    waits = 0
+
+    def next_frame(timeout):
+        nonlocal waits
+        waits += 1
+        worker.frame_count = waits
+        if waits == 3:
+            worker.running = False
+
+    def detect(*_args, **_kwargs):
+        if worker.frame_count == 1:
+            return DetectionResult(InferenceStatus.BUSY, None, 0.0)
+        worker.running = False
+        return DetectionResult(InferenceStatus.COMPLETED, [], 1.25)
+
+    monkeypatch.setattr(worker.infer_event, "wait", next_frame)
+    monkeypatch.setattr("src.camera_manager.time.perf_counter", lambda: 10.0)
+    worker.detector.detect_frame_result.side_effect = detect
+    try:
+        worker._infer_loop()
+        stats = worker.pipeline_counters
+        assert stats["inference_attempts"] == 2
+        assert stats["inference_skipped_busy"] == 1
+        assert stats["inference_completed"] == 1
+        assert stats["inference_skipped_rate_limit"] == 0
+    finally:
+        manager.close()
+
+
+def test_camera_processes_an_early_frame_on_the_next_rate_slot(tmp_path, monkeypatch):
+    manager = MultiCameraManager(
+        db_path=str(tmp_path / "early-frame.db"),
+        auto_assign_videos=False,
+        detector=_detector(monkeypatch),
+    )
+    worker = manager.workers["CAM-01"]
+    worker.config.inference_fps = 15
+    worker.running = True
+    worker.status = "CONNECTED"
+    worker.latest_raw_bgr = np.zeros((48, 64, 3), dtype=np.uint8)
+    clock = 10.0
+    waits = []
+
+    def wait_for_frame(timeout):
+        nonlocal clock
+        waits.append(timeout)
+        if len(waits) == 1:
+            worker.frame_count = 1
+            worker.latest_capture_monotonic = 20.0
+        elif len(waits) == 2:
+            worker.frame_count = 2
+            worker.latest_capture_monotonic = 21.0
+            clock += 0.06
+        elif len(waits) == 3:
+            clock += timeout
+        else:
+            worker.running = False
+
+    def detect(*_args, **_kwargs):
+        if worker.frame_count == 2:
+            worker.running = False
+        return DetectionResult(InferenceStatus.COMPLETED, [], 1.25)
+
+    monkeypatch.setattr(worker.infer_event, "wait", wait_for_frame)
+    monkeypatch.setattr("src.camera_manager.time.perf_counter", lambda: clock)
+    worker.detector.detect_frame_result.side_effect = detect
+    try:
+        worker._infer_loop()
+        assert worker.detector.detect_frame_result.call_count == 2
+        assert abs(waits[2] - (1 / 15 - 0.06)) < 1e-6
+        assert worker.pipeline_counters["inference_skipped_rate_limit"] == 0
+        assert worker.pipeline_counters["inference_completed"] == 2
+    finally:
+        manager.close()

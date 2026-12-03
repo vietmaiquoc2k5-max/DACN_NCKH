@@ -26,3 +26,19 @@ Khi nhận raw bundle, lưu ở kho nội bộ bằng manifest gồm artifact ID
 | E02 | Gate JSON | `0b5ed84a4c77d63572c35a7628ed4e8db6b06ac54a6a516b350fe81fb9caed56` |
 | E03 | Operating Point JSON | `21f11e415f1e521d941f516ad4221f378b2ca472534e2009a390fec4c8e595b8` |
 | E05 | Pilot comparison CSV | `5394a5c203d95887335c8af6aac2dc994fa352e1869d6e5f0d62d20a6b323d65` |
+
+## Cập nhật V4
+
+E11 [provenance CI](validation/RC_GIT_PROVENANCE.json), E12 [suite gốc](validation/RC_FULL_REGRESSION_RESULTS.json), E13 [suite sau bản vá fixture](validation/RC_POST_FIX_RESULTS.json), E14 [smoke fixture](validation/RC_SMOKE_TEST_REPORT.md). Các đường dẫn E02–E05 đến hiện vật local được giải quyết ở checkout gốc nếu RC thiếu. Không dùng receipt engineering để thay Gate, OP hoặc metrics khoa học.
+
+## V5 — bằng chứng quản trị, riêng với khoa học
+
+E15 [trạng thái sự cố](validation/SECURITY_INCIDENT_CLOSURE_REPORT.md), E16 [checksum và custody sáu tệp](validation/APPROVED_STORAGE_MANIFEST.csv), E17 [checklist MT5](validation/DEPLOYMENT_ACCEPTANCE_CHECKLIST.md). Tất cả chờ duyệt riêng. Không thay Gate, OP, dataset hoặc GT.
+
+## V6
+
+E18 [receipt runtime STAGING](validation/V6_STAGING_EXECUTION_RECEIPT.json) gồm TLS loopback, 4 stream mô phỏng, ONNX, CUDA, Telegram mock và snapshot soak. E19 [manifest restore local](validation/APPROVED_STORAGE_MANIFEST.csv). Hai nguồn là biên nhận kỹ thuật, không thay GROUND TRUTH, Operating Point hay khoa học MT3.
+
+## V8 — bằng chứng tích hợp cuối
+
+[Biên nhận deploy](validation/FINAL_DEPLOYMENT_RECEIPT.json) giữ provenance của hồi quy, EXE runtime, benchmark RTSP, soak V6 đã khôi phục và lịch thực thi benchmark/soak V8. [Bảng số đo](validation/MULTICAMERA_PERFORMANCE_RESULTS.csv) ghi từng camera cho các cửa sổ đã kết thúc. Trạng thái khoa học của registry giữ theo biên nhận Gate và OP lịch sử.
