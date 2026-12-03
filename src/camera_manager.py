@@ -808,9 +808,12 @@ class CameraStreamWorker:
     def _infer_loop(self):
         """Luồng suy luận YOLO bất đồng bộ: chạy song song với luồng đọc video để video luôn đạt 24-30 FPS."""
         last_inference_at = 0.0
+        deferred_frame_id = 0
+        wait_timeout = 0.05
         while self.running:
-            self.infer_event.wait(timeout=0.05)
+            self.infer_event.wait(timeout=wait_timeout)
             self.infer_event.clear()
+            wait_timeout = 0.05
             if not self.running:
                 break
             if self.paused or self.status != "CONNECTED":
@@ -822,14 +825,22 @@ class CameraStreamWorker:
             if requested_frame_id <= self.last_inferred_frame_id:
                 continue
 
-            with self.lock:
-                self.pipeline_counters["inference_requests"] += 1
-            min_interval = 1.0 / max(1, min(60, int(self.config.inference_fps)))
-            now_perf = time.perf_counter()
-            if now_perf - last_inference_at < min_interval:
+            if deferred_frame_id and deferred_frame_id != requested_frame_id:
                 with self.lock:
+                    self.pipeline_counters["inference_requests"] += 1
                     self.pipeline_counters["inference_skipped_rate_limit"] += 1
+                deferred_frame_id = 0
+
+            min_interval = 1.0 / max(1, min(60, int(self.config.inference_fps)))
+            remaining = last_inference_at + min_interval - time.perf_counter()
+            if remaining > 0:
+                # Keep the latest frame available until the next rate slot.
+                # Capture can still replace it, and the queue stays at one.
+                deferred_frame_id = requested_frame_id
+                wait_timeout = min(wait_timeout, remaining)
                 continue
+
+            deferred_frame_id = 0
             acquire_slot = getattr(self.detector, "acquire_inference_slot", None)
             release_slot = getattr(self.detector, "release_inference_slot", None)
             uses_fair_slot = callable(acquire_slot) and callable(release_slot)
@@ -843,6 +854,9 @@ class CameraStreamWorker:
                     continue
 
             try:
+                if not self.running or self.paused or self.status != "CONNECTED":
+                    continue
+
                 # Take the frame only after our FIFO turn so another camera's
                 # inference cannot leave this worker processing a stale frame.
                 with self.lock:
@@ -854,7 +868,7 @@ class CameraStreamWorker:
                     continue
 
                 self.last_inferred_frame_id = fid
-                last_inference_at = time.perf_counter()
+                admitted_at = time.perf_counter()
                 infer_input = raw_frame.copy()
                 inference_started_at = time.monotonic()
                 if not math.isfinite(captured_at) or captured_at <= 0:
@@ -877,6 +891,7 @@ class CameraStreamWorker:
                 )
 
                 with self.lock:
+                    self.pipeline_counters["inference_requests"] += 1
                     self.pipeline_counters["inference_attempts"] += 1
                     self.pipeline_counters["detector_inference_calls"] += 1
                 infer_kwargs = {
@@ -925,6 +940,9 @@ class CameraStreamWorker:
                 continue
             if result.status != InferenceStatus.COMPLETED or not self.running:
                 continue
+            # Camera pacing is start-to-start for completed model calls only.
+            # A lock-busy or failed request does not spend the next inference slot.
+            last_inference_at = admitted_at
             self._last_temporal_timestamp = captured_at
             raw_boxes = result.detections
             new_infer_ms = result.inference_ms

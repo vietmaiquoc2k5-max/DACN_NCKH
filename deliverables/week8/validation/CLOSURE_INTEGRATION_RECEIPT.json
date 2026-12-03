@@ -1,0 +1,145 @@
+{
+  "base_main_head": "5b0034aea227a8832ee8b84840d3a8f70a3d34b0",
+  "v8_commit": "4dab524f8d5e3fea88fd473a4c9000d4c30196ea",
+  "merge_base": "ecd122bb78457f517f8189c6a81011d122296990",
+  "closure_branch": "week8/final-integration-closure",
+  "closure_diff_sha256": "6fa3ffaa171eb6f652229d813b93ea947ce8eee7fe925599db010109e4bf2e13",
+  "scheduler": "Unified InferenceAdmission (FIFO max_waiting=16, cancel_event support) inside SharedFireSmokeDetector.acquire_inference_slot/release_inference_slot + CameraStreamWorker start-to-start pacing",
+  "science": {
+    "validation_gate": "BLOCKED",
+    "phase_3_eligible": false,
+    "operating_point": "PROVISIONAL",
+    "official_far": null
+  },
+  "runtime_status": {
+    "docker": "BLOCKED",
+    "soak_7200s_on_closure": "PENDING_RERUN_ON_UNIFIED_REVISION",
+    "v8_soak_7200s_reference_patch_sha256": "7ee4ce70d4dbe87e9a7a68b053c084942ff1bd339aa992f5c3125c34514c66da",
+    "telegram_phone_receipt": "NOT_VERIFIED_MOCK_ONLY",
+    "demo": "PENDING_RECORDING",
+    "mediamtx_key_retirement": "PENDING_ADMIN_CONFIRMATION",
+    "supervisor_signature": "PENDING"
+  },
+  "regression": {
+    "targeted": {
+      "passed": 31,
+      "failed": 0,
+      "exit_code": 0
+    },
+    "broad_with_onnx_overlay": {
+      "passed": 780,
+      "failed": 1,
+      "skipped": 5,
+      "deselected": 4,
+      "exit_code": 1,
+      "note": "1 failure is test_missing_dependencies_reported_accurately because onnx is present in overlay"
+    },
+    "week6_infrastructure_without_onnx_overlay": {
+      "passed": 15,
+      "skipped": 1,
+      "exit_code": 0
+    }
+  },
+  "benchmarks_4cam_rtsp": {
+    "gpu": [
+      {
+        "source_fps": 30,
+        "cameras": 4,
+        "rep": 1,
+        "seconds": 60.03,
+        "aggregate_fps": 85.058,
+        "slowest_fps": 21.189
+      },
+      {
+        "source_fps": 30,
+        "cameras": 4,
+        "rep": 2,
+        "seconds": 60.23,
+        "aggregate_fps": 84.61,
+        "slowest_fps": 21.003
+      },
+      {
+        "source_fps": 30,
+        "cameras": 4,
+        "rep": 3,
+        "seconds": 60.228,
+        "aggregate_fps": 78.967,
+        "slowest_fps": 19.626
+      },
+      {
+        "source_fps": 15,
+        "cameras": 4,
+        "rep": 1,
+        "seconds": 60.142,
+        "aggregate_fps": 52.576,
+        "slowest_fps": 13.102
+      },
+      {
+        "source_fps": 15,
+        "cameras": 4,
+        "rep": 2,
+        "seconds": 60.147,
+        "aggregate_fps": 52.804,
+        "slowest_fps": 13.168
+      },
+      {
+        "source_fps": 15,
+        "cameras": 4,
+        "rep": 3,
+        "seconds": 60.187,
+        "aggregate_fps": 52.503,
+        "slowest_fps": 13.092
+      }
+    ],
+    "onnx-cpu": [
+      {
+        "source_fps": 30,
+        "cameras": 4,
+        "rep": 1,
+        "seconds": 60.161,
+        "aggregate_fps": 42.087,
+        "slowest_fps": 10.522
+      },
+      {
+        "source_fps": 30,
+        "cameras": 4,
+        "rep": 2,
+        "seconds": 60.154,
+        "aggregate_fps": 42.424,
+        "slowest_fps": 10.606
+      },
+      {
+        "source_fps": 30,
+        "cameras": 4,
+        "rep": 3,
+        "seconds": 60.152,
+        "aggregate_fps": 42.742,
+        "slowest_fps": 10.673
+      },
+      {
+        "source_fps": 15,
+        "cameras": 4,
+        "rep": 1,
+        "seconds": 60.159,
+        "aggregate_fps": 43.352,
+        "slowest_fps": 10.838
+      },
+      {
+        "source_fps": 15,
+        "cameras": 4,
+        "rep": 2,
+        "seconds": 60.155,
+        "aggregate_fps": 43.188,
+        "slowest_fps": 10.789
+      },
+      {
+        "source_fps": 15,
+        "cameras": 4,
+        "rep": 3,
+        "seconds": 60.157,
+        "aggregate_fps": 43.22,
+        "slowest_fps": 10.805
+      }
+    ]
+  }
+}

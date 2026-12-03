@@ -1,0 +1,14 @@
+{
+  "source_commit": "4dab524f8d5e3fea88fd473a4c9000d4c30196ea",
+  "merge_base": "ecd122bb78457f517f8189c6a81011d122296990",
+  "main_head": "5b0034aea227a8832ee8b84840d3a8f70a3d34b0",
+  "sanitized_row_count": 196,
+  "v8_patch_revisions": {
+    "v8_rtsp_final_patch_sha256": "f2056c9310eb921bd481fb92a0e9bc6131821c2964758ff47bfc5ebfb7466441",
+    "v8_final_soak_and_pacing_patch_sha256": "7ee4ce70d4dbe87e9a7a68b053c084942ff1bd339aa992f5c3125c34514c66da",
+    "v8_onnx_staging_patch_sha256": "aa7e0fd65063ec6b59bf78c30c2985507ed4375b573e7a8249e5fe5cb8821b47",
+    "v8_regression_receipt_patch_sha256": "ec2dec1553a5babf443cfaa43477cbf43a72daedb0ab265572570df02926fb9f",
+    "v8_final_receipt_and_4dab524_patch_sha256": "a0eec8933ae5c69afb19f03701d920a491aa4f439947f0f653fd4510a93620c5"
+  },
+  "note": "Raw artifacts in runs/benchmarks/week8_v8/ remain local-only per .gitignore; this sanitized ledger omits local host paths and private logs."
+}

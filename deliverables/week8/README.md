@@ -51,3 +51,8 @@ Xem [trạng thái đóng sự cố và phát hành](SECURITY_AND_RELEASE_CLOSUR
 4. Đối với bộ đo cục bộ, dùng harness có hash trong receipt, FFmpeg với H.264 320×240, MediaMTX loopback, checkpoint đúng hash, RTX 3060 Laptop, PyTorch 2.7.1+cu126 và FP16, imgsz 416. Dùng các mode full, model-only, soak theo thứ tự và run ID khác nhau trong thư mục runs/benchmarks/week8_v8. Mode soak dùng 4 luồng và 7.200 giây sau warm-up. Mỗi lượt ma trận 30 giây warm-up và ≥60 giây đo, mỗi workload lặp ba lần. Không chạy workload cạnh tranh.
 5. Chạy pip install -r requirements-onnx.txt trong môi trường Python riêng. Chọn export ONNX đã kiểm hash bằng FIREWATCH_MODEL_PATH trỏ tới tệp .onnx, giữ imgsz 416. Đường chọn này dùng CPUExecutionProvider tường minh và từ chối tệp sai hash.
 6. Đọc [CSV tổng hợp](validation/MULTICAMERA_PERFORMANCE_RESULTS.csv) cùng raw được định vị bằng hash trong biên nhận. Các bản raw loopback, DB và clip sinh trong staging không thuộc gói công bố. Biên nhận MT5 vẫn PARTIAL. Duyệt quyền footage, parity, backend, soak và Telegram thật trước công bố.
+
+## Final Integration Closure
+
+- Bản tích hợp cuối trên nhánh `week8/final-integration-closure` (base `5b0034ae` + `4dab524f`) lưu tại [CLOSURE_INTEGRATION_RECEIPT.json](validation/CLOSURE_INTEGRATION_RECEIPT.json), [CLOSURE_BENCHMARK_RESULTS.csv](validation/CLOSURE_BENCHMARK_RESULTS.csv), và bản làm sạch V8 tại [WEEK8_V8_SANITIZED_BENCHMARKS.csv](validation/WEEK8_V8_SANITIZED_BENCHMARKS.csv).
+- Giữ nguyên trạng thái: `Gate BLOCKED`, `phase_3_eligible=false`, `OP PROVISIONAL`, `Docker BLOCKED`, `Demo PENDING_RECORDING`, Telegram phone receipt chưa xác nhận từ thiết bị thật, và soak `7.200s` cần chạy lại trên bản scheduler thống nhất mới.

@@ -11,11 +11,10 @@
 import os
 import time
 import threading
-from collections import deque
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import List, Dict, Tuple, Optional, Any
+from typing import TYPE_CHECKING, List, Dict, Tuple, Optional, Any
 
 import cv2
 import numpy as np
@@ -23,7 +22,11 @@ import torch
 from ultralytics import YOLO
 
 from src.config import CANDIDATE_MODEL_PATHS, CLASS_COLORS_BGR, PROJECT_ROOT
+from src.inference_admission import InferenceAdmission
 from src.temporal_verifier import DetectionBox
+
+if TYPE_CHECKING:
+    from src.onnx_cpu_model import OnnxCpuModel
 
 
 class InferenceStatus(str, Enum):
@@ -72,13 +75,14 @@ class SharedFireSmokeDetector:
                 pass
             self.device_label = f"CPU ({cpu_threads} threads)"
 
-        self.model: Optional[YOLO] = None
+        self._native_runtime = (self.device, self.device_label, self.use_half)
+        self._uses_onnx_cpu = False
+        self.model: Optional["YOLO | OnnxCpuModel"] = None
         self.model_loaded: bool = False
         self.error_message: str = ""
         self.class_map: Dict[int, str] = {}  # {0: 'SMOKE', 1: 'FIRE'}
         self.infer_lock = threading.Lock()
-        self._inference_condition = threading.Condition()
-        self._inference_waiters = deque()
+        self._inference_admission = InferenceAdmission()
         self.last_infer_ms: float = 0.0
 
         self.load_model(model_path)
@@ -115,6 +119,14 @@ class SharedFireSmokeDetector:
                     f"({PROJECT_ROOT}) hoặc cấu hình đường dẫn hợp lệ trong mục Cấu hình Model."
                 )
                 return False, self.error_message
+
+            if Path(found).suffix.casefold() == ".onnx":
+                if not self._uses_onnx_cpu:
+                    self._native_runtime = (self.device, self.device_label, self.use_half)
+                return self._load_onnx_cpu_model(found)
+            if self._uses_onnx_cpu:
+                self.device, self.device_label, self.use_half = self._native_runtime
+                self._uses_onnx_cpu = False
 
             try:
                 loaded_model = YOLO(found)
@@ -174,6 +186,35 @@ class SharedFireSmokeDetector:
                 self.error_message = f"Lỗi khi nạp mô hình '{found}': {e}"
                 return False, self.error_message
 
+    def _load_onnx_cpu_model(self, path: str) -> Tuple[bool, str]:
+        """Load the explicitly selected FireWatch ONNX export on CPU."""
+        self.device = "cpu"
+        self.device_label = "CPU (ONNX Runtime CPUExecutionProvider)"
+        self.use_half = False
+        self._uses_onnx_cpu = True
+        self.resolved_path = ""
+        try:
+            from src.onnx_cpu_model import INPUT_SIZE, OnnxCpuModel
+
+            if self.imgsz != INPUT_SIZE:
+                raise ValueError(f"The FireWatch ONNX export requires imgsz={INPUT_SIZE}")
+            model = OnnxCpuModel(path)
+            dummy = np.zeros((320, 320, 3), dtype=np.uint8)
+            model.predict(dummy, conf=0.5, imgsz=self.imgsz, device=self.device)
+        except Exception as exc:
+            self.model = None
+            self.model_loaded = False
+            self.class_map = {}
+            self.error_message = f"Cannot load explicit ONNX CPU model: {exc}"
+            return False, self.error_message
+
+        self.model = model
+        self.resolved_path = path
+        self.model_loaded = True
+        self.class_map = {0: "SMOKE", 1: "FIRE"}
+        self.error_message = ""
+        return True, f"Loaded FireWatch ONNX model with CPUExecutionProvider: {path}"
+
     def get_model_info(self) -> Dict[str, Any]:
         """Trả về thông tin trạng thái của mô hình và phần cứng hiện tại."""
         return {
@@ -184,44 +225,50 @@ class SharedFireSmokeDetector:
             "raw_names": self.model.names if self.model is not None else {},
             "device": self.device_label,
             "has_cuda": self.has_cuda,
+            "backend": "onnx-cpu" if self._uses_onnx_cpu else "pytorch",
             "error": self.error_message,
             "last_infer_ms": round(self.last_infer_ms, 2),
         }
+
+    def _get_inference_admission(self) -> InferenceAdmission:
+        admission = getattr(self, "_inference_admission", None)
+        if admission is None:
+            admission = InferenceAdmission()
+            self._inference_admission = admission
+        return admission
 
     def acquire_inference_slot(
         self,
         timeout: float = 5.0,
         cancel_event: Optional[threading.Event] = None,
     ) -> bool:
-        """Acquire the shared model lock in FIFO order for a camera worker."""
-        waiter = object()
+        """Acquire the unified FIFO admission gate and shared model lock."""
+        admission = self._get_inference_admission()
         deadline = time.monotonic() + max(0.0, float(timeout))
-        with self._inference_condition:
-            self._inference_waiters.append(waiter)
-            while True:
+        if not admission.acquire(timeout=timeout, cancel_event=cancel_event):
+            return False
+        try:
+            while not self.infer_lock.acquire(blocking=False):
                 if cancel_event is not None and cancel_event.is_set():
-                    self._inference_waiters.remove(waiter)
-                    self._inference_condition.notify_all()
+                    admission.release()
                     return False
-
-                is_first = bool(self._inference_waiters) and self._inference_waiters[0] is waiter
-                if is_first and self.infer_lock.acquire(blocking=False):
-                    self._inference_waiters.popleft()
-                    self._inference_condition.notify_all()
-                    return True
-
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
-                    self._inference_waiters.remove(waiter)
-                    self._inference_condition.notify_all()
+                    admission.release()
                     return False
-                self._inference_condition.wait(timeout=min(remaining, 0.05))
+                time.sleep(min(remaining, 0.002))
+            return True
+        except Exception:
+            admission.release()
+            raise
 
     def release_inference_slot(self) -> None:
         """Release a camera worker's slot and wake the next FIFO waiter."""
-        self.infer_lock.release()
-        with self._inference_condition:
-            self._inference_condition.notify_all()
+        try:
+            if self.infer_lock.locked():
+                self.infer_lock.release()
+        finally:
+            self._get_inference_admission().release()
 
     def detect_frame(
         self,
