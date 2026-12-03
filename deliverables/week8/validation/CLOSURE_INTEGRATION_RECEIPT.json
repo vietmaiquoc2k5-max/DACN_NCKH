@@ -3,7 +3,9 @@
   "v8_commit": "4dab524f8d5e3fea88fd473a4c9000d4c30196ea",
   "merge_base": "ecd122bb78457f517f8189c6a81011d122296990",
   "closure_branch": "week8/final-integration-closure",
-  "closure_diff_sha256": "6fa3ffaa171eb6f652229d813b93ea947ce8eee7fe925599db010109e4bf2e13",
+  "tested_sha": "b8309c891855db2647cf06e2cc2a5a4c2845ffd2",
+  "closure_diff_sha256": "29ec79ebf14b4a1205ee5394e53cf521ffe93f88259b4229ed8f42b863fc700a",
+  "checkpoint_sha256": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f",
   "scheduler": "Unified InferenceAdmission (FIFO max_waiting=16, cancel_event support) inside SharedFireSmokeDetector.acquire_inference_slot/release_inference_slot + CameraStreamWorker start-to-start pacing",
   "science": {
     "validation_gate": "BLOCKED",
@@ -13,8 +15,7 @@
   },
   "runtime_status": {
     "docker": "BLOCKED",
-    "soak_7200s_on_closure": "PENDING_RERUN_ON_UNIFIED_REVISION",
-    "v8_soak_7200s_reference_patch_sha256": "7ee4ce70d4dbe87e9a7a68b053c084942ff1bd339aa992f5c3125c34514c66da",
+    "soak_7200s_on_closure": "COMPLETED",
     "telegram_phone_receipt": "NOT_VERIFIED_MOCK_ONLY",
     "demo": "PENDING_RECORDING",
     "mediamtx_key_retirement": "PENDING_ADMIN_CONFIRMATION",
@@ -22,73 +23,120 @@
   },
   "regression": {
     "targeted": {
-      "passed": 31,
+      "command": "pytest -q tests/test_week6_infrastructure.py tests/test_inference_admission.py tests/test_detector_accounting.py tests/test_onnx_cpu_backend.py tests/test_webcam_capture.py tests/test_week7_camera.py tests/test_week7_api.py",
+      "passed": 46,
+      "skipped": 1,
       "failed": 0,
-      "exit_code": 0
+      "errors": 0,
+      "exit_code": 0,
+      "log_sha256": "63086e41fc69f31de8cd498e93e72c88da32259d2e17d2fecdd53deb3dfc7722"
     },
-    "broad_with_onnx_overlay": {
-      "passed": 780,
-      "failed": 1,
+    "broad_cuda_onnx_overlay": {
+      "command": "pytest -q -ra -m \"not hardware and not external_service and not stability\" --ignore=temp_pytest --ignore=runs",
+      "passed": 781,
       "skipped": 5,
       "deselected": 4,
-      "exit_code": 1,
-      "note": "1 failure is test_missing_dependencies_reported_accurately because onnx is present in overlay"
-    },
-    "week6_infrastructure_without_onnx_overlay": {
-      "passed": 15,
-      "skipped": 1,
-      "exit_code": 0
+      "failed": 0,
+      "errors": 0,
+      "exit_code": 0,
+      "log_sha256": "19fd5154613826ccea151b2fd966d441c4fffef81ffd8bd974569610d4d83893"
     }
   },
-  "benchmarks_4cam_rtsp": {
+  "h264_investigation": {
+    "root_cause": "CameraStreamWorker._run_loop called time.sleep(remain) / time.sleep(0.0005) on live RTSP streams, triggering Windows ~15.6ms timer stalls (29.70 capture FPS vs 30.00 publisher FPS) that filled MediaMTX writeQueueSize=512 after ~10 minutes and discarded inter-frames.",
+    "fix": "Restrict target_period sleep pacing in CameraStreamWorker._run_loop to local files (if is_file:) so live RTSP/network readers immediately drain cap.read() without increasing buffers or suppressing logs.",
+    "evidence": {
+      "h264_before": {
+        "capture_fps_range": [
+          29.7,
+          29.7
+        ],
+        "h264_error_lines": 0,
+        "mediamtx_slow_reader_events": 0,
+        "mediamtx_discarded_frames": 0,
+        "summary_sha256": "db2ba2cb10743812d2b46f71280856ecd4cb273bbe5ee9491f326215c0f42953"
+      },
+      "h264_before_reconn": {
+        "capture_fps_range": [
+          27.15,
+          29.71
+        ],
+        "h264_error_lines": 0,
+        "mediamtx_slow_reader_events": 0,
+        "mediamtx_discarded_frames": 0,
+        "summary_sha256": "06c73544e1049d38e9e46f243b4a25e0c194b36ebfa99fd2755b755cd6ced958"
+      },
+      "h264_after": {
+        "capture_fps_range": [
+          29.99,
+          29.99
+        ],
+        "h264_error_lines": 0,
+        "mediamtx_slow_reader_events": 0,
+        "mediamtx_discarded_frames": 0,
+        "summary_sha256": "43449af4ccf20e1021a34165689d506ee4d250ba53aab150f7aa45f95796dc4d"
+      },
+      "h264_after_reconn": {
+        "capture_fps_range": [
+          26.74,
+          30.01
+        ],
+        "h264_error_lines": 0,
+        "mediamtx_slow_reader_events": 0,
+        "mediamtx_discarded_frames": 0,
+        "summary_sha256": "adbb589d9fe5767e5e7f5999ce237c91653b60fa264819574c05a0dd177b70b3"
+      }
+    }
+  },
+  "benchmarks_4cam_rtsp_post_fix": {
     "gpu": [
       {
         "source_fps": 30,
         "cameras": 4,
         "rep": 1,
-        "seconds": 60.03,
-        "aggregate_fps": 85.058,
-        "slowest_fps": 21.189
+        "seconds": 60.02,
+        "aggregate_fps": 83.438,
+        "slowest_fps": 20.776
       },
       {
         "source_fps": 30,
         "cameras": 4,
         "rep": 2,
-        "seconds": 60.23,
-        "aggregate_fps": 84.61,
-        "slowest_fps": 21.003
+        "seconds": 60.021,
+        "aggregate_fps": 83.405,
+        "slowest_fps": 20.743
       },
       {
         "source_fps": 30,
         "cameras": 4,
         "rep": 3,
-        "seconds": 60.228,
-        "aggregate_fps": 78.967,
-        "slowest_fps": 19.626
+        "seconds": 60.235,
+        "aggregate_fps": 83.954,
+        "slowest_fps": 20.968
       },
       {
         "source_fps": 15,
         "cameras": 4,
         "rep": 1,
-        "seconds": 60.142,
-        "aggregate_fps": 52.576,
-        "slowest_fps": 13.102
+        "seconds": 60.135,
+        "aggregate_fps": 51.467,
+        "slowest_fps": 12.854
       },
       {
         "source_fps": 15,
         "cameras": 4,
         "rep": 2,
-        "seconds": 60.147,
-        "aggregate_fps": 52.804,
-        "slowest_fps": 13.168
+        "seconds": 60.16,
+        "aggregate_fps": 51.48,
+        "slowest_fps": 12.866
       },
       {
         "source_fps": 15,
         "cameras": 4,
         "rep": 3,
-        "seconds": 60.187,
-        "aggregate_fps": 52.503,
-        "slowest_fps": 13.092
+        "seconds": 60.136,
+        "aggregate_fps": 51.5,
+        "slowest_fps": 12.871
       }
     ],
     "onnx-cpu": [
@@ -96,50 +144,80 @@
         "source_fps": 30,
         "cameras": 4,
         "rep": 1,
-        "seconds": 60.161,
-        "aggregate_fps": 42.087,
-        "slowest_fps": 10.522
+        "seconds": 60.16,
+        "aggregate_fps": 42.62,
+        "slowest_fps": 10.655
       },
       {
         "source_fps": 30,
         "cameras": 4,
         "rep": 2,
-        "seconds": 60.154,
-        "aggregate_fps": 42.424,
-        "slowest_fps": 10.606
+        "seconds": 60.158,
+        "aggregate_fps": 42.887,
+        "slowest_fps": 10.722
       },
       {
         "source_fps": 30,
         "cameras": 4,
         "rep": 3,
-        "seconds": 60.152,
-        "aggregate_fps": 42.742,
-        "slowest_fps": 10.673
+        "seconds": 60.162,
+        "aggregate_fps": 42.618,
+        "slowest_fps": 10.655
       },
       {
         "source_fps": 15,
         "cameras": 4,
         "rep": 1,
-        "seconds": 60.159,
-        "aggregate_fps": 43.352,
-        "slowest_fps": 10.838
+        "seconds": 60.152,
+        "aggregate_fps": 43.074,
+        "slowest_fps": 10.756
       },
       {
         "source_fps": 15,
         "cameras": 4,
         "rep": 2,
-        "seconds": 60.155,
-        "aggregate_fps": 43.188,
-        "slowest_fps": 10.789
+        "seconds": 60.151,
+        "aggregate_fps": 43.424,
+        "slowest_fps": 10.856
       },
       {
         "source_fps": 15,
         "cameras": 4,
         "rep": 3,
-        "seconds": 60.157,
-        "aggregate_fps": 43.22,
-        "slowest_fps": 10.805
+        "seconds": 60.155,
+        "aggregate_fps": 43.006,
+        "slowest_fps": 10.739
       }
     ]
+  },
+  "soak_7200": {
+    "status": "COMPLETED",
+    "exit_code": 0,
+    "elapsed_seconds": 7200.384,
+    "aggregate_fps": 84.311,
+    "slowest_fps": 21.036,
+    "h264_error_lines": 0,
+    "mediamtx_slow_reader_events": 0,
+    "mediamtx_discarded_frames": 0,
+    "queue_max": 1,
+    "rss_peak_bytes": 1918947328,
+    "gpu_vram_peak_mib": 433,
+    "sample_max_gap_s": 1.558,
+    "sqlite_quick_check": "ok",
+    "worker_cleanup_ok": true,
+    "rtsp_server_stopped": true,
+    "interruption": [
+      {
+        "event": "publisher_stopped",
+        "elapsed_s": 300.9773208999977
+      },
+      {
+        "event": "publisher_started",
+        "elapsed_s": 308.05104429999847
+      }
+    ],
+    "receipt_sha256": "4eafd3f9d6bac2d605f705de7831783f1b072ab013502a54d4aa70e8a181f7e0",
+    "soak_log_sha256": "1490d6a54691e5b77d3029fa7512934cfce699a3e058eda828af2f4cf36c76dd",
+    "mediamtx_log_sha256": "e524381253e6afc11acc43cbf1581477376d6369f34a5d607c25d921fd51b9f2"
   }
 }

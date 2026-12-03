@@ -1284,15 +1284,17 @@ class CameraStreamWorker:
                     self.latest_jpeg_b64 = jpeg_b64
                     self.preview_rgb_frame = rgb_img
 
-                # Điều tiết tốc độ đọc theo target_fps_per_cam (tránh Windows timer 15.6ms penalty khi đã đủ thời gian)
-                target_fps = max(1, int(self.settings.target_fps_per_cam))
-                target_period = 1.0 / float(target_fps)
-                elapsed = time.perf_counter() - loop_start
-                remain = target_period - elapsed
-                if remain > 0.002:
-                    time.sleep(remain)
-                else:
-                    time.sleep(0.0005)
+                # Điều tiết tốc độ đọc theo target_fps_per_cam chỉ cho nguồn file cục bộ;
+                # luồng trực tiếp (RTSP/Webcam/DroidCam) đọc ngay ở cap.read() để không trễ TCP/RTSP reader.
+                if is_file:
+                    target_fps = max(1, int(self.settings.target_fps_per_cam))
+                    target_period = 1.0 / float(target_fps)
+                    elapsed = time.perf_counter() - loop_start
+                    remain = target_period - elapsed
+                    if remain > 0.002:
+                        time.sleep(remain)
+                    else:
+                        time.sleep(0.0005)
 
         except Exception as e:
             safe_err = mask_rtsp_credentials(str(e))[:50]

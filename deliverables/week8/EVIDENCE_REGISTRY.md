@@ -42,3 +42,7 @@ E18 [receipt runtime STAGING](validation/V6_STAGING_EXECUTION_RECEIPT.json) gồ
 ## V8 — bằng chứng tích hợp cuối
 
 [Biên nhận deploy](validation/FINAL_DEPLOYMENT_RECEIPT.json) giữ provenance của hồi quy, EXE runtime, benchmark RTSP, soak V6 đã khôi phục và lịch thực thi benchmark/soak V8. [Bảng số đo](validation/MULTICAMERA_PERFORMANCE_RESULTS.csv) ghi từng camera cho các cửa sổ đã kết thúc. Trạng thái khoa học của registry giữ theo biên nhận Gate và OP lịch sử.
+
+## Final Integration Closure
+
+- **E20** [CLOSURE_INTEGRATION_RECEIPT.json](validation/CLOSURE_INTEGRATION_RECEIPT.json) & [CLOSURE_BENCHMARK_RESULTS.csv](validation/CLOSURE_BENCHMARK_RESULTS.csv): hồi quy `781 passed / 0 failed` (exit `0`), sửa H.264 slow-reader (`0` lỗi trong soak `7200.38s` ở `84.31 FPS` tổng / `21.04 FPS` chậm nhất, `sqlite_quick_check=ok`, `worker_cleanup_ok=true`), benchmark 4 RTSP GPU (`20.74–20.97 FPS`) và ONNX CPU (`10.65–10.86 FPS`). Bản làm sạch V8: [WEEK8_V8_SANITIZED_BENCHMARKS.csv](validation/WEEK8_V8_SANITIZED_BENCHMARKS.csv). Gate giữ `BLOCKED`, OP giữ `PROVISIONAL`.

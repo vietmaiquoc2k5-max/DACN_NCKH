@@ -50,6 +50,11 @@
       "path": "deliverables/week8/validation/INTEGRATION_CANDIDATE_REPORT.md",
       "sha256": "6e4883e29b7ab0151a66ca5a4b7fcd36167db6c0dca750e587b43114bba7c43b",
       "scope": "static review 7d6cb0ac and merge lineage"
+    },
+    "E20": {
+      "path": "deliverables/week8/validation/CLOSURE_INTEGRATION_RECEIPT.json",
+      "sha256": "93759a9a6d8c6497d95bc6d902bb10b06e6a143b33cd9d3fcd3891a933df49f4",
+      "scope": "final closure verification on week8/final-integration-closure (781 regression passed, 0 H.264 errors in 7200.38s soak, post-fix GPU & ONNX CPU benchmarks)"
     }
   },
   "gate": {

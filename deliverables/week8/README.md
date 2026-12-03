@@ -54,5 +54,6 @@ Xem [trạng thái đóng sự cố và phát hành](SECURITY_AND_RELEASE_CLOSUR
 
 ## Final Integration Closure
 
-- Bản tích hợp cuối trên nhánh `week8/final-integration-closure` (base `5b0034ae` + `4dab524f`) lưu tại [CLOSURE_INTEGRATION_RECEIPT.json](validation/CLOSURE_INTEGRATION_RECEIPT.json), [CLOSURE_BENCHMARK_RESULTS.csv](validation/CLOSURE_BENCHMARK_RESULTS.csv), và bản làm sạch V8 tại [WEEK8_V8_SANITIZED_BENCHMARKS.csv](validation/WEEK8_V8_SANITIZED_BENCHMARKS.csv).
-- Giữ nguyên trạng thái: `Gate BLOCKED`, `phase_3_eligible=false`, `OP PROVISIONAL`, `Docker BLOCKED`, `Demo PENDING_RECORDING`, Telegram phone receipt chưa xác nhận từ thiết bị thật, và soak `7.200s` cần chạy lại trên bản scheduler thống nhất mới.
+- Bản tích hợp cuối trên nhánh `week8/final-integration-closure` (`b8309c89` + bản sửa H.264/regression) lưu tại [CLOSURE_INTEGRATION_RECEIPT.json](validation/CLOSURE_INTEGRATION_RECEIPT.json), [CLOSURE_BENCHMARK_RESULTS.csv](validation/CLOSURE_BENCHMARK_RESULTS.csv), và bản làm sạch V8 tại [WEEK8_V8_SANITIZED_BENCHMARKS.csv](validation/WEEK8_V8_SANITIZED_BENCHMARKS.csv).
+- Đã hoàn tất regression (`781 passed, 0 failed`), khắc phục lỗi slow-reader H.264 (`0` lỗi trong soak `7.200,38s`), và đo lại 4 RTSP GPU (`20.74–20.97 FPS`) / ONNX CPU (`10.65–10.86 FPS`).
+- Giữ nguyên trạng thái: `Gate BLOCKED`, `phase_3_eligible=false`, `OP PROVISIONAL`, `official_far = null`, `Docker BLOCKED`, `Demo PENDING_RECORDING`, và Telegram phone receipt chưa xác nhận từ thiết bị thật.
