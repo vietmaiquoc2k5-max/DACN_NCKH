@@ -38,22 +38,12 @@ Get-FileHash <demo.mp4> -Algorithm SHA256
 ```
 
 ## 4. Machine-Verifiable Telegram Delivery Receipt
-Status: `USER_CONFIRMED` (user confirmed real photo received within 5s, but no machine receipt exists on disk).  
-When authorized to run a live staging test (never commit tokens/chat IDs):
-1. Save a sanitized receipt JSON (e.g., `deliverables/week8/validation/TELEGRAM_RECEIPT.json`) containing:
-```json
-{
-  "event_id": 1,
-  "camera_id": "CAM-01",
-  "confirmed_timestamp_utc": "2026-12-05T16:00:00Z",
-  "phone_received_timestamp_utc": "2026-12-05T16:00:03Z",
-  "latency_s": 3.0,
-  "screenshot_sha256": "<sha256-of-redacted-screenshot>"
-}
-```
-2. Verify offline:
+Status: `USER_CONFIRMED` (tooling & schema ready in `scripts/collect_telegram_receipt.py`, `scripts/verify_telegram_receipt.py`, [TELEGRAM_RECEIPT_SCHEMA.json](TELEGRAM_RECEIPT_SCHEMA.json); `0` live trials executed).
+When authorized to run the 5-trial staging test in [TELEGRAM_LIVE_TEST_PLAN.md](TELEGRAM_LIVE_TEST_PLAN.md) (never commit tokens/chat IDs):
+1. Load `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` from the authorized service environment and run `collect_telegram_receipt.py` on the isolated DB.
+2. Verify offline with:
 ```bash
-python -c "import json, datetime as dt; d=json.load(open('deliverables/week8/validation/TELEGRAM_RECEIPT.json')); t1=dt.datetime.fromisoformat(d['confirmed_timestamp_utc'].replace('Z','+00:00')); t2=dt.datetime.fromisoformat(d['phone_received_timestamp_utc'].replace('Z','+00:00')); lat=(t2-t1).total_seconds(); assert 0 <= lat <= 5.0 and abs(lat-d['latency_s'])<0.5; print('RECEIPT_OK latency_s=', lat)"
+python scripts/verify_telegram_receipt.py --receipt deliverables/week8/validation/TELEGRAM_RECEIPT.json --db <isolated_alerts.db>
 ```
 
 ## 5. ONNX Binary Internal Distribution & Supervisor Sign-Off
