@@ -288,7 +288,7 @@ def open_opencv_capture(
         idx = int(raw_src) if raw_src.isdigit() else int(webcam_index)
         try:
             cap = None
-            # Match hardware discovery on Windows and keep the other APIs as fallbacks.
+            # Prefer DirectShow on Windows and keep the other APIs as fallbacks.
             backend_names = (
                 ("CAP_DSHOW", "CAP_MSMF", "CAP_ANY")
                 if os.name == "nt"
@@ -327,8 +327,9 @@ def open_opencv_capture(
                             break
                         if got_frame and black_backend is None:
                             black_backend = b
+                    if cap is not None:
                         cap.release()
-                        cap = None
+                    cap = None
                 except Exception as ex:
                     last_err = str(ex)
                     if cap:
@@ -358,6 +359,11 @@ def open_opencv_capture(
             cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
             return cap, False, ""
         except Exception as e:
+            if cap is not None:
+                try:
+                    cap.release()
+                except Exception:
+                    pass
             return None, False, f"Lỗi mở Webcam #{idx}: {e}"
 
     if s_type in ("IP_CAMERA", "DROIDCAM") or raw_src.lower().startswith(("rtsp://", "rtsps://", "http://", "https://", "rtmp://")):

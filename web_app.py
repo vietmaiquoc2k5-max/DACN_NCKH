@@ -42,7 +42,7 @@ from src.config import (
     mask_rtsp_credentials,
     normalize_droidcam_source,
 )
-from src.camera_manager import MultiCameraManager, list_system_cameras
+from src.camera_manager import MultiCameraManager
 from src.ui_state import (
     PREVIEW_LAYOUTS,
     camera_lifecycle_info,
@@ -2051,10 +2051,12 @@ if st.session_state.inspect_cam_id:
 # ==============================================================================
 # 12. THANH LỌC BÊN TRÁI & CỤM NÚT BẮT ĐẦU / DỪNG BÊN PHẢI (CHUẨN ẢNH MẪU V2)
 # ==============================================================================
-@st.cache_data(ttl=25, show_spinner=False)
-def get_cached_hardware_cameras(max_check: int = 4) -> List[Dict[str, Any]]:
-    """Tự động dò quét nhanh danh sách thiết bị Camera phần cứng đang hoạt động trên máy tính."""
-    return list_system_cameras(max_check=max_check)
+def webcam_index_input(key: str, value: int = 0) -> int:
+    """Show the configured index without opening a capture."""
+    return int(st.number_input(
+        "Chỉ số webcam", min_value=0, value=value, step=1, key=key,
+        help="Webcam mặc định thường là 0. Thiết bị chỉ được mở khi kết nối.",
+    ))
 
 
 def render_left_filter_bar() -> None:
@@ -2092,10 +2094,6 @@ def render_left_filter_bar() -> None:
                     st.session_state.view_mode = vm_key
                     st.rerun()
 
-    # Tự động xác định các camera đang hoạt động / đã được gán nguồn (lưu cache trong session_state để 0ms delay)
-    if "active_hw_cams" not in st.session_state:
-        st.session_state.active_hw_cams = []
-    active_hw_cams = st.session_state.active_hw_cams
     assigned_cam_ids = [
         cfg.cam_id
         for cfg in cam_system.camera_configs
@@ -2111,49 +2109,13 @@ def render_left_filter_bar() -> None:
 
     with fb3:
         render_html('<div style="font-size:14px; color:#CBD5E1; font-weight:700; margin-bottom:6px;">Nguồn camera:</div>')
-        active_badge_cnt = len(active_hw_cams) + len(assigned_cam_ids)
         pop_title = (
-            f"🟢 Đang hoạt động ({active_badge_cnt})"
-            if active_badge_cnt > 0
-            else f"Tất cả camera ({len(st.session_state.selected_cams)})"
+            f"Đã gán nguồn ({len(assigned_cam_ids)})"
+            if assigned_cam_ids else f"Tất cả camera ({len(st.session_state.selected_cams)})"
         )
         with st.popover(pop_title, use_container_width=True):
-            st.markdown("**1. Tự động xác định Camera phần cứng đang hoạt động:**")
-            if st.button("🔄 Quét lại thiết bị Camera trên máy", key="btn_rescan_hw", use_container_width=True):
-                with st.spinner("Đang dò quét camera..."):
-                    hw_cams = list_system_cameras(4)
-                    st.session_state.active_hw_cams = [c for c in hw_cams if c.get("active")]
-                    active_hw_cams = st.session_state.active_hw_cams
-                st.toast(f"Đã quét thiết bị: phát hiện {len(active_hw_cams)} camera phần cứng đang hoạt động.")
-                st.rerun()
-
-            if active_hw_cams:
-                st.success(f"Phát hiện {len(active_hw_cams)} camera phần cứng đang hoạt động:")
-                hw_opts = {c["index"]: c["label"] for c in active_hw_cams}
-                picked_hw = st.multiselect(
-                    "Chọn thiết bị Camera đang hoạt động để gắn vào lưới:",
-                    options=list(hw_opts.keys()),
-                    default=list(hw_opts.keys()),
-                    format_func=lambda idx: hw_opts.get(idx, f"Webcam #{idx}"),
-                    key="ms_active_hw_cams",
-                )
-                if st.button("✓ Gán & Chọn các Camera đang hoạt động này", key="btn_bind_active_hw", type="primary", use_container_width=True):
-                    if picked_hw:
-                        bound_ids = cam_system.assign_active_hardware_cameras(picked_hw, auto_start=False)
-                        st.session_state.pending_cams = list(bound_ids)
-                        st.session_state.selected_cams = list(bound_ids)
-                        st.session_state["_sync_camera_selector"] = True
-                        st.session_state.cam_count_preset = len(bound_ids) if len(bound_ids) in (1, 2, 4, 6, 9) else 0
-                        st.toast(f"Đã gán {len(bound_ids)} camera đang hoạt động vào {', '.join(bound_ids)}!")
-                        st.rerun()
-            else:
-                st.info(
-                    "⚪ Bấm nút **[🔄 Quét lại thiết bị]** ở trên để dò Webcam cắm vào máy tính, "
-                    "hoặc dùng nút **🎬 Test Cam File** bên cạnh để kiểm thử bằng video."
-                )
-
-            st.markdown("---")
-            st.markdown("**2. Chọn các ô Camera hiển thị trên màn hình:**")
+            st.caption("Gán chỉ số webcam trong mục Quản lý camera.")
+            st.markdown("**Chọn các ô camera hiển thị:**")
             b_all1, b_all2 = st.columns(2)
             with b_all1:
                 if st.button(
@@ -3340,7 +3302,7 @@ def render_overview_page() -> None:
 
 
 def render_test_video_tools() -> None:
-    with st.expander("Nguồn kiểm thử và phát hiện webcam", expanded=False):
+    with st.expander("Nguồn video kiểm thử", expanded=False):
         target = st.selectbox(
             "Camera đích",
             options=all_cam_ids,
@@ -3407,33 +3369,6 @@ def render_test_video_tools() -> None:
                     st.session_state.is_monitoring = True
                     _queue_preview_camera_selection(st.session_state.preview_cams + [target])
                     st.rerun()
-
-        st.markdown("#### Phát hiện webcam")
-        if "active_hw_cams" not in st.session_state:
-            st.session_state.active_hw_cams = []
-        if st.button("Quét webcam trên thiết bị", key="v3_scan_webcams"):
-            get_cached_hardware_cameras.clear()
-            with st.spinner("Đang dò webcam đã kết nối..."):
-                discovered = get_cached_hardware_cameras(max_check=4)
-            st.session_state.active_hw_cams = [camera for camera in discovered if camera.get("active")]
-            st.rerun()
-        hardware = st.session_state.active_hw_cams
-        if hardware:
-            options = {camera["index"]: camera["label"] for camera in hardware}
-            chosen = st.multiselect(
-                "Webcam tìm thấy",
-                options=list(options),
-                default=list(options),
-                format_func=lambda index: options.get(index, f"Webcam {index}"),
-                key="v3_selected_webcams",
-            )
-            if st.button("Gán webcam vào camera trống", key="v3_bind_webcams", disabled=not chosen):
-                ids = cam_system.assign_active_hardware_cameras(chosen, auto_start=False)
-                _queue_preview_camera_selection(st.session_state.preview_cams + ids)
-                st.success(f"Đã gán {len(ids)} webcam. Stream chưa được mở.")
-                st.rerun()
-        else:
-            st.caption("Chưa quét webcam trong phiên này.")
 
 
 def render_monitoring_page() -> None:
@@ -3758,7 +3693,6 @@ def render_camera_management_page() -> None:
             format_func=lambda value: SOURCE_TYPE_LABELS.get(value, value),
             key="v3_new_camera_type",
         )
-        webcam_index = 0
         droidcam_port = 4747
         if new_type == "IP_CAMERA":
             new_source = st.text_input(
@@ -3783,18 +3717,7 @@ def render_camera_management_page() -> None:
                 ))
             st.caption("Ứng dụng sẽ nhận luồng trực tiếp tại http://IP:port/video (mặc định cổng 4747).")
         elif new_type == "WEBCAM":
-            webcams = get_cached_hardware_cameras(max_check=4)
-            webcam_options = [camera["index"] for camera in webcams]
-            webcam_index = st.selectbox(
-                "Thiết bị webcam",
-                options=webcam_options or [0],
-                format_func=lambda index: next(
-                    (camera["label"] for camera in webcams if camera["index"] == index),
-                    f"Webcam #{index}",
-                ),
-                key="v3_new_camera_webcam_index",
-            )
-            new_source = str(webcam_index)
+            new_source = str(webcam_index_input("v3_new_camera_webcam_index"))
         else:
             new_source = st.text_input(
                 "Đường dẫn video", placeholder="videovietnam/video.mp4", key="v3_new_camera_source_video"
@@ -3822,7 +3745,7 @@ def render_camera_management_page() -> None:
             except (ValueError, OSError) as exc:
                 st.error(str(exc))
 
-    with st.expander("Camera mặc định và thao tác phần cứng", expanded=False):
+    with st.expander("Camera mặc định", expanded=False):
         defaults = st.multiselect(
             "Danh sách camera mặc định",
             options=all_cam_ids,
@@ -3832,7 +3755,6 @@ def render_camera_management_page() -> None:
         if st.button("Lưu danh sách mặc định", key="v3_save_defaults"):
             cam_system.set_default_cameras(defaults)
             st.success("Đã lưu danh sách mặc định.")
-        st.caption("Dò webcam chỉ kiểm tra thiết bị. Nó không tự kết nối hoặc khởi động suy luận.")
 
     edit_id = st.session_state.edit_camera_id
     if edit_id not in cam_system.workers:
@@ -3891,25 +3813,8 @@ def render_camera_management_page() -> None:
                 ))
             st.caption("Luồng video trực tiếp dùng đường dẫn /video; cổng mặc định là 4747.")
         elif source_type == "WEBCAM":
-            webcams = get_cached_hardware_cameras(max_check=4)
-            indexes = [camera["index"] for camera in webcams]
-            try:
-                current_index = int(config.webcam_index)
-            except (TypeError, ValueError):
-                current_index = 0
-            if current_index not in indexes:
-                indexes.append(current_index)
-            source_index = st.selectbox(
-                "Thiết bị webcam",
-                options=indexes or [0],
-                index=(indexes or [0]).index(current_index) if current_index in indexes else 0,
-                format_func=lambda index: next(
-                    (camera["label"] for camera in webcams if camera["index"] == index),
-                    f"Webcam #{index}",
-                ),
-                key=f"v3_webcam_index_{edit_id}",
-            )
-            source = str(source_index)
+            default_index = config.webcam_index if config.source_type == "WEBCAM" else 0
+            source = str(webcam_index_input(f"v3_webcam_index_{edit_id}", default_index))
         elif source_type == "VIDEO_TEST":
             source = st.text_input(
                 "Đường dẫn video",
@@ -4012,7 +3917,9 @@ def render_camera_management_page() -> None:
             except ValueError as exc:
                 st.error(f"ROI không hợp lệ: {exc}")
 
-        if st.button("Kiểm tra kết nối nguồn", key=f"v3_test_connection_{edit_id}"):
+        if config.source_type == "WEBCAM":
+            st.caption("Để kiểm tra webcam, dùng Kết nối tại trang Giám sát camera.")
+        elif st.button("Kiểm tra kết nối nguồn", key=f"v3_test_connection_{edit_id}"):
             ok, message, preview = cam_system.test_camera_connection(edit_id)
             if ok:
                 st.success(message)

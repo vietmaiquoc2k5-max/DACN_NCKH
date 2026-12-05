@@ -1,5 +1,15 @@
 # Reproducibility & Artifact Recovery Manifest (Week 8 Closure)
 
+## Gói hiện tại và kiểm tra manifest
+
+- Source base đã xác minh: `f07ce6838dfe420ce11df3a881add24dbf56e491`. Ứng viên ở working tree, chưa có candidate/release commit SHA. Bản tài liệu xuất ở working tree có SHA-256 riêng trong manifest.
+- Runtime benchmark/soak lịch sử: `cd404ea4ff53fe6e0b9187ae1ac61168c1811839`. CI cục bộ lịch sử: `1fb3ce73b31b7e07bb74cf6663431b2718498f78`. Bản sửa hiện tại đối chiếu [receipt mới](HANDOVER_REGRESSION.json).
+- [Manifest](../RELEASE_FILE_MANIFEST.csv) liệt kê các tệp hồ sơ được chọn để **review nội bộ** và các mục giữ lại phục vụ đối chiếu. Hồ sơ lịch sử Telegram giữ trong Git và được loại khỏi gói hiện tại theo `DEFERRED_BY_USER`. Quyền phân phối được xét theo từng hiện vật.
+- `worktree_sha256` băm đúng byte tệp trên máy dựng. `git_blob_sha256` băm byte Git clean từ tệp nguồn, dùng cùng cấu hình/thuộc tính Git của đường dẫn. Các tệp văn bản có thể khác LF/CRLF. Cặp cột `base_blob_*` băm blob đọc bằng `git cat-file blob <base>:<path>` và để trống cho tệp mới. Cột `source_revision_context` phân biệt tệp lấy từ base và tệp ở working tree. Sau khi commit, phải đối chiếu lại `git_blob_sha256` với blob của SHA được bàn giao.
+- Tệp manifest tự loại khỏi danh sách hash. Binary ONNX và log gốc ngoài Git được cấp riêng khi có quyền, qua hash trong receipt. Log [targeted](regression/targeted.txt) và [hồi quy rộng](regression/broad.txt) trong Git giữ nguyên kết quả chạy và đã che đường dẫn gốc của máy kiểm thử. Gói hiện tại không kèm footage, DB vận hành, bí mật hoặc kho binary cá nhân.
+
+Trong phiên này, `scripts/export_verified_onnx.py --verify-only` đã nạp thành công bản 416 byte-for-byte đã xác minh tại máy chuẩn bị. Gói ZIP trong kho hạn chế và triển khai trên máy nhận chưa được xác minh. Cấu hình Compose cho smoke PyTorch/ONNX nằm trong [README](../../../README.md); Docker vẫn `BLOCKED_ENVIRONMENT`.
+
 Branch: `week8/final-integration-closure` (base `main@5b0034aea227a8832ee8b84840d3a8f70a3d34b0`).
 This manifest documents exact model artifacts, local storage permissions, cross-machine recovery procedures, locked CPU/GPU dependencies, and clean-environment verification without modifying the original benchmark virtual environments.
 

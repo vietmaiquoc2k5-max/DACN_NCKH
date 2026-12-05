@@ -1,5 +1,16 @@
 # FireWatch — Bàn giao Tuần 8
 
+## Gói bàn giao nội bộ Tuần 8
+
+Nhánh nguồn `week8/final-integration-closure`, base `f07ce6838dfe420ce11df3a881add24dbf56e491`. Bản hoàn thiện là working tree trên base này và chưa có commit riêng. Ghi SHA thực tế của commit khi được duyệt trước khi ghi hình hoặc bàn giao. Các mốc V3, V8 và closure bên dưới là lịch sử.
+
+1. Cài môi trường, xác minh SHA-256 model và chạy dashboard theo [README](../../README.md).
+2. Mở **Quản lý camera**, nhập chỉ số thiết bị webcam hoặc gán nguồn file/RTSP được duyệt. Lưu cấu hình rồi bấm **Kết nối** ở màn hình giám sát. Dùng một DB staging mới.
+3. Kiểm [biên nhận test bản hoàn thiện](validation/HANDOVER_REGRESSION.json), [manifest](RELEASE_FILE_MANIFEST.csv) và [quy tắc đối chiếu](validation/REPRODUCIBILITY_MANIFEST.md).
+4. Chuẩn bị [video bảo vệ](DEMO_VIDEO_PLAN.md) và [phiếu GVHD](SUPERVISOR_ACCEPTANCE.md). Duyệt quyền sử dụng học liệu trước khi chia sẻ.
+
+`cd404ea4ff53fe6e0b9187ae1ac61168c1811839` là runtime quy chiếu cho benchmark/soak lịch sử. `1fb3ce73b31b7e07bb74cf6663431b2718498f78` là SHA của receipt CI cục bộ lịch sử. Xem receipt tương ứng khi trích số. Scientific Gate `BLOCKED`, OP `PROVISIONAL`, FAR chính thức chưa xác định, Telegram `DEFERRED_BY_USER`, Docker `BLOCKED_ENVIRONMENT`.
+
 Bản bàn giao nội bộ chuẩn bị ngày 30/11/2026 cho mốc 07–13/12/2026. Baseline kỹ thuật `fix-4@0275afeb5456428fe88ea9ca71021404f7ad8a67`. Trạng thái khoa học **PARTIAL**. Đọc [sổ bằng chứng](EVIDENCE_REGISTRY.md), [báo cáo](FINAL_SCIENTIFIC_REPORT.md) và [phiếu nghiệm thu](SUPERVISOR_ACCEPTANCE.md).
 
 - [Bản thảo tiếng Anh IEEEtran 6 trang](IEEE_MANUSCRIPT.pdf), [nguồn LaTeX](IEEE_MANUSCRIPT.tex) và [kiểm tra biên dịch](validation/IEEE_COMPLIANCE_REPORT.md). Bản đọc nội bộ tiếng Việt [PDF](IEEE_PAPER_DRAFT.pdf) và [HTML](IEEE_PAPER_DRAFT.html) được lưu để đối chiếu.

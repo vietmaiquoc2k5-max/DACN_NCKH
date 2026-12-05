@@ -1,6 +1,6 @@
 import cv2
 import numpy as np
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, Mock
 
 from src.camera_manager import open_opencv_capture
 
@@ -74,6 +74,28 @@ def test_droidcam_source_opens_its_http_video_endpoint_with_ffmpeg(monkeypatch):
     assert calls[0][:2] == ("http://192.168.1.50:4747/video", cv2.CAP_FFMPEG)
     if len(calls[0]) == 3:
         assert cv2.CAP_PROP_READ_TIMEOUT_MSEC in calls[0][2]
+
+
+def test_unavailable_webcam_releases_every_attempt(monkeypatch):
+    captures = []
+
+    def unavailable_capture(index, _backend):
+        assert index == 5
+        capture = Mock()
+        capture.isOpened.return_value = False
+        captures.append(capture)
+        return capture
+
+    monkeypatch.setattr("src.camera_manager.cv2.VideoCapture", unavailable_capture)
+    cap, is_file, error = open_opencv_capture("5", source_type="WEBCAM")
+
+    assert cap is None
+    assert not is_file
+    assert "#5" in error
+    assert len(captures) == 3
+    for capture in captures:
+        capture.release.assert_called_once_with()
+        capture.read.assert_not_called()
 
 
 def test_droidcam_busy_response_is_reported_clearly(monkeypatch):

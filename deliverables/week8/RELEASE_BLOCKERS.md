@@ -1,5 +1,17 @@
 # Điều kiện còn chặn phát hành
 
+## Điều kiện bàn giao hiện tại
+
+Có benchmark bốn luồng RTSP qua MediaMTX, CPU ONNX, GPU FP16 và soak 7.200,384 giây trên runtime closure lịch sử. Dùng [receipt closure](validation/CLOSURE_INTEGRATION_RECEIPT.json) cho các phép đo đó. Các mục V5/V6 bên dưới ghi tình trạng tại thời điểm tương ứng.
+
+- **Bàn giao nội bộ:** Ghép bản source đã duyệt với báo cáo, IEEE, slide, kịch bản demo và các receipt được liệt kê. Docker chưa được kiểm trên host có Engine. Máy nhận phải xác minh đúng binary ONNX qua kênh nội bộ đã duyệt.
+- **Phát hành công khai — BLOCKED:** Cần quyết định về quyền footage, dataset, checkpoint, attribution, dữ liệu nhạy cảm và lịch sử Git có khóa MediaMTX cũ. Rotation staging đã có biên nhận. Máy thành viên khác vẫn chờ xác nhận.
+- **Khoa học — BLOCKED:** `phase_3_eligible=false`, OP `PROVISIONAL`, FAR chính thức chưa xác định.
+- **Nghiệm thu:** Video 3–5 phút chờ quay hoặc thu hồi bản hợp lệ. Chữ ký GVHD chờ xác nhận.
+- **Telegram — DEFERRED_BY_USER:** Loại bộ hồ sơ Telegram ra khỏi gói bàn giao hiện tại. Trạng thái tiêu chí ảnh tới điện thoại ≤5 giây chưa được nghiệm thu.
+
+## Ghi nhận lịch sử trước closure
+
 1. **CRITICAL:** Private key MediaMTX từng xuất hiện trong lịch sử công khai. Quản trị viên cần thay khóa và chứng thư, thu hồi khi áp dụng, xác nhận không tái sử dụng. [Bằng chứng đã che](validation/PUBLICATION_SECURITY_REPORT.md).
 2. Video, DB, log công khai cần kiểm quyền/PII. Model và dữ liệu chưa có duyệt tái phân phối.
 3. Chưa có live RTSP, soak, đo GPU hoặc CPU export và receipt ảnh điện thoại.

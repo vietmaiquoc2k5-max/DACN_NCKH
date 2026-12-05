@@ -15,3 +15,11 @@ tectonic IEEE_MANUSCRIPT.tex --outdir <scratch> --keep-logs --only-cached
 ## V8 — bản thảo ứng viên cuối
 
 Kết xuất từ IEEEtran cache cục bộ trên V8, 6 trang theo log Tectonic và cấu trúc PDF. Bổ sung profiler RTSP, hai tải đã đo với bốn luồng và giới hạn engineering. Biên nhận local ghi hash PDF. Phạm vi hội nghị, affiliation và quyền nộp chờ xác nhận.
+
+## Bàn giao ngày 06/12/2026
+
+Bản tiếng Anh được đồng bộ từ cache detector lịch sử, pilot seed 42, OP provisional và biên nhận RTSP closure E20. Abstract và kết luận ghi phạm vi staging, Scientific Gate BLOCKED và việc chờ nghiệm thu MT5. Nội dung theo đề cương xác nhận hai tác giả và GVHD ThS. Nguyễn Hữu Trung. Tên đơn vị, thứ tự tác giả dùng khi nộp, hội nghị, thông tin liên hệ và quyền nộp chờ nhóm xác nhận.
+
+Biên dịch lại bằng Tectonic 0.17.0, IEEEtran V1.8b, cache cục bộ trên Windows, exit `0`. Bản XeTeX dùng phông Times New Roman cho dòng tên GVHD để giữ dấu. Đã đối chiếu 10 khóa trích dẫn với bibliography và 6 khóa tham chiếu hình/bảng với nhãn. Nhật ký không ghi `Overfull`, thiếu ký tự hay tham chiếu chưa giải quyết. Vẫn có cảnh báo `Underfull` ở một số đoạn và cảnh báo Fontconfig/đường dẫn phông hệ thống. Windows PDF renderer xác nhận **6 trang**, đã xem đủ trang, hình pipeline, các bảng và mục tham khảo. Cột phải trang cuối còn khoảng trắng.
+
+SHA-256 của `IEEE_MANUSCRIPT.tex` là `883dd7496a86b2d14e259ec163a746ba82a9295d93a0edd47162935f8b78ae8f`. SHA-256 của `IEEE_MANUSCRIPT.pdf` là `8d13521c833690610803c0bfeb37f498ace2b2015940f617867943daeef92f27`. Đây là bản thảo phục vụ bảo vệ, chờ duyệt trước khi nộp.

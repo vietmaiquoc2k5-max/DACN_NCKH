@@ -1,5 +1,11 @@
 # Phiếu nghiệm thu dành cho giảng viên hướng dẫn
 
+## Phiên bàn giao hiện tại
+
+Ứng viên là working tree trên base `week8/final-integration-closure@f07ce6838dfe420ce11df3a881add24dbf56e491`. Điền SHA cuối khi được duyệt commit. Dùng [receipt hồi quy](validation/HANDOVER_REGRESSION.json) cho thay đổi vòng đời webcam. Benchmark và soak giữ phạm vi runtime lịch sử `cd404ea4`. Docker `BLOCKED_ENVIRONMENT`, video `PENDING_RECORDING`, Telegram `DEFERRED_BY_USER`. MT5 giữ `PARTIAL` và tiêu chí ảnh tới điện thoại ≤5 giây chưa nghiệm thu. Phiếu dưới đây chờ người duyệt ký.
+
+## Nội dung phiếu và bằng chứng lịch sử
+
 **Đề nghị xem xét bản bàn giao kỹ thuật PARTIAL.** Bản nghiên cứu, bản thảo bài báo, slide và kế hoạch demo dùng chung các ID trong [sổ bằng chứng](EVIDENCE_REGISTRY.md).
 
 Ứng viên đề nghị review là nhánh `week8/final-integration-closure@521d01fd31aff0b028dda9fa3e3cf4365065d1bf` (CI xác nhận trên `1fb3ce73`, runtime soak/EXE kiểm chứng trên `cd404ea4`; thay thế các mốc lịch sử V3 `7d6cb0ac` và V8 `4dab524f`). Hồ sơ gồm [báo cáo khoa học](FINAL_SCIENTIFIC_REPORT.md), [IEEE tiếng Anh 6 trang](IEEE_MANUSCRIPT.pdf), [slide](DEFENSE_PRESENTATION.html), [biên nhận closure](validation/CLOSURE_INTEGRATION_RECEIPT.json), [khoảng trống](validation/WEEK8_DELIVERABLE_GAP_REPORT.md) và [manifest](RELEASE_FILE_MANIFEST.csv). Bản ghi demo, cho phép tái phân phối và ký duyệt là các mục riêng.

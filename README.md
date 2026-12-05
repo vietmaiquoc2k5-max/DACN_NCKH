@@ -2,6 +2,8 @@
 
 FireWatch xem camera trực tiếp, phát hiện lửa/khói bằng mô hình AI, ghi sự kiện vào SQLite và hỗ trợ gửi cảnh báo Telegram. Ứng dụng web chính dùng Streamlit (`web_app.py`); giao diện desktop riêng dùng CustomTkinter (`app.py`). Hai giao diện dùng chung một số module nhưng có cách chạy riêng.
 
+Phạm vi bàn giao Tuần 8 ghi Telegram `DEFERRED_BY_USER`. Các bước chạy và kiểm chứng trong gói này dùng môi trường staging với cảnh báo ra ngoài tắt.
+
 > FireWatch hỗ trợ giám sát, không thay thế thiết bị báo cháy đạt chuẩn hoặc quy trình PCCC tại hiện trường.
 
 ## Chạy nhanh trên Windows
@@ -9,7 +11,7 @@ FireWatch xem camera trực tiếp, phát hiện lửa/khói bằng mô hình AI
 ### 1. Cài môi trường một lần
 
 1. Cài Python **3.10, 64-bit** và bật tùy chọn **Add Python to PATH** trong bộ cài. Đây là phiên bản dùng trong workflow CI của dự án.
-2. Tải hoặc clone toàn bộ repository; giữ `best.pt` ở thư mục gốc dự án.
+2. Từ nguồn nội bộ đã được duyệt, checkout SHA ghi trong phiếu bàn giao và kiểm bằng `git rev-parse HEAD`. Giữ `best.pt` ở thư mục gốc dự án.
 3. Nhấp đúp `cai_dat_moi_truong.bat` và đợi cài xong. Cần kết nối Internet để tải thư viện; PyTorch và OpenCV có thể làm bước này mất thời gian.
 
 Cài thủ công trong PowerShell, tại thư mục dự án:
@@ -45,6 +47,41 @@ Streamlit mở ứng dụng trong trình duyệt tại `http://localhost:8501` (
 Nếu dùng DroidCam như webcam ảo của Windows, giữ loại nguồn **Webcam máy tính** và chọn đúng chỉ số webcam đã được Windows nhận diện.
 
 Giao diện có thêm các trang **Kết nối Telegram** và **Cài đặt hệ thống**. Hướng dẫn cấu hình Telegram nằm tại [docs/telegram-setup.md](docs/telegram-setup.md) và [docs/TELEGRAM_RECONNECT.md](docs/TELEGRAM_RECONNECT.md). Chỉ bật gửi cảnh báo sau khi đã cấu hình và kiểm tra thông tin bot.
+
+## Kiểm checkpoint và chạy Docker staging
+
+Đối chiếu SHA-256 trước khi chạy, chỉ sử dụng trọng số từ kênh bàn giao đã duyệt.
+
+```powershell
+Get-FileHash .\best.pt -Algorithm SHA256
+# b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f
+
+# Tùy chọn ONNX CPU, dùng binary 416 đã xác minh
+.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-onnx.txt
+.venv\Scripts\python.exe -m pip check
+.venv\Scripts\python.exe scripts/export_verified_onnx.py --verify-only "<đường dẫn tới firewatch-best-416.onnx>"
+# 4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18
+```
+
+Để chạy trực tiếp ONNX, đặt `FIREWATCH_MODEL_PATH` tới đúng tệp `.onnx` trước khi chạy Streamlit. Chế độ này cần `CPUExecutionProvider` và sẽ báo lỗi nếu tệp hoặc backend không hợp lệ.
+
+Docker Compose cần tệp `.env` cục bộ dành riêng cho staging. Đặt `FIREWATCH_MODEL_HOST_PATH` tới tệp đã xác minh. Với PyTorch dùng tên mount mặc định `firewatch.pt`. Với ONNX đặt `FIREWATCH_MODEL_FILENAME=firewatch-best-416.onnx` để chọn đúng backend. Image nhận model qua mount chỉ đọc. SQLite và ảnh sự kiện dùng volumes riêng.
+
+```powershell
+docker compose -p firewatch-week8-smoke config --quiet
+docker compose -p firewatch-week8-smoke build
+docker compose -p firewatch-week8-smoke up -d
+# Mở http://127.0.0.1:8501 trong trình duyệt để khởi tạo dashboard và API nhúng
+$health = Invoke-RestMethod http://127.0.0.1:8000/health
+$health.status
+$health.model | Select-Object loaded, backend, device
+docker compose -p firewatch-week8-smoke ps
+docker compose -p firewatch-week8-smoke down
+```
+
+Kỳ vọng `status=ok`, `model.loaded=true` và backend đúng cấu hình. Trong smoke ONNX, `backend` phải là `onnx-cpu` và `device` phải chứa `CPUExecutionProvider`. Dùng tên project staging mới cho lần nghiệm thu sạch. `down` giữ các volume. Phiên bàn giao hiện tại ghi Docker `BLOCKED_ENVIRONMENT` do thiếu Docker CLI/Engine.
+
+Kiểm thử mã nguồn bằng `python -m pip install -r requirements-dev.txt -r requirements-onnx.txt`, rồi `python -m pytest -q tests -m "not hardware and not external_service and not stability"`. Xem [hồ sơ bàn giao](deliverables/week8/README.md) để đối chiếu phạm vi test và kết quả.
 
 ## Chạy bản desktop
 

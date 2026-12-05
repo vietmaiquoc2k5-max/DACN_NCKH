@@ -9,7 +9,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-FireWatch combines frame-level smoke and fire detection with camera-local tracking and temporal verification. We distinguish image detection, video event scoring, adaptation to Vietnamese camera imagery, and operational performance. In a historical validation and negative-exposure artifact, the provisional operating point reduced false alarms per hour by 57.39\% with a mean event delay of 2.13\,s. The scientific gate remains blocked. In a single-seed adaptation pilot, replay increased Vietnamese imagery mAP at IoU 0.5 by 1.58 percentage points and decreased D-Fire mAP by 3.05 points. A historical four-file PyTorch benchmark recorded mean slowest-stream rates of 5.05 frames/s on CUDA and 1.39 frames/s on CPU. We delimit the populations represented by these observations and specify the remaining acceptance tests.
+FireWatch combines frame-level smoke and fire detection with camera-local tracking and temporal verification. We distinguish image detection, video event scoring, adaptation to Vietnamese camera imagery, and operational performance. In a historical validation and negative-exposure artifact, the provisional operating point reduced false alarms per hour by 57.39\% with a mean event delay of 2.13\,s. The scientific gate remains blocked. In a single-seed adaptation pilot, replay increased Vietnamese imagery mAP at IoU 0.5 by 1.58 percentage points and decreased D-Fire mAP by 3.05 points. In four-stream MediaMTX staging at 30 frames/s ingress, the slowest stream reached 20.74--20.97 frames/s on GPU and 10.65--10.72 on ONNX CPU. GPU soak lasted 7200.384\,s. Public release and scientific acceptance require additional evidence.
 \end{abstract}
 \begin{IEEEkeywords}
 smoke detection, fire detection, temporal verification, multi-camera monitoring, domain adaptation
@@ -68,13 +68,13 @@ Negative exposure & 7.2026 h\\
 False alarms per hour & 58.4511\\
 95\% FAR interval & [53.0003, 64.3103]\\
 FAR reduction vs.\ frame baseline & 57.39\%\\
-Event-instance recall & 0.7143\\
+Event-instance precision / recall & 0.8065 / 0.7143\\
 Event F1 & 0.7576\\
 Video-level recall & 0.9583\\
 Mean delay & 2.13 s\\\hline
 \end{tabular}
 \end{table}
-The historical FAR reduction motivates a controlled comparison under approved conditions. The distinction between instance and video recall matters because one found incident can mask another missed incident in the same clip. The numbers in Table~\ref{tab:op} do not establish official MT3. For MT2, the Week 6 report refers to five runs across two YOLO architectures plus historical baselines. Repeated runs do not increase the number of distinct detectors. The full comparison with per-class and three-seed results is not established by these sources.
+The historical FAR reduction motivates a controlled comparison under approved conditions. The distinction between instance and video recall matters because one found incident can mask another missed incident in the same clip. The numbers in Table~\ref{tab:op} do not establish official MT3. For MT2, the historical D-Fire test cache contains five runs across two YOLO architectures \cite{detectorcache}. Mean mAP50 and sample standard deviation are $0.7674\pm0.0019$ for YOLOv8n (three seeds) and $0.7683\pm0.0008$ for YOLO11n (two seeds). Baselines use different protocols. The proposed four-detector comparison remains incomplete.
 \begin{table}[t]
 \caption{Single-seed adaptation pilot, mAP50 changes in percentage points \cite{pilot}.}
 \label{tab:pilot}
@@ -89,13 +89,13 @@ Replay & $+1.58$ & $-3.05$\\\hline
 \subsection{Domain adaptation}
 Table~\ref{tab:pilot} compares three strategies against a 47.72\% Vietnamese and 83.88\% D-Fire baseline in a seed-42 pilot. Replay shows the only positive Vietnamese delta but falls short of both thresholds. The data do not estimate variation across seeds or certify an independent test outcome. Replication should preserve split membership and checkpoint lineage and log the effective replay ratio.
 \subsection{Engineering observations}
- A subsequent single-window V8 synthetic four-stream RTSP profiler observed a slowest-stream rate of 15.55 frames/s before the scheduling patch and 15.00 frames/s afterward. Detector busy outcomes fell from 248 to zero. These short profiling windows are not MT5 acceptance runs. In three 60-second four-stream repetitions of the initial scheduled version, the slowest stream ranged from 15.23 to 15.47 frames/s at 30 frames/s ingress and from 7.57 to 7.86 at 15 frames/s ingress. The lower-rate runs exposed pacing losses. The subsequent pacing revision is evaluated separately. After the pacing revision, the slowest stream ranged from 16.91 to 17.41 frames/s at 30 frames/s ingress and from 13.04 to 13.10 at 15 frames/s ingress across three repetitions per workload. The latter remained below the acceptance threshold. In the official ONNX CPU route, the slowest stream had ranges of 10.70--11.04 and 11.04--11.07 frames/s for the 30 and 15 frames/s ingress workloads, respectively. The native CUDA configuration completed 7200.26 s of soak testing. H.264 decode errors were recorded during the run. In the final unified integration closure, removing fixed-period capture sleep on live RTSP streams eliminated MediaMTX slow-reader discards and H.264 decode errors (0 errors across 7200.384\,s of soak at 21.036 frames/s slowest stream, with \texttt{sqlite\_quick\_check=ok}), while four-stream throughput reached 20.74--20.97 frames/s on CUDA FP16 (30 frames/s ingress) and 10.65--10.86 frames/s on ONNX CPU.
+Four H.264 streams replayed through MediaMTX on staging. Each load had three runs, with 30\,s warm-up and approximately 60\,s of measurement per run. With 30 frames/s ingress, the slowest stream sustained 20.74--20.97 frames/s on the RTX 3060 Laptop GPU (CUDA FP16) and 10.65--10.72 on ONNX Runtime CPU. At 15 frames/s ingress, the corresponding ranges were 12.85--12.87 and 10.74--10.86. The 15 frames/s GPU workload fell below the throughput target \cite{closure}.
 
-The historical four-file PyTorch benchmark reports mean slowest-stream rates of 5.05 frames/s on CUDA and 1.39 on CPU \cite{week6}. Per-stream accounting keeps a fast source from masking starvation elsewhere. Local-file scope cannot establish RTSP or exported backend performance. Export was blocked by the environment. The error catalog had 60 candidates and zero verified entries. These entries support triage without supporting a validated failure taxonomy. Phone receipt and current candidate regression require separate receipts.
+A pacing fix removed the fixed capture sleep on live RTSP. A subsequent 7200.384\,s GPU soak measured 21.036 frames/s on the slowest stream (84.311 total) with controlled publisher interruption, no H.264 errors or MediaMTX slow-reader discards, and a successful SQLite integrity check and worker cleanup. Pipeline drops were 64,027--64,287 per stream. Sampled end-to-end p95 latency was 47\,ms, process RAM peaked at 1.92\,GB, and VRAM peaked at 433\,MiB \cite{closure}. These receipts map to runtime \texttt{cd404ea4}. They describe staging with replayed RTSP sources. Docker was not verified and phone image delivery is deferred, so MT5 remains partial.
 \section{Limitations}
 Video onset is partly subjective and the same incident can look different across cameras. Correlation between repeated false alarms also limits the interpretation of count-based intervals. A small number of long recordings may dominate exposure. Camera-level sensitivity analysis would make the scope of aggregate results clearer. A single adaptation seed does not establish robustness. Hardware, decoding, source type, and scheduling constrain runtime applicability. Protected video, checkpoints, and private metadata require authorized access, so public release cannot carry each raw artifact. The historical benchmark revision and integration candidate require distinct identifiers.
 \section{Conclusion}
-FireWatch integrates camera-level acquisition and temporal confirmation with operator-facing events. Provisional results suggest a potential improvement in repeated alarms; the current gate precludes official confirmation. The adaptation pilot falls short of the joint thresholds. Deployment evidence is still limited to previously reported environments. Scientific acceptance requires cross-reviewed Ground Truth, approved negative exposure, and a validation-selected operating point frozen before test. Engineering acceptance requires an independently verified candidate and staging evidence. Every reproducible run should record revision, checkpoint hash, split manifest, device, backend, command, and exit code.
+FireWatch integrates camera-level acquisition and temporal confirmation with operator-facing events. Provisional results suggest a potential improvement in repeated alarms; the current gate precludes official confirmation. The adaptation pilot falls short of the joint thresholds. Four-stream throughput and the two-hour soak establish the tested staging configuration. Throughput under other source and hardware conditions requires its own measurements. Scientific acceptance requires cross-reviewed Ground Truth, approved negative exposure, and a validation-selected operating point frozen before test. Technical handover still requires candidate-level regression, artifact recovery, and Docker verification. Every reproducible run should record revision, checkpoint hash, split manifest, device, backend, command, and exit code.
 \appendices
 \section{Reproducibility and Evidence Contract}
 The current source checkout and the reported integration candidate serve different purposes. The former preserves the working documents and local evidence, whereas the latter is the intended deployment verification target. A candidate test receipt should record the candidate hash, working-tree status, interpreter, dependency versions, backend, command, and exit status. It should identify all test selections, including cases deselected due to real hardware or external services. Historical results remain linked to the revision on their own receipt. A recent syntax check of the candidate is useful for screening but cannot stand in for execution of its regressions.
@@ -130,7 +130,7 @@ A blocked result should identify the absent prerequisite and record the last adm
 This appendix relates the proposal to the observation required for a final decision. It is a protocol record, rather than an additional experiment. The point of recording the decision rule is to avoid retrospective selection of a favorable detector, camera, or clip subset. If the latest available artifact represents a different population, the artifact remains useful as historical evidence and the acceptance cell remains open.
 
 \begin{table}[t]
-\caption{Acceptance decisions from available evidence and the missing discriminator, derived from the proposal and historical receipts \cite{proposal,gate,op,week6,pilot}.}
+\caption{Acceptance decisions from available evidence and the missing discriminator, derived from the proposal and historical receipts \cite{proposal,gate,op,pilot,closure}.}
 \label{tab:accept}
 \centering
 \begin{tabular}{p{0.10\columnwidth}p{0.27\columnwidth}p{0.48\columnwidth}}\hline
@@ -139,7 +139,7 @@ MT1 & Partial inventory & Admissible negative footage and verification of human 
 MT2 & Partial comparison & Common detector and baseline comparison at required model, class, split, and seed coverage.\\
 MT3 & Provisional & Approved validation population, frozen operating point and independent event evaluation.\\
 MT4 & Pilot below target & Replication on approved independent data and uncertainty across seeds.\\
-MT5 & Local benchmark & Concurrent live sources, supported CPU backend and timed image receipt.\\\hline
+MT5 & Partial staging & Docker verification and timed image receipt (deferred).\\\hline
 \end{tabular}
 \end{table}
 Table~\ref{tab:accept} shows that MT1 and MT3 share data evidence but ask different questions. MT1 examines membership, label review, and admissible footage. MT3 compares the event behavior of two policies on an approved population. A larger inventory alone cannot resolve the evaluation bottleneck. Any additional video must enter through the same lineage and review procedure as the existing cohort. Adding a clip after seeing a detector's false alarms also changes the inferential population and needs a new predefined split.
@@ -196,7 +196,13 @@ Table~\ref{tab:staging} records predeclared checks, not claims of successful exe
 
 When recording a demonstration, label file replay, simulated RTSP, and real capture as different source modes. The viewer should be able to tell whether a frame came from a stored clip, a local streaming simulator, or an approved camera. An illustrative interface view is useful for explaining the workflow when software is offline, but it does not establish speed or notification delivery. Show only measurements from the actual run and record their evidence ID. This provides a verifiable instructional artifact without claiming that a short demonstration could replace a research experiment or deployment soak.
 \section*{Acknowledgment}
-The project was supervised by ThS.\ Nguy\~{\^{e}}n H\~{u}u Trung. Institutional affiliation and final attribution remain subject to confirmation.
+The project was supervised by
+\ifdefined\XeTeXversion
+  {\font\fwvietnamese="Times New Roman" at 10pt\fwvietnamese ThS. Nguyễn Hữu Trung}.
+\else
+  ThS.\ Nguyen Huu Trung.
+\fi
+Institutional affiliation and final attribution remain subject to confirmation.
 \begin{thebibliography}{00}
 \bibitem{proposal} FireWatch Research Team, Research proposal: computer vision for fire detection and warning from surveillance cameras, internal project document, 2026.
 \bibitem{dfire} Gaia, D-Fire: an image dataset for fire and smoke detection. [Online]. Available: \url{https://github.com/gaiasd/DFireDataset}
@@ -206,5 +212,7 @@ The project was supervised by ThS.\ Nguy\~{\^{e}}n H\~{u}u Trung. Institutional 
 \bibitem{gate} FireWatch Research Team, Week 6 validation gate result, internal gate receipt, 2026.
 \bibitem{week6} FireWatch Research Team, Week 6 final scientific acceptance report, internal report, run \texttt{run\_20261129\_cbb0ad36}, 2026.
 \bibitem{pilot} FireWatch Research Team, Week 5 GPU handoff comparison, internal pilot comparison CSV, 2026.
+\bibitem{detectorcache} FireWatch Research Team, D-Fire test evaluation cache, \texttt{docs/benchmark\_eval\_cache.json}, internal artifact, 2026.
+\bibitem{closure} FireWatch Research Team, Week 8 closure integration receipt and per-stream RTSP benchmark, runtime \texttt{cd404ea4}, internal artifacts, 2026.
 \end{thebibliography}
 \end{document}

@@ -1,0 +1,77 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.4.2, pluggy-1.7.0 -- <test-environment>\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: <workspace>\.tools\week8-handover
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 61 items
+
+tests/test_week7_camera.py::test_disconnect_during_temporal_verification_suppresses_new_alert PASSED [  1%]
+tests/test_week7_camera.py::test_droidcam_source_persists_and_restores_as_wifi_stream PASSED [  3%]
+tests/test_week7_camera.py::test_video_test_worker_uses_high_resolution_and_wider_k_n_window PASSED [  4%]
+tests/test_week7_camera.py::test_camera_settings_restore_with_stable_id_without_opening_camera PASSED [  6%]
+tests/test_week7_camera.py::test_missing_rtsp_environment_reference_is_reported_without_reassigning_id PASSED [  8%]
+tests/test_week7_camera.py::test_camera_telegram_preference_persists_without_starting_worker PASSED [  9%]
+tests/test_week7_camera.py::test_camera_inference_skips_busy_shared_detector_instead_of_queuing PASSED [ 11%]
+tests/test_week7_camera.py::test_camera_counts_completed_empty_inference_separately_from_busy PASSED [ 13%]
+tests/test_week7_camera.py::test_capture_timestamp_and_frame_are_propagated_to_temporal_verifier PASSED [ 14%]
+tests/test_week7_camera.py::test_out_of_order_capture_timestamp_is_rejected_before_inference PASSED [ 16%]
+tests/test_week7_camera.py::test_missing_capture_timestamp_uses_monotonic_fallback PASSED [ 18%]
+tests/test_week7_camera.py::test_camera_accounts_for_detector_exceptions_and_keeps_thread_loop_safe PASSED [ 19%]
+tests/test_week7_camera.py::test_busy_request_does_not_spend_camera_rate_budget PASSED [ 21%]
+tests/test_week7_camera.py::test_camera_processes_an_early_frame_on_the_next_rate_slot PASSED [ 22%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_01_single_camera_selection PASSED [ 24%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_02_quad_camera_selection PASSED [ 26%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_03_full_nine_cameras PASSED [ 27%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_04_switch_from_9_to_4_cameras PASSED [ 29%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_05_switch_from_4_to_1_camera PASSED [ 31%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_06_custom_camera_selection PASSED [ 32%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_07_no_duplicate_workers_on_multiple_calls PASSED [ 34%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_08_stop_releases_resources PASSED [ 36%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_09_camera_reconnect PASSED [ 37%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_10_tracker_isolation_between_cameras PASSED [ 39%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_11_shared_detector PASSED [ 40%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_12_fault_isolation_no_dashboard_crash PASSED [ 42%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_13_dual_and_hexa_camera_selection PASSED [ 44%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_14_performance_presets_and_roi_and_add_camera PASSED [ 45%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_15_preserve_state_of_unchanged_cameras_and_disconnected_info PASSED [ 47%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_16_html_sanitization_and_no_raw_html_leak PASSED [ 49%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_17_disconnected_camera_timestamp_and_no_infinite_worker_spawn PASSED [ 50%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_18_database_confirm_dismiss_and_preserve_history PASSED [ 52%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_19_manual_start_and_stop_monitoring_state_machine PASSED [ 54%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_20_remove_camera_with_confirmation PASSED [ 55%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_21_confirm_event_stops_and_silences_alarm PASSED [ 57%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_22_no_auto_video_and_test_cam_by_file PASSED [ 59%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_23_disconnect_releases_capture PASSED [ 60%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_24_shutdown_timeout_retains_handles_and_refuses_duplicate PASSED [ 62%]
+tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_25_observable_manual_connection_transitions PASSED [ 63%]
+tests/test_web_app_ui_v3.py::test_navigation_and_preview_layout_keep_camera_workers_unchanged PASSED [ 65%]
+tests/test_camera_tracker_isolation.py::TestCameraTrackerIsolation::test_detection_box_format_compatibility PASSED [ 67%]
+tests/test_camera_tracker_isolation.py::TestCameraTrackerIsolation::test_distinct_tracker_and_feature_instances PASSED [ 68%]
+tests/test_camera_tracker_isolation.py::TestCameraTrackerIsolation::test_independent_tracking_states PASSED [ 70%]
+tests/test_camera_tracker_isolation.py::TestCameraTrackerIsolation::test_reconnect_clears_old_tracks PASSED [ 72%]
+tests/test_camera_tracker_isolation.py::TestCameraTrackerIsolation::test_reset_isolation PASSED [ 73%]
+tests/test_week7_database.py::test_event_insert_acknowledge_and_dismiss_are_distinct PASSED [ 75%]
+tests/test_week7_database.py::test_concurrent_event_writes_keep_unique_ids PASSED [ 77%]
+tests/test_week7_database.py::test_delivery_rows_require_an_existing_event PASSED [ 78%]
+tests/test_week7_api.py::test_webcam_source_is_numeric_and_matches_index PASSED [ 80%]
+tests/test_week7_api.py::test_local_video_must_stay_inside_project PASSED [ 81%]
+tests/test_week7_api.py::test_rtsp_requires_allowlisted_host PASSED      [ 83%]
+tests/test_week7_api.py::test_rtsp_secret_can_be_referenced_from_environment PASSED [ 85%]
+tests/test_week7_api.py::test_droidcam_accepts_only_private_wifi_video_endpoint PASSED [ 86%]
+tests/test_webcam_capture.py::test_webcam_skips_backend_that_only_returns_black_frames PASSED [ 88%]
+tests/test_webcam_capture.py::test_droidcam_source_opens_its_http_video_endpoint_with_ffmpeg PASSED [ 90%]
+tests/test_webcam_capture.py::test_unavailable_webcam_releases_every_attempt PASSED [ 91%]
+tests/test_webcam_capture.py::test_droidcam_busy_response_is_reported_clearly PASSED [ 93%]
+tests/test_detector_accounting.py::test_completed_inference_with_zero_detections_is_explicit PASSED [ 95%]
+tests/test_detector_accounting.py::test_busy_lock_is_distinct_and_legacy_api_keeps_none_sentinel PASSED [ 96%]
+tests/test_detector_accounting.py::test_fair_camera_slot_keeps_lock_until_worker_releases_it PASSED [ 98%]
+tests/test_detector_accounting.py::test_unavailable_and_invalid_input_have_distinct_statuses PASSED [100%]
+
+============================== warnings summary ===============================
+src\week7_api.py:72
+  <workspace>\.tools\week8-handover\src\week7_api.py:72: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.11/migration/
+    @validator("latitude", "longitude", pre=True)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 61 passed, 1 warning in 20.34s ========================

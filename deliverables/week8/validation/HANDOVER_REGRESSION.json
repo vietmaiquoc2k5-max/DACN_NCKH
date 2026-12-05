@@ -1,0 +1,129 @@
+{
+  "candidate_branch": "week8/final-integration-closure",
+  "candidate_base_sha": "f07ce6838dfe420ce11df3a881add24dbf56e491",
+  "candidate_commit_sha": null,
+  "source_identity": "Working tree on candidate base, bound to the Git clean blob IDs for the modified Python source and tests.",
+  "tested_worktree_files": [
+    {
+      "path": "web_app.py",
+      "sha256_worktree": "dc5e1924a002da5bbda69672f72a79d527bed807ba715ae820aa633358566933",
+      "clean_git_blob_oid": "67a4f2b40827c2c8fc9324790f1220b8d3fb9e4d"
+    },
+    {
+      "path": "src/camera_manager.py",
+      "sha256_worktree": "514fcc2f6a0f802fbffd1b70f1e1c1a74ca72f5e380dbd9926c48b1f05ee89d5",
+      "clean_git_blob_oid": "4022c706a1f8e4fe3ac3c26716b388e65898a0d9"
+    },
+    {
+      "path": "tests/test_web_app_ui_v3.py",
+      "sha256_worktree": "9088015108c870568296c496b2b7f1455e34437d8e25632ab602b13f4db89ba4",
+      "clean_git_blob_oid": "6679bcda6634b31e834698565d24b3b4f61338ed"
+    },
+    {
+      "path": "tests/test_webcam_capture.py",
+      "sha256_worktree": "cddd39a60aa2b0d1e4014e0aa6a230f4e4b2d733ca349c4316977e7a570381d3",
+      "clean_git_blob_oid": "910c2008d974201628fe26f688ce28064e6502be"
+    }
+  ],
+  "environment": {
+    "platform": "Windows 10.0.26300",
+    "python": "3.11.9",
+    "python_executable": "<test-environment>/.venv/Scripts/python.exe",
+    "pytest": "8.4.2",
+    "torch": "2.15.0+cpu",
+    "ultralytics": "8.4.198",
+    "opencv_python": "5.0.93",
+    "streamlit": "1.66.1",
+    "full_scope_overlays": {
+      "onnxruntime": "1.23.2",
+      "setuptools": "84.2.1"
+    },
+    "full_scope_environment": "PYTHONPATH includes sandbox dependency overlay, local ONNX staging overlay, candidate root and tests; PATH prepends .tools/ffmpeg. YOLO_AUTOINSTALL=false and YOLO_CONFIG_DIR set to test scratch.",
+    "pip_check_full_overlay": "humanfriendly 10.0 requires pyreadline3, which is not installed. Runtime model checks and broad suite executed in this environment."
+  },
+  "tdd_before_fix": {
+    "source_sha": "f07ce6838dfe420ce11df3a881add24dbf56e491",
+    "exit_code": 1,
+    "failures": [
+      "Webcam add form called VideoCapture five times before Connect",
+      "Unavailable webcam fallback left failed capture handles unreleased"
+    ],
+    "raw_log": {
+      "workspace_relative_path": ".tools/week8-webcam-red.log",
+      "sha256": "5d2cbd45dbf746fac373a8a8261683704adca9b83ce95d3ebefa57ee6e0340d0",
+      "log_mtime_asia_saigon": "2026-12-06T00:54:53+07:00"
+    }
+  },
+  "targeted": {
+    "command": "python -m pytest -v -rs tests/test_week7_camera.py tests/test_dynamic_camera_selection.py tests/test_web_app_ui_v3.py tests/test_camera_tracker_isolation.py tests/test_week7_database.py tests/test_week7_api.py tests/test_webcam_capture.py tests/test_detector_accounting.py --basetemp temp_pytest/week8_webcam_targeted",
+    "exit_code": 0,
+    "passed": 61,
+    "failed": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "warnings": 1,
+    "elapsed_seconds": 20.34,
+    "raw_log": {
+      "workspace_relative_path": ".tools/week8-webcam-targeted.log",
+      "sha256": "bd148c0cac598c7749e001627109cf1102f4b4a6f2111d3a6e9dde8f905809f3",
+      "log_mtime_asia_saigon": "2026-12-06T00:57:55+07:00"
+    },
+    "physical_webcam_tested": false,
+    "repository_evidence": {
+      "path": "deliverables/week8/validation/regression/targeted.txt",
+      "sha256": "85d225f002a91aa5c5e5b659cfac89fbf6723a3e99ddd5c800ab3ffbeb1daad7",
+      "transform": "Decoded original log to UTF-8 with LF and replaced local workspace/venv root prefixes. Test output, counts and skip reasons retained."
+    }
+  },
+  "full_local_regression": {
+    "command": "python -B -m pytest -q -ra tests -m \"not hardware and not external_service and not stability\" --basetemp <workspace>/.tools/week8-test-evidence/full-temp",
+    "exit_code": 0,
+    "passed": 789,
+    "failed": 0,
+    "skipped": 5,
+    "deselected": 4,
+    "warnings": 1,
+    "elapsed_seconds": 130.86,
+    "raw_log": {
+      "workspace_relative_path": ".tools/week8-test-evidence/full.log",
+      "sha256": "ff86a593d7dd70c6eff0d88e9a34c957fd8affe64fc3e864e984aba3183bf9ba",
+      "log_mtime_asia_saigon": "2026-12-06T01:00:33+07:00"
+    },
+    "skips": [
+      "tests\\test_domain_adaptation.py:289: Thiếu dữ liệu dfire hoặc vn_dataset để chạy test",
+      "tests\\test_domain_adaptation.py:278: Thư mục datasets/dfire không tồn tại trên môi trường",
+      "tests\\test_domain_adaptation.py:266: Thư mục datasets/dfire không tồn tại trên môi trường",
+      "tests\\test_week6_cohort.py:222: Symlink fixture unavailable: [WinError 1314] A required privilege is not held by the client: '<workspace>\\\\.tools\\\\week8-test-evidence\\\\full-temp\\\\test_top_level_manifest_and_sy0\\\\manifest.json' -> '<workspace>\\\\.tools\\\\week8-test-evidence\\\\full-temp\\\\test_top_level_manifest_and_sy0\\\\restricted\\\\manifest.json'",
+      "tests\\test_week6_infrastructure.py:45: Winning model file missing on local disk (pending transfer from GPU machine): <workspace>\\.tools\\week8-handover\\runs\\benchmarks\\week5_domain_adaptation\\final_gpu_handoff\\checkpoints\\strategy_c_best.pt"
+    ],
+    "deselected_tests": [
+      "tests/test_week7_integration.py::test_four_rtsp_streams_decode_and_run_detector",
+      "tests/test_week7_performance.py::test_measured_camera_inference_throughput[1]",
+      "tests/test_week7_performance.py::test_measured_camera_inference_throughput[4]",
+      "tests/test_week7_performance.py::test_measured_camera_inference_throughput[9]"
+    ],
+    "deselected_reason": "Opt-in real RTSP integration and 1/4/9 camera performance, covered separately by historical staging where applicable.",
+    "repository_evidence": {
+      "path": "deliverables/week8/validation/regression/broad.txt",
+      "sha256": "cdaaa8b3b289dd963cdfcf69c68b75ea57a97ca79e39a07df8ede4957fbb1d70",
+      "transform": "Decoded original log to UTF-8 with LF and replaced local workspace/venv root prefixes. Test output, counts and skip reasons retained."
+    }
+  },
+  "model_smoke": {
+    "exit_code": 0,
+    "raw_log": {
+      "workspace_relative_path": ".tools/week8-test-evidence/model-check.log",
+      "sha256": "f9c661d25bd73a9b6df0809dfe5ea625b8d3bcffc1a57fc7e2134e75ecba29c3",
+      "log_mtime_asia_saigon": "2026-12-06T00:59:40+07:00"
+    },
+    "docker": "BLOCKED_ENVIRONMENT",
+    "docker_config_check": "YAML, mount, requirements and health probe static inspection only"
+  },
+  "historical_benchmark_runtime_sha": "cd404ea4ff53fe6e0b9187ae1ac61168c1811839",
+  "historical_local_ci_sha": "1fb3ce73b31b7e07bb74cf6663431b2718498f78",
+  "remote_ci_for_candidate": "NOT_RUN",
+  "source_tree_digest": {
+    "sha256": "625a95b0b4d5c046d310113341ee6cf45c0ba85bdce8974dbdd586d6e29628d1",
+    "algorithm": "SHA-256 of UTF-8 base SHA followed by LF, then each modified source/test path in sort order, a TAB, its Git-clean blob ID, and LF. Other Python code and tests come from the base."
+  }
+}
