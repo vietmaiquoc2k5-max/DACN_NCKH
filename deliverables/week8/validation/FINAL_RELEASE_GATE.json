@@ -1,5 +1,6 @@
 {
   "source_sha": "1fb3ce73b31b7e07bb74cf6663431b2718498f78",
+  "document_head_sha": "521d01fd31aff0b028dda9fa3e3cf4365065d1bf",
   "base_main_sha": "5b0034aea227a8832ee8b84840d3a8f70a3d34b0",
   "tested_runtime_sha": "cd404ea4ff53fe6e0b9187ae1ac61168c1811839",
   "closure_branch": "week8/final-integration-closure",
@@ -26,11 +27,17 @@
   "operational_gates": {
     "docker": "BLOCKED_ENVIRONMENT",
     "mediamtx_staging_key": "REPLACED_VERIFIED_V6",
-    "mediamtx_production_retirement": "NOT_VERIFIED_PENDING_ADMIN_EVIDENCE",
+    "mediamtx_production_scope": "PRODUCTION_NOT_APPLICABLE",
+    "mediamtx_production_scope_evidence": "USER_CONFIRMED",
+    "mediamtx_local_unused_key_cleanup": "COMPLETED",
+    "mediamtx_local_old_key_usage": "NOT_FOUND_LOCALLY",
+    "mediamtx_external_member_devices": "NOT_VERIFIED",
     "history_remediation": "PENDING_DECISION",
     "telegram_phone_receipt": "USER_CONFIRMED",
     "demo_video": "PENDING_RECORDING",
-    "onnx_distribution_channel": "INTERNAL_ARCHIVE_VERIFIED_NOT_PUBLIC",
+    "onnx_distribution_channel": "INTERNAL_ARCHIVE_ZIP_READY_NOT_PUBLIC",
+    "onnx_drive_uploaded": false,
+    "onnx_cross_machine_verified": false,
     "tracked_diagnostic_logs_untrack": "PENDING_APPROVAL",
     "supervisor_signature": "PENDING"
   }

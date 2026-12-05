@@ -13,3 +13,9 @@ Rotation pending, tình trạng dùng khóa cũ chưa xác minh. 0/6 tệp có k
 ## V6
 
 Staging TLS và local restore 6/6 đã có bằng chứng. Quản trị viên vẫn phải xác nhận thu hồi/thay khóa và client trust ngoài staging. Chủ dữ liệu chưa duyệt công bố hoặc untrack. GPU theo luồng dưới mục tiêu trong phép đo RTSP mô phỏng. Soak chưa kết thúc tại snapshot, phone receipt chưa được phép. Xem [receipt V6](validation/V6_STAGING_EXECUTION_RECEIPT.json).
+
+## Final Integration Closure (`521d01fd`)
+
+1. **MediaMTX:** `PRODUCTION_NOT_APPLICABLE` (`USER_CONFIRMED`), `local_unused_key_cleanup = COMPLETED` (6 file `auto.key`/`auto.crt` không dùng đã xóa an toàn theo [MEDIAMTX_LOCAL_KEY_CLEANUP_RECEIPT.json](validation/MEDIAMTX_LOCAL_KEY_CLEANUP_RECEIPT.json)), máy local `NOT_FOUND_LOCALLY`; còn chờ thành viên khác kiểm tra máy cá nhân (`external_member_devices = NOT_VERIFIED`) và quyết định `history_remediation = PENDING_DECISION`.
+2. **ONNX nội bộ:** Đã tạo gói ZIP phân phối nội bộ (`D:\workspace\FIREWATCH_PRIVATE_ARCHIVE\firewatch-onnx-416-internal-v1.zip`, SHA-256 `ccfd2c3f19d9c1ff70554406578dda09785904ac51e231500594f2ece664fa25`, `drive_uploaded = false`, `cross_machine_verified = false`, không commit Git).
+3. **Môi trường & Nghiệm thu:** `Docker = BLOCKED_ENVIRONMENT`, `Demo = PENDING_RECORDING`, Telegram `USER_CONFIRMED` (thiếu biên nhận máy), `Gate = BLOCKED`, `phase_3_eligible = false`, `OP = PROVISIONAL`, `MT5 = PARTIAL`, và chữ ký GVHD đang chờ.

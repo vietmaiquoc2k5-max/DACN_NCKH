@@ -11,7 +11,7 @@
 | Tệp gốc cục bộ | SHA-256 | Phạm vi |
 |---|---|---|
 | best.pt | `b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f` | Demo tại baseline (tracked trong Git) |
-| firewatch-best-416.onnx | `4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18` | ONNX CPU (`12,157,476` B, `imgsz=416`), phân phối nội bộ tại `D:\workspace\FIREWATCH_PRIVATE_ARCHIVE\firewatch-onnx-416-internal-v1\`, không commit Git |
+| firewatch-best-416.onnx | `4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18` | ONNX CPU (`12,157,476` B, `imgsz=416`), gói ZIP nội bộ `D:\workspace\FIREWATCH_PRIVATE_ARCHIVE\firewatch-onnx-416-internal-v1.zip` (`10,548,205` B, SHA-256 `ccfd2c3f...`, `drive_uploaded=false`, `cross_machine_verified=false`), không commit Git |
 | yolo26n.pt | `9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef` | Provenance và quyền cần đối chiếu |
 | yolov8n.pt | `f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36` | Provenance và quyền cần đối chiếu |
 

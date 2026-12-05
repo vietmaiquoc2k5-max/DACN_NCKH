@@ -1,5 +1,6 @@
 {
   "source_sha": "1fb3ce73b31b7e07bb74cf6663431b2718498f78",
+  "document_revision_head": "521d01fd31aff0b028dda9fa3e3cf4365065d1bf",
   "audit_utc": "2026-12-05T16:25:03.1293826Z",
   "host_scope": {
     "scope": "local_windows_workstation_only",
@@ -78,6 +79,18 @@
   },
   "key_file_acls": {
     "D:\\workspace\\DACN_NCKH_week8_closure\\auto.key": [
+      "BUILTIN\\Administrators:(I)(F)",
+      "NT AUTHORITY\\SYSTEM:(I)(F)",
+      "NT AUTHORITY\\Authenticated Users:(I)(M)",
+      "BUILTIN\\Users:(I)(RX)"
+    ],
+    "D:\\workspace\\DACN_NCKH_week8_rc\\auto.key": [
+      "BUILTIN\\Administrators:(I)(F)",
+      "NT AUTHORITY\\SYSTEM:(I)(F)",
+      "NT AUTHORITY\\Authenticated Users:(I)(M)",
+      "BUILTIN\\Users:(I)(RX)"
+    ],
+    "D:\\workspace\\DACN_NCKH_week8_final\\auto.key": [
       "BUILTIN\\Administrators:(I)(F)",
       "NT AUTHORITY\\SYSTEM:(I)(F)",
       "NT AUTHORITY\\Authenticated Users:(I)(M)",

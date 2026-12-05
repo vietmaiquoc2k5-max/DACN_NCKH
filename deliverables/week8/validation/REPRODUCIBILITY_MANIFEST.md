@@ -35,7 +35,7 @@ Empirical test of `scripts/export_verified_onnx.py` on `best.pt`:
 
 ### Recommended Recovery Steps on Another Machine
 1. **Option A (Approved Internal Binary Package — Required for `OnnxCpuModel` without modifying `VERIFIED_EXPORT_SHA256`):**
-   - Obtain the internal package `D:\workspace\FIREWATCH_PRIVATE_ARCHIVE\firewatch-onnx-416-internal-v1\` (`firewatch-best-416.onnx`, `firewatch-best-416.onnx.sha256`, `requirements-onnx-lock.txt`, `verify_onnx_package.py`, `INSTALL_AND_VERIFY.md`; internal project members only, never commit `.onnx` to Git or publish publicly).
+   - Obtain the internal package `D:\workspace\FIREWATCH_PRIVATE_ARCHIVE\firewatch-onnx-416-internal-v1\` or ZIP `D:\workspace\FIREWATCH_PRIVATE_ARCHIVE\firewatch-onnx-416-internal-v1.zip` (`10,548,205` B, SHA-256 `ccfd2c3f19d9c1ff70554406578dda09785904ac51e231500594f2ece664fa25`, `drive_uploaded: false`, `cross_machine_verified: false`; internal project members only, never commit `.onnx`/`.zip` to Git or publish publicly).
    - Verify integrity and `CPUExecutionProvider` inference (see [ONNX_ARTIFACT_DISTRIBUTION_RECEIPT.json](ONNX_ARTIFACT_DISTRIBUTION_RECEIPT.json)):
      ```bash
      python verify_onnx_package.py

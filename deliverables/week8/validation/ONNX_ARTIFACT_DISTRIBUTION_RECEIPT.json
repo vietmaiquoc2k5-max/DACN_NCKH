@@ -1,5 +1,6 @@
 {
   "source_sha": "1fb3ce73b31b7e07bb74cf6663431b2718498f78",
+  "document_revision_head": "521d01fd31aff0b028dda9fa3e3cf4365065d1bf",
   "approval_scope": "INTERNAL_PROJECT_MEMBERS_ONLY",
   "public_distribution_approved": false,
   "committed_to_git": false,
@@ -22,22 +23,34 @@
         "sha256": "4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18"
       },
       "firewatch-best-416.onnx.sha256": {
-        "bytes": 90,
-        "sha256": "cb3df69150640552569f75021b675ffa074b82fa20599f7e3358a4e315ece902"
+        "bytes": 91,
+        "sha256": "25b3c5f23600106833a9c1c6c8baf24fd6337bd78389e8762f52611dc4309a48"
       },
       "requirements-onnx-lock.txt": {
-        "bytes": 196,
-        "sha256": "2e4920e0ee78d1a8a955eaea2baed8d384a1f7ae4c6bee752bc8f6e8e3118728"
+        "bytes": 197,
+        "sha256": "9d2285abe05c56684a7a21d0ff03f3df0f346fc7740794718c374cd8567ed596"
       },
       "verify_onnx_package.py": {
-        "bytes": 2642,
-        "sha256": "9831ff6b3b1849f7fa08030cdd6f02fc1f3cdbd03954771cfe3d6a4c45f637c8"
+        "bytes": 2643,
+        "sha256": "37efebd4dcd5e065782d28e94f10a36d7b38a808964531bb071580c3b9cb4661"
       },
       "INSTALL_AND_VERIFY.md": {
-        "bytes": 1689,
-        "sha256": "2cb28b5ed53edf13daae632f2db3ebfb11c01e058f69b66c68568a625ffa71c1"
+        "bytes": 1690,
+        "sha256": "80ad2819c22ac2ae33c66618661579d68c0da92f05fa9874ab27b2b3636c1442"
       }
     }
+  },
+  "internal_distribution_zip": {
+    "path": "D:\\workspace\\FIREWATCH_PRIVATE_ARCHIVE\\firewatch-onnx-416-internal-v1.zip",
+    "bytes": 10548205,
+    "sha256": "ccfd2c3f19d9c1ff70554406578dda09785904ac51e231500594f2ece664fa25",
+    "file_count": 5,
+    "integrity_test": "OK"
+  },
+  "transfer_status": {
+    "drive_uploaded": false,
+    "cross_machine_verified": false,
+    "public_upload": false
   },
   "clean_environment_recovery_test": {
     "python_version": "3.11.9",

@@ -1,6 +1,6 @@
 # MediaMTX Old Key Retirement Verification & Security Closure Report
 
-- **Source SHA:** `1fb3ce73b31b7e07bb74cf6663431b2718498f78`
+- **Source SHA (Audit):** `1fb3ce73b31b7e07bb74cf6663431b2718498f78` (`Document Head`: `521d01fd31aff0b028dda9fa3e3cf4365065d1bf`)
 - **Audit Time (UTC):** `2026-12-05T16:25:03.1293826Z`
 - **Historical Exposed Certificate SHA-256:** `49033b7da0365d4c726520f1895a2b76cacb451e579f027f52395ed0cf97cad6` (`cfb69aac`, removed from tree in `2354f627`)
 - **Private Key Inspection:** `false` (no private key content was read or printed)
@@ -36,12 +36,13 @@ Checked the local Windows workstation and all 4 project worktrees (`DACN_NCKH`, 
 - **RTSP Publish/Read:** 4-stream RTSP publish/read verified on `cd404ea4` (`7200.384s` soak, `0` H.264 errors, `0` MediaMTX discards; runtime unchanged at `1fb3ce73`).
 - **MediaMTX Security Unit Tests:** `pytest -v tests/test_week7_mediamtx_security.py` → `8 passed in 7.32s` (exit `0`).
 - **Git Hygiene:** `git ls-files "*.key" "*.crt"` is empty; `git check-ignore -v` confirms `auto.key`, `auto.crt`, and `.tools/` are ignored.
-- **Note on local untracked `auto.key`/`auto.crt`:** None match the exposed historical cert, and they are `.gitignore`d; however `DACN_NCKH_week8_closure\auto.key` inherits `BUILTIN\Users:(I)(RX)`. Removal of these local untracked `auto.*` files awaits explicit user authorization.
+- **Note on local untracked `auto.key`/`auto.crt` ACLs (`COMPLETED`):** All 6 unused local `auto.key`/`auto.crt` files (`DACN_NCKH_week8_closure`, `DACN_NCKH_week8_rc`, `DACN_NCKH_week8_final`, which inherited `BUILTIN\Users:(I)(RX)` and did not match `49033b7d...`) have been safely deleted with `Remove-Item -LiteralPath` under project manager authorization ([MEDIAMTX_LOCAL_KEY_CLEANUP_RECEIPT.json](MEDIAMTX_LOCAL_KEY_CLEANUP_RECEIPT.json)). Staging key/cert (`staging.key` / `staging.crt`) remain intact with least-privilege ACL (`NT AUTHORITY\SYSTEM:(I)(F)`, `THIENUI\thien:(I)(F)`).
 
 ---
 
-## 3. Verdict Distinction (`NOT_FOUND_LOCALLY` vs `OLD_KEY_USAGE_DISABLED`)
+## 3. Verdict Distinction (`PRODUCTION_NOT_APPLICABLE`, `NOT_FOUND_LOCALLY`, `UNVERIFIED_EXTERNAL_LOCAL_MACHINES`)
 
-- **`local_host_verdict`:** `NOT_FOUND_LOCALLY` — proven on this workstation and all 4 local worktrees.
-- **`global_retirement_verdict`:** `PENDING_HUMAN_CONFIRMATION` — local absence does **not** prove whether external machines, staging servers, or client devices ever deployed or pinned `49033b7d...`. Complete [MEDIAMTX_HUMAN_CONFIRMATION.md](MEDIAMTX_HUMAN_CONFIRMATION.md) before marking `OLD_KEY_USAGE_DISABLED` or `PRODUCTION_NOT_APPLICABLE`.
+- **`production_scope`:** `PRODUCTION_NOT_APPLICABLE` (`USER_CONFIRMED` — project manager confirmed MediaMTX was never deployed to any VPS, production server, or external system).
+- **`local_host_verdict`:** `NOT_FOUND_LOCALLY` — verified on this workstation and all 4 local worktrees.
+- **`other_local_machines_verdict`:** `UNVERIFIED_EXTERNAL_LOCAL_MACHINES` — local absence on this workstation does **not** auto-pass other team members' personal computers. Any teammate who ever ran MediaMTX locally must complete the checklist in [MEDIAMTX_HUMAN_CONFIRMATION.md](MEDIAMTX_HUMAN_CONFIRMATION.md).
 

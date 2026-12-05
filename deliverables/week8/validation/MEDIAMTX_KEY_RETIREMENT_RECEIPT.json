@@ -1,5 +1,6 @@
 {
   "source_sha": "1fb3ce73b31b7e07bb74cf6663431b2718498f78",
+  "document_revision_head": "521d01fd31aff0b028dda9fa3e3cf4365065d1bf",
   "audit_utc": "2026-12-05T16:25:03.1293826Z",
   "historical_exposed_certificate": {
     "introduced_commit": "cfb69aac",
@@ -8,9 +9,15 @@
     "private_key_content_read": false
   },
   "verdicts": {
+    "production_scope": "PRODUCTION_NOT_APPLICABLE",
+    "production_scope_basis": "USER_CONFIRMED",
     "local_host_verdict": "NOT_FOUND_LOCALLY",
     "staging_tls_verdict": "REPLACED_VERIFIED_V6",
-    "global_retirement_verdict": "PENDING_HUMAN_CONFIRMATION",
+    "other_local_machines_verdict": "UNVERIFIED_EXTERNAL_LOCAL_MACHINES",
+    "global_retirement_verdict": "PENDING_OTHER_LOCAL_MACHINES_CONFIRMATION",
+    "untracked_auto_key_acl_remediation": "RESOLVED_FILES_DELETED",
+    "local_unused_key_cleanup": "COMPLETED",
+    "external_member_devices": "NOT_VERIFIED",
     "history_remediation_verdict": "HISTORY_REMEDIATION_PENDING"
   },
   "evidence_summary": {
