@@ -16,7 +16,7 @@
   "runtime_status": {
     "docker": "BLOCKED",
     "soak_7200s_on_closure": "COMPLETED",
-    "telegram_phone_receipt": "NOT_VERIFIED_MOCK_ONLY",
+    "telegram_phone_receipt": "USER_CONFIRMED",
     "demo": "PENDING_RECORDING",
     "mediamtx_key_retirement": "PENDING_ADMIN_CONFIRMATION",
     "supervisor_signature": "PENDING"
@@ -236,7 +236,19 @@
     "path": "deliverables/week8/validation/CLOSURE_RAW_ARTIFACT_HASHES.json",
     "sha256": "c61315d8209b86c2649dbd07c922dce90ebb2384b031de1e4da6bf0062f2407a"
   },
-  "document_formats": {
+  "telegram_receipt_audit": {
+    "status": "USER_CONFIRMED",
+    "user_statement": "User confirmed real Telegram photo received within 5s",
+    "missing_evidence_fields": [
+      "event_id",
+      "camera_id",
+      "confirmed_timestamp",
+      "received_timestamp",
+      "latency_s"
+    ],
+    "mt5_impact": "MT5 remains PARTIAL; machine-verifiable receipt required for PASS"
+  },
+  "document_formats_history_2167f380": {
     "FINAL_SCIENTIFIC_REPORT.pdf": {
       "path": "deliverables/week8/FINAL_SCIENTIFIC_REPORT.pdf",
       "bytes": 77667,
@@ -257,6 +269,30 @@
       "path": "deliverables/week8/DEFENSE_PRESENTATION.pptx",
       "bytes": 37459,
       "sha256": "fe0849015829a106856e62d28d844e30eeb971522a42ae91b1bb3cca143e2231",
+      "slides": 8
+    }
+  },
+  "document_formats": {
+    "FINAL_SCIENTIFIC_REPORT.pdf": {
+      "path": "deliverables/week8/FINAL_SCIENTIFIC_REPORT.pdf",
+      "bytes": 77667,
+      "sha256": "9970b74d439198ffb0c7f33d44df4cfe5f320c5edbf8ba84bcda01387a06a1da"
+    },
+    "FINAL_SCIENTIFIC_REPORT.docx": {
+      "path": "deliverables/week8/FINAL_SCIENTIFIC_REPORT.docx",
+      "bytes": 40184,
+      "sha256": "77931606917ec3126d2717e16919e06a7f8f057bb9b9a8f406a1105df16152ba"
+    },
+    "IEEE_MANUSCRIPT.pdf": {
+      "path": "deliverables/week8/IEEE_MANUSCRIPT.pdf",
+      "bytes": 68945,
+      "sha256": "9a86f5973ac9cac6b6845382791b1cfbe25bc4fb4ebc9c5d0e5db7f5f98fc3c6",
+      "pages": 6
+    },
+    "DEFENSE_PRESENTATION.pptx": {
+      "path": "deliverables/week8/DEFENSE_PRESENTATION.pptx",
+      "bytes": 37512,
+      "sha256": "e1823d14e8db94e39994ba3b1f298054e18939a43610e06510e6cb17bf86ebea",
       "slides": 8
     }
   }
