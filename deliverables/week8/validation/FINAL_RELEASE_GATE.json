@@ -1,0 +1,38 @@
+{
+  "source_sha": "1fb3ce73b31b7e07bb74cf6663431b2718498f78",
+  "base_main_sha": "5b0034aea227a8832ee8b84840d3a8f70a3d34b0",
+  "tested_runtime_sha": "cd404ea4ff53fe6e0b9187ae1ac61168c1811839",
+  "closure_branch": "week8/final-integration-closure",
+  "verdicts": {
+    "technical_integration_readiness": "READY_FOR_PR_REVIEW",
+    "reproducibility_readiness": "PARTIAL",
+    "scientific_acceptance": "BLOCKED",
+    "public_release_readiness": "BLOCKED",
+    "supervisor_acceptance": "PENDING_SIGNATURE"
+  },
+  "scientific_constraints": {
+    "validation_gate": "BLOCKED",
+    "phase_3_eligible": false,
+    "operating_point": "PROVISIONAL",
+    "official_far": null,
+    "mt1_to_mt5_status": {
+      "MT1": "PARTIAL",
+      "MT2": "PARTIAL",
+      "MT3": "BLOCKED",
+      "MT4": "PARTIAL_PILOT_BELOW_THRESHOLD",
+      "MT5": "PARTIAL"
+    }
+  },
+  "operational_gates": {
+    "docker": "BLOCKED_ENVIRONMENT",
+    "mediamtx_staging_key": "REPLACED_VERIFIED_V6",
+    "mediamtx_production_retirement": "NOT_VERIFIED_PENDING_ADMIN_EVIDENCE",
+    "history_remediation": "PENDING_DECISION",
+    "telegram_phone_receipt": "USER_CONFIRMED",
+    "demo_video": "PENDING_RECORDING",
+    "onnx_distribution_channel": "INTERNAL_ARCHIVE_VERIFIED_NOT_PUBLIC",
+    "tracked_diagnostic_logs_untrack": "PENDING_APPROVAL",
+    "supervisor_signature": "PENDING"
+  }
+}
+

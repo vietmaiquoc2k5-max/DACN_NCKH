@@ -1,0 +1,72 @@
+{
+  "source_sha": "1fb3ce73b31b7e07bb74cf6663431b2718498f78",
+  "base_main_sha": "5b0034aea227a8832ee8b84840d3a8f70a3d34b0",
+  "tested_runtime_sha": "cd404ea4ff53fe6e0b9187ae1ac61168c1811839",
+  "runtime_diff_since_cd404ea4": {
+    "command": "git diff --stat cd404ea4..1fb3ce73 -- src/ best.pt",
+    "changed_files": 0,
+    "soak_and_benchmark_evidence_still_applicable": true,
+    "historical_broad_regression_cd404ea4": {
+      "passed": 781,
+      "skipped": 5,
+      "deselected": 4,
+      "failed": 0,
+      "errors": 0,
+      "exit_code": 0
+    }
+  },
+  "remote_github_actions": {
+    "head_sha": "1fb3ce73b31b7e07bb74cf6663431b2718498f78",
+    "total_count": 0,
+    "reason": ".github/workflows/ci.yml triggers on push/pull_request to main/master; PR not yet opened."
+  },
+  "local_suites_on_1fb3ce73": {
+    "note": "Counts are reported separately per suite without combining overlapping tests.",
+    "suite_a_ci_unittest_audit_poisson": {
+      "command": "python -m unittest tests/test_video_audit_and_consistency.py tests/test_poisson_ci.py -v",
+      "environment": "D:/workspace/DACN_NCKH_week8_final/.venv/Scripts/python.exe (Python 3.11.9)",
+      "exit_code": 0,
+      "ran": 66,
+      "passed": 66,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 7.899
+    },
+    "suite_b_ci_pytest_runtime_api_infra": {
+      "command": "pytest -v -rs tests/test_inference_admission.py tests/test_detector_accounting.py tests/test_onnx_cpu_backend.py tests/test_webcam_capture.py tests/test_week7_camera.py tests/test_week7_api.py tests/test_week6_infrastructure.py",
+      "environment": "D:/workspace/DACN_NCKH_week8_final/.venv/Scripts/python.exe + PYTHONPATH overlay",
+      "exit_code": 0,
+      "collected": 47,
+      "passed": 46,
+      "failed": 0,
+      "skipped": 1,
+      "deselected": 0,
+      "duration_s": 5.15,
+      "skip_reasons": [
+        "tests/test_week6_infrastructure.py:45: Winning model file missing on local disk (pending transfer from GPU machine): D:\\workspace\\DACN_NCKH_week8_closure\\runs\\benchmarks\\week5_domain_adaptation\\final_gpu_handoff\\checkpoints\\strategy_c_best.pt"
+      ]
+    },
+    "suite_c_targeted_tracker_db_gate": {
+      "command": "pytest -v -rs tests/test_camera_tracker_isolation.py tests/test_week7_database.py tests/test_validation_gate.py tests/test_scientific_validation_integrity.py",
+      "environment": "D:/workspace/DACN_NCKH_week8_final/.venv/Scripts/python.exe + PYTHONPATH overlay",
+      "exit_code": 0,
+      "collected": 54,
+      "passed": 54,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "duration_s": 4.41
+    },
+    "suite_d_ci_unittest_discover": {
+      "command": "python -m unittest discover tests -p \"test_*.py\" -v",
+      "environment": "D:/workspace/DACN_NCKH_week8_final/.venv/Scripts/python.exe (Python 3.11.9)",
+      "exit_code": 0,
+      "ran": 391,
+      "passed": 388,
+      "failed": 0,
+      "skipped": 3,
+      "duration_s": 93.042
+    }
+  }
+}
+

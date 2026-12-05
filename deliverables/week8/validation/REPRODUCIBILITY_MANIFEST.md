@@ -10,7 +10,7 @@ This manifest documents exact model artifacts, local storage permissions, cross-
 | Artifact | Location | Tracked in Git | Size (bytes) | SHA-256 |
 |---|---|---|---:|---|
 | PyTorch checkpoint (`best.pt`) | `best.pt` (repo root) | Yes | `6,229,802` | `b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f` |
-| ONNX CPU export (`firewatch-best-416.onnx`) | `D:\workspace\DACN_NCKH_week8_rc\temp_pytest\v6_export_runs_3643d511\firewatch-best-416.onnx` | **No** (not committed without approval; `.gitignore` ignores `temp_pytest/`) | `12,157,476` | `4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18` |
+| ONNX CPU export (`firewatch-best-416.onnx`) | `D:\workspace\FIREWATCH_PRIVATE_ARCHIVE\firewatch-onnx-416-internal-v1\firewatch-best-416.onnx` (sao lưu từ `D:\workspace\DACN_NCKH_week8_rc\temp_pytest\v6_export_runs_3643d511\firewatch-best-416.onnx`) | **No** (`.gitignore` ignores `*.onnx`; lưu trữ phân phối nội bộ) | `12,157,476` | `4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18` |
 
 ### NTFS Permissions & Sharing Status (`firewatch-best-416.onnx`)
 Checked via `icacls "D:\workspace\DACN_NCKH_week8_rc\temp_pytest\v6_export_runs_3643d511\firewatch-best-416.onnx"`:
@@ -34,10 +34,11 @@ Empirical test of `scripts/export_verified_onnx.py` on `best.pt`:
   - **Implication:** Re-exporting from `best.pt` on another machine produces a functionally equivalent ONNX graph (opset 17, `images [1,3,416,416]` -> `predictions [1,6,3549]`), **but is not byte-identical** to the staging-verified binary due to TorchScript/ONNX serialization differences.
 
 ### Recommended Recovery Steps on Another Machine
-1. **Option A (Exact Verified Binary — Required for `OnnxCpuModel` without modifying `VERIFIED_EXPORT_SHA256`):**
-   - Transfer `firewatch-best-416.onnx` via an approved release channel (e.g., private GitHub Release asset or verified local archive; never commit raw `.onnx` to Git without explicit approval).
-   - Verify integrity before running:
+1. **Option A (Approved Internal Binary Package — Required for `OnnxCpuModel` without modifying `VERIFIED_EXPORT_SHA256`):**
+   - Obtain the internal package `D:\workspace\FIREWATCH_PRIVATE_ARCHIVE\firewatch-onnx-416-internal-v1\` (`firewatch-best-416.onnx`, `firewatch-best-416.onnx.sha256`, `requirements-onnx-lock.txt`, `verify_onnx_package.py`, `INSTALL_AND_VERIFY.md`; internal project members only, never commit `.onnx` to Git or publish publicly).
+   - Verify integrity and `CPUExecutionProvider` inference (see [ONNX_ARTIFACT_DISTRIBUTION_RECEIPT.json](ONNX_ARTIFACT_DISTRIBUTION_RECEIPT.json)):
      ```bash
+     python verify_onnx_package.py
      python scripts/export_verified_onnx.py --verify-only /path/to/firewatch-best-416.onnx
      ```
 2. **Option B (Re-export from Tracked `best.pt`):**

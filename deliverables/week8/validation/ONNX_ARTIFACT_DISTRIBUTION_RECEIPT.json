@@ -1,0 +1,82 @@
+{
+  "source_sha": "1fb3ce73b31b7e07bb74cf6663431b2718498f78",
+  "approval_scope": "INTERNAL_PROJECT_MEMBERS_ONLY",
+  "public_distribution_approved": false,
+  "committed_to_git": false,
+  "reexported": false,
+  "hash_validation_bypassed": false,
+  "source_artifact": {
+    "path": "D:\\workspace\\DACN_NCKH_week8_rc\\temp_pytest\\v6_export_runs_3643d511\\firewatch-best-416.onnx",
+    "bytes": 12157476,
+    "sha256": "4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18"
+  },
+  "archive_package": {
+    "directory": "D:\\workspace\\FIREWATCH_PRIVATE_ARCHIVE\\firewatch-onnx-416-internal-v1",
+    "ntfs_acls": [
+      "NT AUTHORITY\\SYSTEM:(I)(F)",
+      "THIENUI\\thien:(I)(F)"
+    ],
+    "files": {
+      "firewatch-best-416.onnx": {
+        "bytes": 12157476,
+        "sha256": "4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18"
+      },
+      "firewatch-best-416.onnx.sha256": {
+        "bytes": 90,
+        "sha256": "cb3df69150640552569f75021b675ffa074b82fa20599f7e3358a4e315ece902"
+      },
+      "requirements-onnx-lock.txt": {
+        "bytes": 196,
+        "sha256": "2e4920e0ee78d1a8a955eaea2baed8d384a1f7ae4c6bee752bc8f6e8e3118728"
+      },
+      "verify_onnx_package.py": {
+        "bytes": 2642,
+        "sha256": "9831ff6b3b1849f7fa08030cdd6f02fc1f3cdbd03954771cfe3d6a4c45f637c8"
+      },
+      "INSTALL_AND_VERIFY.md": {
+        "bytes": 1689,
+        "sha256": "2cb28b5ed53edf13daae632f2db3ebfb11c01e058f69b66c68568a625ffa71c1"
+      }
+    }
+  },
+  "clean_environment_recovery_test": {
+    "python_version": "3.11.9",
+    "venv_type": "isolated_temporary_venv_deleted_after_check",
+    "packages": {
+      "pip": "26.3",
+      "setuptools": "84.2.1",
+      "onnxruntime": "1.23.2",
+      "numpy": "2.4.6"
+    },
+    "pip_check": "No broken requirements found.",
+    "command": "python D:\\workspace\\FIREWATCH_PRIVATE_ARCHIVE\\firewatch-onnx-416-internal-v1\\verify_onnx_package.py",
+    "status": "VERIFIED_AND_INFERRED",
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "input": {
+      "name": "images",
+      "shape": [1, 3, 416, 416]
+    },
+    "output": {
+      "name": "predictions",
+      "shape": [1, 6, 3549]
+    },
+    "infer_ms": 23.332,
+    "exit_code": 0
+  },
+  "firewatch_detector_integration_check": {
+    "detector": "src.detector.SharedFireSmokeDetector + src.onnx_cpu_model.OnnxCpuModel",
+    "model_path": "D:\\workspace\\FIREWATCH_PRIVATE_ARCHIVE\\firewatch-onnx-416-internal-v1\\firewatch-best-416.onnx",
+    "backend": "onnx-cpu",
+    "device": "CPU (ONNX Runtime CPUExecutionProvider)",
+    "names": {
+      "0": "SMOKE",
+      "1": "FIRE"
+    },
+    "inference_status": "InferenceStatus.COMPLETED",
+    "last_infer_ms": 24.14,
+    "exit_code": 0
+  }
+}
+

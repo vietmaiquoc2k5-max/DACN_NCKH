@@ -1,0 +1,131 @@
+{
+  "source_sha": "1fb3ce73b31b7e07bb74cf6663431b2718498f78",
+  "base_main_sha": "5b0034aea227a8832ee8b84840d3a8f70a3d34b0",
+  "artifacts": {
+    "best_pt": {
+      "path": "best.pt",
+      "tracked_in_git": true,
+      "bytes": 6229802,
+      "sha256": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f"
+    },
+    "firewatch_best_416_onnx": {
+      "verified_local_path": "D:\\workspace\\DACN_NCKH_week8_rc\\temp_pytest\\v6_export_runs_3643d511\\firewatch-best-416.onnx",
+      "internal_archive_path": "D:\\workspace\\FIREWATCH_PRIVATE_ARCHIVE\\firewatch-onnx-416-internal-v1\\firewatch-best-416.onnx",
+      "tracked_in_git": false,
+      "gitignore_rule": ".gitignore:384:*.onnx",
+      "distribution_status": "INTERNAL_ARCHIVE_VERIFIED_NOT_PUBLIC",
+      "bytes": 12157476,
+      "sha256": "4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18",
+      "ntfs_acls": [
+        "BUILTIN\\Administrators:(I)(F)",
+        "NT AUTHORITY\\SYSTEM:(I)(F)",
+        "NT AUTHORITY\\Authenticated Users:(I)(M)",
+        "BUILTIN\\Users:(I)(RX)"
+      ]
+    }
+  },
+  "verified_runtime_inference": {
+    "script": "scripts/export_verified_onnx.py --verify-only",
+    "detector_class": "src.detector.SharedFireSmokeDetector + src.onnx_cpu_model.OnnxCpuModel",
+    "hash_validation_bypassed": false,
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "names": {
+      "0": "SMOKE",
+      "1": "FIRE"
+    },
+    "raw_names": {
+      "0": "smoke",
+      "1": "fire"
+    },
+    "input_signature": [
+      {
+        "name": "images",
+        "shape": [1, 3, 416, 416]
+      }
+    ],
+    "output_signature": [
+      {
+        "name": "predictions",
+        "shape": [1, 6, 3549]
+      }
+    ],
+    "zero_frame_inference_status": "InferenceStatus.COMPLETED",
+    "zero_frame_detections_count": 0
+  },
+  "clean_environment_recovery": {
+    "python_version": "3.11.9",
+    "venv_type": "isolated_temporary_venv_deleted_after_check",
+    "installed_packages": {
+      "pip": "26.3",
+      "setuptools": "84.2.1",
+      "onnxruntime": "1.23.2",
+      "numpy": "2.4.6"
+    },
+    "pip_check": "No broken requirements found.",
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "output_shape": [1, 6, 3549],
+    "exit_code": 0
+  },
+  "fresh_reexport_probe": {
+    "command": "scripts/export_verified_onnx.py --export --weights best.pt",
+    "opset_version": 17,
+    "dynamo": false,
+    "output_bytes": 12098368,
+    "output_sha256": "1d3f2ff1fdfd3dd0e43ba2f57102c6d9ac4d8f1f5b0dc941de8bb1f0fd7259a2",
+    "byte_identical_to_verified": false,
+    "note": "Fresh export from best.pt is functionally equivalent in graph contract but not byte-identical; OnnxCpuModel enforces VERIFIED_EXPORT_SHA256, so cross-machine recovery requires distributing the exact verified binary via an approved release asset channel and running --verify-only."
+  },
+  "dependency_inventory": {
+    "minimum_constraints": {
+      "requirements_txt": [
+        "ultralytics>=8.0.0",
+        "lap>=0.5.12",
+        "customtkinter>=5.2.0",
+        "opencv-python>=4.8.0",
+        "requests>=2.31.0",
+        "pillow>=10.0.0",
+        "streamlit>=1.37.0",
+        "pandas>=2.0.0",
+        "numpy>=1.24.0",
+        "plotly>=5.18.0",
+        "pyyaml>=6.0",
+        "fastapi>=0.110.0",
+        "uvicorn[standard]>=0.27.0",
+        "python-dotenv>=1.0.0",
+        "pywebpush>=2.0.0"
+      ],
+      "requirements_onnx_txt": [
+        "onnxruntime==1.23.2",
+        "ultralytics==8.4.198",
+        "setuptools>=77.0.3"
+      ]
+    },
+    "tested_gpu_benchmark_lock_venv": {
+      "path": "D:/workspace/DACN_NCKH/.venv",
+      "pip_check": "No broken requirements found.",
+      "pinned_versions": {
+        "torch": "2.15.0",
+        "torchvision": "0.29.2",
+        "ultralytics": "8.4.198",
+        "ultralytics-platform": "0.1.102",
+        "ultralytics-thop": "2.2.4",
+        "lap": "0.5.13",
+        "numpy": "2.4.6",
+        "opencv-python": "5.0.0.93",
+        "pandas": "3.1.0",
+        "pillow": "13.0.0",
+        "plotly": "7.1.0",
+        "PyYAML": "6.0.3",
+        "requests": "2.34.2",
+        "setuptools": "84.2.1",
+        "streamlit": "1.66.1",
+        "uvicorn": "0.54.0"
+      }
+    }
+  }
+}
+
