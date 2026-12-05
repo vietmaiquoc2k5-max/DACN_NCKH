@@ -53,8 +53,13 @@
     },
     "E20": {
       "path": "deliverables/week8/validation/CLOSURE_INTEGRATION_RECEIPT.json",
-      "sha256": "93759a9a6d8c6497d95bc6d902bb10b06e6a143b33cd9d3fcd3891a933df49f4",
-      "scope": "final closure verification on week8/final-integration-closure (781 regression passed, 0 H.264 errors in 7200.38s soak, post-fix GPU & ONNX CPU benchmarks)"
+      "sha256": "6d7f92187cfde07a7f2a8ce33b382a669b59c8fab47c9733ac3fd29b64b46805",
+      "scope": "final handover on week8/final-integration-closure@cd404ea4 (781 regression passed, 0 H.264 errors in 7200.384s soak, post-fix GPU & ONNX CPU benchmarks, EXE smoke on cd404ea4)"
+    },
+    "E21": {
+      "path": "deliverables/week8/validation/CLOSURE_RAW_ARTIFACT_HASHES.json",
+      "sha256": "c61315d8209b86c2649dbd07c922dce90ebb2384b031de1e4da6bf0062f2407a",
+      "scope": "sanitized SHA-256 ledger for local-only raw artifacts under runs/benchmarks/week8_closure/"
     }
   },
   "gate": {

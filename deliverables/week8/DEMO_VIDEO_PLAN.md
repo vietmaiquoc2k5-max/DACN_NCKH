@@ -21,3 +21,21 @@ Demo vẫn PENDING_RECORDING. Dùng bốn nguồn tổng hợp từ staging, hi�
 ## V8 — chuẩn bị quay
 
 Giữ timeline 4 phút và trạng thái PENDING_RECORDING. EXE đã chạy dashboard loopback với DB riêng. Khi quay, hiển thị bản ứng viên ecd122bb7845 và phân biệt RTSP tổng hợp, ảnh Public Domain dùng kiểm parity và clip sự kiện được duyệt. Chứng thư staging V6 hết hạn 07/12/2026 lúc 18:44:48 giờ Việt Nam. Xác minh môi trường và chứng thư trước khi quay TLS. Kết quả GPU và soak lấy từ [biên nhận V8](validation/FINAL_DEPLOYMENT_RECEIPT.json). Chỉ thêm cảnh điện thoại khi đã có quyền gửi và biên nhận thực tế.
+
+## Checklist quay demo 3–5 phút & kiểm tra Telegram thật (`cd404ea4`)
+
+1. **Chuẩn bị môi trường cô lập:**
+   - Checkout nhánh `week8/final-integration-closure` tại `cd404ea4` (hoặc chạy `dist/FireWatch/FireWatch.exe` đã kiểm trên `cd404ea4`), dùng `FIREWATCH_DB_PATH` riêng (DB sạch), `YOLO_AUTOINSTALL=false`.
+   - Chuẩn bị tối đa 4 nguồn đã duyệt/làm mờ hoặc 4 luồng RTSP giả lập gắn nhãn `SIMULATED_RTSP`; giữ `Gate = BLOCKED` và `OP = PROVISIONAL` trên slide/mở đầu.
+2. **Timeline quay 3–5 phút (dự kiến 4:00):**
+   - `0:00–0:20`: Hiện SHA `cd404ea4`, nhánh `week8/final-integration-closure`, trạng thái `PARTIAL` / `Gate BLOCKED`.
+   - `0:20–0:55`: Mở dashboard ở trạng thái chưa kết nối (`MANUAL START`), chọn nguồn video đã làm mờ / `SIMULATED_RTSP`, bấm **Bắt đầu giám sát**.
+   - `0:55–1:45`: Chuyển lưới `1 / 4 / 9`, cho thấy bounding box frame-level và sự kiện sau `TemporalVerifier` (`SUSPECT` → `FIRE`), nhấn ACK/Dismiss trên lịch sử SQLite.
+   - `1:45–2:30`: Thử ngắt kết nối 1 nguồn (`cam1`) → hiển thị `RECONNECTING` → khôi phục `CONNECTED` (không sinh cảnh báo giả sau `Disconnect`).
+   - `2:30–3:20`: Trình bày cảnh báo ảnh + vị trí (mặc định gắn nhãn `MOCK` nếu chưa cấp quyền gửi thật).
+   - `3:20–4:00`: Đối chiếu số liệu thực đo từ `CLOSURE_INTEGRATION_RECEIPT.json` (`21.036 FPS` chậm nhất trong soak `7200.384s`, `0` lỗi H.264, `20.74–20.97 FPS` GPU, `10.65–10.86 FPS` ONNX CPU) và nêu rõ các blocker còn lại.
+3. **Checklist kiểm tra nhận ảnh Telegram thật (chỉ thực hiện khi người dùng cấp quyền & token/chat_id):**
+   - Nạp `TELEGRAM_BOT_TOKEN` và `TELEGRAM_CHAT_ID` qua biến môi trường (tuyệt đối không lưu vào file/repo hoặc quay lộ màn hình).
+   - Kích hoạt 1 sự kiện xác nhận trong môi trường staging, ghi lại 2 mốc thời gian độc lập: `t_confirmed_utc` (trên log hệ thống) và `t_phone_received_utc` (ảnh chụp màn hình điện thoại nhận được ảnh kèm bbox), tính độ trễ $\Delta t = t_{\text{phone}} - t_{\text{confirmed}} \le 5\text{s}$.
+   - Che thông tin cá nhân/chat_id trước khi đính kèm ảnh chụp màn hình vào hồ sơ.
+4. **Hậu kiểm sau quay:** Chạy `ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 <demo.mp4>` (bảo đảm 180–300 giây) và tính `Get-FileHash <demo.mp4> -Algorithm SHA256`.

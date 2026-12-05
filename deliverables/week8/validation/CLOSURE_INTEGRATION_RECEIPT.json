@@ -3,7 +3,7 @@
   "v8_commit": "4dab524f8d5e3fea88fd473a4c9000d4c30196ea",
   "merge_base": "ecd122bb78457f517f8189c6a81011d122296990",
   "closure_branch": "week8/final-integration-closure",
-  "tested_sha": "b8309c891855db2647cf06e2cc2a5a4c2845ffd2",
+  "tested_sha": "cd404ea4ff53fe6e0b9187ae1ac61168c1811839",
   "closure_diff_sha256": "29ec79ebf14b4a1205ee5394e53cf521ffe93f88259b4229ed8f42b863fc700a",
   "checkpoint_sha256": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f",
   "scheduler": "Unified InferenceAdmission (FIFO max_waiting=16, cancel_event support) inside SharedFireSmokeDetector.acquire_inference_slot/release_inference_slot + CameraStreamWorker start-to-start pacing",
@@ -219,5 +219,45 @@
     "receipt_sha256": "4eafd3f9d6bac2d605f705de7831783f1b072ab013502a54d4aa70e8a181f7e0",
     "soak_log_sha256": "1490d6a54691e5b77d3029fa7512934cfce699a3e058eda828af2f4cf36c76dd",
     "mediamtx_log_sha256": "e524381253e6afc11acc43cbf1581477376d6369f34a5d607c25d921fd51b9f2"
+  },
+  "exe_cd404ea4": {
+    "status": "VERIFIED_LOOPBACK_DASHBOARD",
+    "exe_sha256": "f7213bd91a8f93eb710b20717e5c1a380e7d6c5b811bb5addc9cc9133d97f462",
+    "exe_bytes": 74865482,
+    "server_http": 200,
+    "dashboard_frames": 41,
+    "script_success": true,
+    "sqlite_exists": true,
+    "children_stopped": true,
+    "build_log_sha256": "20a74d3643b0a32d921693a49c24149345f85717503d85418c0bfb44621ef2d3",
+    "runtime_log_sha256": "96843bde0e4496af6f4bf8192da5c1e98c71d5a886df185f391685f1e10f05a7"
+  },
+  "raw_artifact_hashes": {
+    "path": "deliverables/week8/validation/CLOSURE_RAW_ARTIFACT_HASHES.json",
+    "sha256": "c61315d8209b86c2649dbd07c922dce90ebb2384b031de1e4da6bf0062f2407a"
+  },
+  "document_formats": {
+    "FINAL_SCIENTIFIC_REPORT.pdf": {
+      "path": "deliverables/week8/FINAL_SCIENTIFIC_REPORT.pdf",
+      "bytes": 77667,
+      "sha256": "92d1121968e7e5df506d0472b1992ee33bdbaf2e37bbb10481961090cc8be059"
+    },
+    "FINAL_SCIENTIFIC_REPORT.docx": {
+      "path": "deliverables/week8/FINAL_SCIENTIFIC_REPORT.docx",
+      "bytes": 40184,
+      "sha256": "e72a40a6821934b947eccd825a4ea0eb9dc610b51bd8aa788f72d25168cdd166"
+    },
+    "IEEE_MANUSCRIPT.pdf": {
+      "path": "deliverables/week8/IEEE_MANUSCRIPT.pdf",
+      "bytes": 68945,
+      "sha256": "9a86f5973ac9cac6b6845382791b1cfbe25bc4fb4ebc9c5d0e5db7f5f98fc3c6",
+      "pages": 6
+    },
+    "DEFENSE_PRESENTATION.pptx": {
+      "path": "deliverables/week8/DEFENSE_PRESENTATION.pptx",
+      "bytes": 37459,
+      "sha256": "fe0849015829a106856e62d28d844e30eeb971522a42ae91b1bb3cca143e2231",
+      "slides": 8
+    }
   }
 }
