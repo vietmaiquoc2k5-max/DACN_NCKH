@@ -38,6 +38,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.config import (
     SOURCE_TYPES,
     get_available_model_choices,
+    get_available_random_test_videos,
     get_available_test_videos,
     mask_rtsp_credentials,
     normalize_droidcam_source,
@@ -3584,7 +3585,7 @@ def render_camera_management_page() -> None:
         if (source_filter == "Tất cả" or config.source_type == source_filter)
         and (not search_text or search_text in f"{config.cam_id} {config.name}".casefold())
     ]
-    random_test_videos = list(dict.fromkeys(get_available_test_videos().values()))
+    random_test_videos = get_available_random_test_videos()
     row_widths = [1.25, 1.05, 0.9, 0.9, 0.75, 0.65, 0.95, 1.05]
     header_cells = st.columns(row_widths, gap="small")
     for column, label in zip(
@@ -3633,7 +3634,7 @@ def render_camera_management_page() -> None:
                     "🎲 Video random",
                     key=f"v3_random_test_video_{config.cam_id}",
                     help=(
-                        "Gán video test ngẫu nhiên; camera đang chạy sẽ tiếp tục chạy bằng video mới, "
+                        "Chọn video ngẫu nhiên trong thư mục random/; camera đang chạy sẽ tiếp tục chạy bằng video mới, "
                         "camera đang dừng sẽ chờ lệnh bắt đầu giám sát."
                     ),
                     disabled=not random_test_videos,
@@ -3684,7 +3685,7 @@ def render_camera_management_page() -> None:
     if not filtered_configs:
         st.info("Không tìm thấy camera theo bộ lọc hiện tại.")
     if not random_test_videos:
-        st.caption("Chưa tìm thấy video kiểm thử có sẵn để gán ngẫu nhiên.")
+        st.caption("Thư mục random/ chưa có video để gán ngẫu nhiên.")
 
     with st.expander("＋ Thêm camera", expanded=False):
         new_name = st.text_input("Tên camera", value="Khu vực mới", key="v3_new_camera_name")
@@ -4265,8 +4266,8 @@ _visible_preview_ids = visible_preview_ids(
     normalize_preview_layout_count(st.session_state.get("preview_layout_count")),
 )
 _selected_camera_count = len(_visible_preview_ids)
-_refresh_floor = {1: 0.15, 2: 0.20, 4: 0.30, 6: 0.40, 9: 0.50}.get(
-    _selected_camera_count, 0.20
+_refresh_floor = {1: 0.10, 2: 0.15, 4: 0.30, 6: 0.40, 9: 0.50}.get(
+    _selected_camera_count, 0.15
 )
 _selected_camera_running = any(
     cid in cam_system.workers and cam_system.workers[cid].running

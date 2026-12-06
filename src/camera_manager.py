@@ -881,7 +881,11 @@ class CameraStreamWorker:
             admission = self.inference_admission
             admission_acquired = False
             if admission is not None:
-                admission_acquired = admission.acquire(cancel_event=self.stop_event)
+                # The shared detector serves camera workers one at a time. Keep
+                # the FIFO ticket long enough for slower multi-camera workloads;
+                # no frame backlog is stored, since the latest frame is read
+                # only after this worker receives its turn.
+                admission_acquired = admission.acquire(timeout=2.0, cancel_event=self.stop_event)
                 if not admission_acquired:
                     if self.running:
                         with self.lock:
@@ -1988,7 +1992,7 @@ class MultiCameraManager:
             self.settings.frame_skip = 1
             self.settings.target_fps_per_cam = 30
             self.settings.jpeg_quality = 90
-            self.settings.ui_refresh_sec = 0.3
+            self.settings.ui_refresh_sec = 0.1
         else:
             mode = "Balanced"
             self.settings.imgsz = 416

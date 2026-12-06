@@ -224,6 +224,9 @@ class CameraConfig:
 def get_available_test_videos() -> Dict[str, str]:
     """Liệt kê danh sách các file video kiểm thử có sẵn trên ổ đĩa để người dùng chủ động chọn khi test cam."""
     videos: Dict[str, str] = {}
+    for rel in get_available_random_test_videos():
+        videos[f"🎲 [Random] {Path(rel).name} ({rel})"] = rel
+
     vn_dir = PROJECT_ROOT / "videovietnam"
     if vn_dir.exists():
         for p in sorted(vn_dir.glob("*.mp4")):
@@ -270,6 +273,20 @@ def get_available_test_videos() -> Dict[str, str]:
                 videos[f"📤 [Đã tải lên] {p.name}"] = rel
 
     return videos
+
+
+def get_available_random_test_videos() -> List[str]:
+    """Liệt kê video trong thư mục random để nút test chọn ngẫu nhiên."""
+    random_dir = PROJECT_ROOT / "random"
+    if not random_dir.is_dir():
+        return []
+
+    supported_extensions = {".mp4", ".avi", ".mov", ".mkv"}
+    return [
+        f"random/{path.name}"
+        for path in sorted(random_dir.iterdir(), key=lambda item: item.name.casefold())
+        if path.is_file() and path.suffix.lower() in supported_extensions
+    ]
 
 
 def get_default_9_cameras(auto_assign_videos: bool = True) -> List[CameraConfig]:
