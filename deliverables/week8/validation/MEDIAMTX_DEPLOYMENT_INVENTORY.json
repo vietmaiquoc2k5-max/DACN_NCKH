@@ -1,0 +1,104 @@
+{
+  "source_sha": "1fb3ce73b31b7e07bb74cf6663431b2718498f78",
+  "document_revision_head": "521d01fd31aff0b028dda9fa3e3cf4365065d1bf",
+  "audit_utc": "2026-12-05T16:25:03.1293826Z",
+  "host_scope": {
+    "scope": "local_windows_workstation_only",
+    "worktrees_scanned": [
+      "D:\\workspace\\DACN_NCKH",
+      "D:\\workspace\\DACN_NCKH_week8_closure",
+      "D:\\workspace\\DACN_NCKH_week8_rc",
+      "D:\\workspace\\DACN_NCKH_week8_final"
+    ],
+    "external_hosts_or_cloud_inspected": false
+  },
+  "historical_exposed_certificate_fingerprint_sha256": "49033b7da0365d4c726520f1895a2b76cacb451e579f027f52395ed0cf97cad6",
+  "running_processes": [],
+  "windows_services": [],
+  "docker_status": "DOCKER_NOT_INSTALLED",
+  "listening_ports_checked": [8554, 8322, 8888, 8889, 9997],
+  "active_listeners": [],
+  "environment_overrides_mtx": [],
+  "windows_certificate_stores_checked": [
+    "Cert:\\CurrentUser\\Root",
+    "Cert:\\CurrentUser\\My",
+    "Cert:\\LocalMachine\\Root",
+    "Cert:\\LocalMachine\\My"
+  ],
+  "windows_certificate_store_hits": 0,
+  "tracked_config_and_source_references_to_historical_fingerprint": 0,
+  "local_untracked_certificates_inspected": [
+    {
+      "path": "D:\\workspace\\DACN_NCKH_week8_closure\\auto.crt",
+      "sha256": "75055f1d27175b5b4120f2e0f25c57119659770490b2db41ca1e4b64cdb90411",
+      "subject": "CN=mediamtx",
+      "not_before_utc": "2026-12-03T14:32:26.0000000Z",
+      "not_after_utc": "2036-11-30T14:32:26.0000000Z",
+      "matches_historical": false
+    },
+    {
+      "path": "D:\\workspace\\DACN_NCKH_week8_rc\\auto.crt",
+      "sha256": "c0811685845786c3c940249e676ebdce978b51a752380a6837744ffa01b61bc9",
+      "subject": "CN=mediamtx",
+      "not_before_utc": "2026-11-30T11:44:50.0000000Z",
+      "not_after_utc": "2036-11-27T11:44:50.0000000Z",
+      "matches_historical": false
+    },
+    {
+      "path": "D:\\workspace\\DACN_NCKH_week8_final\\auto.crt",
+      "sha256": "6c2ed49bb050261fd24c88364f3cc4cd6eb86fca640025343493dc05cfca558b",
+      "subject": "CN=mediamtx",
+      "not_before_utc": "2026-12-03T08:08:16.0000000Z",
+      "not_after_utc": "2036-11-30T08:08:16.0000000Z",
+      "matches_historical": false
+    },
+    {
+      "path": "D:\\workspace\\DACN_NCKH_week8_rc\\temp_pytest\\v6_staging_3643d511\\secrets\\staging.crt",
+      "sha256": "b50de70411263c73ddbc8e25d0a51859781fcaeb3ee1d2b989479d819885cc21",
+      "subject": "CN=firewatch-loopback-v6",
+      "not_before_utc": "2026-11-30T11:39:48.0000000Z",
+      "not_after_utc": "2026-12-07T11:44:48.0000000Z",
+      "matches_historical": false
+    }
+  ],
+  "staging_loopback_config": {
+    "path": "D:\\workspace\\DACN_NCKH_week8_rc\\temp_pytest\\v6_staging_3643d511\\mediamtx-loopback.yml",
+    "rtsp_address": "127.0.0.1:62884",
+    "rtsps_address": "127.0.0.1:62885",
+    "rtsp_encryption": "optional",
+    "rtsp_server_cert": "D:/workspace/DACN_NCKH_week8_rc/temp_pytest/v6_staging_3643d511/secrets/staging.crt",
+    "rtsp_server_key": "D:/workspace/DACN_NCKH_week8_rc/temp_pytest/v6_staging_3643d511/secrets/staging.key"
+  },
+  "gitignore_verification": {
+    "tracked_key_or_crt_files": [],
+    "check_ignore_matches": [
+      ".gitignore:374:auto.key",
+      ".gitignore:375:auto.crt",
+      ".gitignore:14:.tools/"
+    ]
+  },
+  "key_file_acls": {
+    "D:\\workspace\\DACN_NCKH_week8_closure\\auto.key": [
+      "BUILTIN\\Administrators:(I)(F)",
+      "NT AUTHORITY\\SYSTEM:(I)(F)",
+      "NT AUTHORITY\\Authenticated Users:(I)(M)",
+      "BUILTIN\\Users:(I)(RX)"
+    ],
+    "D:\\workspace\\DACN_NCKH_week8_rc\\auto.key": [
+      "BUILTIN\\Administrators:(I)(F)",
+      "NT AUTHORITY\\SYSTEM:(I)(F)",
+      "NT AUTHORITY\\Authenticated Users:(I)(M)",
+      "BUILTIN\\Users:(I)(RX)"
+    ],
+    "D:\\workspace\\DACN_NCKH_week8_final\\auto.key": [
+      "BUILTIN\\Administrators:(I)(F)",
+      "NT AUTHORITY\\SYSTEM:(I)(F)",
+      "NT AUTHORITY\\Authenticated Users:(I)(M)",
+      "BUILTIN\\Users:(I)(RX)"
+    ],
+    "D:\\workspace\\DACN_NCKH_week8_rc\\temp_pytest\\v6_staging_3643d511\\secrets\\staging.key": [
+      "NT AUTHORITY\\SYSTEM:(I)(F)",
+      "THIENUI\\thien:(I)(F)"
+    ]
+  }
+}

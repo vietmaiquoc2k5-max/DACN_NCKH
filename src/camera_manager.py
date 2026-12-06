@@ -357,7 +357,8 @@ def open_opencv_capture(
                             break
                         if got_frame and black_backend is None:
                             black_backend = b
-                        cap.release()
+                        if cap is not None:
+                            cap.release()
                         cap = None
                 except Exception as ex:
                     last_err = str(ex)
@@ -388,8 +389,12 @@ def open_opencv_capture(
             cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
             return cap, False, ""
         except Exception as e:
-            return None, False, f"Lỗi mở Webcam #{idx}: {e}"
-
+            if cap is not None:
+                try:
+                    cap.release()
+                except Exception:
+                    pass
+            return None, False, f"Webcam #{idx} open failed: {e}"
     if s_type in ("IP_CAMERA", "DROIDCAM") or raw_src.lower().startswith(("rtsp://", "rtsps://", "http://", "https://", "rtmp://")):
         masked = mask_rtsp_credentials(raw_src)
         if not raw_src:
@@ -876,7 +881,7 @@ class CameraStreamWorker:
             admission = self.inference_admission
             admission_acquired = False
             if admission is not None:
-                admission_acquired = admission.acquire()
+                admission_acquired = admission.acquire(cancel_event=self.stop_event)
                 if not admission_acquired:
                     if self.running:
                         with self.lock:
@@ -902,6 +907,9 @@ class CameraStreamWorker:
                     continue
 
             try:
+                if not self.running or self.paused or self.status != "CONNECTED":
+                    continue
+
                 # Take the frame only after our FIFO turn so another camera's
                 # inference cannot leave this worker processing a stale frame.
                 with self.lock:
@@ -1328,15 +1336,17 @@ class CameraStreamWorker:
                     self.latest_jpeg_b64 = jpeg_b64
                     self.preview_rgb_frame = rgb_img
 
-                # Điều tiết tốc độ đọc theo target_fps_per_cam (tránh Windows timer 15.6ms penalty khi đã đủ thời gian)
-                target_fps = max(1, int(self.settings.target_fps_per_cam))
-                target_period = 1.0 / float(target_fps)
-                elapsed = time.perf_counter() - loop_start
-                remain = target_period - elapsed
-                if remain > 0.002:
-                    time.sleep(remain)
-                else:
-                    time.sleep(0.0005)
+                # Pace local video files, but read live sources immediately so
+                # RTSP/Webcam readers do not fall behind their input streams.
+                if is_file:
+                    target_fps = max(1, int(self.settings.target_fps_per_cam))
+                    target_period = 1.0 / float(target_fps)
+                    elapsed = time.perf_counter() - loop_start
+                    remain = target_period - elapsed
+                    if remain > 0.002:
+                        time.sleep(remain)
+                    else:
+                        time.sleep(0.0005)
 
         except Exception as e:
             safe_err = mask_rtsp_credentials(str(e))[:50]

@@ -1,8 +1,164 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><title>FireWatch — Slide bảo vệ</title><style>body{margin:0;background:#111827;color:#f6f7fb;font:clamp(16px,2.3vw,30px)/1.45 system-ui,sans-serif;scroll-snap-type:y mandatory}section{min-height:100vh;box-sizing:border-box;padding:10vh 10vw;display:grid;align-content:center;scroll-snap-align:start}h1{font-size:clamp(36px,5.7vw,90px);margin:0}h2{font-size:clamp(24px,3.1vw,50px);font-weight:600;color:#fbbf24;margin:1vh 0 4vh}li{margin:0.6em 0}section:nth-child(even){background:#19263b}@media print{@page{size:landscape;margin:0}body{print-color-adjust:exact}section{min-height:100vh;break-after:page}section:last-child{break-after:auto}}</style><main><section><h1>FireWatch</h1><h2>Phát hiện sớm khói và lửa từ camera giám sát</h2><ul><li>Bảo vệ đề tài NCKH · 2026</li><li>Trạng thái nghiệm thu nghiên cứu: PARTIAL</li></ul></section>
-<section><h1>Từ frame đến sự kiện</h1><h2>Mỗi cấp kết quả phục vụ một quyết định khác nhau</h2><ul><li>RTSP / webcam / file → detector → ByteTrack → xác nhận theo thời gian</li><li>Sự kiện → dashboard, lịch sử và kênh cảnh báo</li><li>Hộp trên một frame chưa đủ để tính Event Recall.</li></ul></section>
-<section><h1>Dữ liệu và Ground Truth</h1><h2>Tách theo video và kiểm tra chéo mốc thời gian</h2><ul><li>D-Fire cho mô hình gốc. CCTV Việt Nam dùng cho thích nghi miền.</li><li>GT do người chấm trên clip đã pin. Âm tính dùng số giờ admissible.</li><li>Gate: BLOCKED. OP: PROVISIONAL. Nguồn E01–E03.</li></ul></section>
-<section><h1>Kết quả giảm cảnh báo giả</h1><h2>57,39% giảm FAR trong phạm vi lịch sử</h2><ul><li>58,4511/h, CI 95% 53,0003–64,3103 và delay trung bình 2,13 s.</li><li>Event-instance recall 0,7143, F1 0,7576. Video recall 0,9583 là cấp khác.</li><li>Số liệu E03, validation + exposure lịch sử.</li></ul></section>
-<section><h1>Thích nghi miền</h1><h2>Replay cải thiện trên pilot và chưa đạt MT4</h2><ul><li>Full fine-tune, freeze backbone và replay 20% được so cùng pilot seed 42.</li><li>Replay: VN +1,58 điểm, D-Fire −3,05 điểm mAP50.</li><li>Mục tiêu: VN +≥5 điểm, giảm D-Fire ≤2 điểm. Nguồn E04/E05.</li></ul></section>
-<section><h1>Đa camera</h1><h2>Đo luồng chậm nhất để thấy camera bị tụt FPS</h2><ul><li>4 file local: 5,05 FPS CUDA và 1,39 FPS CPU ở luồng chậm nhất trung bình.</li><li>Cần ≥4 RTSP, backend phù hợp và ≥2 giờ soak để đánh giá staging.</li><li>Cần receipt ảnh đến điện thoại ≤5 giây sau xác nhận. Nguồn E04/E06.</li></ul></section>
-<section><h1>Demo</h1><h2>Nguồn chỉ mở khi người dùng kết nối</h2><ul><li>Gán tệp đã làm mờ, kết nối, nhìn hộp và lịch sử, dừng.</li><li>Thử bố cục 1/4/9. Gắn nhãn cảnh giả lập nếu sử dụng.</li><li>Xem kế hoạch quay và hướng dẫn tái lập trong gói bàn giao.</li></ul></section>
-<section><h1>Mốc nghiệm thu tiếp theo</h1><h2>Ba việc cần xác nhận</h2><ul><li>Chốt timeline, GT và cohort âm tính trước khi mở gate khoa học.</li><li>Lấy raw receipt theo SHA và đo staging trên nhánh ứng viên.</li><li>Giảng viên duyệt báo cáo, quyền công bố và phạm vi phát hành.</li></ul></section></main></html>
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FireWatch — Slide bảo vệ</title>
+<style>
+body{margin:0;background:#111827;color:#f6f7fb;font:clamp(16px,2.1vw,28px)/1.4 system-ui,sans-serif;scroll-snap-type:y mandatory}
+section{min-height:100vh;box-sizing:border-box;padding:7vh 8vw;display:grid;align-content:center;scroll-snap-align:start}
+section:nth-child(even){background:#19263b}
+h1{font-size:clamp(36px,5.2vw,80px);line-height:1.08;margin:0}
+h2{font-size:clamp(23px,2.9vw,42px);line-height:1.2;color:#fbbf24;margin:.35em 0 .7em;font-weight:600}
+ul{padding-inline-start:1.35em;margin:0}
+li{margin:.45em 0}
+table{width:100%;border-collapse:collapse;font-size:clamp(15px,1.75vw,24px);font-variant-numeric:tabular-nums;line-height:1.27}
+th,td{padding:.54em .65em;text-align:left;vertical-align:middle;border-bottom:1px solid #5d6d83;overflow-wrap:normal}
+th{background:#26364e;color:#fbbf24}
+tbody tr:nth-child(odd){background:#1b2940}
+.footnote{font-size:clamp(15px,1.55vw,21px);color:#d1d5db;margin:.55em 0 0}
+@media(max-width:620px){section{padding:6vh 5vw}table{line-height:1.25}th,td{padding:.38em .25em;overflow-wrap:anywhere}}
+@media print{@page{size:13.333in 7.5in;margin:0}body{print-color-adjust:exact}section{height:7.5in;min-height:0;padding:.45in .7in;break-after:page}section:last-child{break-after:auto}}
+</style></head><body><main>
+<section id="slide-1" aria-labelledby="title-1">
+<h1 id="title-1">FireWatch</h1>
+<h2 id="subtitle-1">Phát hiện sớm khói và lửa từ camera giám sát</h2>
+<ul>
+<li>Bảo vệ đề tài NCKH · 2026</li>
+<li>Hệ thống hỗ trợ người trực xác minh cảnh báo và tra lại sự kiện.</li>
+<li>Trạng thái nghiệm thu nghiên cứu · PARTIAL</li>
+</ul>
+</section>
+<section id="slide-2" aria-labelledby="title-2">
+<h1 id="title-2">Từ frame đến sự kiện</h1>
+<h2 id="subtitle-2">Xác nhận theo thời gian trên từng camera</h2>
+<ul>
+<li>RTSP / webcam / file → detector → ByteTrack → xác nhận theo thời gian.</li>
+<li>Sự kiện đã xác nhận → SQLite → dashboard, lịch sử và kênh cảnh báo.</li>
+<li>mAP đo dự đoán theo frame. Event Recall đo sự kiện khớp Ground Truth.</li>
+</ul>
+</section>
+<section id="slide-3" aria-labelledby="title-3">
+<h1 id="title-3">Dữ liệu và Ground Truth</h1>
+<h2 id="subtitle-3">Tách theo video và kiểm tra chéo mốc thời gian</h2>
+<ul>
+<li>D-Fire dùng cho mô hình gốc. CCTV Việt Nam dùng cho thích nghi miền.</li>
+<li>Manifest VN có 3.121 dòng trên 143 ID video. 1.361 dòng mang cờ đã review trong bảng trạng thái riêng.</li>
+<li>Cohort của gate đạt 0/5 sự kiện dương tính đồng thuận, 0/13 video âm tính duyệt và 0/5 giờ âm tính hợp lệ.</li>
+</ul>
+</section>
+<section id="slide-4" aria-labelledby="title-4">
+<h1 id="title-4">So sánh detector</h1>
+<h2 id="subtitle-4">D-Fire test lịch sử · trung bình ± độ lệch chuẩn mẫu</h2>
+<table aria-labelledby="subtitle-4"><colgroup>
+<col style="width:27%">
+<col style="width:17%">
+<col style="width:28%">
+<col style="width:28%">
+</colgroup><thead><tr>
+<th scope="col">Detector</th>
+<th scope="col">Seed / run</th>
+<th scope="col">mAP50</th>
+<th scope="col">mAP50–95</th>
+</tr></thead><tbody>
+<tr><td>YOLOv8n</td><td>3</td><td>0,7674 ± 0,0019</td><td>0,4361 ± 0,0068</td></tr>
+<tr><td>YOLO11n</td><td>2</td><td>0,7683 ± 0,0008</td><td>0,4434 ± 0,0015</td></tr>
+</tbody></table>
+<p class="footnote">B1 luật màu/chuyển động và B2 MobileNetV3 có báo cáo riêng với tập và phép đo khác nhau.</p>
+<p class="footnote">Đã có 2 kiến trúc / 5 run. Đề cương yêu cầu so sánh ≥4 detector.</p>
+</section>
+<section id="slide-5" aria-labelledby="title-5">
+<h1 id="title-5">Xác nhận theo thời gian</h1>
+<h2 id="subtitle-5">PROVISIONAL · FAR lịch sử giảm 57,39%</h2>
+<ul>
+<li>58,4511 cảnh báo giả/giờ trên 7,2026 giờ lịch sử. CI 95% của FAR là 53,0003–64,3103/giờ.</li>
+<li>Event Recall 0,7143 · Precision 0,8065 · F1 0,7576 · delay trung bình 2,13 giây.</li>
+<li>Scientific Gate BLOCKED. Exposure hợp lệ bằng 0 giờ, nên FAR chính thức chưa xác định. Chưa chạy test với OP khóa.</li>
+</ul>
+</section>
+<section id="slide-6" aria-labelledby="title-6">
+<h1 id="title-6">Thích nghi miền</h1>
+<h2 id="subtitle-6">Pilot seed 42 · điểm phần trăm mAP50 so với baseline</h2>
+<table aria-labelledby="subtitle-6"><colgroup>
+<col style="width:48%">
+<col style="width:25%">
+<col style="width:27%">
+</colgroup><thead><tr>
+<th scope="col">Chiến lược</th>
+<th scope="col">Δ VN</th>
+<th scope="col">Δ D-Fire</th>
+</tr></thead><tbody>
+<tr><td>Full fine-tune</td><td>−0,12</td><td>−4,02</td></tr>
+<tr><td>Freeze backbone</td><td>−0,54</td><td>−2,60</td></tr>
+<tr><td>Freeze + replay 20% D-Fire</td><td>+1,58</td><td>−3,05</td></tr>
+</tbody></table>
+<p class="footnote">Mục tiêu: VN tăng ≥5 điểm và D-Fire giảm ≤2 điểm.</p>
+<p class="footnote">Pilot dưới ngưỡng. Lineage và đánh giá video còn cần bằng chứng.</p>
+</section>
+<section id="slide-7" aria-labelledby="title-7">
+<h1 id="title-7">Benchmark 4 RTSP</h1>
+<h2 id="subtitle-7">MediaMTX staging · FPS xử lý của luồng chậm nhất</h2>
+<table aria-labelledby="subtitle-7"><colgroup>
+<col style="width:42%">
+<col style="width:20%">
+<col style="width:20%">
+<col style="width:18%">
+</colgroup><thead><tr>
+<th scope="col">Backend</th>
+<th scope="col">Nguồn 30 FPS</th>
+<th scope="col">Nguồn 15 FPS</th>
+<th scope="col">Mục tiêu</th>
+</tr></thead><tbody>
+<tr><td>RTX 3060 Laptop GPU FP16</td><td>20,74–20,97</td><td>12,85–12,87</td><td>≥15 FPS</td></tr>
+<tr><td>ONNX Runtime CPU</td><td>10,65–10,72</td><td>10,74–10,86</td><td>≥5 FPS</td></tr>
+</tbody></table>
+<p class="footnote">Ba lượt mỗi tải, khoảng 60 giây đo/lượt. GPU đạt ngưỡng tại nguồn 30 FPS.</p>
+<p class="footnote">Receipt closure · runtime cd404ea4. ONNX dùng CPUExecutionProvider.</p>
+</section>
+<section id="slide-8" aria-labelledby="title-8">
+<h1 id="title-8">Soak test staging</h1>
+<h2 id="subtitle-8">7.200,384 giây · 21,036 FPS ở luồng chậm nhất</h2>
+<ul>
+<li>4 RTSP · RTX 3060 Laptop GPU FP16. SQLite quick_check=ok, worker dừng sạch.</li>
+<li>0 lỗi H.264 và 0 discard do MediaMTX slow-reader. Pipeline ghi 64.027–64.287 frame drop/luồng.</li>
+<li>Detector p95 15,20–16,37 ms. End-to-end p95 lấy mẫu 47 ms. RAM đỉnh 1,92 GB, VRAM 433 MiB.</li>
+<li>Kết quả của cấu hình staging đã đo. Docker chưa được xác minh.</li>
+</ul>
+</section>
+<section id="slide-9" aria-labelledby="title-9">
+<h1 id="title-9">Tổng hợp MT1–MT5</h1>
+<h2 id="subtitle-9">Trạng thái nghiệm thu theo đề cương</h2>
+<table aria-labelledby="subtitle-9"><colgroup>
+<col style="width:24%">
+<col style="width:19%">
+<col style="width:57%">
+</colgroup><thead><tr>
+<th scope="col">Mục tiêu</th>
+<th scope="col">Trạng thái</th>
+<th scope="col">Bằng chứng và phần còn mở</th>
+</tr></thead><tbody>
+<tr><td>MT1 · Dữ liệu</td><td>PARTIAL</td><td>Có manifest và review. Cohort của gate còn thiếu.</td></tr>
+<tr><td>MT2 · Detector</td><td>PARTIAL</td><td>2 kiến trúc / 5 run. Ma trận yêu cầu ≥4 detector.</td></tr>
+<tr><td>MT3 · Temporal</td><td>BLOCKED</td><td>Kết quả lịch sử PROVISIONAL. Chưa có FAR chính thức.</td></tr>
+<tr><td>MT4 · Thích nghi</td><td>PARTIAL</td><td>Đã đo pilot một seed. Các chiến lược dưới ngưỡng.</td></tr>
+<tr><td>MT5 · Hệ thống</td><td>PARTIAL</td><td>Có benchmark RTSP và soak. Docker chưa xác minh.</td></tr>
+</tbody></table>
+<p class="footnote">Telegram DEFERRED_BY_USER. Tiêu chí ảnh tới điện thoại ≤5 giây chưa nghiệm thu.</p>
+</section>
+<section id="slide-10" aria-labelledby="title-10">
+<h1 id="title-10">Demo</h1>
+<h2 id="subtitle-10">Kịch bản trình diễn đa camera và lịch sử sự kiện</h2>
+<ul>
+<li>Chọn nguồn đã được duyệt, bấm Connect, chuyển bố cục 1/4/9 và kiểm tra Disconnect.</li>
+<li>Hiển thị phát hiện khói/lửa, xác nhận theo thời gian và lịch sử sự kiện.</li>
+<li>Bản quay 180–300 giây chờ thành viên thực hiện theo kịch bản. Ghi rõ nếu dùng nguồn giả lập.</li>
+</ul>
+</section>
+<section id="slide-11" aria-labelledby="title-11">
+<h1 id="title-11">Kết luận và bàn giao</h1>
+<h2 id="subtitle-11">Dùng kết quả staging để trình bày bản PARTIAL</h2>
+<ul>
+<li>Đã đo bốn luồng RTSP và soak hơn hai giờ trên cấu hình staging đã ghi nhận.</li>
+<li>Cần hoàn tất xác nhận GT, exposure và các đối chứng trước khi nghiệm thu khoa học.</li>
+<li>Chốt gói trên máy nhận, hoàn thành video demo và xin GVHD xác nhận phạm vi bàn giao.</li>
+</ul>
+</section>
+</main></body></html>

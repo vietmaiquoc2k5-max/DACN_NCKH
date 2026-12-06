@@ -1,5 +1,16 @@
 # FireWatch — Bàn giao Tuần 8
 
+## Gói bàn giao nội bộ Tuần 8
+
+Nhánh nguồn `week8/final-integration-closure`, base `f07ce6838dfe420ce11df3a881add24dbf56e491`. Bản hoàn thiện là working tree trên base này và chưa có commit riêng. Ghi SHA thực tế của commit khi được duyệt trước khi ghi hình hoặc bàn giao. Các mốc V3, V8 và closure bên dưới là lịch sử.
+
+1. Cài môi trường, xác minh SHA-256 model và chạy dashboard theo [README](../../README.md).
+2. Mở **Quản lý camera**, nhập chỉ số thiết bị webcam hoặc gán nguồn file/RTSP được duyệt. Lưu cấu hình rồi bấm **Kết nối** ở màn hình giám sát. Dùng một DB staging mới.
+3. Kiểm [biên nhận test bản hoàn thiện](validation/HANDOVER_REGRESSION.json), [manifest](RELEASE_FILE_MANIFEST.csv) và [quy tắc đối chiếu](validation/REPRODUCIBILITY_MANIFEST.md).
+4. Chuẩn bị [video bảo vệ](DEMO_VIDEO_PLAN.md) và [phiếu GVHD](SUPERVISOR_ACCEPTANCE.md). Duyệt quyền sử dụng học liệu trước khi chia sẻ.
+
+`cd404ea4ff53fe6e0b9187ae1ac61168c1811839` là runtime quy chiếu cho benchmark/soak lịch sử. `1fb3ce73b31b7e07bb74cf6663431b2718498f78` là SHA của receipt CI cục bộ lịch sử. Xem receipt tương ứng khi trích số. Scientific Gate `BLOCKED`, OP `PROVISIONAL`, FAR chính thức chưa xác định, Telegram `DEFERRED_BY_USER`, Docker `BLOCKED_ENVIRONMENT`.
+
 Bản bàn giao nội bộ chuẩn bị ngày 30/11/2026 cho mốc 07–13/12/2026. Baseline kỹ thuật `fix-4@0275afeb5456428fe88ea9ca71021404f7ad8a67`. Trạng thái khoa học **PARTIAL**. Đọc [sổ bằng chứng](EVIDENCE_REGISTRY.md), [báo cáo](FINAL_SCIENTIFIC_REPORT.md) và [phiếu nghiệm thu](SUPERVISOR_ACCEPTANCE.md).
 
 - [Bản thảo tiếng Anh IEEEtran 6 trang](IEEE_MANUSCRIPT.pdf), [nguồn LaTeX](IEEE_MANUSCRIPT.tex) và [kiểm tra biên dịch](validation/IEEE_COMPLIANCE_REPORT.md). Bản đọc nội bộ tiếng Việt [PDF](IEEE_PAPER_DRAFT.pdf) và [HTML](IEEE_PAPER_DRAFT.html) được lưu để đối chiếu.
@@ -51,3 +62,10 @@ Xem [trạng thái đóng sự cố và phát hành](SECURITY_AND_RELEASE_CLOSUR
 4. Đối với bộ đo cục bộ, dùng harness có hash trong receipt, FFmpeg với H.264 320×240, MediaMTX loopback, checkpoint đúng hash, RTX 3060 Laptop, PyTorch 2.7.1+cu126 và FP16, imgsz 416. Dùng các mode full, model-only, soak theo thứ tự và run ID khác nhau trong thư mục runs/benchmarks/week8_v8. Mode soak dùng 4 luồng và 7.200 giây sau warm-up. Mỗi lượt ma trận 30 giây warm-up và ≥60 giây đo, mỗi workload lặp ba lần. Không chạy workload cạnh tranh.
 5. Chạy pip install -r requirements-onnx.txt trong môi trường Python riêng. Chọn export ONNX đã kiểm hash bằng FIREWATCH_MODEL_PATH trỏ tới tệp .onnx, giữ imgsz 416. Đường chọn này dùng CPUExecutionProvider tường minh và từ chối tệp sai hash.
 6. Đọc [CSV tổng hợp](validation/MULTICAMERA_PERFORMANCE_RESULTS.csv) cùng raw được định vị bằng hash trong biên nhận. Các bản raw loopback, DB và clip sinh trong staging không thuộc gói công bố. Biên nhận MT5 vẫn PARTIAL. Duyệt quyền footage, parity, backend, soak và Telegram thật trước công bố.
+
+## Final Integration Closure
+
+- Bản tích hợp cuối trên nhánh `week8/final-integration-closure` (`b8309c89` + bản sửa H.264/regression) lưu tại [CLOSURE_INTEGRATION_RECEIPT.json](validation/CLOSURE_INTEGRATION_RECEIPT.json), [CLOSURE_BENCHMARK_RESULTS.csv](validation/CLOSURE_BENCHMARK_RESULTS.csv), và bản làm sạch V8 tại [WEEK8_V8_SANITIZED_BENCHMARKS.csv](validation/WEEK8_V8_SANITIZED_BENCHMARKS.csv).
+- Đã hoàn tất regression (`781 passed, 0 failed`), khắc phục lỗi slow-reader H.264 (`0` lỗi trong soak `7.200,38s`), và đo lại 4 RTSP GPU (`20.74–20.97 FPS`) / ONNX CPU (`10.65–10.86 FPS`).
+- **Phân phối nội bộ ONNX CPU (`firewatch-best-416.onnx`):** Binary chuẩn (`12,157,476` B, SHA-256 `4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18`) được sao lưu tại thư mục lưu trữ nội bộ `D:\workspace\FIREWATCH_PRIVATE_ARCHIVE\firewatch-onnx-416-internal-v1\` (không commit trực tiếp `.onnx` lên Git, không công khai). Biên nhận khôi phục & inference `CPUExecutionProvider` lưu tại [ONNX_ARTIFACT_DISTRIBUTION_RECEIPT.json](validation/ONNX_ARTIFACT_DISTRIBUTION_RECEIPT.json); kiểm tra lại bằng `python scripts/export_verified_onnx.py --verify-only <path>`.
+- Giữ nguyên trạng thái: `Gate BLOCKED`, `phase_3_eligible=false`, `OP PROVISIONAL`, `official_far = null`, `MT5 PARTIAL`, `Docker BLOCKED_ENVIRONMENT`, `Demo PENDING_RECORDING`, và Telegram phone receipt `USER_CONFIRMED` (chưa có biên nhận máy kiểm chứng).

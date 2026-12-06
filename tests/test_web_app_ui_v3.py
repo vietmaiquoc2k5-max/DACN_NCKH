@@ -1,6 +1,9 @@
 import socket
+import time
 from pathlib import Path
+from unittest.mock import Mock
 
+import numpy as np
 import pytest
 from streamlit.testing.v1 import AppTest
 from streamlit.testing.v1.element_tree import ButtonGroup
@@ -30,6 +33,21 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
     monkeypatch.setenv("FIREWATCH_DB_PATH", str(tmp_path / "ui_v3_alerts.db"))
     monkeypatch.setenv("FIREWATCH_MODEL_PATH", "best.pt")
     monkeypatch.setenv("WEB_PUSH_ENABLED", "false")
+    captures = {index: Mock() for index in (7, 8)}
+
+    def read_frame():
+        time.sleep(0.02)
+        return True, np.full((32, 32, 3), 80, dtype=np.uint8)
+
+    for capture in captures.values():
+        capture.isOpened.return_value = True
+        capture.read.side_effect = read_frame
+
+    def open_capture(index, backend):
+        return captures.get(index)
+
+    capture_open = Mock(side_effect=open_capture)
+    monkeypatch.setattr(camera_manager.cv2, "VideoCapture", capture_open)
     synthetic_video = str(tmp_path / "synthetic_test_video.mp4")
     monkeypatch.setattr(
         app_config,
@@ -85,6 +103,7 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
     ]
     assert len(instances) == 1
     manager = instances[0]
+    capture_open.assert_not_called()
     manager_id = id(manager)
     workers = {camera_id: id(worker) for camera_id, worker in manager.workers.items()}
     assert all(not worker.running for worker in manager.workers.values())
@@ -131,6 +150,9 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
             app.run()
 
         if page == "Quản lý camera":
+            app.selectbox(key="v3_new_camera_type").set_value("WEBCAM").run()
+            assert not app.exception, [exception.message for exception in app.exception]
+            capture_open.assert_not_called()
             edit_button = next(widget for widget in app.button if widget.label == "Chỉnh sửa")
             edit_button.click().run()
             for section in ("Vị trí & bản đồ", "Nâng cao", "Thông tin cơ bản"):
@@ -140,6 +162,17 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
                 camera_section.set_value(section)
                 app.run()
                 assert not app.exception, [exception.message for exception in app.exception]
+            app.selectbox(key="v3_source_type_CAM-01").set_value("WEBCAM").run()
+            assert not app.exception, [exception.message for exception in app.exception]
+            capture_open.assert_not_called()
+            app.number_input(key="v3_webcam_index_CAM-01").set_value(7)
+            app.button(key="v3_save_basic_CAM-01").click().run()
+            assert not app.exception, [exception.message for exception in app.exception]
+            assert manager.workers["CAM-01"].config.webcam_index == 7
+            app.radio(key="v3_camera_section_CAM-01").set_value("Nâng cao").run()
+            assert not app.exception, [exception.message for exception in app.exception]
+            assert "v3_test_connection_CAM-01" not in [button.key for button in app.button]
+            capture_open.assert_not_called()
 
         if page == "Cài đặt hệ thống":
             for section in (
@@ -165,3 +198,44 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
 
     assert not start_calls
     assert all(not worker.running for worker in manager.workers.values())
+    capture_open.assert_not_called()
+
+    manager.update_camera_source("CAM-02", "Webcam 8", "8", source_type="WEBCAM", webcam_index=8)
+    cameras = {camera_id: manager.workers[camera_id] for camera_id in ("CAM-01", "CAM-02")}
+    app.multiselect(key="preview_cams").set_value(list(cameras)).run()
+    capture_open.assert_not_called()
+
+    try:
+        for camera_id, worker in cameras.items():
+            action = app.button(key=f"monitor_camera_action_{camera_id}")
+            assert action.label == "Kết nối"
+            action.click().run()
+            assert not app.exception, [exception.message for exception in app.exception]
+            deadline = time.monotonic() + 5
+            while worker.get_snapshot()["status"] != "CONNECTED" and time.monotonic() < deadline:
+                time.sleep(0.01)
+            assert worker.get_snapshot()["status"] == "CONNECTED"
+
+        assert [call.args[0] for call in capture_open.call_args_list] == [7, 8]
+        assert cameras["CAM-01"].tracker is not cameras["CAM-02"].tracker
+        assert cameras["CAM-01"].verifier is not cameras["CAM-02"].verifier
+        threads = {camera_id: (worker.thread, worker.infer_thread) for camera_id, worker in cameras.items()}
+        for layout_count in (1, 4, 9):
+            app.session_state["preview_layout_count"] = layout_count
+            app.run()
+            assert not app.exception, [exception.message for exception in app.exception]
+            assert app.session_state["preview_layout_count"] == layout_count
+            assert all((worker.thread, worker.infer_thread) == threads[camera_id]
+                       for camera_id, worker in cameras.items())
+        assert capture_open.call_count == 2
+
+        action = app.button(key="monitor_camera_action_CAM-01")
+        assert action.label == "Ngắt kết nối"
+        action.click().run()
+        assert not app.exception, [exception.message for exception in app.exception]
+        assert cameras["CAM-01"].get_snapshot()["status"] == "DISCONNECTED"
+        captures[7].release.assert_called_once_with()
+        captures[8].release.assert_not_called()
+        assert cameras["CAM-02"].running
+    finally:
+        manager.close()

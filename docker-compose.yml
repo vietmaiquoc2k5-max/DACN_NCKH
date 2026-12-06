@@ -5,7 +5,8 @@ services:
     env_file: .env
     environment:
       FIREWATCH_DB_PATH: /data/alerts.db
-      FIREWATCH_MODEL_PATH: /models/firewatch.pt
+      FIREWATCH_MODEL_PATH: /models/${FIREWATCH_MODEL_FILENAME:-firewatch.pt}
+      FIREWATCH_API_PORT: "8000"
       FIREWATCH_API_HOST: 0.0.0.0
       FIREWATCH_ALLOWED_ORIGINS: ${FIREWATCH_ALLOWED_ORIGINS:-http://localhost:8501,http://127.0.0.1:8501}
     ports:
@@ -14,7 +15,12 @@ services:
     volumes:
       - firewatch-data:/data
       - firewatch-snapshots:/app/alerts
-      - ${FIREWATCH_MODEL_HOST_PATH:?Set FIREWATCH_MODEL_HOST_PATH to a local checkpoint}:/models/firewatch.pt:ro
+      - type: bind
+        source: ${FIREWATCH_MODEL_HOST_PATH:?Set FIREWATCH_MODEL_HOST_PATH to a local checkpoint}
+        target: /models/${FIREWATCH_MODEL_FILENAME:-firewatch.pt}
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       mediamtx:
         condition: service_started

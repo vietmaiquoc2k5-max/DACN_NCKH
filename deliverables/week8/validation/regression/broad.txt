@@ -1,0 +1,25 @@
+........................................................................ [  9%]
+...................s.ss................................................. [ 18%]
+........................................................................ [ 27%]
+........................................................................ [ 36%]
+........................................................................ [ 45%]
+........................................................................ [ 54%]
+........................................................................ [ 63%]
+........................................................................ [ 72%]
+........................................................................ [ 81%]
+...................s............................s....................... [ 90%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+============================== warnings summary ===============================
+src\week7_api.py:72
+  <workspace>\.tools\week8-handover\src\week7_api.py:72: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.11/migration/
+    @validator("latitude", "longitude", pre=True)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_domain_adaptation.py:289: Thiếu dữ liệu dfire hoặc vn_dataset để chạy test
+SKIPPED [1] tests\test_domain_adaptation.py:278: Thư mục datasets/dfire không tồn tại trên môi trường
+SKIPPED [1] tests\test_domain_adaptation.py:266: Thư mục datasets/dfire không tồn tại trên môi trường
+SKIPPED [1] tests\test_week6_cohort.py:222: Symlink fixture unavailable: [WinError 1314] A required privilege is not held by the client: '<workspace>\\.tools\\week8-test-evidence\\full-temp\\test_top_level_manifest_and_sy0\\manifest.json' -> '<workspace>\\.tools\\week8-test-evidence\\full-temp\\test_top_level_manifest_and_sy0\\restricted\\manifest.json'
+SKIPPED [1] tests\test_week6_infrastructure.py:45: Winning model file missing on local disk (pending transfer from GPU machine): <workspace>\.tools\week8-handover\runs\benchmarks\week5_domain_adaptation\final_gpu_handoff\checkpoints\strategy_c_best.pt
+789 passed, 5 skipped, 4 deselected, 1 warning in 130.86s (0:02:10)

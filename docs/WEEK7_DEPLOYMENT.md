@@ -48,12 +48,13 @@ dispatcher has alerts disabled.
 
 ## Docker and MediaMTX simulation
 
-1. Set `FIREWATCH_MODEL_HOST_PATH` in `.env` to an existing local checkpoint path.
-   Compose mounts it read-only at `/models/firewatch.pt`; the image does not assume
-   a repository-root `best.pt`.
-2. Set `.env` values for the API token, RTSP allowlist, origins, and optional
-   Telegram integration. Then run `docker compose config`, followed by
-   `docker compose up --build`.
+1. Set `FIREWATCH_MODEL_HOST_PATH` in `.env` to a verified checkpoint. Compose
+   mounts it read-only as `/models/firewatch.pt` by default. For the approved
+   ONNX CPU export set `FIREWATCH_MODEL_FILENAME=firewatch-best-416.onnx`.
+2. Use a staging-only `.env` and project name. See the
+   [Docker commands and readiness checks](../README.md#kiểm-checkpoint-và-chạy-docker-staging).
+   Open the dashboard before checking the embedded API. For the ONNX smoke run,
+   require `status=ok`, `model.loaded=true` and `model.backend=onnx-cpu`.
 3. The dashboard listens on 8501 and embedded API on 8000. MediaMTX listens on
    8554. SQLite data and snapshots use named volumes. Compose binds these ports
    to localhost by default; for remote access, put the dashboard behind an

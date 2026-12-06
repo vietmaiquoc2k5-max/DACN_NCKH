@@ -1,23 +1,36 @@
 # Kịch bản quay demo FireWatch
 
-**PENDING_RECORDING.** Dự kiến 4:00. Ghi SHA và bối cảnh ở cảnh mở đầu.
+**PENDING_RECORDING.** Dự kiến 4 phút. Dùng ứng viên bàn giao trên nhánh `week8/final-integration-closure`. Base `f07ce683` là mốc chuẩn bị. Hiển thị kết quả `git rev-parse HEAD` của commit được nhóm duyệt trước khi quay, cùng SHA-256 model. Benchmark lịch sử quy chiếu `cd404ea4`.
 
-| Thời gian dự kiến | Hình | Lời thuyết minh |
-|---|---|---|
-| 0:00–0:20 | Màn hình tiêu đề và SHA rút gọn | FireWatch phát hiện khói/lửa theo frame và xác nhận theo thời gian. |
-| 0:20–0:50 | Dashboard chưa kết nối, gán file đã làm mờ, bấm kết nối | Nguồn được chủ động mở từ giao diện. |
-| 0:50–1:30 | Clip được phép có khói/lửa, hộp phát hiện và lịch sử | Hộp frame và sự kiện là hai cấp kết quả. Chỉ minh họa cảnh báo nếu phiên quay thực sự tạo được. |
-| 1:30–2:05 | Clip âm tính và bố cục 1/4/9, có thể dùng dữ liệu mock ghi nhãn | Một demo âm tính không đủ để tính FAR. Ô trống không phải luồng camera đang chạy. |
-| 2:05–2:40 | Lịch sử SQLite và ACK/dismiss | Đọc cùng event ID và camera, xác nhận trạng thái sau refresh. |
-| 2:40–3:20 | Ảnh và vị trí trong notifier mock. Cảnh điện thoại chỉ khi được phép | Gắn nhãn mock. Với điện thoại thật, ghi thời điểm xác nhận và thời điểm nhận, che thông tin cá nhân. |
-| 3:20–4:00 | FPS từng luồng, dừng và slide giới hạn | Ghi số thực đo cùng backend. Đánh dấu rõ file replay, RTSP giả lập hay camera thật. Nêu gate BLOCKED và OP PROVISIONAL. |
+## Chuẩn bị chạy
 
-Checklist trước ghi hình: checkout cô lập, video được duyệt, DB riêng, chặn đường gửi thật, che URI/token/GPS, đóng app ngoài. Checklist sau ghi hình: rà từng cảnh và âm thanh, ghi SHA video/checkpoint và thông số quay, xuất MP4 theo quy định trường. Dùng nhãn “minh họa” ở các cảnh mock. Kịch bản đã soạn, chưa có bản ghi hoặc biên nhận diễn tập.
+1. Mở bản checkout nội bộ đã chốt. Cài môi trường và kiểm checkpoint theo [README](../../README.md).
+2. Đặt DB riêng và mở dashboard localhost. Ví dụ PowerShell:
 
-## Chuẩn bị ghi V6
+   ```powershell
+   git rev-parse HEAD
+   Get-FileHash .\best.pt -Algorithm SHA256
+   $env:FIREWATCH_DB_PATH = Join-Path ([IO.Path]::GetTempPath()) ("firewatch-demo-" + [guid]::NewGuid() + ".db")
+   $env:FIREWATCH_MODEL_PATH = (Resolve-Path .\best.pt).Path
+   $env:YOLO_AUTOINSTALL = "false"
+   .venv\Scripts\python.exe -m streamlit run web_app.py --server.address 127.0.0.1
+   ```
 
-Demo vẫn PENDING_RECORDING. Dùng bốn nguồn tổng hợp từ staging, hiển thị nhãn SIMULATED_RTSP. Quay startup rồi Connect, chọn lưới 4, ngắt và reconnect một nguồn, ACK/lịch sử SQLite, Disconnect. Nếu cần sự kiện minh họa, dùng event fixture và ghi rõ synthetic/mock; không minh họa như detector đã nhận ra cháy thật. Chèn số đo luồng chậm nhất cùng backend và cảnh báo ngưỡng GPU chưa đạt. Ảnh điện thoại chờ đích và giờ được duyệt; trong bản quay demo nội bộ có thể trình bày mock với nhãn rõ. Không chụp credentials, host riêng, tọa độ hoặc nhãn GT. Khi có các clip đã duyệt, dựng 3–5 phút theo timeline trên rồi dùng ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 và SHA-256. Chưa có file demo đã quay.
+3. Chọn clip được phép sử dụng, đã che nhận diện. Nếu dùng MediaMTX replay, ghi nhãn `SIMULATED_RTSP`. Dùng môi trường quay không cấu hình đích gửi cảnh báo thật. Telegram `DEFERRED_BY_USER`.
 
-## V8 — chuẩn bị quay
+| Thời gian dự kiến | Nội dung quay |
+|---|---|
+| 0:00–0:20 | Tiêu đề, SHA, tên backend và trạng thái nghiên cứu `PARTIAL`. |
+| 0:20–0:50 | Dashboard chưa kết nối. Gán nguồn đã duyệt rồi bấm **Kết nối**. |
+| 0:50–1:30 | Khung hình phát hiện khói/lửa và sự kiện sau Temporal Verifier. Nêu rõ sự khác nhau giữa hộp từng frame và sự kiện. |
+| 1:30–2:05 | Bố cục 1/4/9. Cho thấy camera nào đang chạy. Dùng nguồn âm tính để minh họa hành vi, không dùng đoạn này làm exposure đo FAR. |
+| 2:05–2:40 | Lịch sử SQLite, cùng mã sự kiện qua refresh, ACK hoặc dismiss. |
+| 2:40–3:20 | Disconnect và reconnect một nguồn. Cho thấy các ô còn lại giữ trạng thái. |
+| 3:20–4:00 | Kết quả benchmark của cấu hình đã đo, nguồn 30 FPS, GPU 20,74–20,97 FPS và ONNX CPU 10,65–10,72 FPS theo luồng chậm nhất. Soak 7.200,384 giây. Kết thúc với `Gate BLOCKED` và OP `PROVISIONAL`. |
 
-Giữ timeline 4 phút và trạng thái PENDING_RECORDING. EXE đã chạy dashboard loopback với DB riêng. Khi quay, hiển thị bản ứng viên ecd122bb7845 và phân biệt RTSP tổng hợp, ảnh Public Domain dùng kiểm parity và clip sự kiện được duyệt. Chứng thư staging V6 hết hạn 07/12/2026 lúc 18:44:48 giờ Việt Nam. Xác minh môi trường và chứng thư trước khi quay TLS. Kết quả GPU và soak lấy từ [biên nhận V8](validation/FINAL_DEPLOYMENT_RECEIPT.json). Chỉ thêm cảnh điện thoại khi đã có quyền gửi và biên nhận thực tế.
+Nếu phiên quay không có sự kiện thực, giữ trạng thái demo tương ứng. Gắn nhãn rõ cho bất kỳ minh họa nào. Rà toàn bộ hình ảnh và âm thanh, che nhận diện, địa chỉ nội bộ, vị trí và thông tin truy cập. Lưu SHA-256 và xác nhận thời lượng 180–300 giây:
+
+```powershell
+ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height -of json "<demo.mp4>"
+Get-FileHash "<demo.mp4>" -Algorithm SHA256
+```

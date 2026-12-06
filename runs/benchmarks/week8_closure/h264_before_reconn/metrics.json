@@ -1,0 +1,39 @@
+{
+  "tag": "h264_before_reconn",
+  "duration_s": 60.14,
+  "mean_cpu_percent": 96.6,
+  "streams": [
+    {
+      "cam_id": "CAM-10",
+      "capture_fps": 27.15,
+      "inference_fps": 19.8,
+      "drops": 443,
+      "queue_max": 1,
+      "reconnect_samples": 20
+    },
+    {
+      "cam_id": "CAM-11",
+      "capture_fps": 29.71,
+      "inference_fps": 21.9,
+      "drops": 469,
+      "queue_max": 1,
+      "reconnect_samples": 0
+    },
+    {
+      "cam_id": "CAM-12",
+      "capture_fps": 29.7,
+      "inference_fps": 21.9,
+      "drops": 469,
+      "queue_max": 0,
+      "reconnect_samples": 0
+    },
+    {
+      "cam_id": "CAM-13",
+      "capture_fps": 29.7,
+      "inference_fps": 21.72,
+      "drops": 481,
+      "queue_max": 0,
+      "reconnect_samples": 0
+    }
+  ]
+}

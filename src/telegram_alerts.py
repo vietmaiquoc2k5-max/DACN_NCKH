@@ -296,6 +296,8 @@ class TelegramAlertDispatcher:
                 payload_json TEXT NOT NULL DEFAULT '{}',
                 error_category TEXT,
                 error_message TEXT,
+                telegram_message_id INTEGER,
+                delivery_method TEXT,
                 UNIQUE(event_id, channel))""")
             conn.execute("""CREATE TABLE IF NOT EXISTS telegram_settings (
                 setting_id INTEGER PRIMARY KEY CHECK(setting_id=1),
@@ -330,6 +332,8 @@ class TelegramAlertDispatcher:
                 "attempt_count": "INTEGER NOT NULL DEFAULT 0",
                 "payload_json": "TEXT NOT NULL DEFAULT '{}'",
                 "error_category": "TEXT",
+                "telegram_message_id": "INTEGER",
+                "delivery_method": "TEXT",
             }
             for column, sql_type in additions.items():
                 if column not in columns:
@@ -593,6 +597,7 @@ class TelegramAlertDispatcher:
         image = Path(str(event.get("image_path") or ""))
         snapshot = self._read_snapshot(image)
         caption = format_telegram_alert(event, max_length=1024)
+        delivery_method = "sendPhoto" if snapshot is not None else "sendMessage"
         if snapshot is not None:
             boundary = "----firewatch" + uuid.uuid4().hex
             body = bytearray()
@@ -616,44 +621,51 @@ class TelegramAlertDispatcher:
         except HTTPError as exc:
             if exc.code in (401, 403):
                 self._update(delivery_id, "FAILED", error_category="INVALID_CREDENTIALS",
-                             error_message=f"Telegram HTTP {exc.code}")
+                             error_message=f"Telegram HTTP {exc.code}", delivery_method=delivery_method)
             elif exc.code == 429 or exc.code >= 500:
-                self._retry_or_fail(delivery_id, attempt, "HTTP_TRANSIENT", f"Telegram HTTP {exc.code}")
+                self._retry_or_fail(delivery_id, attempt, "HTTP_TRANSIENT", f"Telegram HTTP {exc.code}",
+                                    delivery_method=delivery_method)
             else:
                 self._update(delivery_id, "FAILED", error_category="HTTP_REJECTED",
-                             error_message=f"Telegram HTTP {exc.code}")
+                             error_message=f"Telegram HTTP {exc.code}", delivery_method=delivery_method)
             return
         except (TimeoutError, URLError, OSError) as exc:
             category = "NETWORK_TIMEOUT" if isinstance(exc, TimeoutError) or "timeout" in type(exc).__name__.lower() else "NETWORK_OUTCOME_UNKNOWN"
             if self.retry_ambiguous and attempt <= self.retries:
-                self._retry_or_fail(delivery_id, attempt, "AMBIGUOUS_RETRY_OPT_IN", category, ambiguous=True)
+                self._retry_or_fail(delivery_id, attempt, "AMBIGUOUS_RETRY_OPT_IN", category,
+                                    ambiguous=True, delivery_method=delivery_method)
             else:
                 self._update(delivery_id, "AMBIGUOUS", error_category=category,
-                             error_message="Telegram outcome is unknown; automatic retry withheld to avoid duplicates")
+                             error_message="Telegram outcome is unknown; automatic retry withheld to avoid duplicates",
+                             delivery_method=delivery_method)
             return
         except Exception as exc:
             self._update(delivery_id, "FAILED", error_category="REQUEST_ERROR",
-                         error_message=type(exc).__name__)
+                         error_message=type(exc).__name__, delivery_method=delivery_method)
             return
         try:
             payload = json.loads(response_text)
         except json.JSONDecodeError:
             self._update(delivery_id, "AMBIGUOUS", error_category="ACK_INVALID",
-                         error_message="Telegram response could not be parsed; automatic retry withheld")
+                         error_message="Telegram response could not be parsed; automatic retry withheld",
+                         delivery_method=delivery_method)
             return
         message_id = payload.get("result", {}).get("message_id") if isinstance(payload, dict) else None
         if status_code == 200 and isinstance(payload, dict) and payload.get("ok") is True and isinstance(message_id, int):
-            self._update(delivery_id, "DELIVERED", telegram_acknowledged_at=utc_now())
+            self._update(delivery_id, "DELIVERED", telegram_acknowledged_at=utc_now(),
+                         telegram_message_id=message_id, delivery_method=delivery_method)
             return
         api_code = payload.get("error_code") if isinstance(payload, dict) else None
         message = f"Telegram API rejected delivery (code {api_code})" if api_code else "Telegram API rejected delivery"
-        self._update(delivery_id, "FAILED", error_category="TELEGRAM_REJECTED", error_message=message)
+        self._update(delivery_id, "FAILED", error_category="TELEGRAM_REJECTED", error_message=message,
+                     delivery_method=delivery_method)
 
     def _retry_or_fail(self, delivery_id: str, attempt: int, category: str, message: str,
-                       ambiguous: bool = False) -> None:
+                       ambiguous: bool = False, delivery_method: str = "") -> None:
         """Schedule bounded exponential retry or mark terminal failure."""
         if attempt > self.retries:
-            self._update(delivery_id, "FAILED", error_category=category, error_message=message)
+            self._update(delivery_id, "FAILED", error_category=category, error_message=message,
+                         delivery_method=delivery_method)
             return
         delay = min(300.0, 0.5 * (2 ** max(0, attempt - 1)))
         retry_at = datetime.fromtimestamp(time.time() + delay, timezone.utc).isoformat(timespec="microseconds")
@@ -661,18 +673,22 @@ class TelegramAlertDispatcher:
         if ambiguous and not self.retry_ambiguous:
             status, retry_at = "AMBIGUOUS", ""
         self._update(delivery_id, status, error_category=category, error_message=message,
-                     next_attempt_at=retry_at)
+                     next_attempt_at=retry_at, delivery_method=delivery_method)
         if status == "RETRY_PENDING":
             self.wakeup.set()
 
     def _update(self, delivery_id: str, status: str, *, telegram_acknowledged_at: str = "",
-                error_category: str = "", error_message: str = "", next_attempt_at: str = "") -> None:
+                error_category: str = "", error_message: str = "", next_attempt_at: str = "",
+                telegram_message_id: Optional[int] = None, delivery_method: str = "") -> None:
         """Update one delivery state atomically."""
         with self._connection() as conn:
             conn.execute("""UPDATE alert_deliveries SET status=?,telegram_acknowledged_at=?,
-                error_category=?,error_message=?,next_attempt_at=? WHERE delivery_id=?""",
+                error_category=?,error_message=?,next_attempt_at=?,
+                telegram_message_id=COALESCE(?, telegram_message_id),
+                delivery_method=COALESCE(?, delivery_method) WHERE delivery_id=?""",
                 (status, telegram_acknowledged_at or None, error_category or None,
-                 error_message[:500] or None, next_attempt_at or None, delivery_id))
+                 error_message[:500] or None, next_attempt_at or None,
+                 telegram_message_id, delivery_method or None, delivery_id))
 
     def close(self, timeout: float = 10.0) -> bool:
         """Stop accepting work and wait boundedly for an active request to finish.

@@ -4,10 +4,12 @@ ablation runner guards, error extraction schema, export dependency detection, an
 """
 from __future__ import annotations
 
+import builtins
 import csv
 import json
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import torch
@@ -133,18 +135,56 @@ class TestExportAndBenchmarkInspection:
         assert 'torch_version' in env
         assert 'cuda_available' in env
 
-    def test_missing_dependencies_reported_accurately(self):
-        report = inspect_environment()
-        backends = report['backends']
-        assert 'onnx' in backends
-        assert 'onnxruntime' in backends
-        assert 'openvino' in backends
-        assert 'tensorrt' in backends
-        # These packages are currently missing in .venv and must be marked as missing
-        assert backends['onnx']['status'] == 'MISSING_PACKAGE'
-        assert backends['onnxruntime']['status'] == 'MISSING_PACKAGE'
-        assert backends['openvino']['status'] == 'MISSING_PACKAGE'
-        assert backends['tensorrt']['status'] == 'MISSING_PACKAGE'
+    def test_missing_dependencies_reported_accurately(self, monkeypatch):
+        target_pkgs = ('onnx', 'onnxruntime', 'openvino', 'tensorrt')
+
+        # 1. Missing case: force ImportError for all optional deployment packages
+        for pkg in target_pkgs:
+            monkeypatch.delitem(sys.modules, pkg, raising=False)
+        real_import = builtins.__import__
+
+        def blocked_import(name, globals=None, locals=None, fromlist=(), level=0):
+            if name in target_pkgs or name.split('.')[0] in target_pkgs:
+                raise ImportError(f"Mocked missing package: {name}")
+            return real_import(name, globals, locals, fromlist, level)
+
+        monkeypatch.setattr(builtins, '__import__', blocked_import)
+        missing_report = inspect_environment()
+        missing_backends = missing_report['backends']
+        for pkg in target_pkgs:
+            assert pkg in missing_backends
+            assert missing_backends[pkg]['available'] is False
+            assert missing_backends[pkg]['status'] == 'MISSING_PACKAGE'
+            assert 'install_command' in missing_backends[pkg]
+
+        # 2. Available case: inject controlled fake modules into sys.modules
+        monkeypatch.undo()
+        monkeypatch.setitem(sys.modules, 'onnx', SimpleNamespace(__version__='1.19.1'))
+        monkeypatch.setitem(
+            sys.modules,
+            'onnxruntime',
+            SimpleNamespace(
+                __version__='1.23.2',
+                get_available_providers=lambda: ['CPUExecutionProvider'],
+            ),
+        )
+        monkeypatch.setitem(sys.modules, 'openvino', SimpleNamespace(__version__='2024.0.0'))
+        monkeypatch.setitem(sys.modules, 'tensorrt', SimpleNamespace(__version__='10.0.0'))
+
+        avail_report = inspect_environment()
+        avail_backends = avail_report['backends']
+        expected_versions = {
+            'onnx': '1.19.1',
+            'onnxruntime': '1.23.2',
+            'openvino': '2024.0.0',
+            'tensorrt': '10.0.0',
+        }
+        for pkg, ver in expected_versions.items():
+            assert avail_backends[pkg]['available'] is True
+            assert avail_backends[pkg]['status'] == 'AVAILABLE'
+            assert avail_backends[pkg]['version'] == ver
+        assert avail_backends['onnxruntime']['providers'] == ['CPUExecutionProvider']
+        assert avail_backends['onnxruntime']['has_cuda_provider'] is False
 
     def test_pytorch_cuda_available_on_local_gpu(self):
         report = inspect_environment()

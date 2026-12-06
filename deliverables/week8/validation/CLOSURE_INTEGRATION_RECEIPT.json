@@ -1,0 +1,299 @@
+{
+  "base_main_head": "5b0034aea227a8832ee8b84840d3a8f70a3d34b0",
+  "v8_commit": "4dab524f8d5e3fea88fd473a4c9000d4c30196ea",
+  "merge_base": "ecd122bb78457f517f8189c6a81011d122296990",
+  "closure_branch": "week8/final-integration-closure",
+  "tested_sha": "cd404ea4ff53fe6e0b9187ae1ac61168c1811839",
+  "closure_diff_sha256": "29ec79ebf14b4a1205ee5394e53cf521ffe93f88259b4229ed8f42b863fc700a",
+  "checkpoint_sha256": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f",
+  "scheduler": "Unified InferenceAdmission (FIFO max_waiting=16, cancel_event support) inside SharedFireSmokeDetector.acquire_inference_slot/release_inference_slot + CameraStreamWorker start-to-start pacing",
+  "science": {
+    "validation_gate": "BLOCKED",
+    "phase_3_eligible": false,
+    "operating_point": "PROVISIONAL",
+    "official_far": null
+  },
+  "runtime_status": {
+    "docker": "BLOCKED",
+    "soak_7200s_on_closure": "COMPLETED",
+    "telegram_phone_receipt": "USER_CONFIRMED",
+    "demo": "PENDING_RECORDING",
+    "mediamtx_key_retirement": "PENDING_ADMIN_CONFIRMATION",
+    "supervisor_signature": "PENDING"
+  },
+  "regression": {
+    "targeted": {
+      "command": "pytest -q tests/test_week6_infrastructure.py tests/test_inference_admission.py tests/test_detector_accounting.py tests/test_onnx_cpu_backend.py tests/test_webcam_capture.py tests/test_week7_camera.py tests/test_week7_api.py",
+      "passed": 46,
+      "skipped": 1,
+      "failed": 0,
+      "errors": 0,
+      "exit_code": 0,
+      "log_sha256": "63086e41fc69f31de8cd498e93e72c88da32259d2e17d2fecdd53deb3dfc7722"
+    },
+    "broad_cuda_onnx_overlay": {
+      "command": "pytest -q -ra -m \"not hardware and not external_service and not stability\" --ignore=temp_pytest --ignore=runs",
+      "passed": 781,
+      "skipped": 5,
+      "deselected": 4,
+      "failed": 0,
+      "errors": 0,
+      "exit_code": 0,
+      "log_sha256": "19fd5154613826ccea151b2fd966d441c4fffef81ffd8bd974569610d4d83893"
+    }
+  },
+  "h264_investigation": {
+    "root_cause": "CameraStreamWorker._run_loop called time.sleep(remain) / time.sleep(0.0005) on live RTSP streams, triggering Windows ~15.6ms timer stalls (29.70 capture FPS vs 30.00 publisher FPS) that filled MediaMTX writeQueueSize=512 after ~10 minutes and discarded inter-frames.",
+    "fix": "Restrict target_period sleep pacing in CameraStreamWorker._run_loop to local files (if is_file:) so live RTSP/network readers immediately drain cap.read() without increasing buffers or suppressing logs.",
+    "evidence": {
+      "h264_before": {
+        "capture_fps_range": [
+          29.7,
+          29.7
+        ],
+        "h264_error_lines": 0,
+        "mediamtx_slow_reader_events": 0,
+        "mediamtx_discarded_frames": 0,
+        "summary_sha256": "db2ba2cb10743812d2b46f71280856ecd4cb273bbe5ee9491f326215c0f42953"
+      },
+      "h264_before_reconn": {
+        "capture_fps_range": [
+          27.15,
+          29.71
+        ],
+        "h264_error_lines": 0,
+        "mediamtx_slow_reader_events": 0,
+        "mediamtx_discarded_frames": 0,
+        "summary_sha256": "06c73544e1049d38e9e46f243b4a25e0c194b36ebfa99fd2755b755cd6ced958"
+      },
+      "h264_after": {
+        "capture_fps_range": [
+          29.99,
+          29.99
+        ],
+        "h264_error_lines": 0,
+        "mediamtx_slow_reader_events": 0,
+        "mediamtx_discarded_frames": 0,
+        "summary_sha256": "43449af4ccf20e1021a34165689d506ee4d250ba53aab150f7aa45f95796dc4d"
+      },
+      "h264_after_reconn": {
+        "capture_fps_range": [
+          26.74,
+          30.01
+        ],
+        "h264_error_lines": 0,
+        "mediamtx_slow_reader_events": 0,
+        "mediamtx_discarded_frames": 0,
+        "summary_sha256": "adbb589d9fe5767e5e7f5999ce237c91653b60fa264819574c05a0dd177b70b3"
+      }
+    }
+  },
+  "benchmarks_4cam_rtsp_post_fix": {
+    "gpu": [
+      {
+        "source_fps": 30,
+        "cameras": 4,
+        "rep": 1,
+        "seconds": 60.02,
+        "aggregate_fps": 83.438,
+        "slowest_fps": 20.776
+      },
+      {
+        "source_fps": 30,
+        "cameras": 4,
+        "rep": 2,
+        "seconds": 60.021,
+        "aggregate_fps": 83.405,
+        "slowest_fps": 20.743
+      },
+      {
+        "source_fps": 30,
+        "cameras": 4,
+        "rep": 3,
+        "seconds": 60.235,
+        "aggregate_fps": 83.954,
+        "slowest_fps": 20.968
+      },
+      {
+        "source_fps": 15,
+        "cameras": 4,
+        "rep": 1,
+        "seconds": 60.135,
+        "aggregate_fps": 51.467,
+        "slowest_fps": 12.854
+      },
+      {
+        "source_fps": 15,
+        "cameras": 4,
+        "rep": 2,
+        "seconds": 60.16,
+        "aggregate_fps": 51.48,
+        "slowest_fps": 12.866
+      },
+      {
+        "source_fps": 15,
+        "cameras": 4,
+        "rep": 3,
+        "seconds": 60.136,
+        "aggregate_fps": 51.5,
+        "slowest_fps": 12.871
+      }
+    ],
+    "onnx-cpu": [
+      {
+        "source_fps": 30,
+        "cameras": 4,
+        "rep": 1,
+        "seconds": 60.16,
+        "aggregate_fps": 42.62,
+        "slowest_fps": 10.655
+      },
+      {
+        "source_fps": 30,
+        "cameras": 4,
+        "rep": 2,
+        "seconds": 60.158,
+        "aggregate_fps": 42.887,
+        "slowest_fps": 10.722
+      },
+      {
+        "source_fps": 30,
+        "cameras": 4,
+        "rep": 3,
+        "seconds": 60.162,
+        "aggregate_fps": 42.618,
+        "slowest_fps": 10.655
+      },
+      {
+        "source_fps": 15,
+        "cameras": 4,
+        "rep": 1,
+        "seconds": 60.152,
+        "aggregate_fps": 43.074,
+        "slowest_fps": 10.756
+      },
+      {
+        "source_fps": 15,
+        "cameras": 4,
+        "rep": 2,
+        "seconds": 60.151,
+        "aggregate_fps": 43.424,
+        "slowest_fps": 10.856
+      },
+      {
+        "source_fps": 15,
+        "cameras": 4,
+        "rep": 3,
+        "seconds": 60.155,
+        "aggregate_fps": 43.006,
+        "slowest_fps": 10.739
+      }
+    ]
+  },
+  "soak_7200": {
+    "status": "COMPLETED",
+    "exit_code": 0,
+    "elapsed_seconds": 7200.384,
+    "aggregate_fps": 84.311,
+    "slowest_fps": 21.036,
+    "h264_error_lines": 0,
+    "mediamtx_slow_reader_events": 0,
+    "mediamtx_discarded_frames": 0,
+    "queue_max": 1,
+    "rss_peak_bytes": 1918947328,
+    "gpu_vram_peak_mib": 433,
+    "sample_max_gap_s": 1.558,
+    "sqlite_quick_check": "ok",
+    "worker_cleanup_ok": true,
+    "rtsp_server_stopped": true,
+    "interruption": [
+      {
+        "event": "publisher_stopped",
+        "elapsed_s": 300.9773208999977
+      },
+      {
+        "event": "publisher_started",
+        "elapsed_s": 308.05104429999847
+      }
+    ],
+    "receipt_sha256": "4eafd3f9d6bac2d605f705de7831783f1b072ab013502a54d4aa70e8a181f7e0",
+    "soak_log_sha256": "1490d6a54691e5b77d3029fa7512934cfce699a3e058eda828af2f4cf36c76dd",
+    "mediamtx_log_sha256": "e524381253e6afc11acc43cbf1581477376d6369f34a5d607c25d921fd51b9f2"
+  },
+  "exe_cd404ea4": {
+    "status": "VERIFIED_LOOPBACK_DASHBOARD",
+    "exe_sha256": "f7213bd91a8f93eb710b20717e5c1a380e7d6c5b811bb5addc9cc9133d97f462",
+    "exe_bytes": 74865482,
+    "server_http": 200,
+    "dashboard_frames": 41,
+    "script_success": true,
+    "sqlite_exists": true,
+    "children_stopped": true,
+    "build_log_sha256": "20a74d3643b0a32d921693a49c24149345f85717503d85418c0bfb44621ef2d3",
+    "runtime_log_sha256": "96843bde0e4496af6f4bf8192da5c1e98c71d5a886df185f391685f1e10f05a7"
+  },
+  "raw_artifact_hashes": {
+    "path": "deliverables/week8/validation/CLOSURE_RAW_ARTIFACT_HASHES.json",
+    "sha256": "c61315d8209b86c2649dbd07c922dce90ebb2384b031de1e4da6bf0062f2407a"
+  },
+  "telegram_receipt_audit": {
+    "status": "USER_CONFIRMED",
+    "user_statement": "User confirmed real Telegram photo received within 5s",
+    "missing_evidence_fields": [
+      "event_id",
+      "camera_id",
+      "confirmed_timestamp",
+      "received_timestamp",
+      "latency_s"
+    ],
+    "mt5_impact": "MT5 remains PARTIAL; machine-verifiable receipt required for PASS"
+  },
+  "document_formats_history_2167f380": {
+    "FINAL_SCIENTIFIC_REPORT.pdf": {
+      "path": "deliverables/week8/FINAL_SCIENTIFIC_REPORT.pdf",
+      "bytes": 77667,
+      "sha256": "92d1121968e7e5df506d0472b1992ee33bdbaf2e37bbb10481961090cc8be059"
+    },
+    "FINAL_SCIENTIFIC_REPORT.docx": {
+      "path": "deliverables/week8/FINAL_SCIENTIFIC_REPORT.docx",
+      "bytes": 40184,
+      "sha256": "e72a40a6821934b947eccd825a4ea0eb9dc610b51bd8aa788f72d25168cdd166"
+    },
+    "IEEE_MANUSCRIPT.pdf": {
+      "path": "deliverables/week8/IEEE_MANUSCRIPT.pdf",
+      "bytes": 68945,
+      "sha256": "9a86f5973ac9cac6b6845382791b1cfbe25bc4fb4ebc9c5d0e5db7f5f98fc3c6",
+      "pages": 6
+    },
+    "DEFENSE_PRESENTATION.pptx": {
+      "path": "deliverables/week8/DEFENSE_PRESENTATION.pptx",
+      "bytes": 37459,
+      "sha256": "fe0849015829a106856e62d28d844e30eeb971522a42ae91b1bb3cca143e2231",
+      "slides": 8
+    }
+  },
+  "document_formats": {
+    "FINAL_SCIENTIFIC_REPORT.pdf": {
+      "path": "deliverables/week8/FINAL_SCIENTIFIC_REPORT.pdf",
+      "bytes": 77667,
+      "sha256": "9970b74d439198ffb0c7f33d44df4cfe5f320c5edbf8ba84bcda01387a06a1da"
+    },
+    "FINAL_SCIENTIFIC_REPORT.docx": {
+      "path": "deliverables/week8/FINAL_SCIENTIFIC_REPORT.docx",
+      "bytes": 40184,
+      "sha256": "77931606917ec3126d2717e16919e06a7f8f057bb9b9a8f406a1105df16152ba"
+    },
+    "IEEE_MANUSCRIPT.pdf": {
+      "path": "deliverables/week8/IEEE_MANUSCRIPT.pdf",
+      "bytes": 68945,
+      "sha256": "9a86f5973ac9cac6b6845382791b1cfbe25bc4fb4ebc9c5d0e5db7f5f98fc3c6",
+      "pages": 6
+    },
+    "DEFENSE_PRESENTATION.pptx": {
+      "path": "deliverables/week8/DEFENSE_PRESENTATION.pptx",
+      "bytes": 37512,
+      "sha256": "e1823d14e8db94e39994ba3b1f298054e18939a43610e06510e6cb17bf86ebea",
+      "slides": 8
+    }
+  }
+}

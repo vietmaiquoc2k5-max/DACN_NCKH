@@ -1,0 +1,46 @@
+{
+  "source_sha": "1fb3ce73b31b7e07bb74cf6663431b2718498f78",
+  "document_revision_head": "521d01fd31aff0b028dda9fa3e3cf4365065d1bf",
+  "audit_utc": "2026-12-05T16:25:03.1293826Z",
+  "historical_exposed_certificate": {
+    "introduced_commit": "cfb69aac",
+    "removed_from_tree_commit": "2354f627",
+    "sha256_fingerprint": "49033b7da0365d4c726520f1895a2b76cacb451e579f027f52395ed0cf97cad6",
+    "private_key_content_read": false
+  },
+  "verdicts": {
+    "production_scope": "PRODUCTION_NOT_APPLICABLE",
+    "production_scope_basis": "USER_CONFIRMED",
+    "local_host_verdict": "NOT_FOUND_LOCALLY",
+    "staging_tls_verdict": "REPLACED_VERIFIED_V6",
+    "other_local_machines_verdict": "UNVERIFIED_EXTERNAL_LOCAL_MACHINES",
+    "global_retirement_verdict": "PENDING_OTHER_LOCAL_MACHINES_CONFIRMATION",
+    "untracked_auto_key_acl_remediation": "RESOLVED_FILES_DELETED",
+    "local_unused_key_cleanup": "COMPLETED",
+    "external_member_devices": "NOT_VERIFIED",
+    "history_remediation_verdict": "HISTORY_REMEDIATION_PENDING"
+  },
+  "evidence_summary": {
+    "local_processes_services_listeners_hits": 0,
+    "windows_cert_store_hits": 0,
+    "local_untracked_crt_matches": 0,
+    "tracked_repo_references": 0,
+    "staging_tls_cert_sha256": "b50de70411263c73ddbc8e25d0a51859781fcaeb3ee1d2b989479d819885cc21",
+    "staging_rtsp_publish_read_verified": true,
+    "soak_7200s_rtsp_verified_sha": "cd404ea4ff53fe6e0b9187ae1ac61168c1811839"
+  },
+  "mediamtx_security_unit_test": {
+    "command": "pytest -v tests/test_week7_mediamtx_security.py",
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "duration_s": 7.32,
+    "exit_code": 0
+  },
+  "scientific_gate_unchanged": true,
+  "scientific_gate_status": {
+    "validation_gate": "BLOCKED",
+    "operating_point": "PROVISIONAL",
+    "mt5": "PARTIAL"
+  }
+}

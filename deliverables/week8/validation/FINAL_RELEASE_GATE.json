@@ -1,0 +1,60 @@
+{
+  "source_sha": "0a48dfcc0de9be0fe2d359bac523d34aa6a2cc4e",
+  "document_head_sha": "0a48dfcc0de9be0fe2d359bac523d34aa6a2cc4e",
+  "ci_verified_sha": "1fb3ce73b31b7e07bb74cf6663431b2718498f78",
+  "base_main_sha": "5b0034aea227a8832ee8b84840d3a8f70a3d34b0",
+  "tested_runtime_sha": "cd404ea4ff53fe6e0b9187ae1ac61168c1811839",
+  "closure_branch": "week8/final-integration-closure",
+  "verdicts_apply_to": "HISTORICAL_DOCUMENT_CONTEXT",
+  "verdicts": {
+    "technical_integration_readiness": "READY_FOR_PR_REVIEW",
+    "reproducibility_readiness": "PARTIAL",
+    "scientific_acceptance": "BLOCKED",
+    "public_release_readiness": "BLOCKED",
+    "supervisor_acceptance": "PENDING_SIGNATURE"
+  },
+  "scientific_constraints": {
+    "validation_gate": "BLOCKED",
+    "phase_3_eligible": false,
+    "operating_point": "PROVISIONAL",
+    "official_far": null,
+    "mt1_to_mt5_status": {
+      "MT1": "PARTIAL",
+      "MT2": "PARTIAL",
+      "MT3": "BLOCKED",
+      "MT4": "PARTIAL_PILOT_BELOW_THRESHOLD",
+      "MT5": "PARTIAL"
+    }
+  },
+  "operational_gates": {
+    "docker": "BLOCKED_ENVIRONMENT",
+    "mediamtx_staging_key": "REPLACED_VERIFIED_V6",
+    "mediamtx_production_scope": "PRODUCTION_NOT_APPLICABLE",
+    "mediamtx_production_scope_evidence": "USER_CONFIRMED",
+    "mediamtx_local_unused_key_cleanup": "COMPLETED",
+    "mediamtx_local_old_key_usage": "NOT_FOUND_LOCALLY",
+    "mediamtx_external_member_devices": "NOT_VERIFIED",
+    "history_remediation": "PENDING_DECISION",
+    "telegram_phone_receipt": "USER_CONFIRMED",
+    "telegram_receipt_tooling_report": "deliverables/week8/validation/TELEGRAM_DELIVERY_ACCEPTANCE_REPORT.md",
+    "demo_video": "PENDING_RECORDING",
+    "onnx_distribution_channel": "INTERNAL_ARCHIVE_ZIP_READY_NOT_PUBLIC",
+    "onnx_drive_uploaded": false,
+    "onnx_cross_machine_verified": false,
+    "tracked_diagnostic_logs_untrack": "PENDING_APPROVAL",
+    "supervisor_signature": "PENDING"
+  },
+  "handover_candidate": {
+    "source_base_sha": "f07ce6838dfe420ce11df3a881add24dbf56e491",
+    "candidate_source_commit_sha": null,
+    "artifact_generation_revision": "working_tree_on_source_base",
+    "release_package_revision": null,
+    "historical_runtime_sha": "cd404ea4ff53fe6e0b9187ae1ac61168c1811839",
+    "historical_local_ci_sha": "1fb3ce73b31b7e07bb74cf6663431b2718498f78",
+    "scope": "INTERNAL_REVIEW_NON_TELEGRAM",
+    "telegram_scope": "DEFERRED_BY_USER",
+    "phone_photo_target": "NOT_VERIFIED",
+    "technical_status": "PARTIAL",
+    "regression_receipt": "deliverables/week8/validation/HANDOVER_REGRESSION.json"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "head_sha": "cd404ea4ff53fe6e0b9187ae1ac61168c1811839",
+  "application_patch_sha256": "29ec79ebf14b4a1205ee5394e53cf521ffe93f88259b4229ed8f42b863fc700a",
+  "storage_policy": "Local-only under gitignored runs/benchmarks/week8_closure/; sanitized hash ledger published for provenance verification.",
+  "artifacts": [
+    {
+      "relative_path": "runs/benchmarks/week8_closure/targeted_after_h264_fix.log",
+      "bytes": 1482,
+      "sha256": "63086e41fc69f31de8cd498e93e72c88da32259d2e17d2fecdd53deb3dfc7722"
+    },
+    {
+      "relative_path": "runs/benchmarks/week8_closure/broad_regression_after_h264_fix.log",
+      "bytes": 5262,
+      "sha256": "19fd5154613826ccea151b2fd966d441c4fffef81ffd8bd974569610d4d83893"
+    },
+    {
+      "relative_path": "runs/benchmarks/week8_closure/bench_gpu_final/receipt.json",
+      "bytes": 21852,
+      "sha256": "141c9993d08d46603d7752d6f89887d5ac54245ea30491e64f01b10c92b8f8c5"
+    },
+    {
+      "relative_path": "runs/benchmarks/week8_closure/bench_onnx-cpu_final/receipt.json",
+      "bytes": 12526,
+      "sha256": "a6cc9245d6944decd0fea0c35f6682078d676d2bc62c62193806aa3a2af78674"
+    },
+    {
+      "relative_path": "runs/benchmarks/week8_closure/soak_7200/receipt.json",
+      "bytes": 3356,
+      "sha256": "4eafd3f9d6bac2d605f705de7831783f1b072ab013502a54d4aa70e8a181f7e0"
+    },
+    {
+      "relative_path": "runs/benchmarks/week8_closure/soak_7200/soak.log",
+      "bytes": 54266869,
+      "sha256": "1490d6a54691e5b77d3029fa7512934cfce699a3e058eda828af2f4cf36c76dd"
+    },
+    {
+      "relative_path": "runs/benchmarks/week8_closure/soak_7200/mediamtx.log",
+      "bytes": 6583,
+      "sha256": "e524381253e6afc11acc43cbf1581477376d6369f34a5d607c25d921fd51b9f2"
+    },
+    {
+      "relative_path": "runs/benchmarks/week8_closure/soak_7200/progress_metrics.jsonl",
+      "bytes": 188434,
+      "sha256": "585a8fe4ec45202257a9e7aaab220d2924a8067f03fe615c4ed4d6f867d121b9"
+    },
+    {
+      "relative_path": "runs/benchmarks/week8_closure/h264_before/summary.json",
+      "bytes": 922,
+      "sha256": "db2ba2cb10743812d2b46f71280856ecd4cb273bbe5ee9491f326215c0f42953"
+    },
+    {
+      "relative_path": "runs/benchmarks/week8_closure/h264_before_reconn/summary.json",
+      "bytes": 928,
+      "sha256": "06c73544e1049d38e9e46f243b4a25e0c194b36ebfa99fd2755b755cd6ced958"
+    },
+    {
+      "relative_path": "runs/benchmarks/week8_closure/h264_after/summary.json",
+      "bytes": 924,
+      "sha256": "43449af4ccf20e1021a34165689d506ee4d250ba53aab150f7aa45f95796dc4d"
+    },
+    {
+      "relative_path": "runs/benchmarks/week8_closure/h264_after_reconn/summary.json",
+      "bytes": 930,
+      "sha256": "adbb589d9fe5767e5e7f5999ce237c91653b60fa264819574c05a0dd177b70b3"
+    }
+  ]
+}

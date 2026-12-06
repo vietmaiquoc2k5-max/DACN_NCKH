@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import threading
 import time
@@ -57,5 +57,36 @@ def test_timed_out_ticket_does_not_block_future_camera():
         assert gate.waiting_count == 0
     finally:
         gate.release()
+    assert gate.acquire(timeout=0.1)
+    gate.release()
+
+
+def test_cancelled_waiter_leaves_queue_without_blocking_next_camera():
+    gate = InferenceAdmission(max_waiting=2)
+    assert gate.acquire(timeout=0.1)
+    cancel = threading.Event()
+    entered = []
+    started = threading.Event()
+
+    def cancelled_waiter():
+        started.set()
+        if gate.acquire(timeout=2.0, cancel_event=cancel):
+            try:
+                entered.append("cancelled")
+            finally:
+                gate.release()
+
+    t = threading.Thread(target=cancelled_waiter)
+    t.start()
+    assert started.wait(0.5)
+    deadline = time.monotonic() + 0.5
+    while time.monotonic() < deadline and gate.waiting_count != 1:
+        time.sleep(0.001)
+    cancel.set()
+    t.join(1.0)
+    gate.release()
+    assert not t.is_alive()
+    assert gate.waiting_count == 0
+    assert entered == []
     assert gate.acquire(timeout=0.1)
     gate.release()

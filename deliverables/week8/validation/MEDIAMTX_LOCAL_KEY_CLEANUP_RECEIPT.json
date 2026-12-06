@@ -1,0 +1,201 @@
+{
+  "source_sha": "521d01fd31aff0b028dda9fa3e3cf4365065d1bf",
+  "audit_timestamp_utc": "2026-12-05T16:37:32.9624045Z",
+  "post_cleanup_timestamp_utc": "2026-12-05T16:38:08.9280931Z",
+  "authorization_scope": "USER_AUTHORIZED_LOCAL_UNUSED_AUTO_KEY_CRT_CLEANUP",
+  "host_scope": "local_windows_workstation_4_worktrees",
+  "files_inspected": [
+    {
+      "path": "D:\\workspace\\DACN_NCKH\\auto.key",
+      "existed_before": false,
+      "delete_status": "NOT_PRESENT",
+      "exists_after_cleanup": false
+    },
+    {
+      "path": "D:\\workspace\\DACN_NCKH\\auto.crt",
+      "existed_before": false,
+      "delete_status": "NOT_PRESENT",
+      "exists_after_cleanup": false
+    },
+    {
+      "path": "D:\\workspace\\DACN_NCKH_week8_closure\\auto.key",
+      "existed_before": true,
+      "size_bytes": 227,
+      "reparse_point": false,
+      "tracked": false,
+      "ignored": true,
+      "ignore_rule": ".gitignore:374:auto.key",
+      "active_reference": false,
+      "acl_before": [
+        "BUILTIN\\Administrators:(I)(F)",
+        "NT AUTHORITY\\SYSTEM:(I)(F)",
+        "NT AUTHORITY\\Authenticated Users:(I)(M)",
+        "BUILTIN\\Users:(I)(RX)"
+      ],
+      "acl_after": "FILE_DELETED",
+      "delete_status": "DELETED",
+      "exists_after_cleanup": false
+    },
+    {
+      "path": "D:\\workspace\\DACN_NCKH_week8_closure\\auto.crt",
+      "existed_before": true,
+      "size_bytes": 489,
+      "cert_sha256": "75055f1d27175b5b4120f2e0f25c57119659770490b2db41ca1e4b64cdb90411",
+      "matches_historical_exposed": false,
+      "reparse_point": false,
+      "tracked": false,
+      "ignored": true,
+      "ignore_rule": ".gitignore:375:auto.crt",
+      "active_reference": false,
+      "acl_before": [
+        "BUILTIN\\Administrators:(I)(F)",
+        "NT AUTHORITY\\SYSTEM:(I)(F)",
+        "NT AUTHORITY\\Authenticated Users:(I)(M)",
+        "BUILTIN\\Users:(I)(RX)"
+      ],
+      "acl_after": "FILE_DELETED",
+      "delete_status": "DELETED",
+      "exists_after_cleanup": false
+    },
+    {
+      "path": "D:\\workspace\\DACN_NCKH_week8_rc\\auto.key",
+      "existed_before": true,
+      "size_bytes": 227,
+      "reparse_point": false,
+      "tracked": false,
+      "ignored": true,
+      "ignore_rule": ".gitignore:204:auto.key",
+      "active_reference": false,
+      "acl_before": [
+        "BUILTIN\\Administrators:(I)(F)",
+        "NT AUTHORITY\\SYSTEM:(I)(F)",
+        "NT AUTHORITY\\Authenticated Users:(I)(M)",
+        "BUILTIN\\Users:(I)(RX)"
+      ],
+      "acl_after": "FILE_DELETED",
+      "delete_status": "DELETED",
+      "exists_after_cleanup": false
+    },
+    {
+      "path": "D:\\workspace\\DACN_NCKH_week8_rc\\auto.crt",
+      "existed_before": true,
+      "size_bytes": 489,
+      "cert_sha256": "c0811685845786c3c940249e676ebdce978b51a752380a6837744ffa01b61bc9",
+      "matches_historical_exposed": false,
+      "reparse_point": false,
+      "tracked": false,
+      "ignored": true,
+      "ignore_rule": ".gitignore:205:auto.crt",
+      "active_reference": false,
+      "acl_before": [
+        "BUILTIN\\Administrators:(I)(F)",
+        "NT AUTHORITY\\SYSTEM:(I)(F)",
+        "NT AUTHORITY\\Authenticated Users:(I)(M)",
+        "BUILTIN\\Users:(I)(RX)"
+      ],
+      "acl_after": "FILE_DELETED",
+      "delete_status": "DELETED",
+      "exists_after_cleanup": false
+    },
+    {
+      "path": "D:\\workspace\\DACN_NCKH_week8_final\\auto.key",
+      "existed_before": true,
+      "size_bytes": 227,
+      "reparse_point": false,
+      "tracked": false,
+      "ignored": true,
+      "ignore_rule": ".gitignore:374:auto.key",
+      "active_reference": false,
+      "acl_before": [
+        "BUILTIN\\Administrators:(I)(F)",
+        "NT AUTHORITY\\SYSTEM:(I)(F)",
+        "NT AUTHORITY\\Authenticated Users:(I)(M)",
+        "BUILTIN\\Users:(I)(RX)"
+      ],
+      "acl_after": "FILE_DELETED",
+      "delete_status": "DELETED",
+      "exists_after_cleanup": false
+    },
+    {
+      "path": "D:\\workspace\\DACN_NCKH_week8_final\\auto.crt",
+      "existed_before": true,
+      "size_bytes": 485,
+      "cert_sha256": "6c2ed49bb050261fd24c88364f3cc4cd6eb86fca640025343493dc05cfca558b",
+      "matches_historical_exposed": false,
+      "reparse_point": false,
+      "tracked": false,
+      "ignored": true,
+      "ignore_rule": ".gitignore:375:auto.crt",
+      "active_reference": false,
+      "acl_before": [
+        "BUILTIN\\Administrators:(I)(F)",
+        "NT AUTHORITY\\SYSTEM:(I)(F)",
+        "NT AUTHORITY\\Authenticated Users:(I)(M)",
+        "BUILTIN\\Users:(I)(RX)"
+      ],
+      "acl_after": "FILE_DELETED",
+      "delete_status": "DELETED",
+      "exists_after_cleanup": false
+    }
+  ],
+  "preserved_artifacts": {
+    "staging_key": {
+      "path": "D:\\workspace\\DACN_NCKH_week8_rc\\temp_pytest\\v6_staging_3643d511\\secrets\\staging.key",
+      "exists": true,
+      "acl": [
+        "NT AUTHORITY\\SYSTEM:(I)(F)",
+        "THIENUI\\thien:(I)(F)"
+      ]
+    },
+    "staging_crt": {
+      "path": "D:\\workspace\\DACN_NCKH_week8_rc\\temp_pytest\\v6_staging_3643d511\\secrets\\staging.crt",
+      "exists": true,
+      "sha256": "b50de70411263c73ddbc8e25d0a51859781fcaeb3ee1d2b989479d819885cc21"
+    },
+    "onnx_binary": {
+      "path": "D:\\workspace\\FIREWATCH_PRIVATE_ARCHIVE\\firewatch-onnx-416-internal-v1\\firewatch-best-416.onnx",
+      "exists": true
+    },
+    "onnx_zip": {
+      "path": "D:\\workspace\\FIREWATCH_PRIVATE_ARCHIVE\\firewatch-onnx-416-internal-v1.zip",
+      "exists": true
+    },
+    "best_pt": {
+      "path": "D:\\workspace\\DACN_NCKH_week8_closure\\best.pt",
+      "exists": true
+    }
+  },
+  "status": {
+    "production_scope": "PRODUCTION_NOT_APPLICABLE",
+    "production_scope_evidence": "USER_CONFIRMED",
+    "local_unused_key_cleanup": "COMPLETED",
+    "local_old_key_usage": "NOT_FOUND_LOCALLY",
+    "external_member_devices": "NOT_VERIFIED",
+    "history_remediation": "PENDING_DECISION"
+  },
+  "scientific_gate_preserved": {
+    "validation_gate": "BLOCKED",
+    "phase_3_eligible": false,
+    "operating_point": "PROVISIONAL",
+    "mt5": "PARTIAL"
+  },
+  "test_results": {
+    "command": "python -m pytest -v tests/test_week7_mediamtx_security.py",
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "duration_s": 7.36,
+    "exit_code": 0
+  },
+  "remaining_blockers": [
+    "external_member_devices_not_verified",
+    "git_history_remediation_pending_decision",
+    "tracked_diagnostic_telegram_logs_untrack_pending_approval",
+    "docker_blocked_environment",
+    "demo_video_pending_recording",
+    "telegram_machine_receipt_missing",
+    "onnx_cross_machine_transfer_and_verification_pending",
+    "scientific_gate_blocked",
+    "supervisor_signature_pending"
+  ]
+}
