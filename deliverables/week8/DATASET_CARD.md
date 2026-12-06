@@ -16,3 +16,7 @@ Không đưa ID hoặc metadata nhạy cảm, GPS, đường dẫn camera, video
 - Xin duyệt riêng cho ảnh dashboard, frame gắn nhãn, video, checkpoint, dữ liệu nhập cho replay và dữ liệu dẫn xuất. Media từ bên thứ ba ưu tiên dẫn link khi điều khoản chỉ cho phép truy cập nguồn.
 - Kiểm che mặt, biển số, camera URI và GPS. Duy trì manifest quyền theo artifact, SHA-256, điều khoản, người duyệt, ngày và phạm vi. Đánh giá license của backend, checkpoint gốc và dependency theo bản pin trước khi đóng gói.
 - Kho nội bộ giữ raw evidence theo quyền. Public bundle chỉ đưa bản đã duyệt và số liệu tổng hợp. Chưa có phê duyệt phân phối.
+
+## V8 — fixture kiểm kỹ thuật
+
+Phép đo RTSP dùng bốn clip mẫu H.264 sinh cục bộ ở 15/30 FPS. Kiểm parity sử dụng bốn ảnh USGS gắn nhãn giấy phép Public Domain và một ảnh âm tính tổng hợp. Hash và provenance nằm trong biên nhận V8. Các ảnh chỉ phục vụ đối chiếu backend, tách khỏi Ground Truth, membership và đánh giá khoa học. Quyền phát hành hiện vật trong dataset chính tiếp tục theo manifest xét duyệt. [Ảnh lửa USGS](https://www.usgs.gov/media/images/fire-night), [ảnh khói USGS](https://www.usgs.gov/media/images/dji-s1000-uas-flying-smoke-plume).

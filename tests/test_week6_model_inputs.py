@@ -36,6 +36,13 @@ class ModelInputs(unittest.TestCase):
             protocol.write_text("{bad}")
             with self.assertRaises(ValueError):prepare_in_test_workspace(manifest,receipt,protocol,p,output)
             protocol.write_text("{}")
+            protected_root=p/"protected-research"
+            protected_root.mkdir()
+            with patch.dict("os.environ", {"FIREWATCH_RESEARCH_ROOT": str(protected_root)}):
+                forbidden=protected_root/"forbidden"
+                with self.assertRaisesRegex(ValueError,"outside protected research workspace"):
+                    prepare(manifest,receipt,protocol,p,forbidden)
+                self.assertFalse(forbidden.exists())
             prepare_in_test_workspace(manifest,receipt,protocol,p,output)
             self.assertFalse((output/"test.txt").exists())
             coco=json.loads((output/"train_coco.json").read_text())

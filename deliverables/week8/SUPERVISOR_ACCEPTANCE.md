@@ -18,3 +18,9 @@ Quyết định: ☐ Nhận bản PARTIAL ☐ Yêu cầu bổ sung ☐ Khác: __
 Minh chứng cần bổ sung và hạn: ___________________________________
 
 Mỗi quyết định ghi SHA và receipt. Bản phiếu này chưa có chữ ký.
+
+## V8 — cổng ký duyệt
+
+- Hồi quy cuối của ứng dụng có 773 test đạt, 5 skip và 4 deselect. Detector ONNX chính thức qua cả năm fixture. EXE mặc định đã xác minh được gateway Streamlit loopback, phiên giao diện và SQLite. Docker runtime BLOCKED theo xác nhận chưa có runner được phép dùng. [Biên nhận](validation/FINAL_DEPLOYMENT_RECEIPT.json).
+- MT5 PARTIAL. GPU ở tải 15 FPS chưa đạt ngưỡng. Soak native đủ 7.200 giây có lỗi H.264 trong log. Cần biên nhận ảnh trên điện thoại, phạm vi công bố, video demo thật và duyệt bản IEEE. Sáu hiện vật đã restore theo byte còn chờ quyết định công bố và untrack.
+- Gate BLOCKED, phase_3_eligible=false, OP PROVISIONAL, FAR chính thức undefined. Hồ sơ ghi PARTIAL và chờ chữ ký GVHD.

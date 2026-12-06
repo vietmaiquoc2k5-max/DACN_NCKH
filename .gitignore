@@ -380,3 +380,33 @@ auto.crt
 /telegram_test_error.txt
 /telegram_test_result.txt
 
+# Week 8 RC: additional local-only artifacts
+/.agents/sessions/
+/.codex/memories/
+/.codex/memories_v2/
+/.claude/projects/
+/.claude/.credentials.json
+/.gemini/tmp/
+/.gemini/oauth_creds.json
+/.cursor/cache/
+/.cursor/sessions/
+/.antigravity/sessions/
+.yarn/cache/
+.alert-snapshots/
+/camera_snapshots/
+/alerts.db-journal
+/runs/benchmarks/week7/**/rtsp_phase2.db
+/runs/benchmarks/week7/**/rtsp_phase2_metrics.db
+/.streamlit/secrets.toml
+/.streamlit/secrets.local.toml
+/.envrc
+/.npmrc.local
+/.pypirc
+/id_rsa
+/id_ed25519
+/private_key.pem
+/deliverables/week8/**/*.bcf
+/deliverables/week8/**/*.xdv
+/deliverables/week8/**/*.dvi
+/deliverables/week8/**/IEEE_MANUSCRIPT.log
+!/deliverables/week8/validation/regression.log

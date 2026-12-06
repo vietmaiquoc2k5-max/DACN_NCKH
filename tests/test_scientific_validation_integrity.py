@@ -9,7 +9,9 @@ Kiểm tra:
 from __future__ import annotations
 
 import re
+import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from src.camera_manager import MultiCameraManager, mask_rtsp_credentials
@@ -51,7 +53,12 @@ class TestScientificValidationIntegrity(unittest.TestCase):
 
     def test_rtsp_benchmark_honesty_blocked_when_no_sources(self):
         """3. Benchmark RTSP phải báo NOT_TESTED và BLOCKED_NO_LIVE_RTSP_SOURCE khi không có URL thật."""
-        result = run_rtsp_live_benchmark()
+        with tempfile.TemporaryDirectory(prefix="firewatch-rtsp-fixture-") as output_root:
+            fixture_root = Path(output_root)
+            (fixture_root / "docs").mkdir()
+            with patch("scripts.benchmark_multicamera_scientific.PROJECT_ROOT", fixture_root):
+                result = run_rtsp_live_benchmark()
+            self.assertTrue((fixture_root / "docs" / "multicamera_rtsp_benchmark_report.md").is_file())
         self.assertEqual(result.get("status"), "NOT_TESTED")
         self.assertEqual(result.get("reason"), "BLOCKED_NO_LIVE_RTSP_SOURCE")
         self.assertEqual(result.get("available_streams"), 0)

@@ -1,0 +1,927 @@
+{
+  "run_id": "W8V6-3643d511",
+  "verified_utc": "2026-11-30T11:54:21.590157+00:00",
+  "rc_sha": "3643d51121bc0782f580735bf5271547ca09591c",
+  "remote_main": "c24d7cefcef76ac31dd13004fdc606963ee0b71f",
+  "remote_fix4": "80ccf6aee14d5441ab9b10ea2f63ed3515e2d61e",
+  "archive_run_id": "W8V6-3643d511-1a436694",
+  "archive_count_verified": 6,
+  "archive_human_approval": "PENDING_HUMAN_APPROVAL",
+  "hardware": {
+    "cpu": "Intel Core i5-11400H",
+    "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "driver": "621.24"
+  },
+  "file_receipts": [
+    {
+      "path": "temp_pytest\\v6_staging_3643d511\\rtsp_receipt.json",
+      "sha256": "65a0f639605e68bc7ed76d911d3ff8fbe159bca723ff2d40f7268b1189a7a3d4",
+      "exit_code": 0
+    },
+    {
+      "path": "temp_pytest\\v6_export_runs_3643d511\\export_receipt.json",
+      "sha256": "7b4048e1911e5d96c5ed12c9d4ea287f8e6319823a77acb09c15aad9dbeb8d3a",
+      "exit_code": 0
+    },
+    {
+      "path": "temp_pytest\\v6_export_runs_3643d511\\gpu_receipt.json",
+      "sha256": "f67003d78ad8e5045cf068f08e1433dedb077fb0cce932c6e58fce17d464f14d",
+      "exit_code": 0
+    },
+    {
+      "path": "temp_pytest\\v6_export_runs_3643d511\\rtsp_ort\\receipt.json",
+      "sha256": "74bf0e6f713eb8f0eaec6e5769c5c5e874ab38c08be1d7a76c51060f170da06c",
+      "exit_code": 0
+    },
+    {
+      "path": "temp_pytest\\v6_export_runs_3643d511\\rtsp_gpu\\receipt.json",
+      "sha256": "ca3272c7291a9827f0690e47a3db2ec0d84d8d61d7968a61ec7f7aa73e1437a9",
+      "exit_code": 0
+    },
+    {
+      "path": "temp_pytest\\v6_staging_3643d511\\telegram_mock_verified\\telegram_receipt.json",
+      "sha256": "83dd46ef83b05a6f85d74c51ffab7806f3be426a55017d068f198aebc3c312e7",
+      "exit_code": 0
+    }
+  ],
+  "staging_tls": {
+    "fingerprint_sha256": "b50de70411263c73ddbc8e25d0a51859781fcaeb3ee1d2b989479d819885cc21",
+    "old_fingerprint_ne": true,
+    "san": [
+      "127.0.0.1",
+      "localhost"
+    ],
+    "valid_utc": [
+      "2026-11-30 11:39:48+00:00",
+      "2026-12-07 11:44:48+00:00"
+    ],
+    "key_cert_match": true,
+    "ignored": true,
+    "handshake": "PASS",
+    "protocol": "TLSv1.3",
+    "peer_fingerprint_sha256": "b50de70411263c73ddbc8e25d0a51859781fcaeb3ee1d2b989479d819885cc21",
+    "wrong_hostname_rejected": true
+  },
+  "tls_file_acl": "current user + SYSTEM, 2 principals and no others",
+  "fixture": [
+    {
+      "id": "v6cam1",
+      "sha256": "aae53ba5e7a62e7b41c06965d236f752ebf4b736f15b0fa6c97bb05869e09d8c",
+      "codec_name": "h264",
+      "width": 320,
+      "height": 240,
+      "r_frame_rate": "15/1"
+    },
+    {
+      "id": "v6cam2",
+      "sha256": "6dad2aa8a3735f6dbb7aa53f715f278a09b0e251a4b6562c56b337b6219d8af6",
+      "codec_name": "h264",
+      "width": 320,
+      "height": 240,
+      "r_frame_rate": "15/1"
+    },
+    {
+      "id": "v6cam3",
+      "sha256": "701c20baa021b878cb5aac50551cd19cfe94d43e21b60088ee9f935751c66e48",
+      "codec_name": "h264",
+      "width": 320,
+      "height": 240,
+      "r_frame_rate": "15/1"
+    },
+    {
+      "id": "v6cam4",
+      "sha256": "8720663a11a6b51e771d76ad651a366cf78d693b4451ca378c7ebaf7b18773d8",
+      "codec_name": "h264",
+      "width": 320,
+      "height": 240,
+      "r_frame_rate": "15/1"
+    }
+  ],
+  "rtsp_commands": [
+    {
+      "name": "generate1",
+      "command": [
+        "D:\\workspace\\DACN_NCKH\\.tools\\ffmpeg\\ffmpeg.exe",
+        "-hide_banner",
+        "-nostdin",
+        "-v",
+        "error",
+        "-f",
+        "lavfi",
+        "-i",
+        "testsrc2=size=320x240:rate=15,drawbox=x=20:y=32:w=36:h=42:color=red:t=fill",
+        "-t",
+        "6",
+        "-an",
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        "-g",
+        "15",
+        "-threads",
+        "2",
+        "D:\\workspace\\DACN_NCKH_week8_rc\\temp_pytest\\v6_staging_3643d511\\v6_fixture_1.mp4"
+      ],
+      "exit_code": 0,
+      "log": "temp_pytest\\v6_staging_3643d511\\generate1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "metadata1",
+      "command": [
+        "D:\\workspace\\DACN_NCKH\\.tools\\ffmpeg\\ffprobe.exe",
+        "-v",
+        "error",
+        "-show_entries",
+        "stream=codec_name,width,height,r_frame_rate",
+        "-of",
+        "json",
+        "D:\\workspace\\DACN_NCKH_week8_rc\\temp_pytest\\v6_staging_3643d511\\v6_fixture_1.mp4"
+      ],
+      "exit_code": 0,
+      "log": "temp_pytest\\v6_staging_3643d511\\metadata1.log",
+      "sha256": "8272cfe2a7ab9cb8e81f29280e17b962e908bac74e75ea6f94f5826abf1c49d4"
+    },
+    {
+      "name": "generate2",
+      "command": [
+        "D:\\workspace\\DACN_NCKH\\.tools\\ffmpeg\\ffmpeg.exe",
+        "-hide_banner",
+        "-nostdin",
+        "-v",
+        "error",
+        "-f",
+        "lavfi",
+        "-i",
+        "testsrc2=size=320x240:rate=15,drawbox=x=40:y=32:w=36:h=42:color=green:t=fill",
+        "-t",
+        "6",
+        "-an",
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        "-g",
+        "15",
+        "-threads",
+        "2",
+        "D:\\workspace\\DACN_NCKH_week8_rc\\temp_pytest\\v6_staging_3643d511\\v6_fixture_2.mp4"
+      ],
+      "exit_code": 0,
+      "log": "temp_pytest\\v6_staging_3643d511\\generate2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "metadata2",
+      "command": [
+        "D:\\workspace\\DACN_NCKH\\.tools\\ffmpeg\\ffprobe.exe",
+        "-v",
+        "error",
+        "-show_entries",
+        "stream=codec_name,width,height,r_frame_rate",
+        "-of",
+        "json",
+        "D:\\workspace\\DACN_NCKH_week8_rc\\temp_pytest\\v6_staging_3643d511\\v6_fixture_2.mp4"
+      ],
+      "exit_code": 0,
+      "log": "temp_pytest\\v6_staging_3643d511\\metadata2.log",
+      "sha256": "8272cfe2a7ab9cb8e81f29280e17b962e908bac74e75ea6f94f5826abf1c49d4"
+    },
+    {
+      "name": "generate3",
+      "command": [
+        "D:\\workspace\\DACN_NCKH\\.tools\\ffmpeg\\ffmpeg.exe",
+        "-hide_banner",
+        "-nostdin",
+        "-v",
+        "error",
+        "-f",
+        "lavfi",
+        "-i",
+        "testsrc2=size=320x240:rate=15,drawbox=x=60:y=32:w=36:h=42:color=blue:t=fill",
+        "-t",
+        "6",
+        "-an",
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        "-g",
+        "15",
+        "-threads",
+        "2",
+        "D:\\workspace\\DACN_NCKH_week8_rc\\temp_pytest\\v6_staging_3643d511\\v6_fixture_3.mp4"
+      ],
+      "exit_code": 0,
+      "log": "temp_pytest\\v6_staging_3643d511\\generate3.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "metadata3",
+      "command": [
+        "D:\\workspace\\DACN_NCKH\\.tools\\ffmpeg\\ffprobe.exe",
+        "-v",
+        "error",
+        "-show_entries",
+        "stream=codec_name,width,height,r_frame_rate",
+        "-of",
+        "json",
+        "D:\\workspace\\DACN_NCKH_week8_rc\\temp_pytest\\v6_staging_3643d511\\v6_fixture_3.mp4"
+      ],
+      "exit_code": 0,
+      "log": "temp_pytest\\v6_staging_3643d511\\metadata3.log",
+      "sha256": "8272cfe2a7ab9cb8e81f29280e17b962e908bac74e75ea6f94f5826abf1c49d4"
+    },
+    {
+      "name": "generate4",
+      "command": [
+        "D:\\workspace\\DACN_NCKH\\.tools\\ffmpeg\\ffmpeg.exe",
+        "-hide_banner",
+        "-nostdin",
+        "-v",
+        "error",
+        "-f",
+        "lavfi",
+        "-i",
+        "testsrc2=size=320x240:rate=15,drawbox=x=80:y=32:w=36:h=42:color=yellow:t=fill",
+        "-t",
+        "6",
+        "-an",
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        "-g",
+        "15",
+        "-threads",
+        "2",
+        "D:\\workspace\\DACN_NCKH_week8_rc\\temp_pytest\\v6_staging_3643d511\\v6_fixture_4.mp4"
+      ],
+      "exit_code": 0,
+      "log": "temp_pytest\\v6_staging_3643d511\\generate4.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "metadata4",
+      "command": [
+        "D:\\workspace\\DACN_NCKH\\.tools\\ffmpeg\\ffprobe.exe",
+        "-v",
+        "error",
+        "-show_entries",
+        "stream=codec_name,width,height,r_frame_rate",
+        "-of",
+        "json",
+        "D:\\workspace\\DACN_NCKH_week8_rc\\temp_pytest\\v6_staging_3643d511\\v6_fixture_4.mp4"
+      ],
+      "exit_code": 0,
+      "log": "temp_pytest\\v6_staging_3643d511\\metadata4.log",
+      "sha256": "8272cfe2a7ab9cb8e81f29280e17b962e908bac74e75ea6f94f5826abf1c49d4"
+    },
+    {
+      "name": "reader1",
+      "command": [
+        "D:\\workspace\\DACN_NCKH\\.tools\\ffmpeg\\ffmpeg.exe",
+        "-nostdin",
+        "-hide_banner",
+        "-v",
+        "error",
+        "-rtsp_transport",
+        "tcp",
+        "-i",
+        "rtsp://127.0.0.1:62884/v6cam1",
+        "-frames:v",
+        "7",
+        "-f",
+        "null",
+        "NUL"
+      ],
+      "exit_code": 0,
+      "log": "temp_pytest\\v6_staging_3643d511\\reader1.log",
+      "sha256": "0abcc9ecba1aead2a18e2f9542434d2eb49fcc79c26e1e0889eed5a7a6aadd57"
+    },
+    {
+      "name": "reader2",
+      "command": [
+        "D:\\workspace\\DACN_NCKH\\.tools\\ffmpeg\\ffmpeg.exe",
+        "-nostdin",
+        "-hide_banner",
+        "-v",
+        "error",
+        "-rtsp_transport",
+        "tcp",
+        "-i",
+        "rtsp://127.0.0.1:62884/v6cam2",
+        "-frames:v",
+        "7",
+        "-f",
+        "null",
+        "NUL"
+      ],
+      "exit_code": 0,
+      "log": "temp_pytest\\v6_staging_3643d511\\reader2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "reader3",
+      "command": [
+        "D:\\workspace\\DACN_NCKH\\.tools\\ffmpeg\\ffmpeg.exe",
+        "-nostdin",
+        "-hide_banner",
+        "-v",
+        "error",
+        "-rtsp_transport",
+        "tcp",
+        "-i",
+        "rtsp://127.0.0.1:62884/v6cam3",
+        "-frames:v",
+        "7",
+        "-f",
+        "null",
+        "NUL"
+      ],
+      "exit_code": 0,
+      "log": "temp_pytest\\v6_staging_3643d511\\reader3.log",
+      "sha256": "321198db1f0a661961bb9e9ae5298c122fc555855caefa2ef01b39d7e3161e61"
+    },
+    {
+      "name": "reader4",
+      "command": [
+        "D:\\workspace\\DACN_NCKH\\.tools\\ffmpeg\\ffmpeg.exe",
+        "-nostdin",
+        "-hide_banner",
+        "-v",
+        "error",
+        "-rtsp_transport",
+        "tcp",
+        "-i",
+        "rtsp://127.0.0.1:62884/v6cam4",
+        "-frames:v",
+        "7",
+        "-f",
+        "null",
+        "NUL"
+      ],
+      "exit_code": 0,
+      "log": "temp_pytest\\v6_staging_3643d511\\reader4.log",
+      "sha256": "fddebf43a91f2073a3d7251d93458da33aecdd8d959af39943e0d8ff3ddf3542"
+    }
+  ],
+  "rtsp": {
+    "backend": "PyTorch CPU",
+    "inference_imgsz": 416,
+    "configured_frame_skip": 1,
+    "disconnected_startup": true,
+    "tracker_verifier_independent": true,
+    "four_simultaneous": true,
+    "ui_kept_workers": true,
+    "device": "CPU (6 threads)",
+    "classes": {
+      "0": "SMOKE",
+      "1": "FIRE"
+    },
+    "measure_seconds": 15.031999999999243,
+    "warmup": "more than 1 completed inference per stream before sample; single 15 second window",
+    "streams": [
+      {
+        "id": "CAM-10",
+        "fps": 1.995742416178919,
+        "processed": 30,
+        "drops_delta": 196,
+        "queue_max": 1,
+        "sampled_latest_latency_p50_ms": 31.0,
+        "sampled_latest_latency_p95_ms": 31.049999999999997
+      },
+      {
+        "id": "CAM-11",
+        "fps": 2.261841405002775,
+        "processed": 34,
+        "drops_delta": 201,
+        "queue_max": 1,
+        "sampled_latest_latency_p50_ms": 31.0,
+        "sampled_latest_latency_p95_ms": 32.0
+      },
+      {
+        "id": "CAM-12",
+        "fps": 2.461415646620667,
+        "processed": 37,
+        "drops_delta": 193,
+        "queue_max": 1,
+        "sampled_latest_latency_p50_ms": 16.0,
+        "sampled_latest_latency_p95_ms": 31.0
+      },
+      {
+        "id": "CAM-13",
+        "fps": 2.5279403938266305,
+        "processed": 38,
+        "drops_delta": 194,
+        "queue_max": 1,
+        "sampled_latest_latency_p50_ms": 31.0,
+        "sampled_latest_latency_p95_ms": 31.049999999999997
+      }
+    ],
+    "fps_total": 9.246939861628992,
+    "fps_min": 1.995742416178919,
+    "process_cpu_percent_normalized_mean": 70.54916666666666,
+    "process_rss_peak_bytes": 728555520,
+    "peers_progress_while_source_unpublished": true,
+    "reconnect_seconds": 4.515999999999622,
+    "sqlite_reopen_persists_synthetic_event": true,
+    "mock_telegram": {
+      "event_id": 1,
+      "camera_id": "CAM-10",
+      "class": "FIRE",
+      "confidence": 0.92,
+      "image_exists": true,
+      "timestamp_present": true,
+      "location_status": "UNCONFIGURED",
+      "maps_link": "NOT_APPLICABLE"
+    },
+    "selected_disconnect": true,
+    "all_workers_closed": true,
+    "embedded_api_closed": true
+  },
+  "onnx": {
+    "run_id": "W8V6-3643d511-export",
+    "tested_sha": "3643d51121bc0782f580735bf5271547ca09591c",
+    "torch": "2.15.0+cpu",
+    "cuda": false,
+    "ort": "1.23.2",
+    "available_providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "onnx": "1.19.1",
+    "openvino": "NOT_INSTALLED",
+    "exit_code": 0,
+    "checkpoint_sha256": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f",
+    "architecture": "DetectionModel",
+    "head": "Detect",
+    "names": {
+      "0": "smoke",
+      "1": "fire"
+    },
+    "input_shape": [
+      1,
+      3,
+      416,
+      416
+    ],
+    "fixture_hashes": [
+      "ea5cd5614f16dd5f4d47a653b5a93b11aa06650c5107d3fa1878462257a15ca1",
+      "4ac37adf038b36e75c4cc30768774a819cabb49fc7f912d6045db6ee49cbeb2a",
+      "4159b8b478beb63dbaf0b2aa04044993ec73ac60f049a0af29dc098219fbba2a",
+      "7aa952437f5f706997cd7b9226794ef80b9ebd1a6be78d77764db044eb33f093"
+    ],
+    "preprocessing": "BGR synthetic 320x240 -> LetterBox 416x416 fixed -> RGB NCHW FP32 /255",
+    "output_shape": [
+      1,
+      6,
+      3549
+    ],
+    "export_cmd": "torch.onnx.export(..., opset_version=17, dynamo=False, inputs=images, outputs=predictions)",
+    "onnx_sha256": "4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18",
+    "providers_used": [
+      "CPUExecutionProvider"
+    ],
+    "ort_metadata": {
+      "input_shape": [
+        1,
+        3,
+        416,
+        416
+      ],
+      "output_shape": [
+        1,
+        6,
+        3549
+      ],
+      "input_type": "tensor(float)"
+    },
+    "parity": {
+      "status": "PASS",
+      "raw_atol": 0.01,
+      "raw_rtol": 0.001,
+      "max_abs_error": 0.001251220703125,
+      "post_nms_counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "separate_positive_nms_probe": "PASS"
+    },
+    "cpu_bench": {
+      "backend": "ONNX Runtime CPUExecutionProvider",
+      "scope": "fixed preprocessed tensors, four workers, no decode/UI, includes shared NMS, no intentional drops",
+      "warmup": 4,
+      "reps": [
+        {
+          "rep": 1,
+          "seconds": 10.01600000000326,
+          "completed_per_stream": [
+            241,
+            245,
+            241,
+            243
+          ],
+          "fps_per_stream": [
+            24.06150159743626,
+            24.460862619800345,
+            24.06150159743626,
+            24.261182108618303
+          ],
+          "total_fps": 96.84504792329116,
+          "slowest_fps": 24.06150159743626,
+          "p50_ms": 39.77780000059283,
+          "p95_ms": 53.252180000708904,
+          "rss_after_bytes": 404332544,
+          "process_cpu_percent": 491.6
+        },
+        {
+          "rep": 2,
+          "seconds": 10.014999999999418,
+          "completed_per_stream": [
+            224,
+            225,
+            226,
+            227
+          ],
+          "fps_per_stream": [
+            22.36645032451453,
+            22.466300549177543,
+            22.56615077384055,
+            22.666000998503563
+          ],
+          "total_fps": 90.06490264603619,
+          "slowest_fps": 22.36645032451453,
+          "p50_ms": 44.06510000080743,
+          "p95_ms": 53.07822999984637,
+          "rss_after_bytes": 405635072,
+          "process_cpu_percent": 492.1
+        }
+      ]
+    }
+  },
+  "cuda_tensor": {
+    "run_id": "W8V6-3643d511-gpu",
+    "tested_sha": "3643d51121bc0782f580735bf5271547ca09591c",
+    "torch": "2.7.1+cu126",
+    "torchvision": "0.22.1+cu126",
+    "cuda_runtime": "12.6",
+    "cuda_available": true,
+    "exit_code": 0,
+    "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "device_total_memory_bytes": 6441926656,
+    "scope": "four fixed 416x416 preprocessed tensors, PyTorch CUDA FP32 plus NMS, CUDA synchronization per completed request, no network/decode/UI; CPU soak may run concurrently",
+    "checkpoint_sha256": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f",
+    "fixture_hashes": [
+      "ea5cd5614f16dd5f4d47a653b5a93b11aa06650c5107d3fa1878462257a15ca1",
+      "4ac37adf038b36e75c4cc30768774a819cabb49fc7f912d6045db6ee49cbeb2a",
+      "4159b8b478beb63dbaf0b2aa04044993ec73ac60f049a0af29dc098219fbba2a",
+      "7aa952437f5f706997cd7b9226794ef80b9ebd1a6be78d77764db044eb33f093"
+    ],
+    "reps": [
+      {
+        "rep": 1,
+        "seconds": 10.0,
+        "finished": [
+          340,
+          341,
+          340,
+          341
+        ],
+        "fps_per_stream": [
+          34.0,
+          34.1,
+          34.0,
+          34.1
+        ],
+        "fps_total": 136.2,
+        "slowest_fps": 34.0,
+        "p50_ms": 29.008949999479228,
+        "p95_ms": 30.69755000233272,
+        "process_cpu_percent": 279.4,
+        "rss_bytes": 1118621696,
+        "gpu_max_allocated_bytes": 49588224
+      },
+      {
+        "rep": 2,
+        "seconds": 10.015999999999622,
+        "finished": [
+          226,
+          228,
+          305,
+          306
+        ],
+        "fps_per_stream": [
+          22.563897763579128,
+          22.763578274761244,
+          30.451277955272715,
+          30.551118210863773
+        ],
+        "fps_total": 106.32987220447687,
+        "slowest_fps": 22.563897763579128,
+        "p50_ms": 33.939100001589395,
+        "p95_ms": 47.13528000138467,
+        "process_cpu_percent": 226.5,
+        "rss_bytes": 1121472512,
+        "gpu_max_allocated_bytes": 49588224
+      }
+    ]
+  },
+  "ort_cpu_rtsp": {
+    "scope": "SIMULATED_RTSP staging injection adapter, no dashboard, CPU soak concurrently subscribed",
+    "provider": [
+      "CPUExecutionProvider"
+    ],
+    "onnx_sha256": "4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18",
+    "exit_code": 0,
+    "warmup": "at least 3 completed frames per stream",
+    "reps": [
+      {
+        "rep": 1,
+        "seconds": 12.03099999999904,
+        "fps_per_stream": [
+          8.145623805170628,
+          8.394979635941157,
+          8.478098246198,
+          8.394979635941157
+        ],
+        "slowest_fps": 8.145623805170628,
+        "aggregate_fps": 33.41368132325094,
+        "drops_per_stream": [
+          82,
+          80,
+          84,
+          80
+        ],
+        "max_queue_per_stream": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "processing_p50_ms": 41.370850000021164,
+        "processing_p95_ms": 51.3502250003512,
+        "rss_peak_bytes": 491737088,
+        "process_cpu_percent_mean": 257.51250000000005
+      },
+      {
+        "rep": 2,
+        "seconds": 12.03099999999904,
+        "fps_per_stream": [
+          8.145623805170628,
+          8.145623805170628,
+          8.062505194913784,
+          8.22874241542747
+        ],
+        "slowest_fps": 8.062505194913784,
+        "aggregate_fps": 32.58249522068251,
+        "drops_per_stream": [
+          83,
+          81,
+          82,
+          80
+        ],
+        "max_queue_per_stream": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "processing_p50_ms": 40.2193999998417,
+        "processing_p95_ms": 51.05374500180915,
+        "rss_peak_bytes": 498135040,
+        "process_cpu_percent_mean": 245.64791666666667
+      }
+    ],
+    "workers_closed": true
+  },
+  "cuda_rtsp": {
+    "scope": "SIMULATED_RTSP stock FireWatch camera workers, no dashboard, 15 FPS input; CPU soak concurrently subscribed",
+    "torch": "2.7.1+cu126",
+    "cuda": "12.6",
+    "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "exit_code": 0,
+    "model_sha256": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f",
+    "runtime_device": "GPU: NVIDIA GeForce RTX 3060 Laptop GPU (FP16)",
+    "precision": "FP16",
+    "warmup": ">=3 completed frames per stream",
+    "reps": [
+      {
+        "rep": 1,
+        "seconds": 12.21900000000096,
+        "fps_per_stream": [
+          8.756854079711236,
+          5.810622800556054,
+          5.565103527293122,
+          7.038219166870713
+        ],
+        "slowest_fps": 5.565103527293122,
+        "aggregate_fps": 27.170799574431122,
+        "drops_per_stream": [
+          77,
+          115,
+          115,
+          96
+        ],
+        "max_queue_per_stream": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "sampled_latest_latency_p50_ms": 16.0,
+        "sampled_latest_latency_p95_ms": 31.0,
+        "rss_peak_bytes": 1891201024,
+        "process_cpu_percent_mean": 45.74042553191489,
+        "gpu_util_and_total_vram_used_mib_samples": [
+          [
+            9,
+            659
+          ],
+          [
+            11,
+            641
+          ],
+          [
+            10,
+            642
+          ],
+          [
+            11,
+            643
+          ],
+          [
+            11,
+            637
+          ],
+          [
+            8,
+            642
+          ]
+        ]
+      },
+      {
+        "rep": 2,
+        "seconds": 12.234000000000378,
+        "fps_per_stream": [
+          8.337420304070365,
+          4.822625470001485,
+          5.394801373222001,
+          6.293934935425668
+        ],
+        "slowest_fps": 4.822625470001485,
+        "aggregate_fps": 24.84878208271952,
+        "drops_per_stream": [
+          82,
+          125,
+          118,
+          106
+        ],
+        "max_queue_per_stream": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "sampled_latest_latency_p50_ms": 16.0,
+        "sampled_latest_latency_p95_ms": 31.0,
+        "rss_peak_bytes": 1895051264,
+        "process_cpu_percent_mean": 46.987234042553176,
+        "gpu_util_and_total_vram_used_mib_samples": [
+          [
+            8,
+            642
+          ],
+          [
+            12,
+            652
+          ],
+          [
+            13,
+            656
+          ],
+          [
+            9,
+            659
+          ],
+          [
+            10,
+            659
+          ],
+          [
+            15,
+            649
+          ]
+        ]
+      }
+    ],
+    "workers_closed": true
+  },
+  "telegram_mock": {
+    "FIRE": {
+      "event_id": 1,
+      "camera_id": "CAM-V6-FIXTURE",
+      "confidence": 0.92,
+      "photo_bytes_match": true,
+      "timestamp_present": true,
+      "location_label_in_caption": true,
+      "location_verified": false,
+      "gps_used": false,
+      "maps_link": "NOT_APPLICABLE_ADDRESS_ONLY_CAPTION",
+      "event_confirmed_at": "2026-11-30T11:50:05.865949+00:00",
+      "dispatcher_started_at": "2026-11-30T11:50:05.864948+00:00",
+      "mock_ack_at": "2026-11-30T11:50:05.911948+00:00",
+      "phone_received_at": null
+    },
+    "SMOKE": {
+      "event_id": 2,
+      "camera_id": "CAM-V6-FIXTURE",
+      "confidence": 0.92,
+      "photo_bytes_match": true,
+      "timestamp_present": true,
+      "location_label_in_caption": true,
+      "location_verified": false,
+      "gps_used": false,
+      "maps_link": "NOT_APPLICABLE_ADDRESS_ONLY_CAPTION",
+      "event_confirmed_at": "2026-11-30T11:50:05.945767+00:00",
+      "dispatcher_started_at": "2026-11-30T11:50:05.971778+00:00",
+      "mock_ack_at": "2026-11-30T11:50:05.985619+00:00",
+      "phone_received_at": null
+    },
+    "scope": "LOCAL_MOCK_ONLY",
+    "exit_code": 0
+  },
+  "soak_snapshot": {
+    "status": "RUNNING",
+    "age_seconds_at_capture": 346.2,
+    "elapsed_final_seconds": null,
+    "latest_stream_samples": [
+      {
+        "cam_id": "CAM-10",
+        "status": "CONNECTED",
+        "processed_frames": 2496,
+        "queue_depth": 1,
+        "inference_busy_ratio": 0.4523,
+        "timestamp_utc": "2026-11-30T11:54:16.763284+00:00"
+      },
+      {
+        "cam_id": "CAM-11",
+        "status": "CONNECTED",
+        "processed_frames": 3157,
+        "queue_depth": 0,
+        "inference_busy_ratio": 0.3568,
+        "timestamp_utc": "2026-11-30T11:54:16.763284+00:00"
+      },
+      {
+        "cam_id": "CAM-12",
+        "status": "CONNECTED",
+        "processed_frames": 3073,
+        "queue_depth": 1,
+        "inference_busy_ratio": 0.3663,
+        "timestamp_utc": "2026-11-30T11:54:16.763284+00:00"
+      },
+      {
+        "cam_id": "CAM-13",
+        "status": "CONNECTED",
+        "processed_frames": 2069,
+        "queue_depth": 1,
+        "inference_busy_ratio": 0.5598,
+        "timestamp_utc": "2026-11-30T11:54:16.763284+00:00"
+      }
+    ],
+    "receipt": "temp_pytest\\v6_soak_3643d511\\supervisor_receipt.json",
+    "scheduled_summary": "temp_pytest\\v6_soak_3643d511\\measurements\\stability_summary.json",
+    "command": [
+      "D:\\workspace\\DACN_NCKH_week8_rc\\.venv-test\\Scripts\\python.exe",
+      "scripts/benchmark_week7_stability.py",
+      "--duration-seconds",
+      "7200",
+      "--output-dir",
+      "D:\\workspace\\DACN_NCKH_week8_rc\\temp_pytest\\v6_soak_3643d511\\measurements",
+      "--source",
+      "env:V6_SOAK_CAM1",
+      "--source",
+      "env:V6_SOAK_CAM2",
+      "--source",
+      "env:V6_SOAK_CAM3",
+      "--source",
+      "env:V6_SOAK_CAM4"
+    ],
+    "interruptions": [
+      {
+        "camera_alias": "v6cam1",
+        "publisher_stopped_utc": "2026-11-30T11:50:35.370752+00:00",
+        "publisher_restarted_utc": "2026-11-30T11:50:42.388632+00:00",
+        "new_pid": 13900
+      }
+    ]
+  },
+  "release": "BLOCKED",
+  "gate": "BLOCKED",
+  "phase_3_eligible": false,
+  "operating_point": "PROVISIONAL",
+  "official_far": null
+}

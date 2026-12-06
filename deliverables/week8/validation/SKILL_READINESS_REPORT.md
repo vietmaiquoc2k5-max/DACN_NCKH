@@ -67,3 +67,6 @@ Xác minh bàn giao bằng `.venv/Scripts/python.exe -X utf8 -` trả 0: 11 tài
 
 SHA-256 checkpoint demo `best.pt`: `b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f`.
 
+## V8 — sử dụng graph lịch sử
+
+Graphify 0.9.103: chạy graphify explain MultiCameraManager --graph <graph code-only 0275afeb> exit 0. Graph trỏ lớp tới camera_manager.py:964, bản V8 lớp nằm ở dòng 1310. Mối liên hệ với SharedFireSmokeDetector đã đối chiếu trực tiếp trong mã. Giữ nguyên graph lịch sử theo phạm vi V8. Superpowers được áp dụng để cô lập worktree, thiết kế thay đổi, tái hiện lỗi trước khi sửa và kiểm chứng sau sửa. Không cài lại skill hay phụ thuộc khoa học.

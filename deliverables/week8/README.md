@@ -30,3 +30,24 @@ Kiểm tra các test đơn vị liên quan theo nhánh đã pin trước khi th�
 Pin candidate `7d6cb0ac38006d9028e0ce0fdc85c8297f766916` và dùng môi trường riêng. Từ checkout ứng viên, kiểm `requirements.txt`, `requirements-dev.txt`, `Dockerfile`, `docker-compose.yml` và `docs/WEEK7_DEPLOYMENT.md` cùng revision. Cấp môi trường Python có runtime đã duyệt, cài dependencies được pin cho backend cần đo, chạy `python -m pip check`, lưu `python -m pip freeze` cùng receipt. Với test, xem [lệnh và quyền cần có](validation/TEST_ENVIRONMENT_REPORT.md).
 
 Trước khi mở dashboard chỉ bind localhost, dùng DB staging riêng và notifier mock. Cấu hình secret qua môi trường, allowlist RTSP chỉ chứa host được cấp và xác minh bind API thực tế. Với Docker, kiểm `docker compose config --quiet` trên env staging khi CLI và cấu hình được cấp, rồi mới quyết định khởi động. Quản trị sao lưu DB trước migration và kiểm sự kiện cũ trước/sau. Gate khoa học vẫn theo biên nhận E02.
+
+## Kiểm chứng V4
+
+Mở [hồ sơ RC](RELEASE_CANDIDATE_REPORT.md) và [môi trường cô lập](validation/RC_TEST_ENVIRONMENT.md). Gate/OP/pilot raw mà registry đánh dấu cục bộ vẫn ở kho gốc D:/workspace/DACN_NCKH hoặc kho hạn chế, chưa sao sang RC. Đọc lại qua máy có quyền và đối chiếu SHA-256 registry. Dùng loopback và fixtures được cấp trước chạy staging.
+
+## V5 • Bàn giao có kiểm soát
+
+Xem [trạng thái đóng sự cố và phát hành](SECURITY_AND_RELEASE_CLOSURE_REPORT.md), [ma trận quyền công bố](validation/PUBLICATION_DECISION_MATRIX.csv) và [checklist MT5](validation/DEPLOYMENT_ACCEPTANCE_CHECKLIST.md). PR #4 đã merge vào main. Stage, publish và archive chưa được phê duyệt.
+
+## V6 • Hiện vật và kiểm chứng
+
+[Báo cáo DOCX](FINAL_SCIENTIFIC_REPORT.docx), [slide PPTX có ghi chú](DEFENSE_PRESENTATION.pptx), [receipt V6](validation/V6_STAGING_EXECUTION_RECEIPT.json), [kết quả MT5 staging](validation/DEPLOYMENT_ACCEPTANCE_CHECKLIST.md). Archive local đã kiểm khôi phục 6/6, chưa duyệt công bố. Chỉ truy cập các đường dẫn staging/receipt nếu có quyền máy local.
+
+## V8 • Tái lập và phạm vi số đo
+
+1. Đối chiếu HEAD và patch trong [biên nhận triển khai](validation/FINAL_DEPLOYMENT_RECEIPT.json). Dùng môi trường Python 3.11 biệt lập. Trên Windows thêm thư mục tests và gốc repo vào PYTHONPATH khi chạy full pytest để fixture import ổn định.
+2. Chạy python -m pytest -q -ra -m "not hardware and not external_service and not stability". Targeted command, log và hash ghi trong biên nhận. Kiểm thử services thực chỉ thực hiện ở staging được duyệt.
+3. Chạy powershell -NoProfile -File scripts/build_firewatch_exe.ps1 trên môi trường .venv biệt lập và chạy EXE qua phiên dashboard loopback. Sau đó dùng Docker engine được cấp cho docker compose config và docker compose build. Khởi động Compose bằng docker compose up -d, mở dashboard loopback trên 8501 để tạo phiên Streamlit, rồi kiểm GET /health trên 8000 và trạng thái health của container. Đo trước và sau mở phiên để kiểm hành vi startup, vì mã chỉ tạo API khi station khởi tạo trong phiên UI. Dùng DB mới, checkpoint read-only và cấu hình Telegram tắt. [Vòng đời phiên Streamlit](https://docs.streamlit.io/get-started/fundamentals/summary).
+4. Đối với bộ đo cục bộ, dùng harness có hash trong receipt, FFmpeg với H.264 320×240, MediaMTX loopback, checkpoint đúng hash, RTX 3060 Laptop, PyTorch 2.7.1+cu126 và FP16, imgsz 416. Dùng các mode full, model-only, soak theo thứ tự và run ID khác nhau trong thư mục runs/benchmarks/week8_v8. Mode soak dùng 4 luồng và 7.200 giây sau warm-up. Mỗi lượt ma trận 30 giây warm-up và ≥60 giây đo, mỗi workload lặp ba lần. Không chạy workload cạnh tranh.
+5. Chạy pip install -r requirements-onnx.txt trong môi trường Python riêng. Chọn export ONNX đã kiểm hash bằng FIREWATCH_MODEL_PATH trỏ tới tệp .onnx, giữ imgsz 416. Đường chọn này dùng CPUExecutionProvider tường minh và từ chối tệp sai hash.
+6. Đọc [CSV tổng hợp](validation/MULTICAMERA_PERFORMANCE_RESULTS.csv) cùng raw được định vị bằng hash trong biên nhận. Các bản raw loopback, DB và clip sinh trong staging không thuộc gói công bố. Biên nhận MT5 vẫn PARTIAL. Duyệt quyền footage, parity, backend, soak và Telegram thật trước công bố.

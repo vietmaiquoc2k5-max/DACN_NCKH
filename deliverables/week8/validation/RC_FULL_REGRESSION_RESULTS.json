@@ -1,0 +1,54 @@
+{
+  "run_id": "W8V4-20261130-7d6cb0ac",
+  "tested_sha": "7d6cb0ac38006d9028e0ce0fdc85c8297f766916",
+  "tracked_application_diff": false,
+  "network_guard": "Python sockets limited to loopback, no service credentials inherited, API/test mocks only; marker excludes hardware/external_service/stability",
+  "runs": [
+    {
+      "command": [
+        "D:\\workspace\\DACN_NCKH_week8_rc\\.venv-test\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "--collect-only",
+        "-q",
+        "-m",
+        "not hardware and not external_service and not stability"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 32.297,
+      "log_path": "temp_pytest\\v4_test\\full_collect.log",
+      "log_sha256": "a8e0083c9fe83e905ea9d44a3a44d3036b7b17b9d8474d19578769ab2369be93",
+      "summary": "746/750 tests collected (4 deselected) in 30.62s",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 4,
+      "errors": 0,
+      "xfailed": 0,
+      "xpassed": 0
+    },
+    {
+      "command": [
+        "D:\\workspace\\DACN_NCKH_week8_rc\\.venv-test\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-ra",
+        "--durations=20",
+        "-m",
+        "not hardware and not external_service and not stability"
+      ],
+      "exit_code": 1,
+      "duration_seconds": 129.625,
+      "log_path": "temp_pytest\\v4_test\\full.log",
+      "log_sha256": "3f79ee97c0b56a19f274119c9ad4abc2379f5828bc375939943018aed6732b5e",
+      "summary": "= 1 failed, 740 passed, 5 skipped, 4 deselected, 1 warning in 127.74s (0:02:07) =",
+      "passed": 740,
+      "failed": 1,
+      "skipped": 5,
+      "deselected": 4,
+      "errors": 0,
+      "xfailed": 0,
+      "xpassed": 0
+    }
+  ]
+}

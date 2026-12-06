@@ -16,7 +16,7 @@ from collections import deque
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import List, Dict, Tuple, Optional, Any
+from typing import TYPE_CHECKING, List, Dict, Tuple, Optional, Any
 
 import cv2
 import numpy as np
@@ -26,6 +26,9 @@ from ultralytics import YOLO
 from src.config import CANDIDATE_MODEL_PATHS, CLASS_COLORS_BGR, PROJECT_ROOT
 from src.runtime_config import sha256_file
 from src.temporal_verifier import DetectionBox
+
+if TYPE_CHECKING:
+    from src.onnx_cpu_model import OnnxCpuModel
 
 
 class InferenceStatus(str, Enum):
@@ -116,7 +119,9 @@ class SharedFireSmokeDetector:
                 pass
             self.device_label = f"CPU ({cpu_threads} threads)"
 
-        self.model: Optional[YOLO] = None
+        self._native_runtime = (self.device, self.device_label, self.use_half)
+        self._uses_onnx_cpu = False
+        self.model: Optional["YOLO | OnnxCpuModel"] = None
         self.model_loaded: bool = False
         self.error_message: str = ""
         self.class_map: Dict[int, str] = {}  # {0: 'SMOKE', 1: 'FIRE'}
@@ -197,6 +202,15 @@ class SharedFireSmokeDetector:
                     % (found, self.expected_sha256, actual_sha256)
                 )
 
+            if Path(found).suffix.casefold() == ".onnx":
+                if not getattr(self, "_uses_onnx_cpu", False):
+                    self._native_runtime = (self.device, self.device_label, self.use_half)
+                return self._load_onnx_cpu_model(found)
+            if getattr(self, "_uses_onnx_cpu", False):
+                native_runtime = getattr(self, "_native_runtime", (self.device, self.device_label, self.use_half))
+                self.device, self.device_label, self.use_half = native_runtime
+                self._uses_onnx_cpu = False
+
             try:
                 loaded_model = YOLO(found)
                 raw_names = loaded_model.names or {}
@@ -274,6 +288,35 @@ class SharedFireSmokeDetector:
             except Exception as e:
                 return fail(f"Lỗi khi nạp mô hình '{found}': {e}")
 
+    def _load_onnx_cpu_model(self, path: str) -> Tuple[bool, str]:
+        """Load the explicitly selected FireWatch ONNX export on CPU."""
+        self.device = "cpu"
+        self.device_label = "CPU (ONNX Runtime CPUExecutionProvider)"
+        self.use_half = False
+        self._uses_onnx_cpu = True
+        self.resolved_path = ""
+        try:
+            from src.onnx_cpu_model import INPUT_SIZE, OnnxCpuModel
+
+            if self.imgsz != INPUT_SIZE:
+                raise ValueError(f"The FireWatch ONNX export requires imgsz={INPUT_SIZE}")
+            model = OnnxCpuModel(path)
+            dummy = np.zeros((320, 320, 3), dtype=np.uint8)
+            model.predict(dummy, conf=0.5, imgsz=self.imgsz, device=self.device)
+        except Exception as exc:
+            self.model = None
+            self.model_loaded = False
+            self.class_map = {}
+            self.error_message = f"Cannot load explicit ONNX CPU model: {exc}"
+            return False, self.error_message
+
+        self.model = model
+        self.resolved_path = path
+        self.model_loaded = True
+        self.class_map = {0: "SMOKE", 1: "FIRE"}
+        self.error_message = ""
+        return True, f"Loaded FireWatch ONNX model with CPUExecutionProvider: {path}"
+
     def get_model_info(self) -> Dict[str, Any]:
         """Trả về thông tin trạng thái của mô hình và phần cứng hiện tại."""
         return {
@@ -291,6 +334,7 @@ class SharedFireSmokeDetector:
             "half_precision": getattr(self, "use_half", False),
             "precision_fallback_reason": getattr(self, "precision_fallback_reason", ""),
             "has_cuda": self.has_cuda,
+            "backend": "onnx-cpu" if getattr(self, "_uses_onnx_cpu", False) else "pytorch",
             "error": self.error_message,
             "last_infer_ms": round(self.last_infer_ms, 2),
         }
