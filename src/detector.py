@@ -11,6 +11,7 @@
 import os
 import time
 import threading
+import re
 from collections import deque
 from dataclasses import dataclass
 from enum import Enum
@@ -23,6 +24,7 @@ import torch
 from ultralytics import YOLO
 
 from src.config import CANDIDATE_MODEL_PATHS, CLASS_COLORS_BGR, PROJECT_ROOT
+from src.runtime_config import sha256_file
 from src.temporal_verifier import DetectionBox
 
 
@@ -47,19 +49,61 @@ class DetectionResult:
 class SharedFireSmokeDetector:
     """Bộ phát hiện Lửa & Khói dùng chung an toàn đa luồng cho tối đa 9 camera."""
 
-    def __init__(self, model_path: str = "best.pt", conf_threshold: float = 0.35, imgsz: int = 416):
+    def __init__(
+        self,
+        model_path: str = "best.pt",
+        conf_threshold: float = 0.35,
+        imgsz: int = 416,
+        iou_threshold: Optional[float] = None,
+        backend: str = "ultralytics_pt",
+        device: str = "auto",
+        expected_sha256: Optional[str] = None,
+        expected_class_mapping: Optional[Dict[int, str]] = None,
+        architecture: str = "",
+    ):
         self.requested_path = model_path
         self.resolved_path: str = ""
         self.conf_threshold = float(conf_threshold)
         self.imgsz = int(imgsz)
+        self.iou_threshold = None if iou_threshold is None else float(iou_threshold)
+        if backend != "ultralytics_pt":
+            raise ValueError("Unsupported inference backend '%s'; supported: ultralytics_pt" % backend)
+        if device not in ("auto", "cpu", "cuda") and not re.fullmatch(r"cuda:\d+", str(device)):
+            raise ValueError("Device must be auto, cpu, cuda, or cuda:N")
+        if self.iou_threshold is not None and not 0.0 <= self.iou_threshold <= 1.0:
+            raise ValueError("NMS IoU threshold must be between 0 and 1")
+        if expected_sha256 is not None and not re.fullmatch(r"[0-9a-fA-F]{64}", expected_sha256):
+            raise ValueError("Expected checkpoint SHA-256 must contain 64 hexadecimal characters")
+        self.backend = backend
+        self.requested_device = device
+        self.expected_sha256 = expected_sha256.lower() if expected_sha256 else None
+        self.expected_class_mapping = (
+            {int(key): str(value).upper() for key, value in expected_class_mapping.items()}
+            if expected_class_mapping is not None else None
+        )
+        self.architecture = architecture
+        self.checkpoint_sha256: str = ""
+        self.precision_fallback_reason: str = ""
 
-        # Tự động phát hiện GPU CUDA & kích hoạt FP16 để tăng tốc 2.5x - 4x
+        # An explicit device request fails closed. Only "auto" selects the
+        # available device; no CUDA request silently falls back to CPU.
         self.has_cuda: bool = bool(torch.cuda.is_available())
-        self.device: str = "cuda:0" if self.has_cuda else "cpu"
-        self.use_half: bool = self.has_cuda
-        if self.has_cuda:
+        if device == "auto":
+            self.device = "cuda:0" if self.has_cuda else "cpu"
+        elif device == "cpu":
+            self.device = "cpu"
+        else:
+            requested_cuda = "cuda:0" if device == "cuda" else device
+            if not self.has_cuda:
+                raise RuntimeError("CUDA device '%s' was requested but CUDA is unavailable" % requested_cuda)
+            cuda_index = int(requested_cuda.split(":", 1)[1])
+            if cuda_index >= torch.cuda.device_count():
+                raise RuntimeError("CUDA device '%s' does not exist" % requested_cuda)
+            self.device = requested_cuda
+        self.use_half: bool = self.device.startswith("cuda")
+        if self.device.startswith("cuda"):
             try:
-                gpu_name = torch.cuda.get_device_name(0)
+                gpu_name = torch.cuda.get_device_name(int(self.device.split(":", 1)[1]))
                 self.device_label = f"GPU: {gpu_name} (FP16)"
                 torch.backends.cudnn.benchmark = True
             except Exception:
@@ -103,18 +147,55 @@ class SharedFireSmokeDetector:
         """Tải, xác thực và khởi động (warmup) mô hình YOLO chuyên dụng phát hiện Lửa & Khói."""
         with self.infer_lock:
             target = custom_path if custom_path else self.requested_path
-            self.requested_path = target
+            previous = {
+                "model": self.model,
+                "model_loaded": self.model_loaded,
+                "requested_path": self.requested_path,
+                "resolved_path": self.resolved_path,
+                "class_map": self.class_map,
+                "checkpoint_sha256": self.checkpoint_sha256,
+                "error_message": self.error_message,
+                "use_half": self.use_half,
+                "device_label": self.device_label,
+                "precision_fallback_reason": self.precision_fallback_reason,
+            }
+
+            def fail(message: str) -> Tuple[bool, str]:
+                if previous["model_loaded"]:
+                    self.model = previous["model"]
+                    self.model_loaded = True
+                    self.requested_path = previous["requested_path"]
+                    self.resolved_path = previous["resolved_path"]
+                    self.class_map = previous["class_map"]
+                    self.checkpoint_sha256 = previous["checkpoint_sha256"]
+                    self.error_message = previous["error_message"]
+                    self.use_half = previous["use_half"]
+                    self.device_label = previous["device_label"]
+                    self.precision_fallback_reason = previous["precision_fallback_reason"]
+                else:
+                    self.model = None
+                    self.model_loaded = False
+                    self.requested_path = target
+                    self.resolved_path = ""
+                    self.class_map = {}
+                    self.checkpoint_sha256 = ""
+                    self.error_message = message
+                return False, message
+
             found = self._resolve_model_path(target)
 
             if not found:
-                self.model = None
-                self.model_loaded = False
-                self.class_map = {}
-                self.error_message = (
+                return fail(
                     f"Không tìm thấy file mô hình '{target}'. Vui lòng đặt file 'best.pt' tại thư mục gốc "
                     f"({PROJECT_ROOT}) hoặc cấu hình đường dẫn hợp lệ trong mục Cấu hình Model."
                 )
-                return False, self.error_message
+
+            actual_sha256 = sha256_file(Path(found))
+            if self.expected_sha256 and actual_sha256.lower() != self.expected_sha256:
+                return fail(
+                    "Checkpoint SHA-256 mismatch for '%s' (expected %s, found %s)"
+                    % (found, self.expected_sha256, actual_sha256)
+                )
 
             try:
                 loaded_model = YOLO(found)
@@ -130,14 +211,15 @@ class SharedFireSmokeDetector:
                         mapped[int(cid)] = "SMOKE"
 
                 if not mapped:
-                    self.model = None
-                    self.model_loaded = False
-                    self.class_map = {}
-                    self.error_message = (
+                    return fail(
                         f"Mô hình '{found}' có các lớp {raw_names} không phải là mô hình phát hiện Lửa/Khói "
                         f"(`fire` / `smoke`). Hệ thống từ chối dùng model không hợp lệ để tránh báo cáo sai."
                     )
-                    return False, self.error_message
+                if self.expected_class_mapping is not None and mapped != self.expected_class_mapping:
+                    return fail(
+                        "Checkpoint class mapping mismatch (expected %s, found %s)"
+                        % (self.expected_class_mapping, mapped)
+                    )
 
                 # Fuse Conv+BN và warmup sẵn trên thiết bị đích để không bị trễ ở khung hình đầu tiên
                 try:
@@ -146,6 +228,7 @@ class SharedFireSmokeDetector:
                     pass
 
                 dummy = np.zeros((320, 320, 3), dtype=np.uint8)
+                precision_fallback_reason = ""
                 try:
                     predict_kwargs: Dict[str, Any] = {
                         "conf": 0.5,
@@ -153,26 +236,43 @@ class SharedFireSmokeDetector:
                         "device": self.device,
                         "verbose": False,
                     }
+                    if self.iou_threshold is not None:
+                        predict_kwargs["iou"] = self.iou_threshold
                     if self.use_half:
                         predict_kwargs["half"] = True
                     loaded_model.predict(dummy, **predict_kwargs)
-                except Exception:
-                    if self.has_cuda:
+                except Exception as warmup_error:
+                    if self.use_half:
+                        retry_kwargs = dict(predict_kwargs)
+                        retry_kwargs.pop("half", None)
+                        try:
+                            loaded_model.predict(dummy, **retry_kwargs)
+                        except Exception as retry_error:
+                            return fail(
+                                "Model warmup failed on %s in FP16 (%s) and FP32 (%s)"
+                                % (self.device, type(warmup_error).__name__, type(retry_error).__name__)
+                            )
                         self.use_half = False
+                        self.device_label = "%s (FP32; FP16 warmup unavailable)" % self.device
+                        precision_fallback_reason = type(warmup_error).__name__
+                    else:
+                        return fail(
+                            "Model warmup failed on %s (%s)"
+                            % (self.device, type(warmup_error).__name__)
+                        )
 
                 self.model = loaded_model
+                self.requested_path = target
                 self.resolved_path = found
                 self.class_map = mapped
+                self.checkpoint_sha256 = actual_sha256
+                self.precision_fallback_reason = precision_fallback_reason
                 self.model_loaded = True
                 self.error_message = ""
                 return True, f"Đã nạp thành công mô hình: {found} trên {self.device_label} (Lớp: {self.class_map})"
 
             except Exception as e:
-                self.model = None
-                self.model_loaded = False
-                self.class_map = {}
-                self.error_message = f"Lỗi khi nạp mô hình '{found}': {e}"
-                return False, self.error_message
+                return fail(f"Lỗi khi nạp mô hình '{found}': {e}")
 
     def get_model_info(self) -> Dict[str, Any]:
         """Trả về thông tin trạng thái của mô hình và phần cứng hiện tại."""
@@ -183,6 +283,13 @@ class SharedFireSmokeDetector:
             "names": self.class_map,
             "raw_names": self.model.names if self.model is not None else {},
             "device": self.device_label,
+            "device_id": getattr(self, "device", "cpu"),
+            "backend": getattr(self, "backend", "ultralytics_pt"),
+            "architecture": getattr(self, "architecture", ""),
+            "checkpoint_sha256": getattr(self, "checkpoint_sha256", ""),
+            "nms_iou_threshold": getattr(self, "iou_threshold", None),
+            "half_precision": getattr(self, "use_half", False),
+            "precision_fallback_reason": getattr(self, "precision_fallback_reason", ""),
             "has_cuda": self.has_cuda,
             "error": self.error_message,
             "last_infer_ms": round(self.last_infer_ms, 2),
@@ -294,6 +401,9 @@ class SharedFireSmokeDetector:
                 "max_det": 25,
                 "verbose": False,
             }
+            iou_threshold = getattr(self, "iou_threshold", None)
+            if iou_threshold is not None:
+                predict_kwargs["iou"] = iou_threshold
             if self.use_half:
                 predict_kwargs["half"] = True
             with torch.inference_mode():

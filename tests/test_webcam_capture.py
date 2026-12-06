@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 from unittest.mock import MagicMock
 
-from src.camera_manager import open_opencv_capture
+from src.camera_manager import list_system_cameras, open_opencv_capture
 
 
 class _FakeCapture:
@@ -52,6 +52,55 @@ def test_webcam_skips_backend_that_only_returns_black_frames(monkeypatch):
     assert not is_file
     assert error == ""
     assert directshow.released
+
+
+def test_camera_scan_avoids_native_dshow_probe_on_opencv5(monkeypatch):
+    calls = []
+
+    class _ClosedCapture:
+        def isOpened(self):
+            return False
+
+        def release(self):
+            pass
+
+    def capture(index, backend):
+        calls.append((index, backend))
+        return _ClosedCapture()
+
+    monkeypatch.setattr(cv2, "__version__", "5.0.0")
+    monkeypatch.setattr(cv2, "VideoCapture", capture)
+
+    cameras = list_system_cameras(max_check=1)
+
+    assert calls == [(0, cv2.CAP_MSMF)]
+    assert cameras[0]["active"] is False
+    assert cameras[0]["backend"] == "CAP_MSMF"
+
+
+def test_default_webcam_open_uses_msmf_only_on_opencv5(monkeypatch):
+    calls = []
+
+    class _ClosedCapture:
+        def isOpened(self):
+            return False
+
+        def release(self):
+            pass
+
+    def capture(index, backend):
+        calls.append((index, backend))
+        return _ClosedCapture()
+
+    monkeypatch.setattr(cv2, "__version__", "5.0.0")
+    monkeypatch.setattr(cv2, "VideoCapture", capture)
+
+    cap, is_file, error = open_opencv_capture("0", source_type="WEBCAM", capture_width=0)
+
+    assert cap is None
+    assert not is_file
+    assert error
+    assert calls == [(0, cv2.CAP_MSMF)]
 
 
 def test_droidcam_source_opens_its_http_video_endpoint_with_ffmpeg(monkeypatch):

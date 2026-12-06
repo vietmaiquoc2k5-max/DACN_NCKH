@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://firewatch.local/schemas/week6-model-package-v1.json",
+  "title": "FireWatch Week 6 model handoff package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "protocol_version", "candidate_id", "activation_status",
+    "checkpoint", "backend_exports", "operating_point", "dataset_manifest",
+    "evaluation_report", "compatibility"
+  ],
+  "properties": {
+    "schema_version": { "const": "firewatch.week6.model-package/v1" },
+    "protocol_version": { "type": "string", "minLength": 1 },
+    "candidate_id": { "type": "string", "minLength": 1 },
+    "activation_status": { "const": "NOT_ACTIVE" },
+    "checkpoint": {
+      "allOf": [
+        { "$ref": "#/$defs/artifact" },
+        { "type": "object", "required": ["architecture", "class_mapping"] }
+      ]
+    },
+    "backend_exports": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["backend", "artifact", "input", "preprocessing", "nms", "output_schema"],
+        "properties": {
+          "backend": { "type": "string", "minLength": 1 },
+          "artifact": { "$ref": "#/$defs/artifact" },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["layout", "shape", "dtype", "color_order"],
+            "properties": {
+              "layout": { "enum": ["NCHW", "NHWC"] },
+              "shape": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": ["integer", "string"], "minimum": 1 } },
+              "dtype": { "enum": ["uint8", "float16", "float32"] },
+              "color_order": { "enum": ["RGB", "BGR"] }
+            }
+          },
+          "preprocessing": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["resize", "normalization", "channel_conversion"],
+            "properties": {
+              "resize": { "type": "string", "minLength": 1 },
+              "normalization": { "type": "string", "minLength": 1 },
+              "channel_conversion": { "type": "string", "minLength": 1 }
+            }
+          },
+          "nms": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["implementation", "iou_threshold", "class_agnostic"],
+            "properties": {
+              "implementation": { "type": "string", "minLength": 1 },
+              "iou_threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+              "class_agnostic": { "type": "boolean" }
+            }
+          },
+          "output_schema": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "operating_point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "status", "confidence_threshold", "nms_iou_threshold", "window_n", "confirm_k", "feature_threshold", "cooldown_sec", "event_gap_sec"],
+      "properties": {
+        "version": { "type": "string", "minLength": 1 },
+        "status": { "const": "PROVISIONAL" },
+        "confidence_threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+        "nms_iou_threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+        "window_n": { "type": "integer", "minimum": 2 },
+        "confirm_k": { "type": "integer", "minimum": 1 },
+        "feature_threshold": { "type": "number", "minimum": 0 },
+        "cooldown_sec": { "type": "number", "minimum": 0 },
+        "event_gap_sec": { "type": "number", "minimum": 0 }
+      }
+    },
+    "dataset_manifest": {
+      "allOf": [
+        { "$ref": "#/$defs/artifact" },
+        { "type": "object", "required": ["split_scope"], "properties": { "split_scope": { "const": "train_val_only" } } }
+      ]
+    },
+    "evaluation_report": {
+      "allOf": [
+        { "$ref": "#/$defs/artifact" },
+        { "type": "object", "required": ["scope", "status"], "properties": { "scope": { "type": "string", "minLength": 1 }, "status": { "enum": ["NOT_RUN", "BLOCKED", "PROVISIONAL"] } } }
+      ]
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class_mapping", "input_shape", "preprocessing", "nms", "output_schema"],
+      "properties": {
+        "class_mapping": { "enum": ["COMPATIBLE", "INCOMPATIBLE", "NOT_VERIFIED"] },
+        "input_shape": { "enum": ["COMPATIBLE", "INCOMPATIBLE", "NOT_VERIFIED"] },
+        "preprocessing": { "enum": ["COMPATIBLE", "INCOMPATIBLE", "NOT_VERIFIED"] },
+        "nms": { "enum": ["COMPATIBLE", "INCOMPATIBLE", "NOT_VERIFIED"] },
+        "output_schema": { "enum": ["COMPATIBLE", "INCOMPATIBLE", "NOT_VERIFIED"] }
+      }
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "format"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[A-Fa-f0-9]{64}$" },
+        "format": { "type": "string", "minLength": 1 },
+        "architecture": { "type": "string", "minLength": 1 },
+        "split_scope": { "const": "train_val_only" },
+        "scope": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["NOT_RUN", "BLOCKED", "PROVISIONAL"] },
+        "class_mapping": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["0", "1"],
+          "properties": { "0": { "const": "SMOKE" }, "1": { "const": "FIRE" } }
+        }
+      }
+    }
+  }
+}

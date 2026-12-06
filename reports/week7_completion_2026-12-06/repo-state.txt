@@ -1,0 +1,18 @@
+branch=main
+HEAD=5b0034aea227a8832ee8b84840d3a8f70a3d34b0
+working_tree_status:
+ M .env.example
+ M pytest.ini
+ M src/camera_manager.py
+ M src/config.py
+ M src/detector.py
+ M tests/test_webcam_capture.py
+ M tests/test_week6_model_inputs.py
+?? configs/contracts/
+?? configs/runtime/
+?? docs/WEEK7_COMPLETION_REPORT_2026-12-06.md
+?? docs/WEEK7_WEEK6_INTEGRATION_CONTRACT.md
+?? reports/week7_completion_2026-12-06/
+?? src/runtime_config.py
+?? tests/test_week7_detector_rollback.py
+?? tests/test_week7_runtime_config.py

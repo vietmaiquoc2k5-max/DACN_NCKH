@@ -1,0 +1,4 @@
+warning: in the working copy of 'pytest.ini', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/detector.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/test_webcam_capture.py', LF will be replaced by CRLF the next time Git touches it
+git diff --check exit code: 0 (PASS; Git printed line-ending notices only)

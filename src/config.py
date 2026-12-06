@@ -361,6 +361,14 @@ class SystemSettings:
     suspect_frames_k: int = 1
     alert_cooldown_sec: float = 5.0
     feature_threshold: float = 0.02
+    event_gap_sec: float = 2.0
+    model_architecture: str = ""
+    inference_backend: str = "ultralytics_pt"
+    device: str = "auto"
+    checkpoint_sha256: Optional[str] = None
+    class_mapping: Optional[Dict[int, str]] = None
+    operating_point_version: str = "runtime-default-v1"
+    operating_point_status: str = "PROVISIONAL"
     mute_audio: bool = False
     bytetrack: ByteTrackSettings = field(default_factory=ByteTrackSettings)
     per_class_settings: Optional[Dict[str, Dict[str, Any]]] = None

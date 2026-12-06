@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://firewatch.local/schemas/runtime-config-v1.json",
+  "title": "FireWatch runtime inference configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "model", "inference", "operating_point"],
+  "properties": {
+    "schema_version": { "const": "firewatch.runtime-config/v1" },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checkpoint_path", "sha256", "architecture", "class_mapping"],
+      "properties": {
+        "checkpoint_path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[A-Fa-f0-9]{64}$" },
+        "architecture": { "type": "string", "minLength": 1 },
+        "class_mapping": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["0", "1"],
+          "properties": {
+            "0": { "const": "SMOKE" },
+            "1": { "const": "FIRE" }
+          }
+        }
+      }
+    },
+    "inference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["backend", "device", "image_size", "confidence_threshold", "nms_iou_threshold"],
+      "properties": {
+        "backend": { "const": "ultralytics_pt" },
+        "device": { "type": "string", "pattern": "^(auto|cpu|cuda(:[0-9]+)?)$" },
+        "image_size": { "type": "integer", "minimum": 32, "maximum": 4096, "multipleOf": 32 },
+        "confidence_threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+        "nms_iou_threshold": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "operating_point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "status", "window_n", "confirm_k", "feature_threshold", "cooldown_sec", "event_gap_sec"],
+      "properties": {
+        "version": { "type": "string", "minLength": 1 },
+        "status": { "const": "PROVISIONAL" },
+        "window_n": { "type": "integer", "minimum": 2 },
+        "confirm_k": { "type": "integer", "minimum": 1 },
+        "feature_threshold": { "type": "number", "minimum": 0 },
+        "cooldown_sec": { "type": "number", "minimum": 0 },
+        "event_gap_sec": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

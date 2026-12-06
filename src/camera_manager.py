@@ -42,6 +42,7 @@ from src.config import (
     normalize_droidcam_source,
 )
 from src.detector import InferenceStatus, SharedFireSmokeDetector
+from src.runtime_config import RuntimeInferenceConfig, load_runtime_config
 from src.temporal_verifier import TemporalVerifier, DetectionBox
 from src.bytetrack_adapter import ByteTrackAdapter
 from src.temporal_features import TemporalFeatureExtractor
@@ -206,6 +207,13 @@ def create_status_placeholder_rgb(
     return img
 
 
+def _opencv_major_version() -> int:
+    try:
+        return int(str(cv2.__version__).split(".", 1)[0])
+    except (AttributeError, TypeError, ValueError):
+        return 0
+
+
 def list_system_cameras(max_check: int = 4) -> List[Dict[str, Any]]:
     """Tự động dò quét nhanh danh sách các camera phần cứng và phần mềm camera (Iriun, EOS, USB UVC...) trên máy tính."""
     cams = []
@@ -215,15 +223,28 @@ def list_system_cameras(max_check: int = 4) -> List[Dict[str, Any]]:
         2: "Webcam #2 - Camera Phụ / USB",
         3: "Webcam #3 - Iriun / Virtual Camera",
     }
+    opencv_major = _opencv_major_version()
+    if os.name == "nt" and opencv_major >= 5:
+        # OpenCV 5's DirectShow probe can raise a native divide-by-zero when
+        # the requested index is absent. CAP_ANY can fall through to DirectShow,
+        # so automatic discovery probes Media Foundation only on this version.
+        backends = [
+            ("CAP_MSMF", getattr(cv2, "CAP_MSMF", None)),
+        ]
+    elif os.name == "nt":
+        backends = [("CAP_DSHOW", getattr(cv2, "CAP_DSHOW", None))]
+        if max_check > 0:
+            backends.append(("CAP_MSMF", getattr(cv2, "CAP_MSMF", None)))
+    else:
+        backends = [("CAP_ANY", getattr(cv2, "CAP_ANY", None))]
+    available_backend_names = [name for name, value in backends if value is not None]
+    default_backend = available_backend_names[0] if available_backend_names else "CAP_ANY"
     for idx in range(max_check):
         cap = None
         is_ok = False
         res_str = ""
         backend_used = "CAP_DSHOW"
-        # Ưu tiên CAP_DSHOW trên Windows để dò thiết bị nhanh (~0.05s/index)
-        backends = [("CAP_DSHOW", getattr(cv2, "CAP_DSHOW", None))]
-        if idx == 0:
-            backends.append(("CAP_MSMF", getattr(cv2, "CAP_MSMF", None)))
+        # Use the OpenCV-version-appropriate backend list selected above.
         for backend_name, b_val in backends:
             if b_val is None:
                 continue
@@ -236,6 +257,13 @@ def list_system_cameras(max_check: int = 4) -> List[Dict[str, Any]]:
                         h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
                         res_str = f"{w}x{h}"
                         backend_used = backend_name
+                        if backend_name == "CAP_ANY":
+                            try:
+                                actual_backend = str(cap.getBackendName()).strip().upper()
+                                if actual_backend:
+                                    backend_used = "CAP_" + actual_backend
+                            except Exception:
+                                pass
                         is_ok = True
                         break
             except Exception:
@@ -260,7 +288,7 @@ def list_system_cameras(max_check: int = 4) -> List[Dict[str, Any]]:
             cams.append({
                 "index": idx,
                 "label": f"⚪ {name} (Không có tín hiệu)",
-                "backend": "CAP_DSHOW",
+                "backend": default_backend,
                 "resolution": "N/A",
                 "active": False,
             })
@@ -289,11 +317,12 @@ def open_opencv_capture(
         try:
             cap = None
             # Match hardware discovery on Windows and keep the other APIs as fallbacks.
-            backend_names = (
-                ("CAP_DSHOW", "CAP_MSMF", "CAP_ANY")
-                if os.name == "nt"
-                else ("CAP_ANY", "CAP_MSMF", "CAP_DSHOW")
-            )
+            if os.name == "nt" and _opencv_major_version() >= 5:
+                backend_names = ("CAP_MSMF",)
+            elif os.name == "nt":
+                backend_names = ("CAP_DSHOW", "CAP_MSMF", "CAP_ANY")
+            else:
+                backend_names = ("CAP_ANY", "CAP_MSMF", "CAP_DSHOW")
             if preferred_backend:
                 backend_names = (preferred_backend,) + tuple(
                     name for name in backend_names if name != preferred_backend
@@ -1406,20 +1435,44 @@ class MultiCameraManager:
         model_path: str = "best.pt",
         auto_assign_videos: bool = True,
         detector: Optional[SharedFireSmokeDetector] = None,
+        runtime_config: Optional[RuntimeInferenceConfig] = None,
     ):
         self.start_time = time.time()
         self.performance_preset = "Balanced"
         self.default_camera_ids: List[str] = ["CAM-01", "CAM-02", "CAM-03", "CAM-04"]
+        self.runtime_config = runtime_config or load_runtime_config()
         self.settings = SystemSettings(model_path=model_path)
+        if self.runtime_config is not None:
+            self.runtime_config.apply_to(self.settings)
+
+        # Validate an explicitly requested checkpoint/backend/device before
+        # creating database or notification workers. Legacy startup keeps its
+        # previous detector constructor and does not select another checkpoint.
+        if detector is not None:
+            self.detector = detector
+        elif self.runtime_config is not None:
+            self.detector = SharedFireSmokeDetector(
+                model_path=self.settings.model_path,
+                conf_threshold=self.settings.conf_threshold,
+                imgsz=self.settings.imgsz,
+                iou_threshold=self.settings.iou_threshold,
+                backend=self.settings.inference_backend,
+                device=self.settings.device,
+                expected_sha256=self.settings.checkpoint_sha256,
+                expected_class_mapping=self.settings.class_mapping,
+                architecture=self.settings.model_architecture,
+            )
+        else:
+            self.detector = SharedFireSmokeDetector(
+                model_path=self.settings.model_path,
+                conf_threshold=self.settings.conf_threshold,
+                imgsz=self.settings.imgsz,
+            )
+
         self.alert_manager = AlertManager(db_path=db_path)
         self.event_db = EventDatabase(alert_manager=self.alert_manager, db_path=db_path)
         self.telegram_alerts = TelegramAlertDispatcher(db_path=db_path)
         self.notification_manager = NotificationManager(db_path=db_path)
-        self.detector = detector or SharedFireSmokeDetector(
-            model_path=self.settings.model_path,
-            conf_threshold=self.settings.conf_threshold,
-            imgsz=self.settings.imgsz,
-        )
         self._model_switch_lock = threading.Lock()
         self._model_switch_status: Dict[str, Any] = {"state": "idle"}
 
@@ -1621,11 +1674,19 @@ class MultiCameraManager:
                 info = self.detector.get_model_info()
                 if ok:
                     self.settings.model_path = target
+                    self.settings.checkpoint_sha256 = info.get("checkpoint_sha256") or None
                     self.add_log(f"Switched model to {info['path']} on {info.get('device', 'CPU')}")
                     result = {"state": "ready", "path": target, "message": message, **info}
                 else:
                     self.add_log(f"Model load failed for '{target}': {info.get('error')}")
-                    result = {"state": "error", "path": target, "message": info.get("error", message), **info}
+                    result = {
+                        "state": "error",
+                        "path": target,
+                        "active_path": info.get("path"),
+                        "model_preserved": bool(info.get("loaded")),
+                        "message": message or info.get("error", "Model load failed"),
+                        **info,
+                    }
             except Exception as exc:
                 result = {"state": "error", "path": target, "message": str(exc)}
                 self.add_log(f"Model load failed for '{target}': {type(exc).__name__}")
@@ -2259,6 +2320,23 @@ class MultiCameraManager:
 
         return {
             "operating_mode": self.settings.operating_mode,
+            "operating_point_version": self.settings.operating_point_version,
+            "operating_point_status": self.settings.operating_point_status,
+            "inference_backend": getattr(self.detector, "backend", self.settings.inference_backend),
+            "device": getattr(self.detector, "device", self.settings.device),
+            "checkpoint_sha256": getattr(self.detector, "checkpoint_sha256", ""),
+            "model_architecture": getattr(self.detector, "architecture", self.settings.model_architecture),
+            "operating_point": {
+                "confidence_threshold": self.settings.conf_threshold,
+                "nms_iou_threshold": self.settings.iou_threshold,
+                "window_n": self.settings.window_size_n,
+                "confirm_k": self.settings.confirm_frames_k,
+                "feature_threshold": self.settings.feature_threshold,
+                "cooldown_sec": self.settings.alert_cooldown_sec,
+                "event_gap_sec": self.settings.event_gap_sec,
+                "status": self.settings.operating_point_status,
+                "version": self.settings.operating_point_version,
+            },
             "total_cameras": len(snaps),
             "online_count": len(connected_cams),
             "connected_count": len(connected_cams),
