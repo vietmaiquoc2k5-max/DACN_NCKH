@@ -1,0 +1,46 @@
+[2026-12-06 UTC] FIREWATCH WEEK 6 HUMAN REVIEW PREPARATION & VALIDATION GATE BLOCKER AUDIT
+Run ID: week6_human_review_audit_20261206_ebf22804
+Branch: fix-4 | HEAD: ebf228043e1b7049821c0fbbd5acc35f032df123
+
+[STEP 1] Git & Tool Verification
+- git ls-remote --heads origin (sandboxed): EXIT 1 (Could not resolve host: github.com)
+- git ls-remote --heads origin (unsandboxed): EXIT 0
+  * refs/heads/main = a829ced69072afc1dc66171016bc53e725fa9771
+  * refs/heads/fix-4 = ABSENT on origin
+- git diff --check: EXIT 0
+- ffprobe check: ABSENT on PATH and .venv/Scripts/ (NOT VERIFIED)
+- ffmpeg check: PRESENT at D:\DACN_NCKH\.venv\Scripts\ffmpeg.exe
+
+[STEP 2] M0 Review Package Verification (runs/week6_m0_error_catalog_20261206_ebf22804)
+- artifact_sha256.txt verification: 69/69 matched, 0 mismatches (VERIFIED)
+- M0 SHA (f3631798...): 60/60 | Strategy C SHA (356a288f...): 0/60
+- reviewer_status == PENDING_REVIEW: 60/60 | ground_truth == "": 60/60
+- Splits: val=1, train=40, test=19
+- Output: m0_package_verification.json (EXIT 0)
+
+[STEP 3] PTS & Frame Mapping Audit
+- Unique source MP4 SHA-256 verified: 17/17
+- manifest_frame_index vs archived_framecrc_packet_rank: 22/60 delta=0, 38/60 delta=+1 (min=0, max=1)
+- OpenCV CAP_PROP_POS_MSEC vs extracted JPEG: 60/60 MAE <= 5.0 (0 drifted)
+- Live ffmpeg.exe -ss <pts_seconds> vs extracted JPEG: 46/60 MAE <= 5.0, 14/60 drifted (MAE 5.37-16.30, all 14 on delta=+1 rows)
+- H.264 decoder warnings observed during random seek: [h264] mmco: unref short failure
+- Outputs: pts_frame_mapping_audit.csv, pts_audit_summary.json (EXIT 0)
+
+[STEP 4] Blind Dual-Reviewer Worksheets
+- Outputs: reviewer_1_blind_worksheet.csv (60 rows), reviewer_2_blind_worksheet.csv (60 rows), adjudication_master_template.csv (60 rows)
+- Zero prediction/confidence/GT hints; +/-5s context windows; 19 test rows segregated as TEST_AUDIT_ONLY_NO_TUNING; 60/60 PENDING_REVIEW (EXIT 0)
+
+[STEP 5] Validation Gate Blocker Audit
+- Initial combined script failed on Step 5 (EXIT 1: KeyError 'label' vs 'target_label') after persisting Steps 2-4.
+- Standalone step5_validation_blocker_audit.py (using target_label, annotator_01_id, annotator_02_id): EXIT 0
+- Positive Validation GT: 0/5 agreed (5/5 PENDING_REVIEW, missing annotator_02); 5/5 MP4s exist and match worksheet SHA-256.
+- Positive MP4 duration verification (cv2 + ffmpeg.exe -i, EXIT 0): NEW INTEGRITY BLOCKER FOUND:
+  * VAL_POS_07_FIRE: end_sec_annotator_01=80.28s > VN_POS_07.mp4 duration 73.96s (+6.32s past EOF)
+  * VAL_POS_08_FIRE & VAL_POS_08_SMOKE: end_sec_annotator_01=25.80s > VN_POS_08.mp4 duration 10.74s (+15.06s past EOF)
+- Negative Validation Cohort: 13/13 SHA match, 0 overlaps with non-val/train/test; VN_NEG_48 (281.50s) permanently excluded (FAIL_TRUNCATED_STREAM); Cohort 12 = 5048.23s (1.4023h worksheet) / 5048.19s (1.4023h ffmpeg), 0/12 EOF-verified, 0/12 human-verified.
+- Exposure Shortfall: Current verified = 0.0s (5.0h shortfall); projected shortfall after Cohort 12 = 12951.77s (3.5977h worksheet) / 12951.81s (3.5977h ffmpeg), confirming ~3.60h gap.
+- Outputs: val_positive_blockers.csv, val_negative_blockers.csv, validation_blocker_audit.json
+
+[STEP 6] Report, Mirror, SHA-256 Manifest & Final Git Invariant Check
+- Reports written: runs/week6_human_review_audit_20261206_ebf22804/WEEK6_HUMAN_REVIEW_AND_GATE_BLOCKER_AUDIT.md and reports/audits/week6/WEEK6_HUMAN_REVIEW_AND_GATE_BLOCKER_AUDIT.md
+- Final SHA-256 manifest generation + independent verification + Git invariant verification pending immediate execution.
