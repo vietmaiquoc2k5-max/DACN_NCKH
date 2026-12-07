@@ -367,6 +367,7 @@ class SystemSettings:
     conf_threshold: float = 0.35
     iou_threshold: float = 0.45
     imgsz: int = 416
+    high_res_video_test_demo: bool = True
     capture_width: int = 480
     target_fps_per_cam: int = 24
     display_width: int = 960
@@ -465,19 +466,52 @@ def resolve_effective_profile(
     profile_name: str,
     *,
     backend: str = "pytorch",
+    device: str = "cpu",
+    has_cuda: bool = False,
     fixed_input_size: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """Resolve and validate a backend-aware performance profile without violating fixed model shapes."""
-    canonical = LEGACY_PROFILE_ALIASES.get(profile_name, profile_name)
+    """Resolve and validate a backend/device-aware performance profile with separated requested vs effective fields."""
+    requested = str(profile_name or "").strip() or "CPU_BALANCED"
+    canonical = LEGACY_PROFILE_ALIASES.get(requested, requested)
     if canonical not in PERFORMANCE_PROFILES:
         raise ValueError(f"Unsupported performance profile: {profile_name}")
-    cfg = dict(PERFORMANCE_PROFILES[canonical])
-    cfg["profile_name"] = canonical
-    cfg["backend"] = backend
-    if fixed_input_size is not None and int(fixed_input_size) > 0:
+
+    backend_norm = str(backend or "pytorch").strip().lower()
+    device_norm = str(device or "cpu").strip().lower()
+    is_onnx_cpu = "onnx" in backend_norm
+    is_cuda_active = (not is_onnx_cpu) and bool(has_cuda) and ("cuda" in device_norm or "gpu" in device_norm)
+
+    warnings: List[str] = []
+    effective = canonical
+    if canonical.startswith("GPU_") and not is_cuda_active:
+        effective = "CPU_MAX_THROUGHPUT"
+        warnings.append(
+            f"Requested profile '{requested}' requires active CUDA GPU; downgraded effective profile to '{effective}' "
+            f"(backend={backend_norm}, device={device_norm})."
+        )
+    elif requested == "High Performance" and not is_cuda_active:
+        effective = "CPU_MAX_THROUGHPUT"
+        warnings.append(
+            f"Legacy alias 'High Performance' mapped to '{effective}' because CUDA is inactive."
+        )
+
+    cfg = dict(PERFORMANCE_PROFILES[effective])
+    cfg["profile_name"] = effective
+    cfg["requested_profile"] = requested
+    cfg["effective_profile"] = effective
+    cfg["backend"] = backend_norm
+    cfg["effective_backend"] = "onnx-cpu" if is_onnx_cpu else "pytorch"
+    cfg["effective_device"] = "cpu" if is_onnx_cpu or not is_cuda_active else device
+    cfg["high_res_video_test_demo"] = False
+    if fixed_input_size is not None and not isinstance(fixed_input_size, bool) and int(fixed_input_size) > 0:
+        if int(cfg["imgsz"]) != int(fixed_input_size):
+            warnings.append(
+                f"Backend requires fixed input size {int(fixed_input_size)}; overriding profile imgsz={cfg['imgsz']}."
+            )
         cfg["imgsz"] = int(fixed_input_size)
         cfg["imgsz_locked"] = True
     else:
         cfg["imgsz_locked"] = False
+    cfg["warnings"] = warnings
     return cfg
 

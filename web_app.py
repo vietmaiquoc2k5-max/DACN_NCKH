@@ -4100,7 +4100,7 @@ def render_system_settings_page() -> None:
         legacy_to_v2 = {
             "Low Resource": "CPU_ECO",
             "Balanced": "CPU_BALANCED",
-            "High Performance": "GPU_HIGH_ACCURACY",
+            "High Performance": "GPU_REALTIME",
         }
         raw_mode = st.session_state.perf_preset
         current_mode = legacy_to_v2.get(raw_mode, raw_mode)
@@ -4116,18 +4116,27 @@ def render_system_settings_page() -> None:
         if picked != st.session_state.perf_preset:
             cam_system.apply_performance_preset(picked)
             st.session_state.perf_preset = picked
-            st.success(f"Đã áp dụng {picked} (effective: {getattr(cam_system, 'effective_profile', picked)}). Ngưỡng phát hiện vẫn giữ nguyên.")
+            st.success(
+                f"Đã áp dụng {getattr(cam_system, 'requested_profile', picked)} -> "
+                f"effective {getattr(cam_system, 'effective_profile', picked)}. Ngưỡng phát hiện vẫn giữ nguyên."
+            )
             st.rerun()
         model_info = cam_system.detector.get_model_info()
+        eff_details = getattr(cam_system, "effective_profile_details", {}) or {}
+        for warn_msg in eff_details.get("warnings", []):
+            st.warning(warn_msg)
         perf_a, perf_b, perf_c, perf_d = st.columns(4)
         perf_a.metric("Độ phân giải suy luận", cam_system.settings.imgsz)
         perf_b.metric("Bỏ qua khung", cam_system.settings.frame_skip)
         perf_c.metric("FPS mục tiêu / camera", cam_system.settings.target_fps_per_cam)
         perf_d.metric("Display FPS Cap", getattr(cam_system.settings, "display_fps_cap", 8.0))
+        ort_threads = model_info.get("onnx_intra_op_threads")
+        ort_note = f" | ORT intra-op threads: {ort_threads}" if model_info.get("backend") == "onnx-cpu" else ""
         st.caption(
-            f"Backend: {model_info.get('backend', 'pytorch')} | Device: {model_info.get('device', 'cpu')} | "
-            f"Effective profile: {getattr(cam_system, 'effective_profile', current_mode)}. "
-            "Số FPS hiển thị là kết quả đo ở worker, không phải cam kết trước."
+            f"Requested: {getattr(cam_system, 'requested_profile', current_mode)} | "
+            f"Effective: {getattr(cam_system, 'effective_profile', current_mode)} | "
+            f"Backend: {model_info.get('backend', 'pytorch')} | Device: {model_info.get('device', 'cpu')}"
+            f"{ort_note}. Số FPS hiển thị là kết quả đo ở worker, không phải cam kết trước."
         )
 
     elif active_section == "Thông báo":
@@ -4287,11 +4296,14 @@ def render_telegram_page() -> None:
                     use_container_width=True,
                     hide_index=True,
                 )
+_display_client_id = st.session_state.setdefault(
+    "display_client_id", __import__("uuid").uuid4().hex[:12]
+)
 _visible_preview_ids = visible_preview_ids(
     st.session_state.preview_cams,
     normalize_preview_layout_count(st.session_state.get("preview_layout_count")),
 )
-cam_system.set_displayed_cameras(_visible_preview_ids)
+cam_system.set_displayed_cameras(_visible_preview_ids, client_id=_display_client_id)
 _selected_camera_count = len(_visible_preview_ids)
 _refresh_floor = {1: 0.10, 2: 0.15, 4: 0.30, 6: 0.40, 9: 0.50}.get(
     _selected_camera_count, 0.15
@@ -4314,7 +4326,10 @@ def render_live_camera_feed_fragment() -> None:
         st.session_state.preview_cams,
         normalize_preview_layout_count(st.session_state.get("preview_layout_count")),
     )
-    cam_system.set_displayed_cameras(preview_ids)
+    client_id = st.session_state.setdefault(
+        "display_client_id", __import__("uuid").uuid4().hex[:12]
+    )
+    cam_system.set_displayed_cameras(preview_ids, client_id=client_id)
     live_snaps = cam_system.get_selected_snapshots(preview_ids)
     render_camera_workspace_grid(
         live_snaps,

@@ -47,6 +47,7 @@ class DetectionResult:
     status: InferenceStatus
     detections: Optional[List[DetectionBox]]
     inference_ms: float
+    lock_wait_ms: float = 0.0
 
 
 class SharedFireSmokeDetector:
@@ -328,6 +329,8 @@ class SharedFireSmokeDetector:
 
     def get_model_info(self) -> Dict[str, Any]:
         """Trả về thông tin trạng thái của mô hình và phần cứng hiện tại."""
+        active_onnx_intra = getattr(self.model, "intra_op_num_threads", self.onnx_intra_op_threads)
+        active_onnx_inter = getattr(self.model, "inter_op_num_threads", self.onnx_inter_op_threads)
         return {
             "loaded": self.model_loaded,
             "requested_path": self.requested_path,
@@ -336,19 +339,54 @@ class SharedFireSmokeDetector:
             "raw_names": self.model.names if self.model is not None else {},
             "device": self.device_label,
             "device_id": getattr(self, "device", "cpu"),
-            "backend": getattr(self, "backend", "ultralytics_pt"),
+            "backend": "onnx-cpu" if getattr(self, "_uses_onnx_cpu", False) else "pytorch",
+            "backend_api": getattr(self, "backend", "ultralytics_pt"),
             "architecture": getattr(self, "architecture", ""),
             "checkpoint_sha256": getattr(self, "checkpoint_sha256", ""),
             "nms_iou_threshold": getattr(self, "iou_threshold", None),
             "half_precision": getattr(self, "use_half", False),
             "precision_fallback_reason": getattr(self, "precision_fallback_reason", ""),
             "has_cuda": self.has_cuda,
-            "backend": "onnx-cpu" if getattr(self, "_uses_onnx_cpu", False) else "pytorch",
+            "onnx_intra_op_threads": active_onnx_intra,
+            "onnx_inter_op_threads": active_onnx_inter,
             "error": self.error_message,
             "last_infer_ms": round(self.last_infer_ms, 2),
             "last_lock_wait_ms": round(getattr(self, "last_lock_wait_ms", 0.0), 2),
             "fixed_input_size": self.get_fixed_input_size(),
         }
+
+    def reconfigure_onnx_threads(
+        self,
+        intra_op_threads: Optional[int],
+        inter_op_threads: Optional[int] = None,
+    ) -> bool:
+        """Safely reload the active ONNX Runtime session ONLY when thread counts actually change."""
+        if not getattr(self, "_uses_onnx_cpu", False) or not self.model_loaded or self.model is None:
+            return False
+        cpu_total = max(1, int(os.cpu_count() or 4))
+        default_intra = min(8, max(2, cpu_total))
+        target_intra = default_intra if intra_op_threads is None else max(1, min(cpu_total, int(intra_op_threads)))
+        target_inter = self.onnx_inter_op_threads if inter_op_threads is None else max(1, min(4, int(inter_op_threads)))
+        cur_intra = getattr(self.model, "intra_op_num_threads", None)
+        cur_inter = getattr(self.model, "inter_op_num_threads", None)
+        if cur_intra == target_intra and cur_inter == target_inter:
+            return False
+
+        model_path = self.resolved_path or self.requested_path
+        from src.onnx_cpu_model import OnnxCpuModel
+
+        with self.infer_lock:
+            new_model = OnnxCpuModel(
+                model_path,
+                intra_op_num_threads=target_intra,
+                inter_op_num_threads=target_inter,
+            )
+            dummy = np.zeros((320, 320, 3), dtype=np.uint8)
+            new_model.predict(dummy, conf=0.5, imgsz=self.imgsz, device="cpu")
+            self.model = new_model
+            self.onnx_intra_op_threads = target_intra
+            self.onnx_inter_op_threads = target_inter
+        return True
 
     def get_fixed_input_size(self) -> Optional[int]:
         """Return fixed model input resolution when required by the active backend (e.g., 416 for ONNX)."""
@@ -448,17 +486,19 @@ class SharedFireSmokeDetector:
         elif non_blocking:
             acquired = self.infer_lock.acquire(blocking=True, timeout=0.004)
             if not acquired:
-                self.last_lock_wait_ms = (time.perf_counter() - wait_t0) * 1000.0
-                return DetectionResult(InferenceStatus.BUSY, None, 0.0)
+                lock_wait_ms = (time.perf_counter() - wait_t0) * 1000.0
+                self.last_lock_wait_ms = lock_wait_ms
+                return DetectionResult(InferenceStatus.BUSY, None, 0.0, lock_wait_ms)
         else:
             self.infer_lock.acquire()
-        self.last_lock_wait_ms = (time.perf_counter() - wait_t0) * 1000.0
+        lock_wait_ms = (time.perf_counter() - wait_t0) * 1000.0
+        self.last_lock_wait_ms = lock_wait_ms
 
         try:
             # Model replacement uses this same lock, so validate after acquiring
             # it as well as before attempting the bounded wait.
             if not self.model_loaded or self.model is None:
-                return DetectionResult(InferenceStatus.UNAVAILABLE, None, 0.0)
+                return DetectionResult(InferenceStatus.UNAVAILABLE, None, 0.0, lock_wait_ms)
             t0 = time.perf_counter()
             predict_kwargs: Dict[str, Any] = {
                 "conf": conf_val,
@@ -486,11 +526,11 @@ class SharedFireSmokeDetector:
 
         detections: List[DetectionBox] = []
         if not results:
-            return DetectionResult(InferenceStatus.COMPLETED, detections, infer_ms)
+            return DetectionResult(InferenceStatus.COMPLETED, detections, infer_ms, lock_wait_ms)
 
         boxes = results[0].boxes
         if boxes is None or len(boxes) == 0:
-            return DetectionResult(InferenceStatus.COMPLETED, detections, infer_ms)
+            return DetectionResult(InferenceStatus.COMPLETED, detections, infer_ms, lock_wait_ms)
 
         # Chuyển toàn bộ tensor sang CPU/numpy trong 1 lần gọi duy nhất thay vì lặp từng box.cpu()
         xyxy_arr = boxes.xyxy.detach().cpu().numpy()
@@ -530,7 +570,7 @@ class SharedFireSmokeDetector:
                 )
             )
 
-        return DetectionResult(InferenceStatus.COMPLETED, detections, infer_ms)
+        return DetectionResult(InferenceStatus.COMPLETED, detections, infer_ms, lock_wait_ms)
 
     @staticmethod
     def draw_annotations(

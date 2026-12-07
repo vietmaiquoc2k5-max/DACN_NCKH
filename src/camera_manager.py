@@ -527,6 +527,7 @@ class CameraStreamWorker:
             "capture_frames_skipped_sampling": 0,
             "capture_frames_skipped_decode": 0,
             "capture_frames_overwritten": 0,
+            "capture_normal_eof_loops": 0,
             "inference_requests": 0,
             "inference_skipped_rate_limit": 0,
             "inference_skipped_out_of_order_timestamp": 0,
@@ -576,6 +577,7 @@ class CameraStreamWorker:
         self.disconnected_at_str: str = time.strftime("%H:%M:%S")
         self.frame_count: int = 0
         self.last_inferred_frame_id: int = 0
+        self._pending_infer_frame_id: int = 0
         self.reconnect_attempts: int = 0
         self.resolution_str: str = "N/A"
         self.latest_raw_bgr: Optional[np.ndarray] = None
@@ -1031,7 +1033,7 @@ class CameraStreamWorker:
                 else:
                     self.latency_p50_ms = self.end_to_end_latency_ms
                     self.latency_p95_ms = self.end_to_end_latency_ms
-                self.lock_wait_ms = round(float(getattr(self.detector, "last_lock_wait_ms", 0.0)), 2)
+                self.lock_wait_ms = round(float(getattr(result, "lock_wait_ms", 0.0)), 2)
                 if self.last_successful_inference_monotonic is not None:
                     self.max_inference_gap_seconds = max(
                         self.max_inference_gap_seconds,
@@ -1112,7 +1114,7 @@ class CameraStreamWorker:
                     alert_level=ver_res["alert_level"],
                     fps=curr_cap_fps,
                     exclusion_zones=self.config.exclusion_zones,
-                    inplace=True,
+                    inplace=False,
                 )
                 saved_event = self.event_db.record_event(
                     frame=snap_bgr,
@@ -1239,6 +1241,11 @@ class CameraStreamWorker:
                     if hasattr(self, "feature_extractor") and self.feature_extractor:
                         self.feature_extractor.reset()
                     with self.lock:
+                        self._latency_samples.clear()
+                        self.latency_p50_ms = 0.0
+                        self.latency_p95_ms = 0.0
+                        self.max_inference_gap_seconds = 0.0
+                        self.last_successful_inference_monotonic = None
                         self.status = "CONNECTED"
                         self.lifecycle_state = "RUNNING"
                         self.error_detail = ""
@@ -1253,13 +1260,16 @@ class CameraStreamWorker:
                     break
 
                 if not ret or frame is None:
-                    with self.lock:
-                        self.pipeline_counters["capture_frames_skipped_decode"] += 1
                     if is_file and self.config.loop_video:
                         cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
                         ret, frame = cap.read()
+                        if ret and frame is not None:
+                            with self.lock:
+                                self.pipeline_counters["capture_normal_eof_loops"] += 1
 
                     if not ret or frame is None:
+                        with self.lock:
+                            self.pipeline_counters["capture_frames_skipped_decode"] += 1
                         try:
                             cap.release()
                         except Exception:
@@ -1311,12 +1321,14 @@ class CameraStreamWorker:
                 skip_n = max(1, int(self.settings.frame_skip))
                 should_infer = (next_frame_count % skip_n == 0) or (next_frame_count == 1)
                 with self.lock:
-                    if self.latest_raw_bgr is not None and self.frame_count > self.last_inferred_frame_id:
+                    if should_infer and self._pending_infer_frame_id > self.last_inferred_frame_id:
                         self.pipeline_counters["capture_frames_overwritten"] += 1
                     self.frame_count = next_frame_count
                     self.latest_raw_bgr = proc_frame
                     self.latest_capture_monotonic = captured_at
-                    self.queue_depth = min(1, max(0, self.frame_count - self.last_inferred_frame_id))
+                    if should_infer:
+                        self._pending_infer_frame_id = next_frame_count
+                    self.queue_depth = min(1, max(0, self._pending_infer_frame_id - self.last_inferred_frame_id))
                     if not should_infer:
                         self.pipeline_counters["capture_frames_skipped_sampling"] += 1
                     valid_boxes = list(self.last_boxes)
@@ -1413,7 +1425,7 @@ class CameraStreamWorker:
 
     @property
     def inference_imgsz(self) -> int:
-        """Use more detector pixels for test videos; fixed-input backends (e.g. ONNX 416) keep their exact size."""
+        """Respect fixed-shape backends first; apply high-res VIDEO_TEST demo only when enabled."""
         fixed_size = (
             self.detector.get_fixed_input_size()
             if hasattr(self.detector, "get_fixed_input_size")
@@ -1422,7 +1434,9 @@ class CameraStreamWorker:
         if not isinstance(fixed_size, bool) and isinstance(fixed_size, (int, np.integer)) and int(fixed_size) > 0:
             return int(fixed_size)
         configured = max(320, int(self.settings.imgsz))
-        if str(self.config.source_type).upper() == "VIDEO_TEST":
+        if str(self.config.source_type).upper() == "VIDEO_TEST" and bool(
+            getattr(self.settings, "high_res_video_test_demo", True)
+        ):
             return max(configured, 832)
         return configured
 
@@ -1459,13 +1473,16 @@ class CameraStreamWorker:
                 "end_to_end_latency_ms": self.end_to_end_latency_ms,
                 "latency_p50_ms": self.latency_p50_ms,
                 "latency_p95_ms": self.latency_p95_ms,
+                "latency_sampling_method": "completed_inference_rolling_deque_120",
                 "lock_wait_ms": self.lock_wait_ms,
                 "is_displayed": self.is_displayed,
+                "effective_imgsz": self.inference_imgsz,
                 "skips_sampling": int(self.pipeline_counters.get("capture_frames_skipped_sampling", 0)),
                 "skips_rate_limit": int(self.pipeline_counters.get("inference_skipped_rate_limit", 0)),
                 "skips_busy": int(self.pipeline_counters.get("inference_skipped_busy", 0)),
                 "skips_queue_overwrite": int(self.pipeline_counters.get("capture_frames_overwritten", 0)),
                 "skips_decode": int(self.pipeline_counters.get("capture_frames_skipped_decode", 0)),
+                "normal_eof_loops": int(self.pipeline_counters.get("capture_normal_eof_loops", 0)),
                 "temporal_clock_semantics": "capture_monotonic; prerecorded inputs use playback acquisition time, not media PTS",
                 "captured_frames": self.frame_count,
                 "processed_frames": self.inference_frames,
@@ -1543,7 +1560,12 @@ class MultiCameraManager:
     ):
         self.start_time = time.time()
         self.performance_preset = "Balanced"
+        self.requested_profile = "Balanced"
         self.effective_profile = "CPU_BALANCED"
+        self.effective_profile_details: Dict[str, Any] = {}
+        self._custom_fps_cameras: set[str] = set()
+        self._display_clients: Dict[str, Tuple[set[str], float]] = {}
+        self._display_clients_lock = threading.Lock()
         self.default_camera_ids: List[str] = ["CAM-01", "CAM-02", "CAM-03", "CAM-04"]
         self.runtime_config = runtime_config or load_runtime_config()
         self.settings = SystemSettings(model_path=model_path)
@@ -1594,6 +1616,7 @@ class MultiCameraManager:
         )
         self.camera_restore_errors: List[Dict[str, str]] = []
         self._initialize_camera_config_table()
+        self._initialize_runtime_preferences_table()
         self._restore_camera_configs()
         self.workers: Dict[str, CameraStreamWorker] = {}
         for cfg in self.camera_configs:
@@ -1607,6 +1630,7 @@ class MultiCameraManager:
                 notification_manager=self.notification_manager,
                 inference_admission=self._inference_admission,
             )
+        self._restore_runtime_preferences()
 
         self.add_log("Khởi tạo trung tâm điều hành 9 Camera (3x3 Grid) thành công.")
         model_info = self.detector.get_model_info()
@@ -1838,6 +1862,7 @@ class MultiCameraManager:
             raise ValueError("inference_fps must be between 1 and 60")
         worker = self.workers[cam_id]
         worker.config.inference_fps = fps
+        self._custom_fps_cameras.add(cam_id)
         self._persist_camera_config(worker.config)
 
     def start_camera(self, cam_id: str):
@@ -2036,18 +2061,80 @@ class MultiCameraManager:
         # Khởi chạy bất đồng bộ hoàn toàn không block luồng Streamlit (0ms delay)
         self.add_log(f"Đã cập nhật danh sách camera giám sát: {sorted(list(target_ids))}")
 
-    def set_displayed_cameras(self, visible_cam_ids: Any) -> None:
-        """Mark which cameras are currently visible on the dashboard so hidden streams skip JPEG encoding."""
-        visible_set = {str(cid) for cid in (visible_cam_ids or [])}
+    def _initialize_runtime_preferences_table(self) -> None:
+        with closing(sqlite3.connect(self.event_db.db_path, timeout=10)) as conn, conn:
+            conn.execute("PRAGMA busy_timeout=10000")
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS runtime_preferences (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
+            )
+
+    def _persist_runtime_preference(self, key: str, value: str) -> None:
+        try:
+            with closing(sqlite3.connect(self.event_db.db_path, timeout=10)) as conn, conn:
+                conn.execute("PRAGMA busy_timeout=10000")
+                conn.execute(
+                    "INSERT INTO runtime_preferences (key, value) VALUES (?, ?) "
+                    "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                    (key, value),
+                )
+        except Exception:
+            pass
+
+    def _restore_runtime_preferences(self) -> None:
+        try:
+            with closing(sqlite3.connect(self.event_db.db_path, timeout=10)) as conn:
+                row = conn.execute(
+                    "SELECT value FROM runtime_preferences WHERE key='performance_profile'"
+                ).fetchone()
+            if row and row[0]:
+                self.apply_performance_preset(str(row[0]), persist=False)
+        except Exception:
+            pass
+
+    def set_displayed_cameras(
+        self,
+        visible_cam_ids: Any,
+        client_id: str = "default",
+        ttl_sec: float = 30.0,
+    ) -> set[str]:
+        """Track per-client visible cameras, prune expired sessions, and apply the union to workers."""
+        now = time.monotonic()
+        cid_key = str(client_id or "default")
+        req_set = {str(cid) for cid in (visible_cam_ids or [])}
+        with self._display_clients_lock:
+            self._display_clients[cid_key] = (req_set, now)
+            expired = [k for k, (_, ts) in self._display_clients.items() if (now - ts) > max(1.0, float(ttl_sec))]
+            for k in expired:
+                del self._display_clients[k]
+            union_visible: set[str] = set()
+            for cams, _ in self._display_clients.values():
+                union_visible.update(cams)
         for cid, worker in self.workers.items():
             with worker.lock:
-                worker.is_displayed = cid in visible_set
+                worker.is_displayed = cid in union_visible
+        return union_visible
 
-    def apply_performance_preset(self, preset: str):
-        """Áp dụng chế độ hiệu năng theo backend/device (CPU_ECO/CPU_BALANCED/CPU_MAX_THROUGHPUT/GPU_REALTIME/GPU_HIGH_ACCURACY hoặc legacy)."""
-        mode = str(preset).strip()
+    def clear_display_client(self, client_id: str) -> set[str]:
+        """Remove a disconnected display client and recompute visible camera union."""
+        cid_key = str(client_id or "default")
+        with self._display_clients_lock:
+            self._display_clients.pop(cid_key, None)
+            union_visible: set[str] = set()
+            for cams, _ in self._display_clients.values():
+                union_visible.update(cams)
+        for cid, worker in self.workers.items():
+            with worker.lock:
+                worker.is_displayed = cid in union_visible
+        return union_visible
+
+    def apply_performance_preset(self, preset: str, *, persist: bool = True):
+        """Áp dụng chế độ hiệu năng theo backend/device thực tế, đồng bộ worker FPS & ORT threads."""
+        mode = str(preset).strip() or "CPU_BALANCED"
         info = self.detector.get_model_info() if hasattr(self.detector, "get_model_info") else {}
         backend = str(info.get("backend") or self.settings.inference_backend or "ultralytics_pt")
+        device = str(info.get("device_id") or info.get("device") or self.settings.device or "cpu")
+        has_cuda = bool(info.get("has_cuda", False))
         raw_fixed = (
             self.detector.get_fixed_input_size()
             if hasattr(self.detector, "get_fixed_input_size")
@@ -2061,7 +2148,12 @@ class MultiCameraManager:
         legacy_overrides = {
             "Low Resource": {
                 "profile_name": "CPU_ECO",
+                "requested_profile": "Low Resource",
+                "effective_profile": "CPU_ECO",
+                "effective_backend": backend,
+                "effective_device": device,
                 "imgsz": 320,
+                "high_res_video_test_demo": True,
                 "capture_width": 380,
                 "display_width": 640,
                 "frame_skip": 3,
@@ -2069,10 +2161,17 @@ class MultiCameraManager:
                 "jpeg_quality": 78,
                 "ui_refresh_sec": 0.5,
                 "display_fps_cap": 5.0,
+                "onnx_intra_op_threads": 4,
+                "warnings": [],
             },
             "Balanced": {
                 "profile_name": "CPU_BALANCED",
+                "requested_profile": "Balanced",
+                "effective_profile": "CPU_BALANCED",
+                "effective_backend": backend,
+                "effective_device": device,
                 "imgsz": 416,
+                "high_res_video_test_demo": True,
                 "capture_width": 480,
                 "display_width": 960,
                 "frame_skip": 2,
@@ -2080,10 +2179,17 @@ class MultiCameraManager:
                 "jpeg_quality": 85,
                 "ui_refresh_sec": 0.2,
                 "display_fps_cap": 8.0,
+                "onnx_intra_op_threads": 6,
+                "warnings": [],
             },
             "High Performance": {
-                "profile_name": "GPU_HIGH_ACCURACY",
+                "profile_name": "GPU_HIGH_ACCURACY" if has_cuda and "onnx" not in backend.lower() else "CPU_MAX_THROUGHPUT",
+                "requested_profile": "High Performance",
+                "effective_profile": "GPU_HIGH_ACCURACY" if has_cuda and "onnx" not in backend.lower() else "CPU_MAX_THROUGHPUT",
+                "effective_backend": backend,
+                "effective_device": device,
                 "imgsz": 640,
+                "high_res_video_test_demo": True,
                 "capture_width": 640,
                 "display_width": 1280,
                 "frame_skip": 1,
@@ -2091,6 +2197,8 @@ class MultiCameraManager:
                 "jpeg_quality": 90,
                 "ui_refresh_sec": 0.1,
                 "display_fps_cap": 10.0,
+                "onnx_intra_op_threads": 8,
+                "warnings": [],
             },
         }
         if mode in legacy_overrides:
@@ -2100,14 +2208,23 @@ class MultiCameraManager:
         else:
             try:
                 profile = resolve_effective_profile(
-                    mode, backend=backend, fixed_input_size=fixed_size
+                    mode,
+                    backend=backend,
+                    device=device,
+                    has_cuda=has_cuda,
+                    fixed_input_size=fixed_size,
                 )
             except ValueError:
                 profile = resolve_effective_profile(
-                    "CPU_BALANCED", backend=backend, fixed_input_size=fixed_size
+                    "CPU_BALANCED",
+                    backend=backend,
+                    device=device,
+                    has_cuda=has_cuda,
+                    fixed_input_size=fixed_size,
                 )
-        resolved_name = str(profile["profile_name"])
+        resolved_name = str(profile["effective_profile"])
         self.settings.imgsz = int(profile["imgsz"])
+        self.settings.high_res_video_test_demo = bool(profile.get("high_res_video_test_demo", False))
         self.settings.capture_width = int(profile["capture_width"])
         self.settings.display_width = int(profile["display_width"])
         self.settings.frame_skip = int(profile["frame_skip"])
@@ -2115,12 +2232,23 @@ class MultiCameraManager:
         self.settings.jpeg_quality = int(profile["jpeg_quality"])
         self.settings.ui_refresh_sec = float(profile["ui_refresh_sec"])
         self.settings.display_fps_cap = float(profile.get("display_fps_cap", 8.0))
-        self.performance_preset = mode or resolved_name
+        if "onnx_intra_op_threads" in profile:
+            self.settings.onnx_intra_op_threads = int(profile["onnx_intra_op_threads"])
+            if hasattr(self.detector, "reconfigure_onnx_threads"):
+                self.detector.reconfigure_onnx_threads(self.settings.onnx_intra_op_threads)
+        for cid, worker in self.workers.items():
+            if cid not in self._custom_fps_cameras:
+                worker.config.inference_fps = int(self.settings.target_fps_per_cam)
+        self.performance_preset = mode
+        self.requested_profile = str(profile.get("requested_profile", mode))
         self.effective_profile = resolved_name
+        self.effective_profile_details = dict(profile)
+        if persist:
+            self._persist_runtime_preference("performance_profile", mode)
         self.add_log(
-            f"Đã áp dụng chế độ hiệu năng '{self.performance_preset}' -> {resolved_name} "
-            f"(imgsz={self.settings.imgsz}, skip={self.settings.frame_skip}, "
-            f"target_fps={self.settings.target_fps_per_cam}, display_cap={self.settings.display_fps_cap})"
+            f"Đã áp dụng chế độ hiệu năng '{self.requested_profile}' -> {resolved_name} "
+            f"(backend={backend}, device={device}, imgsz={self.settings.imgsz}, "
+            f"skip={self.settings.frame_skip}, target_fps={self.settings.target_fps_per_cam})"
         )
 
     def add_camera(
