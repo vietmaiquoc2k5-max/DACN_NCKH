@@ -52,3 +52,4 @@
   - **GPU `batch=1` vs `batch=4` (`best.pt`, `640`, FP16):** Verified identical class IDs, matching box counts, `|Δconf| < 1e-3`, `|Δxyxy| <= 2 px` across empty, noise, and fire-colored frames (`test_gpu_micro_batch_parity_and_concurrent_mapping`).
 - **Docker V2.2 Smoke (`firewatch-v22-smoke`):** Build OK, `pip check`: `No broken requirements found`, `:8000/health` `status=ok` (`onnx-cpu`, `CPUExecutionProvider`, `onnx_intra_op_threads=8`, `fixed_input_size=416`), container `healthy`, `/models/firewatch-best-416.onnx` `RW: false`, `/data/alerts.db` (`118,784` bytes), cleaned up (`down -v`).
 - **Regression:** Targeted `tests/test_firewatch_v2_optimization.py`: `11 passed in 8.87s`; Broad (`-m "not hardware and not external_service and not stability" --ignore=temp_pytest --ignore=runs`): `827 passed, 5 skipped, 4 deselected, 1 warning in 135.96s` (exit code `0`).
+
