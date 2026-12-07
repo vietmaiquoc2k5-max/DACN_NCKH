@@ -5083,7 +5083,7 @@
   },
   "historical_v2_2": {
     "path": "PERFORMANCE_BENCHMARK_RECEIPT_V2_2.json",
-    "sha256": "da66f8286f4c09c61f36636fa72f410a0dc6476168b9d6254c192088d285a983",
+    "sha256": "e2f83a50bd986b5c95953d1a703da96d519ddcab18bf287bf5093128b540c5b8",
     "tested_base_sha": "7b05c84e223140545705aac9f5d5d1ff52c0a435",
     "dirty_diff_sha": "2de2189499ebb2cc4b3c00d0cddc2f954e8441ef63441d3e637dc4bb06931ccd",
     "quick_9_root_cause": "UNCONFIRMED_HISTORICAL",
@@ -5217,7 +5217,9 @@
           }
         ]
       }
-    ]
+    ],
+    "worktree_sha256_crlf": "da66f8286f4c09c61f36636fa72f410a0dc6476168b9d6254c192088d285a983",
+    "hash_semantics": "Canonical Git blob SHA-256 and separate CRLF checkout SHA-256"
   },
   "regression": {
     "tested_source_sha": "e771f8b3d1928ad69685fb36f13247e1c9ed4bd2",
