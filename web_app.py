@@ -87,19 +87,27 @@ def render_html(raw_html: str) -> None:
     st.markdown(cleaned, unsafe_allow_html=True)
 
 
-def _copy_selected_test_video_to_path(
-    selection_key: str, path_key: str, available_videos: Dict[str, str]
-) -> None:
-    """Đưa đường dẫn video đã chọn vào trường đường dẫn camera."""
-    selected_label = st.session_state.get(selection_key)
-    selected_path = available_videos.get(selected_label)
-    if selected_path:
-        st.session_state[path_key] = selected_path
+def _persist_test_video_upload(uploaded_file: Any) -> str:
+    """Lưu tệp video đã chọn vào uploads/ và trả về đường dẫn tương đối."""
+    import hashlib
+
+    filename = Path(uploaded_file.name).name
+    source_name = Path(filename)
+    file_bytes = uploaded_file.getvalue()
+    digest = hashlib.sha256(file_bytes).hexdigest()[:12]
+    uploads_dir = PROJECT_ROOT / "uploads"
+    uploads_dir.mkdir(parents=True, exist_ok=True)
+    saved_path = uploads_dir / f"{source_name.stem}_{digest}{source_name.suffix.lower()}"
+    if not saved_path.exists():
+        saved_path.write_bytes(file_bytes)
+    return saved_path.relative_to(PROJECT_ROOT).as_posix()
 
 
-def _clear_test_video_selection(selection_key: str) -> None:
-    """Bỏ lựa chọn thư viện khi người dùng tự sửa đường dẫn video."""
-    st.session_state[selection_key] = "-- Chọn video test trong thư mục --"
+def _save_test_video_upload_to_path(upload_key: str, path_key: str) -> None:
+    """Lưu video vừa chọn và điền đường dẫn vào cấu hình camera."""
+    uploaded_file = st.session_state.get(upload_key)
+    if uploaded_file is not None:
+        st.session_state[path_key] = _persist_test_video_upload(uploaded_file)
 
 
 # ==============================================================================
@@ -3736,35 +3744,21 @@ def render_camera_management_page() -> None:
             new_source = str(webcam_index_input("v3_new_camera_webcam_index"))
         elif new_type == "VIDEO_TEST":
             video_path_key = "v3_new_camera_source_video"
-            video_choice_key = "v3_new_camera_video_choice"
+            video_upload_key = "v3_new_camera_video_upload"
             new_source = st.text_input(
                 "Đường dẫn video",
                 placeholder="videovietnam/video.mp4",
                 key=video_path_key,
-                on_change=_clear_test_video_selection,
-                args=(video_choice_key,),
             )
-            available_videos = get_available_test_videos()
-            video_options = ["-- Chọn video test trong thư mục --"] + list(available_videos)
-            current_video_index = next(
-                (
-                    index + 1
-                    for index, video_label in enumerate(available_videos)
-                    if available_videos[video_label] == new_source
-                ),
-                0,
-            )
-            st.selectbox(
-                "Chọn video test có sẵn:",
-                options=video_options,
-                index=current_video_index,
-                key=video_choice_key,
-                on_change=_copy_selected_test_video_to_path,
-                args=(video_choice_key, video_path_key, available_videos),
+            st.file_uploader(
+                "Chọn video test từ thư mục trên máy:",
+                type=["mp4", "avi", "mov", "mkv"],
+                key=video_upload_key,
+                help="Bấm Duyệt tệp để mở cửa sổ thư mục và chọn video. Tệp sẽ được lưu vào uploads/.",
+                on_change=_save_test_video_upload_to_path,
+                args=(video_upload_key, video_path_key),
             )
             new_source = str(st.session_state.get(video_path_key, new_source) or "")
-            if not available_videos:
-                st.caption("Chưa tìm thấy video test trong các thư mục video của dự án.")
         else:
             new_source = ""
         new_fps = st.number_input(
@@ -3862,35 +3856,21 @@ def render_camera_management_page() -> None:
             source = str(webcam_index_input(f"v3_webcam_index_{edit_id}", default_index))
         elif source_type == "VIDEO_TEST":
             video_path_key = f"v3_video_source_{edit_id}"
-            video_choice_key = f"v3_video_choice_{edit_id}"
+            video_upload_key = f"v3_video_upload_{edit_id}"
             source = st.text_input(
                 "Đường dẫn video",
                 value=config.source if config.source_type == "VIDEO_TEST" else "",
                 key=video_path_key,
-                on_change=_clear_test_video_selection,
-                args=(video_choice_key,),
             )
-            available_videos = get_available_test_videos()
-            video_options = ["-- Chọn video test trong thư mục --"] + list(available_videos)
-            current_video_index = next(
-                (
-                    index + 1
-                    for index, video_label in enumerate(available_videos)
-                    if available_videos[video_label] == source
-                ),
-                0,
-            )
-            st.selectbox(
-                "Chọn video test có sẵn:",
-                options=video_options,
-                index=current_video_index,
-                key=video_choice_key,
-                on_change=_copy_selected_test_video_to_path,
-                args=(video_choice_key, video_path_key, available_videos),
+            st.file_uploader(
+                "Chọn video test từ thư mục trên máy:",
+                type=["mp4", "avi", "mov", "mkv"],
+                key=video_upload_key,
+                help="Bấm Duyệt tệp để mở cửa sổ thư mục và chọn video. Tệp sẽ được lưu vào uploads/.",
+                on_change=_save_test_video_upload_to_path,
+                args=(video_upload_key, video_path_key),
             )
             source = str(st.session_state.get(video_path_key, source) or "")
-            if not available_videos:
-                st.caption("Chưa tìm thấy video test trong các thư mục video của dự án.")
         else:
             source = ""
             st.caption("Nguồn sẽ được gỡ. Camera không thể kết nối cho tới khi gán một nguồn hợp lệ.")
