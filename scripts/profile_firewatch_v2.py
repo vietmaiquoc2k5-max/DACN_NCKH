@@ -312,7 +312,10 @@ def benchmark_multicam(
             elapsed = time.monotonic() - t0
             end_st = {c: mgr.workers[c].get_snapshot() for c in cam_ids}
             vstats = _vram_stats()
-            mgr.stop_monitoring()
+            try:
+                mgr.stop_monitoring()
+            except RuntimeError as exc:
+                print(f"[WARN] stop_monitoring timeout: {exc}", flush=True)
             if getattr(detector, "_batch_scheduler", None) is not None:
                 detector._batch_scheduler.stop()
 
@@ -370,6 +373,13 @@ def benchmark_multicam(
                 "ort_threads": info.get("onnx_intra_op_threads"),
                 "streams": streams,
             })
+            print(
+                f"[REP_DONE] {backend} cams={cam_count} imgsz={imgsz} bs={info.get('gpu_batch_size', 1)} "
+                f"wait={info.get('gpu_batch_wait_ms', 0.0)} disp={cam_count if display_count is None else display_count} "
+                f"slowest={rep_rows[-1]['slowest_fps']} agg={rep_rows[-1]['aggregate_fps']} "
+                f"p95={rep_rows[-1]['latency_p95_max_ms']}ms",
+                flush=True,
+            )
 
     rss_vals = [r["rss_mib"] for r in rep_rows if r["rss_mib"] is not None]
     return {
