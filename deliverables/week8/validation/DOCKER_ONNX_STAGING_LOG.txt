@@ -1,0 +1,34 @@
+Selected BuildKit output
+#5 transferring context: 165B done
+#7 transferring context: 2.28kB done
+#11 260.2 No broken requirements found.
+#17 exporting layers 56.8s done
+#17 exporting manifest sha256:67e883624ef41d2e9f75572b1fbe7a3518ef8b57d6f0ff53d64c9760c01c1742 0.0s done
+#17 exporting config sha256:8766545fe2db0436771732e1e4fad6c01b2ad7e7f3c02b5cd181dc8c0654f8f6 0.0s done
+#17 exporting manifest list sha256:171aec1ea8698a68dddf6953cb440b3d27f9f99a7742937ac066eba640680496 0.0s done
+#17 naming to docker.io/library/firewatch-onnx-acceptance-20261207-firewatch-api:latest done
+
+First smoke attempt
+cleanup {"containers": 0, "volumes": 0, "networks": 0, "host_free_bytes": {"C": 9626800128, "D": 165947228160}}
+RuntimeError: 4 RTSP streams with ONNX inference timed out (None)
+
+Executed smoke output with one-second GOP
+compose_started true
+dashboard_and_api {"rendered": true, "health": "ok", "backend": "onnx-cpu", "device": "CPU (ONNX Runtime CPUExecutionProvider)", "loaded": true, "names": {"0": "SMOKE", "1": "FIRE"}}
+container_health "healthy"
+model_read_only true
+pip_check "No broken requirements found."
+runtime_dependencies {"torch": "2.15.0+cpu", "torchvision": "0.29.2+cpu", "cuda": null, "onnxruntime": "1.23.2", "nvidia_packages": ["nvidia-ml-py"]}
+unauthorized_camera_api_http 401
+mounted_model_sha256 "4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18"
+explicit_connect_required true
+rtsp_single {"cam_id": "CAM-10", "status": "CONNECTED", "lifecycle_state": "RUNNING", "captured_frames": 27, "processed_frames": 11, "capture_fps": 12.0, "inference_fps": 5.01, "infer_ms": 22.5, "end_to_end_latency_ms": 53.91, "dropped_frames": 14, "queue_depth": 1, "inference_imgsz": 416}
+docker_stats_single_camera ["firewatch-onnx-acceptance-20261207-firewatch-api-1 60.30% 427.8MiB / 7.647GiB", "firewatch-onnx-acceptance-20261207-mediamtx-1 1.19% 23.79MiB / 7.647GiB"]
+rtsp {"source": "4 local MediaMTX paths, generated testsrc2 at 12 FPS", "streams": [{"cam_id": "CAM-10", "status": "CONNECTED", "lifecycle_state": "RUNNING", "captured_frames": 212, "processed_frames": 88, "capture_fps": 12.0, "inference_fps": 4.97, "infer_ms": 23.0, "end_to_end_latency_ms": 26.16, "dropped_frames": 123, "queue_depth": 1, "inference_imgsz": 416}, {"cam_id": "CAM-11", "status": "CONNECTED", "lifecycle_state": "RUNNING", "captured_frames": 102, "processed_frames": 42, "capture_fps": 12.0, "inference_fps": 4.95, "infer_ms": 23.5, "end_to_end_latency_ms": 61.71, "dropped_frames": 58, "queue_depth": 1, "inference_imgsz": 416}, {"cam_id": "CAM-12", "status": "CONNECTED", "lifecycle_state": "RUNNING", "captured_frames": 64, "processed_frames": 26, "capture_fps": 12.0, "inference_fps": 4.94, "infer_ms": 23.1, "end_to_end_latency_ms": 85.9, "dropped_frames": 36, "queue_depth": 1, "inference_imgsz": 416}, {"cam_id": "CAM-13", "status": "CONNECTED", "lifecycle_state": "RUNNING", "captured_frames": 25, "processed_frames": 10, "capture_fps": 12.0, "inference_fps": 4.97, "infer_ms": 23.9, "end_to_end_latency_ms": 96.67, "dropped_frames": 13, "queue_depth": 1, "inference_imgsz": 416}]}
+docker_stats_samples [["firewatch-onnx-acceptance-20261207-firewatch-api-1 133.01% 486.6MiB / 7.647GiB", "firewatch-onnx-acceptance-20261207-mediamtx-1 1.73% 24.38MiB / 7.647GiB"], ["firewatch-onnx-acceptance-20261207-firewatch-api-1 139.05% 486.6MiB / 7.647GiB", "firewatch-onnx-acceptance-20261207-mediamtx-1 1.74% 24.38MiB / 7.647GiB"], ["firewatch-onnx-acceptance-20261207-firewatch-api-1 130.12% 486.5MiB / 7.647GiB", "firewatch-onnx-acceptance-20261207-mediamtx-1 2.57% 24.58MiB / 7.647GiB"]]
+image {"id": "sha256:171aec1ea8698a68dddf6953cb440b3d27f9f99a7742937ac066eba640680496", "bytes": 3708756284}
+disconnect_reconnect {"cam_id": "CAM-10", "status": "CONNECTED", "lifecycle_state": "RUNNING", "captured_frames": 27, "processed_frames": 11, "capture_fps": 12.0, "inference_fps": 4.95, "infer_ms": 23.5, "end_to_end_latency_ms": 45.86, "dropped_frames": 14, "queue_depth": 1, "inference_imgsz": 416}
+worker_disconnect_count 4
+container_restart {"same_container": true, "cameras_restored": 4}
+sqlite_persistence {"new_container": true, "camera_ids_restored": 4, "restored_stopped": true, "quick_check": "ok"}
+cleanup {"containers": 0, "volumes": 0, "networks": 0, "host_free_bytes": {"C": 9625821184, "D": 165856104448}}
