@@ -1,6 +1,10 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
+pytest.importorskip("fastapi")
+
 from src.telegram_alerts import TelegramAlertDispatcher
 from src.week7_api import TelegramTestInput, telegram_connect
 

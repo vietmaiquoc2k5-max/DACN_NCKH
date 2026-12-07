@@ -345,34 +345,51 @@ class SharedFireSmokeDetector:
         cancel_event: Optional[threading.Event] = None,
     ) -> bool:
         """Acquire the shared model lock in FIFO order for a camera worker."""
-        waiter = object()
         deadline = time.monotonic() + max(0.0, float(timeout))
-        with self._inference_condition:
-            self._inference_waiters.append(waiter)
+        condition = getattr(self, "_inference_condition", None)
+        waiters = getattr(self, "_inference_waiters", None)
+        if condition is None or waiters is None:
             while True:
                 if cancel_event is not None and cancel_event.is_set():
-                    self._inference_waiters.remove(waiter)
-                    self._inference_condition.notify_all()
+                    return False
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    return False
+                if self.infer_lock.acquire(timeout=min(remaining, 0.05)):
+                    if cancel_event is not None and cancel_event.is_set():
+                        self.infer_lock.release()
+                        return False
+                    return True
+
+        waiter = object()
+        with condition:
+            waiters.append(waiter)
+            while True:
+                if cancel_event is not None and cancel_event.is_set():
+                    waiters.remove(waiter)
+                    condition.notify_all()
                     return False
 
-                is_first = bool(self._inference_waiters) and self._inference_waiters[0] is waiter
+                is_first = bool(waiters) and waiters[0] is waiter
                 if is_first and self.infer_lock.acquire(blocking=False):
-                    self._inference_waiters.popleft()
-                    self._inference_condition.notify_all()
+                    waiters.popleft()
+                    condition.notify_all()
                     return True
 
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
-                    self._inference_waiters.remove(waiter)
-                    self._inference_condition.notify_all()
+                    waiters.remove(waiter)
+                    condition.notify_all()
                     return False
-                self._inference_condition.wait(timeout=min(remaining, 0.05))
+                condition.wait(timeout=min(remaining, 0.05))
 
     def release_inference_slot(self) -> None:
         """Release a camera worker's slot and wake the next FIFO waiter."""
         self.infer_lock.release()
-        with self._inference_condition:
-            self._inference_condition.notify_all()
+        condition = getattr(self, "_inference_condition", None)
+        if condition is not None:
+            with condition:
+                condition.notify_all()
 
     def detect_frame(
         self,
