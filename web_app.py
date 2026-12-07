@@ -87,6 +87,21 @@ def render_html(raw_html: str) -> None:
     st.markdown(cleaned, unsafe_allow_html=True)
 
 
+def _copy_selected_test_video_to_path(
+    selection_key: str, path_key: str, available_videos: Dict[str, str]
+) -> None:
+    """Đưa đường dẫn video đã chọn vào trường đường dẫn camera."""
+    selected_label = st.session_state.get(selection_key)
+    selected_path = available_videos.get(selected_label)
+    if selected_path:
+        st.session_state[path_key] = selected_path
+
+
+def _clear_test_video_selection(selection_key: str) -> None:
+    """Bỏ lựa chọn thư viện khi người dùng tự sửa đường dẫn video."""
+    st.session_state[selection_key] = "-- Chọn video test trong thư mục --"
+
+
 # ==============================================================================
 # 3. KHỞI TẠO SINGLETON CAMERA MANAGER & CƠ CHẾ MANUAL START (STOPPED MẶC ĐỊNH)
 # ==============================================================================
@@ -3719,10 +3734,39 @@ def render_camera_management_page() -> None:
             st.caption("Ứng dụng sẽ nhận luồng trực tiếp tại http://IP:port/video (mặc định cổng 4747).")
         elif new_type == "WEBCAM":
             new_source = str(webcam_index_input("v3_new_camera_webcam_index"))
-        else:
+        elif new_type == "VIDEO_TEST":
+            video_path_key = "v3_new_camera_source_video"
+            video_choice_key = "v3_new_camera_video_choice"
             new_source = st.text_input(
-                "Đường dẫn video", placeholder="videovietnam/video.mp4", key="v3_new_camera_source_video"
+                "Đường dẫn video",
+                placeholder="videovietnam/video.mp4",
+                key=video_path_key,
+                on_change=_clear_test_video_selection,
+                args=(video_choice_key,),
             )
+            available_videos = get_available_test_videos()
+            video_options = ["-- Chọn video test trong thư mục --"] + list(available_videos)
+            current_video_index = next(
+                (
+                    index + 1
+                    for index, video_label in enumerate(available_videos)
+                    if available_videos[video_label] == new_source
+                ),
+                0,
+            )
+            st.selectbox(
+                "Chọn video test có sẵn:",
+                options=video_options,
+                index=current_video_index,
+                key=video_choice_key,
+                on_change=_copy_selected_test_video_to_path,
+                args=(video_choice_key, video_path_key, available_videos),
+            )
+            new_source = str(st.session_state.get(video_path_key, new_source) or "")
+            if not available_videos:
+                st.caption("Chưa tìm thấy video test trong các thư mục video của dự án.")
+        else:
+            new_source = ""
         new_fps = st.number_input(
             "FPS suy luận mục tiêu", min_value=1, max_value=60, value=8, key="v3_new_camera_fps"
         )
@@ -3817,11 +3861,36 @@ def render_camera_management_page() -> None:
             default_index = config.webcam_index if config.source_type == "WEBCAM" else 0
             source = str(webcam_index_input(f"v3_webcam_index_{edit_id}", default_index))
         elif source_type == "VIDEO_TEST":
+            video_path_key = f"v3_video_source_{edit_id}"
+            video_choice_key = f"v3_video_choice_{edit_id}"
             source = st.text_input(
                 "Đường dẫn video",
                 value=config.source if config.source_type == "VIDEO_TEST" else "",
-                key=f"v3_video_source_{edit_id}",
+                key=video_path_key,
+                on_change=_clear_test_video_selection,
+                args=(video_choice_key,),
             )
+            available_videos = get_available_test_videos()
+            video_options = ["-- Chọn video test trong thư mục --"] + list(available_videos)
+            current_video_index = next(
+                (
+                    index + 1
+                    for index, video_label in enumerate(available_videos)
+                    if available_videos[video_label] == source
+                ),
+                0,
+            )
+            st.selectbox(
+                "Chọn video test có sẵn:",
+                options=video_options,
+                index=current_video_index,
+                key=video_choice_key,
+                on_change=_copy_selected_test_video_to_path,
+                args=(video_choice_key, video_path_key, available_videos),
+            )
+            source = str(st.session_state.get(video_path_key, source) or "")
+            if not available_videos:
+                st.caption("Chưa tìm thấy video test trong các thư mục video của dự án.")
         else:
             source = ""
             st.caption("Nguồn sẽ được gỡ. Camera không thể kết nối cho tới khi gán một nguồn hợp lệ.")
