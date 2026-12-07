@@ -1,0 +1,8 @@
+.s.............................................                          [100%]
+============================== warnings summary ===============================
+src\week7_api.py:72
+  <workspace>/.py:72: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.11/migration/
+    @validator("latitude", "longitude", pre=True)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+46 passed, 1 skipped, 1 warning in 4.99s

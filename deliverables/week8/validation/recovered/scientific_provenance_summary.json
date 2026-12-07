@@ -1,0 +1,238 @@
+{
+  "scope": "Aggregate records from preserved local artifacts. No images, GT rows, per-file membership or checkpoints are included.",
+  "mt1": {
+    "dfire": {
+      "author_repository_commit": "3890a756b224855f4f7ef8d237a70bc1834a4714",
+      "author_train": 17221,
+      "author_test": 4306,
+      "split_matching": "BASENAME_SET_MATCH",
+      "mirror_counts": {
+        "test": 4306,
+        "train": 14122,
+        "val": 3099
+      },
+      "direct_onedrive_archive_digest_verified": false,
+      "mirror_archive_sha256": "65d81b602991261b47ddc71281e99108362a30336a448e1f8d21352c825c6d83",
+      "mirror_archive_bytes": 3049605157,
+      "sources": [
+        {
+          "path": "datasets/DFire_official_raw/dfire_train.txt",
+          "bytes": 234423,
+          "sha256": "db2a4d6b5b6d4968aa2affacaa48365735a316ce297c6fe7a647f012a44404c8"
+        },
+        {
+          "path": "datasets/DFire_official_raw/dfire_test.txt",
+          "bytes": 58788,
+          "sha256": "6164d7d26255c1ff55366d5d12e855dc7077e635df85210703f89799e60bf3b1"
+        },
+        {
+          "path": "DACN_NCKH/runs/benchmarks/week5_domain_adaptation/recovery_20261114_5df62d8a/dfire_image_manifest.csv",
+          "bytes": 7095392,
+          "sha256": "0ddf3cd2967bdb7652078dc7d250648e2cd3e807f67a77e312971b143584945e"
+        },
+        {
+          "path": "DACN_NCKH/runs/benchmarks/week5_domain_adaptation/recovery_20261114_5df62d8a/dfire_file_sha256.csv",
+          "bytes": 4381885,
+          "sha256": "d897d17aada790c1b4ec61841cb5f4c66d1da5fc4d6ac2817a69c59b26a209a9"
+        },
+        {
+          "path": "DACN_NCKH/runs/benchmarks/week5_domain_adaptation/recovery_20261114_5df62d8a/dfire_provenance.json",
+          "bytes": 753,
+          "sha256": "7e4be4710f9d87c8fb5cae81498a554dd8e79eb3d2c4621ff1fd36ec8788653f"
+        }
+      ]
+    },
+    "vn": {
+      "frame_manifest_rows": 3121,
+      "video_ids": 143,
+      "ids_in_multiple_splits": 0,
+      "historical_review_flags": {
+        "True": 1361,
+        "False": 1160
+      },
+      "cross_review_10_percent": "NOT_VERIFIED",
+      "sources": [
+        {
+          "path": "DACN_NCKH/datasets/vn_dataset/split_manifest.csv",
+          "bytes": 307699,
+          "sha256": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4"
+        },
+        {
+          "path": "DACN_NCKH/datasets/vn_dataset/review_status.csv",
+          "bytes": 202345,
+          "sha256": "4787ec05847131c7454cb08ffb260323cbf05a7a43b7cad1d305f8bd48881f18"
+        }
+      ]
+    }
+  },
+  "mt3": {
+    "gate": "BLOCKED",
+    "phase_3_eligible": false,
+    "official_far": null,
+    "current_cohort": {
+      "positive_events_agreed": 0,
+      "positive_events_target": 5,
+      "negative_videos_verified": 0,
+      "negative_videos_target": 13,
+      "admissible_far_exposure_hours": 0.0,
+      "target_far_exposure_hours": 5.0,
+      "shortfall_exposure_hours": 5.0
+    },
+    "exposure_hours": {
+      "declared_duration_hours": 7.1312,
+      "decoded_duration_hours": 6.9689,
+      "verified_technical_duration_hours": 3.5923,
+      "human_verified_negative_duration_hours": 0.0,
+      "val_far_eligible_duration_hours": 0.0,
+      "test_far_eligible_duration_hours": 0.0,
+      "train_contaminated_duration_hours": 3.446,
+      "unresolved_held_out_duration_hours": 3.5228,
+      "far_eligible_duration_hours": 0.0,
+      "remaining_duration_to_5h_hours": 5.0
+    },
+    "historical_op": {
+      "status": "PROVISIONAL",
+      "selection_split": "validation_and_negative_exposure",
+      "validation_metrics": {
+        "video_event_recall": 0.9583,
+        "event_instance_recall": 0.7143,
+        "event_precision": 0.8065,
+        "event_f1": 0.7576,
+        "mean_detection_delay_sec": 2.13,
+        "valid_negative_exposure_hours": 7.2026,
+        "false_alarms_per_hour": 58.4511,
+        "far_95_ci": [
+          53.0003,
+          64.3103
+        ],
+        "far_reduction_vs_frame_baseline_pct": 57.39
+      },
+      "parameters": {
+        "confidence_threshold": 0.35,
+        "k": 3,
+        "n": 8,
+        "feature_threshold": 0.02,
+        "cooldown_sec": 5.0,
+        "max_event_gap_sec": 2.0
+      }
+    },
+    "sources": [
+      {
+        "path": "DACN_NCKH/runs/audits/week6/validation_gate_result.json",
+        "bytes": 9713,
+        "sha256": "0b5ed84a4c77d63572c35a7628ed4e8db6b06ac54a6a516b350fe81fb9caed56"
+      },
+      {
+        "path": "DACN_NCKH/runs/audits/week6/far_exposure_reconciliation.json",
+        "bytes": 25075,
+        "sha256": "aa590e57ec08eb60eab9419a23c344867c38a0f8131d966a276145837ec7c5e5"
+      },
+      {
+        "path": "DACN_NCKH/runs/benchmarks/week4_final/operating_point.json",
+        "bytes": 2834,
+        "sha256": "21f11e415f1e521d941f516ad4221f378b2ca472534e2009a390fec4c8e595b8"
+      }
+    ]
+  },
+  "mt4": {
+    "run_id": "execution_20261116",
+    "runtime_git_revision": "NOT_BOUND_IN_RECEIPTS",
+    "cpu_protocol": {
+      "epochs": 30,
+      "imgsz": 640,
+      "batch": 8,
+      "seeds": [
+        42
+      ],
+      "optimizer": "SGD",
+      "freeze_policy": "Read actual model YAML backbone modules; exclude frozen tensors from optimizer; reset backbone eval before each forward; hash parameters AND buffers before/after training"
+    },
+    "cohort": {
+      "eligible_train": 585,
+      "eligible_validation": 201,
+      "eligible_test": 0
+    },
+    "baseline": {
+      "training_epochs": 50,
+      "membership_status": "VERIFIED",
+      "membership_hash_count": 12409,
+      "checkpoint_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6"
+    },
+    "runs": {
+      "full_finetune": {
+        "status": "RUNNING",
+        "train_epochs_recorded": 10,
+        "protocol_epochs": 30,
+        "seed": 42,
+        "device": "cpu",
+        "baseline_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+        "validation": null,
+        "video_evaluation_status": null
+      },
+      "freeze_backbone": {
+        "status": "TRAINED",
+        "train_epochs_recorded": 30,
+        "protocol_epochs": 30,
+        "seed": 42,
+        "device": "cpu",
+        "baseline_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+        "validation": {
+          "vn": {
+            "map50": 0.4728425168871293,
+            "map50_95": 0.33263695404272464,
+            "per_class": {
+              "SMOKE": {
+                "map50": 0.35880864530582024,
+                "map50_95": 0.265735129325042
+              },
+              "FIRE": {
+                "map50": 0.5868763884684384,
+                "map50_95": 0.39953877876040716
+              }
+            },
+            "status": "MEASURED"
+          },
+          "dfire": {
+            "map50": 0.812912852966545,
+            "map50_95": 0.5012817737145425,
+            "per_class": {
+              "SMOKE": {
+                "map50": 0.8856168604512221,
+                "map50_95": 0.6004508118327533
+              },
+              "FIRE": {
+                "map50": 0.7402088454818678,
+                "map50_95": 0.40211273559633154
+              }
+            },
+            "status": "MEASURED"
+          }
+        },
+        "video_evaluation_status": "REQUIRES_PAIRED_VALIDATION_VIDEO_RUN"
+      }
+    },
+    "comparison_limit": "CPU runs are distinct from GPU handoff pilot. No matched Strategy C or test result is recovered.",
+    "sources": [
+      {
+        "path": "DACN_NCKH/runs/benchmarks/week5_domain_adaptation/execution_20261116/readiness.json",
+        "bytes": 554,
+        "sha256": "a0104f6fa0ae7940b81cedd0958074a2f212708a05f8a2f35c0be22114f5c5d7"
+      },
+      {
+        "path": "DACN_NCKH/runs/benchmarks/week5_domain_adaptation/execution_20261116/protocol.json",
+        "bytes": 3367,
+        "sha256": "5c3efbf8b61f12e82dc1923551c86e7c85989da120c88028ea5c79c9ce787e89"
+      },
+      {
+        "path": "DACN_NCKH/runs/benchmarks/week5_domain_adaptation/execution_20261116/dataset_manifest.json",
+        "bytes": 11027507,
+        "sha256": "e99080a8ee8d30294f3251029714a54e64de8755580153a612df2519e4be33e5"
+      },
+      {
+        "path": "DACN_NCKH/runs/benchmarks/week5_domain_adaptation/execution_20261116/baseline/baseline_receipt.json",
+        "bytes": 1812864,
+        "sha256": "31dcb486e916d04e0cfcd5b6a91d75b47e4c7def8b4c173eb0352a4a951ab895"
+      }
+    ]
+  }
+}
