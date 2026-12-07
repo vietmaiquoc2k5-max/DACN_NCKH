@@ -8,6 +8,7 @@ import json
 import os
 import platform
 import statistics
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -15,6 +16,8 @@ import time
 from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import urlsplit
+
+from contextlib import closing
 
 import cv2
 import numpy as np
@@ -258,6 +261,7 @@ def benchmark_multicam(
     rtsp_urls: Optional[list[str]] = None,
     exercise_reconnect: bool = False,
     ort_threads: Optional[int] = None,
+    telemetry_path: Optional[Path] = None,
 ) -> dict[str, Any]:
     from src.camera_manager import MultiCameraManager
     from src.detector import SharedFireSmokeDetector
@@ -310,10 +314,22 @@ def benchmark_multicam(
             def is_running(snapshot: dict[str, Any]) -> bool:
                 return snapshot["lifecycle_state"] == "RUNNING" and snapshot["captured_frames"] > 0
 
+            def worker_counts() -> dict[str, int]:
+                workers = [mgr.workers[c] for c in cam_ids]
+                scheduler = detector.get_scheduler_metrics()
+                return {
+                    "capture": sum(bool(w.thread and w.thread.is_alive()) for w in workers),
+                    "inference": sum(bool(w.infer_thread and w.infer_thread.is_alive()) for w in workers),
+                    "scheduler": int(scheduler is not None and scheduler["worker_alive"]),
+                }
+
             elapsed = 0.0
             all_running_at_start = False
             disconnects = set()
             reconnect = None
+            sqlite_integrity = None
+            cleanup_workers = None
+            worker_shortfall_samples = 0
             q_max = dict.fromkeys(cam_ids, 0)
             gpu_queue_max = None
             rss_samples = []
@@ -340,6 +356,7 @@ def benchmark_multicam(
 
                     torch.cuda.reset_peak_memory_stats()
                 next_device_sample = t0
+                next_telemetry_sample = t0
                 while all_running_at_start and time.monotonic() - t0 < measure_s:
                     cur = snapshots()
                     for c, snapshot in cur.items():
@@ -357,6 +374,28 @@ def benchmark_multicam(
                         if device_sample is not None:
                             device_samples.append(device_sample)
                         next_device_sample = time.monotonic() + 2.0
+                    if telemetry_path is not None and time.monotonic() >= next_telemetry_sample:
+                        counts = worker_counts()
+                        worker_shortfall_samples += int(
+                            counts["capture"] != cam_count or counts["inference"] != cam_count
+                            or (info["gpu_batch_size"] > 1 and counts["scheduler"] != 1)
+                        )
+                        fields = (
+                            "lifecycle_state", "actual_capture_fps", "actual_inference_fps", "latency_p50_ms",
+                            "latency_p95_ms", "frame_coverage", "processed_frames", "captured_frames",
+                            "measured_max_inference_gap_seconds", "queue_depth", "inference_failure_count",
+                            "inference_timeout_count", "ai_health", "reconnect_attempts",
+                        )
+                        row = {
+                            "repeat": rep, "elapsed_seconds": round(time.monotonic() - t0, 3),
+                            "worker_counts": counts, "rss_mib": rss,
+                            "device_vram_used_sample_mib": device_samples[-1] if device_samples else None,
+                            "gpu_scheduler": cur[cam_ids[0]].get("gpu_scheduler"),
+                            "cameras": {c: {key: snap.get(key) for key in fields} for c, snap in cur.items()},
+                        }
+                        with telemetry_path.open("a", encoding="utf-8") as stream:
+                            stream.write(json.dumps(row) + "\n")
+                        next_telemetry_sample += 5.0
                     time.sleep(0.25)
                 elapsed = time.monotonic() - t0 if all_running_at_start else 0.0
                 end_st = snapshots()
@@ -388,6 +427,11 @@ def benchmark_multicam(
                     if scheduler is not None:
                         scheduler.stop()
 
+            if telemetry_path is not None:
+                cleanup_workers = worker_counts()
+                with closing(sqlite3.connect(Path(db_path).as_uri() + "?mode=ro", uri=True)) as connection:
+                    sqlite_integrity = [row[0] for row in connection.execute("PRAGMA integrity_check")]
+
             streams = []
             for c in cam_ids:
                 s0, s1 = start_st[c], end_st[c]
@@ -412,7 +456,7 @@ def benchmark_multicam(
                     "timed_out": account1.get("inference_timed_out", 0) - account0.get("inference_timed_out", 0),
                     "inference_failures": account1["inference_errors"] - account0["inference_errors"],
                     "capture_fps": s1["capture_fps"],
-                    "display_fps": s1["display_fps"],
+                    "display_fps": s1.get("actual_display_fps"),
                     "frame_coverage": round(proc / cap, 4) if cap and elapsed else None,
                     "effective_imgsz": s1.get("effective_imgsz", s1.get("inference_imgsz")),
                     "captured_frames": cap,
@@ -454,6 +498,9 @@ def benchmark_multicam(
                 "device_vram_used_sampled_max_mib": max(device_samples, default=None),
                 "vram": vstats,
                 "reconnect": reconnect,
+                "worker_shortfall_samples": worker_shortfall_samples if telemetry_path is not None else None,
+                "cleanup_live_workers": cleanup_workers,
+                "sqlite_integrity_check": sqlite_integrity,
                 "backend_reported": info["backend"],
                 "device_reported": info["device"],
                 "gpu_batch_size": info.get("gpu_batch_size", 1),
@@ -509,6 +556,8 @@ def main() -> int:
     parser.add_argument("--backend", choices=("pytorch-cuda-fp16", "onnx-cpu"))
     parser.add_argument("--cameras", choices=(1, 4, 9), type=int, default=4)
     parser.add_argument("--exercise-reconnect", action="store_true")
+    parser.add_argument("--telemetry", action="store_true", help="Write progress JSONL and check SQLite and worker cleanup")
+    parser.add_argument("--soak", action="store_true", help="Require a four-source 7200-second steady-state window")
     parser.add_argument("--onnx", type=Path, default=_default_onnx_path())
     parser.add_argument("--pt", type=Path, default=PT_DEFAULT)
     parser.add_argument("--gpu-imgsz", type=int, default=640)
@@ -521,6 +570,8 @@ def main() -> int:
     parser.add_argument("--reps", type=int, default=None)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if (args.telemetry or args.soak) and args.mode != "rtsp-v23":
+        parser.error("--telemetry and --soak require --mode rtsp-v23")
 
     provenance = {
         "run_id": f"fw-v21-{args.mode}-{int(time.time())}",
@@ -552,6 +603,11 @@ def main() -> int:
         parsed = [urlsplit(url) for url in args.rtsp_urls]
         if any(url.scheme != "rtsp" or not url.hostname for url in parsed):
             parser.error("rtsp-v23 requires valid RTSP URLs")
+        if args.soak and (
+            args.cameras != 4 or len(set(args.rtsp_urls)) != 4
+            or (args.measure_s is not None and args.measure_s < 7200) or args.reps not in (None, 1)
+        ):
+            parser.error("soak requires four distinct RTSP sources, at least 7200 seconds and one repeat")
         if args.display_count is not None and not 0 <= args.display_count <= args.cameras:
             parser.error("display count must be between zero and camera count")
         if (args.warmup_s is not None and args.warmup_s < 0) or (args.measure_s is not None and args.measure_s <= 0) or (args.reps is not None and args.reps < 1):
@@ -564,23 +620,51 @@ def main() -> int:
         for info in provenance["models"].copy():
             if info.endswith("_path"):
                 provenance["models"].pop(info)
+        telemetry_path = None
+        if args.telemetry or args.soak:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            telemetry_path = args.output.with_suffix(".telemetry.jsonl")
+            telemetry_path.touch(exist_ok=False)
         result = benchmark_multicam(
             backend=args.backend, model_path=model, cam_count=args.cameras,
             imgsz=416 if args.backend == "onnx-cpu" else args.gpu_imgsz,
             warmup_s=30.0 if args.warmup_s is None else args.warmup_s,
-            measure_s=60.0 if args.measure_s is None else args.measure_s,
-            reps=3 if args.reps is None else args.reps, display_count=args.display_count,
+            measure_s=(7200.0 if args.soak else 60.0) if args.measure_s is None else args.measure_s,
+            reps=(1 if args.soak else 3) if args.reps is None else args.reps, display_count=args.display_count,
             gpu_batch_size=args.gpu_batch_size, gpu_batch_wait_ms=args.gpu_batch_wait_ms,
-            rtsp_urls=args.rtsp_urls, exercise_reconnect=args.exercise_reconnect,
-            ort_threads=8 if args.backend == "onnx-cpu" else None,
+            rtsp_urls=args.rtsp_urls, exercise_reconnect=args.exercise_reconnect or args.soak,
+            ort_threads=8 if args.backend == "onnx-cpu" else None, telemetry_path=telemetry_path,
         )
         provenance["runs"] = [result]
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
-        return 0 if result["valid_repeats"] == len(result["reps"]) and not any(
+        valid = result["valid_repeats"] == len(result["reps"]) and not any(
             rep["starved_cameras"] or (rep["reconnect"] and not rep["reconnect"]["success"])
             for rep in result["reps"]
-        ) else 2
+        )
+        if telemetry_path is not None:
+            provenance["telemetry_file"] = telemetry_path.name
+            valid = valid and all(
+                rep["sqlite_integrity_check"] == ["ok"] and not any(rep["cleanup_live_workers"].values())
+                and rep["worker_shortfall_samples"] == 0 for rep in result["reps"]
+            )
+        if args.soak:
+            rep = result["reps"][0]
+            valid = valid and (
+                rep["elapsed_s"] >= 7200
+                and rep["reconnect"] is not None
+                and all(count > 0 for count in rep["reconnect"]["other_cameras_progress"].values())
+                and all(
+                    row["inference_failures"] == 0 and row["timed_out"] == 0
+                    and row["ai_health_at_end"] == "AI_HEALTHY" for row in rep["streams"]
+                )
+                and (
+                    rep["gpu_scheduler_after"] is None
+                    or rep["gpu_scheduler_after"]["worker_restarts"] == rep["gpu_scheduler_before"]["worker_restarts"]
+                )
+            )
+            provenance["soak_status"] = "PASS_STAGING_2H" if valid else "INCOMPLETE_OR_FAILED"
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
+        return 0 if valid else 2
 
     with tempfile.TemporaryDirectory() as td:
         video_path = _make_synthetic_video(Path(td) / "synth_30fps.avi", fps=30, seconds=8)
