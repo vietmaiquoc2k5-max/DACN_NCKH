@@ -110,3 +110,130 @@ def test_gate_remains_blocked_without_approved_protocol_bindings(gate_env):
     assert "APPROVED_TRUST_ROOT_AND_REVIEW_SIGNATURE_POLICY_NOT_INTEGRATED" in result["active_blockers"]
     assert "PHYSICAL_DATASET_SPLIT_AND_CHECKPOINT_LINEAGE_NOT_VERIFIED" in result["active_blockers"]
     assert "POSITIVE_SIGNED_REVIEW_ATTESTATIONS_NOT_VERIFIED" in result["active_blockers"]
+
+
+def test_missing_reviewer_signature_blocks_negative_admissibility(gate_env):
+    rows = _read_rows(gate_env)
+    row = rows[0]
+    _verify(row)
+    row["reviewer_name"] = ""
+    _write_rows(gate_env, rows)
+
+    report = _auditor(gate_env).audit_negative_videos()
+    assert report["status"] == "BLOCKED"
+    assert report["verified_exposure_sec"] == 0
+    matching = [item for item in report["records"] if item["video_id"] == row["video_id"]]
+    assert not matching or matching[0]["admissible_far"] is False
+
+
+def test_wrong_sha_blocks_negative_admissibility(gate_env):
+    rows = _read_rows(gate_env)
+    row = rows[0]
+    _verify(row)
+    row["sha256_match"] = "FALSE"
+    _write_rows(gate_env, rows)
+
+    report = _auditor(gate_env).audit_negative_videos()
+    assert report["status"] == "BLOCKED"
+    assert report["verified_exposure_sec"] == 0
+    matching = [item for item in report["records"] if item["video_id"] == row["video_id"]]
+    assert not matching or matching[0]["admissible_far"] is False
+
+
+def test_missing_media_file_blocks_negative_admissibility(gate_env):
+    rows = _read_rows(gate_env)
+    row = rows[0]
+    _verify(row)
+    row["relative_path"] = "datasets/negative_videos/NON_EXISTENT_MISSING_MEDIA_9999.mp4"
+    _write_rows(gate_env, rows)
+
+    report = _auditor(gate_env).audit_negative_videos()
+    assert report["status"] == "BLOCKED"
+    assert report["verified_exposure_sec"] == 0
+    matching = [item for item in report["records"] if item["video_id"] == row["video_id"]]
+    assert not matching or matching[0]["admissible_far"] is False
+
+
+def test_wrong_split_blocks_negative_admissibility(gate_env):
+    rows = _read_rows(gate_env)
+    row = rows[0]
+    _verify(row)
+    row["split_membership"] = "train"
+    _write_rows(gate_env, rows)
+
+    report = _auditor(gate_env).audit_negative_videos()
+    assert report["status"] == "BLOCKED"
+    assert report["verified_exposure_sec"] == 0
+    matching = [item for item in report["records"] if item["video_id"] == row["video_id"]]
+    assert not matching or matching[0]["admissible_far"] is False
+
+
+def test_truncated_stream_blocks_negative_admissibility(gate_env):
+    rows = _read_rows(gate_env)
+    row = rows[0]
+    _verify(row)
+    row["decode_status"] = "TRUNCATED_STREAM"
+    row["technical_verdict"] = "FAIL_TRUNCATED_STREAM"
+    _write_rows(gate_env, rows)
+
+    report = _auditor(gate_env).audit_negative_videos()
+    assert report["status"] == "BLOCKED"
+    assert report["verified_exposure_sec"] == 0
+    matching = [item for item in report["records"] if item["video_id"] == row["video_id"]]
+    assert not matching or matching[0]["admissible_far"] is False
+
+
+def test_timestamp_out_of_bounds_blocks_positive_gate(gate_env):
+    with gate_env["gt_worksheet"].open(newline="", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    rows[0].update({
+        "decision_r1": "APPROVE_AS_IS",
+        "reviewer_r1": "reviewer_alpha",
+        "timestamp_r1": "2026-12-06T10:00:00Z",
+        "attest_full_view_r1": "TRUE",
+        "start_sec_r1": "0.1",
+        "end_sec_r1": "99999.0",
+        "decision_r2": "APPROVE_AS_IS",
+        "reviewer_r2": "reviewer_beta",
+        "timestamp_r2": "2026-12-06T11:00:00Z",
+        "attest_full_view_r2": "TRUE",
+        "start_sec_r2": "0.1",
+        "end_sec_r2": "99999.0",
+    })
+    with gate_env["gt_worksheet"].open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+    result = _auditor(gate_env).run_full_validation_gate()
+    assert result["validation_gate_status"] == "BLOCKED"
+    assert result["phase_3_eligible"] is False
+
+
+def test_zero_exposure_far_is_undefined_never_zero():
+    from src.event_eval import Event, evaluate
+    from src.week6_event_metrics import Observation, score_events
+
+    gt = [Event(video_id="POS_01", camera_id="CAM_1", label="FIRE", start_sec=5.0, end_sec=15.0)]
+    pred = [Event(video_id="POS_01", camera_id="CAM_1", label="FIRE", start_sec=6.0, end_sec=14.0, confidence=0.8)]
+
+    with pytest.raises(ValueError):
+        evaluate(
+            gt, pred, positive_video_ids={"POS_01"},
+            negative_video_ids=set(), negative_hours=0.0, allow_missing_negative=False,
+        )
+
+    res = evaluate(
+        gt, pred, positive_video_ids={"POS_01"},
+        negative_video_ids=set(), negative_hours=0.0, allow_missing_negative=True,
+    )
+    assert res["metrics"]["false_alarms_per_hour"] is None
+    assert res["metrics"]["far_status"] != "VERIFIED"
+
+    scored = score_events(
+        observations=[Observation(video_id="POS_01", camera_id="CAM_1", kind="positive", duration_sec=30.0)],
+        truth=gt,
+        alerts=pred,
+    )
+    assert scored["metrics"]["negative_observation_sec"] == 0.0
+    assert scored["metrics"]["far_per_hour"] is None
