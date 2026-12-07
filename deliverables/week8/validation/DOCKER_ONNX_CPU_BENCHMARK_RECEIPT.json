@@ -1,0 +1,228 @@
+{
+  "status": "PASS_DOCKER_CPU_TARGET_5FPS_STAGING",
+  "scope": "4 concurrent synthetic RTSP streams (testsrc2 320x240 @ 12 FPS, 1s GOP) inside Docker Compose on Linux container (engine 29.10.1), ONNX CPU imgsz=416, inference_cap=12, unchanged TemporalVerifier & confidence threshold. Not an MT3 scientific benchmark.",
+  "source_revision": "1805836e15b4ae0ca006711cf71f2506394e6ab2",
+  "base_main_sha": "a829ced69072afc1dc66171016bc53e725fa9771",
+  "docker_image_id": "sha256:171aec1ea8698a68dddf6953cb440b3d27f9f99a7742937ac066eba640680496",
+  "backend": "onnx-cpu (CPUExecutionProvider)",
+  "model_sha256": "4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18",
+  "imgsz": 416,
+  "source_fps": 12,
+  "inference_cap": 12,
+  "warmup_s": 30.0,
+  "measure_s": 60.0,
+  "slowest_fps_range": [
+    9.727,
+    10.044
+  ],
+  "aggregate_fps_range": [
+    39.024,
+    41.074
+  ],
+  "container_resources": {
+    "firewatch_api_cpu_pct_min_max": [
+      48.96,
+      234.89
+    ],
+    "firewatch_api_ram_mib_min_max": [
+      398.5,
+      636.3
+    ],
+    "mediamtx_cpu_pct_min_max": [
+      1.36,
+      2.78
+    ],
+    "mediamtx_ram_mib_min_max": [
+      23.21,
+      26.02
+    ]
+  },
+  "reps": [
+    {
+      "rep": 1,
+      "elapsed_s": 60.041,
+      "source_fps": 12,
+      "inference_cap": 12,
+      "slowest_fps": 9.727,
+      "aggregate_fps": 39.024,
+      "streams": [
+        {
+          "cam_id": "CAM-10",
+          "actual_fps": 9.76,
+          "reported_inference_fps": 9.88,
+          "capture_fps": 12.0,
+          "processed_frames": 586,
+          "frame_skips": 134,
+          "queue_depth_max": 1,
+          "latency_p50_ms": 58.53,
+          "latency_p95_ms": 102.19,
+          "infer_ms_p50": 24.0,
+          "infer_ms_p95": 35.3
+        },
+        {
+          "cam_id": "CAM-11",
+          "actual_fps": 9.727,
+          "reported_inference_fps": 9.66,
+          "capture_fps": 12.0,
+          "processed_frames": 584,
+          "frame_skips": 137,
+          "queue_depth_max": 1,
+          "latency_p50_ms": 62.51,
+          "latency_p95_ms": 101.21,
+          "infer_ms_p50": 23.7,
+          "infer_ms_p95": 30.3
+        },
+        {
+          "cam_id": "CAM-12",
+          "actual_fps": 9.777,
+          "reported_inference_fps": 9.85,
+          "capture_fps": 12.0,
+          "processed_frames": 587,
+          "frame_skips": 133,
+          "queue_depth_max": 1,
+          "latency_p50_ms": 60.91,
+          "latency_p95_ms": 104.71,
+          "infer_ms_p50": 24.0,
+          "infer_ms_p95": 32.7
+        },
+        {
+          "cam_id": "CAM-13",
+          "actual_fps": 9.76,
+          "reported_inference_fps": 9.88,
+          "capture_fps": 12.0,
+          "processed_frames": 586,
+          "frame_skips": 134,
+          "queue_depth_max": 1,
+          "latency_p50_ms": 67.04,
+          "latency_p95_ms": 104.47,
+          "infer_ms_p50": 24.1,
+          "infer_ms_p95": 33.2
+        }
+      ]
+    },
+    {
+      "rep": 2,
+      "elapsed_s": 60.039,
+      "source_fps": 12,
+      "inference_cap": 12,
+      "slowest_fps": 10.044,
+      "aggregate_fps": 41.074,
+      "streams": [
+        {
+          "cam_id": "CAM-10",
+          "actual_fps": 10.343,
+          "reported_inference_fps": 10.36,
+          "capture_fps": 12.0,
+          "processed_frames": 621,
+          "frame_skips": 98,
+          "queue_depth_max": 1,
+          "latency_p50_ms": 64.54,
+          "latency_p95_ms": 103.71,
+          "infer_ms_p50": 22.6,
+          "infer_ms_p95": 25.2
+        },
+        {
+          "cam_id": "CAM-11",
+          "actual_fps": 10.327,
+          "reported_inference_fps": 10.44,
+          "capture_fps": 12.0,
+          "processed_frames": 620,
+          "frame_skips": 101,
+          "queue_depth_max": 1,
+          "latency_p50_ms": 75.5,
+          "latency_p95_ms": 104.67,
+          "infer_ms_p50": 22.9,
+          "infer_ms_p95": 27.4
+        },
+        {
+          "cam_id": "CAM-12",
+          "actual_fps": 10.36,
+          "reported_inference_fps": 10.5,
+          "capture_fps": 12.0,
+          "processed_frames": 622,
+          "frame_skips": 98,
+          "queue_depth_max": 1,
+          "latency_p50_ms": 69.09,
+          "latency_p95_ms": 102.31,
+          "infer_ms_p50": 22.6,
+          "infer_ms_p95": 27.3
+        },
+        {
+          "cam_id": "CAM-13",
+          "actual_fps": 10.044,
+          "reported_inference_fps": 10.15,
+          "capture_fps": 12.0,
+          "processed_frames": 603,
+          "frame_skips": 118,
+          "queue_depth_max": 1,
+          "latency_p50_ms": 70.17,
+          "latency_p95_ms": 99.47,
+          "infer_ms_p50": 22.7,
+          "infer_ms_p95": 26.5
+        }
+      ]
+    },
+    {
+      "rep": 3,
+      "elapsed_s": 60.037,
+      "source_fps": 12,
+      "inference_cap": 12,
+      "slowest_fps": 9.994,
+      "aggregate_fps": 40.376,
+      "streams": [
+        {
+          "cam_id": "CAM-10",
+          "actual_fps": 10.144,
+          "reported_inference_fps": 10.3,
+          "capture_fps": 12.0,
+          "processed_frames": 609,
+          "frame_skips": 111,
+          "queue_depth_max": 1,
+          "latency_p50_ms": 65.96,
+          "latency_p95_ms": 103.46,
+          "infer_ms_p50": 23.2,
+          "infer_ms_p95": 30.5
+        },
+        {
+          "cam_id": "CAM-11",
+          "actual_fps": 10.094,
+          "reported_inference_fps": 10.35,
+          "capture_fps": 12.0,
+          "processed_frames": 606,
+          "frame_skips": 115,
+          "queue_depth_max": 1,
+          "latency_p50_ms": 70.7,
+          "latency_p95_ms": 104.53,
+          "infer_ms_p50": 23.2,
+          "infer_ms_p95": 28.7
+        },
+        {
+          "cam_id": "CAM-12",
+          "actual_fps": 10.144,
+          "reported_inference_fps": 10.35,
+          "capture_fps": 12.0,
+          "processed_frames": 609,
+          "frame_skips": 111,
+          "queue_depth_max": 1,
+          "latency_p50_ms": 63.19,
+          "latency_p95_ms": 104.86,
+          "infer_ms_p50": 23.2,
+          "infer_ms_p95": 29.9
+        },
+        {
+          "cam_id": "CAM-13",
+          "actual_fps": 9.994,
+          "reported_inference_fps": 10.41,
+          "capture_fps": 12.0,
+          "processed_frames": 600,
+          "frame_skips": 121,
+          "queue_depth_max": 1,
+          "latency_p50_ms": 64.73,
+          "latency_p95_ms": 95.36,
+          "infer_ms_p50": 23.1,
+          "infer_ms_p95": 27.2
+        }
+      ]
+    }
+  ]
+}

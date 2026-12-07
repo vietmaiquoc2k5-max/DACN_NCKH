@@ -1,10 +1,13 @@
 {
-  "source_sha": "0a48dfcc0de9be0fe2d359bac523d34aa6a2cc4e",
-  "document_head_sha": "0a48dfcc0de9be0fe2d359bac523d34aa6a2cc4e",
-  "ci_verified_sha": "1fb3ce73b31b7e07bb74cf6663431b2718498f78",
-  "base_main_sha": "5b0034aea227a8832ee8b84840d3a8f70a3d34b0",
-  "tested_runtime_sha": "cd404ea4ff53fe6e0b9187ae1ac61168c1811839",
-  "closure_branch": "week8/final-integration-closure",
+  "source_sha": "a829ced69072afc1dc66171016bc53e725fa9771",
+  "document_head_sha": "1805836e_plus_final_rc_sync",
+  "base_main_sha": "a829ced69072afc1dc66171016bc53e725fa9771",
+  "integrated_commits": [
+    "aff9439bc41fb1099b85def71627736348a08a5e",
+    "3aacd2ed84306a280277e7a613cfed8400c2a3df",
+    "b6b34856c98bd3a70fa4ff2a69dd63a0e4f04b8a"
+  ],
+  "closure_branch": "week8/final-release-candidate",
   "verdicts_apply_to": "HISTORICAL_DOCUMENT_CONTEXT",
   "verdicts": {
     "technical_integration_readiness": "READY_FOR_PR_REVIEW",
@@ -27,7 +30,12 @@
     }
   },
   "operational_gates": {
-    "docker": "BLOCKED_ENVIRONMENT",
+    "docker": "PASS_STAGING_SYNTHETIC_RTSP",
+    "docker_functional_commit": "b6b34856c98bd3a70fa4ff2a69dd63a0e4f04b8a",
+    "docker_functional_receipt": "deliverables/week8/validation/DOCKER_ONNX_STAGING_RECEIPT.json",
+    "docker_cpu_performance_benchmark": "PASS_DOCKER_CPU_TARGET_5FPS_STAGING",
+    "docker_cpu_performance_receipt": "deliverables/week8/validation/DOCKER_ONNX_CPU_BENCHMARK_RECEIPT.json",
+    "final_rc_regression_receipt": "deliverables/week8/validation/FINAL_RC_REGRESSION_RECEIPT.json",
     "mediamtx_staging_key": "REPLACED_VERIFIED_V6",
     "mediamtx_production_scope": "PRODUCTION_NOT_APPLICABLE",
     "mediamtx_production_scope_evidence": "USER_CONFIRMED",
@@ -35,7 +43,7 @@
     "mediamtx_local_old_key_usage": "NOT_FOUND_LOCALLY",
     "mediamtx_external_member_devices": "NOT_VERIFIED",
     "history_remediation": "PENDING_DECISION",
-    "telegram_phone_receipt": "USER_CONFIRMED",
+    "telegram_phone_receipt": "DEFERRED_BY_USER",
     "telegram_receipt_tooling_report": "deliverables/week8/validation/TELEGRAM_DELIVERY_ACCEPTANCE_REPORT.md",
     "demo_video": "PENDING_RECORDING",
     "onnx_distribution_channel": "INTERNAL_ARCHIVE_ZIP_READY_NOT_PUBLIC",

@@ -1,0 +1,39 @@
+{
+  "source_sha": "1805836e_cherry_picked_from_a829ced6",
+  "base_main_sha": "a829ced69072afc1dc66171016bc53e725fa9771",
+  "integrated_commits": [
+    "aff9439bc41fb1099b85def71627736348a08a5e",
+    "3aacd2ed84306a280277e7a613cfed8400c2a3df",
+    "b6b34856c98bd3a70fa4ff2a69dd63a0e4f04b8a"
+  ],
+  "targeted_pytest": {
+    "command": "pytest -v -rs tests/test_inference_admission.py tests/test_detector_accounting.py tests/test_onnx_cpu_backend.py tests/test_webcam_capture.py tests/test_week7_camera.py tests/test_week7_api.py tests/test_week7_database.py tests/test_week7_dashboard.py tests/test_week6_infrastructure.py tests/test_dashboard_system.py",
+    "environment": "D:/workspace/DACN_NCKH_week8_final/.venv/Scripts/python.exe (Python 3.11.9) + PYTHONPATH overlay",
+    "exit_code": 0,
+    "collected": 60,
+    "passed": 59,
+    "failed": 0,
+    "skipped": 1,
+    "deselected": 0,
+    "duration_s": 13.04,
+    "skip_reasons": [
+      "tests/test_week6_infrastructure.py:45: Winning model file missing on local disk (pending transfer from GPU machine)"
+    ]
+  },
+  "broad_pytest": {
+    "command": "pytest -q -ra -m \"not hardware and not external_service and not stability\" --ignore=temp_pytest --ignore=runs",
+    "environment": "D:/workspace/DACN_NCKH_week8_final/.venv/Scripts/python.exe (Python 3.11.9) + PYTHONPATH overlay",
+    "exit_code": 0,
+    "passed": 816,
+    "failed": 0,
+    "skipped": 5,
+    "deselected": 4,
+    "duration_s": 146.58,
+    "skip_reasons": [
+      "tests/test_domain_adaptation.py:266,278,289 (datasets/dfire absent)",
+      "tests/test_week6_cohort.py:222 (Windows symlink privilege WinError 1314)",
+      "tests/test_week6_infrastructure.py:45 (strategy_c_best.pt missing on local disk)"
+    ]
+  }
+}
+
