@@ -552,6 +552,10 @@ class CameraStreamWorker:
             "inference_unavailable": 0,
             "inference_invalid_input": 0,
             "inference_errors": 0,
+            "inference_timed_out": 0,
+            "inference_cancelled": 0,
+            "inference_superseded": 0,
+            "inference_stale_results": 0,
             "inference_frames_processed": 0,
             "detector_inference_calls": 0,
             "detector_output_detections": 0,
@@ -565,6 +569,13 @@ class CameraStreamWorker:
             "confirmed_events": 0,
         }
         self._last_inference_error_log_at = 0.0
+        self._capture_generation = 0
+        self._connected_at: Optional[float] = None
+        self._last_inference_status: Optional[InferenceStatus] = None
+        self._last_batch_size: Optional[int] = None
+        self._result_generation: Optional[Tuple[int, int]] = None
+        self._annotated_packet: Optional[FramePacket] = None
+        self._encoded_ai_at: Optional[float] = None
 
         # Chỉ số FPS đọc khung hình và FPS suy luận model riêng biệt
         self.capture_fps: float = 0.0
@@ -684,7 +695,7 @@ class CameraStreamWorker:
             self.max_inference_gap_seconds = 0.0
             self.frame_age_at_inference_ms = 0.0
             self._last_temporal_timestamp = None
-            self.latest_raw_bgr = None
+            self._clear_capture_packet()
             self.status = "RECONNECTING" if reconnecting else "CONNECTING"
             self.lifecycle_state = self.status
             self.error_detail = f"Đang kết nối tới {self.config.masked_source}..."
@@ -713,7 +724,10 @@ class CameraStreamWorker:
                 if self.paused:
                     self.capture_fps = 0.0
                     self.inference_fps = 0.0
+                    self._clear_capture_packet()
                     self._set_placeholder("PAUSED", "Đã tạm dừng bởi người vận hành")
+        if self.paused:
+            self._cancel_inference()
         self._log("Tạm dừng luồng" if self.paused else "Tiếp tục luồng")
 
     def stop(self):
@@ -728,6 +742,7 @@ class CameraStreamWorker:
         self.stop_event.set()
         self.paused = False
         self.infer_event.set()
+        self._cancel_inference()
         t = self.thread
         it = self.infer_thread
         current_thread = threading.current_thread()
@@ -870,10 +885,66 @@ class CameraStreamWorker:
             except Exception:
                 pass
 
+    def _cancel_inference(self) -> None:
+        cancel = getattr(self.detector, "cancel_camera_inference", None)
+        if callable(cancel):
+            cancel(self.config.cam_id)
+
+    def _clear_capture_packet(self) -> None:
+        self._capture_generation += 1
+        self.latest_raw_bgr = None
+        self.latest_capture_monotonic = 0.0
+        self._latest_packet = None
+        self._pending_infer_frame_id = 0
+        self._annotated_packet = None
+        self._encoded_ai_at = None
+        self._result_generation = None
+        self._last_inference_status = None
+        self._last_batch_size = None
+        self.last_boxes = []
+
+    def _inference_generation(self) -> Tuple[int, int]:
+        generation = getattr(self.detector, "model_generation", 0)
+        return self._capture_generation, generation if isinstance(generation, int) else 0
+
+    def _accepts_inference(self, generation: Tuple[int, int]) -> bool:
+        return (
+            self.running and not self.paused and self.status == "CONNECTED"
+            and getattr(self.detector, "_model_reloading", False) is not True
+            and self._inference_generation() == generation
+        )
+
+    def _ai_stale_seconds(self) -> float:
+        return max(2.0, 3.0 / max(1, self.config.inference_fps))
+
+    def _ai_health(self, now: float, scheduler: Optional[Dict[str, Any]]) -> str:
+        if getattr(self.detector, "model_loaded", True) is False:
+            return "MODEL_UNAVAILABLE"
+        if self.status == "RECONNECTING":
+            return "RECONNECTING"
+        if self.status != "CONNECTED":
+            return "INACTIVE"
+        if getattr(self.detector, "_model_reloading", False) is True:
+            return "AI_DEGRADED"
+        if (self.infer_thread is not None and not self.infer_thread.is_alive()) or (
+            scheduler is not None and (scheduler["stalled"] or not scheduler["worker_alive"])
+        ):
+            return "AI_STALLED"
+        last = self.last_successful_inference_monotonic if self._result_generation == self._inference_generation() else None
+        since = last if last is not None else self._connected_at
+        if since is not None and now - since > self._ai_stale_seconds():
+            return "AI_STALLED"
+        if last is None or self._last_inference_status in (
+            InferenceStatus.FAILED, InferenceStatus.UNAVAILABLE, InferenceStatus.TIMED_OUT,
+        ):
+            return "AI_DEGRADED"
+        return "AI_HEALTHY"
+
     def _infer_loop(self):
         """Luồng suy luận YOLO bất đồng bộ: chạy song song với luồng đọc video để video luôn đạt 24-30 FPS."""
         last_inference_at = 0.0
         deferred_frame_id = 0
+        temporal_generation = self._inference_generation()
         wait_timeout = 0.05
         while self.running:
             self.infer_event.wait(timeout=wait_timeout)
@@ -950,6 +1021,7 @@ class CameraStreamWorker:
                 # Take the atomic packet only after our FIFO turn so another camera's
                 # inference cannot leave this worker processing a stale/mismatched frame.
                 with self.lock:
+                    generation = self._inference_generation()
                     pkt = self._latest_packet
                     if pkt is not None:
                         raw_frame = pkt.frame
@@ -976,6 +1048,12 @@ class CameraStreamWorker:
                     continue
                 frame_age_ms = max(0.0, inference_started_at - captured_at) * 1000.0
 
+                if temporal_generation != generation:
+                    self.tracker.reset()
+                    self.verifier.reset()
+                    self.features_extractor.reset()
+                    self._last_temporal_timestamp = None
+                    temporal_generation = generation
                 self.verifier.update_params(
                     window_size_n=self.verification_window_n,
                     confirm_frames_k=self.settings.confirm_frames_k,
@@ -1012,6 +1090,7 @@ class CameraStreamWorker:
                     now_log = time.monotonic()
                     with self.lock:
                         self.pipeline_counters["inference_errors"] += 1
+                        self._last_inference_status = InferenceStatus.FAILED
                     if not self._last_inference_error_log_at or now_log - self._last_inference_error_log_at >= 30.0:
                         LOGGER.error(
                             "Camera %s detector inference failed (%s)",
@@ -1027,7 +1106,26 @@ class CameraStreamWorker:
                     admission.release()
 
             with self.lock:
-                if result.status == InferenceStatus.BUSY:
+                if result.status is InferenceStatus.COMPLETED and (
+                    not self._accepts_inference(generation)
+                    or (isinstance(getattr(result, "frame_id", None), int) and result.frame_id != fid)
+                    or (isinstance(getattr(result, "model_generation", None), int) and result.model_generation != generation[1])
+                ):
+                    self.pipeline_counters["inference_stale_results"] += 1
+                    continue
+                self._last_inference_status = result.status
+                batch_size = getattr(result, "batch_size", None)
+                if batch_size is not None:
+                    self._last_batch_size = batch_size
+                if result.status == InferenceStatus.TIMED_OUT:
+                    self.pipeline_counters["inference_timed_out"] += 1
+                elif result.status == InferenceStatus.CANCELLED:
+                    self.pipeline_counters["inference_cancelled"] += 1
+                elif result.status == InferenceStatus.SUPERSEDED:
+                    self.pipeline_counters["inference_superseded"] += 1
+                elif result.status == InferenceStatus.FAILED:
+                    self.pipeline_counters["inference_errors"] += 1
+                elif result.status == InferenceStatus.BUSY:
                     self.pipeline_counters["inference_skipped_busy"] += 1
                 elif result.status == InferenceStatus.UNAVAILABLE:
                     self.pipeline_counters["inference_unavailable"] += 1
@@ -1053,6 +1151,8 @@ class CameraStreamWorker:
             new_infer_ms = result.inference_ms
             processed_at = time.monotonic()
             with self.lock:
+                if not self._accepts_inference(generation):
+                    continue
                 self.inference_frames += 1
                 self.pipeline_counters["inference_frames_processed"] += 1
                 self._inference_ticks.append(processed_at)
@@ -1073,9 +1173,8 @@ class CameraStreamWorker:
                 if self.last_successful_inference_monotonic is not None:
                     self.max_inference_gap_seconds = max(
                         self.max_inference_gap_seconds,
-                        max(0.0, inference_started_at - self.last_successful_inference_monotonic),
+                        max(0.0, processed_at - self.last_successful_inference_monotonic),
                     )
-                self.last_successful_inference_monotonic = inference_started_at
                 self.frame_age_at_inference_ms = round(frame_age_ms, 2)
                 self.dropped_frames = max(0, self.frame_count - self.inference_frames)
                 self.queue_depth = min(1, max(0, self.frame_count - fid))
@@ -1122,7 +1221,12 @@ class CameraStreamWorker:
                 self.pipeline_counters["event_evaluation_calls"] += 1
             valid_boxes = ver_res["valid_boxes"]
             with self.lock:
+                if not self._accepts_inference(generation):
+                    continue
+                self._result_generation = generation
+                self.last_successful_inference_monotonic = processed_at
                 self.last_boxes = valid_boxes
+                self._annotated_packet = FramePacket(infer_input, fid, captured_at) if valid_boxes else None
                 self.infer_ms = round(new_infer_ms, 1)
                 if self.status == "CONNECTED":
                     self.alert_level = ver_res["alert_level"]
@@ -1135,7 +1239,7 @@ class CameraStreamWorker:
 
             # A stop request can arrive while tracker/temporal processing is
             # finishing. Do not create or enqueue a new alert after disconnect.
-            if not self.running or self.stop_event.is_set():
+            if not self._accepts_inference(generation):
                 continue
 
             if ver_res["should_trigger_db_alert"]:
@@ -1152,6 +1256,8 @@ class CameraStreamWorker:
                     exclusion_zones=self.config.exclusion_zones,
                     inplace=False,
                 )
+                if not self._accepts_inference(generation):
+                    continue
                 saved_event = self.event_db.record_event(
                     frame=snap_bgr,
                     camera_name=self.config.cam_id,
@@ -1271,12 +1377,11 @@ class CameraStreamWorker:
                             break
 
                     self.reconnect_attempts = 0
-                    self.verifier.reset()
-                    if hasattr(self, "tracker") and self.tracker:
-                        self.tracker.reset()
-                    if hasattr(self, "feature_extractor") and self.feature_extractor:
-                        self.feature_extractor.reset()
+                    capture_ticks.clear()
                     with self.lock:
+                        self._clear_capture_packet()
+                        self._connected_at = time.monotonic()
+                        self._inference_ticks.clear()
                         self._latency_samples.clear()
                         self.latency_p50_ms = 0.0
                         self.latency_p95_ms = 0.0
@@ -1328,15 +1433,17 @@ class CameraStreamWorker:
                         cap = None
 
                         if self.config.auto_reconnect and not is_file:
-                            self.verifier.reset()
                             with self.lock:
+                                self._clear_capture_packet()
                                 self.status = "RECONNECTING"
+                                self.lifecycle_state = "RECONNECTING"
                                 self.capture_fps = 0.0
                                 self.inference_fps = 0.0
                                 self.alert_level = "CONN_ERROR"
                                 self.error_detail = "Mất tín hiệu từ camera, đang tự động kết nối lại..."
                                 self._set_placeholder("RECONNECTING", self.error_detail)
                             self._log("Mất tín hiệu hình ảnh. Chuyển sang trạng thái RECONNECTING...")
+                            self._cancel_inference()
                             self.stop_event.wait(1.0)
                             continue
                         else:
@@ -1387,8 +1494,15 @@ class CameraStreamWorker:
                     self.queue_depth = min(1, max(0, self._pending_infer_frame_id - self.last_inferred_frame_id))
                     if not should_infer:
                         self.pipeline_counters["capture_frames_skipped_sampling"] += 1
-                    valid_boxes = list(self.last_boxes)
-                    curr_alert_level = self.alert_level if self.alert_level != "CONN_ERROR" else "SAFE"
+                    analyzed = self._annotated_packet
+                    show_detection = (
+                        analyzed is not None and self._result_generation == self._inference_generation()
+                        and captured_at - analyzed.captured_monotonic <= 0.5
+                        and self._last_inference_status is InferenceStatus.COMPLETED
+                        and getattr(self.detector, "_model_reloading", False) is not True
+                    )
+                    valid_boxes = list(self.last_boxes) if show_detection else []
+                    curr_alert_level = self.alert_level if show_detection else "UNKNOWN"
                     is_displayed_now = bool(self.is_displayed)
 
                 if should_infer:
@@ -1413,8 +1527,8 @@ class CameraStreamWorker:
                 if should_encode_display:
                     # Keep the original capture resolution for viewing; AI still uses proc_frame.
                     display_frame, display_boxes = prepare_display_frame(
-                        frame,
-                        proc_frame.shape[:2],
+                        analyzed.frame if show_detection else frame,
+                        analyzed.frame.shape[:2] if show_detection else proc_frame.shape[:2],
                         valid_boxes,
                         max_side=self.settings.display_width,
                     )
@@ -1440,6 +1554,7 @@ class CameraStreamWorker:
                         self.last_update_str = now_str
                         self.latest_rgb_frame = rgb_img
                         self.latest_jpeg_b64 = jpeg_b64
+                        self._encoded_ai_at = analyzed.captured_monotonic if show_detection else None
                         self.preview_rgb_frame = rgb_img
                 else:
                     with self.lock:
@@ -1506,7 +1621,21 @@ class CameraStreamWorker:
 
     def get_snapshot(self) -> Dict[str, Any]:
         """Lấy bản sao trạng thái hiện tại của camera một cách an toàn đa luồng (đã ẩn mật khẩu RTSP)."""
+        get_scheduler = getattr(self.detector, "get_scheduler_metrics", None)
+        scheduler = get_scheduler() if callable(get_scheduler) else None
+        if not isinstance(scheduler, dict):
+            scheduler = None
         with self.lock:
+            now = time.monotonic()
+            health = self._ai_health(now, scheduler)
+            capture_age = now - self.latest_capture_monotonic if self.latest_capture_monotonic else None
+            capture_healthy = self.status == "CONNECTED" and capture_age is not None and capture_age <= 2.0
+            current_ai = health == "AI_HEALTHY" and capture_healthy
+            boxes = (
+                self.last_boxes if current_ai and self._annotated_packet is not None
+                and now - self._annotated_packet.captured_monotonic <= 0.5 else []
+            )
+            show_jpeg = self._encoded_ai_at is None or (current_ai and now - self._encoded_ai_at <= 0.5)
             return {
                 "cam_id": self.config.cam_id,
                 "name": self.config.name,
@@ -1523,6 +1652,22 @@ class CameraStreamWorker:
                 "error_detail": mask_rtsp_credentials(self.error_detail),
                 "fps": self.capture_fps,
                 "capture_fps": self.capture_fps,
+                "actual_capture_fps": self.capture_fps if capture_healthy and self.capture_fps > 0 else None,
+                "actual_inference_fps": self.inference_fps if current_ai and len(self._inference_ticks) > 1 else None,
+                "actual_display_fps": self.display_fps if self.is_displayed and len(self._display_ticks) > 1
+                and now - self._display_ticks[-1] <= 2.0 else None,
+                "capture_healthy": capture_healthy,
+                "capture_generation": self._capture_generation,
+                "capture_age_seconds": capture_age,
+                "inference_worker_alive": self.infer_thread.is_alive() if self.infer_thread else None,
+                "ai_health": health,
+                "gpu_scheduler": scheduler,
+                "batch_size": self._last_batch_size,
+                "inference_timeout_count": self.pipeline_counters["inference_timed_out"],
+                "inference_failure_count": self.pipeline_counters["inference_errors"],
+                "frame_coverage": self.inference_frames / self.frame_count if self.frame_count > 0 else None,
+                "backend": getattr(self.detector, "backend", self.settings.inference_backend),
+                "device": getattr(self.detector, "device", self.settings.device),
                 "inference_fps": self.inference_fps,
                 "display_fps": self.display_fps,
                 "infer_ms": self.infer_ms,
@@ -1557,6 +1702,8 @@ class CameraStreamWorker:
                     if self.last_successful_inference_monotonic is not None else None
                 ),
                 "max_inference_gap_seconds": round(self.max_inference_gap_seconds, 3),
+                "measured_max_inference_gap_seconds": round(self.max_inference_gap_seconds, 3)
+                if len(self._inference_ticks) > 1 else None,
                 "frame_age_at_inference_ms": self.frame_age_at_inference_ms,
                 "dropped_frames": self.dropped_frames,
                 "queue_depth": self.queue_depth,
@@ -1565,16 +1712,16 @@ class CameraStreamWorker:
                 "inference_imgsz": self.inference_imgsz,
                 "last_update_str": self.last_update_str,
                 "disconnected_at_str": self.disconnected_at_str,
-                "alert_level": self.alert_level,
-                "primary_label": self.primary_label,
-                "max_confidence": self.max_confidence,
+                "alert_level": self.alert_level if current_ai or self.status != "CONNECTED" else "UNKNOWN",
+                "primary_label": self.primary_label if current_ai else "",
+                "max_confidence": self.max_confidence if current_ai else 0.0,
                 "active_hits": self.active_hits,
                 "window_size": self.window_size,
                 "confirm_k": self.settings.confirm_frames_k,
-                "frame_rgb": self.latest_rgb_frame,
-                "jpeg_b64": self.latest_jpeg_b64,
-                "preview_rgb": self.preview_rgb_frame,
-                "box_count": len(self.last_boxes),
+                "frame_rgb": self.latest_rgb_frame if show_jpeg else None,
+                "jpeg_b64": self.latest_jpeg_b64 if show_jpeg else None,
+                "preview_rgb": self.preview_rgb_frame if show_jpeg else None,
+                "box_count": len(boxes),
                 "boxes": [
                     {
                         "label": b.label,
@@ -1582,7 +1729,7 @@ class CameraStreamWorker:
                         "track_id": int(b.track_id),
                         "xyxy": tuple(b.xyxy),
                     }
-                    for b in self.last_boxes
+                    for b in boxes
                 ],
                 "temporal_score": self.temporal_score,
                 "exclusion_zones": list(self.config.exclusion_zones),
@@ -2587,8 +2734,13 @@ class MultiCameraManager:
 
     def close(self) -> None:
         """Release camera workers and background delivery resources."""
-        self.stop_all()
-        self.telegram_alerts.close(timeout=10.0)
+        try:
+            self.stop_all()
+        finally:
+            close_detector = getattr(self.detector, "close", None)
+            if callable(close_detector):
+                close_detector()
+            self.telegram_alerts.close(timeout=10.0)
 
     def acknowledge_event(
         self,
@@ -2706,6 +2858,8 @@ class MultiCameraManager:
             overall_level = "CONN_ERROR"
         elif len(connected_cams) == 0:
             overall_level = "STANDBY"
+        elif any(s.get("alert_level") == "UNKNOWN" for s in connected_cams):
+            overall_level = "UNKNOWN"
         else:
             overall_level = "SAFE"
 

@@ -14,6 +14,7 @@ import tempfile
 import time
 from pathlib import Path
 from typing import Any, Optional
+from urllib.parse import urlsplit
 
 import cv2
 import numpy as np
@@ -132,10 +133,12 @@ def _rss_mib() -> tuple[Optional[float], Optional[str]]:
         return None, f"RSS measurement unavailable: {type(exc).__name__}: {exc}"
 
 
-def _vram_stats() -> dict[str, Optional[float]]:
+def _vram_stats(*, cuda_profile: bool = True) -> dict[str, Optional[float]]:
     out: dict[str, Optional[float]] = {
         "torch_vram_allocated_mib": None,
         "torch_vram_reserved_mib": None,
+        "torch_vram_allocated_peak_mib": None,
+        "torch_vram_reserved_peak_mib": None,
         "device_vram_used_mib": None,
         "device_vram_total_mib": None,
         "gpu_util_pct": None,
@@ -143,9 +146,11 @@ def _vram_stats() -> dict[str, Optional[float]]:
     try:
         import torch
 
-        if torch.cuda.is_available():
-            out["torch_vram_allocated_mib"] = round(torch.cuda.max_memory_allocated() / (1024 * 1024), 2)
-            out["torch_vram_reserved_mib"] = round(torch.cuda.max_memory_reserved() / (1024 * 1024), 2)
+        if cuda_profile and torch.cuda.is_available():
+            out["torch_vram_allocated_mib"] = round(torch.cuda.memory_allocated() / (1024 * 1024), 2)
+            out["torch_vram_reserved_mib"] = round(torch.cuda.memory_reserved() / (1024 * 1024), 2)
+            out["torch_vram_allocated_peak_mib"] = round(torch.cuda.max_memory_allocated() / (1024 * 1024), 2)
+            out["torch_vram_reserved_peak_mib"] = round(torch.cuda.max_memory_reserved() / (1024 * 1024), 2)
     except Exception:
         pass
     try:
@@ -251,6 +256,8 @@ def benchmark_multicam(
     gpu_batch_wait_ms: float = 2.0,
     video_path: Optional[Path] = None,
     rtsp_urls: Optional[list[str]] = None,
+    exercise_reconnect: bool = False,
+    ort_threads: Optional[int] = None,
 ) -> dict[str, Any]:
     from src.camera_manager import MultiCameraManager
     from src.detector import SharedFireSmokeDetector
@@ -269,8 +276,11 @@ def benchmark_multicam(
                 device=device,
                 gpu_batch_size=gpu_batch_size,
                 gpu_batch_wait_ms=gpu_batch_wait_ms,
+                onnx_intra_op_threads=ort_threads,
             )
             info = detector.get_model_info()
+            if not info["loaded"] or (device.startswith("cuda") and not info["half_precision"]):
+                raise RuntimeError(f"Requested backend/precision unavailable: {backend}")
             mgr = MultiCameraManager(model_path=str(model_path), detector=detector, db_path=db_path, auto_assign_videos=False)
             mgr.settings.imgsz = imgsz
             mgr.settings.high_res_video_test_demo = False
@@ -291,39 +301,101 @@ def benchmark_multicam(
                 mgr.set_displayed_cameras(set(cam_ids[:display_count]), client_id="bench")
             else:
                 mgr.set_displayed_cameras(set(cam_ids), client_id="bench")
-            mgr.start_monitoring(cam_ids)
+            started = time.monotonic()
+            ready_at = {}
 
-            deadline = time.monotonic() + 20.0
-            while time.monotonic() < deadline:
-                st = {c: mgr.workers[c].get_snapshot() for c in cam_ids}
-                if all(st[c]["lifecycle_state"] == "RUNNING" and st[c]["processed_frames"] >= 1 for c in cam_ids):
-                    break
-                time.sleep(0.15)
+            def snapshots() -> dict[str, Any]:
+                return {c: mgr.workers[c].get_snapshot() for c in cam_ids}
 
-            time.sleep(warmup_s)
-            t0 = time.monotonic()
-            start_st = {c: mgr.workers[c].get_snapshot() for c in cam_ids}
-            q_samples: dict[str, list[int]] = {c: [] for c in cam_ids}
-            while time.monotonic() - t0 < measure_s:
-                cur = {c: mgr.workers[c].get_snapshot() for c in cam_ids}
-                for c in cam_ids:
-                    q_samples[c].append(int(cur[c].get("queue_depth", 0)))
-                time.sleep(0.25)
-            elapsed = time.monotonic() - t0
-            end_st = {c: mgr.workers[c].get_snapshot() for c in cam_ids}
-            vstats = _vram_stats()
+            def is_running(snapshot: dict[str, Any]) -> bool:
+                return snapshot["lifecycle_state"] == "RUNNING" and snapshot["captured_frames"] > 0
+
+            elapsed = 0.0
+            all_running_at_start = False
+            disconnects = set()
+            reconnect = None
+            q_max = dict.fromkeys(cam_ids, 0)
+            gpu_queue_max = None
+            rss_samples = []
+            device_samples = []
+            start_st = snapshots()
             try:
-                mgr.stop_monitoring()
-            except RuntimeError as exc:
-                print(f"[WARN] stop_monitoring timeout: {exc}", flush=True)
-            if getattr(detector, "_batch_scheduler", None) is not None:
-                detector._batch_scheduler.stop()
+                mgr.start_monitoring(cam_ids)
+                while time.monotonic() < started + 30.0:
+                    cur = snapshots()
+                    for c, snapshot in cur.items():
+                        if is_running(snapshot):
+                            ready_at.setdefault(c, round(time.monotonic() - started, 3))
+                    if all(is_running(snapshot) for snapshot in cur.values()):
+                        break
+                    time.sleep(0.15)
+
+                if len(ready_at) == cam_count:
+                    time.sleep(warmup_s)
+                start_st = snapshots()
+                all_running_at_start = all(is_running(snapshot) for snapshot in start_st.values())
+                t0 = time.monotonic()
+                if device.startswith("cuda"):
+                    import torch
+
+                    torch.cuda.reset_peak_memory_stats()
+                next_device_sample = t0
+                while all_running_at_start and time.monotonic() - t0 < measure_s:
+                    cur = snapshots()
+                    for c, snapshot in cur.items():
+                        q_max[c] = max(q_max[c], int(snapshot["queue_depth"]))
+                        if not is_running(snapshot) or snapshot.get("capture_generation") != start_st[c].get("capture_generation"):
+                            disconnects.add(c)
+                        scheduler = snapshot.get("gpu_scheduler")
+                        if scheduler is not None:
+                            gpu_queue_max = max(gpu_queue_max or 0, scheduler["queue_depth"])
+                    rss, _ = _rss_mib()
+                    if rss is not None:
+                        rss_samples.append(rss)
+                    if device.startswith("cuda") and time.monotonic() >= next_device_sample:
+                        device_sample = _vram_stats(cuda_profile=False)["device_vram_used_mib"]
+                        if device_sample is not None:
+                            device_samples.append(device_sample)
+                        next_device_sample = time.monotonic() + 2.0
+                    time.sleep(0.25)
+                elapsed = time.monotonic() - t0 if all_running_at_start else 0.0
+                end_st = snapshots()
+                rss_val, rss_reason = _rss_mib()
+                vstats = _vram_stats(cuda_profile=device.startswith("cuda")) if device.startswith("cuda") else None
+                if exercise_reconnect and all_running_at_start:
+                    camera = cam_ids[0]
+                    t_reconnect = time.monotonic()
+                    mgr.reconnect_camera(camera)
+                    current = mgr.workers[camera].get_snapshot()
+                    while time.monotonic() - t_reconnect < 30.0 and current["processed_frames"] == 0:
+                        time.sleep(0.1)
+                        current = mgr.workers[camera].get_snapshot()
+                    reconnect = {
+                        "camera": camera, "method": "manual camera stop/start, publisher kept running",
+                        "seconds": round(time.monotonic() - t_reconnect, 3),
+                        "success": is_running(current) and current["processed_frames"] > 0,
+                        "other_cameras_progress": {
+                            c: snapshot["processed_frames"] - end_st[c]["processed_frames"]
+                            for c, snapshot in snapshots().items() if c != camera
+                        },
+                    }
+            finally:
+                if hasattr(mgr, "close") and hasattr(detector, "close"):
+                    mgr.close()
+                else:
+                    mgr.stop_monitoring()
+                    scheduler = getattr(detector, "_batch_scheduler", None)
+                    if scheduler is not None:
+                        scheduler.stop()
 
             streams = []
             for c in cam_ids:
                 s0, s1 = start_st[c], end_st[c]
-                proc = int(s1["processed_frames"]) - int(s0["processed_frames"])
-                cap = int(s1["captured_frames"]) - int(s0["captured_frames"])
+                account0, account1 = s0["inference_accounting"], s1["inference_accounting"]
+                proc = account1["inference_frames_processed"] - account0["inference_frames_processed"]
+                cap = max(0, int(s1["captured_frames"]) - int(s0["captured_frames"]))
+                if not is_running(s1) or s1.get("capture_generation") != s0.get("capture_generation"):
+                    disconnects.add(c)
                 samp_sk = int(s1["skips_sampling"]) - int(s0["skips_sampling"])
                 rate_sk = int(s1["skips_rate_limit"]) - int(s0["skips_rate_limit"])
                 q_ov = int(s1["skips_queue_overwrite"]) - int(s0["skips_queue_overwrite"])
@@ -331,10 +403,17 @@ def benchmark_multicam(
                 dec_sk = int(s1["skips_decode"]) - int(s0["skips_decode"])
                 streams.append({
                     "cam_id": c,
-                    "actual_fps": round(proc / elapsed, 3),
+                    "actual_fps": round(proc / elapsed, 3) if elapsed else None,
+                    "startup_seconds": ready_at.get(c),
+                    "state_at_start": s0["lifecycle_state"],
+                    "state_at_end": s1["lifecycle_state"],
+                    "inference_worker_alive_at_end": s1.get("inference_worker_alive"),
+                    "ai_health_at_end": s1.get("ai_health"),
+                    "timed_out": account1.get("inference_timed_out", 0) - account0.get("inference_timed_out", 0),
+                    "inference_failures": account1["inference_errors"] - account0["inference_errors"],
                     "capture_fps": s1["capture_fps"],
                     "display_fps": s1["display_fps"],
-                    "frame_coverage": round(proc / max(1, cap), 4),
+                    "frame_coverage": round(proc / cap, 4) if cap and elapsed else None,
                     "effective_imgsz": s1.get("effective_imgsz", s1.get("inference_imgsz")),
                     "captured_frames": cap,
                     "processed_frames": proc,
@@ -345,26 +424,36 @@ def benchmark_multicam(
                     "skips_decode": dec_sk,
                     "loop_rewinds": int(s1.get("loop_rewinds", 0)) - int(s0.get("loop_rewinds", 0)),
                     "read_failures": int(s1.get("read_failures", 0)) - int(s0.get("read_failures", 0)),
-                    "queue_depth_max": max(q_samples[c]) if q_samples[c] else 0,
+                    "queue_depth_sampled_max": q_max[c] if elapsed else None,
                     "latency_p50_ms": s1.get("latency_p50_ms", 0.0),
                     "latency_p95_ms": s1.get("latency_p95_ms", 0.0),
                     "latency_sampling_method": s1.get("latency_sampling_method"),
                     "max_inference_gap_seconds": s1.get("max_inference_gap_seconds", 0.0),
                 })
 
-            rss_val, rss_reason = _rss_mib()
+            measured_coverage = [row["frame_coverage"] for row in streams if row["frame_coverage"] is not None]
+            valid = all_running_at_start and not disconnects
             rep_rows.append({
                 "rep": rep,
                 "elapsed_s": round(elapsed, 3),
-                "slowest_fps": min(s["actual_fps"] for s in streams),
-                "aggregate_fps": round(sum(s["actual_fps"] for s in streams), 3),
-                "frame_coverage_mean": round(statistics.mean(s["frame_coverage"] for s in streams), 4),
-                "latency_p50_max_ms": max(s["latency_p50_ms"] for s in streams),
-                "latency_p95_max_ms": max(s["latency_p95_ms"] for s in streams),
-                "rss_mib": rss_val,
+                "valid_steady_state": valid,
+                "all_running_at_start": all_running_at_start,
+                "interrupted_cameras": sorted(disconnects),
+                "starved_cameras": [row["cam_id"] for row in streams if elapsed and row["processed_frames"] == 0],
+                "slowest_fps": min(row["actual_fps"] for row in streams) if elapsed else None,
+                "aggregate_fps": round(sum(row["actual_fps"] for row in streams), 3) if elapsed else None,
+                "frame_coverage_mean": round(statistics.mean(measured_coverage), 4) if measured_coverage else None,
+                "latency_p50_max_ms": max(row["latency_p50_ms"] for row in streams) if elapsed else None,
+                "latency_p95_max_ms": max(row["latency_p95_ms"] for row in streams) if elapsed else None,
+                "rss_snapshot_mib": rss_val,
+                "rss_sampled_max_mib": max(rss_samples, default=None),
                 "rss_reason": rss_reason,
-                "vram_mib": vstats["torch_vram_allocated_mib"],
-                **vstats,
+                "gpu_queue_sampled_max": gpu_queue_max,
+                "gpu_scheduler_before": start_st[cam_ids[0]].get("gpu_scheduler"),
+                "gpu_scheduler_after": end_st[cam_ids[0]].get("gpu_scheduler"),
+                "device_vram_used_sampled_max_mib": max(device_samples, default=None),
+                "vram": vstats,
+                "reconnect": reconnect,
                 "backend_reported": info["backend"],
                 "device_reported": info["device"],
                 "gpu_batch_size": info.get("gpu_batch_size", 1),
@@ -381,7 +470,12 @@ def benchmark_multicam(
                 flush=True,
             )
 
-    rss_vals = [r["rss_mib"] for r in rep_rows if r["rss_mib"] is not None]
+    valid_rows = [r for r in rep_rows if r["valid_steady_state"]]
+
+    def mean(field: str, digits: int) -> Optional[float]:
+        samples = [r[field] for r in valid_rows if r[field] is not None]
+        return round(statistics.mean(samples), digits) if samples else None
+
     return {
         "backend": backend,
         "source_type": source_type,
@@ -395,20 +489,26 @@ def benchmark_multicam(
         "warmup_s": warmup_s,
         "measure_s": measure_s,
         "reps": rep_rows,
-        "slowest_fps_mean": round(statistics.mean(r["slowest_fps"] for r in rep_rows), 3),
-        "aggregate_fps_mean": round(statistics.mean(r["aggregate_fps"] for r in rep_rows), 3),
-        "frame_coverage_mean": round(statistics.mean(r["frame_coverage_mean"] for r in rep_rows), 4),
-        "latency_p50_mean_ms": round(statistics.mean(r["latency_p50_max_ms"] for r in rep_rows), 2),
-        "latency_p95_mean_ms": round(statistics.mean(r["latency_p95_max_ms"] for r in rep_rows), 2),
-        "rss_mib_max": max(rss_vals) if rss_vals else None,
-        "rss_reason": None if rss_vals else rep_rows[0]["rss_reason"],
-        "vram_mib_max": max((r["vram_mib"] or 0.0) for r in rep_rows) if any(r["vram_mib"] is not None for r in rep_rows) else None,
+        "valid_repeats": len(valid_rows),
+        "slowest_fps_mean": mean("slowest_fps", 3),
+        "aggregate_fps_mean": mean("aggregate_fps", 3),
+        "frame_coverage_mean": mean("frame_coverage_mean", 4),
+        "latency_p50_mean_ms": mean("latency_p50_max_ms", 2),
+        "latency_p95_mean_ms": mean("latency_p95_max_ms", 2),
+        "vram_mib_max": max(
+            (r["vram"]["torch_vram_allocated_peak_mib"] for r in valid_rows
+             if r["vram"] and r["vram"]["torch_vram_allocated_peak_mib"] is not None),
+            default=None,
+        ),
     }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=("quick-sweep", "full-v21", "rtsp-4cam", "quick-v22", "full-v22"), default="quick-sweep")
+    parser.add_argument("--mode", choices=("quick-sweep", "full-v21", "rtsp-4cam", "quick-v22", "full-v22", "rtsp-v23"), default="quick-sweep")
+    parser.add_argument("--backend", choices=("pytorch-cuda-fp16", "onnx-cpu"))
+    parser.add_argument("--cameras", choices=(1, 4, 9), type=int, default=4)
+    parser.add_argument("--exercise-reconnect", action="store_true")
     parser.add_argument("--onnx", type=Path, default=_default_onnx_path())
     parser.add_argument("--pt", type=Path, default=PT_DEFAULT)
     parser.add_argument("--gpu-imgsz", type=int, default=640)
@@ -442,6 +542,45 @@ def main() -> int:
             "accuracy_evaluation": "NOT_RUN",
         },
     }
+
+    if args.mode == "rtsp-v23":
+        model = args.onnx if args.backend == "onnx-cpu" else args.pt
+        if not args.backend or not args.rtsp_urls or len(args.rtsp_urls) not in (1, args.cameras):
+            parser.error("rtsp-v23 requires --backend and either one shared URL or one URL per camera")
+        if model is None or not model.is_file():
+            parser.error("requested model file is missing")
+        parsed = [urlsplit(url) for url in args.rtsp_urls]
+        if any(url.scheme != "rtsp" or not url.hostname for url in parsed):
+            parser.error("rtsp-v23 requires valid RTSP URLs")
+        if args.display_count is not None and not 0 <= args.display_count <= args.cameras:
+            parser.error("display count must be between zero and camera count")
+        if (args.warmup_s is not None and args.warmup_s < 0) or (args.measure_s is not None and args.measure_s <= 0) or (args.reps is not None and args.reps < 1):
+            parser.error("expected nonnegative warm-up, positive measure time and positive repeats")
+        provenance["source"] = {
+            "protocol": "RTSP",
+            "endpoint_count": len(set(args.rtsp_urls)),
+            "shared_endpoint": len(set(args.rtsp_urls)) < args.cameras,
+        }
+        for info in provenance["models"].copy():
+            if info.endswith("_path"):
+                provenance["models"].pop(info)
+        result = benchmark_multicam(
+            backend=args.backend, model_path=model, cam_count=args.cameras,
+            imgsz=416 if args.backend == "onnx-cpu" else args.gpu_imgsz,
+            warmup_s=30.0 if args.warmup_s is None else args.warmup_s,
+            measure_s=60.0 if args.measure_s is None else args.measure_s,
+            reps=3 if args.reps is None else args.reps, display_count=args.display_count,
+            gpu_batch_size=args.gpu_batch_size, gpu_batch_wait_ms=args.gpu_batch_wait_ms,
+            rtsp_urls=args.rtsp_urls, exercise_reconnect=args.exercise_reconnect,
+            ort_threads=8 if args.backend == "onnx-cpu" else None,
+        )
+        provenance["runs"] = [result]
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
+        return 0 if result["valid_repeats"] == len(result["reps"]) and not any(
+            rep["starved_cameras"] or (rep["reconnect"] and not rep["reconnect"]["success"])
+            for rep in result["reps"]
+        ) else 2
 
     with tempfile.TemporaryDirectory() as td:
         video_path = _make_synthetic_video(Path(td) / "synth_30fps.avi", fps=30, seconds=8)
