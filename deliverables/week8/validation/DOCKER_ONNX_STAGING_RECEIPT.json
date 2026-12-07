@@ -1,0 +1,270 @@
+{
+  "status": "PASS_STAGING_SYNTHETIC_RTSP",
+  "tested_base_sha": "a829ced69072afc1dc66171016bc53e725fa9771",
+  "tested_runtime_build_files": {
+    "Dockerfile": "65a74b50952757c096aa8a71685a5b00cd39d52f83811d468c3f1a50409abad2",
+    ".dockerignore": "7d725527e401d1f8117a4d5163ea213f97e38f93b2defe4bf271cf84497b31f8",
+    "docker-compose.yml": "14c6719b652127e93c71d9d45c30ad47cef8d4dfc882ffbb3280fa8168109140",
+    "requirements.txt": "d81ae4f5b93287a87398f5190ab65a6de51e18cdbb90169f10889b130a855b82",
+    "requirements-onnx.txt": "834e3f52b1cf11a906d93792b1232cf244222e27f60e9b6553d902b299de6da0"
+  },
+  "storage_recovery": {
+    "disk_before_bytes": {
+      "C": 0,
+      "D": 175614357504
+    },
+    "disk_after_relocation_before_build_bytes": {
+      "C": 9594114048,
+      "D": 167722487808
+    },
+    "data_disk_drive": "D",
+    "data_disk_filename": "docker_data.vhdx",
+    "data_disk_bytes": 8960081920,
+    "desktop_status": "running",
+    "linux_context": "desktop-linux",
+    "engine": "29.10.1",
+    "compose": "v5.8.1",
+    "hello_world_exit": 0,
+    "before_build_inventory": {
+      "images": [
+        "bluenviron/mediamtx:1 6f34ff2cb70d",
+        "hello-world:latest 1e4c05b897a7"
+      ],
+      "containers": 0,
+      "volumes": 0,
+      "cache_records": 13,
+      "build_cache_reported": "650.7MB",
+      "server_cpus": 12,
+      "server_memory_bytes": 8211140608
+    }
+  },
+  "post_cleanup_image_inventory": [
+    "firewatch-onnx-acceptance-20261207-firewatch-api:latest 171aec1ea869",
+    "bluenviron/mediamtx:1 6f34ff2cb70d",
+    "hello-world:latest 1e4c05b897a7"
+  ],
+  "disk_samples_during_build_bytes": {
+    "2026-12-07T15:58:49.1861017+07:00": {
+      "C": 9592336384,
+      "D": 167722414080
+    },
+    "2026-12-07T15:59:20.0906819+07:00": {
+      "C": 9591836672,
+      "D": 167722414080
+    },
+    "2026-12-07T16:00:58.1585188+07:00": {
+      "C": 9590484992,
+      "D": 167722414080
+    },
+    "2026-12-07T16:02:14.9000796+07:00": {
+      "C": 9590390784,
+      "D": 167722340352
+    },
+    "2026-12-07T16:02:51.3815319+07:00": {
+      "C": 9591070720,
+      "D": 167722340352
+    }
+  },
+  "build_and_smoke_exit_codes": {
+    "build": 0,
+    "smoke": 0
+  },
+  "initial_smoke_attempt": {
+    "result": "Started successfully and passed one RTSP camera, then timed out waiting for four streams.",
+    "retry": "Used one-second encoder GOP so a new RTSP reader receives a keyframe within its five-second timeout."
+  },
+  "smoke": {
+    "source_sha": "a829ced69072afc1dc66171016bc53e725fa9771",
+    "engine": "29.10.1 linux/amd64",
+    "compose": "5.8.1",
+    "engine_cpus_and_ram_bytes": "12 8211140608",
+    "host_free_before_up_bytes": {
+      "C": 9626714112,
+      "D": 165947203584
+    },
+    "compose_started": true,
+    "dashboard_and_api": {
+      "rendered": true,
+      "health": "ok",
+      "backend": "onnx-cpu",
+      "device": "CPU (ONNX Runtime CPUExecutionProvider)",
+      "loaded": true,
+      "names": {
+        "0": "SMOKE",
+        "1": "FIRE"
+      }
+    },
+    "container_health": "healthy",
+    "model_read_only": true,
+    "pip_check": "No broken requirements found.",
+    "runtime_dependencies": {
+      "torch": "2.15.0+cpu",
+      "torchvision": "0.29.2+cpu",
+      "cuda": null,
+      "onnxruntime": "1.23.2",
+      "nvidia_packages": [
+        "nvidia-ml-py"
+      ]
+    },
+    "unauthorized_camera_api_http": 401,
+    "mounted_model_sha256": "4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18",
+    "explicit_connect_required": true,
+    "rtsp_single": {
+      "cam_id": "CAM-10",
+      "status": "CONNECTED",
+      "lifecycle_state": "RUNNING",
+      "captured_frames": 27,
+      "processed_frames": 11,
+      "capture_fps": 12.0,
+      "inference_fps": 5.01,
+      "infer_ms": 22.5,
+      "end_to_end_latency_ms": 53.91,
+      "dropped_frames": 14,
+      "queue_depth": 1,
+      "inference_imgsz": 416
+    },
+    "docker_stats_single_camera": [
+      "firewatch-onnx-acceptance-20261207-firewatch-api-1 60.30% 427.8MiB / 7.647GiB",
+      "firewatch-onnx-acceptance-20261207-mediamtx-1 1.19% 23.79MiB / 7.647GiB"
+    ],
+    "rtsp": {
+      "source": "4 local MediaMTX paths, generated testsrc2 at 12 FPS",
+      "streams": [
+        {
+          "cam_id": "CAM-10",
+          "status": "CONNECTED",
+          "lifecycle_state": "RUNNING",
+          "captured_frames": 212,
+          "processed_frames": 88,
+          "capture_fps": 12.0,
+          "inference_fps": 4.97,
+          "infer_ms": 23.0,
+          "end_to_end_latency_ms": 26.16,
+          "dropped_frames": 123,
+          "queue_depth": 1,
+          "inference_imgsz": 416
+        },
+        {
+          "cam_id": "CAM-11",
+          "status": "CONNECTED",
+          "lifecycle_state": "RUNNING",
+          "captured_frames": 102,
+          "processed_frames": 42,
+          "capture_fps": 12.0,
+          "inference_fps": 4.95,
+          "infer_ms": 23.5,
+          "end_to_end_latency_ms": 61.71,
+          "dropped_frames": 58,
+          "queue_depth": 1,
+          "inference_imgsz": 416
+        },
+        {
+          "cam_id": "CAM-12",
+          "status": "CONNECTED",
+          "lifecycle_state": "RUNNING",
+          "captured_frames": 64,
+          "processed_frames": 26,
+          "capture_fps": 12.0,
+          "inference_fps": 4.94,
+          "infer_ms": 23.1,
+          "end_to_end_latency_ms": 85.9,
+          "dropped_frames": 36,
+          "queue_depth": 1,
+          "inference_imgsz": 416
+        },
+        {
+          "cam_id": "CAM-13",
+          "status": "CONNECTED",
+          "lifecycle_state": "RUNNING",
+          "captured_frames": 25,
+          "processed_frames": 10,
+          "capture_fps": 12.0,
+          "inference_fps": 4.97,
+          "infer_ms": 23.9,
+          "end_to_end_latency_ms": 96.67,
+          "dropped_frames": 13,
+          "queue_depth": 1,
+          "inference_imgsz": 416
+        }
+      ]
+    },
+    "docker_stats_samples": [
+      [
+        "firewatch-onnx-acceptance-20261207-firewatch-api-1 133.01% 486.6MiB / 7.647GiB",
+        "firewatch-onnx-acceptance-20261207-mediamtx-1 1.73% 24.38MiB / 7.647GiB"
+      ],
+      [
+        "firewatch-onnx-acceptance-20261207-firewatch-api-1 139.05% 486.6MiB / 7.647GiB",
+        "firewatch-onnx-acceptance-20261207-mediamtx-1 1.74% 24.38MiB / 7.647GiB"
+      ],
+      [
+        "firewatch-onnx-acceptance-20261207-firewatch-api-1 130.12% 486.5MiB / 7.647GiB",
+        "firewatch-onnx-acceptance-20261207-mediamtx-1 2.57% 24.58MiB / 7.647GiB"
+      ]
+    ],
+    "image": {
+      "id": "sha256:171aec1ea8698a68dddf6953cb440b3d27f9f99a7742937ac066eba640680496",
+      "bytes": 3708756284
+    },
+    "event_api_count": 0,
+    "disconnect_reconnect": {
+      "cam_id": "CAM-10",
+      "status": "CONNECTED",
+      "lifecycle_state": "RUNNING",
+      "captured_frames": 27,
+      "processed_frames": 11,
+      "capture_fps": 12.0,
+      "inference_fps": 4.95,
+      "infer_ms": 23.5,
+      "end_to_end_latency_ms": 45.86,
+      "dropped_frames": 14,
+      "queue_depth": 1,
+      "inference_imgsz": 416
+    },
+    "worker_disconnect_count": 4,
+    "container_restart": {
+      "same_container": true,
+      "cameras_restored": 4
+    },
+    "sqlite_persistence": {
+      "new_container": true,
+      "camera_ids_restored": 4,
+      "restored_stopped": true,
+      "quick_check": "ok"
+    },
+    "cleanup": {
+      "containers": 0,
+      "volumes": 0,
+      "networks": 0,
+      "host_free_bytes": {
+        "C": 9625821184,
+        "D": 165856104448
+      }
+    }
+  },
+  "measurement_scope": {
+    "input": "Four synthetic local 320x240 H.264 RTSP streams at 12 FPS with a one-second encoder GOP.",
+    "inference_cap_fps_per_camera": 5,
+    "samples": "Short snapshots from the camera workers and docker stats.",
+    "end_to_end_latency_ms": "In-application elapsed time from capture to processing, excluding camera and network transit before capture.",
+    "dropped_frames": "Worker counter updated after inference as captured frames minus processed frames, including skips from the inference cap.",
+    "excluded": [
+      "physical camera acceptance",
+      "scientific evaluation",
+      "soak",
+      "Telegram"
+    ]
+  },
+  "evidence": {
+    "public_log": "DOCKER_ONNX_STAGING_LOG.txt",
+    "public_log_sha256": "4ba7222b98e63d1f79d51f8d37484e89227598b3d663ea08a8910fa5d91b5495",
+    "local_raw_sha256": {
+      "build-onnx-cpu-resumed.log": "32dffa7eba22df295c3e3c92efd032f7e037dacde90054c04e6b85be5e6d3d61",
+      "first-smoke-console.log": "9495e74a686060ce7295e932ccd3039bd1cd302f619cd95cdf455c6ec93ce2e1",
+      "smoke-console.log": "835a8a3b6b928914895cb8c9137a3c9fd153dc5769e7155e175ef97a57620160",
+      "compose-initial-runtime.log": "c7ffbd3388c296f68a07da437d8315eaeeff4929c0573e0c6bc8c00a99de8e26",
+      "compose-runtime.log": "33a24425f34fd6de27b6760d0cc472fabbb537b72e8484c5dc0f35b5a8af079b",
+      "first-compose-runtime.log": "7e5a112783b5735b46962f57806a705ca4190add093e95fa3597ee2156c3716e"
+    }
+  }
+}

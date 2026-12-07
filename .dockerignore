@@ -6,3 +6,5 @@
 !alert_manager.py
 !alarm.wav
 !web_app.py
+**/__pycache__
+**/*.py[cod]

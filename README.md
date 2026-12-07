@@ -67,6 +67,8 @@ Get-FileHash .\best.pt -Algorithm SHA256
 
 Docker Compose cần tệp `.env` cục bộ dành riêng cho staging. Đặt `FIREWATCH_MODEL_HOST_PATH` tới tệp đã xác minh. Với PyTorch dùng tên mount mặc định `firewatch.pt`. Với ONNX đặt `FIREWATCH_MODEL_FILENAME=firewatch-best-416.onnx` để chọn đúng backend. Image nhận model qua mount chỉ đọc. SQLite và ảnh sự kiện dùng volumes riêng.
 
+Docker mặc định cài wheel PyTorch và torchvision CPU, giữ hỗ trợ checkpoint `.pt` trên CPU và kiểm tra dependency bằng `pip check`. Nếu dùng Docker Desktop với WSL 2, kiểm tra dung lượng trống trên ổ chứa disk image trước khi build. Xem [hướng dẫn Docker và MediaMTX](docs/WEEK7_DEPLOYMENT.md#docker-and-mediamtx-simulation).
+
 ```powershell
 docker compose -p firewatch-week8-smoke config --quiet
 docker compose -p firewatch-week8-smoke build
@@ -79,7 +81,9 @@ docker compose -p firewatch-week8-smoke ps
 docker compose -p firewatch-week8-smoke down
 ```
 
-Kỳ vọng `status=ok`, `model.loaded=true` và backend đúng cấu hình. Trong smoke ONNX, `backend` phải là `onnx-cpu` và `device` phải chứa `CPUExecutionProvider`. Dùng tên project staging mới cho lần nghiệm thu sạch. `down` giữ các volume. Phiên bàn giao hiện tại ghi Docker `BLOCKED_ENVIRONMENT` do thiếu Docker CLI/Engine.
+Kỳ vọng `status=ok`, `model.loaded=true` và backend đúng cấu hình. Trong smoke ONNX, `backend` phải là `onnx-cpu` và `device` phải chứa `CPUExecutionProvider`. Dùng tên project staging mới cho lần nghiệm thu sạch. `down` giữ các volume.
+
+Lần kiểm thử Docker trên Windows/WSL 2 đã chạy FireWatch với ONNX CPU và một rồi bốn luồng RTSP tổng hợp. Xem [biên nhận Docker staging](deliverables/week8/validation/DOCKER_ONNX_STAGING_RECEIPT.json) để đối chiếu kết quả, phạm vi và log thực thi. Hồ sơ bàn giao cũ lưu trạng thái Docker tại thời điểm bàn giao.
 
 Kiểm thử mã nguồn bằng `python -m pip install -r requirements-dev.txt -r requirements-onnx.txt`, rồi `python -m pytest -q tests -m "not hardware and not external_service and not stability"`. Xem [hồ sơ bàn giao](deliverables/week8/README.md) để đối chiếu phạm vi test và kết quả.
 

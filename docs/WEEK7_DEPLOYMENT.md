@@ -48,6 +48,12 @@ dispatcher has alerts disabled.
 
 ## Docker and MediaMTX simulation
 
+On Windows with Docker Desktop and WSL 2, check free space on the drive where
+Docker stores its disk image before building. To change the storage location,
+use **Settings → Resources → Advanced → Disk image location** in Docker Desktop.
+After it restarts, run `docker info`, `docker system df` and
+`docker run --rm hello-world` before resuming the FireWatch build.
+
 1. Set `FIREWATCH_MODEL_HOST_PATH` in `.env` to a verified checkpoint. Compose
    mounts it read-only as `/models/firewatch.pt` by default. For the approved
    ONNX CPU export set `FIREWATCH_MODEL_FILENAME=firewatch-best-416.onnx`.
@@ -72,12 +78,28 @@ dispatcher has alerts disabled.
    and explicitly connect each. These are simulated RTSP streams, not physical
    camera validation.
 
+For an input that needs no local video, use FFmpeg's `testsrc2` generator.
+Start one publisher per path. The one-second keyframe interval lets a reader
+joining an existing stream receive a decodable frame within its open timeout.
+
+```powershell
+ffmpeg -re -f lavfi -i testsrc2=size=320x240:rate=12 -c:v libx264 -threads 1 -preset ultrafast -g 12 -keyint_min 12 -sc_threshold 0 -tune zerolatency -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/cam1
+```
+
+The Docker acceptance receipt records the executed synthetic RTSP checks and
+the observed container and worker counters. [Docker ONNX staging receipt](../deliverables/week8/validation/DOCKER_ONNX_STAGING_RECEIPT.json)
+
 ## CPU and GPU
 
-The image uses its installed PyTorch/Ultralytics runtime. GPU use requires a
-compatible NVIDIA container runtime and CUDA-enabled PyTorch build. Measure CPU
-and GPU throughput on the target deployment; application settings and FPS caps
-do not demonstrate throughput.
+The default Docker build installs CPU wheels for PyTorch and torchvision from
+the official PyTorch CPU index. The image retains Ultralytics and PyTorch CPU
+support for `.pt` checkpoints, and the ONNX path uses ONNX Runtime
+`CPUExecutionProvider`. The Docker build runs `pip check`.
+
+GPU use requires a compatible NVIDIA container runtime, explicit GPU access in
+the deployment, and a CUDA-enabled PyTorch build. If building a GPU image, set
+`FIREWATCH_TORCH_INDEX_URL` via `docker compose build --build-arg` to the
+compatible PyTorch index. Measure throughput on the target deployment.
 
 ## Tests and stability run
 
