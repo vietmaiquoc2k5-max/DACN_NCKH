@@ -132,15 +132,41 @@ def _rss_mib() -> tuple[Optional[float], Optional[str]]:
         return None, f"RSS measurement unavailable: {type(exc).__name__}: {exc}"
 
 
-def _vram_mib() -> Optional[float]:
+def _vram_stats() -> dict[str, Optional[float]]:
+    out: dict[str, Optional[float]] = {
+        "torch_vram_allocated_mib": None,
+        "torch_vram_reserved_mib": None,
+        "device_vram_used_mib": None,
+        "device_vram_total_mib": None,
+        "gpu_util_pct": None,
+    }
     try:
         import torch
 
         if torch.cuda.is_available():
-            return round(torch.cuda.max_memory_allocated() / (1024 * 1024), 2)
+            out["torch_vram_allocated_mib"] = round(torch.cuda.max_memory_allocated() / (1024 * 1024), 2)
+            out["torch_vram_reserved_mib"] = round(torch.cuda.max_memory_reserved() / (1024 * 1024), 2)
     except Exception:
         pass
-    return None
+    try:
+        raw = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=utilization.gpu,memory.used,memory.total", "--format=csv,noheader,nounits"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=3,
+        ).strip().splitlines()[0]
+        parts = [float(x.strip()) for x in raw.split(",")]
+        if len(parts) >= 3:
+            out["gpu_util_pct"] = parts[0]
+            out["device_vram_used_mib"] = parts[1]
+            out["device_vram_total_mib"] = parts[2]
+    except Exception:
+        pass
+    return out
+
+
+def _vram_mib() -> Optional[float]:
+    return _vram_stats()["torch_vram_allocated_mib"]
 
 
 def _make_synthetic_video(path: Path, *, fps: int = 30, seconds: int = 8, width: int = 640, height: int = 360) -> Path:
@@ -221,6 +247,8 @@ def benchmark_multicam(
     reps: int,
     inference_fps: int = 30,
     display_count: Optional[int] = None,
+    gpu_batch_size: int = 4,
+    gpu_batch_wait_ms: float = 2.0,
     video_path: Optional[Path] = None,
     rtsp_urls: Optional[list[str]] = None,
 ) -> dict[str, Any]:
@@ -239,6 +267,8 @@ def benchmark_multicam(
                 imgsz=imgsz,
                 iou_threshold=0.45,
                 device=device,
+                gpu_batch_size=gpu_batch_size,
+                gpu_batch_wait_ms=gpu_batch_wait_ms,
             )
             info = detector.get_model_info()
             mgr = MultiCameraManager(model_path=str(model_path), detector=detector, db_path=db_path, auto_assign_videos=False)
@@ -281,7 +311,10 @@ def benchmark_multicam(
                 time.sleep(0.25)
             elapsed = time.monotonic() - t0
             end_st = {c: mgr.workers[c].get_snapshot() for c in cam_ids}
+            vstats = _vram_stats()
             mgr.stop_monitoring()
+            if getattr(detector, "_batch_scheduler", None) is not None:
+                detector._batch_scheduler.stop()
 
             streams = []
             for c in cam_ids:
@@ -298,6 +331,7 @@ def benchmark_multicam(
                     "actual_fps": round(proc / elapsed, 3),
                     "capture_fps": s1["capture_fps"],
                     "display_fps": s1["display_fps"],
+                    "frame_coverage": round(proc / max(1, cap), 4),
                     "effective_imgsz": s1.get("effective_imgsz", s1.get("inference_imgsz")),
                     "captured_frames": cap,
                     "processed_frames": proc,
@@ -306,6 +340,8 @@ def benchmark_multicam(
                     "skips_queue_overwrite": q_ov,
                     "skips_busy": busy_sk,
                     "skips_decode": dec_sk,
+                    "loop_rewinds": int(s1.get("loop_rewinds", 0)) - int(s0.get("loop_rewinds", 0)),
+                    "read_failures": int(s1.get("read_failures", 0)) - int(s0.get("read_failures", 0)),
                     "queue_depth_max": max(q_samples[c]) if q_samples[c] else 0,
                     "latency_p50_ms": s1.get("latency_p50_ms", 0.0),
                     "latency_p95_ms": s1.get("latency_p95_ms", 0.0),
@@ -319,13 +355,18 @@ def benchmark_multicam(
                 "elapsed_s": round(elapsed, 3),
                 "slowest_fps": min(s["actual_fps"] for s in streams),
                 "aggregate_fps": round(sum(s["actual_fps"] for s in streams), 3),
+                "frame_coverage_mean": round(statistics.mean(s["frame_coverage"] for s in streams), 4),
                 "latency_p50_max_ms": max(s["latency_p50_ms"] for s in streams),
                 "latency_p95_max_ms": max(s["latency_p95_ms"] for s in streams),
                 "rss_mib": rss_val,
                 "rss_reason": rss_reason,
-                "vram_mib": _vram_mib(),
+                "vram_mib": vstats["torch_vram_allocated_mib"],
+                **vstats,
                 "backend_reported": info["backend"],
                 "device_reported": info["device"],
+                "gpu_batch_size": info.get("gpu_batch_size", 1),
+                "gpu_batch_wait_ms": info.get("gpu_batch_wait_ms", 0.0),
+                "display_count": cam_count if display_count is None else display_count,
                 "ort_threads": info.get("onnx_intra_op_threads"),
                 "streams": streams,
             })
@@ -336,6 +377,9 @@ def benchmark_multicam(
         "source_type": source_type,
         "requested_imgsz": imgsz,
         "effective_imgsz": rep_rows[0]["streams"][0]["effective_imgsz"],
+        "gpu_batch_size": rep_rows[0]["gpu_batch_size"],
+        "gpu_batch_wait_ms": rep_rows[0]["gpu_batch_wait_ms"],
+        "display_count": rep_rows[0]["display_count"],
         "cameras": cam_count,
         "inference_cap": inference_fps,
         "warmup_s": warmup_s,
@@ -343,6 +387,7 @@ def benchmark_multicam(
         "reps": rep_rows,
         "slowest_fps_mean": round(statistics.mean(r["slowest_fps"] for r in rep_rows), 3),
         "aggregate_fps_mean": round(statistics.mean(r["aggregate_fps"] for r in rep_rows), 3),
+        "frame_coverage_mean": round(statistics.mean(r["frame_coverage_mean"] for r in rep_rows), 4),
         "latency_p50_mean_ms": round(statistics.mean(r["latency_p50_max_ms"] for r in rep_rows), 2),
         "latency_p95_mean_ms": round(statistics.mean(r["latency_p95_max_ms"] for r in rep_rows), 2),
         "rss_mib_max": max(rss_vals) if rss_vals else None,
@@ -353,10 +398,13 @@ def benchmark_multicam(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=("quick-sweep", "full-v21", "rtsp-4cam"), default="quick-sweep")
+    parser.add_argument("--mode", choices=("quick-sweep", "full-v21", "rtsp-4cam", "quick-v22", "full-v22"), default="quick-sweep")
     parser.add_argument("--onnx", type=Path, default=_default_onnx_path())
     parser.add_argument("--pt", type=Path, default=PT_DEFAULT)
-    parser.add_argument("--gpu-imgsz", type=int, default=416)
+    parser.add_argument("--gpu-imgsz", type=int, default=640)
+    parser.add_argument("--gpu-batch-size", type=int, default=4)
+    parser.add_argument("--gpu-batch-wait-ms", type=float, default=2.0)
+    parser.add_argument("--display-count", type=int, default=None)
     parser.add_argument("--rtsp-urls", nargs="+", default=None)
     parser.add_argument("--warmup-s", type=float, default=None)
     parser.add_argument("--measure-s", type=float, default=None)
@@ -426,6 +474,43 @@ def main() -> int:
                     "Synthetic 640x360 MJPG 30 FPS clips used for reproducible throughput stress-testing; does not establish production MT5 acceptance or detection accuracy.",
                     "OpenVINO and TensorRT are NOT_INSTALLED in this environment.",
                 ],
+            }
+        elif args.mode == "quick-v22":
+            runs = []
+            import torch
+
+            if torch.cuda.is_available() and args.pt.is_file():
+                rtsp = args.rtsp_urls
+                # Batching sweep on 4-cam GPU 640
+                for bs, wm in ((1, 0.0), (2, 0.0), (2, 2.0), (4, 0.0), (4, 2.0), (4, 5.0)):
+                    runs.append(benchmark_multicam(backend="pytorch-cuda-fp16", model_path=args.pt, cam_count=4, imgsz=640, warmup_s=5.0, measure_s=10.0, reps=1, gpu_batch_size=bs, gpu_batch_wait_ms=wm, display_count=4, video_path=None if rtsp else video_path, rtsp_urls=rtsp))
+                # 1 and 9 cam at best batch=4, wait=2ms
+                for n in (1, 9):
+                    runs.append(benchmark_multicam(backend="pytorch-cuda-fp16", model_path=args.pt, cam_count=n, imgsz=640, warmup_s=5.0, measure_s=10.0, reps=1, gpu_batch_size=4, gpu_batch_wait_ms=2.0, display_count=n, video_path=None if rtsp else video_path, rtsp_urls=rtsp))
+            payload = {**provenance, "source": {"type": "IP_CAMERA_RTSP" if args.rtsp_urls else "VIDEO_TEST", "urls": args.rtsp_urls}, "runs": runs}
+        elif args.mode == "full-v22":
+            if not args.rtsp_urls:
+                raise SystemExit("--rtsp-urls is required for full-v22 mode")
+            w_s = 30.0 if args.warmup_s is None else args.warmup_s
+            m_s = 60.0 if args.measure_s is None else args.measure_s
+            reps = 3 if args.reps is None else args.reps
+            runs = []
+            import torch
+
+            if torch.cuda.is_available() and args.pt.is_file():
+                # 1. Baseline batch=1 (all 4 visible)
+                runs.append(benchmark_multicam(backend="pytorch-cuda-fp16", model_path=args.pt, cam_count=4, imgsz=640, warmup_s=w_s, measure_s=m_s, reps=reps, gpu_batch_size=1, gpu_batch_wait_ms=0.0, display_count=4, rtsp_urls=args.rtsp_urls))
+                # 2. Candidate batch=4, wait=2ms (all 4 visible)
+                runs.append(benchmark_multicam(backend="pytorch-cuda-fp16", model_path=args.pt, cam_count=4, imgsz=640, warmup_s=w_s, measure_s=m_s, reps=reps, gpu_batch_size=args.gpu_batch_size, gpu_batch_wait_ms=args.gpu_batch_wait_ms, display_count=4, rtsp_urls=args.rtsp_urls))
+                # 3. Candidate batch=4, wait=2ms (headless display_count=0)
+                runs.append(benchmark_multicam(backend="pytorch-cuda-fp16", model_path=args.pt, cam_count=4, imgsz=640, warmup_s=w_s, measure_s=m_s, reps=1, gpu_batch_size=args.gpu_batch_size, gpu_batch_wait_ms=args.gpu_batch_wait_ms, display_count=0, rtsp_urls=args.rtsp_urls))
+            if args.onnx and args.onnx.is_file():
+                runs.append(benchmark_multicam(backend="onnx-cpu", model_path=args.onnx, cam_count=4, imgsz=416, warmup_s=w_s, measure_s=m_s, reps=reps, display_count=4, rtsp_urls=args.rtsp_urls))
+            payload = {
+                **provenance,
+                "protocol": {"warmup_s": w_s, "measure_s": m_s, "reps": reps, "cameras": 4},
+                "source": {"type": "IP_CAMERA_RTSP", "urls": args.rtsp_urls},
+                "runs": runs,
             }
         else:
             if not args.rtsp_urls:

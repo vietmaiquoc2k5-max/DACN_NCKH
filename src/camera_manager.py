@@ -20,7 +20,7 @@ import json
 import sqlite3
 import logging
 import math
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from contextlib import closing
 import threading
 from pathlib import Path
@@ -467,6 +467,15 @@ def open_opencv_capture(
         return None, True, f"Lỗi mở file video '{raw_src}': {e}"
 
 
+@dataclass(frozen=True)
+class FramePacket:
+    """Immutable capture packet bundling frame array, monotonic ID, and acquisition timestamp."""
+
+    frame: np.ndarray
+    frame_id: int
+    captured_monotonic: float
+
+
 class CameraStreamWorker:
     """Quản lý vòng đời đọc luồng video/camera, suy luận YOLO, tự kết nối lại và xác minh thời gian."""
 
@@ -528,6 +537,10 @@ class CameraStreamWorker:
             "capture_frames_skipped_decode": 0,
             "capture_frames_overwritten": 0,
             "capture_normal_eof_loops": 0,
+            "capture_loop_rewinds": 0,
+            "capture_verified_eof": 0,
+            "capture_read_failures": 0,
+            "capture_decode_errors": 0,
             "inference_requests": 0,
             "inference_skipped_rate_limit": 0,
             "inference_skipped_out_of_order_timestamp": 0,
@@ -584,6 +597,7 @@ class CameraStreamWorker:
         # Same-frame acquisition clock; monotonic seconds are used only for
         # durations inside this process (never persisted as calendar time).
         self.latest_capture_monotonic: float = 0.0
+        self._latest_packet: Optional[FramePacket] = None
         self.last_successful_inference_monotonic: Optional[float] = None
         self.max_inference_gap_seconds: float = 0.0
         self.frame_age_at_inference_ms: float = 0.0
@@ -891,7 +905,12 @@ class CameraStreamWorker:
                 wait_timeout = min(wait_timeout, remaining)
                 continue
             deferred_frame_id = 0
-            admission = self.inference_admission
+            uses_micro_batch = bool(
+                hasattr(self.detector, "uses_gpu_micro_batch")
+                and self.detector.uses_gpu_micro_batch() is True
+                and hasattr(self.detector, "submit_frame_result")
+            )
+            admission = None if uses_micro_batch else self.inference_admission
             admission_acquired = False
             if admission is not None:
                 # The shared detector serves camera workers one at a time. Keep
@@ -908,7 +927,8 @@ class CameraStreamWorker:
             acquire_slot = getattr(self.detector, "acquire_inference_slot", None)
             release_slot = getattr(self.detector, "release_inference_slot", None)
             uses_fair_slot = (
-                not admission_acquired
+                not uses_micro_batch
+                and not admission_acquired
                 and callable(acquire_slot)
                 and callable(release_slot)
             )
@@ -927,12 +947,18 @@ class CameraStreamWorker:
                 if not self.running or self.paused or self.status != "CONNECTED":
                     continue
 
-                # Take the frame only after our FIFO turn so another camera's
-                # inference cannot leave this worker processing a stale frame.
+                # Take the atomic packet only after our FIFO turn so another camera's
+                # inference cannot leave this worker processing a stale/mismatched frame.
                 with self.lock:
-                    raw_frame = self.latest_raw_bgr
-                    fid = self.frame_count
-                    captured_at = self.latest_capture_monotonic
+                    pkt = self._latest_packet
+                    if pkt is not None:
+                        raw_frame = pkt.frame
+                        fid = pkt.frame_id
+                        captured_at = pkt.captured_monotonic
+                    else:
+                        raw_frame = self.latest_raw_bgr
+                        fid = self.frame_count
+                        captured_at = self.latest_capture_monotonic
 
                 if raw_frame is None or fid <= self.last_inferred_frame_id:
                     continue
@@ -971,7 +997,17 @@ class CameraStreamWorker:
                 if uses_fair_slot:
                     infer_kwargs["lock_already_acquired"] = True
                 try:
-                    result = self.detector.detect_frame_result(infer_input, **infer_kwargs)
+                    if uses_micro_batch:
+                        result = self.detector.submit_frame_result(
+                            infer_input,
+                            cam_id=self.config.cam_id,
+                            frame_id=fid,
+                            conf_threshold=self.settings.conf_threshold,
+                            imgsz=self.inference_imgsz,
+                            non_blocking=True,
+                        )
+                    else:
+                        result = self.detector.detect_frame_result(infer_input, **infer_kwargs)
                 except Exception as exc:
                     now_log = time.monotonic()
                     with self.lock:
@@ -1265,11 +1301,26 @@ class CameraStreamWorker:
                         ret, frame = cap.read()
                         if ret and frame is not None:
                             with self.lock:
+                                self.pipeline_counters["capture_loop_rewinds"] += 1
                                 self.pipeline_counters["capture_normal_eof_loops"] += 1
 
                     if not ret or frame is None:
+                        verified_eof = False
+                        if is_file and not self.config.loop_video:
+                            try:
+                                pos_f = float(cap.get(cv2.CAP_PROP_POS_FRAMES) or 0)
+                                total_f = float(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+                                verified_eof = total_f > 0 and pos_f >= total_f
+                            except Exception:
+                                verified_eof = False
                         with self.lock:
                             self.pipeline_counters["capture_frames_skipped_decode"] += 1
+                            if verified_eof:
+                                self.pipeline_counters["capture_verified_eof"] += 1
+                            elif ret and frame is None:
+                                self.pipeline_counters["capture_decode_errors"] += 1
+                            else:
+                                self.pipeline_counters["capture_read_failures"] += 1
                         try:
                             cap.release()
                         except Exception:
@@ -1326,6 +1377,11 @@ class CameraStreamWorker:
                     self.frame_count = next_frame_count
                     self.latest_raw_bgr = proc_frame
                     self.latest_capture_monotonic = captured_at
+                    self._latest_packet = FramePacket(
+                        frame=proc_frame,
+                        frame_id=next_frame_count,
+                        captured_monotonic=captured_at,
+                    )
                     if should_infer:
                         self._pending_infer_frame_id = next_frame_count
                     self.queue_depth = min(1, max(0, self._pending_infer_frame_id - self.last_inferred_frame_id))
@@ -1483,6 +1539,10 @@ class CameraStreamWorker:
                 "skips_queue_overwrite": int(self.pipeline_counters.get("capture_frames_overwritten", 0)),
                 "skips_decode": int(self.pipeline_counters.get("capture_frames_skipped_decode", 0)),
                 "normal_eof_loops": int(self.pipeline_counters.get("capture_normal_eof_loops", 0)),
+                "loop_rewinds": int(self.pipeline_counters.get("capture_loop_rewinds", 0)),
+                "verified_eof": int(self.pipeline_counters.get("capture_verified_eof", 0)),
+                "read_failures": int(self.pipeline_counters.get("capture_read_failures", 0)),
+                "decode_errors": int(self.pipeline_counters.get("capture_decode_errors", 0)),
                 "temporal_clock_semantics": "capture_monotonic; prerecorded inputs use playback acquisition time, not media PTS",
                 "captured_frames": self.frame_count,
                 "processed_frames": self.inference_frames,
@@ -1590,6 +1650,8 @@ class MultiCameraManager:
                 architecture=self.settings.model_architecture,
                 onnx_intra_op_threads=getattr(self.settings, "onnx_intra_op_threads", None),
                 onnx_inter_op_threads=getattr(self.settings, "onnx_inter_op_threads", 1),
+                gpu_batch_size=getattr(self.settings, "gpu_batch_size", 4),
+                gpu_batch_wait_ms=getattr(self.settings, "gpu_batch_wait_ms", 2.0),
             )
         else:
             self.detector = SharedFireSmokeDetector(
@@ -1598,6 +1660,8 @@ class MultiCameraManager:
                 imgsz=self.settings.imgsz,
                 onnx_intra_op_threads=getattr(self.settings, "onnx_intra_op_threads", None),
                 onnx_inter_op_threads=getattr(self.settings, "onnx_inter_op_threads", 1),
+                gpu_batch_size=getattr(self.settings, "gpu_batch_size", 4),
+                gpu_batch_wait_ms=getattr(self.settings, "gpu_batch_wait_ms", 2.0),
             )
 
         self.alert_manager = AlertManager(db_path=db_path)
@@ -1618,6 +1682,9 @@ class MultiCameraManager:
         self._initialize_camera_config_table()
         self._initialize_runtime_preferences_table()
         self._restore_camera_configs()
+        for cfg in self.camera_configs:
+            if getattr(cfg, "custom_inference_fps", False):
+                self._custom_fps_cameras.add(cfg.cam_id)
         self.workers: Dict[str, CameraStreamWorker] = {}
         for cfg in self.camera_configs:
             self.workers[cfg.cam_id] = CameraStreamWorker(
@@ -1690,11 +1757,13 @@ class MultiCameraManager:
             columns = {row[1] for row in conn.execute("PRAGMA table_info(cameras)")}
             if "telegram_enabled" not in columns:
                 conn.execute("ALTER TABLE cameras ADD COLUMN telegram_enabled INTEGER NOT NULL DEFAULT 1")
+            if "custom_inference_fps" not in columns:
+                conn.execute("ALTER TABLE cameras ADD COLUMN custom_inference_fps INTEGER NOT NULL DEFAULT 0")
             rows = conn.execute("""SELECT camera_id,name,source_type,source,webcam_index,enabled,
-                auto_reconnect,inference_fps,exclusion_zones,telegram_enabled FROM cameras ORDER BY camera_id""").fetchall()
+                auto_reconnect,inference_fps,exclusion_zones,telegram_enabled,custom_inference_fps FROM cameras ORDER BY camera_id""").fetchall()
         by_id = {cfg.cam_id: cfg for cfg in self.camera_configs}
         for row in rows:
-            camera_id, name, source_type, source_ref, device, enabled, reconnect, fps, zones_json, telegram_enabled = row
+            camera_id, name, source_type, source_ref, device, enabled, reconnect, fps, zones_json, telegram_enabled, custom_fps = row
             try:
                 if not re.fullmatch(r"CAM-\d{2,}", str(camera_id)):
                     raise ValueError("Invalid camera id; expected CAM- followed by at least two digits")
@@ -1707,7 +1776,8 @@ class MultiCameraManager:
                     cfg = CameraConfig(cam_id=camera_id, name=name, source=resolved, source_reference=source_ref,
                                        source_type=source_type, webcam_index=int(device), enabled=bool(enabled),
                                        inference_fps=int(fps), exclusion_zones=[tuple(z) for z in zones],
-                                       telegram_enabled=bool(telegram_enabled))
+                                       telegram_enabled=bool(telegram_enabled),
+                                       custom_inference_fps=bool(custom_fps))
                     self.camera_configs.append(cfg)
                     by_id[camera_id] = cfg
                 else:
@@ -1721,6 +1791,7 @@ class MultiCameraManager:
                     cfg.inference_fps = max(1, min(60, int(fps)))
                     cfg.exclusion_zones = [tuple(z) for z in zones]
                     cfg.telegram_enabled = bool(telegram_enabled)
+                    cfg.custom_inference_fps = bool(custom_fps)
             except Exception as exc:
                 safe_error = mask_rtsp_credentials(str(exc))
                 self.camera_restore_errors.append({"camera_id": str(camera_id), "error": safe_error})
@@ -1744,16 +1815,17 @@ class MultiCameraManager:
             with closing(sqlite3.connect(self.event_db.db_path, timeout=10)) as conn, conn:
                 conn.execute("PRAGMA busy_timeout=10000")
                 conn.execute("""INSERT INTO cameras(camera_id,name,source_type,source,webcam_index,enabled,
-                    auto_reconnect,inference_fps,exclusion_zones,telegram_enabled,updated_at)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)
+                    auto_reconnect,inference_fps,exclusion_zones,telegram_enabled,custom_inference_fps,updated_at)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)
                     ON CONFLICT(camera_id) DO UPDATE SET name=excluded.name,source_type=excluded.source_type,
                     source=excluded.source,webcam_index=excluded.webcam_index,enabled=excluded.enabled,
                     auto_reconnect=excluded.auto_reconnect,inference_fps=excluded.inference_fps,
                     exclusion_zones=excluded.exclusion_zones,telegram_enabled=excluded.telegram_enabled,
+                    custom_inference_fps=excluded.custom_inference_fps,
                     updated_at=CURRENT_TIMESTAMP""",
                     (cfg.cam_id,cfg.name,cfg.source_type,source_ref,cfg.webcam_index,int(cfg.enabled),
                      int(cfg.auto_reconnect),cfg.inference_fps,json.dumps(cfg.exclusion_zones),
-                     int(cfg.telegram_enabled)))
+                     int(cfg.telegram_enabled),int(bool(getattr(cfg, "custom_inference_fps", False)))))
             return True
         except sqlite3.Error as exc:
             self.add_log(f"Camera configuration {cfg.cam_id} could not be persisted ({type(exc).__name__}).")
@@ -1862,6 +1934,7 @@ class MultiCameraManager:
             raise ValueError("inference_fps must be between 1 and 60")
         worker = self.workers[cam_id]
         worker.config.inference_fps = fps
+        worker.config.custom_inference_fps = True
         self._custom_fps_cameras.add(cam_id)
         self._persist_camera_config(worker.config)
 
@@ -2098,34 +2171,56 @@ class MultiCameraManager:
         client_id: str = "default",
         ttl_sec: float = 30.0,
     ) -> set[str]:
-        """Track per-client visible cameras, prune expired sessions, and apply the union to workers."""
+        """Track per-client visible cameras, prune expired sessions, and apply the union atomically."""
         now = time.monotonic()
         cid_key = str(client_id or "default")
         req_set = {str(cid) for cid in (visible_cam_ids or [])}
         with self._display_clients_lock:
             self._display_clients[cid_key] = (req_set, now)
-            expired = [k for k, (_, ts) in self._display_clients.items() if (now - ts) > max(1.0, float(ttl_sec))]
+            expired = [k for k, (_, ts) in self._display_clients.items() if (now - ts) > max(0.05, float(ttl_sec))]
             for k in expired:
                 del self._display_clients[k]
             union_visible: set[str] = set()
             for cams, _ in self._display_clients.values():
                 union_visible.update(cams)
-        for cid, worker in self.workers.items():
-            with worker.lock:
-                worker.is_displayed = cid in union_visible
+            for cid, worker in self.workers.items():
+                with worker.lock:
+                    worker.is_displayed = cid in union_visible
+        return union_visible
+
+    def prune_expired_display_clients(self, ttl_sec: float = 30.0) -> set[str]:
+        """Passively prune expired display clients even when no new heartbeats arrive."""
+        now = time.monotonic()
+        with self._display_clients_lock:
+            if not self._display_clients:
+                return set()
+            expired = [k for k, (_, ts) in self._display_clients.items() if (now - ts) > max(0.05, float(ttl_sec))]
+            if not expired:
+                union_visible: set[str] = set()
+                for cams, _ in self._display_clients.values():
+                    union_visible.update(cams)
+                return union_visible
+            for k in expired:
+                del self._display_clients[k]
+            union_visible = set()
+            for cams, _ in self._display_clients.values():
+                union_visible.update(cams)
+            for cid, worker in self.workers.items():
+                with worker.lock:
+                    worker.is_displayed = cid in union_visible
         return union_visible
 
     def clear_display_client(self, client_id: str) -> set[str]:
-        """Remove a disconnected display client and recompute visible camera union."""
+        """Remove a disconnected display client and recompute visible camera union atomically."""
         cid_key = str(client_id or "default")
         with self._display_clients_lock:
             self._display_clients.pop(cid_key, None)
             union_visible: set[str] = set()
             for cams, _ in self._display_clients.values():
                 union_visible.update(cams)
-        for cid, worker in self.workers.items():
-            with worker.lock:
-                worker.is_displayed = cid in union_visible
+            for cid, worker in self.workers.items():
+                with worker.lock:
+                    worker.is_displayed = cid in union_visible
         return union_visible
 
     def apply_performance_preset(self, preset: str, *, persist: bool = True):
@@ -2237,7 +2332,7 @@ class MultiCameraManager:
             if hasattr(self.detector, "reconfigure_onnx_threads"):
                 self.detector.reconfigure_onnx_threads(self.settings.onnx_intra_op_threads)
         for cid, worker in self.workers.items():
-            if cid not in self._custom_fps_cameras:
+            if not getattr(worker.config, "custom_inference_fps", False) and cid not in self._custom_fps_cameras:
                 worker.config.inference_fps = int(self.settings.target_fps_per_cam)
         self.performance_preset = mode
         self.requested_profile = str(profile.get("requested_profile", mode))
@@ -2566,6 +2661,7 @@ class MultiCameraManager:
 
     def get_selected_snapshots(self, selected_cam_ids: Optional[List[str]] = None) -> List[Dict[str, Any]]:
         """Lấy trạng thái chỉ của các camera đang được chọn."""
+        self.prune_expired_display_clients()
         if selected_cam_ids is None:
             return [w.get_snapshot() for w in self.workers.values() if w.config.enabled]
         s_set = set(selected_cam_ids)
@@ -2573,6 +2669,7 @@ class MultiCameraManager:
 
     def get_all_snapshots(self) -> List[Dict[str, Any]]:
         """Lấy trạng thái thời gian thực của cả 9 camera theo đúng thứ tự CAM-01..CAM-09."""
+        self.prune_expired_display_clients()
         return [self.workers[cfg.cam_id].get_snapshot() for cfg in self.camera_configs]
 
     def get_system_metrics(self, snapshots: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:

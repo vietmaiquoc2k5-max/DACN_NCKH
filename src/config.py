@@ -210,6 +210,7 @@ class CameraConfig:
     exclusion_zones: List[Tuple[float, float, float, float]] = field(default_factory=list)
     source_reference: str = ""
     telegram_enabled: bool = True
+    custom_inference_fps: bool = False
 
     @property
     def masked_source(self) -> str:
@@ -377,6 +378,8 @@ class SystemSettings:
     frame_skip: int = 2
     onnx_intra_op_threads: Optional[int] = None
     onnx_inter_op_threads: int = 1
+    gpu_batch_size: int = 4
+    gpu_batch_wait_ms: float = 2.0
     timestamp_aware_temporal: bool = False
     window_duration_sec: float = 2.5
     window_size_n: int = 8

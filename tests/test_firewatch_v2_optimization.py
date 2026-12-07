@@ -271,3 +271,148 @@ def test_onnx_full_output_parity_and_nms_semantics():
     out_45 = non_max_suppression(pred.clone(), conf_thres=0.35, iou_thres=0.45, nc=2, max_det=25)[0]
     assert len(out_07) == 2
     assert len(out_45) == 1
+
+
+def test_custom_fps_persists_across_restart_and_ignores_global_profile(tmp_path):
+    db_path = str(tmp_path / "custom_fps.db")
+    det1 = _make_mock_detector(backend="pytorch", device="cpu", has_cuda=False)
+    mgr1 = MultiCameraManager(model_path="mock.pt", detector=det1, db_path=db_path, auto_assign_videos=False)
+    mgr1.update_camera_inference_fps("CAM-03", 11)
+    assert mgr1.workers["CAM-03"].config.custom_inference_fps is True
+
+    # Restart manager with same SQLite DB
+    det2 = _make_mock_detector(backend="pytorch", device="cpu", has_cuda=False)
+    mgr2 = MultiCameraManager(model_path="mock.pt", detector=det2, db_path=db_path, auto_assign_videos=False)
+    assert mgr2.workers["CAM-03"].config.custom_inference_fps is True
+    assert mgr2.workers["CAM-03"].config.inference_fps == 11
+
+    # Applying global profile updates non-custom cameras, preserves CAM-03
+    mgr2.apply_performance_preset("CPU_ECO")
+    assert mgr2.workers["CAM-01"].config.inference_fps == 8
+    assert mgr2.workers["CAM-03"].config.inference_fps == 11
+
+
+def test_multiclient_concurrent_visibility_and_passive_expiry(tmp_path):
+    import threading
+
+    det = _make_mock_detector()
+    mgr = MultiCameraManager(model_path="mock.pt", detector=det, db_path=str(tmp_path / "conc_vis.db"), auto_assign_videos=False)
+    errors = []
+
+    def _worker(cid: str, cam: str):
+        try:
+            for _ in range(25):
+                mgr.set_displayed_cameras([cam], client_id=cid, ttl_sec=5.0)
+        except Exception as exc:
+            errors.append(exc)
+
+    threads = [
+        threading.Thread(target=_worker, args=("c1", "CAM-01")),
+        threading.Thread(target=_worker, args=("c2", "CAM-02")),
+        threading.Thread(target=_worker, args=("c3", "CAM-03")),
+    ]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert not errors
+    assert mgr.workers["CAM-01"].is_displayed is True
+    assert mgr.workers["CAM-02"].is_displayed is True
+    assert mgr.workers["CAM-03"].is_displayed is True
+
+    # Passive expiry without any new heartbeat
+    with mgr._display_clients_lock:
+        for k in list(mgr._display_clients.keys()):
+            cams, _ = mgr._display_clients[k]
+            mgr._display_clients[k] = (cams, time.monotonic() - 120.0)
+    snaps = mgr.get_selected_snapshots(["CAM-01", "CAM-02", "CAM-03"])
+    assert all(s["is_displayed"] is False for s in snaps)
+
+
+def test_frame_accounting_loop_rewind_and_skip_separation(tmp_path):
+    import cv2
+
+    vid = tmp_path / "short.avi"
+    writer = cv2.VideoWriter(str(vid), cv2.VideoWriter_fourcc(*"MJPG"), 30.0, (160, 120))
+    for _ in range(6):
+        writer.write(np.zeros((120, 160, 3), dtype=np.uint8))
+    writer.release()
+
+    det = _make_mock_detector()
+    mgr = MultiCameraManager(model_path="mock.pt", detector=det, db_path=str(tmp_path / "acc.db"), auto_assign_videos=False)
+    mgr.settings.frame_skip = 2
+    cid = mgr.add_camera(name="LoopTest", source=str(vid), source_type="VIDEO_TEST", camera_id="CAM-88", telegram_enabled=False)
+    mgr.start_monitoring([cid])
+    time.sleep(1.0)
+    snap = mgr.workers[cid].get_snapshot()
+    mgr.stop_monitoring()
+
+    assert snap["captured_frames"] >= 6
+    assert snap["skips_sampling"] >= 1
+    assert snap["loop_rewinds"] >= 1
+    assert snap["read_failures"] == 0
+    assert snap["decode_errors"] == 0
+
+
+def test_gpu_micro_batch_parity_and_concurrent_mapping():
+    import threading
+    import torch
+
+    if not torch.cuda.is_available() or not (ROOT / "best.pt").is_file():
+        pytest.skip("CUDA or best.pt not available")
+
+    det_b1 = SharedFireSmokeDetector(
+        model_path=str(ROOT / "best.pt"),
+        conf_threshold=0.35,
+        imgsz=640,
+        iou_threshold=0.45,
+        device="cuda:0",
+        gpu_batch_size=1,
+    )
+    det_b4 = SharedFireSmokeDetector(
+        model_path=str(ROOT / "best.pt"),
+        conf_threshold=0.35,
+        imgsz=640,
+        iou_threshold=0.45,
+        device="cuda:0",
+        gpu_batch_size=4,
+        gpu_batch_wait_ms=2.0,
+    )
+    assert det_b4.uses_gpu_micro_batch() is True
+
+    rng = np.random.default_rng(7)
+    empty_img = np.zeros((360, 640, 3), dtype=np.uint8)
+    noise_img = rng.integers(0, 255, size=(360, 640, 3), dtype=np.uint8)
+    fire_img = np.zeros((360, 640, 3), dtype=np.uint8)
+    import cv2
+    cv2.rectangle(fire_img, (180, 100), (340, 260), (0, 140, 255), -1)
+
+    frames = [empty_img, noise_img, fire_img, fire_img]
+    res_b1 = [det_b1.detect_frame_result(f, conf_threshold=0.35, imgsz=640) for f in frames]
+    res_b4 = [None] * 4
+
+    def _run(idx: int):
+        res_b4[idx] = det_b4.submit_frame_result(
+            frames[idx],
+            cam_id=f"CAM-{idx+1:02d}",
+            frame_id=idx + 1,
+            conf_threshold=0.35,
+            imgsz=640,
+        )
+
+    threads = [threading.Thread(target=_run, args=(i,)) for i in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    for r1, r4 in zip(res_b1, res_b4):
+        assert r4 is not None and r4.status == InferenceStatus.COMPLETED
+        assert len(r1.detections or []) == len(r4.detections or [])
+        for b1, b4 in zip(r1.detections or [], r4.detections or []):
+            assert b1.cls_id == b4.cls_id
+            assert abs(b1.confidence - b4.confidence) < 1e-3
+            assert all(abs(a - b) <= 2 for a, b in zip(b1.xyxy, b4.xyxy))
+
+    if det_b4._batch_scheduler is not None:
+        det_b4._batch_scheduler.stop()
