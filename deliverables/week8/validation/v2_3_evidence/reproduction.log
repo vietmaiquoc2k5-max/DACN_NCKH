@@ -1,0 +1,73 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.4.2, pluggy-1.7.0
+rootdir: <WORKTREE>
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collected 5 items / 3 deselected / 2 selected
+
+tests\test_firewatch_v23_scheduler.py FF                                 [100%]
+
+================================== FAILURES ===================================
+___________________ test_batch_exception_keeps_worker_live ____________________
+
+    def test_batch_exception_keeps_worker_live():
+        class Model:
+            calls = 0
+
+            def detect_batch_result(self, frames, **kwargs):
+                self.calls += 1
+                if self.calls == 1:
+                    raise RuntimeError("injected batch failure")
+                return completed(frames)
+
+        scheduler = GpuMicroBatchScheduler(Model(), max_wait_ms=0)
+        try:
+            failure = submit(scheduler, "A")
+>           assert scheduler._thread.is_alive()
+E           assert False
+E            +  where False = is_alive()
+E            +    where is_alive = <Thread(fw-gpu-microbatch, stopped daemon 22816)>.is_alive
+E            +      where <Thread(fw-gpu-microbatch, stopped daemon 22816)> = <src.detector.GpuMicroBatchScheduler object at 0x0000023649D2F1D0>._thread
+
+tests\test_firewatch_v23_scheduler.py:39: AssertionError
+________________ test_result_count_mismatch_fails_entire_batch ________________
+
+    def test_result_count_mismatch_fails_entire_batch():
+        class Model:
+            def detect_batch_result(self, frames, **kwargs):
+                return completed(frames)[:-1]
+
+        scheduler = GpuMicroBatchScheduler(Model(), max_wait_ms=0)
+        try:
+>           assert submit(scheduler, "A").status.value == "FAILED"
+E           AssertionError: assert 'BUSY' == 'FAILED'
+E
+E             - FAILED
+E             + BUSY
+
+tests\test_firewatch_v23_scheduler.py:53: AssertionError
+============================== warnings summary ===============================
+tests/test_firewatch_v23_scheduler.py::test_batch_exception_keeps_worker_live
+  <PYTEST_ENV>\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread fw-gpu-microbatch
+
+  Traceback (most recent call last):
+    File "<PYTHON>\Lib\threading.py", line 1045, in _bootstrap_inner
+      self.run()
+    File "<PYTHON>\Lib\threading.py", line 982, in run
+      self._target(*self._args, **self._kwargs)
+    File "<WORKTREE>\src\detector.py", line 182, in _worker_loop
+      results = self.detector.detect_batch_result(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<WORKTREE>\tests\test_firewatch_v23_scheduler.py", line 33, in detect_batch_result
+      raise RuntimeError("injected batch failure")
+  RuntimeError: injected batch failure
+
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_firewatch_v23_scheduler.py::test_batch_exception_keeps_worker_live
+FAILED tests/test_firewatch_v23_scheduler.py::test_result_count_mismatch_fails_entire_batch
+================= 2 failed, 3 deselected, 1 warning in 12.37s =================

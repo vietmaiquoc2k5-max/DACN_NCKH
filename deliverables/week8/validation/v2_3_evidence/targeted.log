@@ -1,0 +1,13 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.4.2, pluggy-1.7.0
+rootdir: <WORKTREE>
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collected 27 items
+
+tests\test_firewatch_v2_optimization.py ...........                      [ 40%]
+tests\test_firewatch_v23_scheduler.py ........                           [ 70%]
+tests\test_firewatch_v23_evaluator.py .....                              [ 88%]
+tests\test_week7_detector_rollback.py ...                                [100%]
+
+============================= 27 passed in 9.34s ==============================

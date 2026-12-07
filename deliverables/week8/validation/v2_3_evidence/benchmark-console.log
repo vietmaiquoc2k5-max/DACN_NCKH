@@ -1,0 +1,45 @@
+[base-onnx-cpu-4]
+[REP_DONE] onnx-cpu cams=4 imgsz=416 bs=1 wait=0.0 disp=4 slowest=14.333 agg=57.4 p95=47.0ms
+[REP_DONE] onnx-cpu cams=4 imgsz=416 bs=1 wait=0.0 disp=4 slowest=14.709 agg=58.919 p95=47.75ms
+[REP_DONE] onnx-cpu cams=4 imgsz=416 bs=1 wait=0.0 disp=4 slowest=14.533 agg=58.183 p95=47.75ms
+
+[base-pytorch-cuda-fp16-4]
+[REP_DONE] pytorch-cuda-fp16 cams=4 imgsz=640 bs=4 wait=2.0 disp=4 slowest=23.913 agg=95.767 p95=63.75ms
+[REP_DONE] pytorch-cuda-fp16 cams=4 imgsz=640 bs=4 wait=2.0 disp=4 slowest=23.846 agg=95.734 p95=63.0ms
+[REP_DONE] pytorch-cuda-fp16 cams=4 imgsz=640 bs=4 wait=2.0 disp=4 slowest=23.8 agg=95.501 p95=63.75ms
+
+[base-pytorch-cuda-fp16-9-shared4]
+[REP_DONE] pytorch-cuda-fp16 cams=9 imgsz=640 bs=4 wait=2.0 disp=9 slowest=24.274 agg=220.646 p95=78.0ms
+
+[base-pytorch-cuda-fp16-9]
+[REP_DONE] pytorch-cuda-fp16 cams=9 imgsz=640 bs=4 wait=2.0 disp=9 slowest=23.92 agg=216.397 p95=79.7ms
+
+[candidate-onnx-cpu-1]
+[REP_DONE] onnx-cpu cams=1 imgsz=416 bs=1 wait=0.0 disp=1 slowest=23.527 agg=23.527 p95=62.0ms
+
+[candidate-onnx-cpu-4]
+[REP_DONE] onnx-cpu cams=4 imgsz=416 bs=1 wait=0.0 disp=4 slowest=13.436 agg=53.827 p95=78.0ms
+[REP_DONE] onnx-cpu cams=4 imgsz=416 bs=1 wait=0.0 disp=4 slowest=13.255 agg=53.02 p95=47.75ms
+[REP_DONE] onnx-cpu cams=4 imgsz=416 bs=1 wait=0.0 disp=4 slowest=14.896 agg=59.6 p95=47.0ms
+
+[candidate-onnx-cpu-9]
+[REP_DONE] onnx-cpu cams=9 imgsz=416 bs=1 wait=0.0 disp=9 slowest=5.771 agg=52.259 p95=62.05ms
+
+[candidate-pytorch-cuda-fp16-1]
+[REP_DONE] pytorch-cuda-fp16 cams=1 imgsz=640 bs=4 wait=2.0 disp=1 slowest=23.84 agg=23.84 p95=63.0ms
+
+[candidate-pytorch-cuda-fp16-4]
+[REP_DONE] pytorch-cuda-fp16 cams=4 imgsz=640 bs=4 wait=2.0 disp=4 slowest=23.963 agg=96.018 p95=63.0ms
+[REP_DONE] pytorch-cuda-fp16 cams=4 imgsz=640 bs=4 wait=2.0 disp=4 slowest=23.915 agg=96.009 p95=63.0ms
+[REP_DONE] pytorch-cuda-fp16 cams=4 imgsz=640 bs=4 wait=2.0 disp=4 slowest=23.913 agg=95.883 p95=63.0ms
+
+[candidate-pytorch-cuda-fp16-9-shared4]
+[REP_DONE] pytorch-cuda-fp16 cams=9 imgsz=640 bs=4 wait=2.0 disp=9 slowest=24.148 agg=219.815 p95=78.0ms
+
+[candidate-pytorch-cuda-fp16-9]
+[REP_DONE] pytorch-cuda-fp16 cams=9 imgsz=640 bs=4 wait=2.0 disp=9 slowest=24.004 agg=218.301 p95=79.7ms
+
+[final-onnx-cpu-4]
+[REP_DONE] onnx-cpu cams=4 imgsz=416 bs=1 wait=0.0 disp=4 slowest=14.8 agg=59.217 p95=62.0ms
+[REP_DONE] onnx-cpu cams=4 imgsz=416 bs=1 wait=0.0 disp=4 slowest=14.713 agg=58.903 p95=62.0ms
+[REP_DONE] onnx-cpu cams=4 imgsz=416 bs=1 wait=0.0 disp=4 slowest=14.146 agg=56.601 p95=63.0ms
