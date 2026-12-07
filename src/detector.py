@@ -73,6 +73,7 @@ class _BatchPacket:
     enqueued_at: float
     deadline: float
     generation: int
+    queue_entered_at: float
     status: InferenceStatus = InferenceStatus.PENDING
     result: Optional[DetectionResult] = None
 
@@ -182,13 +183,14 @@ class GpuMicroBatchScheduler:
         imgsz: int,
         non_blocking: bool = False,
         generation: int = 0,
+        cancel_event: Optional[threading.Event] = None,
     ) -> DetectionResult:
         """Wait for a terminal outcome, with a deadline covering queue and inference."""
         now = time.perf_counter()
         packet = _BatchPacket(cam_id, frame_id, frame, conf_threshold, imgsz, now,
-                              now + self.request_timeout, generation)
+                              now + self.request_timeout, generation, now)
         with self._cond:
-            if self._stopping:
+            if self._stopping or (cancel_event is not None and cancel_event.is_set()):
                 self._terminate(packet, InferenceStatus.CANCELLED)
                 return packet.result
             if getattr(self.detector, "_model_reloading", False) or (
@@ -202,6 +204,7 @@ class GpuMicroBatchScheduler:
                 self._thread = self._start_worker()
             prior = self._pending.get(cam_id)
             if prior is not None:
+                packet.queue_entered_at = prior.queue_entered_at
                 self._finish(prior, DetectionResult(
                     InferenceStatus.SUPERSEDED, None, 0.0, frame_id=prior.frame_id,
                     model_generation=prior.generation,
@@ -231,7 +234,7 @@ class GpuMicroBatchScheduler:
                     continue
                 head = next(iter(self._pending.values()))
                 batch = [p for p in self._pending.values() if p.group == head.group][:self.max_batch_size]
-                remaining = min(head.enqueued_at + self.max_wait_sec, *(p.deadline for p in batch)) - now
+                remaining = min(head.queue_entered_at + self.max_wait_sec, *(p.deadline for p in batch)) - now
                 if len(batch) < self.max_batch_size and remaining > 0:
                     self._cond.wait(timeout=remaining)
                     continue
@@ -466,6 +469,8 @@ class SharedFireSmokeDetector:
                 "error_message": self.error_message,
                 "use_half": self.use_half,
                 "device_label": self.device_label,
+                "device": self.device,
+                "uses_onnx_cpu": self._uses_onnx_cpu,
                 "precision_fallback_reason": self.precision_fallback_reason,
             }
 
@@ -480,6 +485,8 @@ class SharedFireSmokeDetector:
                     self.error_message = previous["error_message"]
                     self.use_half = previous["use_half"]
                     self.device_label = previous["device_label"]
+                    self.device = previous["device"]
+                    self._uses_onnx_cpu = previous["uses_onnx_cpu"]
                     self.precision_fallback_reason = previous["precision_fallback_reason"]
                 else:
                     self.model = None
@@ -509,7 +516,13 @@ class SharedFireSmokeDetector:
             if Path(found).suffix.casefold() == ".onnx":
                 if not getattr(self, "_uses_onnx_cpu", False):
                     self._native_runtime = (self.device, self.device_label, self.use_half)
-                return self._load_onnx_cpu_model(found)
+                loaded, message = self._load_onnx_cpu_model(found)
+                if not loaded:
+                    return fail(message)
+                self.requested_path = target
+                self.checkpoint_sha256 = actual_sha256
+                self.precision_fallback_reason = ""
+                return True, message
             if getattr(self, "_uses_onnx_cpu", False):
                 native_runtime = getattr(self, "_native_runtime", (self.device, self.device_label, self.use_half))
                 self.device, self.device_label, self.use_half = native_runtime
@@ -683,6 +696,7 @@ class SharedFireSmokeDetector:
         conf_threshold: Optional[float] = None,
         imgsz: Optional[int] = None,
         non_blocking: bool = False,
+        cancel_event: Optional[threading.Event] = None,
     ) -> DetectionResult:
         """Submit a frame via micro-batching on CUDA when enabled, else fallback cleanly to batch=1."""
         if frame is None:
@@ -696,8 +710,8 @@ class SharedFireSmokeDetector:
 
         conf_val = float(conf_threshold) if conf_threshold is not None else self.conf_threshold
         run_imgsz = int(imgsz) if imgsz is not None else self.imgsz
-        if self._closed or self._model_reloading:
-            return DetectionResult(InferenceStatus.CANCELLED, None, 0.0)
+        if self._closed or self._model_reloading or (cancel_event is not None and cancel_event.is_set()):
+            return DetectionResult(InferenceStatus.CANCELLED, None, 0.0, frame_id=frame_id)
         generation = self.model_generation
         scheduler = self._batch_scheduler
         if self.uses_gpu_micro_batch() and scheduler is not None:
@@ -709,6 +723,7 @@ class SharedFireSmokeDetector:
                 imgsz=run_imgsz,
                 non_blocking=non_blocking,
                 generation=generation,
+                cancel_event=cancel_event,
             )
         return self.detect_frame_result(
             frame,

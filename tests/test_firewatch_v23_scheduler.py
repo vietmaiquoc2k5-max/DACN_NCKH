@@ -71,6 +71,7 @@ def test_nine_cameras_keep_frame_mapping_and_make_progress():
                 futures = [pool.submit(submit, scheduler, str(i), i) for i in range(1, 10)]
                 results = [future.result(timeout=3) for future in futures]
                 assert [result.inference_ms for result in results] == list(range(1, 10))
+                assert [result.frame_id for result in results] == list(range(1, 10))
                 assert all(result.status is InferenceStatus.COMPLETED for result in results)
     finally:
         scheduler.stop()

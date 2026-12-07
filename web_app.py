@@ -1922,6 +1922,8 @@ with st.sidebar:
         sb_stt_col, sb_stt_txt = "#EF4444", "Có camera lỗi kết nối"
     elif reconnecting_cams_count > 0:
         sb_stt_col, sb_stt_txt = "#F59E0B", "Camera đang kết nối lại"
+    elif sys_metrics.get("overall_level") == "UNKNOWN":
+        sb_stt_col, sb_stt_txt = "#F59E0B", "Giám sát thiếu kết quả AI"
     elif running_cams_count > 0:
         sb_stt_col, sb_stt_txt = "#22C55E", "Đang giám sát"
     else:
@@ -1953,6 +1955,10 @@ elif reconnecting_cams_count > 0:
     hdr_led = "#F59E0B"
     hdr_state = "Đang kết nối lại"
     hdr_desc = f"Có {reconnecting_cams_count} camera đang thử kết nối"
+elif sys_metrics.get("overall_level") == "UNKNOWN":
+    hdr_led = "#F59E0B"
+    hdr_state = "Giám sát chưa đầy đủ"
+    hdr_desc = "Kiểm tra trạng thái đọc khung hình và suy luận của từng camera"
 elif running_cams_count > 0:
     hdr_led = "#22C55E"
     hdr_state = "Đang giám sát"

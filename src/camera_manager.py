@@ -1083,6 +1083,7 @@ class CameraStreamWorker:
                             conf_threshold=self.settings.conf_threshold,
                             imgsz=self.inference_imgsz,
                             non_blocking=True,
+                            cancel_event=self.stop_event,
                         )
                     else:
                         result = self.detector.detect_frame_result(infer_input, **infer_kwargs)
@@ -1107,9 +1108,10 @@ class CameraStreamWorker:
 
             with self.lock:
                 if result.status is InferenceStatus.COMPLETED and (
-                    not self._accepts_inference(generation)
+                    self._inference_generation() != generation
                     or (isinstance(getattr(result, "frame_id", None), int) and result.frame_id != fid)
                     or (isinstance(getattr(result, "model_generation", None), int) and result.model_generation != generation[1])
+                    or (pkt is not None and time.monotonic() - captured_at > self._ai_stale_seconds())
                 ):
                     self.pipeline_counters["inference_stale_results"] += 1
                     continue
@@ -1256,7 +1258,7 @@ class CameraStreamWorker:
                     exclusion_zones=self.config.exclusion_zones,
                     inplace=False,
                 )
-                if not self._accepts_inference(generation):
+                if not self._accepts_inference(generation) or (pkt is not None and time.monotonic() - captured_at > self._ai_stale_seconds()):
                     continue
                 saved_event = self.event_db.record_event(
                     frame=snap_bgr,
@@ -1666,7 +1668,8 @@ class CameraStreamWorker:
                 "inference_timeout_count": self.pipeline_counters["inference_timed_out"],
                 "inference_failure_count": self.pipeline_counters["inference_errors"],
                 "frame_coverage": self.inference_frames / self.frame_count if self.frame_count > 0 else None,
-                "backend": getattr(self.detector, "backend", self.settings.inference_backend),
+                "backend": "onnx-cpu" if getattr(self.detector, "_uses_onnx_cpu", False) is True
+                else getattr(self.detector, "backend", self.settings.inference_backend),
                 "device": getattr(self.detector, "device", self.settings.device),
                 "inference_fps": self.inference_fps,
                 "display_fps": self.display_fps,
@@ -1699,7 +1702,8 @@ class CameraStreamWorker:
                 ),
                 "last_successful_inference_age_seconds": (
                     round(max(0.0, time.monotonic() - self.last_successful_inference_monotonic), 3)
-                    if self.last_successful_inference_monotonic is not None else None
+                    if self.last_successful_inference_monotonic is not None
+                    and self._result_generation == self._inference_generation() else None
                 ),
                 "max_inference_gap_seconds": round(self.max_inference_gap_seconds, 3),
                 "measured_max_inference_gap_seconds": round(self.max_inference_gap_seconds, 3)
@@ -1713,8 +1717,8 @@ class CameraStreamWorker:
                 "last_update_str": self.last_update_str,
                 "disconnected_at_str": self.disconnected_at_str,
                 "alert_level": self.alert_level if current_ai or self.status != "CONNECTED" else "UNKNOWN",
-                "primary_label": self.primary_label if current_ai else "",
-                "max_confidence": self.max_confidence if current_ai else 0.0,
+                "primary_label": self.primary_label if current_ai or self.status != "CONNECTED" else "",
+                "max_confidence": self.max_confidence if current_ai or self.status != "CONNECTED" else 0.0,
                 "active_hits": self.active_hits,
                 "window_size": self.window_size,
                 "confirm_k": self.settings.confirm_frames_k,
