@@ -1,4 +1,4 @@
-﻿"""FIREWATCH – INTELLIGENT MONITORING STATION (V2).
+"""FIREWATCH – INTELLIGENT MONITORING STATION (V2).
 
 Hệ thống Giám sát, Phát hiện & Cảnh báo Cháy/Khói Thời Gian Thực bằng Computer Vision.
 Thiết kế theo chuẩn Industrial Command Center (Dark Professional Graphite/Slate):
@@ -1733,15 +1733,23 @@ def render_camera_frame(
     if lifecycle == "RUNNING":
         capture_fps = float(snap.get("capture_fps") or 0.0)
         inference_fps = float(snap.get("inference_fps") or 0.0)
+        target_inf_fps = int(snap.get("inference_target_fps") or 0)
         infer_ms = float(snap.get("infer_ms") or 0.0)
+        p50_ms = float(snap.get("latency_p50_ms") or 0.0)
+        p95_ms = float(snap.get("latency_p95_ms") or 0.0)
+        q_depth = int(snap.get("queue_depth") or 0)
+        dropped = int(snap.get("dropped_frames") or 0)
+        imgsz_val = int(snap.get("inference_imgsz") or 0)
         max_gap = float(snap.get("max_inference_gap_seconds") or 0.0)
         busy_ratio = float(snap.get("inference_busy_ratio") or 0.0)
         inference_age_text = (
             f"{last_inference_age:.1f}s trước" if last_inference_age is not None else "chưa có lượt chạy AI"
         )
         status_line += (
-            f" · Đọc {capture_fps:.1f} FPS · AI {inference_fps:.1f} FPS"
-            f" · {infer_ms:.1f} ms · AI lần cuối {inference_age_text}"
+            f" · Đọc {capture_fps:.1f} FPS · AI {inference_fps:.1f}/{target_inf_fps} FPS"
+            f" · {infer_ms:.1f} ms (p50 {p50_ms:.0f}/p95 {p95_ms:.0f} ms)"
+            f" · imgsz {imgsz_val} · queue {q_depth} · drop {dropped}"
+            f" · AI lần cuối {inference_age_text}"
             f" · gap max {max_gap:.1f}s · tranh chấp {busy_ratio:.0%}"
         )
     stat_col, action_col = st.columns([1.0, 1.1])
@@ -1992,7 +2000,9 @@ if st.session_state.inspect_cam_id:
                         <div>• <b>Trạng thái kết nối:</b> <b>{esc(lc_vn)}</b></div>
                         <div>• <b>Nguồn cấu hình:</b> <code>{esc(insp_snap['masked_source'])}</code> ({esc(insp_snap['resolution'])})</div>
                         <div>• <b>Kích thước ảnh suy luận AI:</b> <b>{insp_snap.get('inference_imgsz', 0)} px</b></div>
-                        <div>• <b>FPS riêng:</b> Đọc <b>{insp_snap['capture_fps']:.1f} FPS</b> • AI <b>{insp_snap['inference_fps']:.1f} FPS</b> ({insp_snap['infer_ms']:.1f} ms)</div>
+                        <div>• <b>FPS riêng:</b> Đọc <b>{insp_snap['capture_fps']:.1f} FPS</b> • AI <b>{insp_snap['inference_fps']:.1f} / {insp_snap.get('inference_target_fps', 0)} FPS</b> ({insp_snap['infer_ms']:.1f} ms)</div>
+                        <div>• <b>Độ trễ E2E (p50 / p95):</b> <b>{insp_snap.get('latency_p50_ms', 0.0):.1f} / {insp_snap.get('latency_p95_ms', 0.0):.1f} ms</b> (chờ lock: {insp_snap.get('lock_wait_ms', 0.0):.1f} ms)</div>
+                        <div>• <b>Hàng đợi / Bỏ khung:</b> queue=<b>{insp_snap.get('queue_depth', 0)}</b> • drop=<b>{insp_snap.get('dropped_frames', 0)}</b></div>
                         <div>• <b>Xác minh chuỗi thời gian (K/N):</b> <b>{insp_snap['active_hits']} / {insp_snap['window_size']}</b> khung (K={insp_snap['confirm_k']})</div>
                         <div>• <b>Điểm biến động hình học:</b> <code>{insp_snap.get('temporal_score', 0.0)}</code></div>
                         <div>• <b>Thời gian cập nhật:</b> <code>{esc(insp_snap['last_update_str'])}</code></div>
@@ -4080,12 +4090,22 @@ def render_system_settings_page() -> None:
 
     elif active_section == "Hiệu năng":
         perf_map = {
-            "Low Resource": "Tiết kiệm tài nguyên",
-            "Balanced": "Cân bằng",
-            "High Performance": "Hiệu suất cao",
+            "CPU_ECO": "CPU Eco (Tiết kiệm CPU, skip=3)",
+            "CPU_BALANCED": "CPU Balanced (Cân bằng đa cam)",
+            "CPU_MAX_THROUGHPUT": "CPU Max Throughput (Tối đa FPS CPU)",
+            "GPU_REALTIME": "GPU Realtime (RTX 3060 / CUDA FP16)",
+            "GPU_HIGH_ACCURACY": "GPU High Accuracy (imgsz=640, skip=1)",
         }
         modes = list(perf_map)
-        current_mode = st.session_state.perf_preset if st.session_state.perf_preset in modes else "Balanced"
+        legacy_to_v2 = {
+            "Low Resource": "CPU_ECO",
+            "Balanced": "CPU_BALANCED",
+            "High Performance": "GPU_HIGH_ACCURACY",
+        }
+        raw_mode = st.session_state.perf_preset
+        current_mode = legacy_to_v2.get(raw_mode, raw_mode)
+        if current_mode not in modes:
+            current_mode = "CPU_BALANCED"
         picked = st.selectbox(
             "Chế độ hiệu năng",
             modes,
@@ -4096,13 +4116,19 @@ def render_system_settings_page() -> None:
         if picked != st.session_state.perf_preset:
             cam_system.apply_performance_preset(picked)
             st.session_state.perf_preset = picked
-            st.success("Đã áp dụng chế độ hiệu năng. Ngưỡng phát hiện vẫn giữ nguyên.")
+            st.success(f"Đã áp dụng {picked} (effective: {getattr(cam_system, 'effective_profile', picked)}). Ngưỡng phát hiện vẫn giữ nguyên.")
             st.rerun()
-        perf_a, perf_b, perf_c = st.columns(3)
+        model_info = cam_system.detector.get_model_info()
+        perf_a, perf_b, perf_c, perf_d = st.columns(4)
         perf_a.metric("Độ phân giải suy luận", cam_system.settings.imgsz)
         perf_b.metric("Bỏ qua khung", cam_system.settings.frame_skip)
         perf_c.metric("FPS mục tiêu / camera", cam_system.settings.target_fps_per_cam)
-        st.caption("Số FPS hiển thị là kết quả đo ở worker, không phải cam kết trước.")
+        perf_d.metric("Display FPS Cap", getattr(cam_system.settings, "display_fps_cap", 8.0))
+        st.caption(
+            f"Backend: {model_info.get('backend', 'pytorch')} | Device: {model_info.get('device', 'cpu')} | "
+            f"Effective profile: {getattr(cam_system, 'effective_profile', current_mode)}. "
+            "Số FPS hiển thị là kết quả đo ở worker, không phải cam kết trước."
+        )
 
     elif active_section == "Thông báo":
         render_webpush_settings()
@@ -4265,6 +4291,7 @@ _visible_preview_ids = visible_preview_ids(
     st.session_state.preview_cams,
     normalize_preview_layout_count(st.session_state.get("preview_layout_count")),
 )
+cam_system.set_displayed_cameras(_visible_preview_ids)
 _selected_camera_count = len(_visible_preview_ids)
 _refresh_floor = {1: 0.10, 2: 0.15, 4: 0.30, 6: 0.40, 9: 0.50}.get(
     _selected_camera_count, 0.15
@@ -4287,6 +4314,7 @@ def render_live_camera_feed_fragment() -> None:
         st.session_state.preview_cams,
         normalize_preview_layout_count(st.session_state.get("preview_layout_count")),
     )
+    cam_system.set_displayed_cameras(preview_ids)
     live_snaps = cam_system.get_selected_snapshots(preview_ids)
     render_camera_workspace_grid(
         live_snaps,

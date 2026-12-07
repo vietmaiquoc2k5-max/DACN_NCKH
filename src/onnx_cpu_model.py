@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
+from typing import Optional
 
+import cv2
 import numpy as np
 import torch
 from ultralytics.data.augment import LetterBox
@@ -22,7 +25,13 @@ class OnnxCpuModel:
 
     names = {0: "smoke", 1: "fire"}
 
-    def __init__(self, path: str) -> None:
+    def __init__(
+        self,
+        path: str,
+        *,
+        intra_op_num_threads: Optional[int] = None,
+        inter_op_num_threads: int = 1,
+    ) -> None:
         with Path(path).open("rb") as stream:
             model_bytes = stream.read(VERIFIED_EXPORT_SIZE + 1)
         if len(model_bytes) != VERIFIED_EXPORT_SIZE or hashlib.sha256(model_bytes).hexdigest() != VERIFIED_EXPORT_SHA256:
@@ -33,9 +42,16 @@ class OnnxCpuModel:
         except ImportError as exc:
             raise RuntimeError("ONNX CPU requires the optional onnxruntime dependency") from exc
 
+        cpu_total = max(1, int(os.cpu_count() or 4))
+        default_intra = min(8, max(2, cpu_total))
+        resolved_intra = default_intra if intra_op_num_threads is None else max(1, min(cpu_total, int(intra_op_num_threads)))
+        resolved_inter = max(1, min(4, int(inter_op_num_threads)))
+
         options = onnxruntime.SessionOptions()
-        options.intra_op_num_threads = 2
-        options.inter_op_num_threads = 1
+        options.intra_op_num_threads = resolved_intra
+        options.inter_op_num_threads = resolved_inter
+        self.intra_op_num_threads = resolved_intra
+        self.inter_op_num_threads = resolved_inter
         self._session = onnxruntime.InferenceSession(
             model_bytes,
             sess_options=options,
@@ -60,6 +76,7 @@ class OnnxCpuModel:
         conf: float,
         imgsz: int,
         device: str,
+        iou: Optional[float] = None,
         max_det: int = 25,
         verbose: bool = False,
     ) -> list[Results]:
@@ -67,12 +84,13 @@ class OnnxCpuModel:
         if device != "cpu" or imgsz != INPUT_SIZE:
             raise ValueError("The FireWatch ONNX export requires CPU and imgsz=416")
         image = self._letterbox(image=frame)
-        tensor = np.ascontiguousarray(image[:, :, ::-1].transpose(2, 0, 1)[None]).astype(np.float32) / 255.0
+        tensor = cv2.dnn.blobFromImage(image, scalefactor=1.0 / 255.0, swapRB=True, crop=False)
         predictions = self._session.run(["predictions"], {"images": tensor})[0]
+        iou_val = 0.7 if iou is None else max(0.0, min(1.0, float(iou)))
         boxes = non_max_suppression(
             torch.from_numpy(predictions),
             conf_thres=conf,
-            iou_thres=0.7,
+            iou_thres=iou_val,
             nc=2,
             max_det=max_det,
         )[0]

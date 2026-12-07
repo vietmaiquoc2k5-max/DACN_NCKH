@@ -63,6 +63,8 @@ class SharedFireSmokeDetector:
         expected_sha256: Optional[str] = None,
         expected_class_mapping: Optional[Dict[int, str]] = None,
         architecture: str = "",
+        onnx_intra_op_threads: Optional[int] = None,
+        onnx_inter_op_threads: int = 1,
     ):
         self.requested_path = model_path
         self.resolved_path: str = ""
@@ -129,6 +131,9 @@ class SharedFireSmokeDetector:
         self._inference_condition = threading.Condition()
         self._inference_waiters = deque()
         self.last_infer_ms: float = 0.0
+        self.last_lock_wait_ms: float = 0.0
+        self.onnx_intra_op_threads = onnx_intra_op_threads
+        self.onnx_inter_op_threads = max(1, int(onnx_inter_op_threads))
 
         self.load_model(model_path)
 
@@ -300,7 +305,11 @@ class SharedFireSmokeDetector:
 
             if self.imgsz != INPUT_SIZE:
                 raise ValueError(f"The FireWatch ONNX export requires imgsz={INPUT_SIZE}")
-            model = OnnxCpuModel(path)
+            model = OnnxCpuModel(
+                path,
+                intra_op_num_threads=self.onnx_intra_op_threads,
+                inter_op_num_threads=self.onnx_inter_op_threads,
+            )
             dummy = np.zeros((320, 320, 3), dtype=np.uint8)
             model.predict(dummy, conf=0.5, imgsz=self.imgsz, device=self.device)
         except Exception as exc:
@@ -337,7 +346,17 @@ class SharedFireSmokeDetector:
             "backend": "onnx-cpu" if getattr(self, "_uses_onnx_cpu", False) else "pytorch",
             "error": self.error_message,
             "last_infer_ms": round(self.last_infer_ms, 2),
+            "last_lock_wait_ms": round(getattr(self, "last_lock_wait_ms", 0.0), 2),
+            "fixed_input_size": self.get_fixed_input_size(),
         }
+
+    def get_fixed_input_size(self) -> Optional[int]:
+        """Return fixed model input resolution when required by the active backend (e.g., 416 for ONNX)."""
+        if getattr(self, "_uses_onnx_cpu", False):
+            from src.onnx_cpu_model import INPUT_SIZE
+
+            return int(INPUT_SIZE)
+        return None
 
     def acquire_inference_slot(
         self,
@@ -423,14 +442,17 @@ class SharedFireSmokeDetector:
         conf_val = float(conf_threshold) if conf_threshold is not None else self.conf_threshold
         run_imgsz = int(imgsz) if imgsz is not None else self.imgsz
 
+        wait_t0 = time.perf_counter()
         if lock_already_acquired:
             acquired = True
         elif non_blocking:
             acquired = self.infer_lock.acquire(blocking=True, timeout=0.004)
             if not acquired:
+                self.last_lock_wait_ms = (time.perf_counter() - wait_t0) * 1000.0
                 return DetectionResult(InferenceStatus.BUSY, None, 0.0)
         else:
             self.infer_lock.acquire()
+        self.last_lock_wait_ms = (time.perf_counter() - wait_t0) * 1000.0
 
         try:
             # Model replacement uses this same lock, so validate after acquiring

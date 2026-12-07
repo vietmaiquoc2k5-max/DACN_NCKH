@@ -40,6 +40,7 @@ from src.config import (
     mask_rtsp_credentials,
     infer_source_type,
     normalize_droidcam_source,
+    resolve_effective_profile,
 )
 from src.detector import InferenceStatus, SharedFireSmokeDetector
 from src.runtime_config import RuntimeInferenceConfig, load_runtime_config
@@ -497,6 +498,8 @@ class CameraStreamWorker:
             exclusion_zones=config.exclusion_zones,
             feature_threshold=getattr(settings, "feature_threshold", 0.0),
             allow_static_fire=str(config.source_type).upper() == "VIDEO_TEST",
+            timestamp_aware=bool(getattr(settings, "timestamp_aware_temporal", False)),
+            window_duration_sec=float(getattr(settings, "window_duration_sec", 2.5)),
         )
         self.tracker = ByteTrackAdapter(
             settings=getattr(settings, "bytetrack", None),
@@ -522,6 +525,8 @@ class CameraStreamWorker:
             # Legacy totals are retained; detector_inference_calls now counts
             # actual API attempts, including bounded lock-busy outcomes.
             "capture_frames_skipped_sampling": 0,
+            "capture_frames_skipped_decode": 0,
+            "capture_frames_overwritten": 0,
             "inference_requests": 0,
             "inference_skipped_rate_limit": 0,
             "inference_skipped_out_of_order_timestamp": 0,
@@ -560,6 +565,12 @@ class CameraStreamWorker:
         self._display_ticks = deque(maxlen=100)
         self._displayed_by_client: Dict[str, int] = {}
         self.displayed_frames = 0
+        self.is_displayed: bool = True
+        self._last_display_encode_monotonic: float = 0.0
+        self._latency_samples: deque = deque(maxlen=120)
+        self.latency_p50_ms: float = 0.0
+        self.latency_p95_ms: float = 0.0
+        self.lock_wait_ms: float = 0.0
         self.last_update_ts: float = 0.0
         self.last_update_str: str = "--:--:--"
         self.disconnected_at_str: str = time.strftime("%H:%M:%S")
@@ -925,7 +936,7 @@ class CameraStreamWorker:
                     continue
 
                 self.last_inferred_frame_id = fid
-                infer_input = raw_frame.copy()
+                infer_input = raw_frame
                 inference_started_at = time.monotonic()
                 if not math.isfinite(captured_at) or captured_at <= 0:
                     captured_at = inference_started_at
@@ -1012,6 +1023,15 @@ class CameraStreamWorker:
                     if len(self._inference_ticks) > 1 else 0.0
                 )
                 self.end_to_end_latency_ms = round(max(0.0, processed_at - captured_at) * 1000.0, 2)
+                self._latency_samples.append(self.end_to_end_latency_ms)
+                if len(self._latency_samples) >= 2:
+                    arr = np.fromiter(self._latency_samples, dtype=np.float64)
+                    self.latency_p50_ms = round(float(np.percentile(arr, 50)), 2)
+                    self.latency_p95_ms = round(float(np.percentile(arr, 95)), 2)
+                else:
+                    self.latency_p50_ms = self.end_to_end_latency_ms
+                    self.latency_p95_ms = self.end_to_end_latency_ms
+                self.lock_wait_ms = round(float(getattr(self.detector, "last_lock_wait_ms", 0.0)), 2)
                 if self.last_successful_inference_monotonic is not None:
                     self.max_inference_gap_seconds = max(
                         self.max_inference_gap_seconds,
@@ -1233,6 +1253,8 @@ class CameraStreamWorker:
                     break
 
                 if not ret or frame is None:
+                    with self.lock:
+                        self.pipeline_counters["capture_frames_skipped_decode"] += 1
                     if is_file and self.config.loop_video:
                         cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
                         ret, frame = cap.read()
@@ -1289,6 +1311,8 @@ class CameraStreamWorker:
                 skip_n = max(1, int(self.settings.frame_skip))
                 should_infer = (next_frame_count % skip_n == 0) or (next_frame_count == 1)
                 with self.lock:
+                    if self.latest_raw_bgr is not None and self.frame_count > self.last_inferred_frame_id:
+                        self.pipeline_counters["capture_frames_overwritten"] += 1
                     self.frame_count = next_frame_count
                     self.latest_raw_bgr = proc_frame
                     self.latest_capture_monotonic = captured_at
@@ -1297,6 +1321,7 @@ class CameraStreamWorker:
                         self.pipeline_counters["capture_frames_skipped_sampling"] += 1
                     valid_boxes = list(self.last_boxes)
                     curr_alert_level = self.alert_level if self.alert_level != "CONN_ERROR" else "SAFE"
+                    is_displayed_now = bool(self.is_displayed)
 
                 if should_infer:
                     self.infer_event.set()
@@ -1309,36 +1334,52 @@ class CameraStreamWorker:
                     if len(capture_ticks) > 1 else 0.0
                 )
 
-                # Keep the original capture resolution for viewing; AI still uses proc_frame.
-                display_frame, display_boxes = prepare_display_frame(
-                    frame,
-                    proc_frame.shape[:2],
-                    valid_boxes,
-                    max_side=self.settings.display_width,
-                )
-                annotated_bgr = SharedFireSmokeDetector.draw_annotations(
-                    frame=display_frame,
-                    boxes=display_boxes,
-                    cam_name=f"{self.config.cam_id} ({self.config.name})",
-                    alert_level=curr_alert_level,
-                    fps=actual_capture_fps,
-                    exclusion_zones=self.config.exclusion_zones,
-                    inplace=True,
-                )
-
-                jpeg_b64 = encode_bgr_to_jpeg_b64(annotated_bgr, quality=self.settings.jpeg_quality)
-                rgb_img = cv2.cvtColor(annotated_bgr, cv2.COLOR_BGR2RGB)
                 now_str = time.strftime("%H:%M:%S")
+                display_cap = float(getattr(self.settings, "display_fps_cap", 8.0) or 0.0)
+                should_encode_display = is_displayed_now and (
+                    display_cap <= 0.0
+                    or self._last_display_encode_monotonic <= 0.0
+                    or (now_perf - self._last_display_encode_monotonic) >= (1.0 / display_cap)
+                )
 
-                with self.lock:
-                    self.status = "CONNECTED"
-                    self.lifecycle_state = "RUNNING"
-                    self.capture_fps = round(actual_capture_fps, 1)
-                    self.last_update_ts = time.time()
-                    self.last_update_str = now_str
-                    self.latest_rgb_frame = rgb_img
-                    self.latest_jpeg_b64 = jpeg_b64
-                    self.preview_rgb_frame = rgb_img
+                if should_encode_display:
+                    # Keep the original capture resolution for viewing; AI still uses proc_frame.
+                    display_frame, display_boxes = prepare_display_frame(
+                        frame,
+                        proc_frame.shape[:2],
+                        valid_boxes,
+                        max_side=self.settings.display_width,
+                    )
+                    annotated_bgr = SharedFireSmokeDetector.draw_annotations(
+                        frame=display_frame,
+                        boxes=display_boxes,
+                        cam_name=f"{self.config.cam_id} ({self.config.name})",
+                        alert_level=curr_alert_level,
+                        fps=actual_capture_fps,
+                        exclusion_zones=self.config.exclusion_zones,
+                        inplace=True,
+                    )
+
+                    jpeg_b64 = encode_bgr_to_jpeg_b64(annotated_bgr, quality=self.settings.jpeg_quality)
+                    rgb_img = cv2.cvtColor(annotated_bgr, cv2.COLOR_BGR2RGB)
+                    self._last_display_encode_monotonic = now_perf
+
+                    with self.lock:
+                        self.status = "CONNECTED"
+                        self.lifecycle_state = "RUNNING"
+                        self.capture_fps = round(actual_capture_fps, 1)
+                        self.last_update_ts = time.time()
+                        self.last_update_str = now_str
+                        self.latest_rgb_frame = rgb_img
+                        self.latest_jpeg_b64 = jpeg_b64
+                        self.preview_rgb_frame = rgb_img
+                else:
+                    with self.lock:
+                        self.status = "CONNECTED"
+                        self.lifecycle_state = "RUNNING"
+                        self.capture_fps = round(actual_capture_fps, 1)
+                        self.last_update_ts = time.time()
+                        self.last_update_str = now_str
 
                 # Pace local video files, but read live sources immediately so
                 # RTSP/Webcam readers do not fall behind their input streams.
@@ -1372,7 +1413,14 @@ class CameraStreamWorker:
 
     @property
     def inference_imgsz(self) -> int:
-        """Use more detector pixels for test videos; live/multicamera feeds retain the chosen preset."""
+        """Use more detector pixels for test videos; fixed-input backends (e.g. ONNX 416) keep their exact size."""
+        fixed_size = (
+            self.detector.get_fixed_input_size()
+            if hasattr(self.detector, "get_fixed_input_size")
+            else None
+        )
+        if not isinstance(fixed_size, bool) and isinstance(fixed_size, (int, np.integer)) and int(fixed_size) > 0:
+            return int(fixed_size)
         configured = max(320, int(self.settings.imgsz))
         if str(self.config.source_type).upper() == "VIDEO_TEST":
             return max(configured, 832)
@@ -1409,6 +1457,15 @@ class CameraStreamWorker:
                 "display_fps": self.display_fps,
                 "infer_ms": self.infer_ms,
                 "end_to_end_latency_ms": self.end_to_end_latency_ms,
+                "latency_p50_ms": self.latency_p50_ms,
+                "latency_p95_ms": self.latency_p95_ms,
+                "lock_wait_ms": self.lock_wait_ms,
+                "is_displayed": self.is_displayed,
+                "skips_sampling": int(self.pipeline_counters.get("capture_frames_skipped_sampling", 0)),
+                "skips_rate_limit": int(self.pipeline_counters.get("inference_skipped_rate_limit", 0)),
+                "skips_busy": int(self.pipeline_counters.get("inference_skipped_busy", 0)),
+                "skips_queue_overwrite": int(self.pipeline_counters.get("capture_frames_overwritten", 0)),
+                "skips_decode": int(self.pipeline_counters.get("capture_frames_skipped_decode", 0)),
                 "temporal_clock_semantics": "capture_monotonic; prerecorded inputs use playback acquisition time, not media PTS",
                 "captured_frames": self.frame_count,
                 "processed_frames": self.inference_frames,
@@ -1486,6 +1543,7 @@ class MultiCameraManager:
     ):
         self.start_time = time.time()
         self.performance_preset = "Balanced"
+        self.effective_profile = "CPU_BALANCED"
         self.default_camera_ids: List[str] = ["CAM-01", "CAM-02", "CAM-03", "CAM-04"]
         self.runtime_config = runtime_config or load_runtime_config()
         self.settings = SystemSettings(model_path=model_path)
@@ -1508,12 +1566,16 @@ class MultiCameraManager:
                 expected_sha256=self.settings.checkpoint_sha256,
                 expected_class_mapping=self.settings.class_mapping,
                 architecture=self.settings.model_architecture,
+                onnx_intra_op_threads=getattr(self.settings, "onnx_intra_op_threads", None),
+                onnx_inter_op_threads=getattr(self.settings, "onnx_inter_op_threads", 1),
             )
         else:
             self.detector = SharedFireSmokeDetector(
                 model_path=self.settings.model_path,
                 conf_threshold=self.settings.conf_threshold,
                 imgsz=self.settings.imgsz,
+                onnx_intra_op_threads=getattr(self.settings, "onnx_intra_op_threads", None),
+                onnx_inter_op_threads=getattr(self.settings, "onnx_inter_op_threads", 1),
             )
 
         self.alert_manager = AlertManager(db_path=db_path)
@@ -1974,37 +2036,91 @@ class MultiCameraManager:
         # Khởi chạy bất đồng bộ hoàn toàn không block luồng Streamlit (0ms delay)
         self.add_log(f"Đã cập nhật danh sách camera giám sát: {sorted(list(target_ids))}")
 
+    def set_displayed_cameras(self, visible_cam_ids: Any) -> None:
+        """Mark which cameras are currently visible on the dashboard so hidden streams skip JPEG encoding."""
+        visible_set = {str(cid) for cid in (visible_cam_ids or [])}
+        for cid, worker in self.workers.items():
+            with worker.lock:
+                worker.is_displayed = cid in visible_set
+
     def apply_performance_preset(self, preset: str):
-        """Áp dụng chế độ hiệu năng thực tế (Low Resource / Balanced / High Performance)."""
+        """Áp dụng chế độ hiệu năng theo backend/device (CPU_ECO/CPU_BALANCED/CPU_MAX_THROUGHPUT/GPU_REALTIME/GPU_HIGH_ACCURACY hoặc legacy)."""
         mode = str(preset).strip()
-        if mode == "Low Resource":
-            self.settings.imgsz = 320
-            self.settings.capture_width = 380
-            self.settings.display_width = 640
-            self.settings.frame_skip = 3
-            self.settings.target_fps_per_cam = 15
-            self.settings.jpeg_quality = 78
-            self.settings.ui_refresh_sec = 0.5
-        elif mode == "High Performance":
-            self.settings.imgsz = 640
-            self.settings.capture_width = 640
-            self.settings.display_width = 1280
-            self.settings.frame_skip = 1
-            self.settings.target_fps_per_cam = 30
-            self.settings.jpeg_quality = 90
-            self.settings.ui_refresh_sec = 0.1
+        info = self.detector.get_model_info() if hasattr(self.detector, "get_model_info") else {}
+        backend = str(info.get("backend") or self.settings.inference_backend or "ultralytics_pt")
+        raw_fixed = (
+            self.detector.get_fixed_input_size()
+            if hasattr(self.detector, "get_fixed_input_size")
+            else None
+        )
+        fixed_size = (
+            int(raw_fixed)
+            if not isinstance(raw_fixed, bool) and isinstance(raw_fixed, (int, np.integer)) and int(raw_fixed) > 0
+            else None
+        )
+        legacy_overrides = {
+            "Low Resource": {
+                "profile_name": "CPU_ECO",
+                "imgsz": 320,
+                "capture_width": 380,
+                "display_width": 640,
+                "frame_skip": 3,
+                "target_fps_per_cam": 15,
+                "jpeg_quality": 78,
+                "ui_refresh_sec": 0.5,
+                "display_fps_cap": 5.0,
+            },
+            "Balanced": {
+                "profile_name": "CPU_BALANCED",
+                "imgsz": 416,
+                "capture_width": 480,
+                "display_width": 960,
+                "frame_skip": 2,
+                "target_fps_per_cam": 24,
+                "jpeg_quality": 85,
+                "ui_refresh_sec": 0.2,
+                "display_fps_cap": 8.0,
+            },
+            "High Performance": {
+                "profile_name": "GPU_HIGH_ACCURACY",
+                "imgsz": 640,
+                "capture_width": 640,
+                "display_width": 1280,
+                "frame_skip": 1,
+                "target_fps_per_cam": 30,
+                "jpeg_quality": 90,
+                "ui_refresh_sec": 0.1,
+                "display_fps_cap": 10.0,
+            },
+        }
+        if mode in legacy_overrides:
+            profile = dict(legacy_overrides[mode])
+            if fixed_size is not None:
+                profile["imgsz"] = fixed_size
         else:
-            mode = "Balanced"
-            self.settings.imgsz = 416
-            self.settings.capture_width = 480
-            self.settings.display_width = 960
-            self.settings.frame_skip = 2
-            self.settings.target_fps_per_cam = 24
-            self.settings.jpeg_quality = 85
-            self.settings.ui_refresh_sec = 0.2
-        self.performance_preset = mode
+            try:
+                profile = resolve_effective_profile(
+                    mode, backend=backend, fixed_input_size=fixed_size
+                )
+            except ValueError:
+                profile = resolve_effective_profile(
+                    "CPU_BALANCED", backend=backend, fixed_input_size=fixed_size
+                )
+        resolved_name = str(profile["profile_name"])
+        self.settings.imgsz = int(profile["imgsz"])
+        self.settings.capture_width = int(profile["capture_width"])
+        self.settings.display_width = int(profile["display_width"])
+        self.settings.frame_skip = int(profile["frame_skip"])
+        self.settings.target_fps_per_cam = int(profile["target_fps_per_cam"])
+        self.settings.jpeg_quality = int(profile["jpeg_quality"])
+        self.settings.ui_refresh_sec = float(profile["ui_refresh_sec"])
+        self.settings.display_fps_cap = float(profile.get("display_fps_cap", 8.0))
+        self.performance_preset = mode or resolved_name
+        self.effective_profile = resolved_name
         self.add_log(
-            f"Đã áp dụng chế độ hiệu năng '{mode}' (imgsz={self.settings.imgsz}, skip={self.settings.frame_skip}, target_fps={self.settings.target_fps_per_cam})"
+            f"Đã áp dụng chế độ hiệu năng '{self.performance_preset}' -> {resolved_name} "
+            f"(imgsz={self.settings.imgsz}, skip={self.settings.frame_skip}, "
+            f"target_fps={self.settings.target_fps_per_cam}, display_cap={self.settings.display_fps_cap})"
         )
 
     def add_camera(
