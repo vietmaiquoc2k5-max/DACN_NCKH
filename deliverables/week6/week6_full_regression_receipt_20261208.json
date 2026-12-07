@@ -1,0 +1,67 @@
+{
+  "run_id": "week6_regression_20261208_r1",
+  "generated_utc": "2026-12-07T18:23:58.023510+00:00",
+  "git_branch": "week6/technical-closure-20261208",
+  "git_sha": "ed2acb5f14935511f0f4db0a6da7caf0979d067b",
+  "working_tree_clean_before_run": true,
+  "git_status_before_run": "",
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python": "3.10.11"
+  },
+  "suites": {
+    "week6_and_core_targeted": {
+      "suite": "week6_and_core_targeted",
+      "command": "D:\\DACN_NCKH\\.venv\\Scripts\\python.exe -B -m pytest -ra -q tests/test_week6_gate_fail_closed.py tests/test_week6_failure_catalog_validator.py tests/test_week6_event_metrics.py tests/test_week6_ablation_execution_guard.py tests/test_week6_manifest_hash_parity.py tests/test_week6_infrastructure.py tests/test_temporal_verifier_bytetrack.py tests/test_camera_tracker_isolation.py tests/test_week7_camera.py tests/test_week7_database.py",
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_sec": 34.54,
+      "counts": {
+        "passed": 110,
+        "failed": 0,
+        "skipped": 0,
+        "deselected": 0,
+        "errors": 0,
+        "xfailed": 0,
+        "warnings": 0
+      },
+      "failed_nodeids": [],
+      "raw_log_path": "C:\\Users\\Admin\\.gemini\\antigravity\\brain\\86e9e1b1-4916-4007-9190-84e742284f02\\scratch\\regression_20261208\\targeted_regression.log",
+      "raw_log_sha256": "055ea3dae0e57086c1039d2253ebe5dce0157a5b80f3b8dc9a1e397456a1cd6b",
+      "status": "PASS"
+    },
+    "broad_full_suite": {
+      "suite": "broad_full_suite",
+      "command": "D:\\DACN_NCKH\\.venv\\Scripts\\python.exe -B -m pytest -v -ra --tb=short -m not hardware and not external_service and not stability",
+      "exit_code": 1,
+      "timed_out": false,
+      "elapsed_sec": 288.41,
+      "counts": {
+        "passed": 1030,
+        "failed": 11,
+        "skipped": 5,
+        "deselected": 4,
+        "errors": 0,
+        "xfailed": 0,
+        "warnings": 0
+      },
+      "failed_nodeids": [
+        "tests/test_validation_gate.py::TestValidationGateAuditor::test_symlink_resolution_is_checked_against_approved_root[symlink-within-root]",
+        "tests/test_validation_gate.py::TestValidationGateAuditor::test_symlink_resolution_is_checked_against_approved_root[symlink-escape]",
+        "tests/test_validation_gate.py::TestValidationGateAuditor::test_symlink_loop_is_invalid_path",
+        "tests/test_validation_gate.py::TestValidationGateAuditor::test_symlink_swap_to_outside_between_resolve_and_open_fails_closed",
+        "tests/test_validation_gate.py::TestValidationGateAuditor::test_os_level_threaded_open_handle_replace_and_unlink_during_read[os_replace-FILE_CHANGED_DURING_READ]",
+        "tests/test_validation_gate.py::TestValidationGateAuditor::test_os_level_threaded_open_handle_replace_and_unlink_during_read[os_unlink-MISSING_FILE]",
+        "tests/test_validation_gate.py::TestValidationGateAuditor::test_relative_symlink_escape_is_invalid_path",
+        "tests/test_validation_gate.py::TestValidationGateAuditor::test_directory_rename_race_before_open_and_during_read[during_read_move_out-MISSING_FILE]",
+        "tests/test_validation_gate.py::TestValidationGateAuditor::test_directory_rename_w3_w4_before_first_byte_mid_chunk_and_double_rename[w3_rename_before_first_byte]",
+        "tests/test_validation_gate.py::TestValidationGateAuditor::test_directory_rename_w3_w4_before_first_byte_mid_chunk_and_double_rename[w4_rename_mid_chunk]",
+        "tests/test_validation_gate.py::TestValidationGateAuditor::test_directory_rename_w3_w4_before_first_byte_mid_chunk_and_double_rename[w3_w4_double_rename_out_and_back]"
+      ],
+      "raw_log_path": "C:\\Users\\Admin\\.gemini\\antigravity\\brain\\86e9e1b1-4916-4007-9190-84e742284f02\\scratch\\regression_20261208\\broad_regression.log",
+      "raw_log_sha256": "c55e92372e8815952459259955e08c9437d04cb03c70b7ce82a861aabbf4bb89",
+      "status": "PARTIAL_WITH_FAILURES"
+    }
+  },
+  "overall_regression_verdict": "PARTIAL"
+}
