@@ -7,6 +7,7 @@ Kiểm tra:
 4. Reconnect camera xóa trạng thái track cũ mà không làm gián đoạn camera khác.
 5. Định dạng DetectionBox sau khi qua pipeline tương thích hoàn toàn với Dashboard.
 """
+import threading
 import unittest
 from unittest.mock import MagicMock
 import numpy as np
@@ -49,6 +50,70 @@ class TestCameraTrackerIsolation(unittest.TestCase):
             event_db=self.mock_event_db,
             settings=self.settings,
         )
+
+    def test_stopping_camera_interrupts_only_its_pending_inference(self):
+        pending = {name: threading.Event() for name in ("retired", "active")}
+        lock = threading.Lock()
+
+        class WaitWitness:
+            def acquire(self, *args, **kwargs):
+                caller = threading.current_thread().name
+                if caller in pending:
+                    pending[caller].set()
+                return lock.acquire(*args, **kwargs)
+
+            def release(self):
+                lock.release()
+
+        ran_prediction = threading.Event()
+        submitted_frames = []
+
+        def predict(frame, **_):
+            submitted_frames.append(int(frame[0, 0, 0]))
+            ran_prediction.set()
+            return []
+
+        detector = SharedFireSmokeDetector.__new__(SharedFireSmokeDetector)
+        detector.model_loaded = True
+        detector.model = MagicMock()
+        detector.model.predict.side_effect = predict
+        detector.infer_lock = WaitWitness()
+        detector.conf_threshold = 0.35
+        detector.imgsz = 640
+        detector.device = "cpu"
+        detector.use_half = False
+        retired, active = self.worker1, self.worker2
+        workers = ((retired, "retired", 1), (active, "active", 2))
+        threads = []
+        try:
+            with lock:
+                for worker, name, value in workers:
+                    worker.detector = detector
+                    worker.running = True
+                    worker.status = "CONNECTED"
+                    worker.latest_raw_bgr = np.full((32, 32, 3), value, dtype=np.uint8)
+                    worker.frame_count = 1
+                    worker.infer_event.set()
+                    thread = threading.Thread(target=worker._infer_loop, name=name)
+                    worker.infer_thread = thread
+                    threads.append(thread)
+                    thread.start()
+
+                for event in pending.values():
+                    self.assertTrue(event.wait(timeout=3), "Camera did not reach the shared model lock")
+
+                retired.stop()
+                self.assertFalse(threads[0].is_alive())
+                self.assertIsNone(retired.infer_thread)
+                self.assertEqual(retired.status, "DISCONNECTED")
+                self.assertTrue(threads[1].is_alive())
+                self.assertFalse(ran_prediction.is_set())
+
+            self.assertTrue(ran_prediction.wait(timeout=3), "Active camera must infer when the model lock opens")
+            self.assertEqual(submitted_frames, [2])
+        finally:
+            for worker, _, _ in workers:
+                worker.stop()
 
     def test_distinct_tracker_and_feature_instances(self):
         """1. Kiểm tra hai worker không trỏ tới cùng một instance tracker hoặc extractor."""

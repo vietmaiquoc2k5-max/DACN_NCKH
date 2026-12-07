@@ -1,0 +1,33 @@
+{
+  "physical_counts": {
+    "train": 17221,
+    "val": 4700,
+    "test": 2153
+  },
+  "train_val_byte_groups": 2547,
+  "physical_other_cross_split_groups": 0,
+  "handoff_rows": 14956,
+  "handoff_cross_split_byte_groups": 0,
+  "handoff_mismatch_counts": {
+    "FAIL_MISMATCH": 26
+  },
+  "handoff_declared_scene_cross_split": [],
+  "handoff_source_sha_cross_split": [],
+  "handoff_source_sha_available_rows": 0,
+  "positive_events": 5,
+  "negative_videos": 13,
+  "error_cases": 60,
+  "error_sources": 17,
+  "media_checks": {
+    "VERIFIED": 78
+  },
+  "gate_sha256": "ccffb8a251e5d9b2f95a3b1a553d77c887c03e672df35042b6af87d3f2a2a61c",
+  "inputs": {
+    "runs\\audits\\week6\\validation_gt_review_worksheet.csv": "470e6110d784e90bf7a9eb537e9fa9709bf52eb8a673d5ebbf0d27759f8b8c2c",
+    "cohort12_ffmpeg_decode_audit.json": "17d276f6d004e72c23324dd0533a524b273e907dd1629a85b67f12c0300df563",
+    "cohort12_frame_count_audit_ledger.csv": "dcf9ffad378c82e21a54349aaff6a1357bb573da8ec870a75d392e2044c06ab0",
+    "datasets\\vn_dataset\\split_manifest.csv": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+    "handoff\\week5\\dataset_manifest.json": "b72e210b29724943bf762b1b17bbdf0d06ee077a3630061e58c4b593f07d2864",
+    "handoff\\week5\\manifests\\clean_dfire_manifest.json": "8ff32812724981b59d0f37d9d65a6260531eb3ed2c9c646a8046d1df2a0c6bc6"
+  }
+}

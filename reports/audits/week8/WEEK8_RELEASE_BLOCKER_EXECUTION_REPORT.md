@@ -1,0 +1,55 @@
+# FireWatch Week 8 · Thực thi xử lý blocker phát hành
+
+**03/12/2026, UTC+7 · Release BLOCKED · Scientific Gate BLOCKED, `phase_3_eligible=false`.** Lượt kiểm `execution_20261203_53bf2002`. RC là `53bf2002a06680c3696dad063b892d287c8a5935`. Workspace là `fix-4` tại `ebf228043e1b7049821c0fbbd5acc35f032df123`.
+
+| Hạng mục | Trạng thái | Kết quả và giới hạn |
+|---|---|---|
+| Provenance | **VERIFIED** | Xác nhận refs trên GitHub. 39 paths staged, hai diff và 6 protected inputs khớp snapshot Week 6. Xác minh 97/97 artifact của lượt triage trước. |
+| MediaMTX P0 | **VERIFIED exposure · BLOCKED closure** | Khóa từng có trong lịch sử. Staging TLS có receipt. Production rotation, old-key usage và history decision còn mở. |
+| RC regression | **TESTED · PASS targeted và nhóm camera/API** | 33 targeted, 9 camera và 4 API passed, các lượt có assertion đều exit 0. Lượt đầu có một module skip, đã chạy lại API thành công. Full suite **NOT_RUN**. |
+| GPU / MT5 | **VERIFIED môi trường · BLOCKED benchmark** | RTX 4050 có mặt. ORT thiếu CUDA EP. OpenVINO chỉ thấy CPU. Inference của backend native và benchmark mới **NOT_RUN**. |
+| Soak hai giờ | **BLOCKED** | V6 là snapshot RUNNING ở 346,2 giây, có interruption và elapsed cuối rỗng. |
+| Alert delivery | **PARTIAL · NOT_VERIFIED device** | V6 mock có ảnh FIRE/SMOKE. Chưa có API acceptance hoặc ảnh nhận trên thiết bị qua kênh thật. |
+| Git integration | **VERIFIED phân kỳ · NOT_RUN tích hợp** | Main 12 commit riêng, RC 3. Cần review chọn lọc và chạy regression candidate cuối. |
+| Audit và runbook | **IMPLEMENTED** | Scanner redacted, provenance, checklist P0, receipts, logs và SHA256 manifest. |
+| Release / research acceptance | **BLOCKED · ACCEPTED chưa có** | Gate false, OP **PROVISIONAL**. Phase 3 khoa học và ablation **NOT_RUN**. |
+
+[SHA256 manifest](../../../runs/week8_release_blockers/execution_20261203_53bf2002/artifact_sha256.tsv)
+
+## Provenance và thay đổi
+
+GitHub xác nhận main `ecd122bb78457f517f8189c6a81011d122296990` và RC `53bf2002a06680c3696dad063b892d287c8a5935`. Merge base `7d6cb0ac38006d9028e0ce0fdc85c8297f766916`. Snapshot đã kiểm branch, HEAD, worktree, status, untracked, staged và unstaged. SHA256 staged diff là `b3c7bf51f4274cde716861cfc0d3ca8166ac4da936d92f63c64d0b5783a21cec`. SHA256 unstaged diff là `e36a8e3ed503bf481405a86fa120601404bf315d5e6fc01c29e23e0d6e60fc6e`. Các file thay đổi trong lượt này là báo cáo và artifact ở thư mục run riêng. Diff mã nguồn và test gốc bằng không trong lượt này. [Provenance Git](../../../runs/week8_release_blockers/execution_20261203_53bf2002/git_provenance.txt) · [Kiểm cuối](../../../runs/week8_release_blockers/execution_20261203_53bf2002/post_execution_verification.json) · [Main](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/commit/ecd122bb78457f517f8189c6a81011d122296990) · [RC](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/commit/53bf2002a06680c3696dad063b892d287c8a5935)
+
+## P0 MediaMTX
+
+`KEY_EXPOSURE_CONFIRMED`. Scan exit 0 xác minh metadata PEM private key ở `auto.key`, commit `cfb69aac792921a7c5b3da54fefda0235065d8c2`. Commit còn reachable từ cả main và RC, `merge-base --is-ancestor` exit 0 mỗi bên. `git ls-tree` exit 0, path không có trong hai cây hiện tại. Scan kiểm 32.675 blob reachable, gồm 17.591 text, 14.982 binary bỏ qua và 102 vượt giới hạn 1 MiB. Có 62 tín hiệu lịch sử ngoài PEM đã xác nhận và 8 hit tĩnh ở checkout. Các tín hiệu heuristic cần owner phân loại. Scope gồm Git refs local, tracked/nonignored untracked và candidate config/secret bỏ qua bởi Git được nhận diện theo tên. Lịch sử inaccessible, binary và config production bên ngoài nằm ngoài scope. [Scan redacted](../../../runs/week8_release_blockers/execution_20261203_53bf2002/security_secret_scan_redacted.json) · [Lệnh và exit code](../../../runs/week8_release_blockers/execution_20261203_53bf2002/integration_and_exposure_commands.json) · [Giới hạn và loại consumer](../../../runs/week8_release_blockers/execution_20261203_53bf2002/rotation_readiness_checklist.md)
+
+V6 `W8V6-3643d511`, source `3643d51121bc0782f580735bf5271547ca09591c`, ghi TLS 1.3 loopback, key/cert match, fingerprint chứng thư mới khác cũ và hostname sai bị từ chối. SHA256 public cert và peer trùng. Receipt nguồn Git blob có SHA256 `126d2f782952755544f1dc1771d84fe7c002496cad139e4d3a628f976e935a06`; receipt ghi archive `W8V6-3643d511-1a436694`, 6 file xác minh tại V6, phê duyệt vẫn pending. Repo cho thấy các đường tích hợp có thể dùng credential, còn cấu hình hiệu dụng và trust của consumer production cần chủ dịch vụ cung cấp. Giữ `ROTATION_PENDING`, `OLD_KEY_USAGE NOT_VERIFIED`, `HISTORY_REMEDIATION_PENDING`, `RELEASE_SECURITY_BLOCKED`. [Đối chiếu V6](../../../runs/week8_release_blockers/execution_20261203_53bf2002/historical_v6_observations.json) · [Security incident V5/V6](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/53bf2002a06680c3696dad063b892d287c8a5935/deliverables/week8/validation/SECURITY_INCIDENT_CLOSURE_REPORT.md)
+
+## RC regression
+
+Các test chạy từ exact Git blobs của RC và root `conftest.py` trong thư mục cô lập. Lần đầu exit **4** do thiếu `python-dotenv`, chưa chạy assertion. Hai lần lấy dependency trong sandbox exit **1**. Bước tải công khai được cấp quyền, pin wheel `1.1.0` bằng SHA256 PyPI, cài riêng trong thư mục run và exit **0**. Retry đối chiếu lại 49 source hashes, giữ nguyên test, giới hạn env và thêm timeout dump. **33 passed, 0 skipped, exit 0**. Nhóm camera/API lượt đầu **9 passed, 1 module skip**, exit **0**. FastAPI, Starlette và Pydantic được bổ sung vào thư mục cô lập theo phiên bản trong hồ sơ QA RC. Chạy lại API được **4 passed, 0 skipped, exit 0**, kèm một cảnh báo deprecation của Pydantic. Full suite **NOT_RUN** vì host chưa đạt điều kiện CRLF/FFprobe và fixture ký chưa được phép. [Lệnh, exit code và logs](../../../runs/week8_release_blockers/execution_20261203_53bf2002/regression_commands_and_exit_codes.txt) · [Targeted receipt](../../../runs/week8_release_blockers/execution_20261203_53bf2002/rc_targeted_retry_receipt.json) · [Integration receipt](../../../runs/week8_release_blockers/execution_20261203_53bf2002/rc_integration_receipt.json) · [API retry receipt](../../../runs/week8_release_blockers/execution_20261203_53bf2002/rc_api_retry_receipt.json) · [Wheel PyPI](https://pypi.org/project/python-dotenv/1.1.0/#files)
+
+`W8V4-20261130-7d6cb0ac` ghi 741 passed, 5 skipped, 4 deselected, exit 0 trên base `7d6cb0ac…` kèm patch. Biên nhận đó thuộc candidate cũ. [Nguồn RC historical report](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/53bf2002a06680c3696dad063b892d287c8a5935/deliverables/week8/validation/RC_POST_FIX_RESULTS.json)
+
+## GPU, soak và alert
+
+| Host / lượt | Camera 1–4 (FPS) | Thấp nhất / tổng | Queue max và drops | Latency p50/p95 |
+|---|---|---|---|---|
+| RTX 4050 hiện tại | Chưa đo | N/A | N/A | N/A |
+| V6 RTX 3060, 12,219 s | 8,757 / 5,811 / 5,565 / 7,038 | 5,565 / 27,171 | 1 mỗi luồng, 77 / 115 / 115 / 96 drops | 16 / 31 ms |
+| V6 RTX 3060, 12,234 s | 8,337 / 4,823 / 5,395 / 6,294 | 4,823 / 24,849 | 1 mỗi luồng, 82 / 125 / 118 / 106 drops | 16 / 31 ms |
+
+Điều kiện hiện tại đã probe exit 0. RTX 4050 Laptop 6.141 MiB, driver 617.42, PyTorch 2.5.1+cu121, CUDA 12.1, cuDNN `90100`. ORT 1.20.1 có Azure/CPU EP, thư mục DLL không có CUDA provider. OpenVINO 2024.6 chỉ liệt kê CPU; GPU plugin của bản này dành cho Intel GPU. Không có số FPS hiện tại. MLOps cần runtime CUDA EP tương thích trên host/venv được duyệt rồi ghi profile xác nhận GPU thực sự xử lý graph trước khi chạy bốn luồng với model/config/input/warm-up/thời lượng đã pin, CPU fallback tắt và báo từng camera theo 15 FPS. Nếu kiểm OpenVINO GPU, cần host Intel GPU được hỗ trợ và xác minh device thực thi. [Probe và lệnh](../../../runs/week8_release_blockers/execution_20261203_53bf2002/gpu_environment.json) · [ORT CUDA](https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html) · [OpenVINO GPU](https://docs.openvino.ai/2024/openvino-workflow/running-inference/inference-devices-and-modes/gpu-device.html)
+
+V6 benchmark dùng CUDA RTSP, warm-up ít nhất ba frame hoàn tất mỗi luồng, latency lấy mẫu latest-frame. CPU tiến trình hai lượt khoảng 45,74% / 46,99%, RSS peak 1.891.201.024 / 1.895.051.264 byte, GPU/VRAM samples có trong receipt. Checkpoint SHA256 `b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f`. ONNX SHA256 `4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18`. Lượt V6 thấp hơn 15 FPS trên từng luồng và thuộc phần cứng RTX 3060. [V6 receipt và hash nguồn](../../../runs/week8_release_blockers/execution_20261203_53bf2002/historical_v6_observations.json)
+
+Soak V6 có một interruption được ghi, elapsed cuối `null`, thiếu biên nhận 7.200 giây liên tục và timeline hoàn chỉnh cho reconnect, disconnect, timeout, drop/queue, worker, CPU/RAM/VRAM và DB. Telegram FIRE/SMOKE chỉ `LOCAL_MOCK_ONLY`, ảnh khớp byte trong mock, cả hai `phone_received_at=null`. Telegram/email thật **NOT_RUN**. Cần operator cung cấp run ID và receipt soak hoàn tất, cùng test destination được duyệt, biên nhận `API_ACCEPTED` và `DEVICE_RECEIVED` có ảnh. Nếu delivery `AMBIGUOUS`, đối chiếu message ID/receipt trước khi quyết định gửi lại. [Quan sát V6](../../../runs/week8_release_blockers/execution_20261203_53bf2002/historical_v6_observations.json)
+
+## Scientific Gate và việc cần chủ thể có quyền
+
+- **Research owner và reviewer** cần consensus 5/5, xác minh 13 video âm tính và 18.000 giây exposure có inference coverage, đối chiếu source/version cho 26 D-Fire SHA mismatch và xác minh split independence. Snapshot bảo vệ còn **0/5, 0/13 và 0/18.000 giây**, OP **PROVISIONAL**, official FAR thiếu denominator hợp lệ. [Triage Week 6](../week6/WEEK6_FINAL_BLOCKER_TRIAGE.md) · [D-Fire ledger](../week6/blocker_closure_evidence_20261203/dfire_handoff_sha_reconciliation.csv)
+- **QA** cần host cô lập có FFmpeg/ffprobe và Git/MSYS IPC. Lượt Week 6 gốc exit 1, hai CRLF subtest dừng ở Git clone exit 128 do Win32 error 5 trước assertion 35 dòng/SHA. Chạy lại chính test gốc tại host đủ quyền. OpenSSH 20 collected, fixture ký **NOT_RUN**. Cần cấp quyền rõ ràng cho subprocess, symlink và Ed25519 disposable fixture của `tests/test_week6_cohort.py`. Trust policy thật và chữ ký thuộc thẩm quyền riêng. [CRLF command](../../../runs/week6_final_blocker_triage/triage_20261203_ebf22804/crlf_original.command.txt) · [OpenSSH collection](../../../runs/week6_final_blocker_triage/triage_20261203_ebf22804/ssh_collect.stdout.log)
+- **PKI, quản trị MediaMTX và security owner** cần hoàn tất checklist P0, cung cấp inventory production, receipt tiêu thụ trust/mount mới và bằng chứng khóa cũ đã vô hiệu hóa. Chủ repo ghi quyết định xử lý lịch sử. [Checklist P0](../../../runs/week8_release_blockers/execution_20261203_53bf2002/rotation_readiness_checklist.md)
+- **Chủ repo và release owner** cần review 25 paths trùng, chọn nội dung tích hợp sau phê duyệt, chạy regression trên candidate cuối và nghiệm thu riêng khi bằng chứng đầy đủ. [Git integration readiness](../../../runs/week8_release_blockers/execution_20261203_53bf2002/git_integration_readiness.md)
+

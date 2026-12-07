@@ -1,0 +1,1626 @@
+{
+  "scope": "LIMITED_NATIVE_PTS_PROBES_NOT_FULL_DECODE",
+  "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+  "tool_sha256": "3256173f3f8bffd7df12227c68adf68025edb1832273a9530688a7bb1ed8edec",
+  "videos": {
+    "POS_07": {
+      "source": "datasets/negative_videos/VN_POS_07.mp4",
+      "media_sha256_from_intake": "60d119f204a1da65f641e46d5774c5452711e0d1d0f5977fe41622a6ff5339e7",
+      "start": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "0.000000",
+          "-i",
+          "datasets/negative_videos/VN_POS_07.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 0,
+            "pts_s": 0.0
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 512,
+            "pts_s": 0.04
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 1024,
+            "pts_s": 0.08
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      },
+      "near_historical_end": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "73.630000",
+          "-i",
+          "datasets/negative_videos/VN_POS_07.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 942592,
+            "pts_s": 73.64
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 943104,
+            "pts_s": 73.68
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 943616,
+            "pts_s": 73.72
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      }
+    },
+    "POS_08": {
+      "source": "datasets/negative_videos/VN_POS_08.mp4",
+      "media_sha256_from_intake": "ecdccc494555a09ae60bedfd4fe67100be90446316fe083a914ac4ff4a654870",
+      "start": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "0.000000",
+          "-i",
+          "datasets/negative_videos/VN_POS_08.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 0,
+            "pts_s": 0.0
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 3804,
+            "pts_s": 0.0422667
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 6803,
+            "pts_s": 0.0755889
+          }
+        ],
+        "time_base": "1/90000",
+        "stderr_on_failure": null
+      },
+      "near_historical_end": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "10.456089",
+          "-i",
+          "datasets/negative_videos/VN_POS_08.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 942557,
+            "pts_s": 10.472856
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 945556,
+            "pts_s": 10.506178
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 948555,
+            "pts_s": 10.5395
+          }
+        ],
+        "time_base": "1/90000",
+        "stderr_on_failure": null
+      }
+    },
+    "POS_17": {
+      "source": "datasets/negative_videos/VN_POS_17.mp4",
+      "media_sha256_from_intake": "12b0557237d1f68acf667f8574011b4ff542d3241305fd4efab8d06bf541408e",
+      "start": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "0.000000",
+          "-i",
+          "datasets/negative_videos/VN_POS_17.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 0,
+            "pts_s": 0.0
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 512,
+            "pts_s": 0.04
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 1024,
+            "pts_s": 0.08
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      },
+      "near_historical_end": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "1500.190000",
+          "-i",
+          "datasets/negative_videos/VN_POS_17.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 19202560,
+            "pts_s": 1500.2
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 19203072,
+            "pts_s": 1500.24
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 19203584,
+            "pts_s": 1500.28
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      }
+    },
+    "POS_18": {
+      "source": "datasets/negative_videos/VN_POS_18.mp4",
+      "media_sha256_from_intake": "beb07e78c7e95e21530f6b64018ef6538935b4d1b9709ed0bb108e558eea303f",
+      "start": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "0.000000",
+          "-i",
+          "datasets/negative_videos/VN_POS_18.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 0,
+            "pts_s": 0.0
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 512,
+            "pts_s": 0.0333333
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 1024,
+            "pts_s": 0.0666667
+          }
+        ],
+        "time_base": "1/15360",
+        "stderr_on_failure": null
+      },
+      "near_historical_end": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "4424.750000",
+          "-i",
+          "datasets/negative_videos/VN_POS_18.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 67964416,
+            "pts_s": 4424.766667
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 67964928,
+            "pts_s": 4424.8
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 67965440,
+            "pts_s": 4424.833333
+          }
+        ],
+        "time_base": "1/15360",
+        "stderr_on_failure": null
+      }
+    },
+    "VN_NEG_03": {
+      "source": "datasets/negative_videos/VN_NEG_03.mp4",
+      "media_sha256_from_intake": "25fda9ea2b1ca96ca51b74fa34b6b75e67ffb06daa0fc0cb4f7eeb1f840e6b94",
+      "start": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "0.000000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_03.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 0,
+            "pts_s": 0.0
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 512,
+            "pts_s": 0.0333333
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 1024,
+            "pts_s": 0.0666667
+          }
+        ],
+        "time_base": "1/15360",
+        "stderr_on_failure": null
+      },
+      "near_historical_end": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "34.850000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_03.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 535552,
+            "pts_s": 34.866667
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 536064,
+            "pts_s": 34.9
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 536576,
+            "pts_s": 34.933333
+          }
+        ],
+        "time_base": "1/15360",
+        "stderr_on_failure": null
+      }
+    },
+    "VN_NEG_42": {
+      "source": "datasets/negative_videos/VN_NEG_42.mp4",
+      "media_sha256_from_intake": "0ee3d9e16ed5eaedbdbc47afb5f2f3d954e1c154a31ee8f96ffd7c5995655bb6",
+      "start": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "0.000000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_42.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 512,
+            "pts_s": 0.04
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 1024,
+            "pts_s": 0.08
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 1536,
+            "pts_s": 0.12
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      },
+      "near_historical_end": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "321.270000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_42.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 4112384,
+            "pts_s": 321.28
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 4112896,
+            "pts_s": 321.32
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 4113408,
+            "pts_s": 321.36
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      }
+    },
+    "VN_NEG_43": {
+      "source": "datasets/negative_videos/VN_NEG_43.mp4",
+      "media_sha256_from_intake": "b2eb931d53b51f412a7eb40714d193715399fe486fc4343c6dc3603265607ad4",
+      "start": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "0.000000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_43.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 512,
+            "pts_s": 0.0333333
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 1024,
+            "pts_s": 0.0666667
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 1536,
+            "pts_s": 0.1
+          }
+        ],
+        "time_base": "1/15360",
+        "stderr_on_failure": null
+      },
+      "near_historical_end": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "48.450000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_43.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 744448,
+            "pts_s": 48.466667
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 744960,
+            "pts_s": 48.5
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 745472,
+            "pts_s": 48.533333
+          }
+        ],
+        "time_base": "1/15360",
+        "stderr_on_failure": null
+      }
+    },
+    "VN_NEG_44": {
+      "source": "datasets/negative_videos/VN_NEG_44.mp4",
+      "media_sha256_from_intake": "f258e18b51540801e26ac2e8053aa92a34db8c8daf66ae16f965db83d53bcc4e",
+      "start": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "0.000000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_44.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 512,
+            "pts_s": 0.04
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 1024,
+            "pts_s": 0.08
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 1536,
+            "pts_s": 0.12
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      },
+      "near_historical_end": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "321.750000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_44.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 4118528,
+            "pts_s": 321.76
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 4119040,
+            "pts_s": 321.8
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 4119552,
+            "pts_s": 321.84
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      }
+    },
+    "VN_NEG_45": {
+      "source": "datasets/negative_videos/VN_NEG_45.mp4",
+      "media_sha256_from_intake": "0e6a343c81cea59e54551cee61d30df97d921b9e9c98cf674db91fea57649c28",
+      "start": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "0.000000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_45.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 512,
+            "pts_s": 0.04
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 1024,
+            "pts_s": 0.08
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 1536,
+            "pts_s": 0.12
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      },
+      "near_historical_end": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "187.550000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_45.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 2400768,
+            "pts_s": 187.56
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 2401280,
+            "pts_s": 187.6
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 2401792,
+            "pts_s": 187.64
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      }
+    },
+    "VN_NEG_46": {
+      "source": "datasets/negative_videos/VN_NEG_46.mp4",
+      "media_sha256_from_intake": "346db12914a5f2d51b8681bd33fb494f6f54e84543f071ac281e674d91f65b22",
+      "start": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "0.000000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_46.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 512,
+            "pts_s": 0.04
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 1024,
+            "pts_s": 0.08
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 1536,
+            "pts_s": 0.12
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      },
+      "near_historical_end": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "432.110000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_46.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 5531136,
+            "pts_s": 432.12
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 5531648,
+            "pts_s": 432.16
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 5532160,
+            "pts_s": 432.2
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      }
+    },
+    "VN_NEG_47": {
+      "source": "datasets/negative_videos/VN_NEG_47.mp4",
+      "media_sha256_from_intake": "3b6f4e6cda8b6662072408828e020dc9818f76f394a613e5f810b54f120e9bad",
+      "start": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "0.000000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_47.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 512,
+            "pts_s": 0.0333333
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 1024,
+            "pts_s": 0.0666667
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 1536,
+            "pts_s": 0.1
+          }
+        ],
+        "time_base": "1/15360",
+        "stderr_on_failure": null
+      },
+      "near_historical_end": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "3286.520000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_47.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 50481152,
+            "pts_s": 3286.533333
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 50481664,
+            "pts_s": 3286.566667
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 50482176,
+            "pts_s": 3286.6
+          }
+        ],
+        "time_base": "1/15360",
+        "stderr_on_failure": null
+      }
+    },
+    "VN_NEG_48": {
+      "source": "datasets/negative_videos/VN_NEG_48.mp4",
+      "media_sha256_from_intake": "d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942",
+      "start": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "0.000000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_48.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 512,
+            "pts_s": 0.0333333
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 1024,
+            "pts_s": 0.0666667
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 1536,
+            "pts_s": 0.1
+          }
+        ],
+        "time_base": "1/15360",
+        "stderr_on_failure": null
+      }
+    },
+    "VN_NEG_49": {
+      "source": "datasets/negative_videos/VN_NEG_49.mp4",
+      "media_sha256_from_intake": "e0a2599f06c7a9774a1ff391b38828e09d36464d58fe8131eb35a27cfaf75b74",
+      "start": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "0.000000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_49.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 512,
+            "pts_s": 0.04
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 1024,
+            "pts_s": 0.08
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 1536,
+            "pts_s": 0.12
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      },
+      "near_historical_end": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "52.710000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_49.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 674816,
+            "pts_s": 52.72
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 675328,
+            "pts_s": 52.76
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 675840,
+            "pts_s": 52.8
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      }
+    },
+    "VN_NEG_50": {
+      "source": "datasets/negative_videos/VN_NEG_50.mp4",
+      "media_sha256_from_intake": "712ab0b474690b047bca2bfc83c30d405f76374dd0add83259ec45145bc9f361",
+      "start": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "0.000000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_50.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 512,
+            "pts_s": 0.04
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 1024,
+            "pts_s": 0.08
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 1536,
+            "pts_s": 0.12
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      },
+      "near_historical_end": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "131.950000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_50.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 1689088,
+            "pts_s": 131.96
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 1689600,
+            "pts_s": 132.0
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 1690112,
+            "pts_s": 132.04
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      }
+    },
+    "VN_NEG_51": {
+      "source": "datasets/negative_videos/VN_NEG_51.mp4",
+      "media_sha256_from_intake": "90c0a880490c9c7219c366355ef46603c219db3c8479d070975d5029d8297339",
+      "start": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "0.000000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_51.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 512,
+            "pts_s": 0.04
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 1024,
+            "pts_s": 0.08
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 1536,
+            "pts_s": 0.12
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      },
+      "near_historical_end": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "67.230000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_51.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 860672,
+            "pts_s": 67.24
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 861184,
+            "pts_s": 67.28
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 861696,
+            "pts_s": 67.32
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      }
+    },
+    "VN_NEG_52": {
+      "source": "datasets/negative_videos/VN_NEG_52.mp4",
+      "media_sha256_from_intake": "273294e4a2c3e2c8ec5902b4c5848e45b7b2a74d3f0079516ac3b68ca44fc160",
+      "start": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "0.000000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_52.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 512,
+            "pts_s": 0.04
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 1024,
+            "pts_s": 0.08
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 1536,
+            "pts_s": 0.12
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      },
+      "near_historical_end": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "84.670000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_52.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 1083904,
+            "pts_s": 84.68
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 1084416,
+            "pts_s": 84.72
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 1084928,
+            "pts_s": 84.76
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      }
+    },
+    "VN_NEG_53": {
+      "source": "datasets/negative_videos/VN_NEG_53.mp4",
+      "media_sha256_from_intake": "2c1a0dababe5a006d657d40b28ddc526f0d8e21da28027f4fd944594241ffadb",
+      "start": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "0.000000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_53.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 512,
+            "pts_s": 0.04
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 1024,
+            "pts_s": 0.08
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 1536,
+            "pts_s": 0.12
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      },
+      "near_historical_end": {
+        "command": [
+          ".venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+          "-nostdin",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-xerror",
+          "-threads",
+          "1",
+          "-copyts",
+          "-ss",
+          "74.830000",
+          "-i",
+          "datasets/negative_videos/VN_NEG_53.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "showinfo",
+          "-frames:v",
+          "2",
+          "-f",
+          "null",
+          "NUL"
+        ],
+        "exit": 0,
+        "frames": [
+          {
+            "index_in_probe": 0,
+            "pts_tick": 957952,
+            "pts_s": 74.84
+          },
+          {
+            "index_in_probe": 1,
+            "pts_tick": 958464,
+            "pts_s": 74.88
+          },
+          {
+            "index_in_probe": 2,
+            "pts_tick": 958976,
+            "pts_s": 74.92
+          }
+        ],
+        "time_base": "1/12800",
+        "stderr_on_failure": null
+      }
+    }
+  }
+}

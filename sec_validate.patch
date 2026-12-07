@@ -1,0 +1,1329 @@
+diff --git a/scripts/validate_week6_gate.py b/scripts/validate_week6_gate.py
+index a0ab6f99..d6c30cfb 100644
+--- a/scripts/validate_week6_gate.py
++++ b/scripts/validate_week6_gate.py
+@@ -22,11 +22,14 @@ from __future__ import annotations
+ import argparse
+ import csv
+ import datetime
++import errno
+ import hashlib
+ import json
+ import logging
++import math
+ import os
+ import re
++import stat
+ import subprocess
+ import tempfile
+ from dataclasses import asdict, dataclass
+@@ -34,6 +37,7 @@ from pathlib import Path
+ from typing import Any
+ 
+ import cv2
++import yaml
+ 
+ ROOT = Path(__file__).resolve().parent.parent
+ 
+@@ -63,6 +67,379 @@ SOP_ONSET_TOLERANCE_SEC = 0.5
+ TARGET_FAR_EXPOSURE_SEC = 18000.0  # 5.0 hours required by De Cuong NCKH
+ 
+ 
++class ValidationInputError(ValueError):
++    """Input failure with machine-readable provenance and location."""
++
++    def __init__(self, code: str, path: Path | str, *, row: int | None = None,
++                 field: str | None = None, detail: str = "") -> None:
++        self.issue = {
++            "code": code,
++            "file": str(path),
++            "row": row,
++            "field": field,
++            "detail": detail,
++        }
++        location = f" row={row}" if row is not None else ""
++        location += f" field={field}" if field else ""
++        super().__init__(f"{code}:{location} {detail}".strip())
++
++
++def load_approved_dataset_root(repo_root: Path) -> Path:
++    """Load the sole configured negative media root; never fall back implicitly."""
++    if not isinstance(repo_root, Path):
++        raise ValidationInputError(
++            "DATASET_ROOT_INVALID", str(repo_root),
++            detail="repo_root must be a Path",
++        )
++    config_path = repo_root / "configs" / "negative_video_ingestion.yaml"
++    try:
++        resolved_repo = repo_root.resolve(strict=True)
++        resolved_config = config_path.resolve(strict=True)
++        resolved_config.relative_to(resolved_repo)
++        with resolved_config.open("r", encoding="utf-8", errors="strict") as stream:
++            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
++                raise ValidationInputError("DATASET_ROOT_CONFIG_INVALID", config_path)
++            config = yaml.safe_load(stream)
++    except FileNotFoundError as exc:
++        raise ValidationInputError("DATASET_ROOT_CONFIG_MISSING", config_path) from exc
++    except ValidationInputError:
++        raise
++    except (OSError, RuntimeError, ValueError, UnicodeError, yaml.YAMLError) as exc:
++        raise ValidationInputError("DATASET_ROOT_CONFIG_UNREADABLE", config_path, detail=str(exc)) from exc
++    storage = config.get("storage") if isinstance(config, dict) else None
++    value = storage.get("negative_videos_dir") if isinstance(storage, dict) else None
++    if not isinstance(value, str) or not value.strip():
++        raise ValidationInputError("DATASET_ROOT_NOT_CONFIGURED", config_path, field="storage.negative_videos_dir")
++    configured = Path(value.strip())
++    if configured.is_absolute() or ".." in configured.parts:
++        raise ValidationInputError("DATASET_ROOT_INVALID", config_path, field="storage.negative_videos_dir")
++    try:
++        root = (resolved_repo / configured).resolve(strict=True)
++        root.relative_to(resolved_repo)
++        is_dir = root.is_dir()
++    except (OSError, RuntimeError, ValueError) as exc:
++        raise ValidationInputError("DATASET_ROOT_INVALID", config_path,
++                                   field="storage.negative_videos_dir", detail=str(exc)) from exc
++    if not is_dir:
++        raise ValidationInputError("DATASET_ROOT_INVALID", config_path,
++                                   field="storage.negative_videos_dir", detail="configured root is not a directory")
++    return root
++
++
++class _NotRegularMediaFileError(OSError):
++    """Raised when a media path or opened descriptor is not a regular file."""
++
++
++def _media_platform_name() -> str:
++    return os.name
++
++
++def _supports_dir_fd_open() -> bool:
++    return os.open in os.supports_dir_fd
++
++
++def _classify_media_oserror(exc: OSError, *, default_status: str) -> dict[str, Any]:
++    """Map structured OS errno codes to fail-closed media verification results."""
++    err_no = getattr(exc, "errno", None)
++    if err_no == errno.ELOOP:
++        return {"status": "INVALID_PATH", "sha256": None, "error": "INVALID_PATH"}
++    if err_no == errno.ENOENT:
++        return {"status": "MISSING_FILE", "sha256": None, "error": "MISSING_FILE"}
++    if err_no in (errno.EACCES, errno.EPERM):
++        return {"status": "UNREADABLE_FILE", "sha256": None, "error": "UNREADABLE_FILE"}
++    if err_no == errno.EISDIR:
++        return {"status": "INVALID_PATH", "sha256": None, "error": "NOT_REGULAR_FILE"}
++    if err_no == errno.ENOTDIR:
++        return {"status": "INVALID_PATH", "sha256": None, "error": "INVALID_PATH"}
++    return {"status": default_status, "sha256": None, "error": default_status}
++
++
++def _close_fd_safely(fd: int) -> None:
++    """Close an OS file descriptor during error cleanup without masking the original error."""
++    try:
++        os.close(fd)
++    except OSError as close_exc:
++        if getattr(close_exc, "errno", None) != errno.EBADF:
++            LOG.warning("Failed to close media fd %s during cleanup: %s", fd, close_exc)
++
++
++def _open_media_file(path: Path, approved_root: Path | None = None):
++    """Open a media file for binary hashing under Direction 1 (open-time containment + OS boundary).
++
++    Security model distinction:
++    - Open-time containment (POSIX): pins ``approved_root`` with
++      ``O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC`` and traverses every relative
++      path component via ``os.open(..., dir_fd=...)`` with ``O_NOFOLLOW | O_DIRECTORY``
++      on intermediate directories and ``O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC`` on the leaf.
++      Refuses insecure fallback if ``approved_root``, ``O_NOFOLLOW``, ``O_DIRECTORY``,
++      or ``dir_fd`` support is unavailable (raises ``ENOTSUP``).
++      Note: ``openat2`` is intentionally not used until syscall behavior is explicitly
++      analyzed and kernel-tested; step-by-step ``dir_fd`` traversal blocks leaf and
++      parent-directory symlink swaps at syscall time, while concurrent ``rename(2)`` of
++      an already-opened intermediate directory is caught before hashing by pre-read
++      re-resolution/identity checks.
++    - Read-time integrity vs. continuous read-time containment / immutable snapshot:
++      once a file descriptor is open, neither ``openat`` nor ``O_NOFOLLOW`` prevents a
++      concurrent writer with write/rename privileges in ``approved_root`` from moving a
++      directory out during hashing (W3/W4) or performing a same-inode double-rename.
++      Continuous read-time containment requires an external OS/filesystem write/rename
++      boundary (e.g., dedicated read-only volume/ACL with no concurrent writers; note
++      that ``statvfs(ST_RDONLY)`` alone is not sole proof that no writer exists on
++      another mount or namespace).
++    - Windows (``nt``): lacks POSIX ``dir_fd`` and ``O_NOFOLLOW``; performs best-effort
++      ``os.lstat`` checks on ``approved_root``, intermediate directories, and leaf
++      before ``os.open(..., O_RDONLY | O_BINARY)`` + ``os.fstat(fd)``. Does NOT provide
++      POSIX ``dir_fd``/``O_NOFOLLOW`` or atomic snapshot guarantees.
++    - Other platforms: fails closed with ``ENOTSUP`` without falling back.
++    """
++    platform_name = _media_platform_name()
++    raw_path = os.fspath(path)
++
++    if platform_name == "posix":
++        o_nofollow = getattr(os, "O_NOFOLLOW", None)
++        o_directory = getattr(os, "O_DIRECTORY", None)
++        if (approved_root is None
++                or o_nofollow is None
++                or o_directory is None
++                or not _supports_dir_fd_open()):
++            raise OSError(
++                errno.ENOTSUP,
++                "approved_root, O_NOFOLLOW, O_DIRECTORY, and dir_fd support are required "
++                "for safe POSIX media open; refusing insecure fallback",
++                raw_path,
++            )
++        rel_parts = path.relative_to(approved_root).parts
++        if not rel_parts:
++            raise _NotRegularMediaFileError(errno.EISDIR, "target resolves to approved_root", raw_path)
++        for part in rel_parts:
++            if not part or part in (".", "..") or "/" in part or "\\" in part:
++                raise ValueError(f"invalid relative path component: {part!r}")
++
++        o_cloexec = getattr(os, "O_CLOEXEC", 0)
++        o_nonblock = getattr(os, "O_NONBLOCK", 0)
++        root_flags = os.O_RDONLY | o_directory | o_nofollow | o_cloexec
++        dir_flags = os.O_RDONLY | o_directory | o_nofollow | o_cloexec
++        leaf_flags = os.O_RDONLY | o_nofollow | o_nonblock | o_cloexec
++
++        cur_fd: int | None = None
++        try:
++            cur_fd = os.open(os.fspath(approved_root), root_flags)
++            root_info = os.fstat(cur_fd)
++            if not stat.S_ISDIR(root_info.st_mode):
++                raise OSError(errno.ENOTDIR, "approved_root is not a directory", os.fspath(approved_root))
++            for dirname in rel_parts[:-1]:
++                next_fd = os.open(dirname, dir_flags, dir_fd=cur_fd)
++                old_fd = cur_fd
++                cur_fd = next_fd
++                _close_fd_safely(old_fd)
++            fd = os.open(rel_parts[-1], leaf_flags, dir_fd=cur_fd)
++        finally:
++            if cur_fd is not None:
++                _close_fd_safely(cur_fd)
++
++    elif platform_name == "nt":
++        if approved_root is not None:
++            root_info = os.lstat(os.fspath(approved_root))
++            if stat.S_ISLNK(root_info.st_mode):
++                raise OSError(errno.ELOOP, "approved_root symbolic link refused on media open", os.fspath(approved_root))
++            if not stat.S_ISDIR(root_info.st_mode):
++                raise OSError(errno.ENOTDIR, "approved_root is not a directory", os.fspath(approved_root))
++            rel_parts = path.relative_to(approved_root).parts
++            if not rel_parts:
++                raise _NotRegularMediaFileError(errno.EISDIR, "target resolves to approved_root", raw_path)
++            probe = approved_root
++            for dirname in rel_parts[:-1]:
++                probe = probe / dirname
++                dir_info = os.lstat(os.fspath(probe))
++                if stat.S_ISLNK(dir_info.st_mode):
++                    raise OSError(errno.ELOOP, "parent directory symbolic link refused on media open", os.fspath(probe))
++                if not stat.S_ISDIR(dir_info.st_mode):
++                    raise OSError(errno.ENOTDIR, "parent path is not a directory", os.fspath(probe))
++        link_info = os.lstat(raw_path)
++        if stat.S_ISLNK(link_info.st_mode):
++            raise OSError(errno.ELOOP, "symbolic link refused on media open", raw_path)
++        if not stat.S_ISREG(link_info.st_mode):
++            raise _NotRegularMediaFileError(errno.EINVAL, "not a regular file", raw_path)
++        flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
++        fd = os.open(raw_path, flags)
++
++    else:
++        raise OSError(
++            errno.ENOTSUP,
++            f"safe no-follow media open is unsupported on platform '{platform_name}'",
++            raw_path,
++        )
++
++    stream_fd_owned = False
++    try:
++        fd_stat = os.fstat(fd)
++        if not stat.S_ISREG(fd_stat.st_mode):
++            raise _NotRegularMediaFileError(errno.EINVAL, "not a regular file", raw_path)
++        stream = os.fdopen(fd, "rb")
++        stream_fd_owned = True
++        return stream
++    except BaseException:
++        if not stream_fd_owned:
++            _close_fd_safely(fd)
++        raise
++
++
++def _open_negative_manifest(path: Path):
++    return path.open("r", encoding="utf-8", errors="strict", newline="")
++
++
++def _resolve_media_path(path: Path) -> Path:
++    return path.resolve(strict=True)
++
++
++def _stat_media_path(path: Path) -> os.stat_result:
++    return path.stat()
++
++
++def _sha256_stream(stream) -> str:
++    digest = hashlib.sha256()
++    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
++        digest.update(chunk)
++    return digest.hexdigest()
++
++
++def verify_media_sha256(file_path: str, approved_root: Path,
++                        sha_actual: str, sha_expected: str,
++                        repo_root: Path = ROOT) -> dict[str, Any]:
++    """Resolve under one approved root and hash one opened regular-file handle.
++
++    Threat-model boundary (Direction 1 — open-time containment + OS permission boundary):
++    - Open-time containment: checks ``approved_root`` symlink/identity and delegates
++      opening to ``_open_media_file(resolved, root)`` (POSIX ``dir_fd`` + ``O_NOFOLLOW``
++      + ``O_DIRECTORY``; Windows best-effort ``lstat`` + ``os.open``).
++    - Read-time integrity (best-effort detection, NOT continuous read-time containment
++      or an immutable snapshot): pre/post ``stat``/``fstat``/``resolve`` checks detect
++      mutations, root swaps, and single-rename escapes, but cannot prevent an OS writer
++      with write/rename permission inside ``approved_root`` from moving a directory
++      after pre-read checks (W3/W4) or performing a same-inode double-rename.
++      Continuous read-time containment requires OS-level write/rename isolation of
++      ``approved_root`` (not merely checking ``statvfs(ST_RDONLY)``).
++    """
++    if not isinstance(approved_root, Path) or not isinstance(repo_root, Path):
++        return {"status": "INVALID_ROOT", "sha256": None, "error": "INVALID_ROOT"}
++    try:
++        resolved_repo = repo_root.resolve(strict=True)
++        root = approved_root.resolve(strict=True)
++        root.relative_to(resolved_repo)
++        root_lstat = os.lstat(os.fspath(root))
++        if stat.S_ISLNK(root_lstat.st_mode) or not stat.S_ISDIR(root_lstat.st_mode):
++            return {"status": "INVALID_ROOT", "sha256": None, "error": "INVALID_ROOT"}
++    except (FileNotFoundError, PermissionError, RuntimeError, OSError, ValueError):
++        return {"status": "INVALID_ROOT", "sha256": None, "error": "INVALID_ROOT"}
++    root_identity = (root_lstat.st_dev, root_lstat.st_ino)
++
++    if not is_valid_sha256_hex(sha_actual) or not is_valid_sha256_hex(sha_expected):
++        return {"status": "INVALID_HASH", "sha256": None, "error": "INVALID_HASH"}
++    sha_actual_norm = sha_actual.strip().lower()
++    sha_expected_norm = sha_expected.strip().lower()
++    if sha_actual_norm != sha_expected_norm:
++        return {"status": "HASH_MISMATCH", "sha256": None, "error": "HASH_MISMATCH"}
++    if not isinstance(file_path, str) or not file_path.strip():
++        return {"status": "MISSING_FILE", "sha256": None, "error": "MISSING_FILE"}
++
++    try:
++        requested = Path(file_path.strip())
++        if ".." in requested.parts:
++            return {"status": "INVALID_PATH", "sha256": None, "error": "INVALID_PATH"}
++        if requested.is_absolute():
++            candidate = requested
++        else:
++            root_prefix = root.relative_to(resolved_repo).parts
++            candidate = (resolved_repo / requested if requested.parts[:len(root_prefix)] == root_prefix
++                         else root / requested)
++        try:
++            candidate.absolute().relative_to(root)
++        except ValueError:
++            return {"status": "INVALID_PATH", "sha256": None, "error": "INVALID_PATH"}
++        resolved = _resolve_media_path(candidate)
++        resolved.relative_to(root)
++        candidate_stat = _stat_media_path(resolved)
++    except FileNotFoundError:
++        return {"status": "MISSING_FILE", "sha256": None, "error": "MISSING_FILE"}
++    except PermissionError:
++        return {"status": "UNREADABLE_FILE", "sha256": None, "error": "UNREADABLE_FILE"}
++    except RuntimeError:
++        return {"status": "INVALID_PATH", "sha256": None, "error": "INVALID_PATH"}
++    except OSError as exc:
++        return _classify_media_oserror(exc, default_status="INVALID_PATH")
++    except ValueError:
++        return {"status": "INVALID_PATH", "sha256": None, "error": "INVALID_PATH"}
++    if not stat.S_ISREG(candidate_stat.st_mode):
++        return {"status": "INVALID_PATH", "sha256": None, "error": "NOT_REGULAR_FILE"}
++
++    def identity(info: os.stat_result) -> tuple[int, int, int, int, int]:
++        return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
++
++    try:
++        with _open_media_file(resolved, root) as stream:
++            before = os.fstat(stream.fileno())
++            if not stat.S_ISREG(before.st_mode):
++                return {"status": "INVALID_PATH", "sha256": None, "error": "NOT_REGULAR_FILE"}
++            # Re-verify root identity, containment, and handle identity BEFORE reading any bytes.
++            root_before = os.lstat(os.fspath(root))
++            if (stat.S_ISLNK(root_before.st_mode)
++                    or not stat.S_ISDIR(root_before.st_mode)
++                    or (root_before.st_dev, root_before.st_ino) != root_identity):
++                return {"status": "INVALID_ROOT", "sha256": None, "error": "INVALID_ROOT"}
++            resolved_before = _resolve_media_path(resolved)
++            candidate_resolved_before = (
++                _resolve_media_path(candidate) if candidate != resolved else resolved_before
++            )
++            try:
++                resolved_before.relative_to(root)
++                candidate_resolved_before.relative_to(root)
++            except ValueError:
++                return {"status": "INVALID_PATH", "sha256": None, "error": "INVALID_PATH"}
++            if (identity(candidate_stat) != identity(before)
++                    or resolved_before != resolved
++                    or candidate_resolved_before != resolved):
++                return {"status": "FILE_CHANGED_DURING_READ", "sha256": None, "error": "FILE_CHANGED_DURING_READ"}
++            actual_digest = _sha256_stream(stream)
++            after = os.fstat(stream.fileno())
++            root_after = os.lstat(os.fspath(root))
++            if (stat.S_ISLNK(root_after.st_mode)
++                    or not stat.S_ISDIR(root_after.st_mode)
++                    or (root_after.st_dev, root_after.st_ino) != root_identity):
++                return {"status": "INVALID_ROOT", "sha256": None, "error": "INVALID_ROOT"}
++            path_after = _stat_media_path(resolved)
++            resolved_after = _resolve_media_path(resolved)
++            candidate_resolved_after = (
++                _resolve_media_path(candidate) if candidate != resolved else resolved_after
++            )
++    except _NotRegularMediaFileError:
++        return {"status": "INVALID_PATH", "sha256": None, "error": "NOT_REGULAR_FILE"}
++    except FileNotFoundError:
++        return {"status": "MISSING_FILE", "sha256": None, "error": "MISSING_FILE"}
++    except PermissionError:
++        return {"status": "UNREADABLE_FILE", "sha256": None, "error": "UNREADABLE_FILE"}
++    except RuntimeError:
++        return {"status": "INVALID_PATH", "sha256": None, "error": "INVALID_PATH"}
++    except OSError as exc:
++        return _classify_media_oserror(exc, default_status="UNREADABLE_FILE")
++    except ValueError:
++        return {"status": "INVALID_PATH", "sha256": None, "error": "INVALID_PATH"}
++
++    try:
++        resolved_after.relative_to(root)
++        candidate_resolved_after.relative_to(root)
++    except ValueError:
++        return {"status": "INVALID_PATH", "sha256": None, "error": "INVALID_PATH"}
++    if (identity(candidate_stat) != identity(before)
++            or identity(before) != identity(after)
++            or identity(after) != identity(path_after)
++            or resolved_after != resolved
++            or candidate_resolved_after != resolved):
++        return {"status": "FILE_CHANGED_DURING_READ", "sha256": None, "error": "FILE_CHANGED_DURING_READ"}
++    if actual_digest != sha_expected_norm or actual_digest != sha_actual_norm:
++        return {"status": "HASH_MISMATCH", "sha256": actual_digest, "error": "HASH_MISMATCH"}
++    return {"status": "HASH_MATCH", "sha256": actual_digest, "error": None}
++
++
+ def sha256_file(path: Path) -> str:
+     """Compute SHA-256 checksum of a file on disk."""
+     if not path.exists():
+@@ -94,6 +471,15 @@ def parse_iso_timestamp(ts_str: str) -> bool:
+ SHA256_HEX_REGEX = re.compile(r"^[0-9a-fA-F]{64}$")
+ 
+ 
++def _is_finite_number(value: Any) -> bool:
++    if isinstance(value, bool) or not isinstance(value, (int, float)):
++        return False
++    try:
++        return math.isfinite(float(value))
++    except (OverflowError, TypeError, ValueError):
++        return False
++
++
+ def is_valid_sha256_hex(val: str) -> bool:
+     """Validate whether string is a valid 64-character hexadecimal SHA-256 hash."""
+     if not val or not isinstance(val, str):
+@@ -139,7 +525,6 @@ class ValidationGateAuditor:
+         split_manifest_path: Path,
+         far_reconciliation_path: Path,
+         output_dir: Path,
+-        video_dirs: list[Path] | None = None
+     ) -> None:
+         self.gt_worksheet_path = gt_worksheet_path
+         self.events_jsonl_path = events_jsonl_path
+@@ -149,81 +534,269 @@ class ValidationGateAuditor:
+         self.output_dir = output_dir
+         self.output_dir.mkdir(parents=True, exist_ok=True)
+ 
+-        self.video_dirs = video_dirs or [
+-            ROOT / "datasets/negative_videos",
+-            ROOT / "datasets/test_videos",
+-            ROOT / "negative_videos"
+-        ]
++        self.dataset_root: Path | None = None
++        self.dataset_root_issue: ValidationInputError | None = None
++        try:
++            self.dataset_root = load_approved_dataset_root(ROOT)
++        except ValidationInputError as exc:
++            self.dataset_root_issue = exc
+ 
+     def _resolve_video_path(self, filename: str) -> Path | None:
+-        for d in self.video_dirs:
+-            p = d / filename
+-            if p.exists():
+-                return p
++        dataset_root = getattr(self, "dataset_root", None)
++        if not isinstance(dataset_root, Path) or not isinstance(filename, str) or not filename.strip():
++            return None
++        if ".." in Path(filename).parts:
++            return None
++        try:
++            resolved_root = dataset_root.resolve(strict=True)
++            candidate = (resolved_root / filename).resolve(strict=True)
++            candidate.relative_to(resolved_root)
++            if stat.S_ISREG(candidate.stat().st_mode):
++                return candidate
++        except (OSError, RuntimeError, TypeError, ValueError):
++            return None
+         return None
+ 
+     def _load_annotator_01_events(self) -> dict[tuple[str, str], dict[str, Any]]:
+         """Load Annotator 1 ground truth from events.jsonl."""
+         mapping: dict[tuple[str, str], dict[str, Any]] = {}
+-        if not self.events_jsonl_path.exists():
+-            return mapping
+-
+-        with open(self.events_jsonl_path, "r", encoding="utf-8") as f:
+-            for line_no, line in enumerate(f, start=1):
+-                clean = line.strip()
+-                if not clean:
+-                    continue
+-                item = json.loads(clean)
+-                vid = item.get("video_id", "").replace("VN_", "")
+-                lbl = (item.get("label") or "").upper()
+-                s1 = float(item.get("start_sec_annotator_01") if item.get("start_sec_annotator_01") is not None else item.get("start_sec", 0.0))
+-                e1 = float(item.get("end_sec_annotator_01") if item.get("end_sec_annotator_01") is not None else item.get("end_sec", 0.0))
+-                ann1 = item.get("annotator_01") or item.get("annotator_id", "annotator_01")
+-
+-                mapping[(vid, lbl)] = {
+-                    "line_no": line_no,
+-                    "video_id": vid,
+-                    "label": lbl,
+-                    "start_sec_annotator_01": s1,
+-                    "end_sec_annotator_01": e1,
+-                    "annotator_01": ann1,
+-                }
++        path = self.events_jsonl_path
++        try:
++            with path.open("r", encoding="utf-8", errors="strict") as stream:
++                for line_no, line in enumerate(stream, start=1):
++                    clean = line.strip()
++                    if not clean:
++                        continue
++
++                    def reject_non_finite(token: str) -> None:
++                        raise ValueError(f"non-finite JSON number {token}")
++
++                    try:
++                        item = json.loads(clean, parse_constant=reject_non_finite)
++                    except (json.JSONDecodeError, ValueError) as exc:
++                        raise ValidationInputError("JSONL_INVALID_JSON", path, row=line_no,
++                                                   detail=str(exc)) from exc
++                    if not isinstance(item, dict):
++                        raise ValidationInputError("JSONL_RECORD_NOT_OBJECT", path, row=line_no)
++
++                    vid = item.get("video_id")
++                    lbl = item.get("label")
++                    if not isinstance(vid, str) or not vid.strip():
++                        raise ValidationInputError("JSONL_INVALID_FIELD", path, row=line_no,
++                                                   field="video_id", detail="expected non-empty string")
++                    if not isinstance(lbl, str) or not lbl.strip():
++                        raise ValidationInputError("JSONL_INVALID_FIELD", path, row=line_no,
++                                                   field="label", detail="expected non-empty string")
++                    if lbl.strip().upper() not in {"FIRE", "SMOKE"}:
++                        raise ValidationInputError("JSONL_INVALID_ENUM", path, row=line_no,
++                                                   field="label", detail=f"unexpected label {lbl!r}")
++                    s1_raw = (item["start_sec_annotator_01"]
++                              if "start_sec_annotator_01" in item else item.get("start_sec"))
++                    e1_raw = (item["end_sec_annotator_01"]
++                              if "end_sec_annotator_01" in item else item.get("end_sec"))
++                    if not _is_finite_number(s1_raw):
++                        raise ValidationInputError("JSONL_INVALID_NUMBER", path, row=line_no,
++                                                   field="start_sec_annotator_01")
++                    if not _is_finite_number(e1_raw):
++                        raise ValidationInputError("JSONL_INVALID_NUMBER", path, row=line_no,
++                                                   field="end_sec_annotator_01")
++                    s1, e1 = float(s1_raw), float(e1_raw)
++                    if s1 < 0 or e1 <= s1:
++                        raise ValidationInputError("JSONL_INVALID_INTERVAL", path, row=line_no,
++                                                   field="start_sec_annotator_01/end_sec_annotator_01")
++                    confidence = item.get("confidence")
++                    if "confidence" in item and not _is_finite_number(confidence):
++                        raise ValidationInputError("JSONL_INVALID_NUMBER", path, row=line_no,
++                                                   field="confidence")
++                    if "annotator_01" in item:
++                        ann1 = item["annotator_01"]
++                    elif "annotator_id" in item:
++                        ann1 = item["annotator_id"]
++                    else:
++                        ann1 = "annotator_01"
++                    if not isinstance(ann1, str) or not ann1.strip():
++                        raise ValidationInputError("JSONL_INVALID_FIELD", path, row=line_no,
++                                                   field="annotator_01", detail="expected non-empty string")
++
++                    key = (vid.replace("VN_", ""), lbl.upper())
++                    if key in mapping:
++                        raise ValidationInputError("JSONL_DUPLICATE_EVENT_ID", path, row=line_no,
++                                                   field="video_id/label", detail=f"duplicate {key}")
++                    mapping[key] = {
++                        "line_no": line_no,
++                        "video_id": key[0],
++                        "label": key[1],
++                        "start_sec_annotator_01": s1,
++                        "end_sec_annotator_01": e1,
++                        "annotator_01": ann1,
++                    }
++        except ValidationInputError:
++            raise
++        except FileNotFoundError as exc:
++            raise ValidationInputError("JSONL_FILE_MISSING", path) from exc
++        except UnicodeError as exc:
++            raise ValidationInputError("JSONL_ENCODING_INVALID", path, detail=str(exc)) from exc
++        except OSError as exc:
++            raise ValidationInputError("JSONL_READ_ERROR", path, detail=str(exc)) from exc
+         return mapping
+ 
++    def _blocked_positive_input(self, issue: ValidationInputError) -> dict[str, Any]:
++        return {
++            "status": "BLOCKED",
++            "blind_intact": False,
++            "target_events_count": len(TARGET_POSITIVE_EVENTS),
++            "agreed_count": 0,
++            "pending_count": len(TARGET_POSITIVE_EVENTS),
++            "disputed_count": 0,
++            "invalid_count": 0,
++            "errors": [str(issue)],
++            "input_errors": [issue.issue],
++            "records": [],
++        }
++
+     def audit_positive_events(self) -> dict[str, Any]:
+         """Audit the 5 Validation positive events for double-blind dual-human consensus."""
+-        if not self.gt_worksheet_path.exists():
+-            return {
+-                "status": "BLOCKED",
+-                "blind_intact": False,
+-                "target_events_count": len(TARGET_POSITIVE_EVENTS),
+-                "agreed_count": 0,
+-                "pending_count": len(TARGET_POSITIVE_EVENTS),
+-                "disputed_count": 0,
+-                "invalid_count": 0,
+-                "errors": [f"Worksheet not found: {self.gt_worksheet_path}"],
+-                "records": []
+-            }
+-
+-        ann1_map = self._load_annotator_01_events()
+-        with open(self.gt_worksheet_path, "r", encoding="utf-8") as f:
+-            reader = csv.DictReader(f)
+-            fieldnames = set(reader.fieldnames or [])
+-            rows = list(reader)
++        try:
++            ann1_map = self._load_annotator_01_events()
++        except ValidationInputError as exc:
++            return self._blocked_positive_input(exc)
++
++        required_columns = {
++            "event_id", "video_id", "target_label", "annotator_01_id", "annotator_02_id",
++            "annotator_02_start_sec", "annotator_02_end_sec", "annotator_02_decision",
++            "attest_full_view", "attest_independent", "review_timestamp",
++        }
++        reader: csv.DictReader | None = None
++        rows: list[tuple[int, dict[str | None, str | list[str] | None]]] = []
++        try:
++            with self.gt_worksheet_path.open("r", encoding="utf-8", errors="strict", newline="") as stream:
++                if hasattr(stream, "fileno") and not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
++                    raise ValidationInputError("CSV_READ_ERROR", self.gt_worksheet_path,
++                                               detail="worksheet is not a regular file")
++                reader = csv.DictReader(stream, strict=True)
++                headers = reader.fieldnames
++                if not headers or all(not isinstance(h, str) or not h.strip() for h in headers):
++                    raise ValidationInputError("CSV_HEADER_MISSING", self.gt_worksheet_path, row=1)
++                if any(not isinstance(h, str) or not h.strip() for h in headers):
++                    raise ValidationInputError("CSV_INVALID_HEADER", self.gt_worksheet_path, row=1)
++                normalized_headers = [h.strip() for h in headers]
++                if len(normalized_headers) != len(set(normalized_headers)):
++                    raise ValidationInputError("CSV_DUPLICATE_HEADER", self.gt_worksheet_path, row=1)
++                missing_columns = sorted(required_columns - set(headers))
++                if missing_columns:
++                    raise ValidationInputError("CSV_REQUIRED_COLUMN_MISSING", self.gt_worksheet_path,
++                                               row=1, field=",".join(missing_columns))
++                while True:
++                    row_start = reader.line_num + 1
++                    try:
++                        row = next(reader)
++                    except StopIteration:
++                        break
++                    rows.append((row_start, row))
++        except ValidationInputError as exc:
++            return self._blocked_positive_input(exc)
++        except FileNotFoundError as exc:
++            return self._blocked_positive_input(ValidationInputError("CSV_FILE_MISSING", self.gt_worksheet_path))
++        except UnicodeError as exc:
++            return self._blocked_positive_input(ValidationInputError(
++                "CSV_ENCODING_INVALID", self.gt_worksheet_path, detail=str(exc)))
++        except csv.Error as exc:
++            return self._blocked_positive_input(ValidationInputError(
++                "CSV_MALFORMED", self.gt_worksheet_path,
++                row=None, detail=str(exc)))
++        except OSError as exc:
++            return self._blocked_positive_input(ValidationInputError(
++                "CSV_READ_ERROR", self.gt_worksheet_path, detail=str(exc)))
++
++        if not rows:
++            return self._blocked_positive_input(ValidationInputError(
++                "CSV_WORKSHEET_EMPTY", self.gt_worksheet_path, row=2))
++
++        input_errors: list[dict[str, Any]] = []
++        seen_input_ids: set[str] = set()
++        for row_number, row in rows:
++            if not isinstance(row, dict):
++                return self._blocked_positive_input(ValidationInputError(
++                    "CSV_ROW_INVALID", self.gt_worksheet_path, row=row_number))
++            if None in row:
++                return self._blocked_positive_input(ValidationInputError(
++                    "CSV_EXTRA_FIELDS", self.gt_worksheet_path, row=row_number))
++            for field, value in row.items():
++                if value is None:
++                    return self._blocked_positive_input(ValidationInputError(
++                        "CSV_NULL_FIELD", self.gt_worksheet_path, row=row_number, field=field))
++                if not isinstance(value, str):
++                    return self._blocked_positive_input(ValidationInputError(
++                        "CSV_FIELD_TYPE_INVALID", self.gt_worksheet_path, row=row_number, field=field))
++            for field in ("event_id", "video_id", "target_label", "annotator_01_id"):
++                if not row[field].strip():
++                    return self._blocked_positive_input(ValidationInputError(
++                        "CSV_REQUIRED_FIELD_EMPTY", self.gt_worksheet_path, row=row_number, field=field))
++            if row["target_label"].strip().upper() not in {"FIRE", "SMOKE"}:
++                return self._blocked_positive_input(ValidationInputError(
++                    "CSV_INVALID_ENUM", self.gt_worksheet_path, row=row_number, field="target_label"))
++            event_id = row["event_id"].strip()
++            if event_id in seen_input_ids:
++                return self._blocked_positive_input(ValidationInputError(
++                    "CSV_DUPLICATE_EVENT_ID", self.gt_worksheet_path, row=row_number, field="event_id",
++                    detail=event_id))
++            seen_input_ids.add(event_id)
++            decision = row["annotator_02_decision"].strip().upper()
++            for field in ("attest_full_view", "attest_independent"):
++                token = row[field].strip().upper()
++                if token and token not in {"TRUE", "FALSE", "1", "0", "YES", "NO"}:
++                    return self._blocked_positive_input(ValidationInputError(
++                        "CSV_INVALID_BOOLEAN", self.gt_worksheet_path, row=row_number, field=field))
++            if decision not in ("", "PENDING_REVIEW"):
++                for field in ("annotator_02_id", "annotator_02_start_sec", "annotator_02_end_sec", "review_timestamp"):
++                    if not row[field].strip():
++                        if field in {"annotator_02_start_sec", "annotator_02_end_sec", "review_timestamp"}:
++                            input_errors.append(ValidationInputError(
++                                "CSV_REQUIRED_FIELD_EMPTY", self.gt_worksheet_path,
++                                row=row_number, field=field).issue)
++                            continue
++                        return self._blocked_positive_input(ValidationInputError(
++                            "CSV_REQUIRED_FIELD_EMPTY", self.gt_worksheet_path, row=row_number, field=field))
++                for field in ("attest_full_view", "attest_independent"):
++                    if not row[field].strip():
++                        return self._blocked_positive_input(ValidationInputError(
++                            "CSV_REQUIRED_FIELD_EMPTY", self.gt_worksheet_path, row=row_number, field=field))
++                for field in ("annotator_02_start_sec", "annotator_02_end_sec"):
++                    if not row[field].strip():
++                        continue
++                    try:
++                        number = float(row[field])
++                    except (TypeError, ValueError, OverflowError):
++                        return self._blocked_positive_input(ValidationInputError(
++                            "CSV_INVALID_NUMBER", self.gt_worksheet_path, row=row_number, field=field))
++                    if not math.isfinite(number):
++                        return self._blocked_positive_input(ValidationInputError(
++                            "CSV_INVALID_NUMBER", self.gt_worksheet_path, row=row_number, field=field))
++                if row["review_timestamp"].strip() and not parse_iso_timestamp(row["review_timestamp"].strip()):
++                    return self._blocked_positive_input(ValidationInputError(
++                        "CSV_INVALID_TIMESTAMP", self.gt_worksheet_path, row=row_number,
++                        field="review_timestamp"))
++
++        fieldnames = set(headers)
+ 
++        errors: list[str] = []
+         # 1. Blind protocol check
+         forbidden_headers = {"start_sec_annotator_01", "end_sec_annotator_01", "start_sec", "end_sec"}
+         blind_intact = len(forbidden_headers.intersection(fieldnames)) == 0
++        if not blind_intact:
++            errors.append("POSITIVE_REVIEW_BLIND_PROTOCOL_BREACH: reviewer worksheet exposes forbidden first-review timing fields")
++            input_errors.append(ValidationInputError(
++                "BLIND_PROTOCOL_BREACH", self.gt_worksheet_path, row=1,
++                field=",".join(sorted(forbidden_headers.intersection(fieldnames)))).issue)
+ 
+         agreed_count = 0
+         pending_count = 0
+         disputed_count = 0
+         invalid_count = 0
+-        errors: list[str] = []
+         records: list[dict[str, Any]] = []
+         seen_events: set[str] = set()
+ 
+-        for row in rows:
++        for row_number, row in rows:
+             eid = row.get("event_id", "").strip()
+             vid = row.get("video_id", "").strip().replace("VN_", "")
+             lbl = row.get("target_label", "").strip().upper()
+@@ -288,6 +861,10 @@ class ValidationGateAuditor:
+             valid_decisions = {"CONFIRM_EVENT", "CONFIRMED", "REJECT_EVENT", "REJECTED", "DISPUTE_TIMING"}
+             if decision not in valid_decisions:
+                 case_errors.append(f"Invalid decision '{decision}'. Must be one of {valid_decisions}")
++                input_errors.append(ValidationInputError(
++                    "CSV_INVALID_ENUM", self.gt_worksheet_path,
++                    row=row_number, field="annotator_02_decision", detail=decision,
++                ).issue)
+ 
+             # Attestations & Timestamp
+             if not attest_full:
+@@ -309,8 +886,18 @@ class ValidationGateAuditor:
+             if s2 is not None and e2 is not None:
+                 if s2 < 0.0:
+                     case_errors.append(f"Start timestamp negative: {s2}s")
++                    input_errors.append(ValidationInputError(
++                        "CSV_INVALID_INTERVAL", self.gt_worksheet_path,
++                        row=row_number, field="annotator_02_start_sec",
++                        detail=f"negative start {s2}",
++                    ).issue)
+                 if s2 >= e2:
+                     case_errors.append(f"Start timestamp ({s2}s) >= end timestamp ({e2}s)")
++                    input_errors.append(ValidationInputError(
++                        "CSV_INVALID_INTERVAL", self.gt_worksheet_path,
++                        row=row_number, field="annotator_02_start_sec/annotator_02_end_sec",
++                        detail=f"{s2} >= {e2}",
++                    ).issue)
+                 if phys_duration > 0.0:
+                     if s2 > phys_duration + 0.5:
+                         case_errors.append(f"TIMESTAMP_OUTSIDE_VIDEO_DURATION: start {s2}s > video duration {phys_duration:.2f}s")
+@@ -368,10 +955,16 @@ class ValidationGateAuditor:
+         missing_events = set(TARGET_POSITIVE_EVENTS.keys()) - seen_events
+         if missing_events:
+             errors.append(f"MISSING_TARGET_EVENTS: Worksheet is missing {sorted(list(missing_events))}")
+-
+-        positive_gate_status = "PASSED" if (agreed_count == 5 and len(errors) == 0) else (
+-            "PARTIAL" if agreed_count > 0 else "BLOCKED"
+-        )
++            input_errors.append(ValidationInputError(
++                "TARGET_EVENTS_MISSING", self.gt_worksheet_path, field="event_id",
++                detail=",".join(sorted(missing_events))).issue)
++
++        if not blind_intact:
++            positive_gate_status = "BLOCKED"
++        elif agreed_count == len(TARGET_POSITIVE_EVENTS) and len(errors) == 0:
++            positive_gate_status = "PASSED"
++        else:
++            positive_gate_status = "PARTIAL" if agreed_count > 0 else "BLOCKED"
+ 
+         return {
+             "status": positive_gate_status,
+@@ -382,31 +975,337 @@ class ValidationGateAuditor:
+             "disputed_count": disputed_count,
+             "invalid_count": invalid_count,
+             "errors": errors,
++            "input_errors": input_errors,
+             "records": records,
+         }
+ 
++    def _blocked_negative_input(self, issue: ValidationInputError) -> dict[str, Any]:
++        return {
++            "status": "BLOCKED",
++            "expected_count": len(EXPECTED_VAL_NEG_VIDEOS),
++            "audited_count": 0,
++            "verified_count": 0,
++            "pending_count": len(EXPECTED_VAL_NEG_VIDEOS),
++            "hazard_count": 0,
++            "technical_fail_count": 0,
++            "total_exposure_sec": 0.0,
++            "verified_exposure_sec": 0.0,
++            "total_exposure_hours": 0.0,
++            "verified_exposure_hours": 0.0,
++            "errors": [str(issue)],
++            "input_errors": [issue.issue],
++            "records": [],
++        }
++
+     def audit_negative_videos(self) -> dict[str, Any]:
++        """Audit negative videos, converting unexpected validation errors to BLOCKED."""
++        try:
++            return self._audit_negative_videos()
++        except Exception as exc:
++            LOG.exception("Unexpected error while validating negative manifest %s", self.neg_manifest_path)
++            issue = ValidationInputError(
++                "NEGATIVE_VALIDATION_ERROR", self.neg_manifest_path,
++                detail=f"{type(exc).__name__}: {exc}",
++            )
++            return self._blocked_negative_input(issue)
++
++    def _audit_negative_videos(self) -> dict[str, Any]:
+         """Audit the 13 Validation negative videos for technical and human verification."""
+-        if not self.neg_manifest_path.exists():
+-            return {
+-                "status": "BLOCKED",
+-                "errors": [f"Negative review manifest not found: {self.neg_manifest_path}"],
+-                "expected_count": len(EXPECTED_VAL_NEG_VIDEOS),
+-                "audited_count": 0,
+-                "verified_count": 0,
+-                "pending_count": len(EXPECTED_VAL_NEG_VIDEOS),
+-                "hazard_count": 0,
+-                "technical_fail_count": 0,
+-                "total_exposure_sec": 0.0,
+-                "verified_exposure_sec": 0.0,
+-                "total_exposure_hours": 0.0,
+-                "verified_exposure_hours": 0.0,
+-                "records": []
+-            }
++        if getattr(self, "dataset_root_issue", None) is not None:
++            return self._blocked_negative_input(self.dataset_root_issue)
++        dataset_root = getattr(self, "dataset_root", None)
++        if not isinstance(dataset_root, Path):
++            return self._blocked_negative_input(ValidationInputError(
++                "DATASET_ROOT_INVALID", self.neg_manifest_path,
++                field="dataset_root", detail="approved dataset_root is missing or invalid type",
++            ))
++
++        required_columns = {
++            "video_id", "filename", "file_path", "file_size_bytes", "sha256_actual",
++            "sha256_expected", "sha256_match", "split_provenance", "native_fps",
++            "resolution", "reported_frames", "duration_seconds", "decode_status",
++            "decode_tool", "technical_verdict", "review_timestamp", "review_notes",
++        }
++        reader: csv.DictReader | None = None
++        rows: list[tuple[int, dict[str | None, str | list[str] | None]]] = []
++        try:
++            with _open_negative_manifest(self.neg_manifest_path) as stream:
++                if hasattr(stream, "fileno") and not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
++                    raise ValidationInputError(
++                        "CSV_READ_ERROR", self.neg_manifest_path,
++                        detail="negative manifest is not a regular file",
++                    )
++                reader = csv.DictReader(stream, strict=True)
++                headers = reader.fieldnames
++                if not headers or all(not isinstance(h, str) or not h.strip() for h in headers):
++                    raise ValidationInputError("CSV_HEADER_MISSING", self.neg_manifest_path, row=1)
++                if any(not isinstance(h, str) or not h.strip() for h in headers):
++                    raise ValidationInputError("CSV_INVALID_HEADER", self.neg_manifest_path, row=1)
++                normalized_headers = [h.strip() for h in headers]
++                if len(normalized_headers) != len(set(normalized_headers)):
++                    raise ValidationInputError("CSV_DUPLICATE_HEADER", self.neg_manifest_path, row=1)
++                missing_columns = sorted(required_columns - set(headers))
++                if missing_columns:
++                    raise ValidationInputError(
++                        "CSV_REQUIRED_COLUMN_MISSING", self.neg_manifest_path,
++                        row=1, field=",".join(missing_columns),
++                    )
++                decision_columns = {"content_decision", "human_content_verdict"}.intersection(headers)
++                reviewer_columns = {"reviewer_name", "reviewer_id"}.intersection(headers)
++                attestation_columns = {
++                    "attest_full_video_viewed", "full_view_attestation"
++                }.intersection(headers)
++                for label, present in (
++                    ("content_decision|human_content_verdict", decision_columns),
++                    ("reviewer_name|reviewer_id", reviewer_columns),
++                    ("attest_full_video_viewed|full_view_attestation", attestation_columns),
++                ):
++                    if not present:
++                        raise ValidationInputError(
++                            "CSV_REQUIRED_COLUMN_MISSING", self.neg_manifest_path,
++                            row=1, field=label,
++                        )
++                while True:
++                    row_start = reader.line_num + 1
++                    try:
++                        row = next(reader)
++                    except StopIteration:
++                        break
++                    rows.append((row_start, row))
++        except ValidationInputError as exc:
++            return self._blocked_negative_input(exc)
++        except FileNotFoundError as exc:
++            return self._blocked_negative_input(
++                ValidationInputError("CSV_FILE_MISSING", self.neg_manifest_path)
++            )
++        except PermissionError as exc:
++            return self._blocked_negative_input(
++                ValidationInputError("CSV_READ_ERROR", self.neg_manifest_path, detail=str(exc))
++            )
++        except UnicodeError as exc:
++            return self._blocked_negative_input(
++                ValidationInputError("CSV_ENCODING_INVALID", self.neg_manifest_path, detail=str(exc))
++            )
++        except csv.Error as exc:
++            return self._blocked_negative_input(ValidationInputError(
++                "CSV_MALFORMED", self.neg_manifest_path,
++                row=None, detail=str(exc),
++            ))
++        except OSError as exc:
++            return self._blocked_negative_input(
++                ValidationInputError("CSV_READ_ERROR", self.neg_manifest_path, detail=str(exc))
++            )
++
++        if not rows:
++            return self._blocked_negative_input(
++                ValidationInputError("CSV_WORKSHEET_EMPTY", self.neg_manifest_path, row=2)
++            )
++
++        seen_input_vids: set[str] = set()
++        seen_input_shas: set[str] = set()
++        allowed_decisions = {
++            "", "PENDING_HUMAN_REVIEW", "FIRE_PRESENT", "SMOKE_PRESENT", "UNCERTAIN",
++            "VERIFIED_NEGATIVE", "VERIFIED_NO_FIRE_SMOKE",
++        }
++        allowed_decode_statuses = {
++            "NORMAL_EOF", "PASS_NORMAL_EOF", "TRUNCATED_STREAM", "DECODE_ERROR",
++            "UNKNOWN_EOF", "PROBED_OPENCV_OK_UNVERIFIED_EOF",
++        }
++        boolean_tokens = {"TRUE", "FALSE", "1", "0", "YES", "NO"}
++        bool_fields = ["sha256_match", "attest_full_video_viewed", "full_view_attestation"]
++        for row_number, row in rows:
++            if not isinstance(row, dict):
++                return self._blocked_negative_input(ValidationInputError(
++                    "CSV_ROW_INVALID", self.neg_manifest_path, row=row_number
++                ))
++            if None in row:
++                return self._blocked_negative_input(ValidationInputError(
++                    "CSV_EXTRA_FIELDS", self.neg_manifest_path, row=row_number
++                ))
++            for field, value in row.items():
++                if value is None:
++                    return self._blocked_negative_input(ValidationInputError(
++                        "CSV_NULL_FIELD", self.neg_manifest_path, row=row_number,
++                        field=str(field),
++                    ))
++                if not isinstance(value, str):
++                    return self._blocked_negative_input(ValidationInputError(
++                        "CSV_FIELD_TYPE_INVALID", self.neg_manifest_path, row=row_number,
++                        field=str(field),
++                    ))
++
++            required_values = (
++                "video_id", "filename", "file_path", "file_size_bytes", "sha256_actual",
++                "sha256_expected", "sha256_match", "split_provenance", "native_fps",
++                "resolution", "reported_frames", "duration_seconds", "decode_status",
++                "decode_tool", "technical_verdict",
++            )
++            for field in required_values:
++                if not row[field].strip():
++                    return self._blocked_negative_input(ValidationInputError(
++                        "CSV_REQUIRED_FIELD_EMPTY", self.neg_manifest_path,
++                        row=row_number, field=field,
++                    ))
++
++            for field in bool_fields:
++                if field in row and row[field].strip().upper() not in boolean_tokens | {""}:
++                    return self._blocked_negative_input(ValidationInputError(
++                        "CSV_INVALID_BOOLEAN", self.neg_manifest_path,
++                        row=row_number, field=field,
++                    ))
++
++            decision = (row.get("content_decision") or row.get("human_content_verdict") or "").strip().upper()
++            alias_decision = (row.get("content_decision") or "").strip().upper()
++            alternate_decision = (row.get("human_content_verdict") or "").strip().upper()
++            if alias_decision and alternate_decision and alias_decision != alternate_decision:
++                return self._blocked_negative_input(ValidationInputError(
++                    "CONFLICTING_DECISION_ALIASES", self.neg_manifest_path,
++                    row=row_number, field="content_decision/human_content_verdict",
++                ))
++            if decision not in allowed_decisions:
++                return self._blocked_negative_input(ValidationInputError(
++                    "CSV_INVALID_ENUM", self.neg_manifest_path, row=row_number,
++                    field="content_decision|human_content_verdict",
++                ))
++            decode_status = row["decode_status"].strip().upper()
++            if decode_status not in allowed_decode_statuses:
++                return self._blocked_negative_input(ValidationInputError(
++                    "CSV_INVALID_ENUM", self.neg_manifest_path, row=row_number,
++                    field="decode_status",
++                ))
++
++            reviewer = (row.get("reviewer_name") or row.get("reviewer_id") or "").strip()
++            reviewer_alias = (row.get("reviewer_name") or "").strip()
++            reviewer_alternate = (row.get("reviewer_id") or "").strip()
++            if reviewer_alias and reviewer_alternate and reviewer_alias != reviewer_alternate:
++                return self._blocked_negative_input(ValidationInputError(
++                    "CONFLICTING_REVIEWER_ALIASES", self.neg_manifest_path,
++                    row=row_number, field="reviewer_name/reviewer_id",
++                ))
++
++            attest_alias = (row.get("attest_full_video_viewed") or "").strip().upper()
++            attest_alternate = (row.get("full_view_attestation") or "").strip().upper()
++            if attest_alias and attest_alternate:
++                true_tokens = {"TRUE", "1", "YES"}
++                if (attest_alias in true_tokens) != (attest_alternate in true_tokens):
++                    return self._blocked_negative_input(ValidationInputError(
++                        "CONFLICTING_ATTESTATION_ALIASES", self.neg_manifest_path,
++                        row=row_number, field="attest_full_video_viewed/full_view_attestation",
++                    ))
++
++            review_timestamp = row["review_timestamp"].strip()
++            if review_timestamp and not parse_iso_timestamp(review_timestamp):
++                return self._blocked_negative_input(ValidationInputError(
++                    "CSV_INVALID_TIMESTAMP", self.neg_manifest_path,
++                    row=row_number, field="review_timestamp",
++                ))
++            if decision in {"VERIFIED_NEGATIVE", "VERIFIED_NO_FIRE_SMOKE"}:
++                if not reviewer:
++                    return self._blocked_negative_input(ValidationInputError(
++                        "CSV_REQUIRED_FIELD_EMPTY", self.neg_manifest_path,
++                        row=row_number, field="reviewer_name|reviewer_id",
++                    ))
++                if not review_timestamp:
++                    return self._blocked_negative_input(ValidationInputError(
++                        "CSV_REQUIRED_FIELD_EMPTY", self.neg_manifest_path,
++                        row=row_number, field="review_timestamp",
++                    ))
++                if not (attest_alias or attest_alternate):
++                    return self._blocked_negative_input(ValidationInputError(
++                        "CSV_REQUIRED_FIELD_EMPTY", self.neg_manifest_path,
++                        row=row_number, field="attest_full_video_viewed|full_view_attestation",
++                    ))
+ 
+-        with open(self.neg_manifest_path, "r", encoding="utf-8") as f:
+-            reader = csv.DictReader(f)
+-            rows = list(reader)
++            try:
++                duration = float(row["duration_seconds"])
++            except (TypeError, ValueError, OverflowError):
++                return self._blocked_negative_input(ValidationInputError(
++                    "CSV_INVALID_NUMBER", self.neg_manifest_path,
++                    row=row_number, field="duration_seconds",
++                ))
++            if not math.isfinite(duration) or duration <= 0:
++                return self._blocked_negative_input(ValidationInputError(
++                    "CSV_INVALID_NUMBER", self.neg_manifest_path,
++                    row=row_number, field="duration_seconds",
++                    detail="duration must be finite and positive",
++                ))
++
++            numeric_fields = {
++                "file_size_bytes": (0.0, True),
++                "native_fps": (0.0, False),
++                "reported_frames": (0.0, True),
++            }
++            for field, (minimum, require_integer) in numeric_fields.items():
++                try:
++                    numeric_value = float(row[field])
++                except (TypeError, ValueError, OverflowError):
++                    return self._blocked_negative_input(ValidationInputError(
++                        "CSV_INVALID_NUMBER", self.neg_manifest_path,
++                        row=row_number, field=field,
++                    ))
++                if (not math.isfinite(numeric_value) or numeric_value < minimum
++                        or (require_integer and not numeric_value.is_integer())):
++                    return self._blocked_negative_input(ValidationInputError(
++                        "CSV_INVALID_NUMBER", self.neg_manifest_path,
++                        row=row_number, field=field,
++                    ))
++
++            evidence_time = row.get("evidence_timestamp_sec", "").strip()
++            if evidence_time:
++                try:
++                    evidence_time_value = float(evidence_time)
++                except (TypeError, ValueError, OverflowError):
++                    return self._blocked_negative_input(ValidationInputError(
++                        "CSV_INVALID_NUMBER", self.neg_manifest_path,
++                        row=row_number, field="evidence_timestamp_sec",
++                    ))
++                if not math.isfinite(evidence_time_value) or evidence_time_value < 0:
++                    return self._blocked_negative_input(ValidationInputError(
++                        "CSV_INVALID_NUMBER", self.neg_manifest_path,
++                        row=row_number, field="evidence_timestamp_sec",
++                    ))
++                if evidence_time_value > duration:
++                    return self._blocked_negative_input(ValidationInputError(
++                        "CSV_INVALID_INTERVAL", self.neg_manifest_path,
++                        row=row_number, field="evidence_timestamp_sec",
++                        detail=f"evidence timestamp {evidence_time_value} exceeds duration {duration}",
++                    ))
++
++            vid = row["video_id"].strip()
++            if vid in seen_input_vids:
++                return self._blocked_negative_input(ValidationInputError(
++                    "DUPLICATE_VIDEO_ID", self.neg_manifest_path,
++                    row=row_number, field="video_id", detail=vid,
++                ))
++            seen_input_vids.add(vid)
++            if vid not in EXPECTED_VAL_NEG_VIDEOS:
++                return self._blocked_negative_input(ValidationInputError(
++                    "SPLIT_CONTAMINATION", self.neg_manifest_path,
++                    row=row_number, field="video_id", detail=vid,
++                ))
++
++            split_token = row["split_provenance"].rsplit("::", 1)[-1].strip().lower()
++            if split_token not in {"val", "validation"}:
++                return self._blocked_negative_input(ValidationInputError(
++                    "CSV_INVALID_SPLIT_PROVENANCE", self.neg_manifest_path,
++                    row=row_number, field="split_provenance",
++                ))
++
++            sha_actual = row["sha256_actual"].strip().lower()
++            if is_valid_sha256_hex(sha_actual):
++                if sha_actual in seen_input_shas:
++                    return self._blocked_negative_input(ValidationInputError(
++                        "DUPLICATE_SHA256", self.neg_manifest_path,
++                        row=row_number, field="sha256_actual",
++                    ))
++                seen_input_shas.add(sha_actual)
++
++        missing_vids = EXPECTED_VAL_NEG_VIDEOS - seen_input_vids
++        if missing_vids:
++            return self._blocked_negative_input(ValidationInputError(
++                "MISSING_VALIDATION_VIDEOS", self.neg_manifest_path,
++                field="video_id", detail=",".join(sorted(missing_vids)),
++            ))
+ 
+         seen_vids: set[str] = set()
+         seen_shas: set[str] = set()
+@@ -420,14 +1319,16 @@ class ValidationGateAuditor:
+         total_exposure_sec = 0.0
+         verified_exposure_sec = 0.0
+ 
+-        for row in rows:
+-            vid = row.get("video_id", "").strip()
+-            fname = row.get("filename", "").strip()
+-            fpath_str = row.get("file_path", "").strip()
+-            sha_actual = row.get("sha256_actual", "").strip().lower()
+-            sha_expected = row.get("sha256_expected", "").strip().lower()
++        for _, row in rows:
++            vid = (row.get("video_id") or "").strip()
++            fname = (row.get("filename") or "").strip()
++            fpath_str = (row.get("file_path") or "").strip()
++            sha_actual = (row.get("sha256_actual") or "").strip().lower()
++            sha_expected = (row.get("sha256_expected") or "").strip().lower()
+ 
+-            sha_match = True
++            sha_match = False
++            sha_verification_status = "INVALID_HASH"
++            media_result: dict[str, Any] | None = None
+             if not sha_actual:
+                 sha_match = False
+                 errors.append(f"MISSING_ACTUAL_SHA256: Video {vid} lacks sha256_actual (MISSING_ACTUAL_HASH)")
+@@ -450,31 +1351,22 @@ class ValidationGateAuditor:
+ 
+             if is_valid_sha256_hex(sha_actual) and is_valid_sha256_hex(sha_expected):
+                 if sha_actual != sha_expected:
+-                    sha_match = False
++                    sha_verification_status = "HASH_MISMATCH"
+                     errors.append(f"SHA256_MISMATCH: Video {vid} actual {sha_actual[:12]} != expected {sha_expected[:12]}")
+-                elif row.get("sha256_match", "").strip().upper() in ("FALSE", "0", "NO"):
+-                    sha_match = False
++                elif (row.get("sha256_match") or "").strip().upper() in ("FALSE", "0", "NO"):
++                    sha_verification_status = "HASH_MISMATCH"
+                     errors.append(f"SHA256_MISMATCH: Video {vid} sha256_match flagged as FALSE")
+                 else:
+-                    resolved_vid = None
+-                    if fpath_str:
+-                        p_direct = Path(fpath_str)
+-                        if p_direct.is_file():
+-                            resolved_vid = p_direct
+-                        elif (ROOT / fpath_str).is_file():
+-                            resolved_vid = ROOT / fpath_str
+-                    if not resolved_vid:
+-                        resolved_vid = self._resolve_video_path(fname)
+-
+-                    if resolved_vid and resolved_vid.exists():
+-                        disk_sha = sha256_file(resolved_vid).lower()
+-                        if disk_sha != sha_expected or disk_sha != sha_actual:
+-                            sha_match = False
+-                            errors.append(f"ON_DISK_SHA256_MISMATCH: Video {vid} on-disk hash ({disk_sha[:12]}) != manifest expected ({sha_expected[:12]}) (SHA256_DISK_MISMATCH)")
+-                        else:
+-                            sha_match = True
+-                    else:
+-                        sha_match = True
++                    media_result = verify_media_sha256(
++                        fpath_str or fname, self.dataset_root, sha_actual, sha_expected
++                    )
++                    sha_verification_status = media_result["status"]
++                    sha_match = sha_verification_status == "HASH_MATCH"
++                    if media_result["error"]:
++                        errors.append(
++                            f"{media_result['error']}: Video {vid} media verification failed "
++                            f"({fpath_str or fname})"
++                        )
+ 
+             # Check duplicate hash within cohort
+             if sha_actual and is_valid_sha256_hex(sha_actual):
+@@ -517,7 +1409,9 @@ class ValidationGateAuditor:
+             decode_status = row.get("decode_status", "").strip().upper()
+             tech_verdict_upper = tech_verdict.upper()
+ 
+-            is_valid_normal_eof = decode_status in ("NORMAL_EOF", "PASS_NORMAL_EOF", "PROBED_OPENCV_OK_UNVERIFIED_EOF")
++            # A probe is not a complete decode. Only full-decode terminal statuses
++            # can pass this legacy technical check; provenance is separately gated.
++            is_valid_normal_eof = decode_status in ("NORMAL_EOF", "PASS_NORMAL_EOF")
+             has_corrupt_status = (
+                 decode_status in ("TRUNCATED_STREAM", "DECODE_ERROR", "UNKNOWN_EOF")
+                 or any(k in decode_status for k in ("TRUNCAT", "DECODE_ERROR"))
+@@ -536,8 +1430,8 @@ class ValidationGateAuditor:
+ 
+             if not tech_pass:
+                 technical_fail_count += 1
+-                if not sha_match:
+-                    errors.append(f"SHA256_MISMATCH: Video {vid} hash verification failed")
++                if not sha_match and sha_verification_status in {"HASH_MISMATCH", "INVALID_HASH"}:
++                    errors.append(f"SHA256_MISMATCH: Video {vid} hash verification failed ({sha_verification_status})")
+                 if "TRUNCATED" in decode_status or "TRUNCATED" in tech_verdict_upper:
+                     errors.append(f"TRUNCATED_STREAM: Video {vid} is truncated ({decode_status}/{tech_verdict}); permanently ineligible (FAIL_STATUS_TRUNCATED_STREAM)")
+                 elif "DECODE_ERROR" in decode_status or "DECODE_ERROR" in tech_verdict_upper:
+@@ -577,9 +1471,10 @@ class ValidationGateAuditor:
+                     notes = "; ".join(case_errors)
+                 else:
+                     verified_count += 1
+-                    admissible = True
+-                    verified_exposure_sec += dur
+-                    notes = "Human certified negative and technically intact"
++                    admissible = False
++                    # Legacy CSV rows contain neither signed eligible intervals nor
++                    # run-bound inference coverage, so full duration is inadmissible.
++                    notes = "Legacy review only; signed eligible intervals and inference coverage are not verified"
+             else:
+                 errors.append(f"{vid}: Unrecognized decision '{decision}'")
+                 admissible = False
+@@ -589,18 +1484,26 @@ class ValidationGateAuditor:
+                 "video_id": vid,
+                 "filename": fname,
+                 "duration_seconds": round(dur, 2),
++                "sha_verification_status": sha_verification_status,
++                "verified_media_sha256": media_result["sha256"] if media_result and sha_match else None,
+                 "technical_verdict": tech_verdict,
+                 "content_decision": decision,
+                 "admissible_far": admissible,
+                 "notes": notes
+             })
+ 
+-        missing_vids = EXPECTED_VAL_NEG_VIDEOS - seen_vids
+-        if missing_vids:
+-            errors.append(f"MISSING_VALIDATION_VIDEOS: Manifest is missing {sorted(list(missing_vids))}")
++        # Legacy CSV cannot prove reviewer authority/independence, signed intervals,
++        # or inference coverage. Keep the Gate closed pending approved integration.
++        errors.extend([
++            "APPROVED_NEGATIVE_COHORT_PROTOCOL_NOT_BOUND: legacy CSV does not verify approved trust root and signed reviewer attestations",
++            "SIGNED_ELIGIBLE_INTERVALS_NOT_BOUND: no approved signed interval ledger",
++            "INFERENCE_COVERAGE_RECEIPT_NOT_BOUND: no run-bound coverage receipt",
++        ])
+ 
+-        neg_gate_status = "PASSED" if (verified_count >= 10 and len(errors) == 0) else (
+-            "PARTIAL" if verified_count > 0 else "BLOCKED"
++        neg_gate_status = (
++            "PASSED"
++            if verified_count == len(EXPECTED_VAL_NEG_VIDEOS) and len(errors) == 0
++            else "BLOCKED"
+         )
+ 
+         return {
+@@ -616,6 +1519,7 @@ class ValidationGateAuditor:
+             "total_exposure_hours": round(total_exposure_sec / 3600.0, 4),
+             "verified_exposure_hours": round(verified_exposure_sec / 3600.0, 4),
+             "errors": errors,
++            "input_errors": [],
+             "records": records,
+         }
+ 
+@@ -714,10 +1618,21 @@ class ValidationGateAuditor:
+         if prov_report["status"] != "VALID":
+             blockers.append(f"PROVENANCE_INTEGRITY_BROKEN: {len(prov_report['errors'])} provenance defects detected.")
+ 
++        # Hashing caller-supplied files alone does not verify these scientific links.
++        blockers.extend([
++            "APPROVED_TRUST_ROOT_AND_REVIEW_SIGNATURE_POLICY_NOT_INTEGRATED",
++            "PHYSICAL_DATASET_SPLIT_AND_CHECKPOINT_LINEAGE_NOT_VERIFIED",
++            "POSITIVE_SIGNED_REVIEW_ATTESTATIONS_NOT_VERIFIED",
++        ])
++
+         # Determine overall status
+         if len(blockers) == 0:
+             overall_gate_status = "PASSED"
+-        elif pos_report["agreed_count"] > 0 or neg_report["verified_count"] > 0:
++        elif not any(blocker in blockers for blocker in (
++            "APPROVED_TRUST_ROOT_AND_REVIEW_SIGNATURE_POLICY_NOT_INTEGRATED",
++            "PHYSICAL_DATASET_SPLIT_AND_CHECKPOINT_LINEAGE_NOT_VERIFIED",
++            "POSITIVE_SIGNED_REVIEW_ATTESTATIONS_NOT_VERIFIED",
++        )) and (pos_report["agreed_count"] > 0 or neg_report["verified_count"] > 0):
+             overall_gate_status = "PARTIAL"
+         else:
+             overall_gate_status = "BLOCKED"

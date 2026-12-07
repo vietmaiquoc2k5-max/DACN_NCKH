@@ -1,9 +1,13 @@
 """Draft persistence, actual intervals, new events and concurrent editing."""
 from __future__ import annotations
 
-import threading
-import multiprocessing
+import json
+import os
 from pathlib import Path
+import subprocess
+import sys
+import threading
+import time
 
 from gt_studio_fixtures import StudioCase
 from ground_truth_studio.models import validate_events
@@ -11,15 +15,24 @@ from ground_truth_studio.review_repository import ConflictError, ReviewRepositor
 from ground_truth_studio.config import Settings
 
 
-def _process_write(root, private, token, review_id, event, queue):
-    repository = ReviewRepository(Settings(Path(root), Path(private)))
+def _process_write(folder: Path, worker: str):
+    request = json.loads((folder / "request.json").read_text(encoding="utf-8"))
+    repository = ReviewRepository(Settings(Path(request["root"]), Path(request["private"])))
+    token, review_id = request["token"], request["review_id"]
     review = repository.review(token, review_id)
-    event.wait(timeout=10)
+    (folder / f"{worker}.ready").touch(exist_ok=False)
+    deadline = time.monotonic() + 15
+    while not (folder / "start").exists():
+        if time.monotonic() >= deadline:
+            raise TimeoutError("Parent did not release the write barrier")
+        time.sleep(.01)
     try:
-        repository.save(token, review_id, 0, review["payload"], None)
-        queue.put("saved")
+        payload = dict(review["payload"], notes=worker)
+        repository.save(token, review_id, review["revision"], payload, None)
+        outcome = "saved"
     except ConflictError:
-        queue.put("conflict")
+        outcome = "conflict"
+    (folder / f"{worker}.result").write_text(outcome, encoding="utf-8")
 
 
 class TestStudioAnnotations(StudioCase):
@@ -93,14 +106,44 @@ class TestStudioAnnotations(StudioCase):
     def test_two_actual_processes_cannot_overwrite_each_other(self):
         token = self.tokens["first"]
         review = self.repository.start_review(token, "POS_01")
-        context = multiprocessing.get_context("spawn")
-        event, queue = context.Event(), context.Queue()
-        processes = [context.Process(target=_process_write, args=(str(self.root), str(self.private), token, review["id"], event, queue)) for _ in range(2)]
-        for process in processes:
-            process.start()
-        event.set()
-        for process in processes:
-            process.join(timeout=25)
-            self.assertEqual(process.exitcode, 0)
-        self.assertCountEqual([queue.get(timeout=5), queue.get(timeout=5)], ["saved", "conflict"])
-        queue.close()
+        folder = self.private / "process-race"
+        folder.mkdir()
+        (folder / "request.json").write_text(json.dumps({
+            "root": str(self.root), "private": str(self.private), "token": token, "review_id": review["id"],
+        }), encoding="utf-8")
+        module = Path(__file__).resolve()
+        env = dict(os.environ, PYTHONPATH=str(module.parent.parent), PYTHONIOENCODING="utf-8")
+        workers = ("writer-a", "writer-b")
+        processes = {}
+        try:
+            for worker in workers:
+                with (folder / f"{worker}.log").open("xb") as log:
+                    processes[worker] = subprocess.Popen(
+                        [sys.executable, "-B", str(module), str(folder), worker],
+                        env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+                    )
+            deadline = time.monotonic() + 15
+            while not all((folder / f"{worker}.ready").exists() for worker in workers):
+                if any(process.poll() is not None for process in processes.values()) or time.monotonic() >= deadline:
+                    self.fail("Both writers must reach the start barrier: " +
+                              "\n".join((folder / f"{worker}.log").read_text(encoding="utf-8")
+                                        for worker in processes))
+                time.sleep(.01)
+            (folder / "start").touch(exist_ok=False)
+            for worker, process in processes.items():
+                self.assertEqual(process.wait(timeout=25), 0,
+                                 (folder / f"{worker}.log").read_text(encoding="utf-8"))
+        finally:
+            for process in processes.values():
+                if process.poll() is None:
+                    process.kill()
+                    process.wait(timeout=5)
+        outcomes = {worker: (folder / f"{worker}.result").read_text(encoding="utf-8") for worker in workers}
+        self.assertCountEqual(outcomes.values(), ["saved", "conflict"])
+        stored = self.repository.review(token, review["id"])
+        self.assertEqual(stored["revision"], 1)
+        self.assertEqual(stored["payload"]["notes"], next(worker for worker in workers if outcomes[worker] == "saved"))
+
+
+if __name__ == "__main__":
+    _process_write(Path(sys.argv[1]), sys.argv[2])

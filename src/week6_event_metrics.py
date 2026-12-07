@@ -68,7 +68,7 @@ def score_events(
     per_video = {}
     for key, video in sorted(by_video.items()):
         gts, preds = gold[key], predicted[key]
-        if bool(gts) != (video.kind == "positive") or (preds and not video.duration_sec):
+        if (gts and video.kind != "positive") or (preds and not video.duration_sec):
             raise ValueError("Observation kind disagrees with events or duration")
         costs = [[max(0.0, pred.start_sec - gt.start_sec)
                   if is_timely_onset_match(gt, pred, tolerance_sec) else None
@@ -96,7 +96,7 @@ def score_events(
         counts = {name: kinds[name] for name in (
             "negative_false_alarms", "duplicate_alerts", "other_unmatched_positive_alerts")}
         counts.update(true_events=len(gts), alerts=len(preds), matched=len(pairs),
-                      missed=len(gts)-len(pairs), positive_videos=int(video.kind=="positive"),
+                      missed=len(gts)-len(pairs), positive_videos=int(bool(gts)),
                       recalled_videos=int(bool(pairs)))
         exposure = video.duration_sec if video.kind == "negative" else 0.0
         negatives.append(exposure)
@@ -131,8 +131,10 @@ def compare_pipelines(
     tracked: Sequence[FrameDetection],
     config: Mapping[str, object],
     protocol: Mapping[str, object],
+    *,
+    common_coverage: Mapping[str, Sequence[tuple[float, float]]] | None = None,
 ) -> dict:
-    """Compare paired samples. Frame keys alone do not establish run provenance or coverage."""
+    """Score only complete common coverage. The caller must verify the interval ledger."""
     confidence = config.get("conf")
     k, n = config.get("k"), config.get("n")
     if not _finite_nonnegative(confidence) or confidence > 1:
@@ -156,9 +158,21 @@ def compare_pipelines(
                 or timestamp > observed.duration_sec):
             raise ValueError("Frame outside observation")
     sampled = {video for video, _, _ in raw_keys}
-    if any(_finite_nonnegative(obs.duration_sec) and obs.duration_sec > 0
-           and obs.video_id not in sampled for obs in observations):
-        raise ValueError("Missing paired samples for a non-zero observation")
+    complete = set()
+    for key, intervals in (common_coverage or {}).items():
+        video = videos.get(key)
+        if video is None:
+            raise ValueError("Coverage names an unknown observation")
+        end = 0.0
+        continuous = True
+        for start, stop in intervals:
+            if (not _finite_nonnegative(start) or not _finite_nonnegative(stop)
+                    or not end <= start < stop <= video.duration_sec):
+                raise ValueError("Coverage intervals are invalid, overlapping or out of order")
+            continuous &= start == end
+            end = stop
+        if continuous and end == video.duration_sec and key in sampled and end > 0:
+            complete.add(key)
     for frames, needs_track in ((raw, False), (tracked, True)):
         for frame in frames:
             for det in frame.detections:
@@ -176,9 +190,32 @@ def compare_pipelines(
         cooldown_sec=protocol["cooldown_sec"])
     a = score_events(observations, truth, baseline)
     b = score_events(observations, truth, temporal)
+    positives = {video.video_id for video in observations if video.kind == "positive"}
+    negatives = {video.video_id for video in observations if video.kind == "negative" and video.duration_sec > 0}
+    valid_gt = {event.video_id for event in truth}
+    positive_ready = bool(positives) and positives <= complete and positives <= valid_gt
+    negative_ready = bool(negatives) and negatives <= complete
+    for result in (a, b):
+        metrics = result["metrics"]
+        if not positive_ready:
+            for key in ("event_recall", "video_event_recall", "mean_delay_sec"):
+                metrics[key] = None
+        if not negative_ready:
+            metrics["far_per_hour"] = None
+            metrics["negative_observation_sec"] = None if negatives else 0.0
+        if (positives and not positive_ready) or (negatives and not negative_ready):
+            metrics["event_precision"] = None
+        recall, precision = metrics["event_recall"], metrics["event_precision"]
+        metrics["event_f1"] = (2 * recall * precision / (recall + precision)
+                               if recall is not None and precision is not None and recall + precision
+                               else 0.0 if recall == precision == 0 else None)
     far_a, far_b = (x["metrics"]["far_per_hour"] for x in (a,b))
     recall_a, recall_b = (x["metrics"]["video_event_recall"] for x in (a,b))
-    return {"baseline":a, "temporal":b, "comparison":{
+    return {"baseline":a, "temporal":b, "coverage":{
+        "complete_paired_video_ids": sorted(complete),
+        "positive_denominator_available": positive_ready,
+        "negative_denominator_available": negative_ready,
+    }, "comparison":{
         "far_reduction_fraction":1 - far_b/far_a if far_a and far_b is not None else None,
         "video_recall_drop_pp":100*(recall_a-recall_b) if recall_a is not None and recall_b is not None else None,
     }}

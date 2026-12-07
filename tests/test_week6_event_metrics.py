@@ -39,7 +39,8 @@ def test_pairing_counts_real_temporal_hits_and_rejects_pts_drift():
            for v in ("pos","neg") for i in range(4)]
     config = {"conf":.35,"k":3,"n":8}
     policy = {"merge_gap_sec":2,"feature_threshold":.02,"cooldown_sec":5}
-    measured=compare_pipelines(clips,truth,raw,raw,config,policy)
+    measured=compare_pipelines(clips,truth,raw,raw,config,policy,
+                               common_coverage={"pos": [(0, 30)], "neg": [(0, 1800)]})
     assert measured["baseline"]["metrics"]["far_per_hour"] == 2
     assert measured["temporal"]["metrics"]["mean_delay_sec"] == 2
     assert measured["temporal"]["metrics"]["far_per_hour"] == 0
@@ -109,15 +110,38 @@ def test_pipeline_rejects_invalid_timestamp(timestamp, message):
                           {"merge_gap_sec": 2, "feature_threshold": .02, "cooldown_sec": 5})
 
 
-def test_pipeline_rejects_missing_observation_and_duplicate_keys():
+def test_pipeline_leaves_missing_observations_undefined_and_rejects_duplicate_keys():
     rows = [Observation("neg", "cam", "negative", 1)]
     frame = FrameDetection("neg", "cam", 0, ())
     config = {"conf": .35, "k": 1, "n": 1}
     policy = {"merge_gap_sec": 2, "feature_threshold": .02, "cooldown_sec": 5}
-    with pytest.raises(ValueError, match="Missing paired samples"):
-        compare_pipelines(rows, [], [], [], config, policy)
+    result = compare_pipelines(rows, [], [], [], config, policy, common_coverage={"neg": [(0, 1)]})
+    assert result["baseline"]["metrics"]["far_per_hour"] is None
+    assert result["coverage"]["complete_paired_video_ids"] == []
     with pytest.raises(ValueError, match="unique frame keys"):
         compare_pipelines(rows, [], [frame, frame], [frame, frame], config, policy)
+
+
+def test_partial_coverage_and_absent_gt_do_not_create_denominators():
+    clips = [Observation("pos", "cam", "positive", 4), Observation("neg", "cam", "negative", 4)]
+    frames = [FrameDetection(video.video_id, "cam", 0, ()) for video in clips]
+    result = compare_pipelines(
+        clips, [], frames, frames, {"conf": .35, "k": 1, "n": 1},
+        {"merge_gap_sec": 2, "feature_threshold": .02, "cooldown_sec": 5},
+        common_coverage={"pos": [(0, 4)], "neg": [(0, 1), (2, 4)]},
+    )
+    assert result["baseline"]["metrics"]["event_recall"] is None
+    assert result["temporal"]["metrics"]["far_per_hour"] is None
+
+
+def test_synthetic_kn_and_day_night_runner():
+    from scripts.week6.synthetic_event_ablation import run_fixture
+
+    output = run_fixture()
+    assert output["scope"] == "SYNTHETIC_ONLY"
+    assert [row["temporal"]["event_recall"] for row in output["kn"]] == [1.0, 1.0, 0.0]
+    assert output["strata"]["day"]["temporal"]["far_per_hour"] is None
+    assert output["strata"]["night"]["temporal"]["event_recall"] is None
 
 
 @pytest.mark.parametrize(("key", "value", "message"), [
