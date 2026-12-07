@@ -576,6 +576,8 @@ class CameraStreamWorker:
         self._result_generation: Optional[Tuple[int, int]] = None
         self._annotated_packet: Optional[FramePacket] = None
         self._encoded_ai_at: Optional[float] = None
+        self._encoded_frame_id: Optional[int] = None
+        self._last_display_ack_frame_id = 0
 
         # Chỉ số FPS đọc khung hình và FPS suy luận model riêng biệt
         self.capture_fps: float = 0.0
@@ -635,6 +637,7 @@ class CameraStreamWorker:
         if status != "CONNECTED":
             self.disconnected_at_str = time.strftime("%H:%M:%S")
         rgb = create_status_placeholder_rgb(self.config.name, status, detail)
+        self._encoded_frame_id = None
         self.latest_rgb_frame = rgb
         self.latest_jpeg_b64 = encode_rgb_to_jpeg_b64(rgb, quality=self.settings.jpeg_quality)
 
@@ -691,6 +694,10 @@ class CameraStreamWorker:
             self.infer_ms = 0.0
             self.end_to_end_latency_ms = 0.0
             self._inference_ticks.clear()
+            self._display_ticks.clear()
+            self._displayed_by_client.clear()
+            self._last_display_ack_frame_id = 0
+            self.display_fps = 0.0
             self.last_successful_inference_monotonic = None
             self.max_inference_gap_seconds = 0.0
             self.frame_age_at_inference_ms = 0.0
@@ -898,6 +905,7 @@ class CameraStreamWorker:
         self._pending_infer_frame_id = 0
         self._annotated_packet = None
         self._encoded_ai_at = None
+        self._encoded_frame_id = None
         self._result_generation = None
         self._last_inference_status = None
         self._last_batch_size = None
@@ -1557,6 +1565,7 @@ class CameraStreamWorker:
                         self.latest_rgb_frame = rgb_img
                         self.latest_jpeg_b64 = jpeg_b64
                         self._encoded_ai_at = analyzed.captured_monotonic if show_detection else None
+                        self._encoded_frame_id = analyzed.frame_id if show_detection else next_frame_count
                         self.preview_rgb_frame = rgb_img
                 else:
                     with self.lock:
@@ -1724,6 +1733,7 @@ class CameraStreamWorker:
                 "confirm_k": self.settings.confirm_frames_k,
                 "frame_rgb": self.latest_rgb_frame if show_jpeg else None,
                 "jpeg_b64": self.latest_jpeg_b64 if show_jpeg else None,
+                "display_frame_id": self._encoded_frame_id if show_jpeg else None,
                 "preview_rgb": self.preview_rgb_frame if show_jpeg else None,
                 "box_count": len(boxes),
                 "boxes": [
@@ -1746,6 +1756,8 @@ class CameraStreamWorker:
             previous = self._displayed_by_client.get(client_id, 0)
             if frame_id > previous:
                 self._displayed_by_client[client_id] = frame_id
+            if frame_id > self._last_display_ack_frame_id:
+                self._last_display_ack_frame_id = frame_id
                 self._display_ticks.append(time.perf_counter())
                 self.displayed_frames += 1
                 if len(self._display_ticks) > 1:

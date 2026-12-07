@@ -182,7 +182,11 @@ def test_camera_health_reports_stall_and_suppresses_stale_labels(tmp_path):
             worker.latest_capture_monotonic = time.monotonic()
             worker._connected_at = time.monotonic() - 8
             worker.alert_level = "FIRE"
+        worker.record_displayed_frame("client-a", 5)
+        worker.record_displayed_frame("client-b", 5)
+        worker.record_displayed_frame("client-b", 6)
         snapshot = worker.get_snapshot()
+        assert snapshot["displayed_frames"] == 2
         assert snapshot["capture_healthy"]
         assert snapshot["ai_health"] == "AI_STALLED"
         assert snapshot["alert_level"] == "UNKNOWN"

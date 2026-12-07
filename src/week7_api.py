@@ -825,10 +825,13 @@ async def camera_updates(websocket: WebSocket):
         while True:
             snapshots = manager.get_all_snapshots()
             cameras = []
+            sent_frame_ids = {}
             for snapshot in snapshots:
                 item = _public_camera(snapshot)
-                item["frame_id"] = manager.workers[snapshot["cam_id"]].frame_count
+                item["frame_id"] = snapshot.get("display_frame_id")
                 item["jpeg_b64"] = snapshot.get("jpeg_b64", "")
+                if item["frame_id"] is not None and item["jpeg_b64"]:
+                    sent_frame_ids[snapshot["cam_id"]] = item["frame_id"]
                 cameras.append(item)
             await websocket.send_json({"timestamp": time.time(), "cameras": cameras})
             try:
@@ -841,7 +844,9 @@ async def camera_updates(websocket: WebSocket):
                     worker = manager.workers.get(str(camera_id))
                     if worker is not None:
                         try:
-                            worker.record_displayed_frame(client_id, int(frame_id))
+                            frame_id = int(frame_id)
+                            if frame_id == sent_frame_ids.get(str(camera_id)):
+                                worker.record_displayed_frame(client_id, frame_id)
                         except (TypeError, ValueError):
                             continue
     except WebSocketDisconnect:
