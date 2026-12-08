@@ -1,0 +1,339 @@
+{
+  "ffprobe_available": false,
+  "ffprobe_status": "NOT_VERIFIED (ffprobe binary absent on PATH and .venv/Scripts/)",
+  "ffmpeg_venv_available": true,
+  "archived_ffmpeg_framecrc_receipt": "runs/benchmarks/week6_sprint/sprint_20261129_cbb0ad36/error_pts_raw.json",
+  "total_candidates_audited": 60,
+  "unique_source_videos_sha_verified": 17,
+  "exact_frame_index_eq_packet_rank_count": 22,
+  "nonzero_frame_index_vs_packet_rank_count": 38,
+  "opencv_pos_msec_within_1frame_and_mae5_count": 60,
+  "opencv_pos_msec_drifted_cases": [],
+  "ffmpeg_pts_decode_within_mae5_count": 46,
+  "ffmpeg_pts_drifted_cases": [
+    {
+      "case_id": "ERR_054",
+      "video_id": "VN_NEG_11",
+      "ff_status": "OK",
+      "mae_ff": 5.366
+    },
+    {
+      "case_id": "ERR_037",
+      "video_id": "VN_NEG_31",
+      "ff_status": "OK",
+      "mae_ff": 9.56
+    },
+    {
+      "case_id": "ERR_027",
+      "video_id": "VN_NEG_30",
+      "ff_status": "OK",
+      "mae_ff": 16.301
+    },
+    {
+      "case_id": "ERR_051",
+      "video_id": "VN_NEG_31",
+      "ff_status": "OK",
+      "mae_ff": 12.64
+    },
+    {
+      "case_id": "ERR_049",
+      "video_id": "VN_NEG_31",
+      "ff_status": "OK",
+      "mae_ff": 6.671
+    },
+    {
+      "case_id": "ERR_039",
+      "video_id": "VN_NEG_31",
+      "ff_status": "OK",
+      "mae_ff": 6.44
+    },
+    {
+      "case_id": "ERR_041",
+      "video_id": "VN_NEG_31",
+      "ff_status": "OK",
+      "mae_ff": 7.075
+    },
+    {
+      "case_id": "ERR_033",
+      "video_id": "VN_NEG_31",
+      "ff_status": "OK",
+      "mae_ff": 10.211
+    },
+    {
+      "case_id": "ERR_031",
+      "video_id": "VN_NEG_31",
+      "ff_status": "OK",
+      "mae_ff": 7.279
+    },
+    {
+      "case_id": "ERR_057",
+      "video_id": "VN_NEG_31",
+      "ff_status": "OK",
+      "mae_ff": 7.492
+    },
+    {
+      "case_id": "ERR_029",
+      "video_id": "VN_NEG_31",
+      "ff_status": "OK",
+      "mae_ff": 5.487
+    },
+    {
+      "case_id": "ERR_048",
+      "video_id": "VN_NEG_08",
+      "ff_status": "OK",
+      "mae_ff": 6.005
+    },
+    {
+      "case_id": "ERR_055",
+      "video_id": "VN_NEG_31",
+      "ff_status": "OK",
+      "mae_ff": 14.308
+    },
+    {
+      "case_id": "ERR_056",
+      "video_id": "VN_NEG_11",
+      "ff_status": "OK",
+      "mae_ff": 10.886
+    }
+  ],
+  "source_video_probes": {
+    "VN_NEG_03": {
+      "video_id": "VN_NEG_03",
+      "path": "datasets/negative_videos/VN_NEG_03.mp4",
+      "sha256": "25fda9ea2b1ca96ca51b74fa34b6b75e67ffb06daa0fc0cb4f7eeb1f840e6b94",
+      "sha_match_manifest": true,
+      "manifest_fps": 30.0,
+      "manifest_duration_sec": 35.1,
+      "opencv_fps": 30.0,
+      "opencv_frame_count": 1053,
+      "ffmpeg_fps": 30.0,
+      "ffmpeg_duration_sec": 35.1,
+      "archived_framecrc_packets": 1053,
+      "archived_framecrc_time_base": "1/15360"
+    },
+    "VN_NEG_07": {
+      "video_id": "VN_NEG_07",
+      "path": "datasets/negative_videos/VN_NEG_07.mp4",
+      "sha256": "ce46bcb59a421bcde16c34f0601ec941da23d74327284ac9d009b94275145281",
+      "sha_match_manifest": true,
+      "manifest_fps": 25.0,
+      "manifest_duration_sec": 62.76,
+      "opencv_fps": 25.0,
+      "opencv_frame_count": 1571,
+      "ffmpeg_fps": 25.0,
+      "ffmpeg_duration_sec": 62.85,
+      "archived_framecrc_packets": 1569,
+      "archived_framecrc_time_base": "1/12800"
+    },
+    "VN_NEG_25": {
+      "video_id": "VN_NEG_25",
+      "path": "datasets/negative_videos/VN_NEG_25.mp4",
+      "sha256": "b5c7f7deca007718b327045e189ad5de0c43a3256a8e33cbd864f52435a6b8fe",
+      "sha_match_manifest": true,
+      "manifest_fps": 30.0,
+      "manifest_duration_sec": 413.1,
+      "opencv_fps": 30.0,
+      "opencv_frame_count": 12396,
+      "ffmpeg_fps": 30.0,
+      "ffmpeg_duration_sec": 413.21,
+      "archived_framecrc_packets": 12393,
+      "archived_framecrc_time_base": "1/15360"
+    },
+    "VN_NEG_08": {
+      "video_id": "VN_NEG_08",
+      "path": "datasets/negative_videos/VN_NEG_08.mp4",
+      "sha256": "4969658c119976e53674cd89e64294cd32255b8921bdcd64b186e2bd4c385648",
+      "sha_match_manifest": true,
+      "manifest_fps": 25.0,
+      "manifest_duration_sec": 205.8,
+      "opencv_fps": 25.0,
+      "opencv_frame_count": 5148,
+      "ffmpeg_fps": 25.0,
+      "ffmpeg_duration_sec": 205.91,
+      "archived_framecrc_packets": 5145,
+      "archived_framecrc_time_base": "1/12800"
+    },
+    "VN_NEG_12": {
+      "video_id": "VN_NEG_12",
+      "path": "datasets/negative_videos/VN_NEG_12.mp4",
+      "sha256": "6a7dee5d035ee983aab5d811d80c5627f54785edd0e58ca006d7a327d6f6de0a",
+      "sha_match_manifest": true,
+      "manifest_fps": 25.0,
+      "manifest_duration_sec": 69.84,
+      "opencv_fps": 25.0,
+      "opencv_frame_count": 1749,
+      "ffmpeg_fps": 25.0,
+      "ffmpeg_duration_sec": 69.96000000000001,
+      "archived_framecrc_packets": 1746,
+      "archived_framecrc_time_base": "1/12800"
+    },
+    "VN_NEG_11": {
+      "video_id": "VN_NEG_11",
+      "path": "datasets/negative_videos/VN_NEG_11.mp4",
+      "sha256": "beea573ebb7a6a856bd40d772530e9bbc5842457c4ed64695793087fed42531c",
+      "sha_match_manifest": true,
+      "manifest_fps": 25.0,
+      "manifest_duration_sec": 287.64,
+      "opencv_fps": 25.0,
+      "opencv_frame_count": 7193,
+      "ffmpeg_fps": 25.0,
+      "ffmpeg_duration_sec": 287.74,
+      "archived_framecrc_packets": 7191,
+      "archived_framecrc_time_base": "1/90000"
+    },
+    "VN_NEG_06": {
+      "video_id": "VN_NEG_06",
+      "path": "datasets/negative_videos/VN_NEG_06.mp4",
+      "sha256": "624ec8250d9c227580fc06ffe99ce3b21562070fe9358c47789b9fbb5028a0c1",
+      "sha_match_manifest": true,
+      "manifest_fps": 30.0,
+      "manifest_duration_sec": 104.6,
+      "opencv_fps": 30.0,
+      "opencv_frame_count": 3143,
+      "ffmpeg_fps": 30.0,
+      "ffmpeg_duration_sec": 104.75999999999999,
+      "archived_framecrc_packets": 3138,
+      "archived_framecrc_time_base": "1/15360"
+    },
+    "VN_NEG_31": {
+      "video_id": "VN_NEG_31",
+      "path": "datasets/negative_videos/VN_NEG_31.mp4",
+      "sha256": "b4b766383b57e8eff74b1479005650345d21978bd511d293d6cd5b134fce42b4",
+      "sha_match_manifest": true,
+      "manifest_fps": 59.94,
+      "manifest_duration_sec": 837.44,
+      "opencv_fps": 59.94005994005994,
+      "opencv_frame_count": 50201,
+      "ffmpeg_fps": 59.94,
+      "ffmpeg_duration_sec": 837.51,
+      "archived_framecrc_packets": 50196,
+      "archived_framecrc_time_base": "1/60000"
+    },
+    "VN_NEG_30": {
+      "video_id": "VN_NEG_30",
+      "path": "datasets/negative_videos/VN_NEG_30.mp4",
+      "sha256": "6bd343e24e0a948011b0058ac6f46b281e677268429d27f7ca8f159024da7bff",
+      "sha_match_manifest": true,
+      "manifest_fps": 29.97,
+      "manifest_duration_sec": 84.68,
+      "opencv_fps": 29.97002997002997,
+      "opencv_frame_count": 2541,
+      "ffmpeg_fps": 29.97,
+      "ffmpeg_duration_sec": 84.78999999999999,
+      "archived_framecrc_packets": 2538,
+      "archived_framecrc_time_base": "1/30000"
+    },
+    "VN_NEG_29": {
+      "video_id": "VN_NEG_29",
+      "path": "datasets/negative_videos/VN_NEG_29.mp4",
+      "sha256": "02594a376735377d85b62b4630ee50e4bab0332a76f02dfc25d1a6693c9cc4da",
+      "sha_match_manifest": true,
+      "manifest_fps": 25.0,
+      "manifest_duration_sec": 232.24,
+      "opencv_fps": 25.0,
+      "opencv_frame_count": 5808,
+      "ffmpeg_fps": 25.0,
+      "ffmpeg_duration_sec": 232.32999999999998,
+      "archived_framecrc_packets": 5806,
+      "archived_framecrc_time_base": "1/12800"
+    },
+    "VN_NEG_09": {
+      "video_id": "VN_NEG_09",
+      "path": "datasets/negative_videos/VN_NEG_09.mp4",
+      "sha256": "140ab2a2b12c5c3a5d2b0b3f8b319e88f2a0eafaea86dec110f7dae45c7c589c",
+      "sha_match_manifest": true,
+      "manifest_fps": 25.0,
+      "manifest_duration_sec": 69.96,
+      "opencv_fps": 25.0,
+      "opencv_frame_count": 1752,
+      "ffmpeg_fps": 25.0,
+      "ffmpeg_duration_sec": 70.07,
+      "archived_framecrc_packets": 1749,
+      "archived_framecrc_time_base": "1/12800"
+    },
+    "VN_NEG_15": {
+      "video_id": "VN_NEG_15",
+      "path": "datasets/negative_videos/VN_NEG_15.mp4",
+      "sha256": "b0a62d91a1b6d717ef08944ae143d4426492d52b6ef7bdb868a1a0a031a2e416",
+      "sha_match_manifest": true,
+      "manifest_fps": 25.0,
+      "manifest_duration_sec": 459.44,
+      "opencv_fps": 25.0,
+      "opencv_frame_count": 11488,
+      "ffmpeg_fps": 25.0,
+      "ffmpeg_duration_sec": 459.54,
+      "archived_framecrc_packets": 11486,
+      "archived_framecrc_time_base": "1/12800"
+    },
+    "VN_NEG_18": {
+      "video_id": "VN_NEG_18",
+      "path": "datasets/negative_videos/VN_NEG_18.mp4",
+      "sha256": "8754096e851891f40e6cbc8c6233818f440be8d9c9dd07606d1506da092981ee",
+      "sha_match_manifest": true,
+      "manifest_fps": 25.0,
+      "manifest_duration_sec": 124.28,
+      "opencv_fps": 25.0,
+      "opencv_frame_count": 3110,
+      "ffmpeg_fps": 25.0,
+      "ffmpeg_duration_sec": 124.38,
+      "archived_framecrc_packets": 3107,
+      "archived_framecrc_time_base": "1/12800"
+    },
+    "VN_NEG_01": {
+      "video_id": "VN_NEG_01",
+      "path": "datasets/negative_videos/VN_NEG_01.mp4",
+      "sha256": "2a149fd6839b87956025e11d30743f8bb324f2b6dc8b43162d59bf5e207c874a",
+      "sha_match_manifest": true,
+      "manifest_fps": 60.0,
+      "manifest_duration_sec": 3874.03,
+      "opencv_fps": 60.0,
+      "opencv_frame_count": 232442,
+      "ffmpeg_fps": 60.0,
+      "ffmpeg_duration_sec": 3874.09,
+      "archived_framecrc_packets": 232442,
+      "archived_framecrc_time_base": "1/15360"
+    },
+    "VN_NEG_21": {
+      "video_id": "VN_NEG_21",
+      "path": "datasets/negative_videos/VN_NEG_21.mp4",
+      "sha256": "3255ecb137bcf31295a12829db28616b1b1968e0d0f2edd031c0b2e85a93a72f",
+      "sha_match_manifest": true,
+      "manifest_fps": 30.0,
+      "manifest_duration_sec": 999.83,
+      "opencv_fps": 30.0,
+      "opencv_frame_count": 29999,
+      "ffmpeg_fps": 30.0,
+      "ffmpeg_duration_sec": 999.95,
+      "archived_framecrc_packets": 29995,
+      "archived_framecrc_time_base": "1/15360"
+    },
+    "VN_NEG_13": {
+      "video_id": "VN_NEG_13",
+      "path": "datasets/negative_videos/VN_NEG_13.mp4",
+      "sha256": "bffc8c288551137d8601b20b03af0e259262e6d53fa1072e08079074f716c25b",
+      "sha_match_manifest": true,
+      "manifest_fps": 25.0,
+      "manifest_duration_sec": 94.52,
+      "opencv_fps": 25.0,
+      "opencv_frame_count": 2365,
+      "ffmpeg_fps": 25.0,
+      "ffmpeg_duration_sec": 94.59,
+      "archived_framecrc_packets": 2363,
+      "archived_framecrc_time_base": "1/12800"
+    },
+    "VN_NEG_04": {
+      "video_id": "VN_NEG_04",
+      "path": "datasets/negative_videos/VN_NEG_04.mp4",
+      "sha256": "eb242b46c30484c60342201d9d1e5c2514af552fc013cd2bba9f605098b423ec",
+      "sha_match_manifest": true,
+      "manifest_fps": 30.0,
+      "manifest_duration_sec": 5516.0,
+      "opencv_fps": 30.0,
+      "opencv_frame_count": 165480,
+      "ffmpeg_fps": 30.0,
+      "ffmpeg_duration_sec": 5516.06,
+      "archived_framecrc_packets": 165480,
+      "archived_framecrc_time_base": "1/15360"
+    }
+  }
+}
