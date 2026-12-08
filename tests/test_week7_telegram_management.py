@@ -18,6 +18,8 @@ else:
     from urllib.parse import parse_qs
 
     import pytest
+
+    pytest.importorskip("fastapi")
     from fastapi import HTTPException
     from starlette.requests import Request
 

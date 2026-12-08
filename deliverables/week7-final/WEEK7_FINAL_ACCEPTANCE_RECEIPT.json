@@ -1,0 +1,369 @@
+{
+  "schema_version": "1.0",
+  "generated_at_local_date": "2026-12-08",
+  "overall_status": "PARTIAL",
+  "run_id": "20261208T100100Z",
+  "candidate": {
+    "branch": "integration/week7-v23-final-latest",
+    "worktree": "C:\\Users\\vietm\\AppData\\Local\\Temp\\DACN_NCKH_week7_integration_latest_20261208",
+    "base_main_sha": "dd83b70603bb9c4fa08f6345fa84429b7acce4eb",
+    "optimization_sha": "dacac7ae4e148476d5ceae740409e94430cb9521",
+    "merge_base": "5bebec60323445f3970b367fc8889eb4d314c1d0",
+    "merge_conflicts": [],
+    "source_diff": {
+      "files": 10,
+      "insertions": 653,
+      "deletions": 78,
+      "path": "runs/week7-final/20261208T100100Z/candidate-source.patch",
+      "sha256": "9b1e30c8ed5bb57a1841f0d1255345f9f2d77c75fb57c4003040e668a1511fdb",
+      "bytes": 41045
+    },
+    "pushed": false,
+    "main_modified": false,
+    "preserved_stale_candidate": {
+      "branch": "integration/week7-v23-final",
+      "base_sha": "6ced87ad7090d694f8e0bfc17aeface7581b1a2d",
+      "behind_latest_main": 16
+    },
+    "committed": true,
+    "ahead_behind": {
+      "ahead": 2,
+      "behind": 0
+    },
+    "commit_message": "fix(week7): harden uploads and camera lifecycle",
+    "commit_parent_shas": [
+      "dd83b70603bb9c4fa08f6345fa84429b7acce4eb",
+      "dacac7ae4e148476d5ceae740409e94430cb9521"
+    ]
+  },
+  "integration": {
+    "status": "IMPLEMENTED_NOT_VERIFIED",
+    "v23_already_in_latest_main": true,
+    "extra_optimization_commit": "dacac7ae4e148476d5ceae740409e94430cb9521",
+    "temporal": {
+      "runtime_default": {
+        "k": 2,
+        "n": 8,
+        "timestamp_aware": false
+      },
+      "week6_profile": {
+        "k": 3,
+        "n": 8,
+        "status": "PROVISIONAL",
+        "active": false
+      }
+    },
+    "upload_safety": [
+      "Allowlisted extensions",
+      "200 MiB checks before content read/write",
+      "Sanitized name and content hash destination",
+      "Project-contained uploads directory",
+      "Temp file, fsync, atomic replace, cleanup",
+      "Decode validation and 8K dimension limit"
+    ],
+    "related_branches_reviewed": [
+      {
+        "ref": "origin/audit/week6-human-review-20261206",
+        "sha": "e1a48f2a4e7cb922f0e37fb5abbabcc825489d2d",
+        "disposition": "Already included on main via PR #8"
+      },
+      {
+        "ref": "origin/week6/technical-closure-20261208",
+        "sha": "b5cb5e3d9091668e70c5fb3692fe8e31091faabc",
+        "disposition": "Older-base branch reviewed selectively; camera, inference-lock, and regression-test hunks applied"
+      },
+      {
+        "ref": "origin/release/week6-engineering-selective",
+        "sha": "dd46fc22fbbcfd810353b4ea7de45abe1afdd769",
+        "disposition": "Inventoried; not merged"
+      },
+      {
+        "ref": "origin/publish/week6-hardening",
+        "sha": "7d6cb0ac38006d9028e0ce0fdc85c8297f766916",
+        "disposition": "Inventoried; not merged"
+      },
+      {
+        "ref": "origin/sync/fix4-all-files-20261207",
+        "sha": "60d6304b13be17b339a5832faee59c09f7e31924",
+        "disposition": "Inventoried; not merged"
+      }
+    ],
+    "selective_week6_commits": [
+      "ed2acb5f",
+      "3012dee6",
+      "e44d85e4"
+    ],
+    "final_commit_type": "two_parent_merge",
+    "final_commit_parents": {
+      "main": "dd83b70603bb9c4fa08f6345fa84429b7acce4eb",
+      "optimization": "dacac7ae4e148476d5ceae740409e94430cb9521"
+    }
+  },
+  "environment": {
+    "os": "Windows 11 10.0.26300",
+    "python": "3.14.3",
+    "pytest": "8.2.1",
+    "opencv": "5.0.0",
+    "streamlit": "1.67.0",
+    "torch": "2.13.0+cpu",
+    "cuda_available": false,
+    "onnxruntime_installed": false,
+    "gpu": {
+      "model": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "driver": "621.01",
+      "memory_mib": 4096
+    },
+    "software_present": {
+      "ffmpeg": true,
+      "ffprobe": true,
+      "docker": false,
+      "mediamtx": false,
+      "chrome": false,
+      "edge": false
+    },
+    "app_config_sha256": "c78a987d3c9c732cd3efb38b8d5900877a211db6acee6db984f93bf9b44e56b",
+    "inactive_runtime_profile": {
+      "path": "configs/runtime/week7_baseline_provisional.json",
+      "sha256": "9eb00d4750e661bb8216726c73b4985a5cf83f23a96ce0b76a15bbd02d3d808a",
+      "checkpoint_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6"
+    },
+    "requirements_sha256": "d81ae4f5b93287a87398f5190ab65a6de51e18cdbb90169f10889b130a855b82"
+  },
+  "model": {
+    "path": "workspace best.pt, ignored and not included in diff",
+    "sha256": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f",
+    "size_bytes": 6229802,
+    "loaded_by_smoke": true,
+    "backend": "pytorch",
+    "device": "CPU (6 threads)",
+    "inference_performed": false
+  },
+  "tests": [
+    {
+      "run_id": "20261208T100000Z",
+      "type": "collect_only",
+      "command": "python -m pytest --collect-only -q",
+      "source_sha": "dd83b70603bb9c4fa08f6345fa84429b7acce4eb",
+      "dirty_diff_sha256": "9b1e30c8ed5bb57a1841f0d1255345f9f2d77c75fb57c4003040e668a1511fdb",
+      "started_utc": "2026-12-08T10:00:13.343765+00:00",
+      "ended_utc": "2026-12-08T10:00:21.073765+00:00",
+      "exit_code": 0,
+      "summary": "870 tests collected in 7.73s",
+      "log": "runs/week7-final/20261208T100000Z/collect-only.log",
+      "log_sha256": "d23c00122480b59066121f38d9a82605be1db7e2464a2ecd7172b62a14fa480b"
+    },
+    {
+      "run_id": "20261208T095800Z",
+      "type": "targeted_integration",
+      "command": "python -m pytest -q tests/test_webcam_capture_regression.py tests/test_camera_tracker_isolation.py tests/test_telegram_reconnect.py tests/test_week7_telegram_management.py tests/test_safe_video_upload.py",
+      "source_sha": "dd83b70603bb9c4fa08f6345fa84429b7acce4eb",
+      "dirty_diff_sha256": "9b1e30c8ed5bb57a1841f0d1255345f9f2d77c75fb57c4003040e668a1511fdb",
+      "started_utc": "2026-12-08T09:59:58.044285+00:00",
+      "ended_utc": "2026-12-08T10:00:01.854285+00:00",
+      "exit_code": 0,
+      "summary": "33 passed, 1094 warnings in 3.81s",
+      "log": "runs/week7-final/20261208T095800Z/targeted-integration-regression.log",
+      "log_sha256": "0feb8fdf110529c4c458ec010c50834fc31a46c17a115e2c8ca35c39270a88f7"
+    },
+    {
+      "run_id": "20261208T100100Z",
+      "type": "full",
+      "command": "python -m pytest -ra",
+      "source_sha": "dd83b70603bb9c4fa08f6345fa84429b7acce4eb",
+      "dirty_diff_sha256": "9b1e30c8ed5bb57a1841f0d1255345f9f2d77c75fb57c4003040e668a1511fdb",
+      "started_utc": "2026-12-08T10:00:40.377024+00:00",
+      "ended_utc": "2026-12-08T10:02:53.097024+00:00",
+      "exit_code": 0,
+      "summary": "859 passed, 11 skipped, 65447 warnings in 132.72s",
+      "log": "runs/week7-final/20261208T100100Z/full-regression.log",
+      "log_sha256": "91b71271265365a8ce62abb1130b17b1de53900b2c0ae580443661158ac32414",
+      "skip_reasons": [
+        "Three D-Fire/VN data skips",
+        "ONNX model absent",
+        "CUDA or candidate model absent in Python 3.14 CPU env",
+        "Windows symlink privilege",
+        "Strategy C checkpoint absent",
+        "Four-stream RTSP opt-in not enabled",
+        "Three hardware benchmark opt-ins not enabled"
+      ]
+    }
+  ],
+  "streamlit_smoke": {
+    "run_id": "20261208T101847Z",
+    "status": "PASS_STAGING",
+    "source_sha": "dd83b70603bb9c4fa08f6345fa84429b7acce4eb",
+    "dirty_diff_sha256": "9b1e30c8ed5bb57a1841f0d1255345f9f2d77c75fb57c4003040e668a1511fdb",
+    "exit_code": 0,
+    "streamlit_process_exit_code": 1,
+    "streamlit_version": "1.67.0",
+    "snapshots": [
+      "ready",
+      "ready"
+    ],
+    "api_health": "ok",
+    "model_sha256": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f",
+    "sqlite_integrity": "ok",
+    "cameras_connected": 0,
+    "alerts_sent": false,
+    "actual_browser": "NOT_RUN",
+    "artifact_sha256": {
+      "agent-openapi.json": "efa590c50499a090b5402fce1d74381bbf5c28b79a972d06b3a4b9e05cbaba63",
+      "agent-initial-snapshot.json": "ceee26394a5d1c0821595e2fb72a34f49ede2a5f163f7e170dde6fd81c2822c4",
+      "agent-camera-management-snapshot.json": "dd448482a27af6036fc4b42ec4df3555d3888d28c6524e2dceb586b45d9c459c",
+      "api-health.json": "4023e28d63e6e13622b2b1df2cb8355659065dd6db77609e5db55b3d9eb6b319",
+      "sqlite-check.json": "9e906ac98bd0407fac18b8b252bdbf05cca555554bcb8ebe45e767aa65ae5f3e"
+    }
+  },
+  "scientific_integrity": {
+    "gate": "BLOCKED",
+    "phase_3_eligible": false,
+    "operating_point": "PROVISIONAL",
+    "official_far": null,
+    "accuracy_status": "BLOCKED_PROVENANCE",
+    "mt5": "PARTIAL",
+    "phase3_or_ablation_run": false,
+    "checkpoint_or_split_changed": false
+  },
+  "historical_evidence": [
+    {
+      "path": "deliverables/week8/validation/DETECTION_VALIDATION_READINESS_RECEIPT.json",
+      "source_sha": "6d33e7be2840ca9940319daacfbcaf184a58605c",
+      "status": "BLOCKED_PROVENANCE"
+    },
+    {
+      "path": "deliverables/week8/validation/FINAL_RELEASE_GATE.json",
+      "source_sha": "a829ced69072afc1dc66171016bc53e725fa9771",
+      "status": "STALE_EVIDENCE",
+      "telegram": "DEFERRED_BY_USER"
+    },
+    {
+      "path": "deliverables/week8/validation/CLOSURE_INTEGRATION_RECEIPT.json",
+      "tested_sha": "cd404ea4ff53fe6e0b9187ae1ac61168c1811839",
+      "claimed_soak_seconds": 7200.384,
+      "telegram": "USER_CONFIRMED but required receipt fields absent",
+      "status": "STALE_EVIDENCE"
+    },
+    {
+      "path": "deliverables/week8/validation/DOCKER_ONNX_CPU_BENCHMARK_RECEIPT.json",
+      "source_revision": "1805836e15b4ae0ca006711cf71f2506394e6ab2",
+      "model_sha256": "4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18",
+      "status": "STALE_EVIDENCE"
+    },
+    {
+      "path": "deliverables/week8/validation/FINAL_RC_REGRESSION_RECEIPT.json",
+      "source_sha": "1805836e_cherry_picked_from_a829ced6",
+      "status": "STALE_EVIDENCE"
+    }
+  ],
+  "acceptance": [
+    {
+      "task": "7.1",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "blocker": "Reviewer K/N parity confirmation"
+    },
+    {
+      "task": "7.2",
+      "status": "BLOCKED",
+      "blocker": "Four RTSP/MediaMTX and supported CUDA env"
+    },
+    {
+      "task": "7.3",
+      "status": "PARTIAL",
+      "blocker": "Candidate performance/browser FPS not run"
+    },
+    {
+      "task": "7.4",
+      "status": "BLOCKED",
+      "blocker": "Authorized real camera/RTSP absent"
+    },
+    {
+      "task": "7.5",
+      "status": "BLOCKED",
+      "blocker": "Telegram/GPS/email evidence absent or deferred"
+    },
+    {
+      "task": "7.6",
+      "status": "BLOCKED",
+      "blocker": "Docker, ONNX Runtime, second machine absent"
+    },
+    {
+      "task": "7.7",
+      "status": "PARTIAL",
+      "blocker": "MT5 operational evidence incomplete"
+    }
+  ],
+  "priority_blockers": [
+    {
+      "priority": "P0",
+      "item": "Scientific provenance blocks official accuracy/FAR and Phase 3"
+    },
+    {
+      "priority": "P1",
+      "item": "Four-stream 7200-second soak, CUDA/CPU candidate benchmark and browser FPS"
+    },
+    {
+      "priority": "P1",
+      "item": "Real camera and reconnect acceptance"
+    },
+    {
+      "priority": "P1",
+      "item": "Telegram device receipt, GPS verification, authorized email"
+    },
+    {
+      "priority": "P1",
+      "item": "Docker and ONNX cross-machine verification"
+    },
+    {
+      "priority": "P1",
+      "item": "Reviewer confirmation of K/N parity"
+    }
+  ],
+  "human_actions": [
+    "Complete provenance/ground-truth review and protocol approval before Phase 3.",
+    "Provide four authorized RTSP sources or MediaMTX fixture and approve 7200-second soak.",
+    "Provide supported Python >=3.10 CUDA environment and second machine with ONNX Runtime.",
+    "Provide Chrome or Edge for browser FPS acceptance.",
+    "Authorize Telegram test and verify machine-readable receipt; provide permitted GPS data and SMTP/recipient.",
+    "Review staged diff before deciding on commit/PR."
+  ],
+  "handover": {
+    "push": false,
+    "merge_to_main": false,
+    "main_unchanged": true,
+    "branch": "integration/week7-v23-final-latest",
+    "commit_message": "fix(week7): harden uploads and camera lifecycle",
+    "commit": true
+  },
+  "primary_artifacts": [
+    {
+      "path": "runs/week7-final/20261208T100100Z/candidate-source.patch",
+      "sha256": "9b1e30c8ed5bb57a1841f0d1255345f9f2d77c75fb57c4003040e668a1511fdb"
+    },
+    {
+      "path": "runs/week7-final/20261208T100100Z/candidate-diff-manifest.json",
+      "sha256": "2ade92547fe5c340cdedbd30a0617d2cec7876f6b19f22ac40caefc68694b623"
+    },
+    {
+      "path": "runs/week7-final/20261208T095800Z/targeted-integration-regression.log",
+      "sha256": "0feb8fdf110529c4c458ec010c50834fc31a46c17a115e2c8ca35c39270a88f7"
+    },
+    {
+      "path": "runs/week7-final/20261208T100000Z/collect-only.log",
+      "sha256": "d23c00122480b59066121f38d9a82605be1db7e2464a2ecd7172b62a14fa480b"
+    },
+    {
+      "path": "runs/week7-final/20261208T100100Z/full-regression.log",
+      "sha256": "91b71271265365a8ce62abb1130b17b1de53900b2c0ae580443661158ac32414"
+    },
+    {
+      "path": "runs/week7-final/20261208T101847Z/streamlit-smoke.json",
+      "sha256": "22d06f06dc72bd6524a9c4ec3bf27fabf07a4c7ec775158a5cc557ded34aedbf"
+    },
+    {
+      "path": "deliverables/week7-final/WEEK7_FINAL_ACCEPTANCE.md"
+    },
+    {
+      "path": "deliverables/week7-final/WEEK7_FINAL_ACCEPTANCE_RECEIPT.json"
+    }
+  ]
+}

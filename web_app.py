@@ -54,6 +54,8 @@ from src.ui_state import (
     visible_preview_ids,
 )
 
+from src.video_upload import persist_test_video_upload as _persist_test_video_upload
+
 SOURCE_TYPE_LABELS = {
     "VIDEO_TEST": "Video kiểm thử",
     "WEBCAM": "Webcam máy tính",
@@ -87,27 +89,21 @@ def render_html(raw_html: str) -> None:
     st.markdown(cleaned, unsafe_allow_html=True)
 
 
-def _persist_test_video_upload(uploaded_file: Any) -> str:
-    """Lưu tệp video đã chọn vào uploads/ và trả về đường dẫn tương đối."""
-    import hashlib
-
-    filename = Path(uploaded_file.name).name
-    source_name = Path(filename)
-    file_bytes = uploaded_file.getvalue()
-    digest = hashlib.sha256(file_bytes).hexdigest()[:12]
-    uploads_dir = PROJECT_ROOT / "uploads"
-    uploads_dir.mkdir(parents=True, exist_ok=True)
-    saved_path = uploads_dir / f"{source_name.stem}_{digest}{source_name.suffix.lower()}"
-    if not saved_path.exists():
-        saved_path.write_bytes(file_bytes)
-    return saved_path.relative_to(PROJECT_ROOT).as_posix()
-
-
 def _save_test_video_upload_to_path(upload_key: str, path_key: str) -> None:
-    """Lưu video vừa chọn và điền đường dẫn vào cấu hình camera."""
+    """Save a validated video without connecting or replacing a camera source."""
     uploaded_file = st.session_state.get(upload_key)
-    if uploaded_file is not None:
-        st.session_state[path_key] = _persist_test_video_upload(uploaded_file)
+    if uploaded_file is None:
+        return
+
+    error_key = f"{path_key}__upload_error"
+    try:
+        st.session_state[path_key] = _persist_test_video_upload(
+            uploaded_file,
+            project_root=PROJECT_ROOT,
+        )
+        st.session_state.pop(error_key, None)
+    except (ValueError, OSError) as exc:
+        st.session_state[error_key] = str(exc)
 
 
 # ==============================================================================
@@ -2255,13 +2251,16 @@ def render_left_filter_bar() -> None:
                     "Tải tệp video từ máy:",
                     type=["mp4", "avi", "mov", "mkv"],
                     key="test_file_uploader",
+                    help="Ch\u1ec9 nh\u1eadn MP4, AVI, MOV ho\u1eb7c MKV; t\u1ed1i \u0111a 200 MiB. T\u1ec7p \u0111\u01b0\u1ee3c l\u01b0u trong uploads/.",
                 )
                 if uploaded_vid is not None:
-                    uploads_dir = PROJECT_ROOT / "uploads"
-                    uploads_dir.mkdir(parents=True, exist_ok=True)
-                    saved_path = uploads_dir / uploaded_vid.name
-                    saved_path.write_bytes(uploaded_vid.getvalue())
-                    resolved_test_path = f"uploads/{uploaded_vid.name}"
+                    try:
+                        resolved_test_path = _persist_test_video_upload(
+                            uploaded_vid,
+                            project_root=PROJECT_ROOT,
+                        )
+                    except (ValueError, OSError) as exc:
+                        st.error(str(exc))
 
             if st.session_state.is_monitoring:
                 tb1, tb2 = st.columns(2)
@@ -3381,59 +3380,57 @@ def render_test_video_tools() -> None:
             key="v3_test_video_mode",
         )
         video_path = ""
-        uploaded_name, uploaded_bytes = "", b""
-        if source_mode == "Video có sẵn":
+        uploaded = None
+        if source_mode == "Video c\xf3 s\u1eb5n":
             available = get_available_test_videos()
-            labels = ["Chọn video"] + list(available.keys())
+            labels = ["Ch\u1ecdn video"] + list(available.keys())
             picked = st.selectbox("Video", labels, key="v3_repo_test_video")
             if picked in available:
                 video_path = available[picked]
         else:
             uploaded = st.file_uploader(
-                "Video từ máy tính",
+                "Video t\u1eeb m\xe1y t\xEDnh",
                 type=["mp4", "avi", "mov", "mkv"],
                 key="v3_test_video_upload",
+                help="Ch\u1ec9 nh\u1eadn MP4, AVI, MOV ho\u1eb7c MKV; t\u1ed1i \u0111a 200 MiB. T\u1ec7p \u0111\u01b0\u1ee3c l\u01b0u trong uploads/.",
             )
-            if uploaded is not None:
-                uploaded_name = Path(uploaded.name).name
-                uploaded_bytes = uploaded.getvalue()
-        if video_path or uploaded_bytes:
-            st.caption("Chỉ gán nguồn vào cấu hình camera; việc này không tự mở stream.")
+        if video_path or uploaded is not None:
+            st.caption("Ch\u1ec9 g\xe1n ngu\u1ed3n v\xe0o c\u1ea5u h\xECnh camera; vi\u1ec7c n\xe0y kh\xF4ng t\u1ef1 m\u1edf stream.")
         assign_col, connect_col = st.columns(2)
 
         def resolve_video_path() -> str:
             if video_path:
                 return video_path
-            if not uploaded_bytes:
+            if uploaded is None:
                 return ""
-            import hashlib
-
-            uploads = PROJECT_ROOT / "uploads"
-            uploads.mkdir(parents=True, exist_ok=True)
-            source_name = Path(uploaded_name)
-            digest = hashlib.sha256(uploaded_bytes).hexdigest()[:12]
-            saved_path = uploads / f"{source_name.stem}_{digest}{source_name.suffix.lower()}"
-            if not saved_path.exists():
-                saved_path.write_bytes(uploaded_bytes)
-            return str(saved_path)
+            try:
+                return _persist_test_video_upload(
+                    uploaded,
+                    project_root=PROJECT_ROOT,
+                )
+            except (ValueError, OSError) as exc:
+                st.error(str(exc))
+                return ""
 
         with assign_col:
-            if st.button("Gán video, giữ trạng thái chờ", key="v3_test_assign", disabled=not (video_path or uploaded_bytes)):
+            if st.button("Gán video, giữ trạng thái chờ", key="v3_test_assign", disabled=not (video_path or uploaded is not None)):
                 resolved_path = resolve_video_path()
-                ok, message = cam_system.assign_test_video_to_camera(target, resolved_path, auto_start=False)
-                (st.success if ok else st.error)(message)
-                if ok:
-                    st.rerun()
+                if resolved_path:
+                    ok, message = cam_system.assign_test_video_to_camera(target, resolved_path, auto_start=False)
+                    (st.success if ok else st.error)(message)
+                    if ok:
+                        st.rerun()
         with connect_col:
-            can_test = bool((video_path or uploaded_bytes) and cam_system.workers[target].config.enabled)
+            can_test = bool((video_path or uploaded is not None) and cam_system.workers[target].config.enabled)
             if st.button("Gán và kết nối camera này", key="v3_test_connect", disabled=not can_test):
                 resolved_path = resolve_video_path()
-                ok, message = cam_system.assign_test_video_to_camera(target, resolved_path, auto_start=True)
-                (st.success if ok else st.error)(message)
-                if ok:
-                    st.session_state.is_monitoring = True
-                    _queue_preview_camera_selection(st.session_state.preview_cams + [target])
-                    st.rerun()
+                if resolved_path:
+                    ok, message = cam_system.assign_test_video_to_camera(target, resolved_path, auto_start=True)
+                    (st.success if ok else st.error)(message)
+                    if ok:
+                        st.session_state.is_monitoring = True
+                        _queue_preview_camera_selection(st.session_state.preview_cams + [target])
+                        st.rerun()
 
 
 def render_monitoring_page() -> None:
@@ -3795,10 +3792,13 @@ def render_camera_management_page() -> None:
                 "Chọn video test từ thư mục trên máy:",
                 type=["mp4", "avi", "mov", "mkv"],
                 key=video_upload_key,
-                help="Bấm Duyệt tệp để mở cửa sổ thư mục và chọn video. Tệp sẽ được lưu vào uploads/.",
+                help="Ch\u1ec9 nh\u1eadn MP4, AVI, MOV ho\u1eb7c MKV; t\u1ed1i \u0111a 200 MiB. T\u1ec7p \u0111\u01b0\u1ee3c l\u01b0u trong uploads/.",
                 on_change=_save_test_video_upload_to_path,
                 args=(video_upload_key, video_path_key),
             )
+            upload_error = st.session_state.get(f"{video_path_key}__upload_error")
+            if upload_error:
+                st.error(upload_error)
             new_source = str(st.session_state.get(video_path_key, new_source) or "")
         else:
             new_source = ""
@@ -3907,10 +3907,13 @@ def render_camera_management_page() -> None:
                 "Chọn video test từ thư mục trên máy:",
                 type=["mp4", "avi", "mov", "mkv"],
                 key=video_upload_key,
-                help="Bấm Duyệt tệp để mở cửa sổ thư mục và chọn video. Tệp sẽ được lưu vào uploads/.",
+                help="Ch\u1ec9 nh\u1eadn MP4, AVI, MOV ho\u1eb7c MKV; t\u1ed1i \u0111a 200 MiB. T\u1ec7p \u0111\u01b0\u1ee3c l\u01b0u trong uploads/.",
                 on_change=_save_test_video_upload_to_path,
                 args=(video_upload_key, video_path_key),
             )
+            upload_error = st.session_state.get(f"{video_path_key}__upload_error")
+            if upload_error:
+                st.error(upload_error)
             source = str(st.session_state.get(video_path_key, source) or "")
         else:
             source = ""

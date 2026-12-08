@@ -324,7 +324,7 @@ def open_opencv_capture(
             elif os.name == "nt":
                 backend_names = ("CAP_DSHOW", "CAP_MSMF", "CAP_ANY")
             else:
-                backend_names = ("CAP_ANY", "CAP_MSMF", "CAP_DSHOW")
+                backend_names = ("CAP_ANY",)
             if preferred_backend:
                 backend_names = (preferred_backend,) + tuple(
                     name for name in backend_names if name != preferred_backend
@@ -358,6 +358,10 @@ def open_opencv_capture(
                             break
                         if got_frame and black_backend is None:
                             black_backend = b
+                        if cap is not None:
+                            cap.release()
+                        cap = None
+                    else:
                         if cap is not None:
                             cap.release()
                         cap = None
