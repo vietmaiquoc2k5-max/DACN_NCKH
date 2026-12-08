@@ -1,0 +1,31 @@
+# COMMANDS & EXIT CODES LEDGER — FIREWATCH WEEK 6 P0 BLOCKER VERIFICATION
+Audit Folder: D:\FireWatch_Audit\P0_20261208_234019
+Repository: D:\DACN_NCKH (Strictly Read-Only; Zero Edits/Writes Inside Repository or Datasets)
+
+1. Verify live GitHub remote heads:
+   CMD: git ls-remote --heads origin
+   EXIT: 0
+   RESULT: origin/main=469992308dae646d37ae2036fb9741ec5338d02e; origin/week6/technical-closure-20261208=0651856ef013695612ed80ccbbae53be8c14f00f; origin/optimization/firewatch-v2=9ea5d176487407cd240d450b3122a12a1c6f8d52
+
+2. Verify clean tree, HEAD, refs, and trace anomalous filenames (`-remote --heads origin`, `witch fix-4`):
+   CMD: git status --short -u; git rev-parse HEAD; git log --all --oneline -n 30 --format="%H | %ai | %an | %s"; git show-ref; Select-String ...
+   EXIT: 0
+   RESULT: Empty git status (clean tree); traced -remote --heads origin and witch fix-4 to ac2ad282 (fix-4) and e44d85e4 (sync/fix4).
+
+3. Verify file presence on HEAD vs origin/main and classify commits (code/test vs report/artifact only):
+   CMD: git ls-files -- "-remote --heads origin" "witch fix-4"; git ls-tree --name-only origin/main | Select-String ...; git show e44d85e4:"-remote --heads origin"; git log --numstat --no-merges 3f9ee7d8..0651856e / 3f9ee7d8..origin/main
+   EXIT: 0
+   RESULT: Both typo files are LESS help dumps tracked on HEAD (0651856e) and absent on origin/main (46999230). Classified 7 code/test commits + 12 report-only commits on closure branch.
+
+4. Verify raw regression logs SHA-256 & exact 11 Windows SEC-F1 failure tracebacks + metadata/FAR/MT2 raw CSVs:
+   CMD: Get-FileHash regression_20261208\*; Python inspector on broad_regression.log, far_exposure_reconciliation.json, firewatch_video_metadata.csv, data_dfire.yaml, runs/detect/runs/benchmarks/*/results.csv & args.yaml
+   EXIT: 0
+   RESULT: targeted_regression.log SHA 055EA3DA... (110 passed in 32.56s); broad_regression.log SHA C55E9237... (11 failed [5 WinError 1314, 5 WinError 5, 1 WinError 32], 1030 passed, 5 skipped, 4 deselected); 88 unique NEG SHA / 89 unique POS SHA; all 5 MT2 runs verified at 50 epochs imgsz=640 batch=8.
+
+5. Verify merge-base, ahead/behind, 5b0ea721 diff, vn_dataset splits, and dfire disk counts:
+   CMD: git rev-list --left-right --count origin/main...HEAD; git merge-base origin/main HEAD; git show --stat 5b0ea721; python split/dfire counter
+   EXIT: 0
+   RESULT: merge-base=3f9ee7d8; behind 20 / ahead 19; vn_dataset 1868/623/630 (85/29/29 unique video_ids); dfire 17221/4700/2153.
+
+6. Re-verify final clean Git state & post-audit deliverable directory:
+   Executed in final verification step below.
