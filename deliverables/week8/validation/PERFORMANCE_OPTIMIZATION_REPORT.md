@@ -63,4 +63,3 @@
 | Vietnam Test `mAP@0.5` | `NOT_RUN` | Blocked by Scientific Gate (`BLOCKED`, `phase_3_eligible=false`) |
 | Event Recall / FAR / Delay | `NOT_RUN` | Operating point remains `PROVISIONAL` (`K=2, N=8, conf=0.35, feat=0.02`) |
 | ONNX `cv2.dnn.blobFromImage` numerical parity | `PASS` | Max abs diff `5.96e-08 < 1e-6` vs reference NumPy preprocessing |
-

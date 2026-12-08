@@ -27,13 +27,18 @@
     },
     "committed": true,
     "ahead_behind": {
-      "ahead": 2,
+      "ahead": 3,
       "behind": 0
     },
     "commit_message": "fix(week7): harden uploads and camera lifecycle",
     "commit_parent_shas": [
       "dd83b70603bb9c4fa08f6345fa84429b7acce4eb",
       "dacac7ae4e148476d5ceae740409e94430cb9521"
+    ],
+    "latest_origin_main_at_merge": "469992308dae646d37ae2036fb9741ec5338d02e",
+    "final_merge_parents": [
+      "2314d837a66888afc4613f29225034fa3a46e401",
+      "469992308dae646d37ae2036fb9741ec5338d02e"
     ]
   },
   "integration": {
@@ -95,9 +100,15 @@
     ],
     "final_commit_type": "two_parent_merge",
     "final_commit_parents": {
-      "main": "dd83b70603bb9c4fa08f6345fa84429b7acce4eb",
-      "optimization": "dacac7ae4e148476d5ceae740409e94430cb9521"
-    }
+      "candidate": "2314d837a66888afc4613f29225034fa3a46e401",
+      "latest_main": "469992308dae646d37ae2036fb9741ec5338d02e"
+    },
+    "incoming_main_conflicts_resolved": [
+      "src/video_upload.py",
+      "tests/test_safe_video_upload.py",
+      "web_app.py"
+    ],
+    "resolution": "Kept tested candidate versions; preserved incoming Week 8 report changes; affected targeted regression passed."
   },
   "environment": {
     "os": "Windows 11 10.0.26300",
@@ -186,6 +197,20 @@
         "Four-stream RTSP opt-in not enabled",
         "Three hardware benchmark opt-ins not enabled"
       ]
+    },
+    {
+      "run_id": "20261208T103100Z",
+      "type": "merge_resolution_targeted",
+      "command": "python -m pytest -q tests/test_webcam_capture_regression.py tests/test_camera_tracker_isolation.py tests/test_telegram_reconnect.py tests/test_week7_telegram_management.py tests/test_safe_video_upload.py",
+      "source_sha": "dd83b70603bb9c4fa08f6345fa84429b7acce4eb",
+      "dirty_diff_sha256": "9b1e30c8ed5bb57a1841f0d1255345f9f2d77c75fb57c4003040e668a1511fdb",
+      "started_utc": "2026-12-08T10:31:09.052030+00:00",
+      "ended_utc": "2026-12-08T10:31:12.932030+00:00",
+      "exit_code": 0,
+      "summary": "33 passed, 1094 warnings in 3.88s after resolving the incoming-main merge",
+      "log": "runs/week7-final/20261208T103100Z/merge-resolution-regression.log",
+      "log_sha256": "a1bc59782f121c939febb218ccb2678100fb29bde6e7c31f9f7230becfa31456",
+      "resolution": "Kept the already-tested candidate versions of src/video_upload.py, tests/test_safe_video_upload.py, and web_app.py."
     }
   ],
   "streamlit_smoke": {
@@ -332,7 +357,8 @@
     "main_unchanged": true,
     "branch": "integration/week7-v23-final-latest",
     "commit_message": "fix(week7): harden uploads and camera lifecycle",
-    "commit": true
+    "commit": true,
+    "merge_commit_message": "merge(main): resolve upload hardening conflicts"
   },
   "primary_artifacts": [
     {
@@ -364,6 +390,14 @@
     },
     {
       "path": "deliverables/week7-final/WEEK7_FINAL_ACCEPTANCE_RECEIPT.json"
+    },
+    {
+      "path": "runs/week7-final/20261208T103100Z/merge-resolution-regression.log",
+      "sha256": "a1bc59782f121c939febb218ccb2678100fb29bde6e7c31f9f7230becfa31456"
+    },
+    {
+      "path": "runs/week7-final/20261208T103100Z/merge-resolution-regression.json",
+      "sha256": "cd0d3324942c51bbd5bfbe17620822ebca68867b8c5017210d53becab8d1cff4"
     }
   ]
 }

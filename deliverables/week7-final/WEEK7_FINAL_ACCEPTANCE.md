@@ -7,19 +7,21 @@
 
 ## A. Git provenance
 
-Remote `origin/main` advanced 16 commits during the work. The final candidate is based on the fetched main tip `dd83b70603bb9c4fa08f6345fa84429b7acce4eb`.
+Remote `origin/main` advanced 16 commits during the initial work. The candidate first used `dd83b70603bb9c4fa08f6345fa84429b7acce4eb`, then incorporated newer `origin/main` `469992308dae646d37ae2036fb9741ec5338d02e` while clearing the unmerged upload paths.
 
 | Item | Value |
 |---|---|
 | Preflight main | `6ced87ad7090d694f8e0bfc17aeface7581b1a2d` |
-| Latest main / candidate base | `dd83b70603bb9c4fa08f6345fa84429b7acce4eb` |
+| Initial candidate base | `dd83b70603bb9c4fa08f6345fa84429b7acce4eb` |
+| `origin/main` merged after initial commit | `469992308dae646d37ae2036fb9741ec5338d02e` |
+| Candidate after final merge | 3 commits ahead of `origin/main` (optimization, handover, merge-resolution commits) |
 | Optimization ref | `dacac7ae4e148476d5ceae740409e94430cb9521` |
 | Main/optimization merge base | `5bebec60323445f3970b367fc8889eb4d314c1d0` |
 | Candidate branch | `integration/week7-v23-final-latest` |
 | Code-only patch | 10 paths; 653 additions, 78 deletions |
 | Code-only patch SHA-256 | `9b1e30c8ed5bb57a1841f0d1255345f9f2d77c75fb57c4003040e668a1511fdb` |
 
-Latest main already contains V2.3 via PR #9, so its 13 existing commits were not replayed. The candidate includes the one optimization commit `dacac7a` without conflicts. The handover is a two-parent merge commit with latest main as first parent and the optimization commit as second parent; Git reports two commits ahead of `origin/main`. The Week 6 technical-closure branch (`b5cb5e3d`) was based on older files, so it was not merged wholesale. I applied the camera handle/backend fix from `ed2acb5f`, the legacy inference-lock fallback and optional FastAPI test guards from `3012dee6`, and the focused camera regression tests from `e44d85e4`; the fixture was adapted for the scheduler field in current main. The Week 6 human-review branch (`e1a48f2a`) is already included on main via PR #8. Other inventoried refs (`release/week6-engineering-selective`, `publish/week6-hardening`, and `sync/fix4-all-files-20261207`) were not merged. The earlier candidate based on `6ced87a` remains preserved and is not the handover branch. Main is unchanged.
+Latest main already contains V2.3 via PR #9, so its 13 existing commits were not replayed. The candidate includes the one optimization commit `dacac7a` without conflicts. The first handover commit is a two-parent merge of initial main and the optimization commit. A later merge of `origin/main` `46999230` was resolved by keeping the tested candidate versions of the upload helper, tests, and UI, while preserving the incoming Week 8 reports. The Week 6 technical-closure branch (`b5cb5e3d`) was based on older files, so it was not merged wholesale. I applied the camera handle/backend fix from `ed2acb5f`, the legacy inference-lock fallback and optional FastAPI test guards from `3012dee6`, and the focused camera regression tests from `e44d85e4`; the fixture was adapted for the scheduler field in current main. The Week 6 human-review branch (`e1a48f2a`) is already included on main via PR #8. Other inventoried refs (`release/week6-engineering-selective`, `publish/week6-hardening`, and `sync/fix4-all-files-20261207`) were not merged. The earlier candidate based on `6ced87a` remains preserved and is not the handover branch. Main is unchanged.
 
 ## B. Integration and upload safety
 
@@ -60,7 +62,7 @@ Candidate GPU/ONNX FPS, capture/display FPS, coverage, p50/p95/p99 đều NOT_RU
 
 - Candidate soak: 0 seconds and 0 RTSP cameras; historical soak evidence refers to a different source SHA.
 - Real reconnect, browser FPS, worker trend, and VRAM were not measured.
-- Current staging smoke (`20261208T101847Z`): two Streamlit agent snapshots are `ready`; the camera page shows the MP4/AVI/MOV/MKV uploader and 200 MiB limit; embedded `/health` is `ok`; PyTorch CPU loaded the model; SQLite `PRAGMA integrity_check` is `ok`.
+- Current staging smoke (`20261208T101847Z`), run against the same code-only patch SHA: two Streamlit agent snapshots are `ready`; the camera page shows the MP4/AVI/MOV/MKV uploader and 200 MiB limit; embedded `/health` is `ok`; PyTorch CPU loaded the model; SQLite `PRAGMA integrity_check` is `ok`.
 - No cameras were connected and no alerts were sent. The Streamlit/API process was stopped after assertions. This was an API/UI-state smoke, not a real-browser test.
 - Browser Display FPS remains `NOT_RUN`; Chrome and Edge are unavailable.
 
@@ -73,8 +75,9 @@ Environment: Windows 11, Python 3.14.3, pytest 8.2.1, OpenCV 5.0.0, Streamlit 1.
 | `20261208T100000Z` - collect-only | 870 tests collected in 7.73s | 0 |
 | `20261208T095800Z` - camera lifecycle/backend, Telegram optional-dependency guards, upload safety | 33 passed in 3.81s | 0 |
 | `20261208T100100Z` - full `pytest -ra` | 859 passed, 11 skipped, 0 failed; 132.72s | 0 |
+| `20261208T103100Z` - post-merge targeted regression | 33 passed in 3.88s | 0 |
 
-The 11 skips are due to three absent D-Fire/VN data fixtures, missing ONNX model, unavailable CUDA/candidate model in the Python 3.14 CPU environment, Windows symlink privilege, missing Strategy C checkpoint, opt-in four-stream RTSP, and three opt-in hardware benchmarks. The full run reported 65,447 warnings, mostly pytest-asyncio deprecations with some Pydantic/WebSockets warnings.
+The 11 skips are due to three absent D-Fire/VN data fixtures, missing ONNX model, unavailable CUDA/candidate model in the Python 3.14 CPU environment, Windows symlink privilege, missing Strategy C checkpoint, opt-in four-stream RTSP, and three opt-in hardware benchmarks. The full run reported 65,447 warnings, mostly pytest-asyncio deprecations with some Pydantic/WebSockets warnings. After merging the newer main ref and resolving upload conflicts, the affected 33-test set passed again in `20261208T103100Z`.
 
 ## G. Scientific integrity
 
@@ -101,7 +104,7 @@ Final Gate cũ ghi Telegram DEFERRED_BY_USER; closure receipt cũ ghi USER_CONFI
 - Acceptance report: `deliverables/week7-final/WEEK7_FINAL_ACCEPTANCE.md`
 - Receipt: `deliverables/week7-final/WEEK7_FINAL_ACCEPTANCE_RECEIPT.json`
 - Code-only patch: `runs/week7-final/20261208T100100Z/candidate-source.patch`
-- Current test and smoke logs/artifacts are under `runs/week7-final/20261208T095800Z`, `20261208T100000Z`, `20261208T100100Z`, and `20261208T101847Z`.
+- Current test and smoke logs/artifacts are under `runs/week7-final/20261208T095800Z`, `20261208T100000Z`, `20261208T100100Z`, `20261208T101847Z`, and `20261208T103100Z`.
 - The change is committed on `integration/week7-v23-final-latest` per the user's request. It is not pushed or merged to main; main remains unchanged.
 
 Candidate code-only patch SHA-256: `9b1e30c8ed5bb57a1841f0d1255345f9f2d77c75fb57c4003040e668a1511fdb`.
