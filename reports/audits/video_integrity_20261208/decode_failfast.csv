@@ -1,0 +1,4 @@
+filename,exit_code,elapsed_sec,decoded_frames_before_abort,first_error_line,abort_summary_line,log_file
+VN_NEG_10.mp4,3199971767,34.799,26556,[h264 @ 000002b90f4e6580] Invalid NAL unit size (7937 > 7149).,Conversion failed!,D:\FireWatch_Audit\integrity_followup_20261208_223713\logs\VN_NEG_10.mp4_decode_failfast.log
+VN_NEG_48.mp4,3199971767,4.272,2533,[h264 @ 000002537e8a2c00] Invalid NAL unit size (4356936 > 211708).,Conversion failed!,D:\FireWatch_Audit\integrity_followup_20261208_223713\logs\VN_NEG_48.mp4_decode_failfast.log
+VN_POS_28.mp4,3199971767,1.454,990,[h264 @ 000002254760c280] Invalid NAL unit size (5067892 > 91498).,Conversion failed!,D:\FireWatch_Audit\integrity_followup_20261208_223713\logs\VN_POS_28.mp4_decode_failfast.log

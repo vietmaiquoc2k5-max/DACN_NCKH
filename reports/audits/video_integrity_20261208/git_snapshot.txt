@@ -1,0 +1,36 @@
+audit_timestamp=2026-12-08T22:40:03.531629+07:00
+run_id=integrity_followup_20261208_223713
+repository_path=D:/DACN_NCKH
+current_branch=week6/technical-closure-20261208
+head_sha=b5cb5e3d9091668e70c5fb3692fe8e31091faabc
+ffmpeg_bin=C:\Users\Admin\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg.Shared_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.1-full_build-shared\bin\ffmpeg.EXE
+ffprobe_bin=C:\Users\Admin\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg.Shared_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.1-full_build-shared\bin\ffprobe.EXE
+
+--- git status --short ---
+?? reports/audits/firewatch_video_inventory.csv
+?? reports/audits/firewatch_video_metadata.csv
+
+--- git log -3 ---
+b5cb5e3d9091668e70c5fb3692fe8e31091faabc | minhthien26102005 | 2026-12-08 14:58:10 +0700 | docs(audit): add Week 6 strict read-only scientific audit and per-video blocker report (2026-12-08)
+2d277c30f2ada586b138ce163ce94123f956f949 | minhthien26102005 | 2026-12-08 01:26:34 +0700 | docs(week6): add final Week 6 technical closure and scientific acceptance report
+87f8db3033fd8ccacb6863edff3107c82ce554ab | minhthien26102005 | 2026-12-08 01:24:25 +0700 | docs(week6): add clean-SHA full pytest regression audit receipt (110/110 targeted, 1030/1041 broad)
+
+--- git branch -vv ---
+audit/week6-human-review-20261206                e1a48f2a [origin/audit/week6-human-review-20261206] audit: add week6 human review and validation gate blocker package
+  backup/week6-before-large-file-recovery-20261129 1589253b feat: add cohort 12 ffmpeg audit reports, benchmarks, and validation tests
+  fix-4                                            ac2ad282 [origin/fix-4: gone] chore(fix-4): commit all 121 pending project files, audits, scripts, and tests
+  hardening/week6-p1-fail-closed                   0275afeb feat(firewatch): publish safe week 6 engineering checkpoint
+  main                                             2f768050 [origin/main: behind 109] feat: add domain adaptation and replay dataset modules along with test suite
+  publish/week6-hardening                          7d6cb0ac [origin/publish/week6-hardening] fix: restore week5 APIs and test dependencies
+  recovery/week6-clean-20261129                    0275afeb feat(firewatch): publish safe week 6 engineering checkpoint
+  release/week6-complete-selective                 0275afeb feat(firewatch): publish safe week 6 engineering checkpoint
+  release/week6-engineering-selective              dd46fc22 [origin/release/week6-engineering-selective] fix(week6): harden ablation execution and resume guards
+  swarm-inference-op-139c783e                      c95907f6 feat: implement video audit and verification module for dataset integrity
+  sync/fix4-all-files-20261207                     60d6304b [origin/sync/fix4-all-files-20261207] docs(audit): add Week 6 full gap audit and execution roadmap (2026-12-08)
+* week6/technical-closure-20261208                 b5cb5e3d [origin/week6/technical-closure-20261208] docs(audit): add Week 6 strict read-only scientific audit and per-video blocker report (2026-12-08)
+
+--- ffmpeg -version ---
+ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+
+--- ffprobe -version ---
+ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers
