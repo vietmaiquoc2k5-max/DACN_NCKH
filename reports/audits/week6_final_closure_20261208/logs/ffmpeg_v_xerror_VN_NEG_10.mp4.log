@@ -1,0 +1,103 @@
+CMD: ffmpeg -v error -stats -xerror -i D:\DACN_NCKH\datasets\negative_videos\VN_NEG_10.mp4 -map 0:v:0 -f null -
+EXIT: 3199971767
+
+--- STDOUT ---
+
+
+--- STDERR ---
+frame=   29 fps=0.0 q=-0.0 size=N/A time=00:00:00.50 bitrate=N/A speed=0.983x elapsed=0:00:00.50    
+frame=  238 fps=234 q=-0.0 size=N/A time=00:00:03.98 bitrate=N/A speed=3.93x elapsed=0:00:01.01    
+frame=  502 fps=328 q=-0.0 size=N/A time=00:00:08.39 bitrate=N/A speed=5.48x elapsed=0:00:01.53    
+frame=  739 fps=362 q=-0.0 size=N/A time=00:00:12.34 bitrate=N/A speed=6.05x elapsed=0:00:02.04    
+frame= 1031 fps=403 q=-0.0 size=N/A time=00:00:17.21 bitrate=N/A speed=6.74x elapsed=0:00:02.55    
+frame= 1312 fps=425 q=-0.0 size=N/A time=00:00:21.90 bitrate=N/A speed= 7.1x elapsed=0:00:03.08    
+frame= 1444 fps=401 q=-0.0 size=N/A time=00:00:24.10 bitrate=N/A speed=6.69x elapsed=0:00:03.60    
+frame= 1736 fps=422 q=-0.0 size=N/A time=00:00:28.97 bitrate=N/A speed=7.05x elapsed=0:00:04.10    
+frame= 2006 fps=434 q=-0.0 size=N/A time=00:00:33.48 bitrate=N/A speed=7.25x elapsed=0:00:04.62    
+frame= 2210 fps=430 q=-0.0 size=N/A time=00:00:36.88 bitrate=N/A speed=7.18x elapsed=0:00:05.13    
+frame= 2395 fps=424 q=-0.0 size=N/A time=00:00:39.97 bitrate=N/A speed=7.08x elapsed=0:00:05.64    
+frame= 2618 fps=425 q=-0.0 size=N/A time=00:00:43.69 bitrate=N/A speed=7.09x elapsed=0:00:06.16    
+frame= 2944 fps=441 q=-0.0 size=N/A time=00:00:49.13 bitrate=N/A speed=7.36x elapsed=0:00:06.67    
+frame= 3251 fps=453 q=-0.0 size=N/A time=00:00:54.25 bitrate=N/A speed=7.55x elapsed=0:00:07.18    
+frame= 3526 fps=458 q=-0.0 size=N/A time=00:00:58.84 bitrate=N/A speed=7.65x elapsed=0:00:07.69    
+frame= 3743 fps=456 q=-0.0 size=N/A time=00:01:02.46 bitrate=N/A speed=7.61x elapsed=0:00:08.21    
+frame= 4069 fps=466 q=-0.0 size=N/A time=00:01:07.90 bitrate=N/A speed=7.78x elapsed=0:00:08.72    
+frame= 4391 fps=475 q=-0.0 size=N/A time=00:01:13.27 bitrate=N/A speed=7.93x elapsed=0:00:09.23    
+frame= 4634 fps=475 q=-0.0 size=N/A time=00:01:17.32 bitrate=N/A speed=7.93x elapsed=0:00:09.75    
+frame= 4861 fps=473 q=-0.0 size=N/A time=00:01:21.11 bitrate=N/A speed= 7.9x elapsed=0:00:10.26    
+frame= 5047 fps=468 q=-0.0 size=N/A time=00:01:24.21 bitrate=N/A speed=7.81x elapsed=0:00:10.78    
+frame= 5262 fps=466 q=-0.0 size=N/A time=00:01:27.80 bitrate=N/A speed=7.77x elapsed=0:00:11.29    
+frame= 5573 fps=472 q=-0.0 size=N/A time=00:01:32.99 bitrate=N/A speed=7.87x elapsed=0:00:11.81    
+frame= 5923 fps=481 q=-0.0 size=N/A time=00:01:38.83 bitrate=N/A speed=8.02x elapsed=0:00:12.32    
+frame= 6269 fps=488 q=-0.0 size=N/A time=00:01:44.60 bitrate=N/A speed=8.15x elapsed=0:00:12.83    
+frame= 6538 fps=490 q=-0.0 size=N/A time=00:01:49.09 bitrate=N/A speed=8.17x elapsed=0:00:13.35    
+frame= 6845 fps=494 q=-0.0 size=N/A time=00:01:54.21 bitrate=N/A speed=8.24x elapsed=0:00:13.86    
+frame= 7205 fps=501 q=-0.0 size=N/A time=00:02:00.22 bitrate=N/A speed=8.36x elapsed=0:00:14.37    
+frame= 7458 fps=501 q=-0.0 size=N/A time=00:02:04.44 bitrate=N/A speed=8.36x elapsed=0:00:14.89    
+frame= 7759 fps=503 q=-0.0 size=N/A time=00:02:09.42 bitrate=N/A speed= 8.4x elapsed=0:00:15.41    
+frame= 8098 fps=509 q=-0.0 size=N/A time=00:02:15.11 bitrate=N/A speed=8.49x elapsed=0:00:15.92    
+frame= 8478 fps=516 q=-0.0 size=N/A time=00:02:21.45 bitrate=N/A speed=8.61x elapsed=0:00:16.43    
+frame= 8827 fps=521 q=-0.0 size=N/A time=00:02:27.28 bitrate=N/A speed=8.69x elapsed=0:00:16.95    
+frame= 9205 fps=527 q=-0.0 size=N/A time=00:02:33.58 bitrate=N/A speed=8.79x elapsed=0:00:17.46    
+frame= 9552 fps=531 q=-0.0 size=N/A time=00:02:39.37 bitrate=N/A speed=8.86x elapsed=0:00:17.98    
+frame= 9868 fps=534 q=-0.0 size=N/A time=00:02:44.64 bitrate=N/A speed= 8.9x elapsed=0:00:18.49    
+frame=10138 fps=534 q=-0.0 size=N/A time=00:02:49.15 bitrate=N/A speed= 8.9x elapsed=0:00:19.00    
+frame=10474 fps=537 q=-0.0 size=N/A time=00:02:54.75 bitrate=N/A speed=8.96x elapsed=0:00:19.51    
+frame=10872 fps=543 q=-0.0 size=N/A time=00:03:01.39 bitrate=N/A speed=9.06x elapsed=0:00:20.02    
+frame=11248 fps=548 q=-0.0 size=N/A time=00:03:07.67 bitrate=N/A speed=9.13x elapsed=0:00:20.54    
+frame=11636 fps=553 q=-0.0 size=N/A time=00:03:14.14 bitrate=N/A speed=9.22x elapsed=0:00:21.05    
+frame=11963 fps=555 q=-0.0 size=N/A time=00:03:19.59 bitrate=N/A speed=9.25x elapsed=0:00:21.56    
+frame=12383 fps=561 q=-0.0 size=N/A time=00:03:26.60 bitrate=N/A speed=9.36x elapsed=0:00:22.08    
+frame=12763 fps=565 q=-0.0 size=N/A time=00:03:32.94 bitrate=N/A speed=9.43x elapsed=0:00:22.59    
+frame=13129 fps=568 q=-0.0 size=N/A time=00:03:39.05 bitrate=N/A speed=9.48x elapsed=0:00:23.10    
+frame=13404 fps=568 q=-0.0 size=N/A time=00:03:43.64 bitrate=N/A speed=9.47x elapsed=0:00:23.61    
+frame=13757 fps=570 q=-0.0 size=N/A time=00:03:49.52 bitrate=N/A speed=9.51x elapsed=0:00:24.12    
+frame=14103 fps=572 q=-0.0 size=N/A time=00:03:55.30 bitrate=N/A speed=9.55x elapsed=0:00:24.64    
+frame=14483 fps=576 q=-0.0 size=N/A time=00:04:01.64 bitrate=N/A speed=9.61x elapsed=0:00:25.14    
+frame=14824 fps=578 q=-0.0 size=N/A time=00:04:07.33 bitrate=N/A speed=9.64x elapsed=0:00:25.66    
+frame=15194 fps=580 q=-0.0 size=N/A time=00:04:13.50 bitrate=N/A speed=9.68x elapsed=0:00:26.17    
+frame=15544 fps=582 q=-0.0 size=N/A time=00:04:19.34 bitrate=N/A speed=9.72x elapsed=0:00:26.69    
+frame=15898 fps=584 q=-0.0 size=N/A time=00:04:25.24 bitrate=N/A speed=9.75x elapsed=0:00:27.20    
+frame=16197 fps=584 q=-0.0 size=N/A time=00:04:30.23 bitrate=N/A speed=9.75x elapsed=0:00:27.71    
+frame=16494 fps=584 q=-0.0 size=N/A time=00:04:35.19 bitrate=N/A speed=9.75x elapsed=0:00:28.23    
+frame=16875 fps=587 q=-0.0 size=N/A time=00:04:41.53 bitrate=N/A speed=9.79x elapsed=0:00:28.74    
+frame=17247 fps=589 q=-0.0 size=N/A time=00:04:47.75 bitrate=N/A speed=9.84x elapsed=0:00:29.25    
+frame=17643 fps=593 q=-0.0 size=N/A time=00:04:54.36 bitrate=N/A speed=9.89x elapsed=0:00:29.77    
+frame=17996 fps=594 q=-0.0 size=N/A time=00:05:00.24 bitrate=N/A speed=9.91x elapsed=0:00:30.28    
+frame=18340 fps=595 q=-0.0 size=N/A time=00:05:05.98 bitrate=N/A speed=9.93x elapsed=0:00:30.80    
+frame=18654 fps=596 q=-0.0 size=N/A time=00:05:11.22 bitrate=N/A speed=9.94x elapsed=0:00:31.31    
+frame=18943 fps=595 q=-0.0 size=N/A time=00:05:16.04 bitrate=N/A speed=9.93x elapsed=0:00:31.82    
+frame=19224 fps=595 q=-0.0 size=N/A time=00:05:20.73 bitrate=N/A speed=9.92x elapsed=0:00:32.33    
+frame=19544 fps=595 q=-0.0 size=N/A time=00:05:26.07 bitrate=N/A speed=9.93x elapsed=0:00:32.84    
+frame=19867 fps=596 q=-0.0 size=N/A time=00:05:31.46 bitrate=N/A speed=9.94x elapsed=0:00:33.35    
+frame=20165 fps=595 q=-0.0 size=N/A time=00:05:36.43 bitrate=N/A speed=9.93x elapsed=0:00:33.87    
+frame=20454 fps=595 q=-0.0 size=N/A time=00:05:41.25 bitrate=N/A speed=9.93x elapsed=0:00:34.38    
+frame=20828 fps=597 q=-0.0 size=N/A time=00:05:47.49 bitrate=N/A speed=9.96x elapsed=0:00:34.89    
+frame=21223 fps=599 q=-0.0 size=N/A time=00:05:54.08 bitrate=N/A speed=  10x elapsed=0:00:35.40    
+frame=21635 fps=602 q=-0.0 size=N/A time=00:06:00.96 bitrate=N/A speed=  10x elapsed=0:00:35.92    
+frame=22012 fps=604 q=-0.0 size=N/A time=00:06:07.25 bitrate=N/A speed=10.1x elapsed=0:00:36.42    
+frame=22380 fps=606 q=-0.0 size=N/A time=00:06:13.38 bitrate=N/A speed=10.1x elapsed=0:00:36.94    
+frame=22747 fps=607 q=-0.0 size=N/A time=00:06:19.51 bitrate=N/A speed=10.1x elapsed=0:00:37.45    
+frame=23111 fps=609 q=-0.0 size=N/A time=00:06:25.58 bitrate=N/A speed=10.2x elapsed=0:00:37.97    
+frame=23446 fps=609 q=-0.0 size=N/A time=00:06:31.17 bitrate=N/A speed=10.2x elapsed=0:00:38.48    
+frame=23759 fps=609 q=-0.0 size=N/A time=00:06:36.39 bitrate=N/A speed=10.2x elapsed=0:00:38.99    
+frame=24061 fps=609 q=-0.0 size=N/A time=00:06:41.43 bitrate=N/A speed=10.2x elapsed=0:00:39.51    
+frame=24403 fps=610 q=-0.0 size=N/A time=00:06:47.14 bitrate=N/A speed=10.2x elapsed=0:00:40.02    
+frame=24725 fps=610 q=-0.0 size=N/A time=00:06:52.51 bitrate=N/A speed=10.2x elapsed=0:00:40.53    
+frame=25003 fps=609 q=-0.0 size=N/A time=00:06:57.15 bitrate=N/A speed=10.2x elapsed=0:00:41.05    
+frame=25168 fps=606 q=-0.0 size=N/A time=00:06:59.90 bitrate=N/A speed=10.1x elapsed=0:00:41.56    
+frame=25439 fps=605 q=-0.0 size=N/A time=00:07:04.42 bitrate=N/A speed=10.1x elapsed=0:00:42.07    
+frame=25706 fps=604 q=-0.0 size=N/A time=00:07:08.87 bitrate=N/A speed=10.1x elapsed=0:00:42.58    
+frame=26042 fps=604 q=-0.0 size=N/A time=00:07:14.48 bitrate=N/A speed=10.1x elapsed=0:00:43.09    
+frame=26186 fps=601 q=-0.0 size=N/A time=00:07:16.88 bitrate=N/A speed=  10x elapsed=0:00:43.60    
+frame=26355 fps=597 q=-0.0 size=N/A time=00:07:19.70 bitrate=N/A speed=9.97x elapsed=0:00:44.11    
+[h264 @ 00000229744980c0] Invalid NAL unit size (7937 > 7149).
+[h264 @ 00000229744980c0] missing picture in access unit with size 7153
+[h264 @ 000002297408c700] Invalid NAL unit size (7937 > 7149).
+[h264 @ 000002297408c700] Error splitting the input into NAL units.
+[vist#0:0/h264 @ 0000022971e6ca80] [dec:h264 @ 0000022974098e40] Decoding error: Invalid data found when processing input
+[vist#0:0/h264 @ 0000022971e6ca80] [dec:h264 @ 0000022974098e40] Error processing packet in decoder: Invalid data found when processing input
+[vist#0:0/h264 @ 0000022971e6ca80] [dec:h264 @ 0000022974098e40] Task finished with error: Invalid data found when processing input
+[vist#0:0/h264 @ 0000022971e6ca80] [dec:h264 @ 0000022974098e40] Terminating thread with error: Invalid data found when processing input
+frame=26556 fps=597 q=-0.0 Lsize=N/A time=00:07:23.05 bitrate=N/A speed=9.97x elapsed=0:00:44.45    
+

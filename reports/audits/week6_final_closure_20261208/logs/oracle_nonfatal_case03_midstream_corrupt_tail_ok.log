@@ -1,0 +1,12 @@
+CMD: ffmpeg -v error -i D:\FireWatch_Audit\week6_final_closure_20261208_225642\fixtures\case03_midstream_corrupt_tail_ok.mp4 -map 0:v:0 -f null -
+EXIT: 0
+
+--- STDOUT ---
+
+
+--- STDERR ---
+[h264 @ 000001e40c8c2080] illegal reordering_of_pic_nums_idc 26
+[h264 @ 000001e40c8cccc0] illegal modification_of_pic_nums_idc 26
+[h264 @ 000001e40c8cccc0] no frame!
+[vist#0:0/h264 @ 000001e40a8dd700] [dec:h264 @ 000001e40a8cca80] Error submitting packet to decoder: Invalid data found when processing input
+

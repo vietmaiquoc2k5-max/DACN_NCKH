@@ -1,0 +1,14 @@
+CMD: ffmpeg -v error -i D:\FireWatch_Audit\week6_final_closure_20261208_225642\fixtures\case02_tail_truncated_fmp4.mp4 -map 0:v:0 -f null -
+EXIT: 0
+
+--- STDOUT ---
+
+
+--- STDERR ---
+[h264 @ 00000248fba89040] Invalid NAL unit size (1468 > 642).
+[h264 @ 00000248fba89040] missing picture in access unit with size 646
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 00000248f98e6c40] stream 0, offset 0x1c985: partial file
+[h264 @ 00000248fb87a040] Invalid NAL unit size (1468 > 642).
+[h264 @ 00000248fb87a040] Error splitting the input into NAL units.
+[vist#0:0/h264 @ 00000248f98eb500] [dec:h264 @ 00000248f98e45c0] Decoding error: Invalid data found when processing input
+

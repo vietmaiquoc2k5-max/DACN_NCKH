@@ -1,0 +1,8 @@
+CMD: ffmpeg -v error -xerror -i D:\FireWatch_Audit\week6_final_closure_20261208_225642\fixtures\case04_h264_bframes.mp4 -map 0:v:0 -f null -
+EXIT: 0
+
+--- STDOUT ---
+
+
+--- STDERR ---
+

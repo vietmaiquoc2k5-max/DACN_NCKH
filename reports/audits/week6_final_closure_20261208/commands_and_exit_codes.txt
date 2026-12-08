@@ -1,0 +1,41 @@
+# COMMANDS & EXIT CODES LEDGER — FIREWATCH WEEK 6 FINAL BLOCKER CLOSURE V2
+Run Directory: D:\FireWatch_Audit\week6_final_closure_20261208_225642
+Repository: D:\DACN_NCKH (Strictly Read-Only; Zero Edits/Commits/Checkouts/Writes Inside Repo)
+
+1. Verify live GitHub remote heads:
+   CMD: git ls-remote --heads origin
+   EXIT: 0
+   RESULT: origin/main=469992308dae646d37ae2036fb9741ec5338d02e; origin/week6/technical-closure-20261208=e4cfd5a0727d589cbc8ee6b376430c8a1e3cfb7d; origin/optimization/firewatch-v2=9ea5d176487407cd240d450b3122a12a1c6f8d52
+
+2. Verify local working tree, HEAD, refs, merge-base, ahead/behind:
+   CMD: git status --short; git rev-parse HEAD; git branch -vv; git show-ref; git merge-base origin/main HEAD; git rev-list --left-right --count origin/main...HEAD
+   EXIT: 0
+   RESULT: clean tree; HEAD=e4cfd5a0727d589cbc8ee6b376430c8a1e3cfb7d; merge-base=3f9ee7d8858c18059e56915224c8f3715382bdb3; behind 20 / ahead 18 vs origin/main
+
+3. Verify source/test stability since regression receipt (ed2acb5f..e4cfd5a0):
+   CMD: git diff --stat ed2acb5f..e4cfd5a0 -- src/ scripts/ tests/
+   EXIT: 0
+   RESULT: Empty diff (0 source/script/test files changed since ed2acb5f)
+
+4. Run existing Negative Video Audit pytest suite read-only:
+   CMD: $env:PYTHONDONTWRITEBYTECODE="1"; D:\DACN_NCKH\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider -v d:\DACN_NCKH\tests\test_negative_video_audit.py
+   EXIT: 0
+   RESULT: 26 passed in 17.92s (logs\pytest_negative_video_audit.log)
+
+5. Run Objective C 10-case EOF oracle vs NegativeVideoTechnicalAuditor validation suite:
+   CMD: $env:PYTHONDONTWRITEBYTECODE="1"; D:\DACN_NCKH\.venv\Scripts\python.exe -B C:\...\scratch\obj_c_eof_validation.py
+   EXIT: 0
+   RESULT: Wrote eof_validation_matrix.csv (10 cases; exposed FALSE_NEGATIVE_AUDITOR on case10, UNKNOWN_EOF divergence on case07, null-muxer false stderr on case05/case09, metadata trap on case08)
+
+6. Run Objective D full 3-video forensic revalidation (SHA-256 + ffprobe + ffmpeg nonfatal & -xerror + ISOBMFF box parser + AVCC sweep + auditor timed subprocess):
+   CMD: $env:PYTHONDONTWRITEBYTECODE="1"; D:\DACN_NCKH\.venv\Scripts\python.exe -u -B C:\...\scratch\obj_d_three_video_forensics.py
+   EXIT: 0
+   RESULT: Wrote three_video_integrity.csv, packet_frame_analysis.csv, container_box_analysis.md; VN_NEG_10 auditor timed out at 150s while ffmpeg -xerror & AVCC confirmed failure; VN_NEG_48 and VN_POS_28 confirmed -8B trun offset + final truncated frame; sha_ok=True for all 3 videos
+
+7. Run independent +8B offset & nested mdat/mfra verification on VN_NEG_48 & VN_POS_28:
+   CMD: $env:PYTHONDONTWRITEBYTECODE="1"; D:\DACN_NCKH\.venv\Scripts\python.exe -B C:\...\scratch\verify_plus8_hypothesis.py
+   EXIT: 0
+   RESULT: VN_NEG_48 plus8_avcc=62/63 (pkt#62 fails: nal_len=338884 > rem=147446); VN_POS_28 plus8_avcc=24/25 (pkt#24 fails: nal_len=25457 > rem=4124); mdat+mfra sizes exactly match EOF
+
+8. Post-audit verification (git clean check + dataset SHA-256 & file inventory check):
+   Executed in final verification step (see terminal verification).

@@ -1,0 +1,50 @@
+# FIREWATCH — VERIFIED LIVE GIT SNAPSHOT (READ-ONLY)
+Generated (UTC+7): 2026-12-08T23:06:00+07:00
+Repository Root: D:\DACN_NCKH
+Remote URL: https://github.com/vietmaiquoc2k5-max/DACN_NCKH
+Read-Only Policy: Zero writes/commits/pushes/checkouts/fetches executed in D:\DACN_NCKH.
+
+## 1. Working Tree & Local HEAD
+- git status --short: <CLEAN / EMPTY>
+- Checked-out branch: week6/technical-closure-20261208
+- Local HEAD SHA: e4cfd5a0727d589cbc8ee6b376430c8a1e3cfb7d
+- Local tracking ref refs/remotes/origin/week6/technical-closure-20261208: e4cfd5a0727d589cbc8ee6b376430c8a1e3cfb7d (0 ahead / 0 behind vs live origin)
+
+## 2. Live Remote Heads (`git ls-remote --heads origin`, exit_code=0)
+- refs/heads/main                                -> 469992308dae646d37ae2036fb9741ec5338d02e
+- refs/heads/week6/technical-closure-20261208    -> e4cfd5a0727d589cbc8ee6b376430c8a1e3cfb7d
+- refs/heads/optimization/firewatch-v2           -> 9ea5d176487407cd240d450b3122a12a1c6f8d52
+- refs/heads/audit/week6-human-review-20261206   -> e1a48f2a4e7cb922f0e37fb5abbabcc825489d2d
+- refs/heads/sync/fix4-all-files-20261207        -> 60d6304b13be17b339a5832faee59c09f7e31924
+- refs/heads/publish/week6-hardening             -> 7d6cb0ac38006d9028e0ce0fdc85c8297f766916
+- refs/heads/release/week6-engineering-selective -> dd46fc22fbbcfd810353b4ea7de45abe1afdd769
+
+Note: Live origin/main (`469992308dae646d37ae2036fb9741ec5338d02e`) and live origin/optimization/firewatch-v2 (`9ea5d176487407cd240d450b3122a12a1c6f8d52`) already matched local refs/remotes/origin/main and refs/remotes/origin/optimization/firewatch-v2 present in the repository at session start.
+
+## 3. Merge-Base & Ahead/Behind
+- git merge-base origin/main HEAD: 3f9ee7d8858c18059e56915224c8f3715382bdb3
+- git rev-list --left-right --count origin/main...HEAD: 20 behind (origin/main), 18 ahead (HEAD)
+- git rev-list --left-right --count origin/main...origin/optimization/firewatch-v2: 7 behind (origin/main), 2 ahead (optimization/firewatch-v2)
+- git diff --stat ed2acb5f..e4cfd5a0 -- src/ scripts/ tests/: <EMPTY> (zero runtime/test file changes between regression receipt SHA ed2acb5f and current HEAD e4cfd5a0)
+
+## 4. Key Reference Commits Verified
+- 15beff4659ffe072653d873658c7dfe919108812 | 2026-11-17 18:23:56 +0700 | feat: implement technical integrity auditor and EOF analyzer for negative videos
+- 36e25c5b... (updated scripts/audit_negative_video_technical_integrity.py to sequential probe + tail seek + ffmpeg -v error)
+- ed2acb5f14935511f0f4db0a6da7caf0979d067b | Clean regression receipt SHA (`week6_full_regression_receipt_20261208.json`)
+- 2d277c30f2ada586b138ce163ce94123f956f949 | docs(week6): add final Week 6 technical closure and scientific acceptance report
+- b5cb5e3d9091668e70c5fb3692fe8e31091faabc | 2026-12-08 14:58:10 +0700 | docs(audit): add Week 6 strict read-only scientific audit and per-video blocker report (2026-12-08)
+- e4cfd5a0727d589cbc8ee6b376430c8a1e3cfb7d | 2026-12-08 22:48:19 +0700 | docs(audit): commit video inventory/metadata and fMP4 integrity forensic audit (VN_NEG_10/48, VN_POS_28)
+
+## 5. Recent Commits on origin/main Since 3f9ee7d8 (`3f9ee7d8..46999230`)
+- 46999230 Merge branch 'main' of https://github.com/vietmaiquoc2k5-max/DACN_NCKH into integration/week7-v23-final
+- 5b0ea721 feat: add week 8 validation deliverables, scripts, and model optimization modules
+- dd83b706 Merge pull request #9 from vietmaiquoc2k5-max/optimization/firewatch-v2
+- 1e4dddee Merge pull request #8 from vietmaiquoc2k5-max/audit/week6-human-review-20261206
+- 6ced87ad feat: replace pre-existing test video selection with local file uploader
+- f8d82a10 feat: add test video selection dropdown to camera config forms
+- 5bebec60..a7a4d83a (merged optimization/firewatch-v2 commits), e1a48f2a (merged audit/week6-human-review-20261206)
+
+## 6. Recent Commits on origin/optimization/firewatch-v2 Since 3f9ee7d8 (`3f9ee7d8..9ea5d176`)
+- 9ea5d176 docs: record final FireWatch soak evidence and training protocol
+- dacac7ae fix: qualify soak startup and sample GPU memory and utilization
+- 5bebec60..a7a4d83a (V2/V2.1/V2.2/V2.3 optimizations, CUDA micro-batching, provenance blocker)

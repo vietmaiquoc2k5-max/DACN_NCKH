@@ -1,0 +1,12 @@
+CMD: ffmpeg -v error -xerror -i D:\FireWatch_Audit\week6_final_closure_20261208_225642\fixtures\case10_corrupt_pframe_concealment.mp4 -map 0:v:0 -f null -
+EXIT: 3199971767
+
+--- STDOUT ---
+
+
+--- STDERR ---
+[vist#0:0/h264 @ 000001d647e3ca80] [dec:h264 @ 000001d647e52c80] corrupt decoded frame
+[vist#0:0/h264 @ 000001d647e3ca80] [dec:h264 @ 000001d647e52c80] Error processing packet in decoder: Invalid data found when processing input
+[vist#0:0/h264 @ 000001d647e3ca80] [dec:h264 @ 000001d647e52c80] Task finished with error: Invalid data found when processing input
+[vist#0:0/h264 @ 000001d647e3ca80] [dec:h264 @ 000001d647e52c80] Terminating thread with error: Invalid data found when processing input
+

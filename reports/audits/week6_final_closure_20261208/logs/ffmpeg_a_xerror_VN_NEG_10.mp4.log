@@ -1,0 +1,8 @@
+CMD: ffmpeg -v error -xerror -i D:\DACN_NCKH\datasets\negative_videos\VN_NEG_10.mp4 -map 0:a:0 -f null -
+EXIT: 0
+
+--- STDOUT ---
+
+
+--- STDERR ---
+

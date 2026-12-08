@@ -1,0 +1,16 @@
+CMD: ffmpeg -v error -i D:\FireWatch_Audit\week6_final_closure_20261208_225642\fixtures\case09_midstream_pts_gap.mp4 -map 0:v:0 -f null -
+EXIT: 0
+
+--- STDOUT ---
+
+
+--- STDERR ---
+[null @ 000001b6ddbda800] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 28 >= 28
+[null @ 000001b6ddbda800] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 46 >= 46
+[null @ 000001b6ddbda800] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 131 >= 131
+[null @ 000001b6ddbda800] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 133 >= 133
+[null @ 000001b6ddbda800] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 135 >= 135
+[null @ 000001b6ddbda800] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 156 >= 156
+[null @ 000001b6ddbda800] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 158 >= 158
+[null @ 000001b6ddbda800] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 160 >= 160
+

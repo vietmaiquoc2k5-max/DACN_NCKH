@@ -1,0 +1,12 @@
+CMD: ffmpeg -v error -i D:\FireWatch_Audit\week6_final_closure_20261208_225642\fixtures\case05_vfr_timestamps.mp4 -map 0:v:0 -f null -
+EXIT: 0
+
+--- STDOUT ---
+
+
+--- STDERR ---
+[null @ 00000161cf2e6440] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 99 >= 99
+[null @ 00000161cf2e6440] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 114 >= 114
+[null @ 00000161cf2e6440] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 122 >= 122
+[null @ 00000161cf2e6440] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 139 >= 139
+

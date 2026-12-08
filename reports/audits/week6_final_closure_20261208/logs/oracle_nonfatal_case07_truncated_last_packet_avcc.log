@@ -1,0 +1,13 @@
+CMD: ffmpeg -v error -i D:\FireWatch_Audit\week6_final_closure_20261208_225642\fixtures\case07_truncated_last_packet_avcc.mp4 -map 0:v:0 -f null -
+EXIT: 0
+
+--- STDOUT ---
+
+
+--- STDERR ---
+[h264 @ 0000019b3c3ab980] Invalid NAL unit size (2089 > 1301).
+[h264 @ 0000019b3c3ab980] missing picture in access unit with size 1305
+[h264 @ 0000019b3c336e80] Invalid NAL unit size (2089 > 1301).
+[h264 @ 0000019b3c336e80] Error splitting the input into NAL units.
+[vist#0:0/h264 @ 0000019b3a349200] [dec:h264 @ 0000019b3bde3640] Decoding error: Invalid data found when processing input
+

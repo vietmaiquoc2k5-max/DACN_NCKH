@@ -1,0 +1,14 @@
+CMD: ffmpeg -v error -xerror -i D:\DACN_NCKH\datasets\negative_videos\VN_NEG_48.mp4 -map 0:a:0 -f null -
+EXIT: 3199971767
+
+--- STDOUT ---
+
+
+--- STDERR ---
+[aac @ 0000026e6a260580] Reserved bit set.
+[aac @ 0000026e6a260580] Prediction is not allowed in AAC-LC.
+[aist#0:1/aac @ 0000026e67fcf200] [dec:aac @ 0000026e67fcf640] Error submitting packet to decoder: Invalid data found when processing input
+[aist#0:1/aac @ 0000026e67fcf200] [dec:aac @ 0000026e67fcf640] Error processing packet in decoder: Invalid data found when processing input
+[aist#0:1/aac @ 0000026e67fcf200] [dec:aac @ 0000026e67fcf640] Task finished with error: Invalid data found when processing input
+[aist#0:1/aac @ 0000026e67fcf200] [dec:aac @ 0000026e67fcf640] Terminating thread with error: Invalid data found when processing input
+
