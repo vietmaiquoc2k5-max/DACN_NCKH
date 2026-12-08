@@ -17,3 +17,7 @@ runs/benchmarks/week4_acceptance_closure/**/*.csv -text whitespace=cr-at-eol
 runs/benchmarks/week5_domain_adaptation/**/*.json -text
 runs/benchmarks/week5_domain_adaptation/**/*.csv -text whitespace=cr-at-eol
 configs/research/week5_execution_protocol_v1.json -text
+
+# Week 6 protocol authenticates the CRLF checkout bytes of both JSON manifests.
+handoff/week5/dataset_manifest.json text eol=crlf
+data/negative_videos_manifest.json text eol=crlf

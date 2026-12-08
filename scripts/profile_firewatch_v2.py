@@ -18,6 +18,7 @@ from typing import Any, Optional
 from urllib.parse import urlsplit
 
 from contextlib import closing
+from functools import lru_cache
 
 import cv2
 import numpy as np
@@ -98,42 +99,62 @@ def _percentile(vals: list[float], p: float) -> float:
     return round(float(s[idx]), 3)
 
 
-def _rss_mib() -> tuple[Optional[float], Optional[str]]:
-    try:
-        import ctypes
-        from ctypes import wintypes
+@lru_cache(maxsize=1)
+def _windows_process_memory_reader():
+    """Create the ctypes types and function prototype once per process."""
+    import ctypes
+    from ctypes import wintypes
 
-        class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
-            _fields_ = [
-                ("cb", wintypes.DWORD),
-                ("PageFaultCount", wintypes.DWORD),
-                ("PeakWorkingSetSize", ctypes.c_size_t),
-                ("WorkingSetSize", ctypes.c_size_t),
-                ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
-                ("QuotaPagedPoolUsage", ctypes.c_size_t),
-                ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
-                ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
-                ("PagefileUsage", ctypes.c_size_t),
-                ("PeakPagefileUsage", ctypes.c_size_t),
-            ]
-
-        kernel32 = ctypes.windll.kernel32
-        kernel32.GetCurrentProcess.restype = wintypes.HANDLE
-        kernel32.K32GetProcessMemoryInfo.argtypes = [
-            wintypes.HANDLE,
-            ctypes.POINTER(PROCESS_MEMORY_COUNTERS),
-            wintypes.DWORD,
+    class ProcessMemoryCountersEx(ctypes.Structure):
+        _fields_ = [
+            ("cb", wintypes.DWORD),
+            ("PageFaultCount", wintypes.DWORD),
+            ("PeakWorkingSetSize", ctypes.c_size_t),
+            ("WorkingSetSize", ctypes.c_size_t),
+            ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+            ("PagefileUsage", ctypes.c_size_t),
+            ("PeakPagefileUsage", ctypes.c_size_t),
+            ("PrivateUsage", ctypes.c_size_t),
         ]
-        kernel32.K32GetProcessMemoryInfo.restype = wintypes.BOOL
 
-        pmc = PROCESS_MEMORY_COUNTERS()
-        pmc.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS)
-        h = kernel32.GetCurrentProcess()
-        if kernel32.K32GetProcessMemoryInfo(h, ctypes.byref(pmc), pmc.cb):
-            return round(pmc.WorkingSetSize / (1024 * 1024), 2), None
-        return None, f"K32GetProcessMemoryInfo returned False (last_error={ctypes.get_last_error()})"
-    except Exception as exc:
-        return None, f"RSS measurement unavailable: {type(exc).__name__}: {exc}"
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    current_process = kernel32.GetCurrentProcess
+    current_process.argtypes = ()
+    current_process.restype = wintypes.HANDLE
+    query = kernel32.K32GetProcessMemoryInfo
+    query.argtypes = (wintypes.HANDLE, ctypes.POINTER(ProcessMemoryCountersEx), wintypes.DWORD)
+    query.restype = wintypes.BOOL
+    handle = current_process()
+
+    def read() -> tuple[Optional[float], Optional[float], Optional[str]]:
+        counters = ProcessMemoryCountersEx()
+        counters.cb = ctypes.sizeof(counters)
+        if not query(handle, ctypes.byref(counters), counters.cb):
+            return None, None, f"K32GetProcessMemoryInfo failed (last_error={ctypes.get_last_error()})"
+        mib = 1024 * 1024
+        return round(counters.WorkingSetSize / mib, 2), round(counters.PrivateUsage / mib, 2), None
+
+    return read
+
+
+def _process_memory_stats() -> tuple[Optional[float], Optional[float], Optional[str]]:
+    """Read process RSS and Windows private commit in MiB."""
+    try:
+        if os.name == "nt":
+            return _windows_process_memory_reader()()
+        import psutil
+
+        return round(psutil.Process().memory_info().rss / (1024 * 1024), 2), None, None
+    except (OSError, ImportError, AttributeError) as exc:
+        return None, None, f"Process memory measurement unavailable: {type(exc).__name__}"
+
+
+def _rss_mib() -> tuple[Optional[float], Optional[str]]:
+    rss, _, reason = _process_memory_stats()
+    return rss, reason
 
 
 def _vram_stats(*, cuda_profile: bool = True) -> dict[str, Optional[float]]:
@@ -333,8 +354,8 @@ def benchmark_multicam(
             worker_shortfall_samples = 0
             q_max = dict.fromkeys(cam_ids, 0)
             gpu_queue_max = None
-            rss_samples = []
-            device_samples = []
+            rss_peak = private_peak = device_peak = None
+            device_stats = {}
             start_st = snapshots()
             try:
                 mgr.start_monitoring(cam_ids)
@@ -374,14 +395,16 @@ def benchmark_multicam(
                         scheduler = snapshot.get("gpu_scheduler")
                         if scheduler is not None:
                             gpu_queue_max = max(gpu_queue_max or 0, scheduler["queue_depth"])
-                    rss, _ = _rss_mib()
+                    rss, private, _ = _process_memory_stats()
                     if rss is not None:
-                        rss_samples.append(rss)
+                        rss_peak = rss if rss_peak is None else max(rss_peak, rss)
+                    if private is not None:
+                        private_peak = private if private_peak is None else max(private_peak, private)
                     if device.startswith("cuda") and time.monotonic() >= next_device_sample:
                         device_stats = _vram_stats(cuda_profile=False)
                         device_sample = device_stats["device_vram_used_mib"]
                         if device_sample is not None:
-                            device_samples.append(device_sample)
+                            device_peak = device_sample if device_peak is None else max(device_peak, device_sample)
                         next_device_sample = time.monotonic() + 2.0
                     if telemetry_path is not None and time.monotonic() >= next_telemetry_sample:
                         counts = worker_counts()
@@ -405,8 +428,9 @@ def benchmark_multicam(
                         row = {
                             "repeat": rep, "elapsed_seconds": round(time.monotonic() - t0, 3),
                             "worker_counts": counts, "rss_mib": rss,
-                            "device_vram_used_sample_mib": device_samples[-1] if device_samples else None,
-                            "gpu_utilization_sample_pct": device_stats["gpu_util_pct"] if device.startswith("cuda") else None,
+                            "process_private_mib": private,
+                            "device_vram_used_sample_mib": device_stats.get("device_vram_used_mib"),
+                            "gpu_utilization_sample_pct": device_stats.get("gpu_util_pct"),
                             **torch_memory,
                             "gpu_scheduler": cur[cam_ids[0]].get("gpu_scheduler"),
                             "cameras": {c: {key: snap.get(key) for key in fields} for c, snap in cur.items()},
@@ -417,7 +441,7 @@ def benchmark_multicam(
                     time.sleep(0.25)
                 elapsed = time.monotonic() - t0 if measurement_ready else 0.0
                 end_st = snapshots()
-                rss_val, rss_reason = _rss_mib()
+                rss_val, private_val, rss_reason = _process_memory_stats()
                 vstats = _vram_stats(cuda_profile=device.startswith("cuda")) if device.startswith("cuda") else None
                 if exercise_reconnect and measurement_ready:
                     camera = cam_ids[0]
@@ -509,12 +533,14 @@ def benchmark_multicam(
                 "latency_p50_max_ms": max(row["latency_p50_ms"] for row in streams) if elapsed else None,
                 "latency_p95_max_ms": max(row["latency_p95_ms"] for row in streams) if elapsed else None,
                 "rss_snapshot_mib": rss_val,
-                "rss_sampled_max_mib": max(rss_samples, default=None),
+                "rss_sampled_max_mib": rss_peak,
+                "process_private_snapshot_mib": private_val,
+                "process_private_sampled_max_mib": private_peak,
                 "rss_reason": rss_reason,
                 "gpu_queue_sampled_max": gpu_queue_max,
                 "gpu_scheduler_before": start_st[cam_ids[0]].get("gpu_scheduler"),
                 "gpu_scheduler_after": end_st[cam_ids[0]].get("gpu_scheduler"),
-                "device_vram_used_sampled_max_mib": max(device_samples, default=None),
+                "device_vram_used_sampled_max_mib": device_peak,
                 "vram": vstats,
                 "reconnect": reconnect,
                 "worker_shortfall_samples": worker_shortfall_samples if telemetry_path is not None else None,

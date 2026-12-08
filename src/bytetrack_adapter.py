@@ -81,6 +81,7 @@ class ByteTrackAdapter:
         self._id_counter = itertools.count(1)
         self._trackers: Dict[int, BYTETracker] = {}
         self._track_id_map: Dict[Tuple[int, int], int] = {}
+        self._retired_track_ids: set[int] = set()
         LOGGER.info(
             "Khởi tạo ByteTrackAdapter (high_thresh=%.2f, low_thresh=%.2f, new_thresh=%.2f, buffer=%d, per_class=%s)",
             self.settings.track_high_thresh,
@@ -121,6 +122,7 @@ class ByteTrackAdapter:
         """
         self._trackers.clear()
         self._track_id_map.clear()
+        self._retired_track_ids.clear()
         self._id_counter = itertools.count(1)
         LOGGER.debug("ByteTrackAdapter đã được reset hoàn toàn trạng thái.")
 
@@ -130,6 +132,22 @@ class ByteTrackAdapter:
         for tracker in self._trackers.values():
             count += len([t for t in tracker.tracked_stracks if getattr(t, "is_activated", False)])
         return count
+
+    def _retire_inactive_ids(self, key: int, tracker: BYTETracker) -> None:
+        # Lost tracks can re-associate with detections until ByteTrack expires them.
+        live_ids = {track.track_id for track in itertools.chain(tracker.tracked_stracks, tracker.lost_stracks)}
+        expired_keys = [
+            mapping for mapping in self._track_id_map
+            if mapping[0] == key and mapping[1] not in live_ids
+        ]
+        for mapping in expired_keys:
+            self._retired_track_ids.add(self._track_id_map.pop(mapping))
+
+    def take_retired_track_ids(self) -> tuple[int, ...]:
+        """Return IDs expired by the last update and release the notification."""
+        retired = tuple(self._retired_track_ids)
+        self._retired_track_ids.clear()
+        return retired
 
     def update(
         self,
@@ -148,13 +166,14 @@ class ByteTrackAdapter:
             - `track_id == -1`: Đối tượng chưa đủ điều kiện tạo track hoặc tạm thời chưa liên kết.
         """
         # Đảm bảo tất cả detection ban đầu có track_id mặc định là -1
+        self._retired_track_ids.clear()
         for box in detections:
             box.track_id = -1
 
         # Xử lý trường hợp không có detection trong khung hình
         if not detections:
             # Vẫn gọi update rỗng cho các tracker đang hoạt động để tiến bước thời gian Kalman
-            for tracker in list(self._trackers.values()):
+            for key, tracker in self._trackers.items():
                 try:
                     empty_batch = _DetectionBatch(
                         xywh=np.empty((0, 4), dtype=np.float32),
@@ -162,6 +181,7 @@ class ByteTrackAdapter:
                         cls=np.empty((0,), dtype=np.float32),
                     )
                     tracker.update(empty_batch, img=frame)
+                    self._retire_inactive_ids(key, tracker)
                 except Exception as exc:  # pragma: no cover
                     LOGGER.warning("Lỗi cập nhật rỗng trong BYTETracker: %s", exc)
             return detections
@@ -183,7 +203,9 @@ class ByteTrackAdapter:
                             conf=np.empty((0,), dtype=np.float32),
                             cls=np.empty((0,), dtype=np.float32),
                         )
-                        self._trackers[key].update(empty_batch, img=frame)
+                        tracker = self._trackers[key]
+                        tracker.update(empty_batch, img=frame)
+                        self._retire_inactive_ids(key, tracker)
                     except Exception as exc:  # pragma: no cover
                         LOGGER.warning("Lỗi cập nhật tracker rỗng cho class %d: %s", key, exc)
 
@@ -227,6 +249,7 @@ class ByteTrackAdapter:
                             tid = self._track_id_map[map_key]
                             orig_idx, box_obj = indexed_boxes[sub_idx]
                             box_obj.track_id = tid
+                self._retire_inactive_ids(key, tracker)
 
         except Exception as exc:
             LOGGER.error("Ngoại lệ khi thực thi ByteTrackAdapter.update: %s", exc, exc_info=True)
