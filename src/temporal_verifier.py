@@ -36,6 +36,7 @@ class TrackState:
     last_xyxy: Tuple[int, int, int, int]
     last_seen_frame: int
     seen_frames: deque = field(default_factory=lambda: deque(maxlen=120))
+    seen_timestamps: deque = field(default_factory=lambda: deque(maxlen=120))
     areas: deque = field(default_factory=lambda: deque(maxlen=20))
     confidences: deque = field(default_factory=lambda: deque(maxlen=20))
     feature_scores: deque = field(default_factory=lambda: deque(maxlen=20))
@@ -85,6 +86,8 @@ class TemporalVerifier:
         feature_threshold: float = 0.0,
         max_missing_frames: Optional[int] = None,
         allow_static_fire: bool = False,
+        timestamp_aware: bool = False,
+        window_duration_sec: float = 2.5,
     ):
         self.window_size_n = max(2, int(window_size_n))
         self.confirm_frames_k = max(1, min(int(confirm_frames_k), self.window_size_n))
@@ -96,6 +99,8 @@ class TemporalVerifier:
         self.feature_threshold = max(0.0, float(feature_threshold))
         self.max_missing_frames = int(max_missing_frames) if max_missing_frames is not None else self.window_size_n
         self.allow_static_fire = bool(allow_static_fire)
+        self.timestamp_aware = bool(timestamp_aware)
+        self.window_duration_sec = max(0.1, float(window_duration_sec))
 
         self.frame_history: deque = deque(maxlen=self.window_size_n)
         self.label_history: deque = deque(maxlen=self.window_size_n)
@@ -152,14 +157,24 @@ class TemporalVerifier:
                 return True
         return False
 
-    def _prune_track_windows(self) -> None:
-        """Làm sạch các frame cũ ngoài cửa sổ N và xóa các track mất dấu quá max_missing_frames."""
+    def _prune_track_windows(self, timestamp_sec: Optional[float] = None) -> None:
+        """Làm sạch các frame cũ ngoài cửa sổ N (hoặc window_duration_sec nếu timestamp_aware=True) và xóa track hết hạn."""
+        use_ts = self.timestamp_aware and timestamp_sec is not None
+        cutoff_ts = (float(timestamp_sec) - self.window_duration_sec) if use_ts else None
         min_valid_frame = self.frame_idx - self.window_size_n + 1
         expire_limit = max(self.window_size_n, self.max_missing_frames)
         stale_tids = []
         for tid, trk in self.tracks.items():
-            while trk.seen_frames and trk.seen_frames[0] < min_valid_frame:
-                trk.seen_frames.popleft()
+            if cutoff_ts is not None and trk.seen_timestamps:
+                while trk.seen_timestamps and trk.seen_timestamps[0] < cutoff_ts:
+                    trk.seen_timestamps.popleft()
+                    if trk.seen_frames:
+                        trk.seen_frames.popleft()
+            else:
+                while trk.seen_frames and trk.seen_frames[0] < min_valid_frame:
+                    trk.seen_frames.popleft()
+                    if trk.seen_timestamps:
+                        trk.seen_timestamps.popleft()
             if (self.frame_idx - trk.last_seen_frame) > expire_limit:
                 stale_tids.append(tid)
         for tid in stale_tids:
@@ -169,6 +184,7 @@ class TemporalVerifier:
         self,
         valid_boxes: List[DetectionBox],
         feature_map: Optional[Dict[int, Any]] = None,
+        timestamp_sec: Optional[float] = None,
     ) -> List[DetectionBox]:
         """Gán track_id cho từng đối tượng bằng thuật toán ghép cặp IoU nội bộ (chế độ legacy)."""
         used_track_ids = set()
@@ -190,6 +206,8 @@ class TemporalVerifier:
                 trk.last_seen_frame = self.frame_idx
                 if not trk.seen_frames or trk.seen_frames[-1] != self.frame_idx:
                     trk.seen_frames.append(self.frame_idx)
+                    if timestamp_sec is not None:
+                        trk.seen_timestamps.append(float(timestamp_sec))
                 trk.areas.append(area)
                 trk.confidences.append(box.confidence)
                 if feature_map and best_tid in feature_map:
@@ -208,6 +226,8 @@ class TemporalVerifier:
                     hits=1,
                 )
                 new_trk.seen_frames.append(self.frame_idx)
+                if timestamp_sec is not None:
+                    new_trk.seen_timestamps.append(float(timestamp_sec))
                 new_trk.areas.append(area)
                 new_trk.confidences.append(box.confidence)
                 if feature_map and new_tid in feature_map:
@@ -216,13 +236,14 @@ class TemporalVerifier:
                 box.track_id = new_tid
                 used_track_ids.add(new_tid)
 
-        self._prune_track_windows()
+        self._prune_track_windows(timestamp_sec=timestamp_sec)
         return valid_boxes
 
     def _record_external_tracks(
         self,
         valid_boxes: List[DetectionBox],
         feature_map: Optional[Dict[int, Any]] = None,
+        timestamp_sec: Optional[float] = None,
     ) -> List[DetectionBox]:
         """Ghi nhận và cập nhật lịch sử từng track khi track_id đã được gán bởi ByteTrack bên ngoài."""
         for box in valid_boxes:
@@ -237,6 +258,8 @@ class TemporalVerifier:
                 trk.last_seen_frame = self.frame_idx
                 if not trk.seen_frames or trk.seen_frames[-1] != self.frame_idx:
                     trk.seen_frames.append(self.frame_idx)
+                    if timestamp_sec is not None:
+                        trk.seen_timestamps.append(float(timestamp_sec))
                 trk.areas.append(area)
                 trk.confidences.append(box.confidence)
                 if feature_map and tid in feature_map:
@@ -251,13 +274,15 @@ class TemporalVerifier:
                     hits=1,
                 )
                 new_trk.seen_frames.append(self.frame_idx)
+                if timestamp_sec is not None:
+                    new_trk.seen_timestamps.append(float(timestamp_sec))
                 new_trk.areas.append(area)
                 new_trk.confidences.append(box.confidence)
                 if feature_map and tid in feature_map:
                     new_trk.feature_scores.append(compute_dynamic_feature_score(feature_map[tid]))
                 self.tracks[tid] = new_trk
 
-        self._prune_track_windows()
+        self._prune_track_windows(timestamp_sec=timestamp_sec)
         return valid_boxes
 
     def _track_temporal_score(self, trk: TrackState) -> float:
@@ -327,9 +352,13 @@ class TemporalVerifier:
 
         # 2. Gán Track ID theo thời gian (dùng ByteTrack nếu tracks_assigned=True)
         if tracks_assigned:
-            valid_boxes = self._record_external_tracks(valid_boxes, feature_map=feature_map)
+            valid_boxes = self._record_external_tracks(
+                valid_boxes, feature_map=feature_map, timestamp_sec=timestamp_sec
+            )
         else:
-            valid_boxes = self._update_tracks(valid_boxes, feature_map=feature_map)
+            valid_boxes = self._update_tracks(
+                valid_boxes, feature_map=feature_map, timestamp_sec=timestamp_sec
+            )
 
         has_detection = any((b.track_id > 0) for b in valid_boxes) if tracks_assigned else (len(valid_boxes) > 0)
         self.frame_history.append(1 if has_detection else 0)

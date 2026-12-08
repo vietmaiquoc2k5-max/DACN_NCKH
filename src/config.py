@@ -210,6 +210,7 @@ class CameraConfig:
     exclusion_zones: List[Tuple[float, float, float, float]] = field(default_factory=list)
     source_reference: str = ""
     telegram_enabled: bool = True
+    custom_inference_fps: bool = False
 
     @property
     def masked_source(self) -> str:
@@ -367,12 +368,20 @@ class SystemSettings:
     conf_threshold: float = 0.35
     iou_threshold: float = 0.45
     imgsz: int = 416
+    high_res_video_test_demo: bool = True
     capture_width: int = 480
     target_fps_per_cam: int = 24
     display_width: int = 960
+    display_fps_cap: float = 8.0
     jpeg_quality: int = 85
     ui_refresh_sec: float = 0.2
     frame_skip: int = 2
+    onnx_intra_op_threads: Optional[int] = None
+    onnx_inter_op_threads: int = 1
+    gpu_batch_size: int = 4
+    gpu_batch_wait_ms: float = 2.0
+    timestamp_aware_temporal: bool = False
+    window_duration_sec: float = 2.5
     window_size_n: int = 8
     confirm_frames_k: int = 2
     suspect_frames_k: int = 1
@@ -389,4 +398,123 @@ class SystemSettings:
     mute_audio: bool = False
     bytetrack: ByteTrackSettings = field(default_factory=ByteTrackSettings)
     per_class_settings: Optional[Dict[str, Dict[str, Any]]] = None
+
+
+PERFORMANCE_PROFILES: Dict[str, Dict[str, Any]] = {
+    "CPU_ECO": {
+        "imgsz": 416,
+        "capture_width": 480,
+        "display_width": 640,
+        "display_fps_cap": 5.0,
+        "frame_skip": 3,
+        "target_fps_per_cam": 8,
+        "jpeg_quality": 65,
+        "ui_refresh_sec": 0.4,
+        "onnx_intra_op_threads": 4,
+    },
+    "CPU_BALANCED": {
+        "imgsz": 416,
+        "capture_width": 480,
+        "display_width": 800,
+        "display_fps_cap": 8.0,
+        "frame_skip": 2,
+        "target_fps_per_cam": 12,
+        "jpeg_quality": 75,
+        "ui_refresh_sec": 0.25,
+        "onnx_intra_op_threads": 6,
+    },
+    "CPU_MAX_THROUGHPUT": {
+        "imgsz": 416,
+        "capture_width": 480,
+        "display_width": 800,
+        "display_fps_cap": 8.0,
+        "frame_skip": 1,
+        "target_fps_per_cam": 30,
+        "jpeg_quality": 70,
+        "ui_refresh_sec": 0.25,
+        "onnx_intra_op_threads": 8,
+    },
+    "GPU_REALTIME": {
+        "imgsz": 416,
+        "capture_width": 640,
+        "display_width": 960,
+        "display_fps_cap": 10.0,
+        "frame_skip": 1,
+        "target_fps_per_cam": 30,
+        "jpeg_quality": 80,
+        "ui_refresh_sec": 0.2,
+        "onnx_intra_op_threads": 8,
+    },
+    "GPU_HIGH_ACCURACY": {
+        "imgsz": 640,
+        "capture_width": 640,
+        "display_width": 960,
+        "display_fps_cap": 10.0,
+        "frame_skip": 1,
+        "target_fps_per_cam": 24,
+        "jpeg_quality": 85,
+        "ui_refresh_sec": 0.2,
+        "onnx_intra_op_threads": 8,
+    },
+}
+
+LEGACY_PROFILE_ALIASES: Dict[str, str] = {
+    "Low Resource": "CPU_ECO",
+    "Balanced": "CPU_BALANCED",
+    "High Performance": "GPU_REALTIME",
+}
+
+
+def resolve_effective_profile(
+    profile_name: str,
+    *,
+    backend: str = "pytorch",
+    device: str = "cpu",
+    has_cuda: bool = False,
+    fixed_input_size: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Resolve and validate a backend/device-aware performance profile with separated requested vs effective fields."""
+    requested = str(profile_name or "").strip() or "CPU_BALANCED"
+    canonical = LEGACY_PROFILE_ALIASES.get(requested, requested)
+    if canonical not in PERFORMANCE_PROFILES:
+        raise ValueError(f"Unsupported performance profile: {profile_name}")
+
+    backend_norm = str(backend or "pytorch").strip().lower()
+    device_norm = str(device or "cpu").strip().lower()
+    is_onnx_cpu = "onnx" in backend_norm
+    is_cuda_active = (not is_onnx_cpu) and bool(has_cuda) and ("cuda" in device_norm or "gpu" in device_norm)
+
+    warnings: List[str] = []
+    effective = canonical
+    if canonical.startswith("GPU_") and not is_cuda_active:
+        effective = "CPU_MAX_THROUGHPUT"
+        warnings.append(
+            f"Requested profile '{requested}' requires active CUDA GPU; downgraded effective profile to '{effective}' "
+            f"(backend={backend_norm}, device={device_norm})."
+        )
+    elif requested == "High Performance" and not is_cuda_active:
+        effective = "CPU_MAX_THROUGHPUT"
+        warnings.append(
+            f"Legacy alias 'High Performance' mapped to '{effective}' because CUDA is inactive."
+        )
+
+    cfg = dict(PERFORMANCE_PROFILES[effective])
+    cfg["profile_name"] = effective
+    cfg["requested_profile"] = requested
+    cfg["effective_profile"] = effective
+    cfg["backend"] = backend_norm
+    cfg["effective_backend"] = "onnx-cpu" if is_onnx_cpu else "pytorch"
+    cfg["effective_device"] = "cpu" if is_onnx_cpu or not is_cuda_active else device
+    cfg["high_res_video_test_demo"] = False
+    if fixed_input_size is not None and not isinstance(fixed_input_size, bool) and int(fixed_input_size) > 0:
+        if int(cfg["imgsz"]) != int(fixed_input_size):
+            warnings.append(
+                f"Backend requires fixed input size {int(fixed_input_size)}; overriding profile imgsz={cfg['imgsz']}."
+            )
+        cfg["imgsz"] = int(fixed_input_size)
+        cfg["imgsz_locked"] = True
+    else:
+        cfg["imgsz_locked"] = False
+    cfg["warnings"] = warnings
+    return cfg
 

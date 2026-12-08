@@ -8,11 +8,12 @@
 - Hỗ trợ cơ chế suy luận không chặn (`non_blocking`) giúp luồng đọc video luôn mượt (20-30 FPS)
   ngay cả khi chạy đồng thời nhiều camera.
 """
+import logging
 import os
 import time
 import threading
 import re
-from collections import deque
+from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -34,7 +35,13 @@ if TYPE_CHECKING:
 class InferenceStatus(str, Enum):
     """Outcome of one shared-detector request."""
 
+    PENDING = "PENDING"
+    IN_FLIGHT = "IN_FLIGHT"
     COMPLETED = "COMPLETED"
+    CANCELLED = "CANCELLED"
+    SUPERSEDED = "SUPERSEDED"
+    FAILED = "FAILED"
+    TIMED_OUT = "TIMED_OUT"
     BUSY = "BUSY"
     UNAVAILABLE = "UNAVAILABLE"
     INVALID_INPUT = "INVALID_INPUT"
@@ -47,6 +54,246 @@ class DetectionResult:
     status: InferenceStatus
     detections: Optional[List[DetectionBox]]
     inference_ms: float
+    lock_wait_ms: float = 0.0
+    frame_id: Optional[int] = None
+    model_generation: Optional[int] = None
+    batch_size: Optional[int] = None
+
+
+LOGGER = logging.getLogger(__name__)
+
+
+@dataclass(eq=False)
+class _BatchPacket:
+    cam_id: str
+    frame_id: int
+    frame: np.ndarray
+    conf_threshold: float
+    imgsz: int
+    enqueued_at: float
+    deadline: float
+    generation: int
+    queue_entered_at: float
+    status: InferenceStatus = InferenceStatus.PENDING
+    result: Optional[DetectionResult] = None
+
+    @property
+    def group(self) -> Tuple[int, float, int]:
+        return self.imgsz, self.conf_threshold, self.generation
+
+
+class GpuMicroBatchScheduler:
+    """Serve the oldest camera first, with at most one queued frame per camera."""
+
+    def __init__(
+        self,
+        detector: "SharedFireSmokeDetector",
+        max_batch_size: int = 4,
+        max_wait_ms: float = 2.0,
+        *,
+        queue_capacity: int = 9,
+        request_timeout: float = 5.0,
+    ):
+        self.detector = detector
+        self.max_batch_size = max(1, int(max_batch_size))
+        self.max_wait_sec = max(0.0, float(max_wait_ms)) / 1000.0
+        self.queue_capacity = max(1, int(queue_capacity))
+        self.request_timeout = max(0.001, float(request_timeout))
+        self._cond = threading.Condition()
+        self._pending: OrderedDict[str, _BatchPacket] = OrderedDict()
+        self._active: List[_BatchPacket] = []
+        self._outcomes: Counter[str] = Counter()
+        self._batch_sizes: Counter[int] = Counter()
+        self._last_queue_wait_ms: Optional[float] = None
+        self._stopping = False
+        self._worker_restarts = 0
+        self._thread = self._start_worker()
+
+    def _start_worker(self) -> threading.Thread:
+        thread = threading.Thread(target=self._worker_loop, name="fw-gpu-microbatch", daemon=True)
+        thread.start()
+        return thread
+
+    def _finish(self, packet: _BatchPacket, result: DetectionResult) -> None:
+        if packet.result is None:
+            packet.status = result.status
+            packet.result = result
+            self._outcomes[result.status.value] += 1
+
+    def _terminate(self, packet: _BatchPacket, status: InferenceStatus) -> None:
+        if self._pending.get(packet.cam_id) is packet:
+            del self._pending[packet.cam_id]
+        self._finish(packet, DetectionResult(
+            status, None, 0.0, (time.perf_counter() - packet.enqueued_at) * 1000.0,
+            packet.frame_id, packet.generation,
+        ))
+
+    def _cancel(self, camera: Optional[str]) -> None:
+        for packet in [*self._pending.values(), *self._active]:
+            if camera is None or packet.cam_id == camera:
+                self._terminate(packet, InferenceStatus.CANCELLED)
+        self._cond.notify_all()
+
+    def cancel_camera(self, camera: str) -> None:
+        """Release waiters for a disconnected camera and discard eventual results."""
+        with self._cond:
+            self._cancel(camera)
+
+    def cancel_all(self) -> None:
+        """Invalidate requests while retaining the worker for the next generation."""
+        with self._cond:
+            self._cancel(None)
+
+    def stop(self, timeout: float = 2.0) -> bool:
+        """Cancel all requests and wait a bounded time for the native call to return."""
+        with self._cond:
+            self._stopping = True
+            self._cancel(None)
+            thread = self._thread
+        if thread is not threading.current_thread():
+            thread.join(timeout=max(0.0, timeout))
+        if thread.is_alive():
+            LOGGER.error("gpu_batch_shutdown_timeout")
+            return False
+        return True
+
+    def snapshot(self) -> Dict[str, Any]:
+        """Read queue, outcome and watchdog metrics without acquiring the model lock."""
+        with self._cond:
+            now = time.perf_counter()
+            return {
+                "queue_depth": len(self._pending),
+                "queue_capacity": self.queue_capacity,
+                "in_flight": len(self._active),
+                "worker_alive": self._thread.is_alive(),
+                "stalled": any(p.deadline <= now for p in self._active),
+                "worker_restarts": self._worker_restarts,
+                "outcomes": dict(self._outcomes),
+                "batch_sizes": dict(self._batch_sizes),
+                "last_queue_wait_ms": self._last_queue_wait_ms,
+            }
+
+    def submit(
+        self,
+        *,
+        cam_id: str,
+        frame_id: int,
+        frame: np.ndarray,
+        conf_threshold: float,
+        imgsz: int,
+        non_blocking: bool = False,
+        generation: int = 0,
+        cancel_event: Optional[threading.Event] = None,
+    ) -> DetectionResult:
+        """Wait for a terminal outcome, with a deadline covering queue and inference."""
+        now = time.perf_counter()
+        packet = _BatchPacket(cam_id, frame_id, frame, conf_threshold, imgsz, now,
+                              now + self.request_timeout, generation, now)
+        with self._cond:
+            if self._stopping or (cancel_event is not None and cancel_event.is_set()):
+                self._terminate(packet, InferenceStatus.CANCELLED)
+                return packet.result
+            if getattr(self.detector, "_model_reloading", False) or (
+                generation != getattr(self.detector, "model_generation", generation)
+            ):
+                self._terminate(packet, InferenceStatus.CANCELLED)
+                return packet.result
+            if not self._thread.is_alive():
+                self._worker_restarts += 1
+                LOGGER.warning("gpu_batch_worker_restart count=%s", self._worker_restarts)
+                self._thread = self._start_worker()
+            prior = self._pending.get(cam_id)
+            if prior is not None:
+                packet.queue_entered_at = prior.queue_entered_at
+                self._finish(prior, DetectionResult(
+                    InferenceStatus.SUPERSEDED, None, 0.0, frame_id=prior.frame_id,
+                    model_generation=prior.generation,
+                ))
+            elif len(self._pending) >= self.queue_capacity:
+                self._terminate(packet, InferenceStatus.BUSY)
+                return packet.result
+            # OrderedDict assignment retains the camera's place when its frame changes.
+            self._pending[cam_id] = packet
+            self._cond.notify_all()
+            if not self._cond.wait_for(lambda: packet.result is not None, timeout=max(0, packet.deadline - time.perf_counter())):
+                self._terminate(packet, InferenceStatus.TIMED_OUT)
+                self._cond.notify_all()
+                LOGGER.warning("gpu_batch_request_timeout camera=%s frame=%s", cam_id, frame_id)
+            return packet.result
+
+    def _next_batch(self) -> List[_BatchPacket]:
+        with self._cond:
+            while not self._stopping:
+                now = time.perf_counter()
+                for packet in list(self._pending.values()):
+                    if packet.deadline <= now:
+                        self._terminate(packet, InferenceStatus.TIMED_OUT)
+                        self._cond.notify_all()
+                if not self._pending:
+                    self._cond.wait()
+                    continue
+                head = next(iter(self._pending.values()))
+                batch = [p for p in self._pending.values() if p.group == head.group][:self.max_batch_size]
+                remaining = min(head.queue_entered_at + self.max_wait_sec, *(p.deadline for p in batch)) - now
+                if len(batch) < self.max_batch_size and remaining > 0:
+                    self._cond.wait(timeout=remaining)
+                    continue
+                for packet in batch:
+                    del self._pending[packet.cam_id]
+                    packet.status = InferenceStatus.IN_FLIGHT
+                self._active = batch
+                return batch
+            return []
+
+    def _worker_loop(self) -> None:
+        try:
+            while batch := self._next_batch():
+                self._run_batch(batch)
+        finally:
+            with self._cond:
+                for packet in [*self._pending.values(), *self._active]:
+                    self._terminate(packet, InferenceStatus.FAILED)
+                self._active = []
+                self._cond.notify_all()
+
+    def _run_batch(self, batch: List[_BatchPacket]) -> None:
+        started = time.perf_counter()
+        head = batch[0]
+        try:
+            scheduled = getattr(self.detector, "_detect_scheduled_batch", None)
+            if scheduled is not None:
+                results = scheduled(batch)
+            else:
+                results = self.detector.detect_batch_result(
+                    [p.frame for p in batch], conf_threshold=head.conf_threshold, imgsz=head.imgsz,
+                )
+            if len(results) != len(batch) or any(not isinstance(r, DetectionResult) for r in results):
+                raise ValueError("invalid batch result count or result type")
+        except Exception:
+            LOGGER.exception("gpu_batch_inference_failed batch_size=%s", len(batch))
+            results = [DetectionResult(InferenceStatus.FAILED, None, 0.0)] * len(batch)
+        with self._cond:
+            finished = time.perf_counter()
+            actual_size = max((res.batch_size or 0 for res in results), default=0)
+            if actual_size:
+                self._batch_sizes[actual_size] += 1
+            for packet, result in zip(batch, results, strict=True):
+                if packet.result is not None:
+                    continue
+                if finished >= packet.deadline:
+                    self._terminate(packet, InferenceStatus.TIMED_OUT)
+                    continue
+                if packet.generation != getattr(self.detector, "model_generation", packet.generation):
+                    self._terminate(packet, InferenceStatus.CANCELLED)
+                    continue
+                wait_ms = (started - packet.enqueued_at) * 1000.0 + result.lock_wait_ms
+                self._last_queue_wait_ms = wait_ms
+                self._finish(packet, DetectionResult(
+                    result.status, result.detections, result.inference_ms, wait_ms,
+                    packet.frame_id, packet.generation, result.batch_size,
+                ))
+            self._active = []
+            self._cond.notify_all()
 
 
 class SharedFireSmokeDetector:
@@ -63,6 +310,10 @@ class SharedFireSmokeDetector:
         expected_sha256: Optional[str] = None,
         expected_class_mapping: Optional[Dict[int, str]] = None,
         architecture: str = "",
+        onnx_intra_op_threads: Optional[int] = None,
+        onnx_inter_op_threads: int = 1,
+        gpu_batch_size: int = 4,
+        gpu_batch_wait_ms: float = 2.0,
     ):
         self.requested_path = model_path
         self.resolved_path: str = ""
@@ -129,7 +380,18 @@ class SharedFireSmokeDetector:
         self._inference_condition = threading.Condition()
         self._inference_waiters = deque()
         self.last_infer_ms: float = 0.0
+        self.last_lock_wait_ms: float = 0.0
+        self.onnx_intra_op_threads = onnx_intra_op_threads
+        self.onnx_inter_op_threads = max(1, int(onnx_inter_op_threads))
+        self.gpu_batch_size = max(1, int(gpu_batch_size))
+        self.gpu_batch_wait_ms = max(0.0, float(gpu_batch_wait_ms))
+        self._batch_scheduler: Optional[GpuMicroBatchScheduler] = None
 
+        self.model_generation = 0
+        self._model_reloading = False
+        self._closed = False
+        self._model_reload_lock = threading.Lock()
+        self._scheduler_state_lock = threading.Lock()
         self.load_model(model_path)
 
     def _resolve_model_path(self, custom_path: Optional[str] = None) -> Optional[str]:
@@ -149,8 +411,53 @@ class SharedFireSmokeDetector:
         return None
 
     def load_model(self, custom_path: Optional[str] = None) -> Tuple[bool, str]:
+        """Cancel queued work around a serialized model replacement."""
+        with self._model_reload_lock:
+            if self._closed:
+                return False, "Detector is closed"
+            self._model_reloading = True
+            scheduler = self._batch_scheduler
+            if scheduler is not None:
+                scheduler.cancel_all()
+            try:
+                ok, message = self._load_model(custom_path)
+                if ok:
+                    self.model_generation += 1
+                with self._scheduler_state_lock:
+                    wants_batch = (
+                        not self._closed and self.model_loaded and self.device.startswith("cuda")
+                        and not self._uses_onnx_cpu and self.gpu_batch_size > 1
+                    )
+                    if wants_batch and scheduler is None:
+                        self._batch_scheduler = GpuMicroBatchScheduler(
+                            self, max_batch_size=self.gpu_batch_size, max_wait_ms=self.gpu_batch_wait_ms,
+                        )
+                if not wants_batch and scheduler is not None and scheduler.stop():
+                    with self._scheduler_state_lock:
+                        self._batch_scheduler = None
+                return ok, message
+            finally:
+                self._model_reloading = False
+
+    def cancel_camera_inference(self, camera: str) -> None:
+        """Cancel queued and in-flight results for a camera generation."""
+        scheduler = self._batch_scheduler
+        if scheduler is not None:
+            scheduler.cancel_camera(camera)
+
+    def close(self) -> bool:
+        """Close scheduler admission immediately even if native CUDA is still active."""
+        with self._scheduler_state_lock:
+            self._closed = True
+            scheduler = self._batch_scheduler
+        return scheduler is None or scheduler.stop()
+
+    def _load_model(self, custom_path: Optional[str] = None) -> Tuple[bool, str]:
         """Tải, xác thực và khởi động (warmup) mô hình YOLO chuyên dụng phát hiện Lửa & Khói."""
-        with self.infer_lock:
+        if not self.infer_lock.acquire(timeout=5.0):
+            LOGGER.error("model_reload_wait_timeout")
+            return False, "Timed out waiting for the active model call"
+        try:
             target = custom_path if custom_path else self.requested_path
             previous = {
                 "model": self.model,
@@ -162,6 +469,8 @@ class SharedFireSmokeDetector:
                 "error_message": self.error_message,
                 "use_half": self.use_half,
                 "device_label": self.device_label,
+                "device": self.device,
+                "uses_onnx_cpu": self._uses_onnx_cpu,
                 "precision_fallback_reason": self.precision_fallback_reason,
             }
 
@@ -176,6 +485,8 @@ class SharedFireSmokeDetector:
                     self.error_message = previous["error_message"]
                     self.use_half = previous["use_half"]
                     self.device_label = previous["device_label"]
+                    self.device = previous["device"]
+                    self._uses_onnx_cpu = previous["uses_onnx_cpu"]
                     self.precision_fallback_reason = previous["precision_fallback_reason"]
                 else:
                     self.model = None
@@ -205,7 +516,13 @@ class SharedFireSmokeDetector:
             if Path(found).suffix.casefold() == ".onnx":
                 if not getattr(self, "_uses_onnx_cpu", False):
                     self._native_runtime = (self.device, self.device_label, self.use_half)
-                return self._load_onnx_cpu_model(found)
+                loaded, message = self._load_onnx_cpu_model(found)
+                if not loaded:
+                    return fail(message)
+                self.requested_path = target
+                self.checkpoint_sha256 = actual_sha256
+                self.precision_fallback_reason = ""
+                return True, message
             if getattr(self, "_uses_onnx_cpu", False):
                 native_runtime = getattr(self, "_native_runtime", (self.device, self.device_label, self.use_half))
                 self.device, self.device_label, self.use_half = native_runtime
@@ -287,6 +604,8 @@ class SharedFireSmokeDetector:
 
             except Exception as e:
                 return fail(f"Lỗi khi nạp mô hình '{found}': {e}")
+        finally:
+            self.infer_lock.release()
 
     def _load_onnx_cpu_model(self, path: str) -> Tuple[bool, str]:
         """Load the explicitly selected FireWatch ONNX export on CPU."""
@@ -300,7 +619,11 @@ class SharedFireSmokeDetector:
 
             if self.imgsz != INPUT_SIZE:
                 raise ValueError(f"The FireWatch ONNX export requires imgsz={INPUT_SIZE}")
-            model = OnnxCpuModel(path)
+            model = OnnxCpuModel(
+                path,
+                intra_op_num_threads=self.onnx_intra_op_threads,
+                inter_op_num_threads=self.onnx_inter_op_threads,
+            )
             dummy = np.zeros((320, 320, 3), dtype=np.uint8)
             model.predict(dummy, conf=0.5, imgsz=self.imgsz, device=self.device)
         except Exception as exc:
@@ -319,6 +642,8 @@ class SharedFireSmokeDetector:
 
     def get_model_info(self) -> Dict[str, Any]:
         """Trả về thông tin trạng thái của mô hình và phần cứng hiện tại."""
+        active_onnx_intra = getattr(self.model, "intra_op_num_threads", self.onnx_intra_op_threads)
+        active_onnx_inter = getattr(self.model, "inter_op_num_threads", self.onnx_inter_op_threads)
         return {
             "loaded": self.model_loaded,
             "requested_path": self.requested_path,
@@ -327,17 +652,126 @@ class SharedFireSmokeDetector:
             "raw_names": self.model.names if self.model is not None else {},
             "device": self.device_label,
             "device_id": getattr(self, "device", "cpu"),
-            "backend": getattr(self, "backend", "ultralytics_pt"),
+            "backend": "onnx-cpu" if getattr(self, "_uses_onnx_cpu", False) else "pytorch",
+            "backend_api": getattr(self, "backend", "ultralytics_pt"),
             "architecture": getattr(self, "architecture", ""),
             "checkpoint_sha256": getattr(self, "checkpoint_sha256", ""),
             "nms_iou_threshold": getattr(self, "iou_threshold", None),
             "half_precision": getattr(self, "use_half", False),
             "precision_fallback_reason": getattr(self, "precision_fallback_reason", ""),
             "has_cuda": self.has_cuda,
-            "backend": "onnx-cpu" if getattr(self, "_uses_onnx_cpu", False) else "pytorch",
+            "onnx_intra_op_threads": active_onnx_intra,
+            "onnx_inter_op_threads": active_onnx_inter,
             "error": self.error_message,
             "last_infer_ms": round(self.last_infer_ms, 2),
+            "last_lock_wait_ms": round(getattr(self, "last_lock_wait_ms", 0.0), 2),
+            "fixed_input_size": self.get_fixed_input_size(),
+            "model_generation": getattr(self, "model_generation", 0),
+            "gpu_scheduler": self.get_scheduler_metrics(),
+            "gpu_batch_size": self.gpu_batch_size if self.uses_gpu_micro_batch() else 1,
+            "gpu_batch_wait_ms": self.gpu_batch_wait_ms if self.uses_gpu_micro_batch() else 0.0,
         }
+
+    def get_scheduler_metrics(self) -> Optional[Dict[str, Any]]:
+        """Return scheduler diagnostics, when the active backend has a scheduler."""
+        scheduler = getattr(self, "_batch_scheduler", None)
+        return scheduler.snapshot() if scheduler is not None else None
+
+    def uses_gpu_micro_batch(self) -> bool:
+        """Return True when bounded CUDA micro-batching scheduler is active."""
+        return bool(
+            self.model_loaded
+            and self.device.startswith("cuda")
+            and not getattr(self, "_uses_onnx_cpu", False)
+            and getattr(self, "gpu_batch_size", 1) > 1
+            and getattr(self, "_batch_scheduler", None) is not None
+        )
+
+    def submit_frame_result(
+        self,
+        frame: np.ndarray,
+        *,
+        cam_id: str,
+        frame_id: int = 0,
+        conf_threshold: Optional[float] = None,
+        imgsz: Optional[int] = None,
+        non_blocking: bool = False,
+        cancel_event: Optional[threading.Event] = None,
+    ) -> DetectionResult:
+        """Submit a frame via micro-batching on CUDA when enabled, else fallback cleanly to batch=1."""
+        if frame is None:
+            return DetectionResult(InferenceStatus.INVALID_INPUT, None, 0.0, 0.0)
+        try:
+            h, w = frame.shape[:2]
+        except (AttributeError, TypeError, ValueError):
+            return DetectionResult(InferenceStatus.INVALID_INPUT, None, 0.0, 0.0)
+        if h <= 0 or w <= 0:
+            return DetectionResult(InferenceStatus.INVALID_INPUT, None, 0.0, 0.0)
+
+        conf_val = float(conf_threshold) if conf_threshold is not None else self.conf_threshold
+        run_imgsz = int(imgsz) if imgsz is not None else self.imgsz
+        if self._closed or self._model_reloading or (cancel_event is not None and cancel_event.is_set()):
+            return DetectionResult(InferenceStatus.CANCELLED, None, 0.0, frame_id=frame_id)
+        generation = self.model_generation
+        scheduler = self._batch_scheduler
+        if self.uses_gpu_micro_batch() and scheduler is not None:
+            return scheduler.submit(
+                cam_id=cam_id,
+                frame_id=frame_id,
+                frame=frame,
+                conf_threshold=conf_val,
+                imgsz=run_imgsz,
+                non_blocking=non_blocking,
+                generation=generation,
+                cancel_event=cancel_event,
+            )
+        return self.detect_frame_result(
+            frame,
+            conf_threshold=conf_val,
+            imgsz=run_imgsz,
+            non_blocking=non_blocking,
+        )
+
+    def reconfigure_onnx_threads(
+        self,
+        intra_op_threads: Optional[int],
+        inter_op_threads: Optional[int] = None,
+    ) -> bool:
+        """Safely reload the active ONNX Runtime session ONLY when thread counts actually change."""
+        if not getattr(self, "_uses_onnx_cpu", False) or not self.model_loaded or self.model is None:
+            return False
+        cpu_total = max(1, int(os.cpu_count() or 4))
+        default_intra = min(8, max(2, cpu_total))
+        target_intra = default_intra if intra_op_threads is None else max(1, min(cpu_total, int(intra_op_threads)))
+        target_inter = self.onnx_inter_op_threads if inter_op_threads is None else max(1, min(4, int(inter_op_threads)))
+        cur_intra = getattr(self.model, "intra_op_num_threads", None)
+        cur_inter = getattr(self.model, "inter_op_num_threads", None)
+        if cur_intra == target_intra and cur_inter == target_inter:
+            return False
+
+        model_path = self.resolved_path or self.requested_path
+        from src.onnx_cpu_model import OnnxCpuModel
+
+        with self.infer_lock:
+            new_model = OnnxCpuModel(
+                model_path,
+                intra_op_num_threads=target_intra,
+                inter_op_num_threads=target_inter,
+            )
+            dummy = np.zeros((320, 320, 3), dtype=np.uint8)
+            new_model.predict(dummy, conf=0.5, imgsz=self.imgsz, device="cpu")
+            self.model = new_model
+            self.onnx_intra_op_threads = target_intra
+            self.onnx_inter_op_threads = target_inter
+        return True
+
+    def get_fixed_input_size(self) -> Optional[int]:
+        """Return fixed model input resolution when required by the active backend (e.g., 416 for ONNX)."""
+        if getattr(self, "_uses_onnx_cpu", False):
+            from src.onnx_cpu_model import INPUT_SIZE
+
+            return int(INPUT_SIZE)
+        return None
 
     def acquire_inference_slot(
         self,
@@ -423,20 +857,27 @@ class SharedFireSmokeDetector:
         conf_val = float(conf_threshold) if conf_threshold is not None else self.conf_threshold
         run_imgsz = int(imgsz) if imgsz is not None else self.imgsz
 
+        wait_t0 = time.perf_counter()
         if lock_already_acquired:
             acquired = True
         elif non_blocking:
             acquired = self.infer_lock.acquire(blocking=True, timeout=0.004)
             if not acquired:
-                return DetectionResult(InferenceStatus.BUSY, None, 0.0)
+                lock_wait_ms = (time.perf_counter() - wait_t0) * 1000.0
+                self.last_lock_wait_ms = lock_wait_ms
+                return DetectionResult(InferenceStatus.BUSY, None, 0.0, lock_wait_ms)
         else:
             self.infer_lock.acquire()
+        lock_wait_ms = (time.perf_counter() - wait_t0) * 1000.0
+        self.last_lock_wait_ms = lock_wait_ms
 
         try:
             # Model replacement uses this same lock, so validate after acquiring
             # it as well as before attempting the bounded wait.
+            if getattr(self, "_closed", False) or getattr(self, "_model_reloading", False):
+                return DetectionResult(InferenceStatus.CANCELLED, None, 0.0, lock_wait_ms)
             if not self.model_loaded or self.model is None:
-                return DetectionResult(InferenceStatus.UNAVAILABLE, None, 0.0)
+                return DetectionResult(InferenceStatus.UNAVAILABLE, None, 0.0, lock_wait_ms)
             t0 = time.perf_counter()
             predict_kwargs: Dict[str, Any] = {
                 "conf": conf_val,
@@ -464,11 +905,22 @@ class SharedFireSmokeDetector:
 
         detections: List[DetectionBox] = []
         if not results:
-            return DetectionResult(InferenceStatus.COMPLETED, detections, infer_ms)
+            return DetectionResult(InferenceStatus.COMPLETED, detections, infer_ms, lock_wait_ms)
 
-        boxes = results[0].boxes
+        return self._parse_prediction_result(results[0], (h, w), infer_ms, lock_wait_ms)
+
+    def _parse_prediction_result(
+        self,
+        result_obj: Any,
+        frame_hw: Tuple[int, int],
+        infer_ms: float,
+        lock_wait_ms: float,
+    ) -> DetectionResult:
+        h, w = frame_hw
+        detections: List[DetectionBox] = []
+        boxes = getattr(result_obj, "boxes", None)
         if boxes is None or len(boxes) == 0:
-            return DetectionResult(InferenceStatus.COMPLETED, detections, infer_ms)
+            return DetectionResult(InferenceStatus.COMPLETED, detections, infer_ms, lock_wait_ms)
 
         # Chuyển toàn bộ tensor sang CPU/numpy trong 1 lần gọi duy nhất thay vì lặp từng box.cpu()
         xyxy_arr = boxes.xyxy.detach().cpu().numpy()
@@ -508,7 +960,80 @@ class SharedFireSmokeDetector:
                 )
             )
 
-        return DetectionResult(InferenceStatus.COMPLETED, detections, infer_ms)
+        return DetectionResult(InferenceStatus.COMPLETED, detections, infer_ms, lock_wait_ms)
+
+    def _detect_scheduled_batch(self, packets: List[_BatchPacket]) -> List[DetectionResult]:
+        """Recheck request validity after taking the model lock."""
+        head = packets[0]
+        return self.detect_batch_result(
+            [p.frame for p in packets], conf_threshold=head.conf_threshold,
+            imgsz=head.imgsz, _packets=packets,
+        )
+
+    def detect_batch_result(
+        self,
+        frames: List[np.ndarray],
+        *,
+        conf_threshold: Optional[float] = None,
+        imgsz: Optional[int] = None,
+        _packets: Optional[List[_BatchPacket]] = None,
+    ) -> List[DetectionResult]:
+        """Run a CUDA/PyTorch batch and associate results by submitted frame order."""
+        if not frames:
+            return []
+        conf_val = float(conf_threshold) if conf_threshold is not None else self.conf_threshold
+        run_imgsz = int(imgsz) if imgsz is not None else self.imgsz
+        wait_t0 = time.perf_counter()
+        self.infer_lock.acquire()
+        lock_wait_ms = (time.perf_counter() - wait_t0) * 1000.0
+        self.last_lock_wait_ms = lock_wait_ms
+        try:
+            if not self.model_loaded or self.model is None or getattr(self, "_closed", False):
+                return [DetectionResult(InferenceStatus.UNAVAILABLE, None, 0.0, lock_wait_ms) for _ in frames]
+            output = [DetectionResult(InferenceStatus.CANCELLED, None, 0.0, lock_wait_ms) for _ in frames]
+            indices = list(range(len(frames)))
+            if _packets is not None:
+                now = time.perf_counter()
+                indices = [
+                    i for i, packet in enumerate(_packets)
+                    if packet.status is InferenceStatus.IN_FLIGHT and now < packet.deadline
+                    and packet.generation == self.model_generation and not self._model_reloading
+                ]
+            if not indices:
+                return output
+            t0 = time.perf_counter()
+            predict_kwargs: Dict[str, Any] = {
+                "conf": conf_val,
+                "imgsz": run_imgsz,
+                "device": self.device,
+                "max_det": 25,
+                "verbose": False,
+            }
+            if self.iou_threshold is not None:
+                predict_kwargs["iou"] = self.iou_threshold
+            if self.use_half:
+                predict_kwargs["half"] = True
+            with torch.inference_mode():
+                results = self.model.predict([frames[i] for i in indices], **predict_kwargs)
+            per_frame_ms = (time.perf_counter() - t0) * 1000.0 / len(indices)
+            self.last_infer_ms = per_frame_ms
+            if len(results) != len(indices) or any(result is None for result in results):
+                raise ValueError("model prediction count or content does not match batch")
+            for index, prediction in zip(indices, results, strict=True):
+                result = self._parse_prediction_result(prediction, frames[index].shape[:2], per_frame_ms, lock_wait_ms)
+                output[index] = DetectionResult(
+                    result.status, result.detections, result.inference_ms, lock_wait_ms, batch_size=len(indices),
+                )
+            return output
+        except Exception:
+            LOGGER.exception("gpu_model_batch_failed requested_size=%s", len(frames))
+            return [DetectionResult(InferenceStatus.FAILED, None, 0.0, lock_wait_ms) for _ in frames]
+        finally:
+            self.infer_lock.release()
+            condition = getattr(self, "_inference_condition", None)
+            if condition is not None:
+                with condition:
+                    condition.notify_all()
 
     @staticmethod
     def draw_annotations(

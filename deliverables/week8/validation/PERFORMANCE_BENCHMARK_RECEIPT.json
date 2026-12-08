@@ -1,0 +1,122 @@
+{
+  "run_id": "fw-v2-full4cam-1796638726",
+  "mode": "full-4cam",
+  "protocol": {
+    "warmup_s": 30.0,
+    "measure_s": 60.0,
+    "reps": 3,
+    "cameras": 4
+  },
+  "gates": {
+    "scientific_gate": "BLOCKED",
+    "phase_3_eligible": false,
+    "operating_point": "PROVISIONAL",
+    "mt5": "PARTIAL",
+    "telegram": "DEFERRED_BY_USER",
+    "accuracy_evaluation": "NOT_RUN"
+  },
+  "runs": [
+    {
+      "backend": "onnx-cpu",
+      "cameras": 4,
+      "inference_cap": 30,
+      "warmup_s": 30.0,
+      "measure_s": 60.0,
+      "reps": [
+        {
+          "rep": 1,
+          "elapsed_s": 60.125,
+          "slowest_fps": 15.368,
+          "aggregate_fps": 61.506,
+          "latency_p95_max_ms": 47.0,
+          "total_skips": 3452,
+          "rss_mib": 0.0,
+          "vram_mib": 0.0,
+          "backend_reported": "onnx-cpu",
+          "device_reported": "CPU (ONNX Runtime CPUExecutionProvider)"
+        },
+        {
+          "rep": 2,
+          "elapsed_s": 60.14,
+          "slowest_fps": 15.331,
+          "aggregate_fps": 61.324,
+          "latency_p95_max_ms": 47.0,
+          "total_skips": 3450,
+          "rss_mib": 0.0,
+          "vram_mib": 0.0,
+          "backend_reported": "onnx-cpu",
+          "device_reported": "CPU (ONNX Runtime CPUExecutionProvider)"
+        },
+        {
+          "rep": 3,
+          "elapsed_s": 60.14,
+          "slowest_fps": 15.381,
+          "aggregate_fps": 61.572,
+          "latency_p95_max_ms": 47.0,
+          "total_skips": 3449,
+          "rss_mib": 0.0,
+          "vram_mib": 0.0,
+          "backend_reported": "onnx-cpu",
+          "device_reported": "CPU (ONNX Runtime CPUExecutionProvider)"
+        }
+      ],
+      "slowest_fps_mean": 15.36,
+      "aggregate_fps_mean": 61.467,
+      "latency_p95_mean_ms": 47.0,
+      "rss_mib_max": 0.0,
+      "vram_mib_max": 0.0,
+      "total_skips_mean": 3450.3
+    },
+    {
+      "backend": "pytorch-cuda-fp16",
+      "cameras": 4,
+      "inference_cap": 30,
+      "warmup_s": 30.0,
+      "measure_s": 60.0,
+      "reps": [
+        {
+          "rep": 1,
+          "elapsed_s": 60.125,
+          "slowest_fps": 19.343,
+          "aggregate_fps": 77.837,
+          "latency_p95_max_ms": 47.0,
+          "total_skips": 2458,
+          "rss_mib": 0.0,
+          "vram_mib": 144.09,
+          "backend_reported": "pytorch",
+          "device_reported": "GPU: NVIDIA GeForce RTX 3060 Laptop GPU (FP16)"
+        },
+        {
+          "rep": 2,
+          "elapsed_s": 60.141,
+          "slowest_fps": 17.542,
+          "aggregate_fps": 70.485,
+          "latency_p95_max_ms": 47.0,
+          "total_skips": 2894,
+          "rss_mib": 0.0,
+          "vram_mib": 149.89,
+          "backend_reported": "pytorch",
+          "device_reported": "GPU: NVIDIA GeForce RTX 3060 Laptop GPU (FP16)"
+        },
+        {
+          "rep": 3,
+          "elapsed_s": 60.125,
+          "slowest_fps": 18.944,
+          "aggregate_fps": 75.992,
+          "latency_p95_max_ms": 47.0,
+          "total_skips": 2567,
+          "rss_mib": 0.0,
+          "vram_mib": 155.7,
+          "backend_reported": "pytorch",
+          "device_reported": "GPU: NVIDIA GeForce RTX 3060 Laptop GPU (FP16)"
+        }
+      ],
+      "slowest_fps_mean": 18.61,
+      "aggregate_fps_mean": 74.771,
+      "latency_p95_mean_ms": 47.0,
+      "rss_mib_max": 0.0,
+      "vram_mib_max": 155.7,
+      "total_skips_mean": 2639.7
+    }
+  ]
+}

@@ -1,0 +1,422 @@
+{
+  "schema_version": 1,
+  "status": "BLOCKED_PROVENANCE",
+  "base_sha": "fbd11dbe00dca1caec70f87b232963637e5321f3",
+  "main_sha_at_fetch": "3f9ee7d8858c18059e56915224c8f3715382bdb3",
+  "tested_source_sha": "6d33e7be2840ca9940319daacfbcaf184a58605c",
+  "checkpoint_sha256": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f",
+  "source_ids_by_split": {
+    "train": [],
+    "validation": [],
+    "test": []
+  },
+  "checkpoint_training_membership": null,
+  "human_gt_review": null,
+  "reserved_test_membership": null,
+  "leakage_review": null,
+  "validation_frames": [],
+  "validation_frame_count": 0,
+  "split_fields_scope": "No approved validation receipt was issued. Empty lists describe admission, not physical dataset sizes.",
+  "checkpoint_provenance": {
+    "status": "CHECKPOINT_BYTES_VERIFIED_TRAINING_MEMBERSHIP_UNRECOVERED",
+    "bytes": 6229802,
+    "earliest_git_copy": "07b5e9935dca5e4101db5493af4f06a60822068a",
+    "architecture": "YOLOv8n detection",
+    "parameters": 3011238,
+    "class_mapping": {
+      "0": "SMOKE",
+      "1": "FIRE"
+    },
+    "ultralytics_training_version": "8.4.51",
+    "embedded_timestamp_no_timezone": "2026-05-20T11:46:55.561469",
+    "embedded_project_name": "runs/fire-smoke/yolov8n-dfire",
+    "embedded_resume_hint": "runs/detect/runs/fire-smoke/yolov8n-dfire/weights/last.pt",
+    "embedded_data_yaml_suffix": "archive/data.yaml",
+    "parent_sha256": null,
+    "training_code_commit": null,
+    "epoch_metadata": -1,
+    "embedded_epoch_history": {
+      "rows": 50,
+      "first": 1,
+      "last": 50
+    },
+    "embedded_training_configuration": {
+      "epochs": 50,
+      "imgsz": 640,
+      "batch": 16,
+      "device": "mps",
+      "workers": 0,
+      "optimizer": "auto",
+      "seed": 0,
+      "deterministic": true,
+      "augment": false,
+      "mosaic": 1.0,
+      "close_mosaic": 10,
+      "mixup": 0.0,
+      "cutmix": 0.0,
+      "copy_paste": 0.0,
+      "hsv_h": 0.015,
+      "hsv_s": 0.7,
+      "hsv_v": 0.4,
+      "translate": 0.1,
+      "scale": 0.5,
+      "fliplr": 0.5,
+      "flipud": 0.0
+    },
+    "completion_evidence_scope": "Embedded epoch rows only. Original external run and exported dataset enrollment were not recovered."
+  },
+  "workspace_audit": {
+    "scope": "Named FireWatch worktrees, datasets, internal archive and review directories under D:/workspace",
+    "aggregate_receipt_sha256": "ff6deadb27a53863ec22babec81e30199ea0b6747eb034f9b95ffff2c7d68291",
+    "checkpoint_candidates": 181,
+    "same_size_candidates_hashed": 11,
+    "exact_matches": 11,
+    "exact_match_root_counts": {
+      "DACN_NCKH_week8_rc": 1,
+      "DACN_NCKH_week8_final_rc": 1,
+      "DACN_NCKH_week8_final": 4,
+      "DACN_NCKH_week8_closure": 2,
+      "DACN_NCKH_opt_v2": 1,
+      "DACN_NCKH": 2
+    },
+    "exact_matches_under_resume_path": 0,
+    "metadata_inventory_extensions": {
+      ".zip": 15,
+      ".pt": 181,
+      ".csv": 1010,
+      ".yaml": 38,
+      ".json": 46
+    },
+    "archive_indexes": [
+      {
+        "type": "OTHER_PROJECT_ZIP",
+        "member_count": 5,
+        "resume_or_yaml_matches": 0
+      },
+      {
+        "type": "OTHER_PROJECT_ZIP",
+        "member_count": 7,
+        "resume_or_yaml_matches": 0
+      },
+      {
+        "type": "OTHER_PROJECT_ZIP",
+        "member_count": 3,
+        "resume_or_yaml_matches": 0
+      },
+      {
+        "type": "OTHER_PROJECT_ZIP",
+        "member_count": 155,
+        "resume_or_yaml_matches": 0
+      },
+      {
+        "type": "OTHER_PROJECT_ZIP",
+        "member_count": 155,
+        "resume_or_yaml_matches": 0
+      },
+      {
+        "type": "OTHER_PROJECT_ZIP",
+        "member_count": 155,
+        "resume_or_yaml_matches": 0
+      },
+      {
+        "type": "OTHER_PROJECT_ZIP",
+        "member_count": 155,
+        "resume_or_yaml_matches": 0
+      },
+      {
+        "type": "OTHER_PROJECT_ZIP",
+        "member_count": 155,
+        "resume_or_yaml_matches": 0
+      },
+      {
+        "type": "OTHER_PROJECT_ZIP",
+        "member_count": 155,
+        "resume_or_yaml_matches": 0
+      },
+      {
+        "type": "OTHER_PROJECT_ZIP",
+        "member_count": 155,
+        "resume_or_yaml_matches": 0
+      },
+      {
+        "type": "D_FIRE_MIRROR",
+        "member_count": 43055,
+        "resume_or_yaml_matches": 0
+      },
+      {
+        "type": "OTHER_PROJECT_ZIP",
+        "member_count": 155,
+        "resume_or_yaml_matches": 0
+      },
+      {
+        "type": "OTHER_PROJECT_ZIP",
+        "member_count": 66,
+        "resume_or_yaml_matches": 0
+      },
+      {
+        "type": "OTHER_PROJECT_ZIP",
+        "member_count": 548,
+        "resume_or_yaml_matches": 0
+      },
+      {
+        "type": "OTHER_PROJECT_ZIP",
+        "member_count": 49,
+        "resume_or_yaml_matches": 0
+      }
+    ],
+    "firesmoke_labeler": {
+      "split_images": {
+        "train": 2873,
+        "val": 665
+      },
+      "split_filename_source_counts": {
+        "train": 19,
+        "val": 5
+      },
+      "filename_source_overlap": 0,
+      "image_sha256_between_splits_overlap": 0,
+      "image_sha256_repeated_within_split": {
+        "train": 0,
+        "val": 0
+      },
+      "labeled_frame_sha256_counts": {
+        "train": 2873,
+        "val": 665
+      },
+      "near_duplicate_candidate_frame_pairs": 2373,
+      "validation_frames_with_candidates": 39,
+      "cross_split_filename_source_pairs_with_candidates": 1,
+      "near_duplicate_policy": "src.preannotation.match_frames, all decodable tracked train/validation frames, three crop views, texture filter, pHash<=6, dHash<=8, color intersection>=0.8",
+      "candidate_status": "HUMAN_REVIEW_REQUIRED",
+      "local_review_queue_sha256": "35780d320f6dbbca6da56d9fa83535e38ab757310bbc77b26c270ece27e6a841"
+    }
+  },
+  "validation_preflight": {
+    "command": "python -B scripts/evaluate_firewatch_v23.py --checkpoint best.pt --validation-receipt <local-blocked-input> --data-root <local-scope> --preflight-only --output <local-output>",
+    "source_sha": "6d33e7be2840ca9940319daacfbcaf184a58605c",
+    "exit_code": 2,
+    "result": {
+      "status": "BLOCKED_PROVENANCE",
+      "split": "validation",
+      "validation_frames": 0,
+      "metrics": null,
+      "checkpoint_sha256": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f",
+      "validation_receipt_sha256": "555537c6cdb6ffd9f9c106982b2d38d0e7d8199b64a27bcb7e3958f65a26f118",
+      "blocker": "ProvenanceBlocked",
+      "detail": "missing or incomplete checkpoint training membership evidence"
+    }
+  },
+  "accuracy": {
+    "416": null,
+    "640": null,
+    "832": null,
+    "fire_recall": null,
+    "smoke_recall": null
+  },
+  "error_analysis_status": "MODEL_ERRORS_NOT_RUN_NEAR_DUPLICATE_CANDIDATES_PENDING",
+  "stability": {
+    "soak_status": "PREPARED_NOT_RUN_2H",
+    "minimum_seconds": 7200,
+    "short_duration_guard_exit": 2,
+    "tool": "scripts/profile_firewatch_v2.py --mode rtsp-v23 --soak",
+    "smoke": {
+      "status": "PASS_SMOKE_ONLY",
+      "exit_code": 0,
+      "scope": "four independent synthetic H264/TCP publisher processes, native MediaMTX loopback",
+      "source_sha": "6d33e7be2840ca9940319daacfbcaf184a58605c",
+      "backend": "pytorch-cuda-fp16",
+      "elapsed_seconds": 12.125,
+      "checkpoint_sha256": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f",
+      "profile": {
+        "imgsz": 640,
+        "batch": 4,
+        "wait_ms": 2.0,
+        "inference_fps_cap": 30
+      },
+      "rss_sampled_max_mib": 1888.14,
+      "vram": {
+        "torch_vram_allocated_mib": 5.79,
+        "torch_vram_reserved_mib": 54.0,
+        "torch_vram_allocated_peak_mib": 34.23,
+        "torch_vram_reserved_peak_mib": 54.0,
+        "device_vram_used_mib": 533.0,
+        "device_vram_total_mib": 6144.0,
+        "gpu_util_pct": 17.0
+      },
+      "gpu_queue_sampled_max": 3,
+      "gpu_scheduler_after": {
+        "queue_depth": 1,
+        "queue_capacity": 9,
+        "in_flight": 0,
+        "worker_alive": true,
+        "stalled": false,
+        "worker_restarts": 0,
+        "outcomes": {
+          "COMPLETED": 1432
+        },
+        "batch_sizes": {
+          "1": 292,
+          "2": 222,
+          "3": 168,
+          "4": 48
+        },
+        "last_queue_wait_ms": 11.132599996926729
+      },
+      "worker_shortfall_samples": 0,
+      "sqlite_integrity_check": [
+        "ok"
+      ],
+      "cleanup_live_workers": {
+        "capture": 0,
+        "inference": 0,
+        "scheduler": 0
+      },
+      "reconnect": {
+        "camera": "CAM-10",
+        "method": "manual camera stop/start, publisher kept running",
+        "seconds": 1.828,
+        "success": true,
+        "other_cameras_progress": {
+          "CAM-11": 44,
+          "CAM-12": 43,
+          "CAM-13": 45
+        }
+      },
+      "streams": [
+        {
+          "cam_id": "CAM-10",
+          "actual_fps": 23.423,
+          "startup_seconds": 1.438,
+          "state_at_start": "RUNNING",
+          "state_at_end": "RUNNING",
+          "inference_worker_alive_at_end": true,
+          "ai_health_at_end": "AI_HEALTHY",
+          "timed_out": 0,
+          "inference_failures": 0,
+          "capture_fps": 29.7,
+          "display_fps": null,
+          "frame_coverage": 0.7802,
+          "effective_imgsz": 640,
+          "captured_frames": 364,
+          "processed_frames": 284,
+          "skips_sampling": 0,
+          "skips_rate_limit": 75,
+          "skips_queue_overwrite": 80,
+          "skips_busy": 0,
+          "skips_decode": 0,
+          "loop_rewinds": 0,
+          "read_failures": 0,
+          "queue_depth_sampled_max": 1,
+          "latency_p50_ms": 47.0,
+          "latency_p95_ms": 63.0,
+          "latency_sampling_method": "completed_inference_rolling_deque_120",
+          "max_inference_gap_seconds": 0.203
+        },
+        {
+          "cam_id": "CAM-11",
+          "actual_fps": 23.588,
+          "startup_seconds": 2.485,
+          "state_at_start": "RUNNING",
+          "state_at_end": "RUNNING",
+          "inference_worker_alive_at_end": true,
+          "ai_health_at_end": "AI_HEALTHY",
+          "timed_out": 0,
+          "inference_failures": 0,
+          "capture_fps": 29.7,
+          "display_fps": null,
+          "frame_coverage": 0.7857,
+          "effective_imgsz": 640,
+          "captured_frames": 364,
+          "processed_frames": 286,
+          "skips_sampling": 0,
+          "skips_rate_limit": 73,
+          "skips_queue_overwrite": 77,
+          "skips_busy": 0,
+          "skips_decode": 0,
+          "loop_rewinds": 0,
+          "read_failures": 0,
+          "queue_depth_sampled_max": 1,
+          "latency_p50_ms": 46.0,
+          "latency_p95_ms": 63.0,
+          "latency_sampling_method": "completed_inference_rolling_deque_120",
+          "max_inference_gap_seconds": 0.203
+        },
+        {
+          "cam_id": "CAM-12",
+          "actual_fps": 23.505,
+          "startup_seconds": 4.453,
+          "state_at_start": "RUNNING",
+          "state_at_end": "RUNNING",
+          "inference_worker_alive_at_end": true,
+          "ai_health_at_end": "AI_HEALTHY",
+          "timed_out": 0,
+          "inference_failures": 0,
+          "capture_fps": 29.8,
+          "display_fps": null,
+          "frame_coverage": 0.783,
+          "effective_imgsz": 640,
+          "captured_frames": 364,
+          "processed_frames": 285,
+          "skips_sampling": 0,
+          "skips_rate_limit": 72,
+          "skips_queue_overwrite": 78,
+          "skips_busy": 0,
+          "skips_decode": 0,
+          "loop_rewinds": 0,
+          "read_failures": 0,
+          "queue_depth_sampled_max": 1,
+          "latency_p50_ms": 47.0,
+          "latency_p95_ms": 63.0,
+          "latency_sampling_method": "completed_inference_rolling_deque_120",
+          "max_inference_gap_seconds": 0.203
+        },
+        {
+          "cam_id": "CAM-13",
+          "actual_fps": 23.258,
+          "startup_seconds": 3.547,
+          "state_at_start": "RUNNING",
+          "state_at_end": "RUNNING",
+          "inference_worker_alive_at_end": true,
+          "ai_health_at_end": "AI_HEALTHY",
+          "timed_out": 0,
+          "inference_failures": 0,
+          "capture_fps": 29.7,
+          "display_fps": null,
+          "frame_coverage": 0.7747,
+          "effective_imgsz": 640,
+          "captured_frames": 364,
+          "processed_frames": 282,
+          "skips_sampling": 0,
+          "skips_rate_limit": 75,
+          "skips_queue_overwrite": 82,
+          "skips_busy": 0,
+          "skips_decode": 0,
+          "loop_rewinds": 0,
+          "read_failures": 0,
+          "queue_depth_sampled_max": 1,
+          "latency_p50_ms": 47.0,
+          "latency_p95_ms": 63.0,
+          "latency_sampling_method": "completed_inference_rolling_deque_120",
+          "max_inference_gap_seconds": 0.203
+        }
+      ],
+      "raw_receipt_sha256": "db8a7a55e10e87195c59f3fe53b1ced6167313e1132433299b94f8848f08e527",
+      "raw_telemetry_sha256": "346f34aa07f0f02a471daa1faed66a2334407993199dd61c7980da76e22bc32d"
+    },
+    "high_track_fixture": "NO_APPROVED_FIXTURE_VERIFIED"
+  },
+  "regression": {
+    "targeted_passed": 29,
+    "exit_code": 0,
+    "source_sha": "6d33e7be2840ca9940319daacfbcaf184a58605c",
+    "scope": "Evaluator, scheduler, detector rollback and camera API. Source files tested before being committed unchanged."
+  },
+  "gates": {
+    "scientific_gate": "BLOCKED",
+    "phase_3_eligible": false,
+    "operating_point": "PROVISIONAL",
+    "mt5": "PARTIAL",
+    "telegram": "DEFERRED_BY_USER",
+    "main_merge_readiness": "HOLD"
+  }
+}

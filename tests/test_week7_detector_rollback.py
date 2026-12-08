@@ -45,6 +45,12 @@ def initialized_detector(active_path, active_model):
     detector.error_message = ""
     detector.class_map = {0: "SMOKE", 1: "FIRE"}
     detector.infer_lock = threading.Lock()
+    detector._model_reload_lock = threading.Lock()
+    detector._scheduler_state_lock = threading.Lock()
+    detector._batch_scheduler = None
+    detector._closed = False
+    detector._uses_onnx_cpu = False
+    detector.model_generation = 1
     detector._inference_condition = threading.Condition()
     detector._inference_waiters = []
     detector.last_infer_ms = 0.0

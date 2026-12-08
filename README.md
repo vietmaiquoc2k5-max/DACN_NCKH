@@ -156,3 +156,25 @@ requirements*.txt             # Các môi trường runtime/dev/build/training r
 scripts/build_firewatch_exe.ps1
                               # Tạo gói Windows one-folder trong dist/FireWatch
 ```
+
+## Cấu hình hiệu năng FireWatch V2 & Benchmark
+
+Dashboard hỗ trợ 5 cấu hình hiệu năng theo phần cứng (tương thích ngược với các tên cũ):
+
+| Cấu hình V2 | Mô tả | `imgsz` | `frame_skip` | `target_fps_per_cam` | `display_fps_cap` |
+|---|---|---:|---:|---:|---:|
+| `CPU_ECO` | Tiết kiệm CPU (tương đương `Low Resource`) | 416 | 3 | 8 | 5.0 |
+| `CPU_BALANCED` | Cân bằng đa camera trên CPU (tương đương `Balanced`) | 416 | 2 | 12 | 8.0 |
+| `CPU_MAX_THROUGHPUT` | Tối đa FPS trên CPU (`onnx_intra_op_threads=8`) | 416 | 1 | 30 | 8.0 |
+| `GPU_REALTIME` | Thời gian thực trên GPU CUDA (tương đương `High Performance`) | 416 | 1 | 30 | 10.0 |
+| `GPU_HIGH_ACCURACY` | Độ phân giải cao trên GPU (`imgsz=640`) | 640 | 1 | 24 | 10.0 |
+
+> Lưu ý: Các backend cố định kích thước đầu vào (như `firewatch-best-416.onnx`) tự động giữ `imgsz=416`. Luồng hiển thị chỉ nén JPEG cho các camera đang hiển thị trên lưới và giới hạn theo `display_fps_cap`, trong khi luồng suy luận AI và ghi SQLite vẫn chạy đầy đủ.
+
+Chạy benchmark 4 camera (30 giây warm-up + 60 giây đo × 3 lần):
+
+```powershell
+.venv\Scripts\python.exe scripts\profile_firewatch_v2.py --mode full-4cam --output deliverables\week8\validation\PERFORMANCE_BENCHMARK_RECEIPT.json
+```
+
+Xem báo cáo chi tiết tại [deliverables/week8/validation/PERFORMANCE_OPTIMIZATION_REPORT.md](deliverables/week8/validation/PERFORMANCE_OPTIMIZATION_REPORT.md).
