@@ -215,6 +215,29 @@ def _opencv_major_version() -> int:
         return 0
 
 
+def _webcam_backend_names(
+    *, scan: bool = False, preferred_backend: Optional[str] = None,
+) -> Tuple[str, ...]:
+    if os.name == "nt":
+        if _opencv_major_version() >= 5:
+            # CAP_ANY can select DirectShow, which can crash when probing a missing device.
+            return ("CAP_MSMF",)
+        names = ("CAP_DSHOW", "CAP_MSMF") if scan else ("CAP_DSHOW", "CAP_MSMF", "CAP_ANY")
+    else:
+        names = ("CAP_ANY",)
+    if preferred_backend:
+        return (preferred_backend,) + tuple(name for name in names if name != preferred_backend)
+    return names
+
+
+def _release_capture(cap: Optional[cv2.VideoCapture]) -> None:
+    if cap is not None:
+        try:
+            cap.release()
+        except Exception:
+            LOGGER.debug("OpenCV capture release failed")
+
+
 def list_system_cameras(max_check: int = 4) -> List[Dict[str, Any]]:
     """Tự động dò quét nhanh danh sách các camera phần cứng và phần mềm camera (Iriun, EOS, USB UVC...) trên máy tính."""
     cams = []
@@ -224,31 +247,18 @@ def list_system_cameras(max_check: int = 4) -> List[Dict[str, Any]]:
         2: "Webcam #2 - Camera Phụ / USB",
         3: "Webcam #3 - Iriun / Virtual Camera",
     }
-    opencv_major = _opencv_major_version()
-    if os.name == "nt" and opencv_major >= 5:
-        # OpenCV 5's DirectShow probe can raise a native divide-by-zero when
-        # the requested index is absent. CAP_ANY can fall through to DirectShow,
-        # so automatic discovery probes Media Foundation only on this version.
-        backends = [
-            ("CAP_MSMF", getattr(cv2, "CAP_MSMF", None)),
-        ]
-    elif os.name == "nt":
-        backends = [("CAP_DSHOW", getattr(cv2, "CAP_DSHOW", None))]
-        if max_check > 0:
-            backends.append(("CAP_MSMF", getattr(cv2, "CAP_MSMF", None)))
-    else:
-        backends = [("CAP_ANY", getattr(cv2, "CAP_ANY", None))]
+    names = _webcam_backend_names(scan=True)
+    backends = [(name, getattr(cv2, name, None)) for name in names]
     available_backend_names = [name for name, value in backends if value is not None]
-    default_backend = available_backend_names[0] if available_backend_names else "CAP_ANY"
+    default_backend = available_backend_names[0] if available_backend_names else names[0]
     for idx in range(max_check):
-        cap = None
         is_ok = False
         res_str = ""
-        backend_used = "CAP_DSHOW"
-        # Use the OpenCV-version-appropriate backend list selected above.
+        backend_used = default_backend
         for backend_name, b_val in backends:
             if b_val is None:
                 continue
+            cap = None
             try:
                 cap = cv2.VideoCapture(idx, b_val)
                 if cap is not None and cap.isOpened():
@@ -268,13 +278,9 @@ def list_system_cameras(max_check: int = 4) -> List[Dict[str, Any]]:
                         is_ok = True
                         break
             except Exception:
-                pass
+                LOGGER.debug("Webcam #%d scan failed with %s", idx, backend_name)
             finally:
-                if cap is not None:
-                    try:
-                        cap.release()
-                    except Exception:
-                        pass
+                _release_capture(cap)
 
         name = device_hints.get(idx, f"Webcam #{idx}")
         if is_ok:
@@ -296,6 +302,37 @@ def list_system_cameras(max_check: int = 4) -> List[Dict[str, Any]]:
     return cams
 
 
+def _try_webcam_backend(
+    index: int, backend: int, width: int, *, probe_frames: bool = True,
+) -> Tuple[Optional[cv2.VideoCapture], bool]:
+    """Return a caller-owned capture or whether this backend produced only dark frames."""
+    cap = cv2.VideoCapture(index, backend)
+    handed_off = False
+    try:
+        if cap is None or not cap.isOpened():
+            return None, False
+        if width > 0:
+            cap.set(cv2.CAP_PROP_FRAME_WIDTH, float(width))
+            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, float(int(width * 9 / 16)))
+        if probe_frames:
+            got_frame = False
+            for _ in range(4):
+                ok, frame = cap.read()
+                if not ok or frame is None:
+                    return None, got_frame
+                got_frame = True
+                if np.any(frame):
+                    break
+            else:
+                return None, got_frame
+        cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+        handed_off = True
+        return cap, False
+    finally:
+        if not handed_off:
+            _release_capture(cap)
+
+
 def open_opencv_capture(
     source: str,
     source_type: str = "VIDEO_TEST",
@@ -305,7 +342,7 @@ def open_opencv_capture(
 ) -> Tuple[Optional[cv2.VideoCapture], bool, str]:
     """Mở nguồn video/webcam/RTSP bằng OpenCV VideoCapture với cấu hình giảm trễ (buffer=1).
 
-    Hỗ trợ tự động fallback giữa CAP_MSMF, CAP_ANY, CAP_DSHOW để tương thích mọi phần mềm camera.
+    Backend webcam được chọn theo hệ điều hành và phiên bản OpenCV.
 
     Returns:
         (cap, is_file_source, error_message_masked)
@@ -315,94 +352,42 @@ def open_opencv_capture(
 
     if s_type == "WEBCAM" or raw_src.isdigit():
         idx = int(raw_src) if raw_src.isdigit() else int(webcam_index)
-        try:
-            cap = None
-            # Match hardware discovery on Windows and keep the other APIs as fallbacks.
-            if os.name == "nt" and _opencv_major_version() >= 5:
-                backend_names = ("CAP_MSMF",)
-            elif os.name == "nt":
-                backend_names = ("CAP_DSHOW", "CAP_MSMF", "CAP_ANY")
-            else:
-                backend_names = ("CAP_ANY",)
-            if preferred_backend:
-                backend_names = (preferred_backend,) + tuple(
-                    name for name in backend_names if name != preferred_backend
-                )
-            backend_candidates = []
-            for backend_name in backend_names:
-                backend_value = getattr(cv2, backend_name, None)
-                if backend_value is not None and backend_value not in backend_candidates:
-                    backend_candidates.append(backend_value)
-
-            last_err = ""
-            black_backend = None
-            for b in backend_candidates:
-                try:
-                    cap = cv2.VideoCapture(idx, b)
-                    if cap is not None and cap.isOpened():
-                        if capture_width > 0:
-                            cap.set(cv2.CAP_PROP_FRAME_WIDTH, float(capture_width))
-                            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, float(int(capture_width * 9 / 16)))
-                        got_frame = False
-                        has_image = False
-                        for _ in range(4):
-                            ret, test_f = cap.read()
-                            if not ret or test_f is None:
-                                break
-                            got_frame = True
-                            if np.any(test_f):
-                                has_image = True
-                                break
-                        if has_image:
-                            break
-                        if got_frame and black_backend is None:
-                            black_backend = b
-                        if cap is not None:
-                            cap.release()
-                        cap = None
-                    else:
-                        if cap is not None:
-                            cap.release()
-                        cap = None
-                except Exception as ex:
-                    last_err = str(ex)
-                    if cap:
-                        try:
-                            cap.release()
-                        except Exception:
-                            pass
-                    cap = None
-
-            # If every usable backend returned only all-zero frames, retain the
-            # first such backend instead of treating a genuinely dark scene as
-            # a connection failure.
-            if (cap is None or not cap.isOpened()) and black_backend is not None:
-                cap = cv2.VideoCapture(idx, black_backend)
-                if cap is not None and cap.isOpened() and capture_width > 0:
-                    cap.set(cv2.CAP_PROP_FRAME_WIDTH, float(capture_width))
-                    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, float(int(capture_width * 9 / 16)))
-
-            if cap is None or not cap.isOpened():
-                if cap:
-                    try:
-                        cap.release()
-                    except Exception:
-                        pass
-                return None, False, f"Không tìm thấy tín hiệu hình ảnh từ Webcam chỉ số #{idx} ({last_err or 'Thiết bị đang bận hoặc chưa bật'})"
-
-            cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
-            return cap, False, ""
-        except Exception as e:
+        names = _webcam_backend_names(preferred_backend=preferred_backend)
+        candidates = dict.fromkeys(getattr(cv2, name, None) for name in names)
+        candidates.pop(None, None)
+        last_err = ""
+        black_backend = None
+        for backend in candidates:
+            try:
+                cap, dark_frames = _try_webcam_backend(idx, backend, capture_width)
+            except Exception as exc:
+                last_err = str(exc)
+                continue
             if cap is not None:
-                try:
-                    cap.release()
-                except Exception:
-                    pass
-            return None, False, f"Webcam #{idx} open failed: {e}"
+                return cap, False, ""
+            if dark_frames and black_backend is None:
+                black_backend = backend
+
+        # A genuinely dark scene is still usable. Reopen the first backend
+        # that delivered frames after the other backends have been released.
+        if black_backend is not None:
+            try:
+                cap, _ = _try_webcam_backend(idx, black_backend, capture_width, probe_frames=False)
+                if cap is not None:
+                    return cap, False, ""
+            except Exception as exc:
+                last_err = str(exc)
+        if not candidates:
+            last_err = f"OpenCV không cung cấp backend {', '.join(names)}"
+        detail = last_err or "Thiết bị đang bận hoặc chưa bật"
+        return None, False, f"Không tìm thấy tín hiệu hình ảnh từ Webcam chỉ số #{idx} ({detail})"
+
     if s_type in ("IP_CAMERA", "DROIDCAM") or raw_src.lower().startswith(("rtsp://", "rtsps://", "http://", "https://", "rtmp://")):
         masked = mask_rtsp_credentials(raw_src)
         if not raw_src:
             return None, False, "Chưa nhập địa chỉ luồng camera"
+        cap = None
+        handed_off = False
         try:
             # Use RTSP-only transport options for RTSP URLs; DroidCam's HTTP
             # MJPEG endpoint must not inherit the rtsp_transport option.
@@ -431,8 +416,8 @@ def open_opencv_capture(
             cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
 
             if not cap or not cap.isOpened():
-                if cap:
-                    cap.release()
+                _release_capture(cap)
+                cap = None
                 if s_type == "DROIDCAM":
                     detail = _droidcam_http_failure_hint(raw_src)
                     if detail:
@@ -445,10 +430,14 @@ def open_opencv_capture(
                     )
                 source_name = "DroidCam" if s_type == "DROIDCAM" else "RTSP/IP Camera"
                 return None, False, f"Không thể kết nối luồng {source_name}: {masked}"
+            handed_off = True
             return cap, False, ""
         except Exception as e:
             source_name = "DroidCam" if s_type == "DROIDCAM" else "camera mạng"
             return None, False, f"Lỗi kết nối {source_name} ({masked}): {mask_rtsp_credentials(str(e))}"
+        finally:
+            if not handed_off:
+                _release_capture(cap)
 
     # Mặc định: VIDEO_TEST (file video cục bộ)
     if not raw_src:
@@ -459,15 +448,19 @@ def open_opencv_capture(
     if not p.exists() or not p.is_file():
         return None, True, f"Không tìm thấy file video: {raw_src}"
 
+    cap = None
+    handed_off = False
     try:
         cap = cv2.VideoCapture(str(p))
         if not cap or not cap.isOpened():
-            if cap:
-                cap.release()
             return None, True, f"Không thể giải mã file video: {raw_src}"
+        handed_off = True
         return cap, True, ""
     except Exception as e:
         return None, True, f"Lỗi mở file video '{raw_src}': {e}"
+    finally:
+        if not handed_off:
+            _release_capture(cap)
 
 
 class CameraStreamWorker:

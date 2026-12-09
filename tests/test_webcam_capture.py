@@ -1,7 +1,11 @@
-import cv2
-import numpy as np
+from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock
 
+import cv2
+import numpy as np
+import pytest
+
+from src import camera_manager
 from src.camera_manager import list_system_cameras, open_opencv_capture
 
 
@@ -24,6 +28,8 @@ class _FakeCapture:
 
 
 def test_webcam_skips_backend_that_only_returns_black_frames(monkeypatch):
+    monkeypatch.setattr(camera_manager, "os", SimpleNamespace(name="nt"))
+    monkeypatch.setattr(cv2, "__version__", "4.12.0")
     black = np.zeros((8, 8, 3), dtype=np.uint8)
     visible = np.full((8, 8, 3), 80, dtype=np.uint8)
     directshow = _FakeCapture(black)
@@ -55,6 +61,7 @@ def test_webcam_skips_backend_that_only_returns_black_frames(monkeypatch):
 
 
 def test_camera_scan_avoids_native_dshow_probe_on_opencv5(monkeypatch):
+    monkeypatch.setattr(camera_manager, "os", SimpleNamespace(name="nt"))
     calls = []
 
     class _ClosedCapture:
@@ -78,7 +85,9 @@ def test_camera_scan_avoids_native_dshow_probe_on_opencv5(monkeypatch):
     assert cameras[0]["backend"] == "CAP_MSMF"
 
 
-def test_default_webcam_open_uses_msmf_only_on_opencv5(monkeypatch):
+@pytest.mark.parametrize("preferred_backend", [None, "CAP_ANY", "CAP_DSHOW"])
+def test_default_webcam_open_uses_msmf_only_on_opencv5(monkeypatch, preferred_backend):
+    monkeypatch.setattr(camera_manager, "os", SimpleNamespace(name="nt"))
     calls = []
 
     class _ClosedCapture:
@@ -95,12 +104,93 @@ def test_default_webcam_open_uses_msmf_only_on_opencv5(monkeypatch):
     monkeypatch.setattr(cv2, "__version__", "5.0.0")
     monkeypatch.setattr(cv2, "VideoCapture", capture)
 
-    cap, is_file, error = open_opencv_capture("0", source_type="WEBCAM", capture_width=0)
+    cap, is_file, error = open_opencv_capture(
+        "0", source_type="WEBCAM", capture_width=0, preferred_backend=preferred_backend
+    )
 
     assert cap is None
     assert not is_file
     assert error
     assert calls == [(0, cv2.CAP_MSMF)]
+
+
+def test_opencv5_posix_scan_and_open_use_native_backend(monkeypatch):
+    monkeypatch.setattr(camera_manager, "os", SimpleNamespace(name="posix"))
+    monkeypatch.setattr(cv2, "__version__", "5.0.0")
+    scan_capture, open_capture = Mock(), Mock()
+    scan_capture.isOpened.return_value = False
+    open_capture.isOpened.return_value = False
+    factory = Mock(side_effect=[scan_capture, open_capture])
+    monkeypatch.setattr(cv2, "VideoCapture", factory)
+
+    assert list_system_cameras(max_check=1)[0]["backend"] == "CAP_ANY"
+    cap, is_file, error = open_opencv_capture("0", source_type="WEBCAM")
+
+    assert (cap, is_file) == (None, False)
+    assert error
+    assert [call.args for call in factory.call_args_list] == [(0, cv2.CAP_ANY)] * 2
+    scan_capture.release.assert_called_once_with()
+    open_capture.release.assert_called_once_with()
+
+
+def test_camera_scan_does_not_release_previous_capture_on_constructor_error(monkeypatch):
+    monkeypatch.setattr(camera_manager, "os", SimpleNamespace(name="nt"))
+    monkeypatch.setattr(cv2, "__version__", "4.12.0")
+    closed_capture = Mock()
+    closed_capture.isOpened.return_value = False
+    factory = Mock(side_effect=[closed_capture, RuntimeError("backend unavailable")])
+    monkeypatch.setattr(cv2, "VideoCapture", factory)
+
+    assert list_system_cameras(max_check=1)[0]["active"] is False
+    assert [call.args for call in factory.call_args_list] == [
+        (0, cv2.CAP_DSHOW),
+        (0, cv2.CAP_MSMF),
+    ]
+    closed_capture.release.assert_called_once_with()
+
+
+def test_webcam_fallback_releases_rejected_handles_and_preserves_caller_handle(monkeypatch):
+    monkeypatch.setattr(camera_manager, "os", SimpleNamespace(name="nt"))
+    monkeypatch.setattr(cv2, "__version__", "4.12.0")
+    closed_capture = Mock()
+    closed_capture.isOpened.return_value = False
+    closed_capture.release.side_effect = RuntimeError("close failed")
+    broken_capture = Mock()
+    broken_capture.isOpened.side_effect = RuntimeError("probe failed")
+    opened_capture = Mock()
+    opened_capture.isOpened.return_value = True
+    opened_capture.read.return_value = (True, np.ones((8, 8, 3), dtype=np.uint8))
+    factory = Mock(side_effect=[closed_capture, broken_capture, opened_capture])
+    monkeypatch.setattr(cv2, "VideoCapture", factory)
+
+    cap, is_file, error = open_opencv_capture("0", source_type="WEBCAM")
+
+    assert (cap, is_file, error) == (opened_capture, False, "")
+    assert [call.args for call in factory.call_args_list] == [
+        (0, cv2.CAP_DSHOW),
+        (0, cv2.CAP_MSMF),
+        (0, cv2.CAP_ANY),
+    ]
+    closed_capture.release.assert_called_once_with()
+    broken_capture.release.assert_called_once_with()
+    opened_capture.release.assert_not_called()
+    opened_capture.set.assert_any_call(cv2.CAP_PROP_BUFFERSIZE, 1)
+
+
+def test_webcam_cleanup_error_does_not_hide_probe_error(monkeypatch):
+    monkeypatch.setattr(camera_manager, "os", SimpleNamespace(name="nt"))
+    monkeypatch.setattr(cv2, "__version__", "5.0.0")
+    capture = Mock()
+    capture.isOpened.side_effect = RuntimeError("probe failed")
+    capture.release.side_effect = RuntimeError("close failed")
+    monkeypatch.setattr(cv2, "VideoCapture", Mock(return_value=capture))
+
+    cap, is_file, error = open_opencv_capture("0", source_type="WEBCAM")
+
+    assert (cap, is_file) == (None, False)
+    assert "probe failed" in error
+    assert "close failed" not in error
+    capture.release.assert_called_once_with()
 
 
 def test_droidcam_source_opens_its_http_video_endpoint_with_ffmpeg(monkeypatch):
@@ -123,6 +213,30 @@ def test_droidcam_source_opens_its_http_video_endpoint_with_ffmpeg(monkeypatch):
     assert calls[0][:2] == ("http://192.168.1.50:4747/video", cv2.CAP_FFMPEG)
     if len(calls[0]) == 3:
         assert cv2.CAP_PROP_READ_TIMEOUT_MSEC in calls[0][2]
+    assert not capture.released
+
+
+@pytest.mark.parametrize("source_type", ["IP_CAMERA", "VIDEO_TEST"])
+def test_capture_releases_handle_if_open_check_raises(monkeypatch, tmp_path, source_type):
+    if source_type == "IP_CAMERA":
+        source = "rtsp://127.0.0.1/example"
+    else:
+        video = tmp_path / "probe.mp4"
+        video.touch()
+        source = str(video)
+    capture = Mock()
+    capture.isOpened.side_effect = RuntimeError("probe failed")
+    capture.release.side_effect = RuntimeError("close failed")
+    monkeypatch.setattr(cv2, "VideoCapture", Mock(return_value=capture))
+    monkeypatch.setenv("OPENCV_FFMPEG_CAPTURE_OPTIONS", "")
+
+    cap, is_file, error = open_opencv_capture(source, source_type=source_type)
+
+    assert cap is None
+    assert is_file == (source_type == "VIDEO_TEST")
+    assert "probe failed" in error
+    assert "close failed" not in error
+    capture.release.assert_called_once_with()
 
 
 def test_unavailable_webcam_releases_every_attempt(monkeypatch):
