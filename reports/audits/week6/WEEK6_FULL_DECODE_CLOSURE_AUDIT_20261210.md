@@ -6,7 +6,7 @@ Audit date: 2026-12-10 (UTC+7)
 
 ## Branch heads and integration
 
-Live GitHub heads were verified with `git ls-remote --heads origin`. Commit dates are committer dates in UTC+7. Ahead and behind use the live GitHub `main` as the reference. The table records the state at audit time.
+Live GitHub heads were verified with `git ls-remote --heads origin`. Commit dates are committer dates in UTC+7. Ahead and behind use the live GitHub `main` as the reference. The table records the state at the read-only recheck, before this report update.
 
 | Branch | Exact HEAD | Date | Parent SHA(s) | Subject | Ahead / behind |
 |---|---|---|---|---|---|
@@ -14,7 +14,7 @@ Live GitHub heads were verified with `git ls-remote --heads origin`. Commit date
 | Local `main` | `2f768050edb8e5bbd062ff20747df1df2673de51` | Nov 15 19:13:42 | `1ec931670ab1cb0f42b92750bb16cc390dffb2aa` | Add domain adaptation and replay dataset modules and tests | 0 / 109 |
 | Local `fix-4` | `ac2ad282caa8b79a755cd6994070ce93821b2e95` | Dec 7 21:30:14 | `13ae2abc81fba6f6c25029feaa2f06bd672160b8` | Commit 121 project files, audits, scripts and tests | 9 / 87 |
 | `week6/technical-closure-20261208` | `a852bcc15b9cb60c10395612632583601d239816` | Dec 8 23:47:08 | `0651856ef013695612ed80ccbbae53be8c14f00f` | Add Week 6 P0 blocker verification deliverables | 20 / 20 |
-| `fix/week6-eof-auditor-closure-20261208` | `3fb01797c9b8aff531fe871155ca8fba06090803` | Dec 9 21:16:51 | `43492525a849d37f2e32014cc3b4796532b88e47` | Record Week 6 V4 blocker status | 22 / 20 |
+| `fix/week6-eof-auditor-closure-20261208` | `d90d92fec2cfcadb9ff3f1799762d3f32148abe1` | Dec 10 00:33:48 | `3fb01797c9b8aff531fe871155ca8fba06090803` | docs(audit): record Week 6 full decode closure evidence | 23 / 20 |
 | `audit/week6-human-review-20261206` | `e1a48f2a4e7cb922f0e37fb5abbabcc825489d2d` | Dec 6 21:34:54 | `a829ced69072afc1dc66171016bc53e725fa9771` | Add human review and Gate blocker package | 0 / 28 |
 | `sync/fix4-all-files-20261207` | `60d6304b13be17b339a5832faee59c09f7e31924` | Dec 8 00:15:29 | `0e7d53e4f99f5019a24c56219c45d1c7e9bca68f` | Add Week 6 gap audit and roadmap | 8 / 20 |
 | `publish/week6-hardening` | `7d6cb0ac38006d9028e0ce0fdc85c8297f766916` | Nov 30 17:02:53 | `a74415c3261a3da4c0140509e2b584cb32dcb966` | Restore Week 5 APIs and test dependencies | 0 / 62 |
@@ -25,11 +25,11 @@ Live GitHub heads were verified with `git ls-remote --heads origin`. Commit date
 
 The closure and sync branches share merge base `3f9ee7d8858c18059e56915224c8f3715382bdb3` with GitHub `main`. The `fix-4` and optimization merge bases are `0275afeb5456428fe88ea9ca71021404f7ad8a67` and `5bebec60323445f3970b367fc8889eb4d314c1d0`, respectively. GitHub advertised no `fix-4` branch.
 
-The 22 commits absent from GitHub `main`, in chronological order:
+The 23 commits absent from GitHub `main`, in chronological order:
 
 - `e44d85e4`, `bf51f2c6`, `5d9010b0`, `0db76436`, `6666364b`, `4e57f04a`, `0e7d53e4`, `60d6304b` cover selective sync and audits.
 - `de755fcc`, `ec6656eb`, `55941296`, `55604b3c`, `3012dee6`, `ed2acb5f`, `87f8db30` cover Gate tests, error-catalog validation, detector evaluation, export/runtime and regression.
-- `2d277c30`, `b5cb5e3d`, `e4cfd5a0`, `0651856e`, `a852bcc1`, `43492525`, `3fb01797` cover scientific and forensic audits, P0 verification, EOF hardening and V4 status. The final two are the commits ahead of the technical-closure branch. [Branch comparison](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/compare/main...fix/week6-eof-auditor-closure-20261208)
+- `2d277c30`, `b5cb5e3d`, `e4cfd5a0`, `0651856e`, `a852bcc1`, `43492525`, `3fb01797`, `d90d92fe` cover scientific and forensic audits, P0 verification, EOF hardening, V4 status and the Full Decode report. The final three are ahead of the technical-closure branch. The audited change from `3fb01797` to `d90d92fe` adds this Markdown report only, so the source, tests and receipts reviewed in the original audit also apply to the rechecked HEAD. [Branch comparison](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/compare/main...fix/week6-eof-auditor-closure-20261208)
 
 ## EOF implementation
 
@@ -78,7 +78,7 @@ Counts are passed / failed / skipped. The receipts preserve complete local test 
 | `469992308dae646d37ae2036fb9741ec5338d02e`, `48039929536` | Two unittest steps and selected `pytest -v -rs` suite | 1, counts `NOT_AVAILABLE` | GitHub verified two successful unittest steps and a failed pytest step. No uploaded artifacts. Raw log endpoint returned HTTP 403. [Job](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/actions/runs/48039929536/job/147386265547) |
 | `e1a48f2a4e7cb922f0e37fb5abbabcc825489d2d`, `48022561350` | Same named unittest and pytest steps | 1, counts `NOT_AVAILABLE` | GitHub verified pytest failure. No uploaded artifacts and raw logs `NOT_AVAILABLE`. [Job](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/actions/runs/48022561350/job/147327034785) |
 | `2f768050edb8e5bbd062ff20747df1df2673de51`, `43712781893` | Video audit/Poisson unittest and unittest discovery | Successful job, numeric exit and counts `NOT_AVAILABLE` | GitHub verified those historical unittest steps. No uploaded artifacts and raw logs `NOT_AVAILABLE`. [Job](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/actions/runs/43712781893/job/132807780557) |
-| `a852bcc15b9cb60c10395612632583601d239816`, `43492525a849d37f2e32014cc3b4796532b88e47`, `3fb01797c9b8aff531fe871155ca8fba06090803` | GitHub exact-SHA lookup | No runs returned | Hosted CI `NOT_VERIFIED`. |
+| `a852bcc15b9cb60c10395612632583601d239816`, `43492525a849d37f2e32014cc3b4796532b88e47`, `3fb01797c9b8aff531fe871155ca8fba06090803`, `d90d92fec2cfcadb9ff3f1799762d3f32148abe1` | GitHub exact-SHA lookup | No runs returned | Hosted CI `NOT_VERIFIED`. The read-only recheck confirmed that run `48039929536` was still the only run for the audited `main` SHA. |
 | `ed2acb5f14935511f0f4db0a6da7caf0979d067b`, `week6_regression_20261208_r1` | Targeted `pytest -ra -q` and broad pytest excluding hardware, external-service and stability marks | 0, 110/0/0 and 1, 1030/11/5 | Both archived log hashes and counts match. Targeted elapsed time differs between receipt and log. Broad result is `FAIL`. [Receipt](../../../deliverables/week6/week6_full_regression_receipt_20261208.json) |
 | `e4cfd5a0727d589cbc8ee6b376430c8a1e3cfb7d`, Dec 8 closure ledger | `pytest -p no:cacheprovider -v tests/test_negative_video_audit.py` | 0, 26/0/0 | Historical committed log. [Log](../week6_final_closure_20261208/logs/pytest_negative_video_audit.log) |
 | Patch corresponding to `43492525a849d37f2e32014cc3b4796532b88e47`, `week6_eof_closure_20261209_r1` | Auditor, dependency pair, targeted regression and broad marked pytest | 0, 46/0/0, then 0, 77/0/0, then 0, 233/0/0, then 1, 1050/11/5 | Archived hashes confirm the 46, 233 and broad counts. The 77 result is receipt-only. The receipt pins the parent SHA and three patch file hashes, which reconcile with checkout line endings. It does not pin a clean tested HEAD. Broad selected-total metadata does not reconcile with the outcome counts. [Receipt](../../../deliverables/week6/week6_eof_auditor_closure_receipt_20261209.json) |
