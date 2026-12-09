@@ -6,10 +6,13 @@ review signatures, or scientific evidence.
 from __future__ import annotations
 
 import csv
+import hashlib
 import sys
 from pathlib import Path
 
 import pytest
+
+import scripts.validate_week6_gate as gate_module
 
 _TESTS_DIR = Path(__file__).resolve().parent
 if str(_TESTS_DIR) not in sys.path:
@@ -20,9 +23,23 @@ from test_validation_gate import EXPECTED_VAL_NEG_VIDEOS, ValidationGateAuditor
 
 
 @pytest.fixture
-def gate_env(tmp_path):
-    """Reuse the existing isolated legacy fixture without changing its tests."""
-    return legacy_tests.gate_env.__wrapped__(tmp_path)
+def gate_env(tmp_path, monkeypatch):
+    """Bind the legacy worksheet to isolated media bytes with valid hashes."""
+    env = legacy_tests.gate_env.__wrapped__(tmp_path)
+    config = tmp_path / "configs" / "negative_video_ingestion.yaml"
+    config.parent.mkdir()
+    config.write_bytes((gate_module.ROOT / "configs" / config.name).read_bytes())
+    media_root = tmp_path / "datasets" / "negative_videos"
+    media_root.mkdir(parents=True)
+    rows = _read_rows(env)
+    for row in rows:
+        data = f"Synthetic legacy gate test: {row['video_id']}".encode()
+        (media_root / row["filename"]).write_bytes(data)
+        digest = hashlib.sha256(data).hexdigest()
+        row.update(sha256_actual=digest, sha256_expected=digest, file_size_bytes=str(len(data)))
+    _write_rows(env, rows)
+    monkeypatch.setattr(gate_module, "ROOT", tmp_path)
+    return env
 
 
 def _auditor(gate_env):
@@ -144,28 +161,29 @@ def test_missing_media_file_blocks_negative_admissibility(gate_env):
     rows = _read_rows(gate_env)
     row = rows[0]
     _verify(row)
-    row["relative_path"] = "datasets/negative_videos/NON_EXISTENT_MISSING_MEDIA_9999.mp4"
+    row["file_path"] = "datasets/negative_videos/NON_EXISTENT_MISSING_MEDIA_9999.mp4"
     _write_rows(gate_env, rows)
 
     report = _auditor(gate_env).audit_negative_videos()
     assert report["status"] == "BLOCKED"
     assert report["verified_exposure_sec"] == 0
-    matching = [item for item in report["records"] if item["video_id"] == row["video_id"]]
-    assert not matching or matching[0]["admissible_far"] is False
+    record = next(item for item in report["records"] if item["video_id"] == row["video_id"])
+    assert record["admissible_far"] is False
+    assert any("MISSING_FILE" in error and row["video_id"] in error for error in report["errors"])
 
 
 def test_wrong_split_blocks_negative_admissibility(gate_env):
     rows = _read_rows(gate_env)
     row = rows[0]
     _verify(row)
-    row["split_membership"] = "train"
+    row["split_provenance"] = "datasets/vn_dataset/split_manifest.csv::train"
     _write_rows(gate_env, rows)
 
     report = _auditor(gate_env).audit_negative_videos()
     assert report["status"] == "BLOCKED"
     assert report["verified_exposure_sec"] == 0
-    matching = [item for item in report["records"] if item["video_id"] == row["video_id"]]
-    assert not matching or matching[0]["admissible_far"] is False
+    assert not report["records"]
+    assert any("CSV_INVALID_SPLIT_PROVENANCE" in error for error in report["errors"])
 
 
 def test_truncated_stream_blocks_negative_admissibility(gate_env):

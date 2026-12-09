@@ -2536,6 +2536,8 @@ class TestValidationGateAuditor:
         self, tmp_path: Path, monkeypatch, root_case: str, expected_status: str
     ):
         """Unit test: approved_root swapped to symlink or different inode fails closed."""
+        from contextlib import contextmanager
+
         import scripts.validate_week6_gate as validator
 
         approved = tmp_path / "datasets" / "negative_videos"
@@ -2547,8 +2549,9 @@ class TestValidationGateAuditor:
         root_raw = os.fspath(approved.resolve(strict=True))
         real_root_stat = os.lstat(root_raw)
         original_lstat = os.lstat
+        original_open_media_file = validator._open_media_file
         original_hash_stream = validator._sha256_stream
-        state = {"lstat_root_calls": 0, "hashed": False, "hash_calls": 0}
+        state = {"opening": False, "opened": False, "hashed": False, "hash_calls": 0}
 
         class FakeRootStat:
             st_mode = (stat.S_IFLNK | 0o777) if root_case == "windows_root_lstat_symlink" else real_root_stat.st_mode
@@ -2560,14 +2563,24 @@ class TestValidationGateAuditor:
 
         def intercept_lstat(raw_path: str, *args, **kwargs):
             if os.fspath(raw_path) == root_raw:
-                state["lstat_root_calls"] += 1
-                if root_case == "windows_root_lstat_symlink" and state["lstat_root_calls"] == 2:
+                if root_case == "windows_root_lstat_symlink" and state["opening"]:
                     return FakeRootStat()
-                if root_case == "root_identity_changed_before_read" and state["lstat_root_calls"] == 3:
+                if root_case == "root_identity_changed_before_read" and state["opened"]:
                     return FakeRootStat()
                 if root_case == "root_identity_changed_during_read" and state["hashed"]:
                     return FakeRootStat()
             return original_lstat(raw_path, *args, **kwargs)
+
+        @contextmanager
+        def track_open(*args):
+            state["opening"] = True
+            try:
+                with original_open_media_file(*args) as stream:
+                    state["opening"] = False
+                    state["opened"] = True
+                    yield stream
+            finally:
+                state["opening"] = state["opened"] = False
 
         def track_hash(stream):
             state["hash_calls"] += 1
@@ -2577,6 +2590,7 @@ class TestValidationGateAuditor:
 
         monkeypatch.setattr(validator, "_media_platform_name", lambda: "nt")
         monkeypatch.setattr(os, "lstat", intercept_lstat)
+        monkeypatch.setattr(validator, "_open_media_file", track_open)
         monkeypatch.setattr(validator, "_sha256_stream", track_hash)
 
         result = verify_media_sha256(str(media), approved, claim, claim, repo_root=tmp_path)
