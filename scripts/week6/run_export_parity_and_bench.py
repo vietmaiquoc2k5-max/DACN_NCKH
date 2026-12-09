@@ -5,7 +5,7 @@ without mutating historical checkpoints or receipts, verifies PyTorch vs ONNX
 Runtime CPU vs OpenVINO CPU numerical and post-NMS detection parity (zero silent
 fallback), records BLOCKED_ENVIRONMENT with explicit exit codes for unavailable
 GPU backends (TensorRT FP16, ORT CUDA EP, OpenVINO GPU), and benchmarks 1/2/4
-concurrent streams (model-only and end-to-end local video playback).
+logical streams with synchronous, round-robin local decode and inference.
 """
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ import statistics
 import subprocess
 import sys
 import time
+from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -28,8 +29,11 @@ import cv2
 import numpy as np
 import psutil
 import torch
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+PROTOCOL = ROOT / "configs/experiments/week6_protocol.yaml"
+FILE_MODE = "file_decode_preprocess_infer"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -61,6 +65,17 @@ def _git_sha() -> str:
     return r.stdout.strip() if r.returncode == 0 else "UNKNOWN"
 
 
+def _gpu_snapshot() -> list[int] | None:
+    try:
+        result = subprocess.run(
+            ["nvidia-smi", "--id=0", "--query-gpu=utilization.gpu,memory.used", "--format=csv,noheader,nounits"],
+            capture_output=True, text=True, check=True, timeout=5,
+        )
+        return [int(value) for value in result.stdout.strip().split(",")]
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
 def _letterbox(img: np.ndarray, size: int = 640) -> np.ndarray:
     h, w = img.shape[:2]
     scale = min(size / h, size / w)
@@ -75,27 +90,29 @@ def _letterbox(img: np.ndarray, size: int = 640) -> np.ndarray:
     return np.ascontiguousarray(chw[None, ...])
 
 
-def _sample_frames(video_paths: list[Path], per_video: int = 12, imgsz: int = 640) -> tuple[list[np.ndarray], str]:
+def _sample_frames(video_paths: list[Path], per_video: int = 12, imgsz: int = 640) -> tuple[list[np.ndarray], str, list[dict]]:
     tensors: list[np.ndarray] = []
+    sources = []
     hasher = hashlib.sha256()
     for vp in video_paths:
-        cap = cv2.VideoCapture(str(vp))
-        total = max(1, int(cap.get(cv2.CAP_PROP_FRAME_COUNT)))
-        step = max(1, total // per_video)
-        count = 0
-        idx = 0
-        while count < per_video:
-            cap.set(cv2.CAP_PROP_POS_FRAMES, min(idx, total - 1))
-            ok, frame = cap.read()
-            if not ok or frame is None:
-                break
-            t = _letterbox(frame, imgsz)
-            tensors.append(t)
-            hasher.update(t.tobytes())
-            count += 1
-            idx += step
-        cap.release()
-    return tensors, hasher.hexdigest()
+        with ExitStack() as stack:
+            cap = cv2.VideoCapture(str(vp))
+            stack.callback(cap.release)
+            total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+            if not cap.isOpened() or total < per_video:
+                raise ValueError(f"Insufficient source frames: {vp}")
+            indices = [i * (total // per_video) for i in range(per_video)]
+            for index in indices:
+                if not cap.set(cv2.CAP_PROP_POS_FRAMES, index):
+                    raise ValueError(f"Cannot seek to {vp} frame {index}")
+                ok, frame = cap.read()
+                if not ok or frame is None or abs(cap.get(cv2.CAP_PROP_POS_FRAMES) - index - 1) >= 0.5:
+                    raise ValueError(f"Cannot decode {vp} frame {index}")
+                tensor = _letterbox(frame, imgsz)
+                tensors.append(tensor)
+                hasher.update(tensor.tobytes())
+            sources.append({"path": str(vp.relative_to(ROOT)), "sha256": _sha256_file(vp), "frame_indices": indices})
+    return tensors, hasher.hexdigest(), sources
 
 
 def _box_iou(a: np.ndarray, b: np.ndarray) -> float:
@@ -149,13 +166,21 @@ def _decode_yolo_nms(raw_np: np.ndarray, conf_thres: float = 0.35, iou_thres: fl
 
 
 def _compare_outputs(ref_raws: list[np.ndarray], cand_raws: list[np.ndarray], conf: float = 0.35, iou_th: float = 0.70) -> dict[str, Any]:
+    if not ref_raws or len(ref_raws) != len(cand_raws):
+        raise ValueError("Parity requires equal nonempty output coverage")
     coord_max = 0.0
     score_max = 0.0
     ref_dets = cand_dets = matched_dets = full_frames = 0
     min_iou = 1.0
     max_conf_delta = 0.0
 
-    for ref_np, cand_np in zip(ref_raws, cand_raws):
+    for ref_np, cand_np in zip(ref_raws, cand_raws, strict=True):
+        if (
+            ref_np.shape != cand_np.shape or ref_np.ndim != 3 or ref_np.shape[:2] != (1, 6)
+            or ref_np.shape[2] == 0 or ref_np.dtype != np.float32 or cand_np.dtype != np.float32
+            or not np.isfinite(ref_np).all() or not np.isfinite(cand_np).all()
+        ):
+            raise ValueError("Parity requires finite FP32 [1, 6, N] outputs with identical shapes")
         diff = np.abs(ref_np - cand_np)
         coord_max = max(coord_max, float(diff[:, :4, :].max()))
         score_max = max(score_max, float(diff[:, 4:, :].max()))
@@ -218,49 +243,62 @@ def _bench_callable(
     rows: list[dict[str, Any]] = []
 
     for rep in range(1, repeats + 1):
-        caps = [cv2.VideoCapture(str(videos[i % len(videos)])) for i in range(streams)] if mode == "file_end_to_end" else []
+        caps = [cv2.VideoCapture(str(path)) for path in videos[:streams]] if mode == FILE_MODE else []
+        totals = [int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) for cap in caps]
+        if mode == FILE_MODE and (len(caps) != streams or not all(cap.isOpened() for cap in caps) or min(totals) <= 0):
+            for cap in caps:
+                cap.release()
+            raise RuntimeError("All file sources must open with a known frame count")
         dummy = np.zeros((1, 3, imgsz, imgsz), dtype=np.float32)
 
-        for _ in range(warmup_iters):
-            fn(dummy)
-        if "cuda" in backend and torch.cuda.is_available():
-            torch.cuda.synchronize()
-            torch.cuda.reset_peak_memory_stats()
-
-        proc.cpu_percent(interval=None)
-        psutil.cpu_percent(interval=None)
         lat_ms: list[float] = []
         per_stream_counts = [0] * streams
-        dropped = 0
-        t_start = time.perf_counter()
-
-        while (time.perf_counter() - t_start) < duration_s:
-            for s_idx in range(streams):
-                t0 = time.perf_counter()
-                if mode == "file_end_to_end":
-                    ok, frame = caps[s_idx].read()
-                    if not ok or frame is None:
-                        caps[s_idx].set(cv2.CAP_PROP_POS_FRAMES, 0)
-                        ok, frame = caps[s_idx].read()
-                        if not ok or frame is None:
-                            dropped += 1
-                            continue
-                    inp = _letterbox(frame, imgsz)
-                else:
+        read_positions = [0] * streams
+        rewinds = [0] * streams
+        read_errors = 0
+        is_cuda = "cuda" in backend
+        try:
+            for _ in range(warmup_iters):
+                fn(dummy)
+            if is_cuda:
+                torch.cuda.synchronize()
+                torch.cuda.reset_peak_memory_stats()
+            proc.cpu_percent(interval=None)
+            psutil.cpu_percent(interval=None)
+            t_start = time.perf_counter()
+            while time.perf_counter() - t_start < duration_s and not read_errors:
+                for s_idx in range(streams):
+                    t0 = time.perf_counter()
                     inp = dummy
-                fn(inp)
-                if "cuda" in backend and torch.cuda.is_available():
-                    torch.cuda.synchronize()
-                lat_ms.append((time.perf_counter() - t0) * 1000.0)
-                per_stream_counts[s_idx] += 1
-
-        elapsed = time.perf_counter() - t_start
-        for cap in caps:
-            cap.release()
+                    if caps:
+                        cap = caps[s_idx]
+                        if read_positions[s_idx] == totals[s_idx]:
+                            if not cap.set(cv2.CAP_PROP_POS_FRAMES, 0):
+                                read_errors += 1
+                                break
+                            rewinds[s_idx] += 1
+                            read_positions[s_idx] = 0
+                        ok, frame = cap.read()
+                        if not ok or frame is None:
+                            read_errors += 1
+                            break
+                        read_positions[s_idx] += 1
+                        inp = _letterbox(frame, imgsz)
+                    fn(inp)
+                    if is_cuda:
+                        torch.cuda.synchronize()
+                    lat_ms.append((time.perf_counter() - t0) * 1000.0)
+                    per_stream_counts[s_idx] += 1
+            elapsed = time.perf_counter() - t_start
+        finally:
+            for cap in caps:
+                cap.release()
 
         per_stream_fps = [round(c / elapsed, 3) for c in per_stream_counts]
-        lat_sorted = sorted(lat_ms) if lat_ms else [0.0]
-        vram_mib = round(torch.cuda.max_memory_allocated() / (1024 ** 2), 2) if ("cuda" in backend and torch.cuda.is_available()) else None
+        vram_mib = round(torch.cuda.max_memory_allocated() / (1024 ** 2), 2) if is_cuda else None
+        sys_cpu_pct = round(psutil.cpu_percent(interval=None), 1)
+        proc_cpu_pct = round(proc.cpu_percent(interval=None), 1)
+        gpu_sample = _gpu_snapshot() if is_cuda else None
 
         rows.append({
             "backend": backend,
@@ -274,18 +312,26 @@ def _bench_callable(
             "warmup_iters": warmup_iters,
             "elapsed_sec": round(elapsed, 3),
             "frames_processed": sum(per_stream_counts),
-            "dropped_frames": dropped,
-            "queue_depth": 0,
+            "per_stream_frames_processed": per_stream_counts,
+            "frames_acquired": sum(per_stream_counts) if caps else None,
+            "source_frames_per_loop": totals if caps else None,
+            "source_rewinds": rewinds if caps else None,
+            "source_read_errors": read_errors if caps else None,
+            "dropped_frames": 0 if caps and not read_errors else None,
+            "queue_depth": None,
+            "status": "MEASURED" if all(per_stream_counts) and not read_errors else "INCOMPLETE",
             "total_fps": round(sum(per_stream_counts) / elapsed, 3),
             "per_stream_fps": per_stream_fps,
             "slowest_stream_fps": min(per_stream_fps) if per_stream_fps else 0.0,
-            "p50_ms": round(lat_sorted[len(lat_sorted) // 2], 3),
-            "p95_ms": round(lat_sorted[int(len(lat_sorted) * 0.95)], 3),
-            "mean_ms": round(statistics.mean(lat_ms), 3) if lat_ms else 0.0,
-            "sys_cpu_pct": round(psutil.cpu_percent(interval=None), 1),
-            "proc_cpu_pct": round(proc.cpu_percent(interval=None), 1),
+            "p50_ms": round(float(np.percentile(lat_ms, 50)), 3) if lat_ms else None,
+            "p95_ms": round(float(np.percentile(lat_ms, 95)), 3) if lat_ms else None,
+            "mean_ms": round(statistics.mean(lat_ms), 3) if lat_ms else None,
+            "sys_cpu_pct": sys_cpu_pct,
+            "proc_cpu_pct": proc_cpu_pct,
             "rss_mib": round(proc.memory_info().rss / (1024 ** 2), 1),
             "torch_peak_vram_mib": vram_mib,
+            "gpu_util_pct_at_end": gpu_sample[0] if gpu_sample else None,
+            "gpu_memory_mib_at_end": gpu_sample[1] if gpu_sample else None,
         })
     return rows
 
@@ -306,10 +352,22 @@ def main(argv: list[str] | None = None) -> int:
 
     args.work_dir = args.work_dir.resolve()
     args.checkpoint = args.checkpoint.resolve()
-    args.work_dir.mkdir(parents=True, exist_ok=True)
+    if not np.isfinite(args.duration) or args.duration <= 0 or args.repeats < 1 or args.imgsz <= 0:
+        parser.error("duration, repeats and imgsz must be positive")
+    args.export_receipt = args.export_receipt.resolve()
+    args.bench_receipt = args.bench_receipt.resolve()
+    if args.export_receipt == args.bench_receipt or any(p.exists() for p in (args.export_receipt, args.bench_receipt)):
+        parser.error("choose two distinct, new receipt paths")
+    protocol_bytes = PROTOCOL.read_bytes()
+    baseline = yaml.safe_load(protocol_bytes)["checkpoints"]["baseline_model"]
     ckpt_sha = _sha256_file(args.checkpoint)
+    if ckpt_sha != baseline["sha256"]:
+        parser.error("checkpoint SHA-256 does not match protocol baseline M0")
+    args.work_dir.mkdir(parents=True, exist_ok=False)
     ckpt_copy = args.work_dir / "m0_copy.pt"
     shutil.copy2(args.checkpoint, ckpt_copy)
+    if _sha256_file(ckpt_copy) != ckpt_sha:
+        raise ValueError("Checkpoint copy hash mismatch")
 
     # Probe available runtimes without silent fallback
     has_onnx = importlib.util.find_spec("onnx") is not None
@@ -338,11 +396,13 @@ def main(argv: list[str] | None = None) -> int:
 
     # Load reference PyTorch model
     yolo_ref = YOLO(str(ckpt_copy))
-    class_mapping = {int(k): str(v) for k, v in yolo_ref.names.items()}
+    class_mapping = {int(k): str(v).lower() for k, v in yolo_ref.names.items()}
+    if class_mapping != baseline["classes"]:
+        raise ValueError("Checkpoint class mapping does not match the protocol")
     pt_model_cpu = yolo_ref.model.eval().float().cpu()
 
     parity_paths = [ROOT / p for p in PARITY_VIDEOS]
-    parity_tensors, parity_input_sha = _sample_frames(parity_paths, per_video=12, imgsz=args.imgsz)
+    parity_tensors, parity_input_sha, parity_sources = _sample_frames(parity_paths, per_video=12, imgsz=args.imgsz)
 
     ref_raws: list[np.ndarray] = []
     with torch.no_grad():
@@ -350,6 +410,7 @@ def main(argv: list[str] | None = None) -> int:
             out = pt_model_cpu(torch.from_numpy(inp))
             raw = out[0] if isinstance(out, (tuple, list)) else out
             ref_raws.append(raw.cpu().numpy())
+    raw_arrays = {"inputs": np.concatenate(parity_tensors), "pytorch_cpu_fp32": np.concatenate(ref_raws)}
 
     # 1. Fresh ONNX FP32 export & parity
     onnx_artifact: dict[str, Any] = {"status": "BLOCKED_ENVIRONMENT", "exit_code": 3}
@@ -378,11 +439,14 @@ def main(argv: list[str] | None = None) -> int:
         sess_opts = ort.SessionOptions()
         sess_opts.intra_op_num_threads = max(1, os.cpu_count() // 2 if os.cpu_count() else 4)
         ort_sess = ort.InferenceSession(str(onnx_path), sess_options=sess_opts, providers=["CPUExecutionProvider"])
+        if ort_sess.get_providers() != ["CPUExecutionProvider"]:
+            raise RuntimeError("ORT session did not honor exclusive CPU execution")
         in_name = ort_sess.get_inputs()[0].name
         out_name = ort_sess.get_outputs()[0].name
 
         ort_raws = [ort_sess.run([out_name], {in_name: inp})[0] for inp in parity_tensors]
         ort_cpu_parity = _compare_outputs(ref_raws, ort_raws)
+        raw_arrays["onnxruntime_cpu_fp32"] = np.concatenate(ort_raws)
         ort_cpu_parity.update({
             "status": "PARITY_VERIFIED" if ort_cpu_parity["parity_pass_fp32"] else "PARITY_FAILED",
             "active_providers": ort_sess.get_providers(),
@@ -390,7 +454,7 @@ def main(argv: list[str] | None = None) -> int:
         })
         onnx_artifact = {
             "status": "EXPORTED_AND_VERIFIED",
-            "path": str(onnx_path.relative_to(ROOT)),
+            "path": str(onnx_path),
             "sha256": onnx_sha,
             "size_bytes": onnx_path.stat().st_size,
             "opset": 17,
@@ -415,15 +479,19 @@ def main(argv: list[str] | None = None) -> int:
         ov.save_model(ov_model, str(ov_xml), compress_to_fp16=False)
         core = ov.Core()
         ov_read = core.read_model(str(ov_xml))
-        ov_compiled = core.compile_model(ov_read, "CPU")
+        ov_compiled = core.compile_model(ov_read, "CPU", {"INFERENCE_PRECISION_HINT": "f32"})
+        execution_devices = ov_compiled.get_property("EXECUTION_DEVICES")
+        if execution_devices != ["CPU"]:
+            raise RuntimeError(f"OpenVINO did not honor exclusive CPU execution: {execution_devices}")
         ov_infer = ov_compiled.create_infer_request()
 
         ov_raws = []
         for inp in parity_tensors:
             res = ov_infer.infer({0: inp})
-            ov_raws.append(np.asarray(next(iter(res.values()))))
+            ov_raws.append(np.asarray(next(iter(res.values()))).copy())
 
         ov_cpu_parity = _compare_outputs(ref_raws, ov_raws)
+        raw_arrays["openvino_cpu_fp32"] = np.concatenate(ov_raws)
         ov_cpu_parity.update({
             "status": "PARITY_VERIFIED" if ov_cpu_parity["parity_pass_fp32"] else "PARITY_FAILED",
             "execution_device": "CPU",
@@ -432,7 +500,7 @@ def main(argv: list[str] | None = None) -> int:
         })
         ov_artifact = {
             "status": "EXPORTED_AND_VERIFIED",
-            "xml_path": str(ov_xml.relative_to(ROOT)),
+            "xml_path": str(ov_xml),
             "xml_sha256": _sha256_file(ov_xml),
             "bin_sha256": _sha256_file(ov_xml.with_suffix(".bin")),
             "dtype": "float32",
@@ -462,14 +530,24 @@ def main(argv: list[str] | None = None) -> int:
         },
     }
 
+    raw_path = args.work_dir / "parity_outputs.npz"
+    np.savez_compressed(raw_path, **raw_arrays)
     export_report = {
         "run_id": args.run_id,
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "git_sha": _git_sha(),
+        "command": [sys.executable, *sys.argv],
+        "protocol_sha256": hashlib.sha256(protocol_bytes).hexdigest(),
+        "raw_comparison": {"path": str(raw_path), "sha256": _sha256_file(raw_path)},
         "environment": {
             "os": platform.platform(),
             "python": platform.python_version(),
             "torch": torch.__version__,
+            "cuda": torch.version.cuda,
+            "cudnn": torch.backends.cudnn.version(),
+            "numpy": np.__version__,
+            "cpu": platform.processor(),
+            "logical_cpus": os.cpu_count(),
             "cuda_available": torch.cuda.is_available(),
             "gpu_name": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
             "opencv": cv2.__version__,
@@ -481,13 +559,13 @@ def main(argv: list[str] | None = None) -> int:
             "tensorrt": None if not has_trt else "installed",
         },
         "source_checkpoint": {
-            "path": str(args.checkpoint.relative_to(ROOT)),
+            "path": str(args.checkpoint),
             "sha256": ckpt_sha,
             "class_mapping": class_mapping,
         },
         "preprocessing": f"LetterBox({args.imgsz}x{args.imgsz}, auto=False, pad=114), BGR->RGB, NCHW, float32 / 255.0",
         "postprocessing": "Deterministic class-wise greedy NMS (conf=0.35, iou=0.70, max_det=25, nc=2)",
-        "parity_input_videos": PARITY_VIDEOS,
+        "parity_sources": parity_sources,
         "parity_input_tensor_sha256": parity_input_sha,
         "exports": {
             "onnx_fp32_b1": onnx_artifact,
@@ -500,14 +578,15 @@ def main(argv: list[str] | None = None) -> int:
         "blocked_backends": blocked_backends,
     }
     args.export_receipt.parent.mkdir(parents=True, exist_ok=True)
-    args.export_receipt.write_text(json.dumps(export_report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    with args.export_receipt.open("x", encoding="utf-8") as receipt:
+        json.dump(export_report, receipt, indent=2, ensure_ascii=False)
 
-    # 3. 1 / 2 / 4-Camera Benchmarks (Model-Only & End-to-End Local File Playback)
+    # 3. Run model-only and local decode-to-inference benches.
     bench_paths = [ROOT / p for p in BENCH_VIDEOS]
     bench_video_hashes = {p: _sha256_file(ROOT / p) for p in BENCH_VIDEOS}
     bench_rows: list[dict[str, Any]] = []
 
-    # PyTorch CUDA FP16
+    calls = []
     if torch.cuda.is_available():
         pt_cuda = YOLO(str(ckpt_copy)).model.eval().half().cuda()
 
@@ -515,32 +594,14 @@ def main(argv: list[str] | None = None) -> int:
             with torch.no_grad():
                 pt_cuda(torch.from_numpy(inp).to("cuda", dtype=torch.float16))
 
-        for mode, stype, stream_list in (
-            ("model_only", "SYNTHETIC_TENSOR", [1]),
-            ("file_end_to_end", "LOCAL_AVI_FILE_PLAYBACK", [1, 2, 4]),
-        ):
-            for n_cam in stream_list:
-                bench_rows.extend(_bench_callable(
-                    _run_pt_cuda, backend="pytorch_cuda_fp16", precision="FP16", mode=mode,
-                    source_type=stype, streams=n_cam, videos=bench_paths, imgsz=args.imgsz,
-                    duration_s=args.duration, repeats=args.repeats, warmup_iters=8,
-                ))
+        calls.append((_run_pt_cuda, "pytorch_cuda_fp16", "FP16", 8))
 
     # PyTorch CPU FP32
     def _run_pt_cpu(inp: np.ndarray) -> None:
         with torch.no_grad():
             pt_model_cpu(torch.from_numpy(inp))
 
-    bench_rows.extend(_bench_callable(
-        _run_pt_cpu, backend="pytorch_cpu_fp32", precision="FP32", mode="model_only",
-        source_type="SYNTHETIC_TENSOR", streams=1, videos=bench_paths, imgsz=args.imgsz,
-        duration_s=args.duration, repeats=args.repeats, warmup_iters=3,
-    ))
-    bench_rows.extend(_bench_callable(
-        _run_pt_cpu, backend="pytorch_cpu_fp32", precision="FP32", mode="file_end_to_end",
-        source_type="LOCAL_AVI_FILE_PLAYBACK", streams=1, videos=bench_paths, imgsz=args.imgsz,
-        duration_s=args.duration, repeats=args.repeats, warmup_iters=3,
-    ))
+    calls.append((_run_pt_cpu, "pytorch_cpu_fp32", "FP32", 3))
 
     # ONNX Runtime CPU FP32 (1, 2, 4 streams)
     if ort_sess is not None:
@@ -550,16 +611,7 @@ def main(argv: list[str] | None = None) -> int:
         def _run_ort_cpu(inp: np.ndarray) -> None:
             ort_sess.run([out_name], {in_name: inp})
 
-        for mode, stype, stream_list in (
-            ("model_only", "SYNTHETIC_TENSOR", [1]),
-            ("file_end_to_end", "LOCAL_AVI_FILE_PLAYBACK", [1, 2, 4]),
-        ):
-            for n_cam in stream_list:
-                bench_rows.extend(_bench_callable(
-                    _run_ort_cpu, backend="onnxruntime_cpu_fp32", precision="FP32", mode=mode,
-                    source_type=stype, streams=n_cam, videos=bench_paths, imgsz=args.imgsz,
-                    duration_s=args.duration, repeats=args.repeats, warmup_iters=3,
-                ))
+        calls.append((_run_ort_cpu, "onnxruntime_cpu_fp32", "FP32", 3))
 
     # OpenVINO CPU FP32 (1, 2, 4 streams)
     if ov_compiled is not None:
@@ -568,22 +620,33 @@ def main(argv: list[str] | None = None) -> int:
         def _run_ov_cpu(inp: np.ndarray) -> None:
             ov_req.infer({0: inp})
 
-        for mode, stype, stream_list in (
+        calls.append((_run_ov_cpu, "openvino_cpu_fp32", "FP32", 3))
+
+    for fn, backend, precision, warmup in calls:
+        for mode, source, counts in (
             ("model_only", "SYNTHETIC_TENSOR", [1]),
-            ("file_end_to_end", "LOCAL_AVI_FILE_PLAYBACK", [1, 2, 4]),
+            (FILE_MODE, "LOCAL_AVI_FILE_PLAYBACK", [1, 2, 4]),
         ):
-            for n_cam in stream_list:
+            for n_cam in counts:
                 bench_rows.extend(_bench_callable(
-                    _run_ov_cpu, backend="openvino_cpu_fp32", precision="FP32", mode=mode,
-                    source_type=stype, streams=n_cam, videos=bench_paths, imgsz=args.imgsz,
-                    duration_s=args.duration, repeats=args.repeats, warmup_iters=3,
+                    fn, backend=backend, precision=precision, mode=mode,
+                    source_type=source, streams=n_cam, videos=bench_paths, imgsz=args.imgsz,
+                    duration_s=args.duration, repeats=args.repeats, warmup_iters=warmup,
                 ))
 
     bench_report = {
         "run_id": args.run_id,
         "generated_utc": datetime.now(timezone.utc).isoformat(),
-        "git_sha": _git_sha(),
-        "scope_notice": "Local AVI file replay and synthetic tensor model-only benchmarks at imgsz=640. NOT physical RTSP camera evidence.",
+        "git_sha": export_report["git_sha"],
+        "command": export_report["command"],
+        "protocol_sha256": export_report["protocol_sha256"],
+        "duration_target_sec": args.duration,
+        "scope": {
+            "schedule": "synchronous batch-1 round-robin",
+            "file_stages": ["read", "letterbox", "raw detector inference"],
+            "full_pipeline_acceptance": "UNMEASURED",
+            "physical_rtsp_acceptance": "UNMEASURED",
+        },
         "environment": export_report["environment"],
         "source_checkpoint": export_report["source_checkpoint"],
         "input_videos_sha256": bench_video_hashes,
@@ -591,10 +654,14 @@ def main(argv: list[str] | None = None) -> int:
         "benchmarks": bench_rows,
     }
     args.bench_receipt.parent.mkdir(parents=True, exist_ok=True)
-    args.bench_receipt.write_text(json.dumps(bench_report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    with args.bench_receipt.open("x", encoding="utf-8") as receipt:
+        json.dump(bench_report, receipt, indent=2, ensure_ascii=False)
     print(f"Wrote export receipt -> {args.export_receipt}")
     print(f"Wrote bench receipt  -> {args.bench_receipt} ({len(bench_rows)} rows)")
-    return 0
+    attempted = (ort_cpu_parity, ov_cpu_parity)
+    if any(row["exit_code"] == 1 for row in attempted) or any(row["status"] != "MEASURED" for row in bench_rows):
+        return 1
+    return 0 if all(row["exit_code"] == 0 for row in attempted) else 3
 
 
 if __name__ == "__main__":

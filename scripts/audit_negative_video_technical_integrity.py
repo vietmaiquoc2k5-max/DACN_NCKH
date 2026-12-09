@@ -31,8 +31,10 @@ import argparse
 import csv
 import datetime
 import hashlib
+import io
 import json
 import logging
+import math
 import os
 import re
 import shutil
@@ -62,6 +64,9 @@ DISALLOWED_REVIEWERS = {
 CONTAINER_TOLERANCE_FRAMES = 10
 CONTAINER_TOLERANCE_PERCENT = 0.5
 DEFAULT_FFMPEG_TIMEOUT_SEC = 300.0
+AUDIT_SCHEMA_VERSION = 2
+TIMESTAMP_EPSILON_SEC = 2e-6
+SHA256_RE = re.compile(r"[0-9a-f]{64}")
 
 _NULL_MUXER_DTS_WARN_RE = re.compile(
     r"^\[null\s*@\s*[^\]]+\]\s*Application provided invalid,\s*non monotonically increasing dts to muxer",
@@ -111,6 +116,49 @@ def sha256_file(path: Path) -> str:
         while chunk := f.read(65536):
             h.update(chunk)
     return h.hexdigest()
+
+
+def read_external_decode_csv(path: Path) -> tuple[dict[str, tuple[str, str, int]], str]:
+    """Read reported outcomes without using them as verified EOF evidence."""
+    records: dict[str, tuple[str, str, int]] = {}
+    source = path.read_bytes()
+    with io.StringIO(source.decode("utf-8-sig"), newline="") as handle:
+        reader = csv.DictReader(handle)
+        fields = {name.strip().lower().replace("_", ""): name for name in reader.fieldnames or []}
+        filename_column = fields.get("filename") or fields.get("name")
+        status_column = fields.get("decodestatus") or fields.get("status")
+        if (
+            not filename_column or not status_column or not {"sha256", "exitcode"} <= fields.keys()
+            or len(fields) != len(reader.fieldnames or [])
+        ):
+            raise ValueError("External decode CSV requires filename, sha256, decode_status and exit_code")
+        for row in reader:
+            name = (row[filename_column] or "").strip()
+            sha = (row[fields["sha256"]] or "").strip().lower()
+            status = (row[status_column] or "").strip().upper()
+            try:
+                exit_code = int(row[fields["exitcode"]] or "")
+            except ValueError as exc:
+                raise ValueError(f"Invalid exit code in external CSV row {reader.line_num}") from exc
+            if (
+                not name or "/" in name or "\\" in name or name.casefold() in records
+                or not SHA256_RE.fullmatch(sha) or None in row
+                or status not in {"FULL_DECODE_OK", "DECODE_ERROR"}
+                or (status == "FULL_DECODE_OK") != (exit_code == 0)
+            ):
+                raise ValueError(f"Invalid or duplicate external decode CSV row {reader.line_num}")
+            records[name.casefold()] = (sha, status, exit_code)
+    if not records:
+        raise ValueError("External decode CSV contains no per-file evidence")
+    return records, hashlib.sha256(source).hexdigest()
+
+
+def _finite_seconds(value: Any) -> float | None:
+    try:
+        number = float(value)
+    except (ValueError, TypeError, OverflowError):
+        return None
+    return number if math.isfinite(number) else None
 
 
 def parse_iso_timestamp(ts_str: str) -> bool:
@@ -195,17 +243,22 @@ class VideoIntegrityRecord:
     is_vfr: bool = False
     stream_duration_sec: float = 0.0
     decoder_errors: str = ""
-    process_return_code: int = 0
+    process_return_code: int | None = None
     is_duplicate_sha: bool = False
     container_duration_sec: float = 0.0
     stream_start_time_sec: float = 0.0
     timestamp_basis: str = "unknown"
-    pts_monotonic: bool = True
+    pts_monotonic: bool | None = None
     dts_monotonic: bool = True
     ffmpeg_command: str = ""
     ffmpeg_version: str = ""
     ffmpeg_elapsed_sec: float = 0.0
     ffmpeg_timed_out: bool = False
+    ffprobe_error: str = ""
+    ffprobe_frame_count: int = 0
+    observed_pts_gap_count: int = 0
+    external_decode_status: str = ""
+    external_decode_exit_code: int | None = None
 
 
 @dataclass
@@ -224,16 +277,19 @@ class StreamProbeResult:
     container_duration_sec: float = 0.0
     stream_start_time_sec: float = 0.0
     timestamp_basis: str = "unknown"
-    pts_monotonic: bool = True
+    pts_monotonic: bool | None = None
     dts_monotonic: bool = True
     decoder_errors: list[str] | None = None
     muxer_warnings: list[str] | None = None
-    process_return_code: int = 0
+    process_return_code: int | None = None
     ffmpeg_command: str = ""
     ffmpeg_version: str = ""
     ffmpeg_elapsed_sec: float = 0.0
     ffmpeg_timed_out: bool = False
     ffprobe_packet_count: int = 0
+    ffprobe_error: str = ""
+    ffprobe_frame_count: int = 0
+    observed_pts_gap_count: int = 0
 
 
 class NegativeVideoTechnicalAuditor:
@@ -249,6 +305,7 @@ class NegativeVideoTechnicalAuditor:
         target_hours: float = 5.0,
         trusted_receipt_path: Path | None = None,
         ffmpeg_timeout_sec: float = DEFAULT_FFMPEG_TIMEOUT_SEC,
+        external_decode_csv: Path | None = None,
     ) -> None:
         resolved_out = Path(output_dir).resolve()
         datasets_root = (ROOT / "datasets").resolve()
@@ -267,6 +324,9 @@ class NegativeVideoTechnicalAuditor:
         self.target_exposure_sec = target_hours * 3600.0
         self.trusted_receipt_path = trusted_receipt_path
         self.ffmpeg_timeout_sec = float(ffmpeg_timeout_sec)
+        self.external_decode, self.external_decode_sha256 = (
+            read_external_decode_csv(external_decode_csv) if external_decode_csv else ({}, None)
+        )
 
         self.ffmpeg_available = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
         self.ffmpeg_version = self._detect_ffmpeg_version()
@@ -329,10 +389,28 @@ class NegativeVideoTechnicalAuditor:
                 try:
                     with open(p, "r", encoding="utf-8") as f:
                         data = json.load(f)
+                    if not isinstance(data, dict) or data.get("schema_version") != AUDIT_SCHEMA_VERSION:
+                        continue
                     videos = data.get("videos", [])
                     for item in videos:
+                        if not isinstance(item, dict):
+                            continue
                         vid = item.get("video_id")
-                        if vid and item.get("technical_verdict") == TechnicalVerdict.PASS.value and vid not in receipts:
+                        duration = _finite_seconds(item.get("stream_duration_sec"))
+                        count = item.get("decoded_frame_count")
+                        if (
+                            isinstance(vid, str) and vid and vid not in receipts
+                            and item.get("technical_verdict") == TechnicalVerdict.PASS.value
+                            and item.get("eof_status") == EOFStatus.NORMAL_EOF.value
+                            and item.get("timestamp_basis") == "ffprobe_frame_pts"
+                            and item.get("pts_monotonic") is True
+                            and type(item.get("process_return_code")) is int
+                            and item["process_return_code"] == 0
+                            and type(count) is int and count > 0
+                            and item.get("ffprobe_frame_count") == count
+                            and duration is not None and duration > 0
+                            and _finite_seconds(item.get("last_frame_timestamp_sec")) is not None
+                        ):
                             receipts[vid] = item
                 except (OSError, json.JSONDecodeError, TypeError) as err:
                     LOG.debug("Could not parse receipt at %s: %s", p, err)
@@ -467,6 +545,12 @@ class NegativeVideoTechnicalAuditor:
             "fps": 0.0,
             "nb_frames": 0,
             "packet_count": 0,
+            "decoded_frame_count": 0,
+            "first_frame_pts_sec": None,
+            "last_frame_pts_sec": None,
+            "decoded_duration_sec": None,
+            "pts_monotonic": None,
+            "observed_pts_gap_count": 0,
             "first_pkt_pts_sec": None,
             "last_pkt_pts_sec": None,
             "dts_monotonic": True,
@@ -475,7 +559,10 @@ class NegativeVideoTechnicalAuditor:
             "is_vfr": False,
             "command": "",
         }
-        if not self.ffmpeg_available or not video_path.exists():
+        if not self.ffmpeg_available:
+            result["error"] = "FFmpeg and FFprobe are both required for verified EOF"
+            return result
+        if not video_path.exists():
             return result
 
         cmd = [
@@ -485,9 +572,13 @@ class NegativeVideoTechnicalAuditor:
             "-show_format",
             "-show_streams",
             "-show_packets",
+            "-show_frames",
             "-select_streams", "v:0",
             "-show_entries",
-            "format=duration,start_time:stream=codec_name,codec_type,width,height,r_frame_rate,avg_frame_rate,duration,start_time,nb_frames:packet=pts_time,dts_time,duration_time,flags",
+            "format=duration,start_time:"
+            "stream=codec_name,codec_type,width,height,r_frame_rate,avg_frame_rate,duration,start_time,nb_frames:"
+            "packet=pts_time,dts_time,duration_time:"
+            "frame=pts_time,duration_time,pkt_duration_time",
             str(video_path),
         ]
         result["command"] = " ".join(cmd)
@@ -499,7 +590,7 @@ class NegativeVideoTechnicalAuditor:
         if proc_res["spawn_error"]:
             result["error"] = f"FFprobe execution error: {proc_res['spawn_error']}"
             return result
-        if proc_res["returncode"] != 0 or not proc_res["stdout"].strip():
+        if proc_res["returncode"] != 0 or proc_res["stderr"].strip() or not proc_res["stdout"].strip():
             err_msg = proc_res["stderr"].strip() or f"FFprobe returned code {proc_res['returncode']}"
             result["error"] = f"FFprobe: {err_msg}"
             return result
@@ -510,11 +601,16 @@ class NegativeVideoTechnicalAuditor:
             result["error"] = f"FFprobe invalid JSON output: {err}"
             return result
 
+        if not isinstance(payload, dict):
+            result["error"] = "FFprobe output has no structured report"
+            return result
         fmt = payload.get("format") or {}
         streams = payload.get("streams") or []
-        packets = payload.get("packets") or []
+        combined = payload.get("packets_and_frames") or []
+        packets = payload.get("packets") or [r for r in combined if r.get("type") == "packet"]
+        frames = payload.get("frames") or [r for r in combined if r.get("type") == "frame"]
 
-        result["container_duration_sec"] = float(fmt.get("duration") or 0.0)
+        result["container_duration_sec"] = _finite_seconds(fmt.get("duration")) or 0.0
         if not streams:
             result["error"] = "FFprobe found no video stream (0:v:0)"
             return result
@@ -529,20 +625,21 @@ class NegativeVideoTechnicalAuditor:
         result["fps"] = avg_fps if avg_fps > 0 else r_fps
         raw_nb = str(vs.get("nb_frames") or "").strip()
         result["nb_frames"] = int(raw_nb) if raw_nb.isdigit() else 0
-        result["stream_start_time_sec"] = float(vs.get("start_time") or 0.0)
-        stream_dur = float(vs.get("duration") or 0.0)
+        result["stream_start_time_sec"] = _finite_seconds(vs.get("start_time")) or 0.0
+        stream_dur = _finite_seconds(vs.get("duration")) or 0.0
         result["packet_count"] = len(packets)
 
         dts_vals: list[float] = []
         pts_vals: list[float] = []
         last_pkt_end: float | None = None
         for pkt in packets:
-            if "dts_time" in pkt and pkt["dts_time"] not in (None, "N/A", ""):
-                dts_vals.append(float(pkt["dts_time"]))
-            if "pts_time" in pkt and pkt["pts_time"] not in (None, "N/A", ""):
-                pts_val = float(pkt["pts_time"])
+            dts = _finite_seconds(pkt.get("dts_time"))
+            if dts is not None:
+                dts_vals.append(dts)
+            pts_val = _finite_seconds(pkt.get("pts_time"))
+            if pts_val is not None:
                 pts_vals.append(pts_val)
-                dur_val = float(pkt.get("duration_time") or 0.0)
+                dur_val = _finite_seconds(pkt.get("duration_time")) or 0.0
                 cand_end = pts_val + dur_val
                 if last_pkt_end is None or cand_end > last_pkt_end:
                     last_pkt_end = cand_end
@@ -569,10 +666,31 @@ class NegativeVideoTechnicalAuditor:
                 if var_d > 0.0001 or ratio_vfr:
                     result["is_vfr"] = True
             if stream_dur <= 0.0 and last_pkt_end is not None:
-                start_anchor = float(vs.get("start_time") or pts_sorted[0])
+                start_anchor = _finite_seconds(vs.get("start_time"))
+                if start_anchor is None:
+                    start_anchor = pts_sorted[0]
                 stream_dur = max(0.0, last_pkt_end - start_anchor)
 
         result["stream_duration_sec"] = max(0.0, stream_dur)
+        result["decoded_frame_count"] = len(frames)
+        frame_pts = [_finite_seconds(frame.get("pts_time")) for frame in frames]
+        if not frame_pts or any(pts is None for pts in frame_pts):
+            return result
+        timestamps = [pts for pts in frame_pts if pts is not None]
+        deltas = [end - start for start, end in zip(timestamps, timestamps[1:])]
+        durations = [
+            _finite_seconds(frame.get("duration_time")) or _finite_seconds(frame.get("pkt_duration_time"))
+            for frame in frames
+        ]
+        result["first_frame_pts_sec"] = timestamps[0]
+        result["last_frame_pts_sec"] = timestamps[-1]
+        result["pts_monotonic"] = all(delta > 0 for delta in deltas)
+        result["observed_pts_gap_count"] = sum(
+            duration is not None and duration > 0 and delta > duration + TIMESTAMP_EPSILON_SEC
+            for delta, duration in zip(deltas, durations)
+        )
+        if result["pts_monotonic"] and durations[-1] is not None and durations[-1] > 0:
+            result["decoded_duration_sec"] = timestamps[-1] - timestamps[0] + durations[-1]
         return result
 
     def _run_ffmpeg_decode_audit(self, video_path: Path) -> dict[str, Any]:
@@ -591,7 +709,7 @@ class NegativeVideoTechnicalAuditor:
         if not self.ffmpeg_available or not video_path.exists():
             return {
                 "command": " ".join(cmd),
-                "returncode": 0,
+                "returncode": None,
                 "timed_out": False,
                 "elapsed_sec": 0.0,
                 "decoder_errors": [],
@@ -682,8 +800,18 @@ class NegativeVideoTechnicalAuditor:
             self._last_probe_result = res
             return res
 
+        if not self.ffmpeg_available:
+            message = "FFmpeg and FFprobe are both required for verified EOF"
+            res = StreamProbeResult(
+                0, expected_frames, expected_fps, 0, 0, 0.0, EOFStatus.UNKNOWN_EOF.value,
+                [message], ffprobe_error=message, ffmpeg_version=self.ffmpeg_version,
+            )
+            self._last_probe_result = res
+            return res
+
         ffprobe_info = self._inspect_with_ffprobe(video_path)
         ffmpeg_res = self._run_ffmpeg_decode_audit(video_path)
+        probe_error = ffprobe_info["error"]
 
         decoder_errors.extend(ffmpeg_res["decoder_errors"])
         if ffprobe_info["timed_out"] or ffmpeg_res["timed_out"]:
@@ -700,7 +828,8 @@ class NegativeVideoTechnicalAuditor:
                 stream_duration_sec=ffprobe_info["stream_duration_sec"],
                 container_duration_sec=ffprobe_info["container_duration_sec"],
                 stream_start_time_sec=ffprobe_info["stream_start_time_sec"],
-                decoder_errors=[timeout_note],
+                decoder_errors=decoder_errors,
+                ffprobe_error=probe_error,
                 muxer_warnings=ffmpeg_res["muxer_warnings"],
                 process_return_code=ffmpeg_res["returncode"],
                 ffmpeg_command=ffmpeg_res["command"],
@@ -712,11 +841,9 @@ class NegativeVideoTechnicalAuditor:
             self._last_probe_result = res
             return res
 
-        if ffprobe_info["available"] and ffprobe_info["error"] and not ffprobe_info["ok"]:
-            decoder_errors.append(ffprobe_info["error"])
-
         cap = cv2.VideoCapture(str(video_path))
         if not cap.isOpened():
+            cap.release()
             err_notes = ["OpenCV could not open video stream"] + decoder_errors
             res = StreamProbeResult(
                 0, expected_frames, expected_fps, 0, 0, 0.0,
@@ -725,6 +852,7 @@ class NegativeVideoTechnicalAuditor:
                 container_duration_sec=ffprobe_info["container_duration_sec"],
                 stream_start_time_sec=ffprobe_info["stream_start_time_sec"],
                 decoder_errors=decoder_errors,
+                ffprobe_error=probe_error,
                 process_return_code=ffmpeg_res["returncode"],
                 ffmpeg_command=ffmpeg_res["command"],
                 ffmpeg_version=self.ffmpeg_version,
@@ -768,6 +896,7 @@ class NegativeVideoTechnicalAuditor:
                 container_duration_sec=ffprobe_info["container_duration_sec"],
                 stream_start_time_sec=ffprobe_info["stream_start_time_sec"],
                 decoder_errors=decoder_errors,
+                ffprobe_error=probe_error,
                 process_return_code=ffmpeg_res["returncode"],
                 ffmpeg_command=ffmpeg_res["command"],
                 ffmpeg_version=self.ffmpeg_version,
@@ -794,6 +923,7 @@ class NegativeVideoTechnicalAuditor:
                 container_duration_sec=ffprobe_info["container_duration_sec"],
                 stream_start_time_sec=ffprobe_info["stream_start_time_sec"],
                 decoder_errors=decoder_errors,
+                ffprobe_error=probe_error,
                 process_return_code=ffmpeg_res["returncode"],
                 ffmpeg_command=ffmpeg_res["command"],
                 ffmpeg_version=self.ffmpeg_version,
@@ -825,10 +955,17 @@ class NegativeVideoTechnicalAuditor:
         # 2. Mid-stream corruption check: if sequential decode stopped early, probe tail seek
         can_read_tail = False
         if decoded_fc < effective_declared_fc:
-            cap.set(cv2.CAP_PROP_POS_FRAMES, effective_declared_fc - 1)
-            ret_tail, frame_tail = cap.read()
-            if ret_tail and frame_tail is not None:
-                can_read_tail = True
+            target_frame = effective_declared_fc - 1
+            seek_success = cap.set(cv2.CAP_PROP_POS_FRAMES, target_frame)
+            if seek_success:
+                ret_tail, frame_tail = cap.read()
+                reported_next_index = _finite_seconds(cap.get(cv2.CAP_PROP_POS_FRAMES))
+                can_read_tail = bool(
+                    ret_tail and frame_tail is not None
+                    and reported_next_index is not None
+                    and abs(reported_next_index - (target_frame + 1)) < 0.5
+                )
+            if can_read_tail:
                 decoder_errors.append(
                     f"Mid-stream corruption: sequential decode failed at frame {decoded_fc}/{effective_declared_fc}, "
                     f"yet tail frame {effective_declared_fc - 1} was readable via seek."
@@ -836,15 +973,19 @@ class NegativeVideoTechnicalAuditor:
 
         cap.release()
 
-        # 3. Anchor timestamps to native FFprobe packet/stream PTS when backing stream aligns with decode
+        # Native displayed frames, unlike packet counts, can corroborate sequential decode.
+        native_frame_count = ffprobe_info.get("decoded_frame_count", 0)
+        native_pts_monotonic = ffprobe_info.get("pts_monotonic")
+        native_duration = ffprobe_info.get("decoded_duration_sec")
+        native_last_pts = ffprobe_info.get("last_frame_pts_sec")
         ffprobe_matches_cv = (
             ffprobe_info["ok"]
-            and ffprobe_info["packet_count"] > 0
-            and abs(ffprobe_info["packet_count"] - decoded_fc) <= 2
+            and native_frame_count == decoded_fc
+            and native_last_pts is not None
         )
-        if ffprobe_matches_cv and ffprobe_info["last_pkt_pts_sec"] is not None:
-            last_pts_sec = float(ffprobe_info["last_pkt_pts_sec"])
-            timestamp_basis = "ffprobe_packet_pts"
+        if ffprobe_matches_cv:
+            last_pts_sec = native_last_pts
+            timestamp_basis = "ffprobe_frame_pts"
         elif any(d != 0.0 for d in pts_deltas) or last_pts_sec > 0.0:
             timestamp_basis = "opencv_pos_msec_wrapper"
         else:
@@ -855,8 +996,15 @@ class NegativeVideoTechnicalAuditor:
             decoder_errors.append(
                 f"FFprobe detected {ffprobe_info['dts_violations']} non-monotonic DTS packet(s)"
             )
+        if native_pts_monotonic is False:
+            decoder_errors.append("FFprobe decoded presentation PTS is not strictly increasing")
+        if probe_error:
+            notes.append(probe_error)
+        observed_gap_count = ffprobe_info.get("observed_pts_gap_count", 0)
+        if observed_gap_count:
+            notes.append(f"{observed_gap_count} frame PTS gaps exceed the preceding frame duration")
 
-        # 4. Detect VFR from FFprobe packet deltas or OpenCV POS_MSEC deltas
+        # Detect VFR from native timestamps or OpenCV POS_MSEC deltas.
         is_vfr = bool(ffprobe_info["is_vfr"])
         if not is_vfr and len(pts_deltas) > 10:
             mean_delta = sum(pts_deltas) / len(pts_deltas)
@@ -867,8 +1015,8 @@ class NegativeVideoTechnicalAuditor:
             notes.append("Variable Frame Rate (VFR) detected; duration anchored to native PTS")
 
         # Separate video stream duration from audio/container duration
-        if ffprobe_matches_cv and ffprobe_info["stream_duration_sec"] > 0.0:
-            stream_duration_sec = ffprobe_info["stream_duration_sec"]
+        if ffprobe_matches_cv and native_duration is not None:
+            stream_duration_sec = native_duration
         elif timestamp_basis == "opencv_pos_msec_wrapper" and last_pts_sec > 0.0:
             step = (1.0 / effective_fps) if effective_fps > 0 else 0.0
             start_anchor = ffprobe_info["stream_start_time_sec"] if ffprobe_info["ok"] else 0.0
@@ -886,9 +1034,18 @@ class NegativeVideoTechnicalAuditor:
         if ffmpeg_res["muxer_warnings"]:
             notes.append(f"Ignored {len(ffmpeg_res['muxer_warnings'])} benign null-muxer DTS warning(s)")
 
-        # 5. Strict EOF classification: decoder/FFmpeg errors MUST take priority over diff <= 0 or deficit heuristic
+        # Prefer observed decode errors over metadata-based deficit heuristics.
         diff = effective_declared_fc - decoded_fc
         diff_pct = (diff / effective_declared_fc) * 100.0 if effective_declared_fc > 0 else 0.0
+        duration_tolerance = 2.0 / effective_fps + TIMESTAMP_EPSILON_SEC
+        declared_video_duration = ffprobe_info["stream_duration_sec"]
+        manifest_duration = expected_duration
+        if (
+            declared_video_duration > 0 and container_dur - declared_video_duration > duration_tolerance
+            and abs(expected_duration - container_dur) <= duration_tolerance
+        ):
+            notes.append("Manifest duration refers to the longer container; compare the video stream duration")
+            manifest_duration = 0.0
 
         if can_read_tail:
             notes.append(f"Corrupted stream mid-video (stopped at frame {decoded_fc}/{effective_declared_fc})")
@@ -901,30 +1058,28 @@ class NegativeVideoTechnicalAuditor:
                 f"Stream decode integrity failure at {decoded_fc}/{effective_declared_fc} frames -> DECODE_ERROR"
             )
             eof_status = EOFStatus.DECODE_ERROR.value
-        elif diff < 0:
-            notes.append(f"Decoded {decoded_fc} frames exceeding header {effective_declared_fc} frames")
-            eof_status = EOFStatus.NORMAL_EOF.value
-        elif diff == 0:
-            notes.append("Clean exact sequential EOF decode matching container header")
-            eof_status = EOFStatus.NORMAL_EOF.value
+        elif not ffprobe_info["ok"] or ffmpeg_res["returncode"] != 0:
+            notes.append("Independent probe and strict decode proof are required")
+            eof_status = EOFStatus.UNKNOWN_EOF.value
+        elif diff > CONTAINER_TOLERANCE_FRAMES and diff_pct > CONTAINER_TOLERANCE_PERCENT:
+            notes.append(f"Premature stream cut: missing {diff} frames ({diff_pct:.2f}%) -> TRUNCATED_STREAM")
+            eof_status = EOFStatus.TRUNCATED_STREAM.value
+        elif (
+            any(count > 0 and count != decoded_fc for count in (expected_frames, ffprobe_info["nb_frames"]))
+            or diff > 2 or not ffprobe_matches_cv or native_pts_monotonic is not True
+            or native_duration is None or native_duration <= 0.0
+        ):
+            notes.append("Sequential frame count or native presentation timeline lacks EOF proof")
+            eof_status = EOFStatus.UNKNOWN_EOF.value
+        elif any(
+            abs(native_duration - target) > duration_tolerance
+            for target in (manifest_duration, declared_video_duration) if target > 0
+        ):
+            notes.append("Decoded presentation endpoint disagrees with declared video duration")
+            eof_status = EOFStatus.UNKNOWN_EOF.value
         else:
-            target_dur = (
-                expected_duration if expected_duration > 0
-                else (effective_declared_fc / effective_fps if effective_fps > 0 else 0.0)
-            )
-            is_genuine_padding = (
-                diff <= 2
-                and (stream_duration_sec >= (target_dur - (2.0 / effective_fps)) if effective_fps > 0 else False)
-            )
-            if is_genuine_padding:
-                notes.append(f"Verified container timescale padding: {diff} frames ({diff_pct:.2f}%) with duration reached")
-                eof_status = EOFStatus.NORMAL_EOF.value
-            elif diff <= CONTAINER_TOLERANCE_FRAMES or diff_pct <= CONTAINER_TOLERANCE_PERCENT:
-                notes.append(f"Unsafe tolerance rejected: {diff} frames ({diff_pct:.2f}%) deficit lacks technical proof -> UNKNOWN_EOF")
-                eof_status = EOFStatus.UNKNOWN_EOF.value
-            else:
-                notes.append(f"Premature stream cut: missing {diff} frames ({diff_pct:.2f}%) -> TRUNCATED_STREAM")
-                eof_status = EOFStatus.TRUNCATED_STREAM.value
+            notes.append("Strict decode, sequential frame count and native presentation duration agree")
+            eof_status = EOFStatus.NORMAL_EOF.value
 
         if decoder_errors:
             notes.extend(decoder_errors)
@@ -943,7 +1098,7 @@ class NegativeVideoTechnicalAuditor:
             container_duration_sec=round(container_dur, 4),
             stream_start_time_sec=round(ffprobe_info["stream_start_time_sec"], 4),
             timestamp_basis=timestamp_basis,
-            pts_monotonic=True,
+            pts_monotonic=native_pts_monotonic,
             dts_monotonic=ffprobe_info["dts_monotonic"],
             decoder_errors=decoder_errors,
             muxer_warnings=ffmpeg_res["muxer_warnings"],
@@ -953,6 +1108,9 @@ class NegativeVideoTechnicalAuditor:
             ffmpeg_elapsed_sec=ffmpeg_res["elapsed_sec"],
             ffmpeg_timed_out=False,
             ffprobe_packet_count=ffprobe_info["packet_count"],
+            ffprobe_error=probe_error,
+            ffprobe_frame_count=native_frame_count,
+            observed_pts_gap_count=observed_gap_count,
         )
         self._last_probe_result = res
         return res
@@ -999,11 +1157,11 @@ class NegativeVideoTechnicalAuditor:
 
         # Single source selection: use worksheet if available, otherwise manifest item
         rec = val_rev if val_rev else item
-        is_from_worksheet = bool(val_rev)
-
-        # Check SHA256 binding if provided in review record
-        rec_sha = (rec.get("video_sha256") or rec.get("sha256") or "").strip()
-        if rec_sha and actual_sha and rec_sha != actual_sha:
+        review_hashes = {
+            str(rec.get(key) or "").strip().lower()
+            for key in ("video_sha256", "sha256", "sha256_actual", "sha256_expected")
+        } - {""}
+        if review_hashes and review_hashes != {actual_sha.lower()}:
             rejection_reasons.append("REVIEW_SHA256_MISMATCH")
 
         # Alias conflict check 1: Decision fields
@@ -1013,6 +1171,10 @@ class NegativeVideoTechnicalAuditor:
             rejection_reasons.append("CONFLICTING_DECISION_FIELDS")
 
         raw_decision = canon_dec or alias_dec or str(rec.get("human_review_status", "")).strip().upper()
+        if raw_decision == ContentDecision.VERIFIED_NEGATIVE.value and not (
+            review_hashes and SHA256_RE.fullmatch(actual_sha.lower())
+        ):
+            rejection_reasons.append("REVIEW_SHA256_REQUIRED")
         if not raw_decision:
             raw_decision = ContentDecision.PENDING_HUMAN_REVIEW.value
 
@@ -1072,7 +1234,7 @@ class NegativeVideoTechnicalAuditor:
             vid = item.get("video_id", "").strip()
             fname = item.get("filename", f"{vid}.mp4").strip()
             rel_path = item.get("relative_path", "")
-            expected_sha = item.get("sha256", "").strip()
+            expected_sha = item.get("sha256", "").strip().lower()
             item_decl_dur = float(item.get("duration_seconds", 0.0) or 0.0)
             item_decl_fc = int(item.get("reported_frame_count", 0) or 0)
             item_decl_fps = float(item.get("fps", 0.0) or 0.0)
@@ -1104,14 +1266,17 @@ class NegativeVideoTechnicalAuditor:
             container_dur = 0.0
             stream_start = 0.0
             ts_basis = "unknown"
-            pts_mono = True
+            pts_mono = None
             dts_mono = True
             dec_errs_str = ""
-            proc_rc = 0
+            proc_rc = None
             ff_cmd = ""
             ff_ver = self.ffmpeg_version
             ff_elapsed = 0.0
             ff_timed_out = False
+            ffprobe_error = ""
+            native_frame_count = 0
+            observed_gap_count = 0
 
             if file_exists and probe_decode:
                 self._last_probe_result = None
@@ -1135,8 +1300,16 @@ class NegativeVideoTechnicalAuditor:
                     ff_ver = probe_detail.ffmpeg_version
                     ff_elapsed = probe_detail.ffmpeg_elapsed_sec
                     ff_timed_out = probe_detail.ffmpeg_timed_out
+                    ffprobe_error = probe_detail.ffprobe_error
+                    native_frame_count = probe_detail.ffprobe_frame_count
+                    observed_gap_count = probe_detail.observed_pts_gap_count
                 tech_notes: list[str] = list(probe_notes)
-                tech_verdict = TechnicalVerdict.PASS.value if eof_status == EOFStatus.NORMAL_EOF.value else TechnicalVerdict.FAIL.value
+                if eof_status == EOFStatus.NORMAL_EOF.value:
+                    tech_verdict = TechnicalVerdict.PASS.value
+                elif eof_status == EOFStatus.UNKNOWN_EOF.value:
+                    tech_verdict = TechnicalVerdict.NOT_VERIFIED.value
+                else:
+                    tech_verdict = TechnicalVerdict.FAIL.value
             elif file_exists and not probe_decode:
                 # Bug 3: Safe --no-probe mode: strictly requires trusted audit receipt
                 decl_fc = item_decl_fc
@@ -1151,11 +1324,16 @@ class NegativeVideoTechnicalAuditor:
                     and trusted.get("technical_verdict") == TechnicalVerdict.PASS.value
                 ):
                     tech_verdict = TechnicalVerdict.PASS.value
-                    eof_status = trusted.get("eof_status", EOFStatus.NORMAL_EOF.value)
-                    dec_fc = int(trusted.get("decoded_frame_count", decl_fc))
-                    last_pts = float(trusted.get("last_frame_timestamp_sec", 0.0))
-                    stream_dur = float(trusted.get("stream_duration_sec", 0.0))
-                    ts_basis = str(trusted.get("timestamp_basis", "trusted_receipt"))
+                    eof_status = trusted["eof_status"]
+                    dec_fc = trusted["decoded_frame_count"]
+                    last_pts = float(trusted["last_frame_timestamp_sec"])
+                    stream_dur = float(trusted["stream_duration_sec"])
+                    ts_basis = trusted["timestamp_basis"]
+                    pts_mono = trusted["pts_monotonic"]
+                    native_frame_count = trusted["ffprobe_frame_count"]
+                    proc_rc = trusted["process_return_code"]
+                    ff_cmd = trusted.get("ffmpeg_command", "")
+                    ff_ver = trusted.get("ffmpeg_version", "")
                     tech_notes = ["Loaded verified audit from trusted receipt"]
                 else:
                     tech_verdict = TechnicalVerdict.NOT_VERIFIED.value
@@ -1188,6 +1366,20 @@ class NegativeVideoTechnicalAuditor:
             if eof_status != EOFStatus.NORMAL_EOF.value:
                 tech_verdict = TechnicalVerdict.FAIL.value if tech_verdict != TechnicalVerdict.NOT_VERIFIED.value else tech_verdict
                 tech_notes.append(f"Non-normal EOF status: {eof_status}")
+
+            external_status = ""
+            external_exit_code = None
+            external = self.external_decode.get(fname.casefold())
+            if external:
+                external_sha, reported_status, reported_exit = external
+                if external_sha != actual_sha:
+                    external_status = "SHA256_MISMATCH"
+                    tech_notes.append("External decode observation has a different file SHA-256")
+                else:
+                    external_status, external_exit_code = reported_status, reported_exit
+                    if external_status == "DECODE_ERROR" and tech_verdict == TechnicalVerdict.PASS.value:
+                        tech_verdict = TechnicalVerdict.NOT_VERIFIED.value
+                        tech_notes.append("External decode error conflicts with current EOF evidence")
 
             # Bug 5: Resolve human review with conflict prevention
             val_rev = self.val_human_reviews.get(vid, {})
@@ -1302,6 +1494,11 @@ class NegativeVideoTechnicalAuditor:
                 ffmpeg_version=ff_ver,
                 ffmpeg_elapsed_sec=ff_elapsed,
                 ffmpeg_timed_out=ff_timed_out,
+                ffprobe_error=ffprobe_error,
+                ffprobe_frame_count=native_frame_count,
+                observed_pts_gap_count=observed_gap_count,
+                external_decode_status=external_status,
+                external_decode_exit_code=external_exit_code,
             ))
 
         remaining_to_5h_sec = max(0.0, self.target_exposure_sec - val_far_eligible_sec)
@@ -1403,7 +1600,19 @@ class NegativeVideoTechnicalAuditor:
 
         # Export JSON Manifest
         json_manifest_path = self.output_dir / "negative_video_integrity_manifest.json"
-        atomic_write_json(json_manifest_path, {"videos": [asdict(r) for r in records]})
+        if self.external_decode_sha256:
+            reconciliation["external_decode"] = {
+                "csv_sha256": self.external_decode_sha256,
+                "rows": len(self.external_decode),
+                "manifest_matches": sum(r.external_decode_exit_code is not None for r in records),
+                "sha_mismatches": sum(r.external_decode_status == "SHA256_MISMATCH" for r in records),
+                "outside_manifest": len(self.external_decode.keys() - {r.filename.casefold() for r in records}),
+            }
+        atomic_write_json(json_manifest_path, {
+            "schema_version": AUDIT_SCHEMA_VERSION,
+            "external_decode": reconciliation.get("external_decode"),
+            "videos": [asdict(r) for r in records],
+        })
 
         # Export FAR Exposure Reconciliation JSON
         reconciliation_path = self.output_dir / "far_exposure_reconciliation.json"
@@ -1520,6 +1729,7 @@ def main() -> int:
     parser.add_argument("--ffmpeg-timeout", type=float, default=DEFAULT_FFMPEG_TIMEOUT_SEC, help="Timeout (seconds) for ffmpeg/ffprobe subprocesses")
     parser.add_argument("--no-probe", action="store_true", help="Skip stream decode probe")
     parser.add_argument("--trusted-receipt", type=Path, default=None, help="Path to trusted audit receipt for --no-probe")
+    parser.add_argument("--external-decode-csv", type=Path, help="Compare reported per-file CMD outcomes by filename and SHA-256")
     args = parser.parse_args()
 
     video_dirs = [
@@ -1529,6 +1739,10 @@ def main() -> int:
     ]
 
     try:
+        if args.output_dir.exists() and (
+            not args.output_dir.is_dir() or any(args.output_dir.iterdir())
+        ):
+            raise ValueError("Choose a new or empty audit output directory")
         auditor = NegativeVideoTechnicalAuditor(
             manifest_path=args.manifest,
             split_manifest_path=args.split_manifest,
@@ -1538,6 +1752,7 @@ def main() -> int:
             target_hours=args.target_hours,
             trusted_receipt_path=args.trusted_receipt,
             ffmpeg_timeout_sec=args.ffmpeg_timeout,
+            external_decode_csv=args.external_decode_csv,
         )
         auditor.audit_all(probe_decode=not args.no_probe)
         return 0

@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from scripts.audit_negative_video_technical_integrity import (
+    AUDIT_SCHEMA_VERSION,
     CONTAINER_TOLERANCE_FRAMES,
     CONTAINER_TOLERANCE_PERCENT,
     DISALLOWED_REVIEWERS,
@@ -544,6 +545,8 @@ class TestScientificIntegrityMandatoryRequirements:
                     return 64
                 if prop == cv2.CAP_PROP_POS_MSEC:
                     return self.frame_idx * 100.0
+                if prop == cv2.CAP_PROP_POS_FRAMES:
+                    return self.frame_idx
                 return 0
 
             def set(self, prop, val):
@@ -554,6 +557,7 @@ class TestScientificIntegrityMandatoryRequirements:
             def read(self):
                 # If seeking specifically to tail frame 49, return True
                 if self.seek_pos == 49:
+                    self.frame_idx = 50
                     return True, np.zeros((64, 64, 3), dtype=np.uint8)
                 # Sequential read: fails at frame 20
                 if self.frame_idx >= 20:
@@ -1188,6 +1192,8 @@ class TestHardenedForensicEOFRequirements:
                 "container_duration_sec": 1.0, "stream_duration_sec": 1.0, "stream_start_time_sec": 0.0,
                 "codec_name": "mp4v", "width": 64, "height": 64, "fps": 10.0, "nb_frames": 10,
                 "packet_count": 10, "first_pkt_pts_sec": 0.0, "last_pkt_pts_sec": 0.9,
+                "decoded_frame_count": 10, "last_frame_pts_sec": 0.9,
+                "decoded_duration_sec": 1.0, "pts_monotonic": True,
                 "dts_monotonic": True, "dts_violations": 0, "pts_sorted_deltas": [], "is_vfr": False, "command": "",
             },
         )
@@ -1223,6 +1229,8 @@ class TestHardenedForensicEOFRequirements:
                 "codec_name": "mp4v", "width": 64, "height": 64, "fps": 10.0, "nb_frames": 10,
                 "packet_count": 10, "first_pkt_pts_sec": 0.0, "last_pkt_pts_sec": 0.9,
                 "dts_monotonic": True, "dts_violations": 0, "pts_sorted_deltas": [0.1] * 9, "is_vfr": False, "command": "ffprobe",
+                "decoded_frame_count": 10, "last_frame_pts_sec": 0.9,
+                "decoded_duration_sec": 1.0, "pts_monotonic": True,
             },
         )
         monkeypatch.setattr(
@@ -1242,6 +1250,81 @@ class TestHardenedForensicEOFRequirements:
         assert res.eof_status == EOFStatus.NORMAL_EOF.value
         assert not res.decoder_errors
         assert len(res.muxer_warnings or []) == 1
+
+    @pytest.mark.skipif(not _has_ffmpeg_tools(), reason="ffmpeg/ffprobe required for H.264 fixture")
+    def test_reordered_b_frames_use_presentation_order(self, hard_env):
+        video = hard_env["video_dir"] / "b_frames.mp4"
+        _make_h264_mp4(video, duration_sec=2, extra_video_args=["-bf", "2"])
+        packet_pts = [float(packet["pts_time"]) for packet in _ffprobe_video_packets(video)]
+        assert any(after < before for before, after in zip(packet_pts, packet_pts[1:]))
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]
+        )
+        result = aud.probe_video_stream_detailed(video, 50, 25, 2)
+        assert result.pts_monotonic is True
+        assert result.eof_status == EOFStatus.NORMAL_EOF.value
+
+    @pytest.mark.parametrize("missing_tool", ["ffmpeg", "ffprobe"])
+    def test_missing_tool_cannot_prove_eof(self, hard_env, monkeypatch, missing_tool):
+        video = hard_env["video_dir"] / "missing_tool.mp4"
+        create_synthetic_mp4(video, num_frames=10, fps=10.0)
+        real_which = shutil.which
+        monkeypatch.setattr(shutil, "which", lambda name: None if name == missing_tool else real_which(name))
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]
+        )
+        result = aud.probe_video_stream_detailed(video, 10, 10, 1)
+        assert result.eof_status == EOFStatus.UNKNOWN_EOF.value
+        assert result.process_return_code is None
+        assert result.pts_monotonic is None
+
+    @pytest.mark.parametrize("timeline, monotonic, gaps", [
+        ([0, 0.04, 0.02], False, 0),
+        ([0, 0.04, 0.16], True, 1),
+        ([0, None, 0.08], None, 0),
+    ])
+    def test_probe_preserves_native_frame_order(self, hard_env, monkeypatch, timeline, monotonic, gaps):
+        video = hard_env["video_dir"] / "probe.mp4"
+        video.touch()
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]
+        )
+        monkeypatch.setattr(aud, "ffmpeg_available", True)
+        payload = {"streams": [{"avg_frame_rate": "25/1"}], "packets_and_frames": [
+            {"type": "frame", "pts_time": pts, "pkt_duration_time": "0.04"} for pts in timeline
+        ]}
+        monkeypatch.setattr(aud, "_run_subprocess_with_cleanup", lambda *_a, **_kw: {
+            "returncode": 0, "stdout": json.dumps(payload), "stderr": "", "timed_out": False, "spawn_error": "",
+        })
+        probe = aud._inspect_with_ffprobe(video)
+        assert probe["pts_monotonic"] is monotonic
+        assert probe["observed_pts_gap_count"] == gaps
+        if gaps:
+            assert probe["decoded_duration_sec"] == pytest.approx(0.20)
+
+    def test_legacy_claim_without_explicit_eof_cannot_promote(self, hard_env):
+        vid = hard_env["video_dir"] / "legacy.mp4"
+        sha = create_synthetic_mp4(vid, num_frames=10, fps=10.0)
+        hard_env["manifest_path"].write_text(json.dumps({"videos": [{
+            "video_id": "legacy", "filename": vid.name, "sha256": sha,
+        }]}), encoding="utf-8")
+        receipt = hard_env["tmp_path"] / "receipt.json"
+        receipt.write_text(json.dumps({"schema_version": AUDIT_SCHEMA_VERSION, "videos": [{
+            "video_id": "legacy", "sha256_actual": sha, "technical_verdict": "PASS",
+            "timestamp_basis": "ffprobe_frame_pts", "pts_monotonic": True, "process_return_code": 0,
+            "decoded_frame_count": 10, "ffprobe_frame_count": 10, "stream_duration_sec": 1,
+            "last_frame_timestamp_sec": 0.9,
+        }]}), encoding="utf-8")
+        external = hard_env["tmp_path"] / "external.csv"
+        external.write_text(f"filename,sha256,decode_status,exit_code\n{vid.name},{sha},FULL_DECODE_OK,0\n", encoding="utf-8")
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"],
+            trusted_receipt_path=receipt, external_decode_csv=external,
+        )
+        records, _ = aud.audit_all(probe_decode=False)
+        assert records[0].eof_status == EOFStatus.UNKNOWN_EOF.value
+        assert records[0].technical_verdict == TechnicalVerdict.NOT_VERIFIED.value
+        assert records[0].external_decode_status == "FULL_DECODE_OK"
 
     def test_10_missing_file_returns_decode_error(self, hard_env):
         missing = hard_env["video_dir"] / "does_not_exist.mp4"
@@ -1289,7 +1372,7 @@ class TestHardenedForensicEOFRequirements:
         assert res.eof_status == EOFStatus.NORMAL_EOF.value
         assert res.is_vfr is False
         assert res.dts_monotonic is True
-        assert res.timestamp_basis == "ffprobe_packet_pts"
+        assert res.timestamp_basis == "ffprobe_frame_pts"
 
     @pytest.mark.skipif(not _has_ffmpeg_tools(), reason="ffmpeg/ffprobe required for H.264 fixture")
     def test_14_vfr_timestamp_detected_without_false_muxer_error(self, hard_env):
@@ -1417,7 +1500,7 @@ class TestHardenedForensicEOFRequirements:
         rec = records[0]
         assert rec.ffmpeg_command
         assert rec.ffmpeg_version
-        assert rec.timestamp_basis == "ffprobe_packet_pts"
+        assert rec.timestamp_basis == "ffprobe_frame_pts"
         assert rec.process_return_code == 0
         prov = summary["audit_statistics"]["environment_provenance"]
         assert prov["python_version"]
