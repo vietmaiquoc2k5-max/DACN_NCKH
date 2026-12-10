@@ -25,19 +25,24 @@ from src.dfire_training_readiness import (
     create_persistent_run_layout,
     estimate_matrix_resources,
     parse_ultralytics_results_csv,
+    prepare_isolated_training_working_copy,
+    screen_cross_split_near_duplicates,
     validate_resume_request,
     validate_training_config,
     verify_dfire_dataset_integrity,
     verify_execution_guard,
     verify_parent_checkpoint,
+    verify_pre_execution_drift,
     verify_reserved_test_membership,
     verify_splits_and_leakage,
+    verify_working_copy_isolation,
 )
 
 
 def _write_valid_image(path: Path, value: int = 128) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
-    img = np.full((32, 32, 3), value, dtype=np.uint8)
+    rng = np.random.default_rng(seed=value)
+    img = rng.integers(0, 256, size=(32, 32, 3), dtype=np.uint8)
     ok, buf = cv2.imencode(".png", img)
     assert ok
     path.write_bytes(buf.tobytes())
@@ -123,6 +128,7 @@ def _valid_approval_payload() -> dict[str, object]:
         "human_approval_ref": "SUP-APPROVAL-20261210",
         "scope": EXPECTED_APPROVAL_SCOPE,
         "config_sha256": "expected_cfg",
+        "effective_config_sha256": "expected_eff_cfg",
         "manifest_sha256": "expected_man",
         "reserved_test_manifest_sha256": "expected_test_man",
         "parent_sha256": {"yolov8n": "v8", "yolo11n": "v11"},
@@ -443,7 +449,19 @@ def test_guard_dry_run_default() -> None:
 
 
 def test_guard_execute_without_approval_blocked() -> None:
-    res = verify_execution_guard(execute=True, approval_path=None, preflight_passed=True)
+    res = verify_execution_guard(
+        execute=True,
+        approval_path=None,
+        preflight_passed=True,
+        expected_config_sha256="expected_cfg",
+        expected_effective_config_sha256="expected_eff_cfg",
+        expected_manifest_sha256="expected_man",
+        expected_reserved_test_manifest_sha256="expected_test_man",
+        expected_parent_sha256={"yolov8n": "v8", "yolo11n": "v11"},
+        expected_source_sha="src_sha",
+        expected_env_lock_sha256="env_sha",
+        expected_artifacts_root="D:/workspace/FIREWATCH_TRAINING_ARTIFACTS",
+    )
     assert res["authorized"] is False
     assert res["reason"] == "APPROVAL_FILE_MISSING"
 
@@ -459,7 +477,19 @@ def test_guard_execute_with_failed_preflight_blocked(tmp_path: Path) -> None:
 def test_guard_execute_with_pending_approval_blocked(tmp_path: Path) -> None:
     app = tmp_path / "approval.json"
     app.write_text(json.dumps({"status": "PENDING", "training_authorized": False}), encoding="utf-8")
-    res = verify_execution_guard(execute=True, approval_path=app, preflight_passed=True)
+    res = verify_execution_guard(
+        execute=True,
+        approval_path=app,
+        preflight_passed=True,
+        expected_config_sha256="expected_cfg",
+        expected_effective_config_sha256="expected_eff_cfg",
+        expected_manifest_sha256="expected_man",
+        expected_reserved_test_manifest_sha256="expected_test_man",
+        expected_parent_sha256={"yolov8n": "v8", "yolo11n": "v11"},
+        expected_source_sha="src_sha",
+        expected_env_lock_sha256="env_sha",
+        expected_artifacts_root="D:/workspace/FIREWATCH_TRAINING_ARTIFACTS",
+    )
     assert res["authorized"] is False
     assert res["reason"] == "TRAINING_NOT_AUTHORIZED_IN_APPROVAL"
 
@@ -469,7 +499,19 @@ def test_guard_wrong_scope_rejected(tmp_path: Path) -> None:
     payload["scope"] = "wrong_scope"
     app = tmp_path / "approval.json"
     app.write_text(json.dumps(payload), encoding="utf-8")
-    res = verify_execution_guard(execute=True, approval_path=app, preflight_passed=True)
+    res = verify_execution_guard(
+        execute=True,
+        approval_path=app,
+        preflight_passed=True,
+        expected_config_sha256="expected_cfg",
+        expected_effective_config_sha256="expected_eff_cfg",
+        expected_manifest_sha256="expected_man",
+        expected_reserved_test_manifest_sha256="expected_test_man",
+        expected_parent_sha256={"yolov8n": "v8", "yolo11n": "v11"},
+        expected_source_sha="src_sha",
+        expected_env_lock_sha256="env_sha",
+        expected_artifacts_root="D:/workspace/FIREWATCH_TRAINING_ARTIFACTS",
+    )
     assert res["authorized"] is False
     assert res["reason"] == "APPROVAL_SCOPE_MISMATCH"
 
@@ -479,13 +521,43 @@ def test_guard_manifest_parent_source_mismatch_rejected(tmp_path: Path) -> None:
     app = tmp_path / "approval.json"
     app.write_text(json.dumps(payload), encoding="utf-8")
     assert verify_execution_guard(
-        execute=True, approval_path=app, preflight_passed=True, expected_manifest_sha256="other"
+        execute=True,
+        approval_path=app,
+        preflight_passed=True,
+        expected_config_sha256="expected_cfg",
+        expected_effective_config_sha256="expected_eff_cfg",
+        expected_manifest_sha256="other",
+        expected_reserved_test_manifest_sha256="expected_test_man",
+        expected_parent_sha256={"yolov8n": "v8", "yolo11n": "v11"},
+        expected_source_sha="src_sha",
+        expected_env_lock_sha256="env_sha",
+        expected_artifacts_root="D:/workspace/FIREWATCH_TRAINING_ARTIFACTS",
     )["reason"] == "APPROVAL_MANIFEST_SHA256_MISMATCH"
     assert verify_execution_guard(
-        execute=True, approval_path=app, preflight_passed=True, expected_parent_sha256={"yolov8n": "bad"}
+        execute=True,
+        approval_path=app,
+        preflight_passed=True,
+        expected_config_sha256="expected_cfg",
+        expected_effective_config_sha256="expected_eff_cfg",
+        expected_manifest_sha256="expected_man",
+        expected_reserved_test_manifest_sha256="expected_test_man",
+        expected_parent_sha256={"yolov8n": "bad"},
+        expected_source_sha="src_sha",
+        expected_env_lock_sha256="env_sha",
+        expected_artifacts_root="D:/workspace/FIREWATCH_TRAINING_ARTIFACTS",
     )["reason"] == "APPROVAL_PARENT_SHA256_MISMATCH"
     assert verify_execution_guard(
-        execute=True, approval_path=app, preflight_passed=True, expected_source_sha="other"
+        execute=True,
+        approval_path=app,
+        preflight_passed=True,
+        expected_config_sha256="expected_cfg",
+        expected_effective_config_sha256="expected_eff_cfg",
+        expected_manifest_sha256="expected_man",
+        expected_reserved_test_manifest_sha256="expected_test_man",
+        expected_parent_sha256={"yolov8n": "v8", "yolo11n": "v11"},
+        expected_source_sha="other",
+        expected_env_lock_sha256="env_sha",
+        expected_artifacts_root="D:/workspace/FIREWATCH_TRAINING_ARTIFACTS",
     )["reason"] == "APPROVAL_TESTED_SOURCE_SHA_MISMATCH"
 
 
@@ -497,6 +569,7 @@ def test_guard_execute_with_valid_approval_authorized(tmp_path: Path) -> None:
         approval_path=app,
         preflight_passed=True,
         expected_config_sha256="expected_cfg",
+        expected_effective_config_sha256="expected_eff_cfg",
         expected_manifest_sha256="expected_man",
         expected_reserved_test_manifest_sha256="expected_test_man",
         expected_parent_sha256={"yolov8n": "v8", "yolo11n": "v11"},
@@ -574,7 +647,7 @@ def test_default_launcher_dry_run_never_trains(tmp_path: Path) -> None:
     )
     out = tmp_path / "receipt.json"
     with patch("scripts.train_dfire_official.verify_dfire_dataset_integrity", return_value={"status": "PASS", "manifest_sha256": "x"}), \
-         patch("scripts.train_dfire_official.verify_splits_and_leakage", return_value={"status": "PASS"}), \
+         patch("scripts.train_dfire_official.verify_splits_and_leakage", return_value={"status": "PASS", "near_duplicate_screening": {"executed": True, "pending_human_review_count": 0}}), \
          patch("scripts.train_dfire_official.verify_parent_checkpoint", return_value={"status": "VERIFIED_OFFICIAL_PARENT"}), \
          patch("scripts.train_dfire_official.estimate_matrix_resources", return_value={"disk_sufficient": True}), \
          patch("scripts.train_dfire_official.collect_environment_readiness", return_value={"status": "PASS", "cuda": {"available": True}}):
@@ -866,3 +939,184 @@ def test_aggregate_seed_metrics_single_seed_none_std() -> None:
         [{"seed": 42, "precision": 0.8, "recall": 0.7, "map50": 0.75, "map50_95": 0.4}]
     )
     assert summary["map50"]["std"] is None
+
+
+# ---------------------------------------------------------------------------
+# V1.2 HARDENING TESTS (12 mandatory tests)
+# ---------------------------------------------------------------------------
+
+
+def test_v12_working_copy_modification_leaves_original_unchanged(tmp_path: Path) -> None:
+    _, root, _ = _build_fixture_dataset(tmp_path)
+    orig_img = root / "train" / "images" / "sample_1.png"
+    orig_sha_before = compute_file_sha256(orig_img)
+
+    wc_root = tmp_path / "working_copy"
+    res = prepare_isolated_training_working_copy(
+        root, wc_root, ["train/images/sample_1.png", "train/labels/sample_1.txt"]
+    )
+    assert res["status"] == "PASS"
+
+    # Mock trainer modifies working copy image and writes labels.cache inside working copy
+    wc_img = wc_root / "train" / "images" / "sample_1.png"
+    wc_img.write_bytes(b"trainer-mutated")
+    (wc_root / "train" / "labels.cache").write_bytes(b"cache")
+
+    assert compute_file_sha256(orig_img) == orig_sha_before
+
+
+def test_v12_unsafe_hardlink_rejected(tmp_path: Path) -> None:
+    import os
+
+    _, root, _ = _build_fixture_dataset(tmp_path)
+    orig_img = root / "train" / "images" / "sample_1.png"
+    wc_root = tmp_path / "wc_hardlink"
+    wc_img = wc_root / "train" / "images" / "sample_1.png"
+    wc_img.parent.mkdir(parents=True, exist_ok=True)
+    os.link(orig_img, wc_img)
+
+    res = verify_working_copy_isolation(wc_root, ["train/images/sample_1.png"])
+    assert res["status"] == "FAIL"
+    assert res["violations"][0]["reason"] == "UNSAFE_HARDLINK_REJECTED"
+
+
+def test_v12_missing_near_duplicate_evidence_blocks_readiness(tmp_path: Path) -> None:
+    manifest, root, test_manifest = _build_fixture_dataset(tmp_path)
+    res = verify_splits_and_leakage(
+        manifest,
+        root,
+        reserved_test_dir=root / "test" / "images",
+        expected_reserved_test_count=1,
+        reserved_test_manifest_path=test_manifest,
+        screen_near_duplicates=False,
+    )
+    assert res["status"] == "BLOCKED_NEAR_DUPLICATE_NOT_RUN"
+    assert res["near_duplicate_screening"]["executed"] is False
+
+
+def test_v12_unresolved_near_duplicate_candidate_blocks_readiness(tmp_path: Path) -> None:
+    img_a = tmp_path / "a.png"
+    img_b = tmp_path / "b.png"
+    # Identical gradient image so dHash distance == 0
+    grad = np.tile(np.arange(32, dtype=np.uint8), (32, 1))
+    bgr = np.stack([grad, grad, grad], axis=-1)
+    cv2.imwrite(str(img_a), bgr)
+    cv2.imwrite(str(img_b), bgr)
+
+    res = screen_cross_split_near_duplicates(
+        {"train": [("train/a.png", img_a)], "val": [("val/b.png", img_b)]}
+    )
+    assert res["executed"] is True
+    assert res["pending_human_review_count"] == 1
+    assert res["status"] == "PENDING_HUMAN_REVIEW"
+
+
+def test_v12_missing_approval_binding_rejected(tmp_path: Path) -> None:
+    app = tmp_path / "approval.json"
+    app.write_text(json.dumps(_valid_approval_payload()), encoding="utf-8")
+    res = verify_execution_guard(
+        execute=True,
+        approval_path=app,
+        preflight_passed=True,
+        expected_config_sha256="expected_cfg",
+        # Omit remaining expected bindings -> must fail-closed!
+    )
+    assert res["authorized"] is False
+    assert res["reason"].startswith("MISSING_EXPECTED_BINDING_")
+
+
+def test_v12_parent_hash_mismatch_rejected_at_launcher_level(tmp_path: Path) -> None:
+    cfg_path = tmp_path / "cfg.yaml"
+    bad_parent = tmp_path / "bad_v8.pt"
+    bad_parent.write_bytes(b"corrupted-parent")
+    cfg_path.write_text(
+        f"manifest_path: m.json\ndataset_root: d\nreserved_test_dir: t\nartifacts_root: D:/artifacts\n"
+        f"training_hyperparameters:\n  epochs: 50\n  batch: 8\n  imgsz: 640\n  seeds: [42]\n"
+        f"models:\n  yolov8n:\n    architecture: YOLOv8n\n    parent_path: {bad_parent.as_posix()}\n",
+        encoding="utf-8",
+    )
+    with patch("scripts.train_dfire_official.verify_dfire_dataset_integrity", return_value={"status": "PASS", "manifest_sha256": "x"}), \
+         patch("scripts.train_dfire_official.verify_splits_and_leakage", return_value={"status": "PASS", "near_duplicate_screening": {"executed": True, "pending_human_review_count": 0}}), \
+         patch("scripts.train_dfire_official.estimate_matrix_resources", return_value={"disk_sufficient": True}), \
+         patch("scripts.train_dfire_official.collect_environment_readiness", return_value={"status": "PASS", "cuda": {"available": True}}):
+        res = run_preflight(cfg_path, verify_decode=True)
+    assert res["preflight_passed"] is False
+    assert res["parent_checkpoints"]["yolov8n"]["status"] == "BLOCKED_PARENT_PROVENANCE"
+
+
+def test_v12_source_sha_mismatch_rejected(tmp_path: Path) -> None:
+    app = tmp_path / "approval.json"
+    app.write_text(json.dumps(_valid_approval_payload()), encoding="utf-8")
+    res = verify_execution_guard(
+        execute=True,
+        approval_path=app,
+        preflight_passed=True,
+        expected_config_sha256="expected_cfg",
+        expected_effective_config_sha256="expected_eff_cfg",
+        expected_manifest_sha256="expected_man",
+        expected_reserved_test_manifest_sha256="expected_test_man",
+        expected_parent_sha256={"yolov8n": "v8", "yolo11n": "v11"},
+        expected_source_sha="different_source_sha",
+        expected_env_lock_sha256="env_sha",
+        expected_artifacts_root="D:/workspace/FIREWATCH_TRAINING_ARTIFACTS",
+    )
+    assert res["authorized"] is False
+    assert res["reason"] == "APPROVAL_TESTED_SOURCE_SHA_MISMATCH"
+
+
+def test_v12_env_lock_mismatch_rejected(tmp_path: Path) -> None:
+    lock_file = tmp_path / "lock.txt"
+    lock_file.write_text("nonexistent-pkg==0.0.1\n", encoding="utf-8")
+    fake_ok = SimpleNamespace(returncode=0, stdout="No broken requirements found.", stderr="")
+    fake_freeze = SimpleNamespace(returncode=0, stdout="numpy==1.26.4\n", stderr="")
+    with patch("src.dfire_training_readiness.subprocess.run", side_effect=[fake_ok, fake_freeze]), \
+         patch("torch.cuda.is_available", return_value=True), \
+         patch("torch.cuda.get_device_name", return_value="Mock GPU"):
+        res = collect_environment_readiness(env_lock_path=lock_file)
+    assert res["status"] == "FAIL"
+    assert res["env_lock_status"] == "LOCK_PACKAGE_MISMATCH"
+
+
+def test_v12_reserved_test_manifest_mismatch_rejected(tmp_path: Path) -> None:
+    _, root, test_manifest = _build_fixture_dataset(tmp_path)
+    res = verify_reserved_test_membership(
+        test_manifest, root, expected_manifest_sha256="wrong_sha"
+    )
+    assert res["status"] == "BLOCKED_TEST_PROVENANCE"
+    assert res["reason"] == "RESERVED_TEST_MANIFEST_SHA256_MISMATCH"
+
+
+def test_v12_dry_run_never_invokes_trainer_or_starts_process(tmp_path: Path) -> None:
+    cfg_path = tmp_path / "cfg.yaml"
+    cfg_path.write_text(
+        "manifest_path: m.json\ndataset_root: d\nreserved_test_dir: t\nartifacts_root: D:/artifacts\n"
+        "training_hyperparameters:\n  epochs: 50\n  batch: 8\n  imgsz: 640\n  seeds: [42]\n"
+        "models:\n  yolov8n:\n    architecture: YOLOv8n\n    parent_path: p.pt\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "receipt.json"
+    with patch("scripts.train_dfire_official.verify_dfire_dataset_integrity", return_value={"status": "PASS", "manifest_sha256": "x"}), \
+         patch("scripts.train_dfire_official.verify_splits_and_leakage", return_value={"status": "PASS", "near_duplicate_screening": {"executed": True, "pending_human_review_count": 0}}), \
+         patch("scripts.train_dfire_official.verify_parent_checkpoint", return_value={"status": "VERIFIED_OFFICIAL_PARENT"}), \
+         patch("scripts.train_dfire_official.estimate_matrix_resources", return_value={"disk_sufficient": True}), \
+         patch("scripts.train_dfire_official.collect_environment_readiness", return_value={"status": "PASS", "cuda": {"available": True}}):
+        rc = launcher_main(["--dry-run", "--config", str(cfg_path), "--output", str(out)])
+    assert rc == 0
+    saved = json.loads(out.read_text(encoding="utf-8"))
+    assert saved["training_executed"] is False
+    assert saved["official_training_runs_started"] == 0
+
+
+def test_v12_post_preflight_data_drift_detected(tmp_path: Path) -> None:
+    cfg = tmp_path / "cfg.yaml"
+    man = tmp_path / "man.json"
+    cfg.write_text("a: 1\n", encoding="utf-8")
+    man.write_text("{}", encoding="utf-8")
+    report = {
+        "config_sha256": compute_file_sha256(cfg),
+        "dataset_integrity": {"manifest_sha256": compute_file_sha256(man)},
+    }
+    man.write_text('{"mutated": true}', encoding="utf-8")
+    drift = verify_pre_execution_drift(report, cfg, man)
+    assert drift["drift_detected"] is True
+    assert "MANIFEST_SHA_DRIFT" in drift["drifts"]

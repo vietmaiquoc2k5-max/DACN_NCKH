@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "status": "PENDING",
   "training_authorized": false,
   "approved_by": null,
@@ -8,6 +8,7 @@
   "scope": "dfire_6_run_official_baseline_matrix",
   "config_path": "configs/training/dfire_baseline.yaml",
   "config_sha256": null,
+  "effective_config_sha256": null,
   "manifest_sha256": "8ff32812724981b59d0f37d9d65a6260531eb3ed2c9c646a8046d1df2a0c6bc6",
   "reserved_test_manifest_sha256": "9bf5583612902a340f2bd587a41d1994473d4f7f60687149b943146f992bda65",
   "parent_sha256": {

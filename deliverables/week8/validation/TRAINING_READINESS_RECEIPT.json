@@ -1,14 +1,29 @@
 {
-  "schema_version": "1.1.0",
-  "generated_at_utc": "2026-12-10T09:09:31.513053+00:00",
+  "schema_version": "1.2.0",
+  "generated_at_utc": "2026-12-10T09:48:58.682647+00:00",
+  "source_provenance": {
+    "source_sha": "e930c5100546293d1c0e7b7d5ff35bd2990710f0",
+    "working_tree_clean": false
+  },
   "config_path": "D:\\workspace\\DACN_NCKH_opt_v2\\configs\\training\\dfire_baseline.yaml",
   "config_sha256": "caf126a723741bb81995e12ee2824447b5da72dd7825af09773fdeb1f9bbdf12",
+  "effective_config_sha256": "258b21a0fb925c3051a51b189d4a5ca07aad52f05a9c6342a544b1317a411ecc",
+  "artifacts_root": "D:/workspace/FIREWATCH_TRAINING_ARTIFACTS",
   "official_preflight_mode": "OFFICIAL",
   "preflight_passed": false,
+  "training_readiness_status": "BLOCKED_DATASET_HASH_MISMATCH",
+  "infrastructure_status": "INFRASTRUCTURE_READY",
+  "trainer_execution_status": "TRAINER_EXECUTION_NOT_VERIFIED",
+  "approval_status": "AWAITING_USER_APPROVAL",
   "config_validation": {
     "status": "PASS",
     "error_count": 0,
     "errors": []
+  },
+  "ultralytics_args_compatibility": {
+    "status": "PASS",
+    "checked_args_count": 33,
+    "unknown_args": []
   },
   "dataset_integrity": {
     "status": "FAIL",
@@ -186,7 +201,7 @@
     ]
   },
   "split_and_leakage": {
-    "status": "PASS",
+    "status": "PENDING_HUMAN_REVIEW",
     "reserved_test_dir": "D:\\workspace\\DACN_NCKH\\datasets\\dfire_author_linked_kaggle_v1\\data\\test\\images",
     "reserved_test_count": 4306,
     "expected_reserved_test_count": 4306,
@@ -218,9 +233,1614 @@
       "test": 0
     },
     "near_duplicate_screening": {
-      "executed": false,
-      "pending_human_review_count": 0,
-      "candidates": [],
+      "executed": true,
+      "hashed_images": 19262,
+      "max_hamming_distance": 2,
+      "pending_human_review_count": 23587,
+      "recorded_candidates_count": 200,
+      "candidates": [
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00015.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00029.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00024.jpg",
+          "split_b": "test",
+          "path_b": "AoF06730.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00034.jpg",
+          "split_b": "test",
+          "path_b": "AoF06730.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00039.jpg",
+          "split_b": "test",
+          "path_b": "AoF06730.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00040.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00041.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00040.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00049.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00040.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF03699.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00042.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00041.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00042.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00049.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00042.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF03699.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00045.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00049.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00046.jpg",
+          "split_b": "test",
+          "path_b": "AoF06732.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00048.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00049.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00058.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00059.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00057.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00064.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00076.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00064.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00077.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00064.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00064.jpg",
+          "split_b": "test",
+          "path_b": "AoF06733.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00067.jpg",
+          "split_b": "test",
+          "path_b": "AoF06734.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00067.jpg",
+          "split_b": "test",
+          "path_b": "AoF06733.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00067.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00066.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00067.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00076.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00067.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00077.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00067.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00068.jpg",
+          "split_b": "test",
+          "path_b": "AoF06734.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00068.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00066.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00069.jpg",
+          "split_b": "test",
+          "path_b": "AoF06734.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00069.jpg",
+          "split_b": "test",
+          "path_b": "AoF06733.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00069.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00066.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00069.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00076.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00069.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00077.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00069.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00070.jpg",
+          "split_b": "test",
+          "path_b": "AoF06733.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00070.jpg",
+          "split_b": "test",
+          "path_b": "AoF06734.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00070.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00071.jpg",
+          "split_b": "test",
+          "path_b": "AoF06733.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00071.jpg",
+          "split_b": "test",
+          "path_b": "AoF06734.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00071.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00066.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00071.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00072.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00076.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00072.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00077.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00072.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00072.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00169.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00072.jpg",
+          "split_b": "test",
+          "path_b": "AoF06733.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00072.jpg",
+          "split_b": "test",
+          "path_b": "AoF06734.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00073.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00076.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00073.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00077.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00074.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00076.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00074.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00077.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00075.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00076.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00075.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00077.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00075.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00075.jpg",
+          "split_b": "test",
+          "path_b": "AoF06733.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00078.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00076.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00078.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00077.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00078.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00078.jpg",
+          "split_b": "test",
+          "path_b": "AoF06733.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00079.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00076.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00079.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00077.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00080.jpg",
+          "split_b": "test",
+          "path_b": "AoF06733.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00080.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00076.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00080.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00077.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00080.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00081.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00076.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00081.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00077.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00081.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00081.jpg",
+          "split_b": "test",
+          "path_b": "AoF06733.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00081.jpg",
+          "split_b": "test",
+          "path_b": "AoF06734.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00082.jpg",
+          "split_b": "test",
+          "path_b": "AoF06733.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00082.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00076.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00082.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00077.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00082.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00083.jpg",
+          "split_b": "test",
+          "path_b": "AoF06733.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00083.jpg",
+          "split_b": "test",
+          "path_b": "AoF06734.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00083.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00066.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00083.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00084.jpg",
+          "split_b": "test",
+          "path_b": "AoF06735.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00085.jpg",
+          "split_b": "test",
+          "path_b": "AoF06735.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00086.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF03740.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00086.jpg",
+          "split_b": "test",
+          "path_b": "AoF06738.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00086.jpg",
+          "split_b": "test",
+          "path_b": "AoF06741.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00086.jpg",
+          "split_b": "test",
+          "path_b": "AoF06749.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00086.jpg",
+          "split_b": "test",
+          "path_b": "AoF07876.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00086.jpg",
+          "split_b": "test",
+          "path_b": "AoF07877.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00087.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF03740.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00087.jpg",
+          "split_b": "test",
+          "path_b": "AoF06738.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00087.jpg",
+          "split_b": "test",
+          "path_b": "AoF06741.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00087.jpg",
+          "split_b": "test",
+          "path_b": "AoF06749.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00087.jpg",
+          "split_b": "test",
+          "path_b": "AoF07876.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00087.jpg",
+          "split_b": "test",
+          "path_b": "AoF07877.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00088.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF03740.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00088.jpg",
+          "split_b": "test",
+          "path_b": "AoF06738.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00088.jpg",
+          "split_b": "test",
+          "path_b": "AoF06741.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00088.jpg",
+          "split_b": "test",
+          "path_b": "AoF06749.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00088.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF03705.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00088.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/WEB01943.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00088.jpg",
+          "split_b": "test",
+          "path_b": "AoF07650.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00088.jpg",
+          "split_b": "test",
+          "path_b": "AoF07660.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00088.jpg",
+          "split_b": "test",
+          "path_b": "AoF07876.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00088.jpg",
+          "split_b": "test",
+          "path_b": "AoF07877.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00093.jpg",
+          "split_b": "test",
+          "path_b": "AoF06733.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00093.jpg",
+          "split_b": "test",
+          "path_b": "AoF06734.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00093.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00066.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00093.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00097.jpg",
+          "split_b": "test",
+          "path_b": "AoF06736.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00102.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF03740.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00102.jpg",
+          "split_b": "test",
+          "path_b": "AoF06738.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00102.jpg",
+          "split_b": "test",
+          "path_b": "AoF06741.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00102.jpg",
+          "split_b": "test",
+          "path_b": "AoF06749.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00102.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF03705.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00102.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/WEB01943.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00102.jpg",
+          "split_b": "test",
+          "path_b": "AoF07650.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00102.jpg",
+          "split_b": "test",
+          "path_b": "AoF07660.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00102.jpg",
+          "split_b": "test",
+          "path_b": "AoF07876.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00102.jpg",
+          "split_b": "test",
+          "path_b": "AoF07877.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00103.jpg",
+          "split_b": "test",
+          "path_b": "AoF07706.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00103.jpg",
+          "split_b": "test",
+          "path_b": "AoF06739.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00105.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00106.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00105.jpg",
+          "split_b": "test",
+          "path_b": "AoF06744.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00105.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00122.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00107.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00106.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00107.jpg",
+          "split_b": "test",
+          "path_b": "AoF06744.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00107.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00122.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00108.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF03740.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00108.jpg",
+          "split_b": "test",
+          "path_b": "AoF06738.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00108.jpg",
+          "split_b": "test",
+          "path_b": "AoF06741.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00108.jpg",
+          "split_b": "test",
+          "path_b": "AoF06749.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00108.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF03705.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00108.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/WEB01943.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00108.jpg",
+          "split_b": "test",
+          "path_b": "AoF07650.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00108.jpg",
+          "split_b": "test",
+          "path_b": "AoF07660.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00108.jpg",
+          "split_b": "test",
+          "path_b": "AoF07876.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00108.jpg",
+          "split_b": "test",
+          "path_b": "AoF07877.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00109.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00076.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00109.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00077.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00109.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00109.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00169.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00109.jpg",
+          "split_b": "test",
+          "path_b": "AoF06733.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00109.jpg",
+          "split_b": "test",
+          "path_b": "AoF06734.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00118.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00076.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00118.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00077.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00118.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00118.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00169.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00118.jpg",
+          "split_b": "test",
+          "path_b": "AoF06733.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00118.jpg",
+          "split_b": "test",
+          "path_b": "AoF06734.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00126.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00126.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00169.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00126.jpg",
+          "split_b": "test",
+          "path_b": "AoF06734.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00129.jpg",
+          "split_b": "test",
+          "path_b": "AoF06747.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00129.jpg",
+          "split_b": "test",
+          "path_b": "AoF06748.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00131.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF03740.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00131.jpg",
+          "split_b": "test",
+          "path_b": "AoF06738.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00131.jpg",
+          "split_b": "test",
+          "path_b": "AoF06741.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00131.jpg",
+          "split_b": "test",
+          "path_b": "AoF06749.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00131.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF03705.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00131.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/WEB01943.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00131.jpg",
+          "split_b": "test",
+          "path_b": "AoF07650.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00131.jpg",
+          "split_b": "test",
+          "path_b": "AoF07660.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00131.jpg",
+          "split_b": "test",
+          "path_b": "AoF07876.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00131.jpg",
+          "split_b": "test",
+          "path_b": "AoF07877.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00133.jpg",
+          "split_b": "test",
+          "path_b": "AoF06750.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00134.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00134.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00169.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00134.jpg",
+          "split_b": "test",
+          "path_b": "AoF06734.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00140.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00057.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00140.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00101.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00140.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00169.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00141.jpg",
+          "split_b": "val",
+          "path_b": "datasets/dfire_author_linked_kaggle_v1/data/val/images/AoF00138.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00144.jpg",
+          "split_b": "test",
+          "path_b": "AoF06753.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00144.jpg",
+          "split_b": "test",
+          "path_b": "AoF06754.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00144.jpg",
+          "split_b": "test",
+          "path_b": "AoF06755.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00144.jpg",
+          "split_b": "test",
+          "path_b": "AoF06756.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00144.jpg",
+          "split_b": "test",
+          "path_b": "AoF06758.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00144.jpg",
+          "split_b": "test",
+          "path_b": "AoF06776.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00144.jpg",
+          "split_b": "test",
+          "path_b": "AoF06777.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00144.jpg",
+          "split_b": "test",
+          "path_b": "AoF06779.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00144.jpg",
+          "split_b": "test",
+          "path_b": "AoF06780.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00144.jpg",
+          "split_b": "test",
+          "path_b": "AoF06781.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00144.jpg",
+          "split_b": "test",
+          "path_b": "AoF06783.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00144.jpg",
+          "split_b": "test",
+          "path_b": "AoF06785.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00144.jpg",
+          "split_b": "test",
+          "path_b": "AoF06790.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00145.jpg",
+          "split_b": "test",
+          "path_b": "AoF06763.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00146.jpg",
+          "split_b": "test",
+          "path_b": "AoF06760.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00146.jpg",
+          "split_b": "test",
+          "path_b": "AoF06762.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00146.jpg",
+          "split_b": "test",
+          "path_b": "AoF06763.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00146.jpg",
+          "split_b": "test",
+          "path_b": "AoF06765.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00146.jpg",
+          "split_b": "test",
+          "path_b": "AoF06775.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00147.jpg",
+          "split_b": "test",
+          "path_b": "AoF06760.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00147.jpg",
+          "split_b": "test",
+          "path_b": "AoF06762.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00147.jpg",
+          "split_b": "test",
+          "path_b": "AoF06763.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00147.jpg",
+          "split_b": "test",
+          "path_b": "AoF06775.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00148.jpg",
+          "split_b": "test",
+          "path_b": "AoF06753.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00148.jpg",
+          "split_b": "test",
+          "path_b": "AoF06754.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00148.jpg",
+          "split_b": "test",
+          "path_b": "AoF06755.jpg",
+          "dhash_distance": 0,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00148.jpg",
+          "split_b": "test",
+          "path_b": "AoF06756.jpg",
+          "dhash_distance": 2,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00148.jpg",
+          "split_b": "test",
+          "path_b": "AoF06758.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00148.jpg",
+          "split_b": "test",
+          "path_b": "AoF06776.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00148.jpg",
+          "split_b": "test",
+          "path_b": "AoF06777.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        },
+        {
+          "split_a": "train",
+          "path_a": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00148.jpg",
+          "split_b": "test",
+          "path_b": "AoF06779.jpg",
+          "dhash_distance": 1,
+          "status": "PENDING_HUMAN_REVIEW"
+        }
+      ],
+      "status": "PENDING_HUMAN_REVIEW",
       "firesmokelabeler_quarantine_proposal": "175 frames (110 train posVideo7.876* + 65 val testpos03.819*) isolated for future VN/FireSmokeLabeler revision"
     },
     "provenance_scope": "D-Fire static/linked frames; VN & FireSmokeLabeler excluded from training cohort"
@@ -263,7 +1883,7 @@
     "total_checkpoints": 312,
     "estimated_disk_gb": 5.46,
     "target_drive": "D:",
-    "free_disk_gb": 127.86,
+    "free_disk_gb": 127.85,
     "disk_sufficient": true,
     "historical_pilot_reference": {
       "status": "PILOT_ARTIFACT_NOT_RECOVERABLE",
@@ -285,6 +1905,9 @@
     },
     "pip_check_exit_code": 0,
     "pip_check_output": "No broken requirements found.",
+    "env_lock_path": "D:\\workspace\\DACN_NCKH_opt_v2\\configs\\training\\training_env_lock.txt",
+    "env_lock_sha256": "2b630827974553f29b0d338c0791893ecc58e15b8695557cecd35189746a58e5",
+    "env_lock_status": "LOCKED_MATCH",
     "requirement_mismatches": [],
     "status": "PASS"
   },

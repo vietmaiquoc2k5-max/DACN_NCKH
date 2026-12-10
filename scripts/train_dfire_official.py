@@ -1,4 +1,4 @@
-"""Hardened launcher for official D-Fire 6-run baseline training matrix (V1.1).
+"""Hardened launcher for official D-Fire 6-run baseline training matrix (V1.2).
 
 By default, runs in ``--dry-run`` mode and NEVER invokes ``model.train()``,
 ``yolo train``, ``.backward()``, or ``optimizer.step()``.
@@ -10,6 +10,7 @@ import argparse
 import logging
 import os
 import re
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -24,6 +25,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.dfire_training_readiness import (
     atomic_write_json,
     collect_environment_readiness,
+    compute_effective_config_sha256,
     compute_file_sha256,
     estimate_matrix_resources,
     validate_training_config,
@@ -31,6 +33,7 @@ from src.dfire_training_readiness import (
     verify_execution_guard,
     verify_parent_checkpoint,
     verify_splits_and_leakage,
+    verify_ultralytics_args_compatibility,
 )
 
 logging.basicConfig(
@@ -45,6 +48,28 @@ _ENV_PATTERN = re.compile(r"\$\{([A-Za-z0-9_]+):-([^}]+)\}")
 def _expand_env_default(value: str) -> str:
     """Expand ``${VAR:-default}`` patterns using os.environ."""
     return _ENV_PATTERN.sub(lambda m: os.environ.get(m.group(1), m.group(2)), value)
+
+
+def _get_git_provenance(repo_root: Path = PROJECT_ROOT) -> dict[str, Any]:
+    """Collect current source SHA and working-tree status."""
+    head_proc = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    status_proc = subprocess.run(
+        ["git", "status", "--porcelain"],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return {
+        "source_sha": head_proc.stdout.strip() if head_proc.returncode == 0 else None,
+        "working_tree_clean": status_proc.returncode == 0 and not status_proc.stdout.strip(),
+    }
 
 
 def _build_matrix_plan(config: dict[str, Any]) -> list[dict[str, Any]]:
@@ -83,10 +108,17 @@ def _build_matrix_plan(config: dict[str, Any]) -> list[dict[str, Any]]:
     return plan
 
 
-def run_preflight(config_path: Path, verify_decode: bool = True) -> dict[str, Any]:
+def run_preflight(
+    config_path: Path,
+    verify_decode: bool = True,
+    screen_near_duplicates: bool = True,
+    near_dup_queue_output: Path | None = None,
+) -> dict[str, Any]:
     """Execute full fail-closed preflight across config, dataset, test, splits, parents, and env."""
     config_sha = compute_file_sha256(config_path)
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    effective_config_sha = compute_effective_config_sha256(config)
+    git_prov = _get_git_provenance()
 
     manifest_path = (PROJECT_ROOT / config["manifest_path"]).resolve()
     reserved_test_manifest_path = (
@@ -94,11 +126,17 @@ def run_preflight(config_path: Path, verify_decode: bool = True) -> dict[str, An
         if config.get("reserved_test_manifest_path")
         else None
     )
+    env_lock_path = (
+        (PROJECT_ROOT / config["env_lock_path"]).resolve()
+        if config.get("env_lock_path")
+        else None
+    )
     dataset_root = Path(_expand_env_default(str(config["dataset_root"])))
     reserved_test_dir = Path(_expand_env_default(str(config["reserved_test_dir"])))
     artifacts_root = Path(_expand_env_default(str(config["artifacts_root"])))
 
     config_val = validate_training_config(config, artifacts_root=artifacts_root)
+    args_compat = verify_ultralytics_args_compatibility(config)
 
     dataset_res = verify_dfire_dataset_integrity(
         manifest_path=manifest_path,
@@ -116,7 +154,13 @@ def run_preflight(config_path: Path, verify_decode: bool = True) -> dict[str, An
         expected_reserved_test_count=int(config.get("expected_reserved_test_count", 4306)),
         reserved_test_manifest_path=reserved_test_manifest_path,
         expected_reserved_test_manifest_sha256=config.get("expected_reserved_test_manifest_sha256"),
+        screen_near_duplicates=screen_near_duplicates,
     )
+    if (
+        near_dup_queue_output is not None
+        and split_res.get("near_duplicate_screening", {}).get("pending_human_review_count", 0) > 0
+    ):
+        atomic_write_json(near_dup_queue_output, split_res["near_duplicate_screening"])
 
     parent_results: dict[str, Any] = {}
     for model_key, model_spec in config.get("models", {}).items():
@@ -136,32 +180,55 @@ def run_preflight(config_path: Path, verify_decode: bool = True) -> dict[str, An
     )
 
     env_res = collect_environment_readiness(
-        requirements_training_path=PROJECT_ROOT / "requirements-training.txt"
+        requirements_training_path=PROJECT_ROOT / "requirements-training.txt",
+        env_lock_path=env_lock_path,
     )
 
     parents_ok = bool(parent_results) and all(
         res.get("status") == "VERIFIED_OFFICIAL_PARENT"
         for res in parent_results.values()
     )
+    near_dup_ok = bool(split_res.get("near_duplicate_screening", {}).get("executed")) and (
+        int(split_res.get("near_duplicate_screening", {}).get("pending_human_review_count", 0)) == 0
+    )
     preflight_passed = (
         verify_decode
         and config_val["status"] == "PASS"
+        and args_compat["status"] == "PASS"
         and dataset_summary["status"] == "PASS"
         and split_res["status"] == "PASS"
+        and near_dup_ok
         and parents_ok
         and env_res["status"] == "PASS"
         and bool(env_res.get("cuda", {}).get("available"))
         and bool(resources.get("disk_sufficient"))
     )
 
+    if dataset_summary["status"] != "PASS":
+        readiness_status = "BLOCKED_DATASET_HASH_MISMATCH"
+    elif not near_dup_ok:
+        readiness_status = "BLOCKED_NEAR_DUPLICATE_REVIEW"
+    elif preflight_passed:
+        readiness_status = "READY_AWAITING_APPROVAL"
+    else:
+        readiness_status = "BLOCKED_PREFLIGHT"
+
     return {
-        "schema_version": "1.1.0",
+        "schema_version": "1.2.0",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "source_provenance": git_prov,
         "config_path": str(config_path),
         "config_sha256": config_sha,
+        "effective_config_sha256": effective_config_sha,
+        "artifacts_root": str(artifacts_root).replace("\\", "/"),
         "official_preflight_mode": "OFFICIAL" if verify_decode else "DIAGNOSTIC_ONLY",
         "preflight_passed": preflight_passed,
+        "training_readiness_status": readiness_status,
+        "infrastructure_status": "INFRASTRUCTURE_READY",
+        "trainer_execution_status": "TRAINER_EXECUTION_NOT_VERIFIED",
+        "approval_status": "AWAITING_USER_APPROVAL",
         "config_validation": config_val,
+        "ultralytics_args_compatibility": args_compat,
         "dataset_integrity": dataset_summary,
         "split_and_leakage": split_res,
         "parent_checkpoints": parent_results,
@@ -211,6 +278,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Optional path to write JSON readiness receipt atomically.",
     )
     parser.add_argument(
+        "--near-dup-output",
+        type=Path,
+        default=PROJECT_ROOT / "deliverables" / "week8" / "validation" / "DFIRE_NEAR_DUPLICATE_REVIEW_QUEUE.json",
+        help="Path to save pending near-duplicate candidates if any are detected.",
+    )
+    parser.add_argument(
         "--skip-image-decode",
         action="store_true",
         help="Diagnostic mode only: skip cv2.imread decode check (cannot pass official preflight).",
@@ -227,14 +300,30 @@ def main(argv: list[str] | None = None) -> int:
         args.dry_run = True
 
     preflight_report = run_preflight(
-        args.config.resolve(), verify_decode=not args.skip_image_decode
+        args.config.resolve(),
+        verify_decode=not args.skip_image_decode,
+        near_dup_queue_output=args.near_dup_output,
     )
+    parent_shas = {
+        k: v.get("sha256", "")
+        for k, v in preflight_report.get("parent_checkpoints", {}).items()
+    }
     guard = verify_execution_guard(
         execute=args.execute,
         approval_path=args.approval,
         preflight_passed=preflight_report["preflight_passed"],
         expected_config_sha256=preflight_report["config_sha256"],
+        expected_effective_config_sha256=preflight_report["effective_config_sha256"],
         expected_manifest_sha256=preflight_report["dataset_integrity"].get("manifest_sha256"),
+        expected_reserved_test_manifest_sha256=(
+            preflight_report.get("split_and_leakage", {})
+            .get("reserved_test_membership", {})
+            .get("manifest_sha256")
+        ),
+        expected_parent_sha256=parent_shas,
+        expected_source_sha=preflight_report.get("source_provenance", {}).get("source_sha"),
+        expected_env_lock_sha256=preflight_report.get("environment_readiness", {}).get("env_lock_sha256"),
+        expected_artifacts_root=preflight_report.get("artifacts_root"),
     )
     preflight_report["execution_guard"] = guard
     preflight_report["training_executed"] = False
@@ -245,9 +334,10 @@ def main(argv: list[str] | None = None) -> int:
         LOGGER.info("Wrote readiness receipt to %s", args.output)
 
     LOGGER.info(
-        "Mode=%s | Preflight=%s | GuardMode=%s | Reason=%s | Runs=%d",
+        "Mode=%s | Preflight=%s | Readiness=%s | GuardMode=%s | Reason=%s | Runs=%d",
         preflight_report["official_preflight_mode"],
         preflight_report["preflight_passed"],
+        preflight_report["training_readiness_status"],
         guard["mode"],
         guard.get("reason", "OK"),
         len(preflight_report["planned_matrix"]),
@@ -258,7 +348,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if args.execute and guard["authorized"]:
         LOGGER.error(
-            "Execution guard passed, but training invocation is disabled in V1.1 readiness."
+            "Execution guard passed, but training invocation is disabled in V1.2 readiness."
         )
         return 3
     if not preflight_report["preflight_passed"]:

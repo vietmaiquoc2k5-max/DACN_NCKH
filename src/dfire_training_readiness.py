@@ -1,10 +1,11 @@
-"""Hardened D-Fire training readiness, preflight, and artifact management (V1.1).
+"""Hardened D-Fire training readiness, preflight, and artifact management (V1.2).
 
 Implements fail-closed dataset integrity verification, manifest SHA lock,
-Reserved Test membership verification, split/leakage & near-duplicate
-screening, official parent checkpoint provenance validation, persistent run
-storage layout, fail-closed execution guard, resource estimation, resume
-state validation, and protocol-compliant seed-metric aggregation.
+immutable isolated training working-copy preparation, Reserved Test membership
+verification, LSH near-duplicate screening, official parent checkpoint
+provenance validation, persistent run storage layout, full-binding execution
+guard, drift detection, environment lock parity, resume validation, and
+protocol-compliant seed-metric aggregation.
 
 NOTE: This module never invokes ``model.train()``, ``yolo train``,
 ``.backward()``, or ``optimizer.step()``.
@@ -22,6 +23,7 @@ import shutil
 import subprocess
 import sys
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -107,6 +109,12 @@ def compute_file_sha256(path: Path, chunk_size: int = 1024 * 1024) -> str:
     return digest.hexdigest()
 
 
+def compute_effective_config_sha256(config: Mapping[str, Any]) -> str:
+    """Compute deterministic SHA-256 of canonicalized effective config."""
+    canonical = json.dumps(config, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 def atomic_write_json(path: Path, payload: Any) -> None:
     """Write JSON atomically via unique temporary file and os.replace."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -161,6 +169,135 @@ def _compute_dhash(image_path: Path) -> int | None:
     return bits
 
 
+def verify_working_copy_isolation(
+    working_copy_root: Path,
+    relative_paths: Sequence[str],
+) -> dict[str, Any]:
+    """Verify working copy files are physical copies (no symlinks or hardlinks)."""
+    violations: list[dict[str, str]] = []
+    checked = 0
+    for rel in relative_paths:
+        target = _resolve_under_root(working_copy_root, rel)
+        if target is None or not target.exists():
+            violations.append({"relative_path": rel, "reason": "WORKING_COPY_FILE_MISSING"})
+            continue
+        checked += 1
+        if target.is_symlink():
+            violations.append({"relative_path": rel, "reason": "UNSAFE_SYMLINK_REJECTED"})
+            continue
+        st = target.stat()
+        if st.st_nlink > 1:
+            violations.append({"relative_path": rel, "reason": "UNSAFE_HARDLINK_REJECTED"})
+    return {
+        "status": "PASS" if not violations else "FAIL",
+        "checked_files": checked,
+        "violation_count": len(violations),
+        "violations": violations[:50],
+    }
+
+
+def prepare_isolated_training_working_copy(
+    source_dataset_root: Path,
+    working_copy_root: Path,
+    relative_paths: Sequence[str],
+) -> dict[str, Any]:
+    """Create an isolated physical working copy so trainer never mutates source data."""
+    if source_dataset_root.resolve() == working_copy_root.resolve():
+        raise ValueError("working_copy_root must be distinct from source_dataset_root")
+    working_copy_root.mkdir(parents=True, exist_ok=True)
+    copied = 0
+    for rel in relative_paths:
+        src = _resolve_under_root(source_dataset_root, rel)
+        dst = _resolve_under_root(working_copy_root, rel)
+        if src is None or dst is None or not src.is_file():
+            raise FileNotFoundError(f"Cannot copy missing or invalid path: {rel}")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+        copied += 1
+    iso = verify_working_copy_isolation(working_copy_root, relative_paths)
+    if iso["status"] != "PASS":
+        raise RuntimeError(f"Working copy isolation failed: {iso['violations']}")
+    return {
+        "status": "PASS",
+        "copied_files": copied,
+        "working_copy_root": str(working_copy_root),
+        "isolation": iso,
+    }
+
+
+def screen_cross_split_near_duplicates(
+    split_image_paths: Mapping[str, Sequence[tuple[str, Path]]],
+    max_hamming_distance: int = 2,
+    max_candidates_recorded: int = 200,
+) -> dict[str, Any]:
+    """Screen cross-split near-duplicates via 64-bit dHash + 4x16-bit LSH bands."""
+    items: list[tuple[str, str, Path]] = []
+    for split, entries in split_image_paths.items():
+        for rel, path in entries:
+            items.append((split, rel, path))
+
+    def _hash_item(item: tuple[str, str, Path]) -> tuple[str, str, int | None]:
+        sp, rel, p = item
+        return sp, rel, _compute_dhash(p)
+
+    hashed: list[tuple[str, str, int]] = []
+    with ThreadPoolExecutor(max_workers=min(8, max(1, os.cpu_count() or 4))) as pool:
+        for sp, rel, dh in pool.map(_hash_item, items):
+            if dh is not None:
+                hashed.append((sp, rel, dh))
+
+    # Index into 4 bands of 16 bits each so Hamming <= 2 shares >= 2 bands (pigeonhole).
+    buckets: dict[tuple[int, int], list[int]] = {}
+    for idx, (_, _, dh) in enumerate(hashed):
+        for band in range(4):
+            key = (band, (dh >> (band * 16)) & 0xFFFF)
+            buckets.setdefault(key, []).append(idx)
+
+    seen_pairs: set[tuple[int, int]] = set()
+    candidates: list[dict[str, Any]] = []
+    total_candidates = 0
+
+    for idx_a, (sp_a, rel_a, dh_a) in enumerate(hashed):
+        cand_indices: set[int] = set()
+        for band in range(4):
+            key = (band, (dh_a >> (band * 16)) & 0xFFFF)
+            for idx_b in buckets.get(key, ()):
+                if idx_b > idx_a:
+                    cand_indices.add(idx_b)
+        for idx_b in cand_indices:
+            sp_b, rel_b, dh_b = hashed[idx_b]
+            if sp_a == sp_b:
+                continue
+            pair = (idx_a, idx_b)
+            if pair in seen_pairs:
+                continue
+            seen_pairs.add(pair)
+            dist = (dh_a ^ dh_b).bit_count()
+            if dist <= max_hamming_distance:
+                total_candidates += 1
+                if len(candidates) < max_candidates_recorded:
+                    candidates.append(
+                        {
+                            "split_a": sp_a,
+                            "path_a": rel_a,
+                            "split_b": sp_b,
+                            "path_b": rel_b,
+                            "dhash_distance": dist,
+                            "status": "PENDING_HUMAN_REVIEW",
+                        }
+                    )
+
+    return {
+        "executed": True,
+        "hashed_images": len(hashed),
+        "max_hamming_distance": max_hamming_distance,
+        "pending_human_review_count": total_candidates,
+        "recorded_candidates_count": len(candidates),
+        "candidates": candidates,
+        "status": "PASS" if total_candidates == 0 else "PENDING_HUMAN_REVIEW",
+    }
+
+
 def _validate_yolo_label_file(
     label_path: Path,
     valid_class_ids: frozenset[int] = VALID_CLASS_IDS,
@@ -212,11 +349,30 @@ def _validate_yolo_label_file(
     return True, None, len(lines)
 
 
+def verify_ultralytics_args_compatibility(config: Mapping[str, Any]) -> dict[str, Any]:
+    """Verify training & augmentation keys against installed Ultralytics DEFAULT_CFG."""
+    try:
+        from ultralytics.cfg import DEFAULT_CFG_DICT
+    except Exception as exc:
+        return {"status": "FAIL", "reason": f"ULTRALYTICS_IMPORT_ERROR: {exc}", "unknown_args": []}
+
+    hp = dict(config.get("training_hyperparameters", {}))
+    aug = dict(config.get("augmentation", {}))
+    hp.pop("seeds", None)
+    combined = {**hp, **aug}
+    unknown = sorted(k for k in combined if k not in DEFAULT_CFG_DICT)
+    return {
+        "status": "PASS" if not unknown else "FAIL",
+        "checked_args_count": len(combined),
+        "unknown_args": unknown,
+    }
+
+
 def validate_training_config(
     config: Mapping[str, Any],
     artifacts_root: Path | None = None,
 ) -> dict[str, Any]:
-    """Validate training configuration schema, types, and protocol ranges (Tasks 2 & 9)."""
+    """Validate training configuration schema, types, and protocol ranges."""
     errors: list[str] = []
     hp = config.get("training_hyperparameters")
     if not isinstance(hp, Mapping):
@@ -285,7 +441,7 @@ def verify_dfire_dataset_integrity(
     max_issues_recorded: int = 200,
     expected_manifest_sha256: str | None = None,
 ) -> dict[str, Any]:
-    """Perform fail-closed physical SHA-256 and manifest-lock checks (Tasks A & 3)."""
+    """Perform fail-closed physical SHA-256 and manifest-lock checks."""
     if not manifest_path.is_file():
         return {
             "status": "FAIL",
@@ -435,7 +591,7 @@ def verify_reserved_test_membership(
     dataset_root: Path,
     expected_manifest_sha256: str | None = None,
 ) -> dict[str, Any]:
-    """Verify Reserved Test exact filename membership and image/label SHA-256 (Task 4)."""
+    """Verify Reserved Test exact filename membership and image/label SHA-256."""
     if reserved_test_manifest_path is None or not reserved_test_manifest_path.is_file():
         return {
             "status": "BLOCKED_TEST_PROVENANCE",
@@ -541,17 +697,17 @@ def verify_splits_and_leakage(
     expected_reserved_test_count: int = 4306,
     reserved_test_manifest_path: Path | None = None,
     expected_reserved_test_manifest_sha256: str | None = None,
-    screen_near_duplicates: bool = False,
+    screen_near_duplicates: bool = True,
     dhash_max_distance: int = 2,
 ) -> dict[str, Any]:
-    """Verify split disjointness, Reserved Test membership, and near-duplicate screening (Tasks B, 4, 5)."""
+    """Verify split disjointness, Reserved Test membership, and near-duplicate screening."""
     manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
     rows = manifest_data.get("rows", [])
 
     split_shas: dict[str, dict[str, list[str]]] = {"train": {}, "val": {}, "test": {}}
     split_sources: dict[str, set[str]] = {"train": set(), "val": set()}
     split_scenes: dict[str, set[str]] = {"train": set(), "val": set()}
-    split_dhashes: dict[str, list[tuple[str, int]]] = {"train": [], "val": []}
+    split_img_paths: dict[str, list[tuple[str, Path]]] = {"train": [], "val": [], "test": []}
     unreadable_files: list[str] = []
 
     for row in rows:
@@ -565,14 +721,11 @@ def verify_splits_and_leakage(
             continue
         sha = compute_file_sha256(img_path)
         split_shas[split].setdefault(sha, []).append(img_rel)
+        split_img_paths[split].append((img_rel, img_path))
         if row.get("source_group_id"):
             split_sources[split].add(str(row["source_group_id"]))
         if row.get("scene_group_id"):
             split_scenes[split].add(str(row["scene_group_id"]))
-        if screen_near_duplicates:
-            dh = _compute_dhash(img_path)
-            if dh is not None:
-                split_dhashes[split].append((img_rel, dh))
 
     test_dir = reserved_test_dir or (dataset_root / "test" / "images")
     test_images: list[Path] = []
@@ -584,6 +737,7 @@ def verify_splits_and_leakage(
     for test_img in test_images:
         sha = compute_file_sha256(test_img)
         split_shas["test"].setdefault(sha, []).append(str(test_img.name))
+        split_img_paths["test"].append((str(test_img.name), test_img))
 
     if reserved_test_manifest_path is not None:
         test_membership = verify_reserved_test_membership(
@@ -611,23 +765,33 @@ def verify_splits_and_leakage(
     source_overlap = sorted(split_sources["train"] & split_sources["val"])
     scene_overlap = sorted(split_scenes["train"] & split_scenes["val"])
 
-    near_dup_candidates: list[dict[str, Any]] = []
     if screen_near_duplicates:
-        for t_rel, t_dh in split_dhashes["train"]:
-            for v_rel, v_dh in split_dhashes["val"]:
-                dist = (t_dh ^ v_dh).bit_count()
-                if dist <= dhash_max_distance:
-                    near_dup_candidates.append(
-                        {"train_path": t_rel, "val_path": v_rel, "dhash_distance": dist, "status": "PENDING_HUMAN_REVIEW"}
-                    )
+        near_dup = screen_cross_split_near_duplicates(
+            split_img_paths, max_hamming_distance=dhash_max_distance
+        )
+        near_dup["firesmokelabeler_quarantine_proposal"] = (
+            "175 frames (110 train posVideo7.876* + 65 val testpos03.819*) isolated for future VN/FireSmokeLabeler revision"
+        )
+    else:
+        near_dup = {
+            "executed": False,
+            "status": "NOT_RUN",
+            "pending_human_review_count": 0,
+            "candidates": [],
+            "firesmokelabeler_quarantine_proposal": (
+                "175 frames (110 train posVideo7.876* + 65 val testpos03.819*) isolated for future VN/FireSmokeLabeler revision"
+            ),
+        }
 
     intra_dups = {
         s: sum(len(paths) - 1 for paths in sha_map.values() if len(paths) > 1)
         for s, sha_map in split_shas.items()
     }
 
+    near_dup_ok = bool(near_dup.get("executed")) and int(near_dup.get("pending_human_review_count", 0)) == 0
     passed = (
         test_ok
+        and near_dup_ok
         and not unreadable_files
         and not train_val_overlap
         and not train_test_overlap
@@ -637,8 +801,26 @@ def verify_splits_and_leakage(
         and all(v == 0 for v in intra_dups.values())
     )
 
+    if not near_dup.get("executed"):
+        status_str = "BLOCKED_NEAR_DUPLICATE_NOT_RUN"
+    elif not (
+        test_ok
+        and not unreadable_files
+        and not train_val_overlap
+        and not train_test_overlap
+        and not val_test_overlap
+        and not source_overlap
+        and not scene_overlap
+        and all(v == 0 for v in intra_dups.values())
+    ):
+        status_str = "FAIL"
+    elif near_dup.get("pending_human_review_count", 0) > 0:
+        status_str = "PENDING_HUMAN_REVIEW"
+    else:
+        status_str = "PASS"
+
     return {
-        "status": "PASS" if passed else "FAIL",
+        "status": status_str,
         "reserved_test_dir": str(test_dir),
         "reserved_test_count": len(test_images),
         "expected_reserved_test_count": expected_reserved_test_count,
@@ -651,12 +833,7 @@ def verify_splits_and_leakage(
         "source_group_overlap": len(source_overlap),
         "scene_group_overlap": len(scene_overlap),
         "intra_split_duplicates": intra_dups,
-        "near_duplicate_screening": {
-            "executed": screen_near_duplicates,
-            "pending_human_review_count": len(near_dup_candidates),
-            "candidates": near_dup_candidates[:50],
-            "firesmokelabeler_quarantine_proposal": "175 frames (110 train posVideo7.876* + 65 val testpos03.819*) isolated for future VN/FireSmokeLabeler revision",
-        },
+        "near_duplicate_screening": near_dup,
         "provenance_scope": "D-Fire static/linked frames; VN & FireSmokeLabeler excluded from training cohort",
     }
 
@@ -666,7 +843,7 @@ def verify_parent_checkpoint(
     checkpoint_path: Path,
     provenance_registry: Mapping[str, Mapping[str, Any]] = OFFICIAL_PARENT_PROVENANCE,
 ) -> dict[str, Any]:
-    """Verify official parent checkpoint provenance, size, SHA-256, and head contract (Tasks D & 7)."""
+    """Verify official parent checkpoint provenance, size, SHA-256, and head contract."""
     key = model_key.lower().strip()
     if key not in provenance_registry:
         return {
@@ -728,7 +905,7 @@ def create_persistent_run_layout(
     artifacts_root: Path,
     run_id: str | None = None,
 ) -> dict[str, Path]:
-    """Create persistent run directory layout outside %TEMP% (Tasks E & 10)."""
+    """Create persistent run directory layout outside %TEMP%."""
     resolved_root = artifacts_root.resolve()
     temp_dir = Path(os.environ.get("TEMP", "") or os.environ.get("TMP", "") or "/tmp").resolve()
     try:
@@ -768,6 +945,7 @@ def verify_execution_guard(
     approval_path: Path | None,
     preflight_passed: bool,
     expected_config_sha256: str | None = None,
+    expected_effective_config_sha256: str | None = None,
     expected_manifest_sha256: str | None = None,
     expected_reserved_test_manifest_sha256: str | None = None,
     expected_parent_sha256: Mapping[str, str] | None = None,
@@ -775,7 +953,7 @@ def verify_execution_guard(
     expected_env_lock_sha256: str | None = None,
     expected_artifacts_root: str | None = None,
 ) -> dict[str, Any]:
-    """Fail-closed training execution guard with full provenance binding (Task 8)."""
+    """Fail-closed training execution guard requiring full expected bindings (Task 4)."""
     if not execute:
         return {
             "authorized": False,
@@ -784,6 +962,25 @@ def verify_execution_guard(
         }
     if not preflight_passed:
         return {"authorized": False, "mode": "BLOCKED", "reason": "PREFLIGHT_FAILED"}
+
+    expected_bindings = {
+        "CONFIG_SHA256": expected_config_sha256,
+        "EFFECTIVE_CONFIG_SHA256": expected_effective_config_sha256,
+        "MANIFEST_SHA256": expected_manifest_sha256,
+        "RESERVED_TEST_MANIFEST_SHA256": expected_reserved_test_manifest_sha256,
+        "PARENT_SHA256": expected_parent_sha256,
+        "TESTED_SOURCE_SHA": expected_source_sha,
+        "ENV_LOCK_SHA256": expected_env_lock_sha256,
+        "ARTIFACTS_ROOT": expected_artifacts_root,
+    }
+    for label, val in expected_bindings.items():
+        if not val:
+            return {
+                "authorized": False,
+                "mode": "BLOCKED",
+                "reason": f"MISSING_EXPECTED_BINDING_{label}",
+            }
+
     if approval_path is None or not approval_path.is_file():
         return {"authorized": False, "mode": "BLOCKED", "reason": "APPROVAL_FILE_MISSING"}
 
@@ -803,6 +1000,7 @@ def verify_execution_guard(
         "approved_at_utc",
         "human_approval_ref",
         "config_sha256",
+        "effective_config_sha256",
         "manifest_sha256",
         "reserved_test_manifest_sha256",
         "parent_sha256",
@@ -821,6 +1019,7 @@ def verify_execution_guard(
 
     checks = [
         ("CONFIG_SHA256", expected_config_sha256, approval.get("config_sha256")),
+        ("EFFECTIVE_CONFIG_SHA256", expected_effective_config_sha256, approval.get("effective_config_sha256")),
         ("MANIFEST_SHA256", expected_manifest_sha256, approval.get("manifest_sha256")),
         ("RESERVED_TEST_MANIFEST_SHA256", expected_reserved_test_manifest_sha256, approval.get("reserved_test_manifest_sha256")),
         ("TESTED_SOURCE_SHA", expected_source_sha, approval.get("tested_source_sha")),
@@ -828,10 +1027,10 @@ def verify_execution_guard(
         ("ARTIFACTS_ROOT", expected_artifacts_root, approval.get("artifacts_root")),
     ]
     for label, exp_val, act_val in checks:
-        if exp_val and str(act_val) != str(exp_val):
+        if str(act_val) != str(exp_val):
             return {"authorized": False, "mode": "BLOCKED", "reason": f"APPROVAL_{label}_MISMATCH"}
 
-    if expected_parent_sha256 and dict(approval.get("parent_sha256", {})) != dict(expected_parent_sha256):
+    if dict(approval.get("parent_sha256", {})) != dict(expected_parent_sha256 or {}):
         return {"authorized": False, "mode": "BLOCKED", "reason": "APPROVAL_PARENT_SHA256_MISMATCH"}
 
     return {
@@ -842,6 +1041,30 @@ def verify_execution_guard(
         "human_approval_ref": approval["human_approval_ref"],
         "scope": approval["scope"],
     }
+
+
+def verify_pre_execution_drift(
+    preflight_report: Mapping[str, Any],
+    config_path: Path,
+    manifest_path: Path,
+    reserved_test_manifest_path: Path | None = None,
+    env_lock_path: Path | None = None,
+) -> dict[str, Any]:
+    """Detect any file modification occurring between preflight and execution."""
+    drifts: list[str] = []
+    if compute_file_sha256(config_path) != preflight_report.get("config_sha256"):
+        drifts.append("CONFIG_SHA_DRIFT")
+    if compute_file_sha256(manifest_path) != preflight_report.get("dataset_integrity", {}).get("manifest_sha256"):
+        drifts.append("MANIFEST_SHA_DRIFT")
+    if reserved_test_manifest_path is not None:
+        exp_t = preflight_report.get("split_and_leakage", {}).get("reserved_test_membership", {}).get("manifest_sha256")
+        if exp_t and compute_file_sha256(reserved_test_manifest_path) != exp_t:
+            drifts.append("RESERVED_TEST_MANIFEST_SHA_DRIFT")
+    if env_lock_path is not None:
+        exp_e = preflight_report.get("environment_readiness", {}).get("env_lock_sha256")
+        if exp_e and compute_file_sha256(env_lock_path) != exp_e:
+            drifts.append("ENV_LOCK_SHA_DRIFT")
+    return {"drift_detected": bool(drifts), "drifts": drifts}
 
 
 def validate_resume_request(
@@ -856,7 +1079,7 @@ def validate_resume_request(
     total_epochs: int = 50,
     requested_state_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Validate whether an interrupted official run can safely resume (Task 10)."""
+    """Validate whether an interrupted official run can safely resume."""
     if artifacts_root is not None:
         runs_base = (artifacts_root.resolve() / "runs").resolve()
         try:
@@ -968,12 +1191,7 @@ def parse_ultralytics_results_csv(
     csv_path: Path,
     mt2_map50_threshold: float = 0.75,
 ) -> dict[str, Any]:
-    """Parse Ultralytics results.csv and select best epoch per protocol (Task 11).
-
-    Selection order: MT2 eligibility (mAP50 >= 0.75) -> min(recall_smoke, recall_fire)
-    desc -> mAP50-95 desc -> min(precision_smoke, precision_fire) desc -> epoch asc.
-    Rejects NaN/Inf values.
-    """
+    """Parse Ultralytics results.csv and select best epoch per protocol."""
     with csv_path.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
         rows = list(reader)
@@ -1041,7 +1259,7 @@ def aggregate_seed_metrics(
     seed_metrics: Sequence[Mapping[str, Any]],
     require_official_three_seeds: bool = False,
 ) -> dict[str, dict[str, Any]]:
-    """Aggregate mean and sample std (ddof=1) across unique seeds (Task 11)."""
+    """Aggregate mean and sample std (ddof=1) across unique seeds."""
     if not seed_metrics:
         raise ValueError("seed_metrics cannot be empty")
 
@@ -1081,8 +1299,10 @@ def aggregate_seed_metrics(
 def collect_environment_readiness(
     python_exe: str = sys.executable,
     requirements_training_path: Path | None = None,
+    env_lock_path: Path | None = None,
+    expected_env_lock_sha256: str | None = None,
 ) -> dict[str, Any]:
-    """Collect real Python/CUDA/pip check status without masking issues (Task 6)."""
+    """Collect real Python/CUDA/pip check & env-lock parity without masking issues."""
     pip_proc = subprocess.run(
         [python_exe, "-m", "pip", "check"],
         capture_output=True,
@@ -1109,6 +1329,40 @@ def collect_environment_readiness(
                 f"requirements-training.txt pins numpy<2.0.0, but active runtime has numpy=={np.__version__}"
             )
 
+    env_lock_sha: str | None = None
+    env_lock_status = "NOT_CHECKED"
+    if env_lock_path is not None:
+        if not env_lock_path.is_file():
+            env_lock_status = "LOCK_FILE_MISSING"
+            req_findings.append("ENV_LOCK_FILE_MISSING")
+        else:
+            env_lock_sha = compute_file_sha256(env_lock_path)
+            if expected_env_lock_sha256 and env_lock_sha != expected_env_lock_sha256:
+                env_lock_status = "LOCK_SHA_MISMATCH"
+                req_findings.append("ENV_LOCK_SHA256_MISMATCH")
+            else:
+                freeze_proc = subprocess.run(
+                    [python_exe, "-m", "pip", "freeze", "--all"],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                locked_lines = {
+                    ln.strip().lower()
+                    for ln in env_lock_path.read_text(encoding="utf-8-sig").splitlines()
+                    if ln.strip() and not ln.strip().startswith("#")
+                }
+                live_lines = {
+                    ln.strip().lower()
+                    for ln in freeze_proc.stdout.splitlines()
+                    if ln.strip() and not ln.strip().startswith("#")
+                }
+                if locked_lines != live_lines:
+                    env_lock_status = "LOCK_PACKAGE_MISMATCH"
+                    req_findings.append("ENV_LOCK_PACKAGE_MISMATCH")
+                else:
+                    env_lock_status = "LOCKED_MATCH"
+
     passed = pip_proc.returncode == 0 and not req_findings and bool(cuda_info.get("available"))
     return {
         "python_version": platform.python_version(),
@@ -1117,6 +1371,9 @@ def collect_environment_readiness(
         "cuda": cuda_info,
         "pip_check_exit_code": pip_proc.returncode,
         "pip_check_output": (pip_proc.stdout or pip_proc.stderr).strip(),
+        "env_lock_path": str(env_lock_path) if env_lock_path else None,
+        "env_lock_sha256": env_lock_sha,
+        "env_lock_status": env_lock_status,
         "requirement_mismatches": req_findings,
         "status": "PASS" if passed else "FAIL",
     }
