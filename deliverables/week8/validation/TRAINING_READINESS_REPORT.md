@@ -1,30 +1,28 @@
-# FireWatch D-Fire Training Readiness & Preflight Hardening V1.2 Report
+# FireWatch D-Fire Training Readiness & Preflight Hardening V1.3 Report
 
 **Date (UTC):** 2026-12-10
 **Branch:** `optimization/firewatch-v2`
-**Base Source SHA:** `e930c5100546293d1c0e7b7d5ff35bd2990710f0`
+**Frozen Tested Source SHA:** `a613cad5d024bd7ae4b02fe2689cdd26de021a32`
 **Training Authorized:** `FALSE` (`--dry-run` / `--preflight-only` only; `TRAINING_EXECUTED = FALSE`; `OFFICIAL_TRAINING_RUNS_STARTED = 0`)
 
 ---
 
-## 1. Executive Summary (V1.2 Final Closure)
+## 1. Executive Summary (V1.3 Dataset Final Closure)
 
-- **26 JPEG Cases (Task 1):** Rendered 26 bbox preview images locally to `D:\workspace\FIREWATCH_TRAINING_ARTIFACTS\jpeg_26_review_previews\` and created [DFIRE_26_JPEG_REVIEW_QUEUE.csv](file:///d:/workspace/DACN_NCKH_opt_v2/deliverables/week8/validation/DFIRE_26_JPEG_REVIEW_QUEUE.csv) (`PENDING_HUMAN_REVIEW`, `pixel_equivalence_before_after=UNVERIFIABLE_NO_ORIGINAL_ARCHIVE`). `clean_dfire_manifest.json` (`8ff32812...`) remains untouched and `clean_dfire_manifest_v1_1_proposed.json` (`3399e3cc...`) awaits user decision.
-- **Immutable Dataset & Working Copy Isolation (Task 2):** Implemented `prepare_isolated_training_working_copy` and `verify_working_copy_isolation` in [src/dfire_training_readiness.py](file:///d:/workspace/DACN_NCKH_opt_v2/src/dfire_training_readiness.py) (physical `shutil.copy2` copies only; rejects symlinks and hardlinks `st_nlink > 1`; `labels.cache` confined to working copy).
-- **Near-Duplicate LSH Screening (Task 3):** Executed real 64-bit dHash + 4×16-bit LSH band screening across all `19,262` D-Fire images (`train`, `val`, `test`). Detected `23,587` cross-split candidate pairs (`dHash <= 2`, e.g., video/burst frames in D-Fire) and recorded them as `PENDING_HUMAN_REVIEW` in [DFIRE_NEAR_DUPLICATE_REVIEW_QUEUE.json](file:///d:/workspace/DACN_NCKH_opt_v2/deliverables/week8/validation/DFIRE_NEAR_DUPLICATE_REVIEW_QUEUE.json) without auto-marking `DISTINCT`.
-- **Complete Approval Guard & Drift Detection (Task 4):** [scripts/train_dfire_official.py](file:///d:/workspace/DACN_NCKH_opt_v2/scripts/train_dfire_official.py) now binds all expected SHAs (`config_sha256`, `effective_config_sha256`, `manifest_sha256`, `reserved_test_manifest_sha256`, `parent_sha256`, `tested_source_sha`, `env_lock_sha256`, `artifacts_root`, `human_approval_ref`, `scope`) and `verify_pre_execution_drift` detects post-preflight mutations.
-- **Environment Lock & Ultralytics 8.4.19 Args (Task 5):** Verified `33/33` hyperparameters & augmentations against `ultralytics.cfg.DEFAULT_CFG_DICT` (`0` unknown), `pip check` exit `0`, `env_lock_status=LOCKED_MATCH`, CUDA `available=True`.
-- **Separated Statuses (Task 6):** `infrastructure_status=INFRASTRUCTURE_READY`, `trainer_execution_status=TRAINER_EXECUTION_NOT_VERIFIED`, `approval_status=AWAITING_USER_APPROVAL`, `training_readiness_status=BLOCKED_DATASET_HASH_MISMATCH`.
+- **Complete Near-Duplicate Inventory & Clustering (Tasks 1–3):** Screened all `19,262` D-Fire images (`12,409` train, `2,547` val, `4,306` test) with `0` decode failures (`hashed_images=19262`). Exported all `23,587` cross-split pairs (`dHash <= 2`) to local CSV `D:\workspace\FIREWATCH_TRAINING_ARTIFACTS\near_duplicate_inventory\dfire_near_duplicate_inventory.csv` (SHA-256 `980698d64d624ee45b6e99a84f282607057aeb1141378c6b29b169461ee33f78`). Connected-component clustering condensed the `23,587` pairs into **`790` components** (`largest_component_size=486`; `size_2=285`, `size_3_5=296`, `size_6_20=171`, `size_21_100=33`, `size_gt_100=5`), affecting `5,875` unique images (`3,394` train, `752` val, `1,729` test; `5,663` train-val pairs, `15,522` train-test pairs, `2,402` val-test pairs). Summary saved in [DFIRE_NEAR_DUPLICATE_CLUSTER_SUMMARY.json](file:///d:/workspace/DACN_NCKH_opt_v2/deliverables/week8/validation/DFIRE_NEAR_DUPLICATE_CLUSTER_SUMMARY.json).
+- **26 JPEG Review Status (Task 4):** Remains `PENDING_HUMAN_REVIEW` in [DFIRE_26_JPEG_REVIEW_QUEUE.csv](file:///d:/workspace/DACN_NCKH_opt_v2/deliverables/week8/validation/DFIRE_26_JPEG_REVIEW_QUEUE.csv) (`pixel_equivalence_before_after=UNVERIFIABLE_NO_ORIGINAL_ARCHIVE`); `clean_dfire_manifest.json` (`8ff32812...`) untouched and `clean_dfire_manifest_v1_1_proposed.json` (`3399e3cc...`) remains `PROPOSED_AWAITING_APPROVAL`.
+- **Working-Copy Integration & Disk Budget (Task 5):** `prepare_isolated_training_working_copy` rejects overwriting non-empty directories, `build_working_copy_dataset_yaml` restricts `data.yaml` to working-copy `train/images` & `val/images` (excluding Reserved Test), and `estimate_matrix_resources` budgets `2.0 GiB` for the isolated working copy (`7.46 GiB` total vs `133.34 GiB` free on `D:`).
+- **Complete Drift Guard (Task 6):** `verify_pre_execution_drift` is wired into `scripts/train_dfire_official.py` and verified `drift_detected=False` on clean frozen source `a613cad5d024bd7ae4b02fe2689cdd26de021a32`.
 
 ---
 
-## 2. Verification & Regression Summary
+## 2. Frozen-Source Verification & Regression Summary
 
 | Check | Result | Raw Evidence |
 | --- | --- | --- |
-| **Targeted Readiness Tests (`FIREWATCH_TRAINING_VENV`)** | `69 passed in 6.18s` (exit `0`) | [v12_targeted_tests.log](file:///d:/workspace/DACN_NCKH_opt_v2/deliverables/week8/validation/logs/v12_targeted_tests.log) |
-| **Broad Regression (`DACN_NCKH_week8_final\.venv`)** | `926 passed, 5 skipped, 4 deselected` (exit `0`) | [v12_broad_regression.log](file:///d:/workspace/DACN_NCKH_opt_v2/deliverables/week8/validation/logs/v12_broad_regression.log) |
-| **Real V1.2 Preflight (`--dry-run`, `OFFICIAL` mode)** | `preflight_passed=False` (`BLOCKED_DATASET_HASH_MISMATCH`, exit `1`) | [TRAINING_READINESS_RECEIPT.json](file:///d:/workspace/DACN_NCKH_opt_v2/deliverables/week8/validation/TRAINING_READINESS_RECEIPT.json) |
+| **Targeted Readiness Tests (`FIREWATCH_TRAINING_VENV`)** | `74 passed in 5.05s` (exit `0`) | [v13_targeted_tests.log](file:///d:/workspace/DACN_NCKH_opt_v2/deliverables/week8/validation/logs/v13_targeted_tests.log) |
+| **Broad Regression (`DACN_NCKH_week8_final\.venv`)** | `931 passed, 5 skipped, 4 deselected` (exit `0`) | [v13_broad_regression.log](file:///d:/workspace/DACN_NCKH_opt_v2/deliverables/week8/validation/logs/v13_broad_regression.log) |
+| **Official V1.3 Preflight (`--dry-run`, `OFFICIAL` mode)** | `preflight_passed=False` (`BLOCKED_DATASET_HASH_MISMATCH`, exit `1`) | [TRAINING_READINESS_RECEIPT.json](file:///d:/workspace/DACN_NCKH_opt_v2/deliverables/week8/validation/TRAINING_READINESS_RECEIPT.json) |
 | **`best.pt` Integrity** | `b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f` (unchanged) | Verified before & after |
 
 ---
@@ -32,4 +30,4 @@
 ## 3. Scientific Gate & Remaining Blockers
 
 - **Scientific Gate:** `BLOCKED` (`phase_3_eligible=false`, `OP=PROVISIONAL`, `MT5=PARTIAL`, `Telegram=DEFERRED_BY_USER`).
-- **Remaining Blockers:** (1) 26 `IMAGE_SHA256_MISMATCH` cases awaiting human review/manifest v1.1 approval; (2) 23,587 cross-split dHash near-duplicate candidates (`PENDING_HUMAN_REVIEW`); (3) Signed human approval JSON from `configs/training/dfire_approval_template.json`.
+- **Remaining Blockers:** (1) `26` `IMAGE_SHA256_MISMATCH` cases awaiting user decision; (2) `790` near-duplicate connected components (`23,587` cross-split pairs) `PENDING_HUMAN_REVIEW`; (3) Signed human approval JSON from `configs/training/dfire_approval_template.json`.
