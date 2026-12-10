@@ -1,0 +1,102 @@
+{
+  "head": "6e13ea0b16e7ef8944ec0d5448d33b1d0083ab78",
+  "main": "469992308dae646d37ae2036fb9741ec5338d02e",
+  "prior_bundle_sha256": "f6f61b31a3ef7ca20639a6e7eade9b423161f90fc5ddc64b22729f1bd807c653",
+  "prior_bundle_payloads_verified": 75,
+  "physical_source_sha_recheck": {
+    "MATCH": 136,
+    "NOT_FOUND": 31
+  },
+  "human_readiness": {
+    "READY_FOR_HUMAN_REVIEW": 46,
+    "HOLD_FRAME_MAPPING": 14
+  },
+  "positive_timing_holds": 3,
+  "negative_technical_statuses": {
+    "NORMAL_EOF": 1,
+    "UNKNOWN_EOF": 11,
+    "DECODE_ERROR": 1
+  },
+  "negative_technical_seconds": 35.1,
+  "catalog_current_human_verified": 0,
+  "confirmed_checkpoint_sha_matches": 5,
+  "export_checks": {
+    "m0_checkpoint": "MATCH",
+    "onnx": "MATCH",
+    "openvino_xml": "MATCH",
+    "openvino_bin": "MATCH",
+    "v5_raw_parity_tensors": "MATCH",
+    "ort_cuda_node_profile": "MATCH",
+    "ort_cuda_raw_outputs": "MATCH",
+    "tensorrt_init_log": "MATCH"
+  },
+  "benchmark_checks": {
+    "FireSmokeLabeler/videos/posVideo1.868.avi": "MATCH",
+    "FireSmokeLabeler/videos/posVideo2.871.avi": "MATCH",
+    "FireSmokeLabeler/videos/posVideo3.872.avi": "MATCH",
+    "FireSmokeLabeler/videos/posVideo4.873.avi": "MATCH",
+    "staged_profile_raw": "MATCH",
+    "app_cpu_raw": "MATCH",
+    "app_cuda:0_raw": "MATCH"
+  },
+  "mt4_pilot_input_sha_rechecks": [
+    {
+      "artifact": "handoff/week5/dataset_manifest.json",
+      "status": "MATCH",
+      "expected_sha256": "b72e210b29724943bf762b1b17bbdf0d06ee077a3630061e58c4b593f07d2864"
+    },
+    {
+      "artifact": "handoff/week5/protocol.json",
+      "status": "MATCH",
+      "expected_sha256": "42317372c1a622c7ba41c3c1d26ebab454f8b0ec85a606d6de9d5cf3701bdd47"
+    },
+    {
+      "artifact": "runs/benchmarks/week5_domain_adaptation/execution_20261116/baseline/baseline_receipt.json",
+      "status": "MATCH",
+      "expected_sha256": "a6456aaac00861befe7d060a2b182021791e245c41f7d8ec9afc05d5d33801ee"
+    },
+    {
+      "artifact": "runs/benchmarks/week5_domain_adaptation/gpu_training/run_full_finetune_seed42/training_receipt.json",
+      "status": "MATCH",
+      "expected_sha256": "d577d064f062a2de89cc32e7d7fd35e8e68404ac73d6ff1e4440bbf0349be228"
+    },
+    {
+      "artifact": "runs/benchmarks/week5_domain_adaptation/gpu_training/run_full_finetune_seed42/locked_inputs.json",
+      "status": "MATCH",
+      "expected_sha256": "3dca8a16e21ca6669729441dd3d31d2e82ebe442f86e7fd4efd3db14e60c79ef"
+    },
+    {
+      "artifact": "runs/benchmarks/week5_domain_adaptation/gpu_training/run_freeze_backbone_seed42/training_receipt.json",
+      "status": "MATCH",
+      "expected_sha256": "72d364ca3a47641c912ec8ef73d2db40caee0c84c94d352653c38bc56b47d40a"
+    },
+    {
+      "artifact": "runs/benchmarks/week5_domain_adaptation/gpu_training/run_freeze_backbone_seed42/locked_inputs.json",
+      "status": "MATCH",
+      "expected_sha256": "578fb059e79639cf4733f1f2444f629ff81a6b2f2670922fb9b49c9c64876775"
+    },
+    {
+      "artifact": "runs/benchmarks/week5_domain_adaptation/gpu_training/run_replay_20_percent_seed42/training_receipt.json",
+      "status": "MATCH",
+      "expected_sha256": "bcaf4663ec7843240b7155d0b1e5e834562f9b60b5df352b3786868da2031c0e"
+    },
+    {
+      "artifact": "runs/benchmarks/week5_domain_adaptation/gpu_training/run_replay_20_percent_seed42/locked_inputs.json",
+      "status": "MATCH",
+      "expected_sha256": "912ccb4a61176357fe50699a198f07bf4b3f208f112ee0d8732e6896c5e3b0f3"
+    }
+  ],
+  "ci_run": {
+    "id": 48491325950,
+    "head_sha": "6e13ea0b16e7ef8944ec0d5448d33b1d0083ab78",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/actions/runs/48491325950"
+  },
+  "targeted_exit": 0,
+  "scientific_gate_exit": 0,
+  "benchmark_four_stream_worst_fps": {
+    "cuda": 5.651595744677789,
+    "cpu": 1.5
+  }
+}

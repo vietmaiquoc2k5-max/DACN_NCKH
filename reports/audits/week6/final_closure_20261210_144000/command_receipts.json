@@ -1,0 +1,201 @@
+[
+  {
+    "label": "backend-environment",
+    "argv": [
+      "D:\\DACN_NCKH\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-c",
+      "import importlib.util,platform,shutil,cv2,torch,onnxruntime as ort,openvino as ov; print(platform.platform(),platform.python_version(),cv2.__version__,torch.__version__,torch.version.cuda,torch.backends.cudnn.version()); print('Default ORT',ort.__version__,ort.get_available_providers()); print('OpenVINO',ov.__version__,ov.Core().available_devices); print('TensorRT Python module',bool(importlib.util.find_spec('tensorrt')),'trtexec',bool(shutil.which('trtexec')))"
+    ],
+    "cwd": "D:\\DACN_NCKH",
+    "start_utc": "2026-12-10T07:42:58.007499+00:00",
+    "end_utc": "2026-12-10T07:43:10.127722+00:00",
+    "exit_code": 0,
+    "stdout": "logs/backend-environment.stdout.log",
+    "stderr": "logs/backend-environment.stderr.log",
+    "stdout_raw_sha256": "bcadcea66426f7aac83e756cb4425e0024731b380a389f20614bfa58b59f14b0",
+    "stdout_text": "Windows-10-10.0.26300-SP0 3.10.11 5.0.0 2.5.1+cu121 12.1 90100\nDefault ORT 1.20.1 ['AzureExecutionProvider', 'CPUExecutionProvider']\nOpenVINO 2024.6.0-17404-4c0f47d2335-releases/2024/6 ['CPU']\nTensorRT Python module False trtexec False\n",
+    "stderr_raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_text": ""
+  },
+  {
+    "label": "build-final-audit-package",
+    "argv": [
+      "D:\\DACN_NCKH\\.venv\\Scripts\\python.exe",
+      "-B",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000\\build_final_audit.py",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000"
+    ],
+    "cwd": "D:\\DACN_NCKH",
+    "start_utc": "2026-12-10T07:48:24.015890+00:00",
+    "end_utc": "2026-12-10T07:48:36.419653+00:00",
+    "exit_code": 1,
+    "stdout": "logs/build-final-audit-package.stdout.log",
+    "stderr": "logs/build-final-audit-package.stderr.log",
+    "stdout_raw_sha256": "676bc8bcb42c7154acb4234b2db8dba2a5f2c4f49ea2e9568d21c559d538dd73",
+    "stdout_text": "Git, P0 and MT2 tables written\n",
+    "stderr_raw_sha256": "ce65c4be6370071b98c0c83114982912131710c87d5e66b3b4425ac3364e331d",
+    "stderr_text": "Traceback (most recent call last):\n  File \"<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000\\build_final_audit.py\", line 284, in <module>\n    parity_row(\"ONNX Runtime CPU\",comp[\"onnxruntime_cpu_fp32\"],\"1.20.1\",\"V5 pinned ONNX and raw FP32 tensors\",\n  File \"<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000\\build_final_audit.py\", line 275, in parity_row\n    \"checkpoint_sha256\":m0sha,\"input_tensor_sha256\":raw_export[\"parity_input_tensor_sha256\"],\nKeyError: 'parity_input_tensor_sha256'\n"
+  },
+  {
+    "label": "build-final-audit-resume",
+    "argv": [
+      "D:\\DACN_NCKH\\.venv\\Scripts\\python.exe",
+      "-B",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000\\build_final_audit.py",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000"
+    ],
+    "cwd": "D:\\DACN_NCKH",
+    "start_utc": "2026-12-10T07:48:00.757751+00:00",
+    "end_utc": "2026-12-10T07:48:04.396101+00:00",
+    "exit_code": 1,
+    "stdout": "logs/build-final-audit-resume.stdout.log",
+    "stderr": "logs/build-final-audit-resume.stderr.log",
+    "stdout_raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_text": "",
+    "stderr_raw_sha256": "df63ecf4481687ef1ed2d4978e80e7d11b550a8e1732c9e78fb60de440bb8238",
+    "stderr_text": "Traceback (most recent call last):\n  File \"<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000\\build_final_audit.py\", line 79, in <module>\n    put(\"GIT_PREFLIGHT.md\",f\"\"\"# Git preflight — Week 6\n  File \"<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000\\build_final_audit.py\", line 44, in put\n    with (O/name).open(\"x\",encoding=\"utf-8\",newline=\"\\n\") as f:\n  File \"<USER_HOME>\\AppData\\Local\\Programs\\Python\\Python310\\lib\\pathlib.py\", line 1119, in open\n    return self._accessor.open(self, mode, buffering, encoding, errors,\nFileExistsError: [Errno 17] File exists: 'D:\\\\DACN_NCKH\\\\reports\\\\audits\\\\week6\\\\final_closure_20261210_144000\\\\GIT_PREFLIGHT.md'\n"
+  },
+  {
+    "label": "build-final-audit",
+    "argv": [
+      "D:\\DACN_NCKH\\.venv\\Scripts\\python.exe",
+      "-B",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000\\build_final_audit.py",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000"
+    ],
+    "cwd": "D:\\DACN_NCKH",
+    "start_utc": "2026-12-10T07:47:09.552194+00:00",
+    "end_utc": "2026-12-10T07:47:21.621759+00:00",
+    "exit_code": 1,
+    "stdout": "logs/build-final-audit.stdout.log",
+    "stderr": "logs/build-final-audit.stderr.log",
+    "stdout_raw_sha256": "676bc8bcb42c7154acb4234b2db8dba2a5f2c4f49ea2e9568d21c559d538dd73",
+    "stdout_text": "Git, P0 and MT2 tables written\n",
+    "stderr_raw_sha256": "aa3d3ff22df29dc37617abe296f8514a2c2c604d8b249fb52f6cca1b6d917255",
+    "stderr_text": "Traceback (most recent call last):\n  File \"<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000\\build_final_audit.py\", line 259, in <module>\n    \"v5_raw_parity_tensors\":known(V5/raw_export[\"raw_tensor_comparison\"][\"path\"],raw_export[\"raw_tensor_comparison\"][\"sha256\"]),\nKeyError: 'path'\n"
+  },
+  {
+    "label": "build-final-zip",
+    "argv": [
+      "D:\\DACN_NCKH\\.venv\\Scripts\\python.exe",
+      "-B",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000\\build_final_audit.py",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000"
+    ],
+    "cwd": "D:\\DACN_NCKH",
+    "start_utc": "2026-12-10T07:48:49.896226+00:00",
+    "end_utc": "2026-12-10T07:49:02.659064+00:00",
+    "exit_code": 1,
+    "stdout": "logs/build-final-zip.stdout.log",
+    "stderr": "logs/build-final-zip.stderr.log",
+    "stdout_raw_sha256": "676bc8bcb42c7154acb4234b2db8dba2a5f2c4f49ea2e9568d21c559d538dd73",
+    "stdout_text": "Git, P0 and MT2 tables written\n",
+    "stderr_raw_sha256": "b617eef92d6dd6baa8adbdfb1757ac3b24bc80fb6d28ead0d03e9d30ffbb21aa",
+    "stderr_text": "Traceback (most recent call last):\n  File \"<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000\\build_final_audit.py\", line 321, in <module>\n    bench.append(slim_bench(\"model_only\" if item[\"mode\"]==\"model_only\" else \"staged_local_file\",\nTypeError: slim_bench() missing 1 required positional argument: 'stage'\n"
+  },
+  {
+    "label": "dfire-screen",
+    "argv": [
+      "D:\\DACN_NCKH\\.venv\\Scripts\\python.exe",
+      "-B",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000\\screen_dfire.py"
+    ],
+    "cwd": "D:\\DACN_NCKH",
+    "start_utc": "2026-12-10T07:42:03.960291+00:00",
+    "end_utc": "2026-12-10T07:42:41.654599+00:00",
+    "exit_code": 0,
+    "stdout": "logs/dfire-screen.stdout.log",
+    "stderr": "logs/dfire-screen.stderr.log",
+    "stdout_raw_sha256": "84b5ffeb9a14779b5b887de9a1e614966ee6eeb416a05e28ef9cafc2bb7b9c25",
+    "stdout_text": "{\n  \"scope\": \"physical local D-Fire files, diagnostic only\",\n  \"method\": \"64-bit grayscale dHash, nearest candidate Hamming distance <= 3, differing SHA bytes\",\n  \"interpretation\": \"right-side flagged file counts for each pair, no claim of exact scene identity\",\n  \"counts\": {\n    \"train\": 17221,\n    \"val\": 4700,\n    \"test\": 2153\n  },\n  \"decode_failures\": {\n    \"train\": 0,\n    \"val\": 0,\n    \"test\": 0\n  },\n  \"split_inventory_sha256\": {\n    \"train\": \"598ad2c893465ad1c2cfd7c196d50b54c7a488ae4b92ef0c8eafa62a19888f87\",\n    \"val\": \"2e256398886ecabbe3a528b4c33d32b6136b891e1e86897be0d0ca39487380e3\",\n    \"test\": \"8eda4be9617040659d0610a4c003bc60edadfdb7e5551ef79659a668c4fc64e8\"\n  },\n  \"overlap\": [\n    {\n      \"splits\": [\n        \"train\",\n        \"val\"\n      ],\n      \"exact_distinct_sha_overlap\": 2547,\n      \"right_split_files_with_nonidentical_bytes_near_match\": 1851\n    },\n    {\n      \"splits\": [\n        \"train\",\n        \"test\"\n      ],\n      \"exact_distinct_sha_overlap\": 0,\n      \"right_split_files_with_nonidentical_bytes_near_match\": 978\n    },\n    {\n      \"splits\": [\n        \"val\",\n        \"test\"\n      ],\n      \"exact_distinct_sha_overlap\": 0,\n      \"right_split_files_with_nonidentical_bytes_near_match\": 750\n    }\n  ]\n}\n",
+    "stderr_raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_text": ""
+  },
+  {
+    "label": "git-start",
+    "argv": [
+      "git",
+      "status",
+      "--short",
+      "--branch",
+      "--untracked-files=all"
+    ],
+    "cwd": "D:\\DACN_NCKH",
+    "start_utc": "2026-12-10T07:40:40.342073+00:00",
+    "end_utc": "2026-12-10T07:40:43.143644+00:00",
+    "exit_code": 0,
+    "stdout": "logs/git-start.stdout.log",
+    "stderr": "logs/git-start.stderr.log",
+    "stdout_raw_sha256": "ae849ddc18bb4578c854c8306b37453e1c999a94d5be30900fe12730cd522dd4",
+    "stdout_text": "## fix/week6-eof-auditor-closure-20261208...origin/fix/week6-eof-auditor-closure-20261208\n",
+    "stderr_raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_text": ""
+  },
+  {
+    "label": "gpu-driver",
+    "argv": [
+      "nvidia-smi",
+      "--query-gpu=name,driver_version",
+      "--format=csv,noheader"
+    ],
+    "cwd": "D:\\DACN_NCKH",
+    "start_utc": "2026-12-10T07:43:10.387511+00:00",
+    "end_utc": "2026-12-10T07:43:10.485596+00:00",
+    "exit_code": 0,
+    "stdout": "logs/gpu-driver.stdout.log",
+    "stderr": "logs/gpu-driver.stderr.log",
+    "stdout_raw_sha256": "3b745e62e08c614a03d5a03fe660c8b66a3c1ede500d204c486b546e510c1990",
+    "stdout_text": "NVIDIA GeForce RTX 4050 Laptop GPU, 617.42\n",
+    "stderr_raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_text": ""
+  },
+  {
+    "label": "scientific-gate",
+    "argv": [
+      "D:\\DACN_NCKH\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-m",
+      "scripts.validate_week6_gate",
+      "--output-dir",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000\\gate"
+    ],
+    "cwd": "D:\\DACN_NCKH",
+    "start_utc": "2026-12-10T07:40:43.350377+00:00",
+    "end_utc": "2026-12-10T07:40:46.140333+00:00",
+    "exit_code": 0,
+    "stdout": "logs/scientific-gate.stdout.log",
+    "stderr": "logs/scientific-gate.stderr.log",
+    "stdout_raw_sha256": "dd66b602aa64549e443928062d4ea5d9e29104cc89a02c4154a53da51e57edec",
+    "stdout_text": "Validation Gate status: BLOCKED\n",
+    "stderr_raw_sha256": "64a9d7994ea6d31953b82e41a1801ffe34fe1cf6b09d1e79cb090e248e400c39",
+    "stderr_text": "2026-12-10 14:40:44,121 [INFO] validation_gate_auditor: Running full Validation Gate certification...\n2026-12-10 14:40:46,095 [INFO] validation_gate_auditor: Validation Gate evaluation completed. Verdict: BLOCKED (Phase 3 Eligible: False). Saved to <USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000\\gate\n"
+  },
+  {
+    "label": "targeted",
+    "argv": [
+      "D:\\DACN_NCKH\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-m",
+      "pytest",
+      "-q",
+      "-ra",
+      "-p",
+      "no:cacheprovider",
+      "--basetemp",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000\\pytest",
+      "tests/test_week6_m0_catalog_rebuild.py",
+      "tests/test_week6_gate_fail_closed.py"
+    ],
+    "cwd": "D:\\DACN_NCKH",
+    "start_utc": "2026-12-10T07:41:40.144218+00:00",
+    "end_utc": "2026-12-10T07:41:43.656777+00:00",
+    "exit_code": 0,
+    "stdout": "logs/targeted.stdout.log",
+    "stderr": "logs/targeted.stderr.log",
+    "stdout_raw_sha256": "6a7c508fc58418630a40b6de744f9d6a01c25620ed7f72bf6af8bb00c7c0b2f6",
+    "stdout_text": "......................                                                   [100%]\n22 passed in 2.13s\n",
+    "stderr_raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_text": ""
+  }
+]

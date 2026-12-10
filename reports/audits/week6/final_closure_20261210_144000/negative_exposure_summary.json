@@ -1,0 +1,29 @@
+{
+  "technical_eof_counts": {
+    "NORMAL_EOF": 1,
+    "UNKNOWN_EOF": 11,
+    "DECODE_ERROR": 1
+  },
+  "technical_seconds_for_review": 35.1,
+  "admissible_exposure_seconds": 0,
+  "required_seconds": 18000,
+  "FAR": "NOT_ESTIMABLE",
+  "phase_3_eligible": false,
+  "negative_human_verified": 0,
+  "strict_decode_run_reused": "20261210_133912",
+  "sha_rechecks": {
+    "VN_NEG_03": "MATCH",
+    "VN_NEG_42": "MATCH",
+    "VN_NEG_43": "MATCH",
+    "VN_NEG_44": "MATCH",
+    "VN_NEG_45": "MATCH",
+    "VN_NEG_46": "MATCH",
+    "VN_NEG_47": "MATCH",
+    "VN_NEG_48": "MATCH",
+    "VN_NEG_49": "MATCH",
+    "VN_NEG_50": "MATCH",
+    "VN_NEG_51": "MATCH",
+    "VN_NEG_52": "MATCH",
+    "VN_NEG_53": "MATCH"
+  }
+}
