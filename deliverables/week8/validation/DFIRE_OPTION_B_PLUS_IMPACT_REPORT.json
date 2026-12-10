@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-10T11:13:36.795855+00:00",
+  "cohort_manifest_path": "handoff\\week5\\manifests\\clean_dfire_manifest_option_b_plus.json",
+  "cohort_manifest_sha256": "75af6e54f05b7220da395fd715276f5d737377bb8e70104fe4e1b22c75989770",
+  "quarantine_ledger_path": "D:\\workspace\\FIREWATCH_TRAINING_ARTIFACTS\\quarantine\\dfire_option_b_plus_quarantine_ledger.csv",
+  "quarantine_ledger_sha256": "4fa6e4a00d7200c8d65fcd5407ab9c93e0885eb200ffa8558c2ce330dfc99441",
+  "counts": {
+    "train": 9325,
+    "val": 1790,
+    "reserved_test": 4306,
+    "quarantined_total": 3841,
+    "quarantined_cross_split_similarity_risk": 3815,
+    "quarantined_image_sha256_mismatch": 26
+  },
+  "distribution": {
+    "train": {
+      "images": 9325,
+      "smoke_bboxes": 5780,
+      "fire_bboxes": 7965,
+      "negative_images": 3811,
+      "prefixes": {
+        "AoF": 1578,
+        "PublicDataset": 668,
+        "WEB": 7079
+      }
+    },
+    "val": {
+      "images": 1790,
+      "smoke_bboxes": 1216,
+      "fire_bboxes": 1715,
+      "negative_images": 627,
+      "prefixes": {
+        "AoF": 177,
+        "PublicDataset": 150,
+        "WEB": 1463
+      }
+    }
+  },
+  "working_copy_storage": {
+    "exact_bytes": 1248404992,
+    "exact_gib": 1.163
+  }
+}
