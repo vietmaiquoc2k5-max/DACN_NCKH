@@ -17,3 +17,6 @@ runs/benchmarks/week4_acceptance_closure/**/*.csv -text whitespace=cr-at-eol
 runs/benchmarks/week5_domain_adaptation/**/*.json -text
 runs/benchmarks/week5_domain_adaptation/**/*.csv -text whitespace=cr-at-eol
 configs/research/week5_execution_protocol_v1.json -text
+# Preserve CRLF line endings verified by TestWeek6ExperimentProtocol::test_manifest_hashes_match on Linux checkouts.
+handoff/week5/dataset_manifest.json text eol=crlf
+data/negative_videos_manifest.json text eol=crlf

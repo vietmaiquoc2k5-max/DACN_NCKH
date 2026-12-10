@@ -1,56 +1,41 @@
-# WEEK 6 FINAL STATUS — `week6/technical-closure-20261208`
-
-> **TRẠNG THÁI CHUNG:** **DỪNG THAO TÁC GHI CODE THEO STOP CONDITION — CHỈ BÁO CÁO & CHỜ CHỈ THỊ**  
-> *(Người dùng đã phê duyệt checkout sang `week6/technical-closure-20261208` chỉ để commit/push bộ báo cáo đánh giá này; không thay đổi code/tests/GT/checkpoints và giữ nguyên 7 file `cc/*.crdownload`.)*
-
----
+# WEEK 6 FINAL STATUS — `week6/technical-closure-20261208` (V2 CLOSURE)
 
 ### A. Branch Safety
-- **Branch:** `week6/technical-closure-20261208` *(checkout theo phê duyệt người dùng từ `fix/week6-eof-auditor-closure-20261208` `639eb06a`)*
-- **HEAD trước khi tạo báo cáo:** `3c22e125d2786d1590feb8918c1c9d0e1740ff29`
-- **HEAD sau (khi chuẩn bị commit báo cáo):** Commit mới trên `week6/technical-closure-20261208` (chỉ chứa 8 báo cáo Week 6 + `ARTIFACT_SHA256SUMS.txt` trong thư mục con `reports/audits/week6/week6_technical_closure_eval_20261210T183940_3c22e125/`)
+- **Branch:** `week6/technical-closure-20261208`
+- **HEAD trước:** `70a2e95061e698d8353ce966ba4d4173efcc0aad`
+- **HEAD sau:** Commit V2 mới trực tiếp trên `week6/technical-closure-20261208` *(không tự push theo quy tắc Mục 3.9)*
 - **Có thao tác trên nhánh khác không:** **NO**
-- **Files changed (code/test/config/GT):** **0 files** (`cc/*.crdownload` giữ nguyên trạng)
+- **Files changed (code/test/config):** `scripts/audit_negative_video_technical_integrity.py`, `tests/test_negative_video_audit.py`, `src/camera_manager.py`, `tests/test_webcam_capture.py`, `tests/test_webcam_capture_regression.py`, `scripts/week6/run_export_parity_and_bench.py`, `tests/test_week6_export_parity_unit.py`, `.gitattributes`, `.github/workflows/ci.yml` (+ cập nhật 8 báo cáo Week 6 & `ARTIFACT_SHA256SUMS.txt`). Working tree giữ nguyên 7 tệp `cc/*.crdownload` tiền hữu chưa track.
 
-### B. Week 6 Assessment (`week6/technical-closure-20261208` @ `3c22e125`)
-- **Technical status:** **`PARTIAL`**
-- **Scientific acceptance:** **`BLOCKED`** (`phase_3_eligible = false`, `FAR = UNDEFINED`, `OP = PROVISIONAL`)
-- **Các tiêu chí `PASS`:** Ablation guard (`run_week6_ablation.py` từ chối `BLOCKED` Gate & `--split test`), ONNX CPU `1.20.1` & OpenVINO CPU `2024.6.0` parity (`48/48` frames, `42/42` dets, `IoU >= 0.999997`), `1,222` nhãn VN khung hình gốc (`>= 1,000`), `yolov8n` (3 seed) & `yolo11n` (2 seed) historical D-Fire test `>= 0.75`.
-- **Các tiêu chí `PARTIAL`:** EOF Auditor (`3c22e125` dừng ở `36e25c5b`, thiếu `43492525`+`68ed5b9d`), MT2 (`2/4` kiến trúc, thiếu `10` runs + B1 motion + B2 weights), Export (`ORT CUDA`, `OpenVINO GPU`, `TensorRT FP16` bị chặn môi trường trên `3c22e125`), Benchmark (M0 4-stream AVI CUDA `4.42–4.48 FPS` & OV CPU `3.38–3.43 FPS` dưới ngưỡng), Regression trên `3c22e125` (Targeted `110/110` PASS, nhưng Broad `1030/11/5` `FAIL` trên Windows; chưa có Linux CI xác nhận `3c22e125`).
-- **Các tiêu chí `FAIL`:** MT4 pilot seed 42 (Replay 20% `+1.58 pp` VN / `-3.05 pp` D-Fire trượt ngưỡng `+5 / <= -2`), M0 4-luồng AVI không đạt ngưỡng `>= 15 GPU / >= 5 CPU FPS`.
-- **Các tiêu chí `BLOCKED`:** Scientific Gate, MT1 (`0/5` pos agreed, `0/13` neg verified, `0.0/5.0h` admissible, `0%` cross-review signer 2, `177` CMD `3` lỗi chưa rõ tên), MT3 (`FAR = UNDEFINED`), Error Catalog (`0/50` human-verified trong `60` candidates).
-- **Các tiêu chí `NOT_RUN`:** Scientific Ablation (K/N, conf, imgsz, day/night), RTSP vật lý 4+ camera & soak 2h bằng checkpoint được duyệt, `10` runs MT2 còn thiếu, MT4 seeds `123/456` & Independent Test.
+### B. Week 6 Assessment
+- **Technical status:** **`PARTIAL`** *(EOF Auditor kỹ thuật `PASS` 48/48; Targeted Week 6 `PASS` 232/234 với 2 env skips; Export CPU parity `PASS` trên receipt `55941296` nhưng thiếu libs trong `.venv` mặc định; Broad suite có 11 ca `test_validation_gate.py` `BLOCKED_ENVIRONMENT` trên Windows; 4-stream Benchmark dưới ngưỡng đề cương)*
+- **Scientific acceptance:** **`BLOCKED`** *(`phase_3_eligible = false`, `0/5` pos agreed, `0/13` neg verified, `0.0/5.0h` admissible, `FAR = UNDEFINED`, `OP = PROVISIONAL`, `0/50` error cases verified)*
+- **Các tiêu chí `PASS`:** EOF Auditor kỹ thuật (`48/48` pytest + `66/66` unittest), Ablation guard & dry-run, `test_negative_video_audit`, Targeted Week 6 (`232 passed, 2 skipped`), ONNX/OpenVINO CPU parity (trên `55941296`), Error catalog provenance integrity (`VALID_INTEGRITY` `60/60`), `yolov8n` (3 seed) & `yolo11n` (2 seed) D-Fire test historical `mAP50 >= 0.75`.
+- **Các tiêu chí `PARTIAL`:** Export (`.venv` thiếu `onnx`/`onnxruntime`/`openvino`/`tensorrt`), Benchmark (M0 4-stream AVI `2.484`–`4.479 FPS` GPU `< 15`, CPU `< 5`), Broad Regression (`1,057 passed / 11 failed` Windows `BLOCKED_ENVIRONMENT` / `5 skipped` / `4 deselected`), MT2 (`2/4` kiến trúc, thiếu `10` runs + B1 motion + B2 weights).
+- **Các tiêu chí `FAIL`:** MT4 Domain Adaptation pilot seed 42 (Replay 20%: `+1.58 pp` VN / `-3.05 pp` D-Fire), M0 4-luồng AVI throughput dưới ngưỡng `>= 15 GPU` / `>= 5 CPU`.
+- **Các tiêu chí `BLOCKED`:** Scientific Gate, MT1 (`0/5` pos, `0/13` neg, `0.0/5.0h` exposure, `0%` cross-review signer 2, `177` CMD `3` lỗi `UNKNOWN`), MT3 (`FAR = UNDEFINED`), Error Catalog human review (`0/50` verified), TensorRT FP16 & OpenVINO GPU (`BLOCKED_ENVIRONMENT`).
+- **Các tiêu chí `NOT_RUN`:** Scientific Ablation (K/N, conf, imgsz, day/night), Physical RTSP 4+ camera & soak `>= 2h`, `10` runs MT2 còn thiếu, MT4 seeds `123/456` & Independent Test.
 
 ### C. Fix Summary
-- **Root cause:** Không thực hiện sửa code vì STOP CONDITION Mục 3/10 (ban đầu ở sai nhánh + working tree có `cc/*.crdownload` + vá `68ed5b9d`/`eb813a6c`/`dba26bed`/`f6cfc893` đang nằm trên `fix/week6-eof-auditor-closure-20261208` nên không thể tự ý cherry-pick nếu chưa có lệnh rõ ràng).
-- **Files changed:** Chỉ viết bộ 8 báo cáo đánh giá Week 6 + `ARTIFACT_SHA256SUMS.txt` theo yêu cầu commit báo cáo lên `week6/technical-closure-20261208`.
-- **Giải pháp / Test xác nhận / Regression impact:** Giữ nguyên code `3c22e125`; xem chi tiết đối chiếu trong `WEEK6_TEST_RESULTS.md`.
+- Đóng toàn bộ **8 lỗ hổng EOF Auditor** trong `scripts/audit_negative_video_technical_integrity.py` + `22` test mới trong `tests/test_negative_video_audit.py` (`26 -> 48 passed`).
+- Vá POSIX `preferred_backend` trong `src/camera_manager.py`, ghim `os.name == "nt"` trong 2 test OpenCV 5 Windows (`tests/test_webcam_capture.py`) + thêm POSIX regression test (`tests/test_webcam_capture_regression.py`).
+- Ghim `text eol=crlf` cho 2 manifest JSON trong `.gitattributes` để bảo toàn SHA-256 CRLF khi checkout Linux CI; thêm `week6/technical-closure-20261208` và step 9 test Week 6 vào `.github/workflows/ci.yml`.
+- Vá `_compare_outputs` (trả dict lỗi khi sai shape) và `_display_path` (`--work-dir` ngoài repo) trong `scripts/week6/run_export_parity_and_bench.py` + thêm `tests/test_week6_export_parity_unit.py`.
 
 ### D. Evidence
-- **Commands & Exit codes:**
-  - `git checkout week6/technical-closure-20261208` -> Exit `0`
-  - `git branch --show-current; git rev-parse HEAD; git log -1 ...; git log --oneline 3f9ee7d8..HEAD; git log -n 3 --oneline -- scripts/audit_negative_video_technical_integrity.py` -> Exit `0`
-- **Artifacts đã kiểm tra trên `3c22e125`:**
-  - `deliverables/week6/week6_full_regression_receipt_20261208.json`
-  - `deliverables/week6/week6_export_parity_receipt_20261208.json`
-  - `deliverables/week6/week6_runtime_benchmark_receipt_20261208.json`
-  - `deliverables/week6/mt2_standardized_eval_20261208.json`
-  - `deliverables/week6/failure_catalog_validation_20261208.json`
-  - `reports/audits/week6/WEEK6_COMPLETE_CLOSURE_AUDIT_V4_20261210.md`
-  - `reports/audits/week6/WEEK6_ACCEPTANCE_AUDIT_20261210.md`
-  - `reports/audits/week6/WEEK6_FULL_DECODE_CLOSURE_AUDIT_20261210.md`
+- `tests/test_negative_video_audit.py`: Exit **`0`**, `48 passed` (`D:\FireWatch_Audit\week6_closure_v2_70a2e950\logs\final_eof_tests.log`)
+- `unittest tests/test_video_audit_and_consistency.py tests/test_poisson_ci.py`: Exit **`0`**, `66 tests OK`
+- Targeted Week 6 (`test_week6_*.py`, `test_negative_video_audit.py`, `test_webcam_capture*.py`, `test_inference_admission.py`, `test_detector_accounting.py`, `test_onnx_cpu_backend.py`, `test_week7_camera.py`, `test_week7_api.py`): Exit **`0`**, `232 passed, 2 skipped` (`final_week6_targeted.log`)
+- Full Broad Suite (`-m "not hardware and not external_service and not stability"`): Exit **`1`**, `1,057 passed, 11 failed, 5 skipped, 4 deselected, 83 subtests passed` (`final_broad_suite.log`; 11 fails thuộc `BLOCKED_ENVIRONMENT` WinError 1314/5)
+- Live Gate (`validate_week6_gate.py`): Exit **`0`**, `BLOCKED` (`validation_gate_result.json`)
+- Live Catalog (`validate_failure_catalog.py`): Exit **`0`**, `VALID_INTEGRITY` / `BLOCKED`, `0/50` verified (`catalog_check.json`)
+- Live Export & Bench (`run_export_parity_and_bench.py`): Exit **`0`**, `live_export_receipt.json` & `live_bench_receipt.json` (`6` rows)
 
 ### E. Remaining Work
-- **Việc Anti có thể tiếp tục xử lý (sau khi chủ dự án cho phép):**
-  - Hợp nhất có kiểm soát từ `main` (`46999230`) + chọn lọc `68ed5b9d`, `eb813a6c`, `dba26bed`, `f6cfc893` (từ `fix/week6`) + `9aa21e6e` (từ `optimization`), bổ sung unit test `ffprobe` exit-0 + `stderr` và loại bỏ file rác `witch fix-4` / `-remote --heads origin` / `sec_*.patch` trên nhánh tích hợp mới.
-- **Việc cần chủ dự án thực hiện:**
-  - Dọn `cc/*.crdownload`, quyết định phương án nhánh tích hợp, xử lý `POS_07/08/17/18` (`WORKSHEET_ID_COLLISION`), loại `VN_NEG_48.mp4`, bổ sung `>= 3.60h` video âm sạch vào Val, truy nguồn `333/347` video & `177` CMD `3` lỗi, ký phê duyệt Cohort B+ (`optimization/firewatch-v2` @ `3a7241d6`) & Trust policy.
-- **Việc cần human reviewer:**
-  - Ký blind review độc lập 2 người thật cho `5/5` Positive Validation, `>= 5.0h` Negative Validation, `>= 313/3,121` VN frames (`>= 10%`), giải quyết `14` ca PTS holds và verify `>= 50/60` Error Catalog.
-- **Việc cần GPU / RTSP / thiết bị thật:**
-  - Huấn luyện `10` runs MT2 còn thiếu + B1 motion + B2 MobileNetV3, cài & đo parity TensorRT FP16 / OpenVINO GPU, và chạy RTSP vật lý 4+ camera (`>= 15 GPU / >= 5 CPU FPS`) + Telegram `<= 5s` + soak 2h.
+- **Việc Anti có thể tiếp tục xử lý (khi được cấp env/quyền/cohort duyệt):** Cài `onnx`, `onnxruntime-gpu`, `openvino`, `fastapi` vào môi trường chuẩn/Docker và chạy parity + benchmark tối ưu batching; xử lý rác git (`witch fix-4`, `sec_*.patch`) khi tích hợp lên `main`.
+- **Việc cần chủ dự án thực hiện:** Push hoặc xác nhận commit trên `week6/technical-closure-20261208`, xử lý `cc/*.crdownload`, chốt `POS_07/08/17/18` (`WORKSHEET_ID_COLLISION`), loại `VN_NEG_48.mp4`, bổ sung `>= 3.60h` video âm sạch vào Val, truy nguồn `333/347` video & `177` CMD `3` lỗi, ký duyệt Cohort D-Fire sạch & Trust policy.
+- **Việc cần human reviewer:** Ký blind review độc lập 2 người thật cho `5/5` pos, `>= 5.0h` neg, `>= 313/3,121` VN frames (`>= 10%`), `>= 50/60` Error Catalog (sau xử lý `14` PTS holds `ERR_027..057`).
+- **Việc cần GPU / RTSP / thiết bị thật:** Train `10` runs MT2 + B1 motion + B2 MobileNetV3; parity TensorRT FP16 & OpenVINO GPU; benchmark 4+ camera RTSP vật lý (`>= 15 GPU` / `>= 5 CPU FPS`) + Telegram `<= 5s` + soak `>= 2h`.
 
 ### F. Final Verdict
-- **`BLOCKED`**
-
-**Lý do:** Trên chính `week6/technical-closure-20261208` (`3c22e125`), bản vá EOF `68ed5b9d` và các fix CI/Windows `eb813a6c`/`dba26bed`/`f6cfc893` chưa có mặt (broad suite trên `3c22e125` vẫn fail `11` ca Windows), và về mặt khoa học Validation Gate vẫn **`BLOCKED`** (`0/5` positive agreed, `0/13` negative verified, `0.0/18,000s` admissible, `FAR = UNDEFINED`, `phase_3_eligible = false`, `0/50` error cases verified).
+- **`BLOCKED`** *(Kỹ thuật Week 6 đã đóng xong phần code sửa được: `PARTIAL`; Nghiệm thu chung Tuần 6 vẫn `BLOCKED` do Scientific Gate `0/5` pos, `0/13` neg, `0.0/5.0h` exposure, `FAR = UNDEFINED`, `phase_3_eligible = false`, thiếu human review `0/50` error catalog và `11` ca Windows privilege + backend deps trên `.venv`).*

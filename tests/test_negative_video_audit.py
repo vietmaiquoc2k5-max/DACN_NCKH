@@ -978,3 +978,498 @@ class TestScientificIntegrityMandatoryRequirements:
         assert "torch_version" in report["environment"]
         assert "python_version" in report["environment"]
         assert "pytorch_cpu" in report["backends"]
+
+
+
+def _has_ffmpeg_tools() -> bool:
+    return bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
+
+
+def _make_h264_mp4(
+    out_path: Path,
+    duration_sec: float = 3.0,
+    fps: int = 25,
+    extra_video_args: list[str] | None = None,
+    audio_duration_sec: float | None = None,
+    extra_output_args: list[str] | None = None,
+) -> str:
+    import subprocess
+
+    cmd = [
+        "ffmpeg", "-y", "-v", "error",
+        "-f", "lavfi", "-i", f"testsrc2=size=160x120:rate={fps}:duration={duration_sec}",
+    ]
+    if audio_duration_sec is not None:
+        cmd.extend(["-f", "lavfi", "-i", f"sine=frequency=440:sample_rate=44100:duration={audio_duration_sec}"])
+    cmd.extend(["-c:v", "libx264", "-pix_fmt", "yuv420p", "-g", str(fps), "-bf", "0"])
+    if extra_video_args:
+        cmd.extend(extra_video_args)
+    if audio_duration_sec is not None:
+        cmd.extend(["-c:a", "aac"])
+    if extra_output_args:
+        cmd.extend(extra_output_args)
+    cmd.append(str(out_path))
+    subprocess.run(cmd, check=True, capture_output=True)
+    return sha256_file(out_path)
+
+
+def _ffprobe_video_packets(path: Path) -> list[dict]:
+    import subprocess
+
+    out = subprocess.check_output(
+        [
+            "ffprobe", "-v", "error", "-select_streams", "v:0",
+            "-show_entries", "packet=pos,size,pts_time,dts_time,flags",
+            "-of", "json", str(path),
+        ],
+        text=True,
+    )
+    return json.loads(out).get("packets", [])
+
+
+class TestHardenedForensicEOFRequirements:
+    """Comprehensive synthetic & behavioral validation of the hardened EOF auditor."""
+
+    @pytest.fixture
+    def hard_env(self, tmp_path: Path):
+        video_dir = tmp_path / "videos"
+        video_dir.mkdir(parents=True, exist_ok=True)
+        out_dir = tmp_path / "audit_out"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        manifest_path = tmp_path / "manifest.json"
+        split_path = tmp_path / "split_manifest.csv"
+        split_path.write_text("image_name,video_id,split,category\n", encoding="utf-8")
+        return {
+            "tmp_path": tmp_path,
+            "video_dir": video_dir,
+            "output_dir": out_dir,
+            "manifest_path": manifest_path,
+            "split_manifest_path": split_path,
+        }
+
+    @pytest.mark.skipif(not _has_ffmpeg_tools(), reason="ffmpeg/ffprobe required for H.264 fixture")
+    def test_01_normal_eof_valid_h264_aac(self, hard_env):
+        vid = hard_env["video_dir"] / "h01_normal.mp4"
+        _make_h264_mp4(vid, duration_sec=2.0, fps=25, audio_duration_sec=2.0)
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]
+        )
+        res = aud.probe_video_stream_detailed(vid, 0, 0.0, 0.0)
+        assert res.eof_status == EOFStatus.NORMAL_EOF.value
+        assert res.decoded_frame_count == 50
+        assert not res.decoder_errors
+        assert res.process_return_code == 0
+
+    @pytest.mark.skipif(not _has_ffmpeg_tools(), reason="ffmpeg/ffprobe required for H.264 fixture")
+    def test_02_truncated_final_fmp4_tail(self, hard_env):
+        full = hard_env["video_dir"] / "h02_full.mp4"
+        trunc = hard_env["video_dir"] / "h02_trunc.mp4"
+        _make_h264_mp4(full, duration_sec=3.0, fps=25, extra_output_args=["-movflags", "frag_keyframe+empty_moov"])
+        raw = full.read_bytes()
+        trunc.write_bytes(raw[: int(len(raw) * 0.65)])
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]
+        )
+        res = aud.probe_video_stream_detailed(trunc, 75, 25.0, 3.0)
+        assert res.eof_status in (EOFStatus.DECODE_ERROR.value, EOFStatus.TRUNCATED_STREAM.value)
+        assert res.decoded_frame_count < 75
+
+    @pytest.mark.skipif(not _has_ffmpeg_tools(), reason="ffmpeg/ffprobe required for H.264 fixture")
+    def test_03_corrupt_pframe_midstream_tail_readable(self, hard_env):
+        vid = hard_env["video_dir"] / "h03_mid_corrupt.mp4"
+        _make_h264_mp4(vid, duration_sec=4.0, fps=25, extra_video_args=["-keyint_min", "25", "-sc_threshold", "0"])
+        pkts = _ffprobe_video_packets(vid)
+        tgt = pkts[35]
+        buf = bytearray(vid.read_bytes())
+        pos = int(tgt["pos"])
+        for k in range(pos + 8, min(pos + int(tgt["size"]), pos + 48)):
+            buf[k] ^= 0xFF
+        vid.write_bytes(bytes(buf))
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]
+        )
+        res = aud.probe_video_stream_detailed(vid, 100, 25.0, 4.0)
+        assert res.eof_status == EOFStatus.DECODE_ERROR.value
+        assert res.decoder_errors
+
+    @pytest.mark.skipif(not _has_ffmpeg_tools(), reason="ffmpeg/ffprobe required for H.264 fixture")
+    def test_04_avcc_invalid_nal_length_final_packet(self, hard_env):
+        import struct
+
+        vid = hard_env["video_dir"] / "h04_avcc_bad.mp4"
+        _make_h264_mp4(vid, duration_sec=3.0, fps=25, audio_duration_sec=3.0)
+        pkts = _ffprobe_video_packets(vid)
+        last = pkts[-1]
+        buf = bytearray(vid.read_bytes())
+        struct.pack_into(">I", buf, int(last["pos"]), int(last["size"]) + 784)
+        vid.write_bytes(bytes(buf))
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]
+        )
+        res = aud.probe_video_stream_detailed(vid, len(pkts), 25.0, 3.0)
+        assert res.eof_status == EOFStatus.DECODE_ERROR.value
+        assert res.eof_status != EOFStatus.UNKNOWN_EOF.value
+        assert any("Invalid NAL unit size" in e or "FFmpeg" in e for e in (res.decoder_errors or []))
+
+    @pytest.mark.skipif(not _has_ffmpeg_tools(), reason="ffmpeg/ffprobe required for H.264 fixture")
+    def test_05_opencv_full_frames_but_ffmpeg_reports_decode_error(self, hard_env):
+        vid = hard_env["video_dir"] / "h05_conceal.mp4"
+        _make_h264_mp4(vid, duration_sec=4.0, fps=25, extra_video_args=["-g", "50", "-sc_threshold", "0"])
+        pkts = _ffprobe_video_packets(vid)
+        tgt = pkts[20]
+        buf = bytearray(vid.read_bytes())
+        ppos, psize = int(tgt["pos"]), int(tgt["size"])
+        mid = ppos + max(10, psize // 3)
+        for k in range(mid, min(ppos + psize, mid + 32)):
+            buf[k] = 0x00 if (k % 2 == 0) else 0xFF
+        vid.write_bytes(bytes(buf))
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]
+        )
+        res = aud.probe_video_stream_detailed(vid, len(pkts), 25.0, 4.0)
+        assert res.eof_status == EOFStatus.DECODE_ERROR.value
+        assert res.eof_status != EOFStatus.NORMAL_EOF.value
+
+    def test_06_ffmpeg_timeout_classified_as_timeout_not_normal_eof(self, hard_env, monkeypatch):
+        vid = hard_env["video_dir"] / "h06_timeout.mp4"
+        create_synthetic_mp4(vid, num_frames=10, fps=10.0)
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"],
+            [hard_env["video_dir"]], hard_env["output_dir"], ffmpeg_timeout_sec=1.0
+        )
+        monkeypatch.setattr(
+            aud,
+            "_run_ffmpeg_decode_audit",
+            lambda _p: {
+                "command": "ffmpeg -xerror ...",
+                "returncode": -1,
+                "timed_out": True,
+                "elapsed_sec": 1.01,
+                "decoder_errors": ["FFmpeg decode audit timed out after 1.0s"],
+                "muxer_warnings": [],
+                "other_warnings": [],
+            },
+        )
+        res = aud.probe_video_stream_detailed(vid, 10, 10.0, 1.0)
+        assert res.eof_status == EOFStatus.TIMEOUT.value
+        assert res.ffmpeg_timed_out is True
+
+    def test_07_ffmpeg_nonzero_exit_forces_decode_error(self, hard_env, monkeypatch):
+        vid = hard_env["video_dir"] / "h07_nz.mp4"
+        create_synthetic_mp4(vid, num_frames=10, fps=10.0)
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]
+        )
+        monkeypatch.setattr(
+            aud,
+            "_run_ffmpeg_decode_audit",
+            lambda _p: {
+                "command": "ffmpeg -xerror ...",
+                "returncode": 1,
+                "timed_out": False,
+                "elapsed_sec": 0.1,
+                "decoder_errors": ["FFmpeg process returned non-zero code 1"],
+                "muxer_warnings": [],
+                "other_warnings": [],
+            },
+        )
+        res = aud.probe_video_stream_detailed(vid, 10, 10.0, 1.0)
+        assert res.eof_status == EOFStatus.DECODE_ERROR.value
+        assert res.process_return_code == 1
+
+    def test_08_ffmpeg_zero_exit_with_decode_error_in_stderr(self, hard_env, monkeypatch):
+        vid = hard_env["video_dir"] / "h08_zero_stderr.mp4"
+        create_synthetic_mp4(vid, num_frames=10, fps=10.0)
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]
+        )
+        monkeypatch.setattr(
+            aud,
+            "_inspect_with_ffprobe",
+            lambda _p: {
+                "available": True, "ok": True, "timed_out": False, "error": "",
+                "container_duration_sec": 1.0, "stream_duration_sec": 1.0, "stream_start_time_sec": 0.0,
+                "selected_video_stream_index": 0, "video_stream_count": 1,
+                "codec_name": "mp4v", "width": 64, "height": 64, "fps": 10.0, "nb_frames": 10,
+                "packet_count": 10, "first_pkt_pts_sec": 0.0, "last_pkt_pts_sec": 0.9,
+                "decoded_frame_count": 10, "last_frame_pts_sec": 0.9,
+                "decoded_duration_sec": 1.0, "pts_monotonic": True,
+                "dts_monotonic": True, "dts_violations": 0, "pts_sorted_deltas": [0.1] * 9, "is_vfr": False, "command": "ffprobe",
+            },
+        )
+        monkeypatch.setattr(
+            aud,
+            "_run_subprocess_with_cleanup",
+            lambda _cmd, timeout_sec: {
+                "returncode": 0,
+                "stdout": "",
+                "stderr": "[h264 @ 0x1] Invalid NAL unit size (7937 > 7149).\n",
+                "timed_out": False,
+                "elapsed_sec": 0.05,
+                "spawn_error": "",
+            },
+        )
+        aud.ffmpeg_available = True
+        res = aud.probe_video_stream_detailed(vid, 10, 10.0, 1.0)
+        assert res.eof_status == EOFStatus.DECODE_ERROR.value
+        assert any("Invalid NAL unit size" in e for e in (res.decoder_errors or []))
+
+    def test_08b_ffprobe_zero_exit_valid_json_with_stderr_fails_closed(self, hard_env, monkeypatch):
+        vid = hard_env["video_dir"] / "h08b_probe_stderr.mp4"
+        create_synthetic_mp4(vid, num_frames=10, fps=10.0)
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]
+        )
+        aud.ffmpeg_available = True
+        monkeypatch.setattr(
+            aud,
+            "_run_subprocess_with_cleanup",
+            lambda _cmd, timeout_sec: {
+                "returncode": 0,
+                "stdout": json.dumps({"streams": [{"avg_frame_rate": "10/1"}], "frames": [{"pts_time": "0.0"}]}),
+                "stderr": "[mov,mp4,m4a @ 0x1] moov atom warning / stream corrupt\n",
+                "timed_out": False,
+                "elapsed_sec": 0.02,
+                "spawn_error": "",
+            },
+        )
+        probe = aud._inspect_with_ffprobe(vid)
+        assert probe["ok"] is False
+        assert "moov atom warning" in probe["error"]
+
+    def test_09_null_muxer_dts_warning_ignored(self, hard_env, monkeypatch):
+        vid = hard_env["video_dir"] / "h09_null_warn.mp4"
+        create_synthetic_mp4(vid, num_frames=10, fps=10.0)
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]
+        )
+        monkeypatch.setattr(
+            aud,
+            "_inspect_with_ffprobe",
+            lambda _p: {
+                "available": True, "ok": True, "timed_out": False, "error": "",
+                "container_duration_sec": 1.0, "stream_duration_sec": 1.0, "stream_start_time_sec": 0.0,
+                "selected_video_stream_index": 0, "video_stream_count": 1,
+                "codec_name": "mp4v", "width": 64, "height": 64, "fps": 10.0, "nb_frames": 10,
+                "packet_count": 10, "first_pkt_pts_sec": 0.0, "last_pkt_pts_sec": 0.9,
+                "dts_monotonic": True, "dts_violations": 0, "pts_sorted_deltas": [0.1] * 9, "is_vfr": False, "command": "ffprobe",
+                "decoded_frame_count": 10, "last_frame_pts_sec": 0.9,
+                "decoded_duration_sec": 1.0, "pts_monotonic": True,
+            },
+        )
+        monkeypatch.setattr(
+            aud,
+            "_run_subprocess_with_cleanup",
+            lambda _cmd, timeout_sec: {
+                "returncode": 0,
+                "stdout": "",
+                "stderr": "[null @ 000001] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 99 >= 99\n",
+                "timed_out": False,
+                "elapsed_sec": 0.05,
+                "spawn_error": "",
+            },
+        )
+        aud.ffmpeg_available = True
+        res = aud.probe_video_stream_detailed(vid, 10, 10.0, 1.0)
+        assert res.eof_status == EOFStatus.NORMAL_EOF.value
+        assert not res.decoder_errors
+        assert len(res.muxer_warnings or []) == 1
+
+    @pytest.mark.skipif(not _has_ffmpeg_tools(), reason="ffmpeg/ffprobe required for H.264 fixture")
+    def test_reordered_b_frames_use_presentation_order(self, hard_env):
+        video = hard_env["video_dir"] / "b_frames.mp4"
+        _make_h264_mp4(video, duration_sec=2, extra_video_args=["-bf", "2"])
+        packet_pts = [float(packet["pts_time"]) for packet in _ffprobe_video_packets(video)]
+        assert any(after < before for before, after in zip(packet_pts, packet_pts[1:]))
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]
+        )
+        result = aud.probe_video_stream_detailed(video, 50, 25, 2)
+        assert result.pts_monotonic is True
+        assert result.eof_status == EOFStatus.NORMAL_EOF.value
+
+    @pytest.mark.parametrize("missing_tool", ["ffmpeg", "ffprobe"])
+    def test_missing_tool_cannot_prove_eof(self, hard_env, monkeypatch, missing_tool):
+        video = hard_env["video_dir"] / "missing_tool.mp4"
+        create_synthetic_mp4(video, num_frames=10, fps=10.0)
+        real_which = shutil.which
+        monkeypatch.setattr(shutil, "which", lambda name: None if name == missing_tool else real_which(name))
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]
+        )
+        result = aud.probe_video_stream_detailed(video, 10, 10, 1)
+        assert result.eof_status == EOFStatus.UNKNOWN_EOF.value
+        assert result.process_return_code is None
+        assert result.pts_monotonic is None
+
+    @pytest.mark.parametrize("timeline, monotonic, gaps", [
+        ([0, 0.04, 0.02], False, 0),
+        ([0, 0.04, 0.16], True, 1),
+        ([0, None, 0.08], None, 0),
+    ])
+    def test_probe_preserves_native_frame_order(self, hard_env, monkeypatch, timeline, monotonic, gaps):
+        video = hard_env["video_dir"] / "probe.mp4"
+        video.touch()
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]
+        )
+        monkeypatch.setattr(aud, "ffmpeg_available", True)
+        payload = {"streams": [{"avg_frame_rate": "25/1"}], "packets_and_frames": [
+            {"type": "frame", "pts_time": pts, "pkt_duration_time": "0.04"} for pts in timeline
+        ]}
+        monkeypatch.setattr(aud, "_run_subprocess_with_cleanup", lambda *_a, **_kw: {
+            "returncode": 0, "stdout": json.dumps(payload), "stderr": "", "timed_out": False, "spawn_error": "",
+        })
+        probe = aud._inspect_with_ffprobe(video)
+        assert probe["pts_monotonic"] is monotonic
+        assert probe["observed_pts_gap_count"] == gaps
+        if gaps:
+            assert probe["decoded_duration_sec"] == pytest.approx(0.20)
+
+    def test_legacy_claim_without_explicit_eof_cannot_promote(self, hard_env):
+        vid = hard_env["video_dir"] / "legacy.mp4"
+        sha = create_synthetic_mp4(vid, num_frames=10, fps=10.0)
+        hard_env["manifest_path"].write_text(json.dumps({"videos": [{
+            "video_id": "legacy", "filename": vid.name, "sha256": sha,
+        }]}), encoding="utf-8")
+        receipt = hard_env["tmp_path"] / "receipt.json"
+        receipt.write_text(json.dumps({"schema_version": 2, "videos": [{
+            "video_id": "legacy", "sha256_actual": sha, "technical_verdict": "PASS",
+            "timestamp_basis": "ffprobe_frame_pts", "pts_monotonic": True, "process_return_code": 0,
+            "decoded_frame_count": 10, "ffprobe_frame_count": 10, "stream_duration_sec": 1,
+            "last_frame_timestamp_sec": 0.9,
+        }]}), encoding="utf-8")
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"],
+            trusted_receipt_path=receipt,
+        )
+        records, _ = aud.audit_all(probe_decode=False)
+        assert records[0].eof_status == EOFStatus.UNKNOWN_EOF.value
+        assert records[0].technical_verdict == TechnicalVerdict.NOT_VERIFIED.value
+
+    def test_verified_negative_requires_review_sha256(self, hard_env):
+        vid = hard_env["video_dir"] / "no_rev_sha.mp4"
+        sha = create_synthetic_mp4(vid, num_frames=10, fps=10.0)
+        hard_env["manifest_path"].write_text(json.dumps({"videos": [{
+            "video_id": "NO_REV_SHA", "filename": vid.name, "sha256": sha,
+            "fps": 10.0, "reported_frame_count": 10, "duration_seconds": 1.0,
+        }]}), encoding="utf-8")
+        rev_csv = hard_env["tmp_path"] / "val_rev.csv"
+        rev_csv.write_text(
+            "video_id,content_decision,reviewer_name,review_timestamp,attest_full_video_viewed\n"
+            "NO_REV_SHA,VERIFIED_NEGATIVE,human_reviewer_a,2026-12-01T10:00:00Z,TRUE\n",
+            encoding="utf-8",
+        )
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]],
+            hard_env["output_dir"], val_review_manifest_path=rev_csv,
+        )
+        records, _ = aud.audit_all(probe_decode=True)
+        assert records[0].content_decision == ContentDecision.PENDING_HUMAN_REVIEW.value
+        assert "REVIEW_SHA256_REQUIRED" in records[0].ineligibility_reasons
+
+    def test_10_missing_empty_single_frame_and_unsupported_codec(self, hard_env):
+        missing = hard_env["video_dir"] / "does_not_exist.mp4"
+        empty = hard_env["video_dir"] / "empty.mp4"
+        empty.write_bytes(b"")
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]
+        )
+        assert aud.probe_video_stream_detailed(missing, 10, 10.0, 1.0).eof_status == EOFStatus.DECODE_ERROR.value
+        assert aud.probe_video_stream_detailed(empty, 10, 10.0, 1.0).eof_status == EOFStatus.DECODE_ERROR.value
+
+        single = hard_env["video_dir"] / "single_frame.mp4"
+        create_synthetic_mp4(single, num_frames=1, fps=10.0)
+        single_res = aud.probe_video_stream_detailed(single, 1, 10.0, 0.1)
+        assert single_res.decoded_frame_count == 1
+        assert single_res.eof_status == EOFStatus.NORMAL_EOF.value
+
+        bad = hard_env["video_dir"] / "unsupported_codec.mp4"
+        bad.write_bytes(b"\x00\x00\x00\x18ftypisom\x00\x00\x02\x00badcodec")
+        assert aud.probe_video_stream_detailed(bad, 10, 10.0, 1.0).eof_status == EOFStatus.DECODE_ERROR.value
+
+    @pytest.mark.skipif(not _has_ffmpeg_tools(), reason="ffmpeg/ffprobe required for H.264 fixture")
+    def test_14_vfr_nonzero_start_and_container_differs_from_stream(self, hard_env):
+        vid_vfr = hard_env["video_dir"] / "h14_vfr.mp4"
+        _make_h264_mp4(
+            vid_vfr, duration_sec=4.0, fps=30,
+            extra_video_args=["-vf", "setpts=if(lt(N\\,30)\\,N/15/TB\\,(2.0+(N-30)/30)/TB)", "-fps_mode", "vfr", "-enc_time_base", "1/1000"]
+        )
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]
+        )
+        res_vfr = aud.probe_video_stream_detailed(vid_vfr, 0, 0.0, 0.0)
+        assert res_vfr.eof_status == EOFStatus.NORMAL_EOF.value
+        assert res_vfr.is_vfr is True
+
+        vid_off = hard_env["video_dir"] / "h15_offset.mp4"
+        _make_h264_mp4(vid_off, duration_sec=2.0, fps=25, extra_output_args=["-output_ts_offset", "10.0"])
+        res_off = aud.probe_video_stream_detailed(vid_off, 0, 0.0, 0.0)
+        assert res_off.eof_status == EOFStatus.NORMAL_EOF.value
+        assert res_off.stream_start_time_sec >= 9.5
+        assert 1.8 <= res_off.stream_duration_sec <= 2.2
+
+        vid_aud = hard_env["video_dir"] / "h16_audio_longer.mp4"
+        sha = _make_h264_mp4(vid_aud, duration_sec=2.0, fps=25, audio_duration_sec=6.0)
+        hard_env["manifest_path"].write_text(json.dumps({
+            "videos": [{
+                "video_id": "AUDIO_LONG", "filename": "h16_audio_longer.mp4",
+                "sha256": sha, "fps": 25.0, "reported_frame_count": 50, "duration_seconds": 6.0,
+            }]
+        }), encoding="utf-8")
+        records, _ = aud.audit_all(probe_decode=True)
+        assert records[0].eof_status == EOFStatus.NORMAL_EOF.value
+        assert records[0].stream_duration_sec <= 2.2
+        assert records[0].container_duration_sec >= 5.8
+        assert records[0].decoded_duration_sec <= 2.2
+
+    def test_17_subprocess_killed_and_cleaned_up_on_timeout(self, monkeypatch):
+        import subprocess
+
+        state = {"killed": False, "comm_calls": 0}
+
+        class FakeProc:
+            pid = 99999
+            returncode = -9
+
+            def communicate(self, timeout=None):
+                state["comm_calls"] += 1
+                if state["comm_calls"] == 1:
+                    raise subprocess.TimeoutExpired(cmd=["ffmpeg"], timeout=timeout)
+                return ("", "partial timeout stderr")
+
+            def kill(self):
+                state["killed"] = True
+
+            def poll(self):
+                return -9 if state["killed"] else None
+
+        monkeypatch.setattr(subprocess, "Popen", lambda *a, **kw: FakeProc())
+        res = NegativeVideoTechnicalAuditor._run_subprocess_with_cleanup(["ffmpeg"], timeout_sec=0.1)
+        assert res["timed_out"] is True
+        assert state["killed"] is True
+        assert state["comm_calls"] == 2
+
+    def test_18_refuses_writing_inside_datasets_dir_and_preserves_hash(self, hard_env):
+        from scripts.audit_negative_video_technical_integrity import ROOT
+
+        bad_out = ROOT / "datasets" / "should_not_write_here"
+        with pytest.raises(ValueError, match="dataset directory"):
+            NegativeVideoTechnicalAuditor(
+                hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], bad_out
+            )
+        vid = hard_env["video_dir"] / "h19_hash.mp4"
+        sha_before = create_synthetic_mp4(vid, num_frames=20, fps=10.0)
+        hard_env["manifest_path"].write_text(json.dumps({"videos": [{
+            "video_id": "HASH_CHK", "filename": "h19_hash.mp4",
+            "sha256": sha_before, "fps": 10.0, "reported_frame_count": 20, "duration_seconds": 2.0,
+        }]}), encoding="utf-8")
+        aud = NegativeVideoTechnicalAuditor(
+            hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]
+        )
+        records, summary = aud.audit_all(probe_decode=True)
+        assert sha256_file(vid) == sha_before
+        assert records[0].ffmpeg_command
+        assert records[0].ffmpeg_version
+        assert records[0].timestamp_basis == "ffprobe_frame_pts"
+        assert summary["audit_statistics"]["environment_provenance"]["ffmpeg_version"]

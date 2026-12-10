@@ -324,7 +324,9 @@ def open_opencv_capture(
                 backend_names = ("CAP_DSHOW", "CAP_MSMF", "CAP_ANY")
             else:
                 backend_names = ("CAP_ANY",)
-            if preferred_backend:
+            if preferred_backend and (
+                os.name == "nt" or preferred_backend not in ("CAP_DSHOW", "CAP_MSMF")
+            ):
                 backend_names = (preferred_backend,) + tuple(
                     name for name in backend_names if name != preferred_backend
                 )

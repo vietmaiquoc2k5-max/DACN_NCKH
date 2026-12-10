@@ -185,3 +185,28 @@ def test_webcam_falls_back_to_working_backend_and_releases_failed_one(monkeypatc
     assert error == ""
     assert failed.released is True
     assert working.released is False
+
+
+
+def test_posix_ignores_windows_preferred_backend_and_uses_cap_any(monkeypatch):
+    calls = []
+
+    def capture(index, backend):
+        calls.append((index, backend))
+        return _ClosedCapture()
+
+    monkeypatch.setattr(camera_manager.os, "name", "posix")
+    monkeypatch.setattr(cv2, "__version__", "5.0.0")
+    monkeypatch.setattr("src.camera_manager.cv2.VideoCapture", capture)
+
+    cap, is_file, error = open_opencv_capture(
+        "0",
+        source_type="WEBCAM",
+        capture_width=0,
+        preferred_backend="CAP_DSHOW",
+    )
+
+    assert cap is None
+    assert not is_file
+    assert error
+    assert calls == [(0, cv2.CAP_ANY)]

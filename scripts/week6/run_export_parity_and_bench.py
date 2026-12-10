@@ -56,6 +56,14 @@ def _sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def _display_path(path: Path) -> str:
+    """Return repo-relative path when inside ROOT, otherwise absolute string."""
+    try:
+        return str(path.resolve().relative_to(ROOT.resolve()))
+    except ValueError:
+        return str(path.resolve())
+
+
 def _git_sha() -> str:
     r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
     return r.stdout.strip() if r.returncode == 0 else "UNKNOWN"
@@ -154,8 +162,41 @@ def _compare_outputs(ref_raws: list[np.ndarray], cand_raws: list[np.ndarray], co
     ref_dets = cand_dets = matched_dets = full_frames = 0
     min_iou = 1.0
     max_conf_delta = 0.0
+    shape_mismatch = False
+
+    if len(ref_raws) != len(cand_raws):
+        return {
+            "frames_tested": len(ref_raws),
+            "fully_matched_frames": 0,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": None,
+            "max_conf_delta": None,
+            "coord_max_abs_diff": None,
+            "score_max_abs_diff": None,
+            "shape_mismatch": True,
+            "parity_pass_fp32": False,
+        }
 
     for ref_np, cand_np in zip(ref_raws, cand_raws):
+        if ref_np.shape != cand_np.shape:
+            shape_mismatch = True
+            return {
+                "frames_tested": len(ref_raws),
+                "fully_matched_frames": full_frames,
+                "reference_detections": ref_dets,
+                "backend_detections": cand_dets,
+                "matched_detections": matched_dets,
+                "min_matched_iou": None,
+                "max_conf_delta": None,
+                "coord_max_abs_diff": None,
+                "score_max_abs_diff": None,
+                "shape_mismatch": True,
+                "expected_shape": list(ref_np.shape),
+                "actual_shape": list(cand_np.shape),
+                "parity_pass_fp32": False,
+            }
         diff = np.abs(ref_np - cand_np)
         coord_max = max(coord_max, float(diff[:, :4, :].max()))
         score_max = max(score_max, float(diff[:, 4:, :].max()))
@@ -390,7 +431,7 @@ def main(argv: list[str] | None = None) -> int:
         })
         onnx_artifact = {
             "status": "EXPORTED_AND_VERIFIED",
-            "path": str(onnx_path.relative_to(ROOT)),
+            "path": _display_path(onnx_path),
             "sha256": onnx_sha,
             "size_bytes": onnx_path.stat().st_size,
             "opset": 17,
@@ -411,7 +452,10 @@ def main(argv: list[str] | None = None) -> int:
         import openvino as ov
 
         ov_xml = args.work_dir / "m0_fp32_b1_fresh.xml"
-        ov_model = ov.convert_model(str(ROOT / onnx_artifact["path"]))
+        onnx_src_path = Path(onnx_artifact["path"])
+        if not onnx_src_path.is_absolute():
+            onnx_src_path = ROOT / onnx_src_path
+        ov_model = ov.convert_model(str(onnx_src_path))
         ov.save_model(ov_model, str(ov_xml), compress_to_fp16=False)
         core = ov.Core()
         ov_read = core.read_model(str(ov_xml))
@@ -432,7 +476,7 @@ def main(argv: list[str] | None = None) -> int:
         })
         ov_artifact = {
             "status": "EXPORTED_AND_VERIFIED",
-            "xml_path": str(ov_xml.relative_to(ROOT)),
+            "xml_path": _display_path(ov_xml),
             "xml_sha256": _sha256_file(ov_xml),
             "bin_sha256": _sha256_file(ov_xml.with_suffix(".bin")),
             "dtype": "float32",
@@ -481,7 +525,7 @@ def main(argv: list[str] | None = None) -> int:
             "tensorrt": None if not has_trt else "installed",
         },
         "source_checkpoint": {
-            "path": str(args.checkpoint.relative_to(ROOT)),
+            "path": _display_path(args.checkpoint),
             "sha256": ckpt_sha,
             "class_mapping": class_mapping,
         },

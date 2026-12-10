@@ -1,26 +1,22 @@
-# WEEK 6 ERROR ANALYSIS REPORT — `week6/technical-closure-20261208`
+# WEEK 6 ERROR ANALYSIS REPORT — `week6/technical-closure-20261208` (V2)
 
 - **Repository:** `vietmaiquoc2k5-max/DACN_NCKH`
-- **Audited Branch / HEAD:** `week6/technical-closure-20261208` @ `3c22e125d2786d1590feb8918c1c9d0e1740ff29`
-- **Primary Validator Receipt:** [failure_catalog_validation_20261208.json](../../../deliverables/week6/failure_catalog_validation_20261208.json)
+- **Branch:** `week6/technical-closure-20261208`
+- **Live Verification Command (`2026-12-10`):**
+  `D:\DACN_NCKH\.venv\Scripts\python.exe -B -m scripts.week6.validate_failure_catalog --manifest runs\week6_m0_error_catalog_20261206_ebf22804\human_review_manifest.csv --expected-checkpoint-sha256 f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6 --negative-manifest data\negative_videos_manifest.json --min-verified 50 --output-json D:\FireWatch_Audit\week6_closure_v2_70a2e950\catalog_check.json` (`EXIT=0`)
 
 ---
 
-## 1. Thống kê Integrity & Phân bố 60 Ứng viên Lỗi (`M0`)
-
-- **Manifest:** `runs\week6_m0_error_catalog_20261206_ebf22804\human_review_manifest.csv` (`SHA-256: f90ff33a6213c18e0bd84b1a457ad19ff38bc3e38331c17eac3ff4d49c66682d`)
-- **Integrity Check (`validate_failure_catalog.py`):** `status = VALID_INTEGRITY`, `violations_count = 0`
+## 1. Kết quả kiểm tra trực tiếp (`catalog_check.json`)
+- **Integrity Status:** `VALID_INTEGRITY` (`violations_count = 0`, `manifest_sha256 = f90ff33a6213c18e0bd84b1a457ad19ff38bc3e38331c17eac3ff4d49c66682d`)
 - **Acceptance Status:** **`BLOCKED`**
-  - `total_candidates`: **`60`** (`extracted_existing_on_disk = 60`)
-  - `human_verified`: **`0`** (`pending_human_review = 60`, thiếu **`50`** để đạt chuẩn `>= 50 verified`)
-  - `checkpoint_shas_observed`: `f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6` (`M0`, không lẫn `Strategy C`)
-  - `prediction_class_distribution`: `FIRE: 30`, `SMOKE: 30`
-  - `split_distribution`: **`train: 40`**, **`test: 19`**, **`val: 1`** *(lệch nặng về `train`, không phản ánh cân bằng Validation/Test)*
-  - `verified_decision_distribution` / `verified_taxonomy_distribution`: `{}` *(rỗng hoàn toàn)*
+- **Tổng ứng viên (`total_candidates`):** **`60`** (`extracted_existing_on_disk = 60`, tất cả ảnh khớp SHA-256)
+- **Human-Verified:** **`0 / 50`** (`pending_human_review = 60`, `shortfall_to_target = 50`)
+- **Checkpoint Provenance:** 100% khớp `M0` (`f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6`)
+- **Phân bố lớp dự đoán:** `FIRE: 30`, `SMOKE: 30`
+- **Phân bố split (`split_distribution`):** `train: 40`, `test: 19`, `val: 1`
 
----
-
-## 2. Các vấn đề P1 đang chặn nghiệm thu Error Analysis
-1. **`0/50` Human-Verified:** Toàn bộ `60` ứng viên đang ở trạng thái `PENDING_HUMAN_REVIEW`; không được tự động gắn nhãn FP/FN hay taxonomy bằng AI.
-2. **`14` Ca Hold Lệch PTS (`ERR_027..057`):** Theo hồ sơ kiểm toán PTS trước đó (`ERR_027, 029, 031, 033, 037, 039, 041, 048, 049, 051, 054, 055, 056, 057`), khung hình ảnh trích xuất chưa khớp hoàn toàn với presentation frame index của FFmpeg. Cần điều phối viên chốt mapping frame/PTS trước khi giao 2 reviewer độc lập.
-3. **Thiếu cân bằng FN & Decode Errors:** Tập `60` ca hiện chủ yếu thiên về False Positive từ ảnh mẫu M0, cần bổ sung ứng viên False Negative từ video dương đã duyệt GT và các lỗi decode thật (`VN_NEG_10/48`, `VN_POS_28`) nếu đánh giá đầy đủ 6 nhóm taxonomy theo yêu cầu Tuần 6.
+## 2. Việc cần hoàn tất bởi Con người (không được tự gắn nhãn bằng AI)
+1. Xác minh và xử lý `14` ca hold PTS (`ERR_027, 029, 031, 033, 037, 039, 041, 048, 049, 051, 054, 055, 056, 057`).
+2. Bổ sung ứng viên False Negative từ video dương đã duyệt GT & các ca lỗi decode (`VN_NEG_10/48`, `VN_POS_28`) nếu cần cân bằng 9 nhóm taxonomy.
+3. Thực hiện blind dual-human review + independent adjudication cho tối thiểu `50 / 60` ứng viên.

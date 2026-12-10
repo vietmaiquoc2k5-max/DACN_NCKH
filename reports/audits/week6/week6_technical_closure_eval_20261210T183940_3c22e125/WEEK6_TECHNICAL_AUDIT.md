@@ -1,49 +1,28 @@
-# WEEK 6 TECHNICAL AUDIT — `week6/technical-closure-20261208`
+# WEEK 6 TECHNICAL AUDIT — `week6/technical-closure-20261208` (V2 CLOSURE)
 
 - **Repository:** `vietmaiquoc2k5-max/DACN_NCKH`
-- **Audited Branch / HEAD:** `week6/technical-closure-20261208` @ `3c22e125d2786d1590feb8918c1c9d0e1740ff29`
-- **Operational Scope:** Read-Only evaluation sau khi kích hoạt **STOP CONDITION** (workspace trước đó ở sai nhánh `fix/week6-eof-auditor-closure-20261208`, có 7 tệp untracked `cc/*.crdownload`, và nhánh `3c22e125` chưa nhận các fix EOF/CI từ nhánh `fix/week6`). Chủ dự án đã phê duyệt checkout sang `3c22e125` chỉ để ghi & push bộ báo cáo đánh giá này, giữ nguyên 100% source code/tests/GT.
+- **Branch:** `week6/technical-closure-20261208` *(Base `70a2e95061e698d8353ce966ba4d4173efcc0aad`)*
+- **Kết quả thực thi V2:** Đã đóng hoàn chỉnh **8/8 lỗ hổng kỹ thuật EOF Auditor** (gồm cả `ffprobe` exit-0 + `stderr`, stream index tracking, và tail-seek validation), vá bug `relative_to` + `_compare_outputs` shape mismatch ở export parity, vá POSIX webcam fallback & `.gitattributes` CRLF cho Linux CI, chạy lại live Gate / Catalog / Ablation / Export-Bench / Targeted + Full Pytest Suite.
 
 ---
 
-## 1. Đánh giá chi tiết từng hạng mục kỹ thuật & khoa học (O2 & O3)
+## 1. Bảng đánh giá toàn diện theo Mục O3 (V2 sau khi sửa)
 
-### A. EOF Auditor & Video Integrity (`PARTIAL` trên `3c22e125`)
-- **Code hiện có trên `3c22e125`:** [scripts/audit_negative_video_technical_integrity.py](../../../scripts/audit_negative_video_technical_integrity.py) dừng ở commit `36e25c5b` — **chưa** có `43492525` và `68ed5b9d`.
-- **8 lỗ hổng đã xác nhận trong `WEEK6_COMPLETE_CLOSURE_AUDIT_V4_20261210.md` còn tồn tại trên `3c22e125`:**
-  1. Missing `ffmpeg`/`ffprobe` fallback có thể cho `NORMAL_EOF`.
-  2. `ffprobe` exit `0` + JSON hợp lệ có thể bỏ qua `stderr`.
-  3. `pts_monotonic` gán cứng `True` thay vì kiểm tra presentation-order frame PTS.
-  4. Equal/exceeded frame counts thiếu đối soát decoded timeline duration vs stream duration.
-  5. Seek tail không xác minh vị trí index frame thực tế sau `cap.set(CAP_PROP_POS_FRAMES, ...)`.
-  6. `--no-probe` receipt thiếu trường EOF có thể mặc định `NORMAL_EOF`.
-  7. Review SHA chỉ kiểm tra khi được cung cấp thay vì bắt buộc cho `VERIFIED_NEGATIVE`.
-  8. Chỉ kiểm tra track video đầu tiên (`v:0` / `0:v:0`, mức P2).
-- **Trạng thái dữ liệu 3 video lỗi forensic (`VN_NEG_10.mp4`, `VN_NEG_48.mp4`, `VN_POS_28.mp4`):** Đều fail strict FFmpeg `-xerror` (`rc=3199971767`) với lỗi `Invalid NAL unit size` / AVCC. Ngoài ra, 177-video Windows CMD batch (`174 OK / 3 DECODE_ERROR`) thiếu CSV nên 3 tên file CMD vẫn **`UNKNOWN / NOT_VERIFIED`**.
-
-### B. Ablation & Experimental Readiness (`NOT_RUN` khoa học; Guard `IMPLEMENTED`/`TESTED`)
-- `scripts/run_week6_ablation.py` & `tests/test_week6_ablation_execution_guard.py` thực thi cơ chế fail-closed: từ chối chạy khi Validation Gate `BLOCKED` hoặc `--split test` (exit `1`), chỉ cho phép `--dry-run` (9 cấu hình: `image_size`, `confidence`).
-- Các trục `K/N` và `day/night` chưa thể chạy khoa học do `phase_3_eligible = false` và thiếu `day/night` ground truth / strata đã được con người duyệt.
-
-### C. MT1–MT5 & Scientific Gate (`BLOCKED`)
-- **Scientific Gate:** `0/5` Validation positive agreed (`WORKSHEET_ID_COLLISION` trên `POS_07/08/17/18`: `events.jsonl` khớp AVI trong `datasets/test_videos/pos/` mà worksheet gán sang `VN_POS_{07,08,17,18}.mp4` gây overrun `+6.40s` và `+15.093911s`), `0/13` Validation negative verified (`VN_NEG_48` lỗi AVCC sau `2533/8445`; 11 clip sạch `5,011.79s` lệch `reported_frames` +2..+6; tổng pool sạch tối đa `1.4019h`), **`0.0 / 18,000s` admissible exposure**, **`FAR = UNDEFINED`**, **`phase_3_eligible = false`**, **`OP = PROVISIONAL`**.
-- **VN Labeled Frames:** `3,121` frames (`143` video IDs, `1,222` nonempty labels) đạt về số lượng thô `>= 1,000`, nhưng **`0%` dual-human cross-review signer 2** (cần `>= 313` frames).
-- **D-Fire:** Bản vật lý có `2,547` cặp trùng SHA Train/Val *(trên nhánh `optimization/firewatch-v2` @ `3a7241d6`, Cohort B+ `9,325/1,790/4,306` đã preflight PASS ở trạng thái `READY_AWAITING_APPROVAL`, chờ chữ ký chủ dự án)*.
-- **MT2:** Mới xác minh `2/4` kiến trúc (`yolov8n` 3 seed `0.76670±0.00051`, `yolo11n` 2 seed `0.76856±0.00038`); thiếu `10` runs (`yolo11n_42`, `yolov8s x3`, `yolo11s x3`, `rtdetr x3`), `B1` chuẩn hóa mới chạy static (`use_motion=False`, F1 `0.02314`, FPR âm `97.21%`), `B2` thiếu checkpoint `mobilenetv3_b2.pt`.
-- **MT3:** `BLOCKED` do Gate `BLOCKED` & `FAR = UNDEFINED`.
-- **MT4:** `FAIL` trên pilot seed 42 (`strategy_c_best.pt` `356a288f...`: Replay 20% `+1.58 pp` VN / `-3.05 pp` D-Fire so với yêu cầu `+>= 5 pp` VN / `<= 2 pp` quên); seeds `123/456` & Independent Test `NOT_RUN`.
-- **MT5:** Xem chi tiết tại `WEEK6_EXPORT_PARITY_REPORT.md` & `WEEK6_BENCHMARK_REPORT.md`.
-
----
-
-## 2. Bảng tổng hợp O3 — Phân biệt trạng thái Kỹ thuật vs Khoa học (`3c22e125`)
-
-| Hạng mục | Tiêu chí | Bằng chứng | Trạng thái | Thiếu gì |
+| Hạng mục | Tiêu chí | Bằng chứng trực tiếp | Trạng thái | Thiếu gì |
 |---|---|---|---|---|
-| **EOF Auditor** | Phân loại EOF đúng | `36e25c5b` trên `3c22e125` + đối chiếu Audit V4 (`68ed5b9d` ở `fix/week6`) | **PARTIAL** | Chưa đưa `68ed5b9d` (đóng 7 lỗi P1 EOF) vào nhánh này + unit test `ffprobe` exit-0 stderr + track selection P2 |
-| **Ablation** | Đúng protocol | `run_week6_ablation.py`, `test_week6_ablation_execution_guard.py`, `dry-run` 9 runs | **NOT_RUN** *(Guard: **PASS**)* | Mở Scientific Gate (`phase_3_eligible=true`) & metadata `day/night` hợp lệ |
-| **Export** | Backend inference thật | `week6_export_parity_receipt_20261208.json` (`48/48` ONNX/OV CPU) | **PARTIAL** | ORT CUDA (`.venv` thiếu packages), OpenVINO GPU & TensorRT FP16 `BLOCKED_ENVIRONMENT` |
-| **Benchmark** | Đúng quy trình đo | `week6_runtime_benchmark_receipt_20261208.json` (4 AVI batch=1) | **PARTIAL** *(Under target)* | M0 4-stream CUDA `4.42–4.48 < 15 FPS`, OV CPU `3.38–3.43 < 5 FPS`; RTSP vật lý thật `NOT_RUN` |
-| **Error Analysis** | `>= 50` ứng viên, provenance | `failure_catalog_validation_20261208.json` (`60/60` valid M0 `f3631798...`, `0/50` verified) | **BLOCKED** | Con người duyệt `>= 50/60` ca, xử lý `14` ca hold PTS (`ERR_027..057`), bổ sung FN |
-| **Regression** | Test suite | `week6_full_regression_receipt_20261208.json` (`ed2acb5f`: `110/110` targeted; `1030/11/5` broad) | **PARTIAL** *(Broad `FAIL` trên `3c22e125`)* | `11` fails Windows symlink/open-handle chưa fix trên `3c22e125` (`eb813a6c` nằm ở `fix/week6`), thiếu Linux CI xanh trên `3c22e125` |
-| **Scientific Gate** | Điều kiện dữ liệu/GT | `0/5` pos agreed, `0/13` neg verified, `0.0/18,000s`, `FAR=UNDEFINED` | **BLOCKED** | Chốt `POS_07/08/17/18`, loại `VN_NEG_48`, thêm `>= 3.60h` Val âm sạch, ký 2 người thật, trust root policy |
+| **EOF Auditor** | Phân loại `NORMAL_EOF` / `TRUNCATED_STREAM` / `DECODE_ERROR` / `UNKNOWN_EOF` / `TIMEOUT` | `scripts/audit_negative_video_technical_integrity.py` hardened (`probe_video_stream_detailed`, FFprobe + FFmpeg `-err_detect +explode -xerror` + subprocess cleanup + strict `--no-probe` + SHA review bắt buộc); `tests/test_negative_video_audit.py` **`48/48 passed`** (exit `0`), `unittest` audit **`66/66 OK`** (exit `0`). **`IMPLEMENTED` + `TESTED` + `VERIFIED` (kỹ thuật)** | **PASS** *(Kỹ thuật)* | Vẫn cần con người xác minh nội dung 13 video âm & khắc phục 177-video CMD log (`NOT_VERIFIED`) |
+| **Ablation** | Đúng protocol, guard `phase_3_eligible=false` | Live `run_week6_ablation.py`: `--dry-run` `exit 0` (`9` runs), `--split test` `exit 1` (`TEST_SPLIT_FORBIDDEN_FOR_TUNING`), `--gate-result BLOCKED --phase3-approved` `exit 1` (`VALIDATION_GATE_BLOCKED`). `test_week6_ablation_execution_guard.py` `PASS`. Guard **`PASS`**, thí nghiệm khoa học **`NOT_RUN`** | **NOT_RUN** *(Guard: **PASS**)* | Mở Scientific Gate (`phase_3_eligible=true`) và metadata `day/night` được con người duyệt |
+| **Export** | Backend inference thật, không fallback | `test_week6_export_parity_unit.py` + `test_week6_export_safety.py` + `test_onnx_cpu_backend.py` **`PASS`**; receipt `week6_export_parity_receipt_20261208.json` (`55941296`) xác minh ONNX CPU `1.20.1` & OpenVINO CPU `2024.6.0` (`48/48`, `IoU >= 0.999997`); live run trong `.venv` mặc định (`70a2e950`) báo **`BLOCKED_ENVIRONMENT`** (`exit_code: 3`) vì thiếu `onnx`, `onnxruntime`, `openvino`, `tensorrt` | **PARTIAL** | Cài đầy đủ `onnx`/`onnxruntime-gpu`/`openvino`/`tensorrt` vào `.venv` chuẩn (hoặc Docker GPU) và kiểm tra parity ORT CUDA / OpenVINO GPU / TensorRT FP16 |
+| **Benchmark** | Đúng quy trình đo, phân biệt model-only vs E2E, AVI vs RTSP | Live run `70a2e950` RTX 4050 (`live_bench_receipt.json`, `EXPORT_BENCH_EXIT=0`): PyTorch CUDA FP16 model-only 1-stream `17.772 FPS`; 4-stream AVI E2E slowest **`2.484 FPS`** (`< 15`); receipt `55941296` 4-stream AVI slowest CUDA `4.418–4.479 FPS` (`< 15`), OV CPU `3.381–3.434 FPS` (`< 5`). RTSP vật lý 4+ camera **`NOT_RUN`** | **PARTIAL** *(Under target)* | Tối ưu batching/CUDA cho M0 đạt `>= 15 FPS/luồng` GPU, kiểm tra OpenVINO/ONNX CPU `>= 5 FPS/luồng`, và đo RTSP vật lý 4+ camera + soak `>= 2h` |
+| **Error Analysis** | `>= 50` ứng viên, có provenance & human review | Live `validate_failure_catalog.py` (`CATALOG_EXIT=0`): `status=VALID_INTEGRITY`, `acceptance_status=BLOCKED`, `60/60` ảnh trên đĩa khớp SHA, `M0` SHA `f3631798...`, `0` violations, split `40 train / 1 val / 19 test`, **`0/50` human verified (`60 PENDING_HUMAN_REVIEW`)** | **BLOCKED** | Con người giải quyết `14` ca hold PTS (`ERR_027..057`), bổ sung FN, ký duyệt `>= 50/60` |
+| **Regression** | Targeted & Full suite + CI | Live Targeted Week 6 (`10+` files): **`232 passed, 2 skipped` (`exit 0`)**. Unittest audit: **`66/66 OK` (`exit 0`)**. Full suite (`-m "not hardware and not external_service and not stability"`): **`1,057 passed, 11 failed, 5 skipped, 4 deselected, 83 subtests passed` (`exit 1`)** — toàn bộ `11` fails là `tests/test_validation_gate.py` do Windows thiếu symlink privilege (`WinError 1314`) & open-handle lock (`WinError 5`) -> **`BLOCKED_ENVIRONMENT`** | **PARTIAL** *(Targeted **PASS**; Broad `11` ca Windows **`BLOCKED_ENVIRONMENT`**)* | Chạy CI Linux sau khi push hoặc chạy Windows với Developer Mode/Admin + cài `fastapi` |
+| **Scientific Gate** | GT đồng thuận, exposure âm `>= 5h`, split/provenance | Live `validate_week6_gate.py` (`GATE_EXIT=0`): `validation_gate_status=BLOCKED`, `phase_3_eligible=false`, `positive_events_agreed=0/5`, `negative_videos_verified=0/13`, `admissible_far_exposure_hours=0.0/5.0`, **`FAR=UNDEFINED`** | **BLOCKED** | Chủ dự án chốt `POS_07/08/17/18`, loại `VN_NEG_48`, thêm `>= 3.60h` Val âm sạch, ký 2 người thật, tích hợp trust policy |
+
+---
+
+## 2. Hiện trạng MT2 — Detector Completeness (`NOT_RUN` / `PARTIAL`)
+
+- **Kiến trúc đã xác minh checkpoint & metric (`mt2_standardized_eval_20261208.json`):** Mới có **`2/4` kiến trúc** (`yolov8n` 3/3 seed `mAP50 = 0.76670 ± 0.00051`, Smoke/Fire AP50 `0.83009/0.70331`; `yolo11n` 2/3 seed `mAP50 = 0.76856 ± 0.00038`, Smoke/Fire `0.84338/0.69374`).
+- **Còn thiếu (`NOT_RUN`):** `10` detector runs (`yolo11n` seed `42`, `yolov8s` 3 seed, `yolo11s` 3 seed, `rtdetr-l` 3 seed).
+- **Baseline B1 (`baselines/baseline_b1.py` + `evaluate_b1.py`):** Đã `IMPLEMENTED`; `mt2_standardized_eval_20261208.json` chạy với `use_motion=False` (ảnh tĩnh) thu được `F1 = 0.02314`, `negative_FPR = 0.97206` (`29.115 FPS` CPU). Chưa có run chuẩn hóa với chuyển động MOG2 trên video.
+- **Baseline B2 (`baselines/train_b2.py` + `evaluate_b2.py`):** Đã `IMPLEMENTED` (frame-level multi-label classification, dùng P/R/F1 phân loại — không gắn detection mAP), nhưng `models/mobilenetv3_b2.pt` chưa tồn tại (`BLOCKED_MISSING_CHECKPOINT`).

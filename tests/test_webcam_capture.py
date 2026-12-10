@@ -68,6 +68,7 @@ def test_camera_scan_avoids_native_dshow_probe_on_opencv5(monkeypatch):
         calls.append((index, backend))
         return _ClosedCapture()
 
+    monkeypatch.setattr("src.camera_manager.os.name", "nt")
     monkeypatch.setattr(cv2, "__version__", "5.0.0")
     monkeypatch.setattr(cv2, "VideoCapture", capture)
 
@@ -92,6 +93,7 @@ def test_default_webcam_open_uses_msmf_only_on_opencv5(monkeypatch):
         calls.append((index, backend))
         return _ClosedCapture()
 
+    monkeypatch.setattr("src.camera_manager.os.name", "nt")
     monkeypatch.setattr(cv2, "__version__", "5.0.0")
     monkeypatch.setattr(cv2, "VideoCapture", capture)
 

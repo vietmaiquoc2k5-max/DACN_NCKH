@@ -2,7 +2,7 @@ name: CI - Test Suite & Video Audit Integrity
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, week6/technical-closure-20261208 ]
   pull_request:
     branches: [ main, master ]
 
@@ -43,4 +43,8 @@ jobs:
       - name: Run Pytest Suite (Scheduler, Detector, ONNX, Camera, API)
         run: |
           pytest -v -rs tests/test_inference_admission.py tests/test_detector_accounting.py tests/test_onnx_cpu_backend.py tests/test_webcam_capture.py tests/test_week7_camera.py tests/test_week7_api.py tests/test_week6_infrastructure.py
+
+      - name: Run Week 6 EOF, Parity, and Guard Suite
+        run: |
+          pytest -v -rs tests/test_negative_video_audit.py tests/test_webcam_capture_regression.py tests/test_week6_export_parity_unit.py tests/test_week6_export_safety.py tests/test_week6_gate_fail_closed.py tests/test_week6_failure_catalog_validator.py tests/test_week6_event_metrics.py tests/test_week6_ablation_execution_guard.py tests/test_week6_manifest_hash_parity.py
 
