@@ -1,0 +1,809 @@
+[
+  {
+    "output_jpg": "D:\\FireWatch_Audit\\week6_p0_p1_closure_20261210T102200Z_634563bf\\human_review_pack\\VN_NEG_03_supplemental_contact_sheet.jpg",
+    "output_sha256": "bc0a770f235735a5904fe7cb6b394028d017012f7469891663f5f3b56a941661",
+    "source_path": "datasets\\negative_videos\\VN_NEG_03.mp4",
+    "source_sha256": "25fda9ea2b1ca96ca51b74fa34b6b75e67ffb06daa0fc0cb4f7eeb1f840e6b94",
+    "source_unchanged": true,
+    "probe": {
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "30/1",
+      "avg_frame_rate": "30/1",
+      "nb_frames": "1053",
+      "stream_duration_sec": "35.100000",
+      "container_duration_sec": "35.100000",
+      "start_time": "0.000000",
+      "time_base": "1/15360"
+    },
+    "sampled_points": [
+      {
+        "requested_sec": 0.0,
+        "actual_pos_msec": 0.0,
+        "frame_index": 0,
+        "readable": true
+      },
+      {
+        "requested_sec": 2.333,
+        "actual_pos_msec": 2333.3333333333335,
+        "frame_index": 70,
+        "readable": true
+      },
+      {
+        "requested_sec": 4.667,
+        "actual_pos_msec": 4666.666666666667,
+        "frame_index": 140,
+        "readable": true
+      },
+      {
+        "requested_sec": 7.0,
+        "actual_pos_msec": 7000.0,
+        "frame_index": 210,
+        "readable": true
+      },
+      {
+        "requested_sec": 9.333,
+        "actual_pos_msec": 9333.333333333334,
+        "frame_index": 280,
+        "readable": true
+      },
+      {
+        "requested_sec": 11.667,
+        "actual_pos_msec": 11666.666666666666,
+        "frame_index": 350,
+        "readable": true
+      },
+      {
+        "requested_sec": 14.0,
+        "actual_pos_msec": 14000.0,
+        "frame_index": 420,
+        "readable": true
+      },
+      {
+        "requested_sec": 16.333,
+        "actual_pos_msec": 16333.333333333332,
+        "frame_index": 490,
+        "readable": true
+      },
+      {
+        "requested_sec": 18.667,
+        "actual_pos_msec": 18666.666666666668,
+        "frame_index": 560,
+        "readable": true
+      },
+      {
+        "requested_sec": 21.0,
+        "actual_pos_msec": 21000.0,
+        "frame_index": 630,
+        "readable": true
+      },
+      {
+        "requested_sec": 23.333,
+        "actual_pos_msec": 23333.333333333332,
+        "frame_index": 700,
+        "readable": true
+      },
+      {
+        "requested_sec": 25.667,
+        "actual_pos_msec": 25666.666666666668,
+        "frame_index": 770,
+        "readable": true
+      },
+      {
+        "requested_sec": 28.0,
+        "actual_pos_msec": 28000.0,
+        "frame_index": 840,
+        "readable": true
+      },
+      {
+        "requested_sec": 30.333,
+        "actual_pos_msec": 30333.333333333332,
+        "frame_index": 910,
+        "readable": true
+      },
+      {
+        "requested_sec": 32.667,
+        "actual_pos_msec": 32666.666666666664,
+        "frame_index": 980,
+        "readable": true
+      },
+      {
+        "requested_sec": 35.0,
+        "actual_pos_msec": 35000.0,
+        "frame_index": 1050,
+        "readable": true
+      }
+    ]
+  },
+  {
+    "output_jpg": "D:\\FireWatch_Audit\\week6_p0_p1_closure_20261210T102200Z_634563bf\\human_review_pack\\VN_NEG_42_supplemental_contact_sheet.jpg",
+    "output_sha256": "726bded2cf5545b9815dadef2fd96c2c34c9f2fdd0d95356d49018f01b4d12a4",
+    "source_path": "datasets\\negative_videos\\VN_NEG_42.mp4",
+    "source_sha256": "0ee3d9e16ed5eaedbdbc47afb5f2f3d954e1c154a31ee8f96ffd7c5995655bb6",
+    "source_unchanged": true,
+    "probe": {
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "25/1",
+      "avg_frame_rate": "25/1",
+      "nb_frames": null,
+      "stream_duration_sec": "321.520000",
+      "container_duration_sec": "321.636372",
+      "start_time": "0.040000",
+      "time_base": "1/12800"
+    },
+    "sampled_points": [
+      {
+        "requested_sec": 0.0,
+        "actual_pos_msec": 0.0,
+        "frame_index": 0,
+        "readable": true
+      },
+      {
+        "requested_sec": 21.428,
+        "actual_pos_msec": 21440.0,
+        "frame_index": 536,
+        "readable": true
+      },
+      {
+        "requested_sec": 42.856,
+        "actual_pos_msec": 42840.0,
+        "frame_index": 1071,
+        "readable": true
+      },
+      {
+        "requested_sec": 64.284,
+        "actual_pos_msec": 64280.0,
+        "frame_index": 1607,
+        "readable": true
+      },
+      {
+        "requested_sec": 85.712,
+        "actual_pos_msec": 85720.0,
+        "frame_index": 2143,
+        "readable": true
+      },
+      {
+        "requested_sec": 107.14,
+        "actual_pos_msec": 107120.0,
+        "frame_index": 2678,
+        "readable": true
+      },
+      {
+        "requested_sec": 128.568,
+        "actual_pos_msec": 128560.0,
+        "frame_index": 3214,
+        "readable": true
+      },
+      {
+        "requested_sec": 149.996,
+        "actual_pos_msec": 150000.0,
+        "frame_index": 3750,
+        "readable": true
+      },
+      {
+        "requested_sec": 171.424,
+        "actual_pos_msec": 171440.0,
+        "frame_index": 4286,
+        "readable": true
+      },
+      {
+        "requested_sec": 192.852,
+        "actual_pos_msec": 192840.0,
+        "frame_index": 4821,
+        "readable": true
+      },
+      {
+        "requested_sec": 214.28,
+        "actual_pos_msec": 214280.0,
+        "frame_index": 5357,
+        "readable": true
+      },
+      {
+        "requested_sec": 235.708,
+        "actual_pos_msec": 235720.0,
+        "frame_index": 5893,
+        "readable": true
+      },
+      {
+        "requested_sec": 257.136,
+        "actual_pos_msec": 257120.0,
+        "frame_index": 6428,
+        "readable": true
+      },
+      {
+        "requested_sec": 278.564,
+        "actual_pos_msec": 278560.0,
+        "frame_index": 6964,
+        "readable": true
+      },
+      {
+        "requested_sec": 299.992,
+        "actual_pos_msec": 300000.0,
+        "frame_index": 7500,
+        "readable": true
+      },
+      {
+        "requested_sec": 321.42,
+        "actual_pos_msec": 321440.0,
+        "frame_index": 8036,
+        "readable": true
+      }
+    ]
+  },
+  {
+    "output_jpg": "D:\\FireWatch_Audit\\week6_p0_p1_closure_20261210T102200Z_634563bf\\human_review_pack\\VN_NEG_48_supplemental_contact_sheet.jpg",
+    "output_sha256": "ad69f6f8414143a18b6c1a794c5bc57a04842088b9b7800bbbafbccb92b7fb95",
+    "source_path": "datasets\\negative_videos\\VN_NEG_48.mp4",
+    "source_sha256": "d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942",
+    "source_unchanged": true,
+    "probe": {
+      "width": 1920,
+      "height": 1080,
+      "r_frame_rate": "30/1",
+      "avg_frame_rate": "30/1",
+      "nb_frames": null,
+      "stream_duration_sec": "86.566667",
+      "container_duration_sec": "281.505624",
+      "start_time": "0.033333",
+      "time_base": "1/15360"
+    },
+    "sampled_points": [
+      {
+        "requested_sec": 0.5,
+        "actual_pos_msec": 500.0,
+        "frame_index": 15,
+        "readable": true
+      },
+      {
+        "requested_sec": 10.0,
+        "actual_pos_msec": 10000.0,
+        "frame_index": 300,
+        "readable": true
+      },
+      {
+        "requested_sec": 20.0,
+        "actual_pos_msec": 20000.0,
+        "frame_index": 600,
+        "readable": true
+      },
+      {
+        "requested_sec": 30.0,
+        "actual_pos_msec": 30000.0,
+        "frame_index": 900,
+        "readable": true
+      },
+      {
+        "requested_sec": 40.0,
+        "actual_pos_msec": 40000.0,
+        "frame_index": 1200,
+        "readable": true
+      },
+      {
+        "requested_sec": 50.0,
+        "actual_pos_msec": 50000.0,
+        "frame_index": 1500,
+        "readable": true
+      },
+      {
+        "requested_sec": 60.0,
+        "actual_pos_msec": 60000.0,
+        "frame_index": 1800,
+        "readable": true
+      },
+      {
+        "requested_sec": 70.0,
+        "actual_pos_msec": 70000.0,
+        "frame_index": 2100,
+        "readable": true
+      },
+      {
+        "requested_sec": 80.0,
+        "actual_pos_msec": 80000.0,
+        "frame_index": 2400,
+        "readable": true
+      },
+      {
+        "requested_sec": 84.0,
+        "actual_pos_msec": 84000.0,
+        "frame_index": 2520,
+        "readable": true
+      },
+      {
+        "requested_sec": 84.4,
+        "actual_pos_msec": 84400.0,
+        "frame_index": 2532,
+        "readable": true
+      },
+      {
+        "requested_sec": 86.5,
+        "target_frame": 2595,
+        "readable": false
+      },
+      {
+        "requested_sec": 100.0,
+        "target_frame": 3000,
+        "readable": false
+      },
+      {
+        "requested_sec": 150.0,
+        "target_frame": 4500,
+        "readable": false
+      },
+      {
+        "requested_sec": 200.0,
+        "target_frame": 6000,
+        "readable": false
+      },
+      {
+        "requested_sec": 280.0,
+        "target_frame": 8400,
+        "readable": false
+      }
+    ]
+  },
+  {
+    "output_jpg": "D:\\FireWatch_Audit\\week6_p0_p1_closure_20261210T102200Z_634563bf\\human_review_pack\\POS_07_matched_AVI_posVideo5_contact_sheet.jpg",
+    "output_sha256": "437e167a4357441935c870dad3e2a21a3ab3c343ee83b004601297a17d31eb75",
+    "source_path": "datasets\\test_videos\\pos\\posVideo5.874.avi",
+    "source_sha256": "dd0461b4fc585efa27c7dd632b642a93cfbddced1acb25a6c3462618aa188454",
+    "source_unchanged": true,
+    "probe": {
+      "width": 480,
+      "height": 272,
+      "r_frame_rate": "30000/1001",
+      "avg_frame_rate": "30000/1001",
+      "nb_frames": "2406",
+      "stream_duration_sec": "80.280200",
+      "container_duration_sec": "80.280200",
+      "start_time": "0.000000",
+      "time_base": "1001/30000"
+    },
+    "sampled_points": [
+      {
+        "requested_sec": 0.0,
+        "actual_pos_msec": 0.0,
+        "frame_index": 0,
+        "readable": true
+      },
+      {
+        "requested_sec": 0.1,
+        "actual_pos_msec": 100.10000000000001,
+        "frame_index": 3,
+        "readable": true
+      },
+      {
+        "requested_sec": 1.0,
+        "actual_pos_msec": 1001.0000000000001,
+        "frame_index": 30,
+        "readable": true
+      },
+      {
+        "requested_sec": 5.0,
+        "actual_pos_msec": 5005.000000000001,
+        "frame_index": 150,
+        "readable": true
+      },
+      {
+        "requested_sec": 10.0,
+        "actual_pos_msec": 10010.000000000002,
+        "frame_index": 300,
+        "readable": true
+      },
+      {
+        "requested_sec": 15.0,
+        "actual_pos_msec": 15015.0,
+        "frame_index": 450,
+        "readable": true
+      },
+      {
+        "requested_sec": 25.0,
+        "actual_pos_msec": 24991.633333333335,
+        "frame_index": 749,
+        "readable": true
+      },
+      {
+        "requested_sec": 35.0,
+        "actual_pos_msec": 35001.63333333334,
+        "frame_index": 1049,
+        "readable": true
+      },
+      {
+        "requested_sec": 45.0,
+        "actual_pos_msec": 45011.63333333334,
+        "frame_index": 1349,
+        "readable": true
+      },
+      {
+        "requested_sec": 55.0,
+        "actual_pos_msec": 54988.26666666667,
+        "frame_index": 1648,
+        "readable": true
+      },
+      {
+        "requested_sec": 65.0,
+        "actual_pos_msec": 64998.26666666666,
+        "frame_index": 1948,
+        "readable": true
+      },
+      {
+        "requested_sec": 72.0,
+        "actual_pos_msec": 72005.26666666668,
+        "frame_index": 2158,
+        "readable": true
+      },
+      {
+        "requested_sec": 73.88,
+        "actual_pos_msec": 73873.8,
+        "frame_index": 2214,
+        "readable": true
+      },
+      {
+        "requested_sec": 76.0,
+        "actual_pos_msec": 76009.26666666668,
+        "frame_index": 2278,
+        "readable": true
+      },
+      {
+        "requested_sec": 79.0,
+        "actual_pos_msec": 79012.26666666668,
+        "frame_index": 2368,
+        "readable": true
+      },
+      {
+        "requested_sec": 80.2,
+        "actual_pos_msec": 80213.46666666667,
+        "frame_index": 2404,
+        "readable": true
+      }
+    ]
+  },
+  {
+    "output_jpg": "D:\\FireWatch_Audit\\week6_p0_p1_closure_20261210T102200Z_634563bf\\human_review_pack\\POS_07_bound_MP4_VN_POS_07_contact_sheet.jpg",
+    "output_sha256": "5278011c220a878d09713d10bca75dfe3f53cce7b2daff6598db04132cdbfa09",
+    "source_path": "datasets\\negative_videos\\VN_POS_07.mp4",
+    "source_sha256": "60d119f204a1da65f641e46d5774c5452711e0d1d0f5977fe41622a6ff5339e7",
+    "source_unchanged": true,
+    "probe": {
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "25/1",
+      "avg_frame_rate": "25/1",
+      "nb_frames": "1847",
+      "stream_duration_sec": "73.880000",
+      "container_duration_sec": "73.955556",
+      "start_time": "0.000000",
+      "time_base": "1/12800"
+    },
+    "sampled_points": [
+      {
+        "requested_sec": 0.0,
+        "actual_pos_msec": 0.0,
+        "frame_index": 0,
+        "readable": true
+      },
+      {
+        "requested_sec": 0.1,
+        "actual_pos_msec": 80.0,
+        "frame_index": 2,
+        "readable": true
+      },
+      {
+        "requested_sec": 1.0,
+        "actual_pos_msec": 1000.0,
+        "frame_index": 25,
+        "readable": true
+      },
+      {
+        "requested_sec": 5.0,
+        "actual_pos_msec": 5000.0,
+        "frame_index": 125,
+        "readable": true
+      },
+      {
+        "requested_sec": 10.0,
+        "actual_pos_msec": 10000.0,
+        "frame_index": 250,
+        "readable": true
+      },
+      {
+        "requested_sec": 15.0,
+        "actual_pos_msec": 15000.0,
+        "frame_index": 375,
+        "readable": true
+      },
+      {
+        "requested_sec": 25.0,
+        "actual_pos_msec": 25000.0,
+        "frame_index": 625,
+        "readable": true
+      },
+      {
+        "requested_sec": 35.0,
+        "actual_pos_msec": 35000.0,
+        "frame_index": 875,
+        "readable": true
+      },
+      {
+        "requested_sec": 45.0,
+        "actual_pos_msec": 45000.0,
+        "frame_index": 1125,
+        "readable": true
+      },
+      {
+        "requested_sec": 55.0,
+        "actual_pos_msec": 55000.0,
+        "frame_index": 1375,
+        "readable": true
+      },
+      {
+        "requested_sec": 65.0,
+        "actual_pos_msec": 65000.0,
+        "frame_index": 1625,
+        "readable": true
+      },
+      {
+        "requested_sec": 70.0,
+        "actual_pos_msec": 70000.0,
+        "frame_index": 1750,
+        "readable": true
+      },
+      {
+        "requested_sec": 72.0,
+        "actual_pos_msec": 72000.0,
+        "frame_index": 1800,
+        "readable": true
+      },
+      {
+        "requested_sec": 73.0,
+        "actual_pos_msec": 73000.0,
+        "frame_index": 1825,
+        "readable": true
+      },
+      {
+        "requested_sec": 73.8,
+        "actual_pos_msec": 73800.0,
+        "frame_index": 1845,
+        "readable": true
+      },
+      {
+        "requested_sec": 73.84,
+        "actual_pos_msec": 73840.0,
+        "frame_index": 1846,
+        "readable": true
+      }
+    ]
+  },
+  {
+    "output_jpg": "D:\\FireWatch_Audit\\week6_p0_p1_closure_20261210T102200Z_634563bf\\human_review_pack\\POS_08_matched_AVI_posVideo6_contact_sheet.jpg",
+    "output_sha256": "29f6cfcb799f32eefd23ee0297a78ccec91a4daf563c1721f0e457fb55e3fd49",
+    "source_path": "datasets\\test_videos\\pos\\posVideo6.875.avi",
+    "source_sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+    "source_unchanged": true,
+    "probe": {
+      "width": 352,
+      "height": 288,
+      "r_frame_rate": "10/1",
+      "avg_frame_rate": "10/1",
+      "nb_frames": "258",
+      "stream_duration_sec": "25.800000",
+      "container_duration_sec": "25.800000",
+      "start_time": "0.000000",
+      "time_base": "1/10"
+    },
+    "sampled_points": [
+      {
+        "requested_sec": 0.0,
+        "actual_pos_msec": 0.0,
+        "frame_index": 0,
+        "readable": true
+      },
+      {
+        "requested_sec": 0.4,
+        "actual_pos_msec": 400.0,
+        "frame_index": 4,
+        "readable": true
+      },
+      {
+        "requested_sec": 1.0,
+        "actual_pos_msec": 1000.0,
+        "frame_index": 10,
+        "readable": true
+      },
+      {
+        "requested_sec": 2.5,
+        "actual_pos_msec": 2500.0,
+        "frame_index": 25,
+        "readable": true
+      },
+      {
+        "requested_sec": 5.0,
+        "actual_pos_msec": 5000.0,
+        "frame_index": 50,
+        "readable": true
+      },
+      {
+        "requested_sec": 7.5,
+        "actual_pos_msec": 7500.0,
+        "frame_index": 75,
+        "readable": true
+      },
+      {
+        "requested_sec": 8.8,
+        "actual_pos_msec": 8800.0,
+        "frame_index": 88,
+        "readable": true
+      },
+      {
+        "requested_sec": 10.0,
+        "actual_pos_msec": 10000.0,
+        "frame_index": 100,
+        "readable": true
+      },
+      {
+        "requested_sec": 10.7,
+        "actual_pos_msec": 10700.000000000002,
+        "frame_index": 107,
+        "readable": true
+      },
+      {
+        "requested_sec": 12.0,
+        "actual_pos_msec": 12000.0,
+        "frame_index": 120,
+        "readable": true
+      },
+      {
+        "requested_sec": 15.0,
+        "actual_pos_msec": 15000.0,
+        "frame_index": 150,
+        "readable": true
+      },
+      {
+        "requested_sec": 18.0,
+        "actual_pos_msec": 18000.0,
+        "frame_index": 180,
+        "readable": true
+      },
+      {
+        "requested_sec": 20.0,
+        "actual_pos_msec": 20000.0,
+        "frame_index": 200,
+        "readable": true
+      },
+      {
+        "requested_sec": 22.0,
+        "actual_pos_msec": 22000.0,
+        "frame_index": 220,
+        "readable": true
+      },
+      {
+        "requested_sec": 24.0,
+        "actual_pos_msec": 24000.0,
+        "frame_index": 240,
+        "readable": true
+      },
+      {
+        "requested_sec": 25.7,
+        "actual_pos_msec": 25700.000000000004,
+        "frame_index": 257,
+        "readable": true
+      }
+    ]
+  },
+  {
+    "output_jpg": "D:\\FireWatch_Audit\\week6_p0_p1_closure_20261210T102200Z_634563bf\\human_review_pack\\POS_08_bound_MP4_VN_POS_08_contact_sheet.jpg",
+    "output_sha256": "d1e84232db9178b92cfbc4e5d56fddffc8dde839943b4a41ccfd03b908550aa2",
+    "source_path": "datasets\\negative_videos\\VN_POS_08.mp4",
+    "source_sha256": "ecdccc494555a09ae60bedfd4fe67100be90446316fe083a914ac4ff4a654870",
+    "source_unchanged": true,
+    "probe": {
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "30/1",
+      "avg_frame_rate": "7222500/240887",
+      "nb_frames": "321",
+      "stream_duration_sec": "10.706089",
+      "container_duration_sec": "10.736792",
+      "start_time": "0.000000",
+      "time_base": "1/90000"
+    },
+    "sampled_points": [
+      {
+        "requested_sec": 0.0,
+        "actual_pos_msec": 0.0,
+        "frame_index": 0,
+        "readable": true
+      },
+      {
+        "requested_sec": 0.4,
+        "actual_pos_msec": 408.86666666666673,
+        "frame_index": 12,
+        "readable": true
+      },
+      {
+        "requested_sec": 1.0,
+        "actual_pos_msec": 1008.7000000000002,
+        "frame_index": 30,
+        "readable": true
+      },
+      {
+        "requested_sec": 2.0,
+        "actual_pos_msec": 2008.4333333333336,
+        "frame_index": 60,
+        "readable": true
+      },
+      {
+        "requested_sec": 3.0,
+        "actual_pos_msec": 3008.177777777778,
+        "frame_index": 90,
+        "readable": true
+      },
+      {
+        "requested_sec": 4.0,
+        "actual_pos_msec": 4007.9111111111115,
+        "frame_index": 120,
+        "readable": true
+      },
+      {
+        "requested_sec": 5.0,
+        "actual_pos_msec": 5007.633333333333,
+        "frame_index": 150,
+        "readable": true
+      },
+      {
+        "requested_sec": 6.0,
+        "actual_pos_msec": 6007.366666666667,
+        "frame_index": 180,
+        "readable": true
+      },
+      {
+        "requested_sec": 7.0,
+        "actual_pos_msec": 7007.111111111111,
+        "frame_index": 210,
+        "readable": true
+      },
+      {
+        "requested_sec": 8.0,
+        "actual_pos_msec": 8006.844444444445,
+        "frame_index": 240,
+        "readable": true
+      },
+      {
+        "requested_sec": 8.8,
+        "actual_pos_msec": 8806.622222222222,
+        "frame_index": 264,
+        "readable": true
+      },
+      {
+        "requested_sec": 9.2,
+        "actual_pos_msec": 9206.522222222222,
+        "frame_index": 276,
+        "readable": true
+      },
+      {
+        "requested_sec": 9.8,
+        "actual_pos_msec": 9806.355555555556,
+        "frame_index": 294,
+        "readable": true
+      },
+      {
+        "requested_sec": 10.2,
+        "actual_pos_msec": 10206.255555555555,
+        "frame_index": 306,
+        "readable": true
+      },
+      {
+        "requested_sec": 10.5,
+        "actual_pos_msec": 10506.177777777777,
+        "frame_index": 315,
+        "readable": true
+      },
+      {
+        "requested_sec": 10.67,
+        "actual_pos_msec": 10672.777777777777,
+        "frame_index": 320,
+        "readable": true
+      }
+    ]
+  }
+]

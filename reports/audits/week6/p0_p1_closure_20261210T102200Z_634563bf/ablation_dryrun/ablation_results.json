@@ -1,0 +1,232 @@
+{
+  "dry_run": true,
+  "inputs": {
+    "protocol_sha256": "25f1a8386505336a8dfe4b18cd1e950f5133e4e6b890c1d79e3d79a855d273ba",
+    "data_yaml": "D:\\DACN_NCKH\\runs\\benchmarks\\week5_domain_adaptation\\gpu_training\\run_replay_20_percent_seed42\\vn.yaml",
+    "data_yaml_sha256": "5dc3374455254ace0df9aa72eeb80063f5e3c696cb20cddbadf1fde9e127bb4b",
+    "gate_receipt_sha256": null
+  },
+  "protocol_version": "week6_v1_ablation_and_deployment",
+  "checkpoint_path": "D:\\DACN_NCKH\\runs\\benchmarks\\week5_domain_adaptation\\final_gpu_handoff\\checkpoints\\strategy_c_best.pt",
+  "checkpoint_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+  "validation_gt_status": {
+    "total_gt_events": 35,
+    "val_events_count": 5,
+    "verified_val_events": 0,
+    "pending_val_events": 5,
+    "is_blocked": true,
+    "reason": "VALIDATION_EVENT_GROUND_TRUTH_PENDING_VERIFICATION: 0/5 validation positive events are cross-verified."
+  },
+  "operating_point_status": "PROVISIONAL",
+  "total_planned_runs": 9,
+  "total_completed_runs": 9,
+  "runs": [
+    {
+      "run_id": "ablation_imgsz_416_a155fdc2b17f1e44",
+      "axis": "imgsz",
+      "value": 416,
+      "config": {
+        "imgsz": 416,
+        "conf": 0.35,
+        "k": 3,
+        "n": 8
+      },
+      "config_hash": "a155fdc2b17f1e44",
+      "model_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+      "split": "val",
+      "timestamp": "2026-12-10T10:22:33Z",
+      "event_level_status": "BLOCKED",
+      "event_level_block_reason": "VALIDATION_EVENT_GROUND_TRUTH_PENDING_VERIFICATION: 0/5 validation positive events are cross-verified.",
+      "status": "DRY_RUN",
+      "map50": null,
+      "map50_95": null,
+      "smoke_map50": null,
+      "fire_map50": null
+    },
+    {
+      "run_id": "ablation_imgsz_640_c2325eb3e51108bf",
+      "axis": "imgsz",
+      "value": 640,
+      "config": {
+        "imgsz": 640,
+        "conf": 0.35,
+        "k": 3,
+        "n": 8
+      },
+      "config_hash": "c2325eb3e51108bf",
+      "model_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+      "split": "val",
+      "timestamp": "2026-12-10T10:22:33Z",
+      "event_level_status": "BLOCKED",
+      "event_level_block_reason": "VALIDATION_EVENT_GROUND_TRUTH_PENDING_VERIFICATION: 0/5 validation positive events are cross-verified.",
+      "status": "DRY_RUN",
+      "map50": null,
+      "map50_95": null,
+      "smoke_map50": null,
+      "fire_map50": null
+    },
+    {
+      "run_id": "ablation_imgsz_960_3b01cea43808277a",
+      "axis": "imgsz",
+      "value": 960,
+      "config": {
+        "imgsz": 960,
+        "conf": 0.35,
+        "k": 3,
+        "n": 8
+      },
+      "config_hash": "3b01cea43808277a",
+      "model_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+      "split": "val",
+      "timestamp": "2026-12-10T10:22:33Z",
+      "event_level_status": "BLOCKED",
+      "event_level_block_reason": "VALIDATION_EVENT_GROUND_TRUTH_PENDING_VERIFICATION: 0/5 validation positive events are cross-verified.",
+      "status": "DRY_RUN",
+      "map50": null,
+      "map50_95": null,
+      "smoke_map50": null,
+      "fire_map50": null
+    },
+    {
+      "run_id": "ablation_conf_0.25_232efbd538782af9",
+      "axis": "conf",
+      "value": 0.25,
+      "config": {
+        "imgsz": 640,
+        "conf": 0.25,
+        "k": 3,
+        "n": 8
+      },
+      "config_hash": "232efbd538782af9",
+      "model_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+      "split": "val",
+      "timestamp": "2026-12-10T10:22:33Z",
+      "event_level_status": "BLOCKED",
+      "event_level_block_reason": "VALIDATION_EVENT_GROUND_TRUTH_PENDING_VERIFICATION: 0/5 validation positive events are cross-verified.",
+      "status": "DRY_RUN",
+      "map50": null,
+      "map50_95": null,
+      "smoke_map50": null,
+      "fire_map50": null
+    },
+    {
+      "run_id": "ablation_conf_0.35_c2325eb3e51108bf",
+      "axis": "conf",
+      "value": 0.35,
+      "config": {
+        "imgsz": 640,
+        "conf": 0.35,
+        "k": 3,
+        "n": 8
+      },
+      "config_hash": "c2325eb3e51108bf",
+      "model_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+      "split": "val",
+      "timestamp": "2026-12-10T10:22:33Z",
+      "event_level_status": "BLOCKED",
+      "event_level_block_reason": "VALIDATION_EVENT_GROUND_TRUTH_PENDING_VERIFICATION: 0/5 validation positive events are cross-verified.",
+      "status": "DRY_RUN",
+      "map50": null,
+      "map50_95": null,
+      "smoke_map50": null,
+      "fire_map50": null
+    },
+    {
+      "run_id": "ablation_conf_0.5_c95ce987ef40f634",
+      "axis": "conf",
+      "value": 0.5,
+      "config": {
+        "imgsz": 640,
+        "conf": 0.5,
+        "k": 3,
+        "n": 8
+      },
+      "config_hash": "c95ce987ef40f634",
+      "model_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+      "split": "val",
+      "timestamp": "2026-12-10T10:22:33Z",
+      "event_level_status": "BLOCKED",
+      "event_level_block_reason": "VALIDATION_EVENT_GROUND_TRUTH_PENDING_VERIFICATION: 0/5 validation positive events are cross-verified.",
+      "status": "DRY_RUN",
+      "map50": null,
+      "map50_95": null,
+      "smoke_map50": null,
+      "fire_map50": null
+    },
+    {
+      "run_id": "ablation_k_n_[2, 8]_57d4a23e57d8febf",
+      "axis": "k_n",
+      "value": [
+        2,
+        8
+      ],
+      "config": {
+        "imgsz": 640,
+        "conf": 0.35,
+        "k": 2,
+        "n": 8
+      },
+      "config_hash": "57d4a23e57d8febf",
+      "model_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+      "split": "val",
+      "timestamp": "2026-12-10T10:22:33Z",
+      "event_level_status": "BLOCKED",
+      "event_level_block_reason": "VALIDATION_EVENT_GROUND_TRUTH_PENDING_VERIFICATION: 0/5 validation positive events are cross-verified.",
+      "status": "DRY_RUN",
+      "map50": null,
+      "map50_95": null,
+      "smoke_map50": null,
+      "fire_map50": null
+    },
+    {
+      "run_id": "ablation_k_n_[3, 8]_c2325eb3e51108bf",
+      "axis": "k_n",
+      "value": [
+        3,
+        8
+      ],
+      "config": {
+        "imgsz": 640,
+        "conf": 0.35,
+        "k": 3,
+        "n": 8
+      },
+      "config_hash": "c2325eb3e51108bf",
+      "model_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+      "split": "val",
+      "timestamp": "2026-12-10T10:22:33Z",
+      "event_level_status": "BLOCKED",
+      "event_level_block_reason": "VALIDATION_EVENT_GROUND_TRUTH_PENDING_VERIFICATION: 0/5 validation positive events are cross-verified.",
+      "status": "DRY_RUN",
+      "map50": null,
+      "map50_95": null,
+      "smoke_map50": null,
+      "fire_map50": null
+    },
+    {
+      "run_id": "ablation_k_n_[4, 10]_5a8e1b11ebb6fde5",
+      "axis": "k_n",
+      "value": [
+        4,
+        10
+      ],
+      "config": {
+        "imgsz": 640,
+        "conf": 0.35,
+        "k": 4,
+        "n": 10
+      },
+      "config_hash": "5a8e1b11ebb6fde5",
+      "model_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+      "split": "val",
+      "timestamp": "2026-12-10T10:22:33Z",
+      "event_level_status": "BLOCKED",
+      "event_level_block_reason": "VALIDATION_EVENT_GROUND_TRUTH_PENDING_VERIFICATION: 0/5 validation positive events are cross-verified.",
+      "status": "DRY_RUN",
+      "map50": null,
+      "map50_95": null,
+      "smoke_map50": null,
+      "fire_map50": null
+    }
+  ]
+}

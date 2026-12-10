@@ -1,0 +1,343 @@
+{
+  "validation_gate_status": "BLOCKED",
+  "timestamp": "2026-12-10T10:21:13.403675+00:00",
+  "phase_3_eligible": false,
+  "summary_metrics": {
+    "positive_events_agreed": 0,
+    "positive_events_target": 5,
+    "negative_videos_verified": 0,
+    "negative_videos_target": 13,
+    "admissible_far_exposure_hours": 0.0,
+    "target_far_exposure_hours": 5.0,
+    "shortfall_exposure_hours": 5.0
+  },
+  "positive_events_gate": {
+    "status": "BLOCKED",
+    "blind_intact": true,
+    "target_events_count": 5,
+    "agreed_count": 0,
+    "pending_count": 5,
+    "disputed_count": 0,
+    "invalid_count": 0,
+    "errors": [],
+    "input_errors": [],
+    "records": [
+      {
+        "event_id": "VAL_POS_07_FIRE",
+        "video_id": "POS_07",
+        "label": "FIRE",
+        "status": "PENDING_REVIEW",
+        "delta_start_sec": null,
+        "annotator_01": "annotator_01",
+        "annotator_02": "",
+        "onset_01": 0.1,
+        "offset_01": 80.28,
+        "onset_02": null,
+        "offset_02": null,
+        "notes": "Pending Annotator 2 review"
+      },
+      {
+        "event_id": "VAL_POS_08_FIRE",
+        "video_id": "POS_08",
+        "label": "FIRE",
+        "status": "PENDING_REVIEW",
+        "delta_start_sec": null,
+        "annotator_01": "annotator_01",
+        "annotator_02": "",
+        "onset_01": 0.4,
+        "offset_01": 25.8,
+        "onset_02": null,
+        "offset_02": null,
+        "notes": "Pending Annotator 2 review"
+      },
+      {
+        "event_id": "VAL_POS_08_SMOKE",
+        "video_id": "POS_08",
+        "label": "SMOKE",
+        "status": "PENDING_REVIEW",
+        "delta_start_sec": null,
+        "annotator_01": "annotator_01",
+        "annotator_02": "",
+        "onset_01": 8.8,
+        "offset_01": 25.8,
+        "onset_02": null,
+        "offset_02": null,
+        "notes": "Pending Annotator 2 review"
+      },
+      {
+        "event_id": "VAL_POS_17_SMOKE",
+        "video_id": "POS_17",
+        "label": "SMOKE",
+        "status": "PENDING_REVIEW",
+        "delta_start_sec": null,
+        "annotator_01": "annotator_01",
+        "annotator_02": "",
+        "onset_01": 0.4,
+        "offset_01": 20.1,
+        "onset_02": null,
+        "offset_02": null,
+        "notes": "Pending Annotator 2 review"
+      },
+      {
+        "event_id": "VAL_POS_18_SMOKE",
+        "video_id": "POS_18",
+        "label": "SMOKE",
+        "status": "PENDING_REVIEW",
+        "delta_start_sec": null,
+        "annotator_01": "annotator_01",
+        "annotator_02": "",
+        "onset_01": 11.2,
+        "offset_01": 70.1,
+        "onset_02": null,
+        "offset_02": null,
+        "notes": "Pending Annotator 2 review"
+      }
+    ]
+  },
+  "negative_videos_gate": {
+    "status": "BLOCKED",
+    "expected_count": 13,
+    "audited_count": 13,
+    "verified_count": 0,
+    "pending_count": 13,
+    "hazard_count": 0,
+    "technical_fail_count": 13,
+    "total_exposure_sec": 5329.73,
+    "verified_exposure_sec": 0.0,
+    "total_exposure_hours": 1.4805,
+    "verified_exposure_hours": 0.0,
+    "errors": [
+      "INVALID_DECODE_STATUS: Video VN_NEG_03 has invalid decode status 'PROBED_OPENCV_OK_UNVERIFIED_EOF' (FAIL_STATUS_PROBED_OPENCV_OK_UNVERIFIED_EOF)",
+      "INVALID_STATUS_VERDICT_COMBINATION: Video VN_NEG_03 contradictory decode_status='PROBED_OPENCV_OK_UNVERIFIED_EOF' and technical_verdict='PASS_OPENCV_PROBE_UNVERIFIED_EOF'",
+      "INVALID_DECODE_STATUS: Video VN_NEG_42 has invalid decode status 'PROBED_OPENCV_OK_UNVERIFIED_EOF' (FAIL_STATUS_PROBED_OPENCV_OK_UNVERIFIED_EOF)",
+      "INVALID_STATUS_VERDICT_COMBINATION: Video VN_NEG_42 contradictory decode_status='PROBED_OPENCV_OK_UNVERIFIED_EOF' and technical_verdict='PASS_OPENCV_PROBE_UNVERIFIED_EOF'",
+      "INVALID_DECODE_STATUS: Video VN_NEG_43 has invalid decode status 'PROBED_OPENCV_OK_UNVERIFIED_EOF' (FAIL_STATUS_PROBED_OPENCV_OK_UNVERIFIED_EOF)",
+      "INVALID_STATUS_VERDICT_COMBINATION: Video VN_NEG_43 contradictory decode_status='PROBED_OPENCV_OK_UNVERIFIED_EOF' and technical_verdict='PASS_OPENCV_PROBE_UNVERIFIED_EOF'",
+      "INVALID_DECODE_STATUS: Video VN_NEG_44 has invalid decode status 'PROBED_OPENCV_OK_UNVERIFIED_EOF' (FAIL_STATUS_PROBED_OPENCV_OK_UNVERIFIED_EOF)",
+      "INVALID_STATUS_VERDICT_COMBINATION: Video VN_NEG_44 contradictory decode_status='PROBED_OPENCV_OK_UNVERIFIED_EOF' and technical_verdict='PASS_OPENCV_PROBE_UNVERIFIED_EOF'",
+      "INVALID_DECODE_STATUS: Video VN_NEG_45 has invalid decode status 'PROBED_OPENCV_OK_UNVERIFIED_EOF' (FAIL_STATUS_PROBED_OPENCV_OK_UNVERIFIED_EOF)",
+      "INVALID_STATUS_VERDICT_COMBINATION: Video VN_NEG_45 contradictory decode_status='PROBED_OPENCV_OK_UNVERIFIED_EOF' and technical_verdict='PASS_OPENCV_PROBE_UNVERIFIED_EOF'",
+      "INVALID_DECODE_STATUS: Video VN_NEG_46 has invalid decode status 'PROBED_OPENCV_OK_UNVERIFIED_EOF' (FAIL_STATUS_PROBED_OPENCV_OK_UNVERIFIED_EOF)",
+      "INVALID_STATUS_VERDICT_COMBINATION: Video VN_NEG_46 contradictory decode_status='PROBED_OPENCV_OK_UNVERIFIED_EOF' and technical_verdict='PASS_OPENCV_PROBE_UNVERIFIED_EOF'",
+      "INVALID_DECODE_STATUS: Video VN_NEG_47 has invalid decode status 'PROBED_OPENCV_OK_UNVERIFIED_EOF' (FAIL_STATUS_PROBED_OPENCV_OK_UNVERIFIED_EOF)",
+      "INVALID_STATUS_VERDICT_COMBINATION: Video VN_NEG_47 contradictory decode_status='PROBED_OPENCV_OK_UNVERIFIED_EOF' and technical_verdict='PASS_OPENCV_PROBE_UNVERIFIED_EOF'",
+      "TRUNCATED_STREAM: Video VN_NEG_48 is truncated (TRUNCATED_STREAM/FAIL_TRUNCATED_STREAM); permanently ineligible (FAIL_STATUS_TRUNCATED_STREAM)",
+      "INVALID_DECODE_STATUS: Video VN_NEG_49 has invalid decode status 'PROBED_OPENCV_OK_UNVERIFIED_EOF' (FAIL_STATUS_PROBED_OPENCV_OK_UNVERIFIED_EOF)",
+      "INVALID_STATUS_VERDICT_COMBINATION: Video VN_NEG_49 contradictory decode_status='PROBED_OPENCV_OK_UNVERIFIED_EOF' and technical_verdict='PASS_OPENCV_PROBE_UNVERIFIED_EOF'",
+      "INVALID_DECODE_STATUS: Video VN_NEG_50 has invalid decode status 'PROBED_OPENCV_OK_UNVERIFIED_EOF' (FAIL_STATUS_PROBED_OPENCV_OK_UNVERIFIED_EOF)",
+      "INVALID_STATUS_VERDICT_COMBINATION: Video VN_NEG_50 contradictory decode_status='PROBED_OPENCV_OK_UNVERIFIED_EOF' and technical_verdict='PASS_OPENCV_PROBE_UNVERIFIED_EOF'",
+      "INVALID_DECODE_STATUS: Video VN_NEG_51 has invalid decode status 'PROBED_OPENCV_OK_UNVERIFIED_EOF' (FAIL_STATUS_PROBED_OPENCV_OK_UNVERIFIED_EOF)",
+      "INVALID_STATUS_VERDICT_COMBINATION: Video VN_NEG_51 contradictory decode_status='PROBED_OPENCV_OK_UNVERIFIED_EOF' and technical_verdict='PASS_OPENCV_PROBE_UNVERIFIED_EOF'",
+      "INVALID_DECODE_STATUS: Video VN_NEG_52 has invalid decode status 'PROBED_OPENCV_OK_UNVERIFIED_EOF' (FAIL_STATUS_PROBED_OPENCV_OK_UNVERIFIED_EOF)",
+      "INVALID_STATUS_VERDICT_COMBINATION: Video VN_NEG_52 contradictory decode_status='PROBED_OPENCV_OK_UNVERIFIED_EOF' and technical_verdict='PASS_OPENCV_PROBE_UNVERIFIED_EOF'",
+      "INVALID_DECODE_STATUS: Video VN_NEG_53 has invalid decode status 'PROBED_OPENCV_OK_UNVERIFIED_EOF' (FAIL_STATUS_PROBED_OPENCV_OK_UNVERIFIED_EOF)",
+      "INVALID_STATUS_VERDICT_COMBINATION: Video VN_NEG_53 contradictory decode_status='PROBED_OPENCV_OK_UNVERIFIED_EOF' and technical_verdict='PASS_OPENCV_PROBE_UNVERIFIED_EOF'",
+      "APPROVED_NEGATIVE_COHORT_PROTOCOL_NOT_BOUND: legacy CSV does not verify approved trust root and signed reviewer attestations",
+      "SIGNED_ELIGIBLE_INTERVALS_NOT_BOUND: no approved signed interval ledger",
+      "INFERENCE_COVERAGE_RECEIPT_NOT_BOUND: no run-bound coverage receipt"
+    ],
+    "input_errors": [],
+    "records": [
+      {
+        "video_id": "VN_NEG_03",
+        "filename": "VN_NEG_03.mp4",
+        "duration_seconds": 35.1,
+        "sha_verification_status": "HASH_MATCH",
+        "verified_media_sha256": "25fda9ea2b1ca96ca51b74fa34b6b75e67ffb06daa0fc0cb4f7eeb1f840e6b94",
+        "technical_verdict": "PASS_OPENCV_PROBE_UNVERIFIED_EOF",
+        "content_decision": "PENDING_HUMAN_REVIEW",
+        "admissible_far": false,
+        "notes": "Pending human content verification"
+      },
+      {
+        "video_id": "VN_NEG_42",
+        "filename": "VN_NEG_42.mp4",
+        "duration_seconds": 321.64,
+        "sha_verification_status": "HASH_MATCH",
+        "verified_media_sha256": "0ee3d9e16ed5eaedbdbc47afb5f2f3d954e1c154a31ee8f96ffd7c5995655bb6",
+        "technical_verdict": "PASS_OPENCV_PROBE_UNVERIFIED_EOF",
+        "content_decision": "PENDING_HUMAN_REVIEW",
+        "admissible_far": false,
+        "notes": "Pending human content verification"
+      },
+      {
+        "video_id": "VN_NEG_43",
+        "filename": "VN_NEG_43.mp4",
+        "duration_seconds": 48.8,
+        "sha_verification_status": "HASH_MATCH",
+        "verified_media_sha256": "b2eb931d53b51f412a7eb40714d193715399fe486fc4343c6dc3603265607ad4",
+        "technical_verdict": "PASS_OPENCV_PROBE_UNVERIFIED_EOF",
+        "content_decision": "PENDING_HUMAN_REVIEW",
+        "admissible_far": false,
+        "notes": "Pending human content verification"
+      },
+      {
+        "video_id": "VN_NEG_44",
+        "filename": "VN_NEG_44.mp4",
+        "duration_seconds": 322.12,
+        "sha_verification_status": "HASH_MATCH",
+        "verified_media_sha256": "f258e18b51540801e26ac2e8053aa92a34db8c8daf66ae16f965db83d53bcc4e",
+        "technical_verdict": "PASS_OPENCV_PROBE_UNVERIFIED_EOF",
+        "content_decision": "PENDING_HUMAN_REVIEW",
+        "admissible_far": false,
+        "notes": "Pending human content verification"
+      },
+      {
+        "video_id": "VN_NEG_45",
+        "filename": "VN_NEG_45.mp4",
+        "duration_seconds": 187.92,
+        "sha_verification_status": "HASH_MATCH",
+        "verified_media_sha256": "0e6a343c81cea59e54551cee61d30df97d921b9e9c98cf674db91fea57649c28",
+        "technical_verdict": "PASS_OPENCV_PROBE_UNVERIFIED_EOF",
+        "content_decision": "PENDING_HUMAN_REVIEW",
+        "admissible_far": false,
+        "notes": "Pending human content verification"
+      },
+      {
+        "video_id": "VN_NEG_46",
+        "filename": "VN_NEG_46.mp4",
+        "duration_seconds": 432.48,
+        "sha_verification_status": "HASH_MATCH",
+        "verified_media_sha256": "346db12914a5f2d51b8681bd33fb494f6f54e84543f071ac281e674d91f65b22",
+        "technical_verdict": "PASS_OPENCV_PROBE_UNVERIFIED_EOF",
+        "content_decision": "PENDING_HUMAN_REVIEW",
+        "admissible_far": false,
+        "notes": "Pending human content verification"
+      },
+      {
+        "video_id": "VN_NEG_47",
+        "filename": "VN_NEG_47.mp4",
+        "duration_seconds": 3286.97,
+        "sha_verification_status": "HASH_MATCH",
+        "verified_media_sha256": "3b6f4e6cda8b6662072408828e020dc9818f76f394a613e5f810b54f120e9bad",
+        "technical_verdict": "PASS_OPENCV_PROBE_UNVERIFIED_EOF",
+        "content_decision": "PENDING_HUMAN_REVIEW",
+        "admissible_far": false,
+        "notes": "Pending human content verification"
+      },
+      {
+        "video_id": "VN_NEG_48",
+        "filename": "VN_NEG_48.mp4",
+        "duration_seconds": 281.5,
+        "sha_verification_status": "HASH_MATCH",
+        "verified_media_sha256": "d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942",
+        "technical_verdict": "FAIL_TRUNCATED_STREAM",
+        "content_decision": "PENDING_HUMAN_REVIEW",
+        "admissible_far": false,
+        "notes": "Pending human content verification"
+      },
+      {
+        "video_id": "VN_NEG_49",
+        "filename": "VN_NEG_49.mp4",
+        "duration_seconds": 53.04,
+        "sha_verification_status": "HASH_MATCH",
+        "verified_media_sha256": "e0a2599f06c7a9774a1ff391b38828e09d36464d58fe8131eb35a27cfaf75b74",
+        "technical_verdict": "PASS_OPENCV_PROBE_UNVERIFIED_EOF",
+        "content_decision": "PENDING_HUMAN_REVIEW",
+        "admissible_far": false,
+        "notes": "Pending human content verification"
+      },
+      {
+        "video_id": "VN_NEG_50",
+        "filename": "VN_NEG_50.mp4",
+        "duration_seconds": 132.32,
+        "sha_verification_status": "HASH_MATCH",
+        "verified_media_sha256": "712ab0b474690b047bca2bfc83c30d405f76374dd0add83259ec45145bc9f361",
+        "technical_verdict": "PASS_OPENCV_PROBE_UNVERIFIED_EOF",
+        "content_decision": "PENDING_HUMAN_REVIEW",
+        "admissible_far": false,
+        "notes": "Pending human content verification"
+      },
+      {
+        "video_id": "VN_NEG_51",
+        "filename": "VN_NEG_51.mp4",
+        "duration_seconds": 67.6,
+        "sha_verification_status": "HASH_MATCH",
+        "verified_media_sha256": "90c0a880490c9c7219c366355ef46603c219db3c8479d070975d5029d8297339",
+        "technical_verdict": "PASS_OPENCV_PROBE_UNVERIFIED_EOF",
+        "content_decision": "PENDING_HUMAN_REVIEW",
+        "admissible_far": false,
+        "notes": "Pending human content verification"
+      },
+      {
+        "video_id": "VN_NEG_52",
+        "filename": "VN_NEG_52.mp4",
+        "duration_seconds": 85.04,
+        "sha_verification_status": "HASH_MATCH",
+        "verified_media_sha256": "273294e4a2c3e2c8ec5902b4c5848e45b7b2a74d3f0079516ac3b68ca44fc160",
+        "technical_verdict": "PASS_OPENCV_PROBE_UNVERIFIED_EOF",
+        "content_decision": "PENDING_HUMAN_REVIEW",
+        "admissible_far": false,
+        "notes": "Pending human content verification"
+      },
+      {
+        "video_id": "VN_NEG_53",
+        "filename": "VN_NEG_53.mp4",
+        "duration_seconds": 75.2,
+        "sha_verification_status": "HASH_MATCH",
+        "verified_media_sha256": "2c1a0dababe5a006d657d40b28ddc526f0d8e21da28027f4fd944594241ffadb",
+        "technical_verdict": "PASS_OPENCV_PROBE_UNVERIFIED_EOF",
+        "content_decision": "PENDING_HUMAN_REVIEW",
+        "admissible_far": false,
+        "notes": "Pending human content verification"
+      }
+    ]
+  },
+  "exposure_reconciliation_gate": {
+    "status": "BLOCKED",
+    "required_target_sec": 18000.0,
+    "required_target_hours": 5.0,
+    "admissible_exposure_sec": 0.0,
+    "admissible_exposure_hours": 0.0,
+    "shortfall_sec": 18000.0,
+    "shortfall_hours": 5.0,
+    "meets_5h_criterion": false
+  },
+  "provenance_gate": {
+    "status": "VALID",
+    "git_commit_head": "634563bfda03fab08ad61f78ff5e038177b9d67f",
+    "script_version": "v1.0.0-scientific-audit",
+    "audit_engine": "ValidationGateAuditor",
+    "artifacts": [
+      {
+        "artifact": "events.jsonl",
+        "path": "D:\\DACN_NCKH\\data\\ground_truth\\events.jsonl",
+        "exists": true,
+        "sha256": "8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3"
+      },
+      {
+        "artifact": "split_manifest.csv",
+        "path": "D:\\DACN_NCKH\\datasets\\vn_dataset\\split_manifest.csv",
+        "exists": true,
+        "sha256": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4"
+      },
+      {
+        "artifact": "validation_gt_review_worksheet.csv",
+        "path": "D:\\DACN_NCKH\\runs\\audits\\week6\\validation_gt_review_worksheet.csv",
+        "exists": true,
+        "sha256": "470e6110d784e90bf7a9eb537e9fa9709bf52eb8a673d5ebbf0d27759f8b8c2c"
+      },
+      {
+        "artifact": "validation_negative_review_manifest.csv",
+        "path": "D:\\DACN_NCKH\\runs\\audits\\week6\\validation_negative_review_manifest.csv",
+        "exists": true,
+        "sha256": "1a060fdc6beabfc86ebd36520d9c384ebb92b75a867f82ff0f1a7a6c41773979"
+      },
+      {
+        "artifact": "far_exposure_reconciliation.json",
+        "path": "D:\\DACN_NCKH\\runs\\audits\\week6\\far_exposure_reconciliation.json",
+        "exists": true,
+        "sha256": "34c4116f5960b8797d308e238a030a7318b38d2e1aa4e03dc6a2232d48db83a1"
+      }
+    ],
+    "errors": []
+  },
+  "active_blockers": [
+    "POSITIVE_GROUND_TRUTH_BLOCKED: 0/5 events agreed. (5 pending, 0 disputed, 0 invalid).",
+    "NEGATIVE_VIDEOS_BLOCKED: 0/13 videos verified. (13 pending human review, 13 technical faults).",
+    "FAR_EXPOSURE_SHORTFALL: Current valid exposure is 0.0h (0.0s). Shortfall to 5.0h is 5.0h (18000.0s).",
+    "APPROVED_TRUST_ROOT_AND_REVIEW_SIGNATURE_POLICY_NOT_INTEGRATED",
+    "PHYSICAL_DATASET_SPLIT_AND_CHECKPOINT_LINEAGE_NOT_VERIFIED",
+    "POSITIVE_SIGNED_REVIEW_ATTESTATIONS_NOT_VERIFIED"
+  ]
+}

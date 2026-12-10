@@ -1,0 +1,14 @@
+{
+  "python": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
+  "modules": {
+    "onnx": "MISSING:ModuleNotFoundError:No module named 'onnx'",
+    "onnxruntime": "MISSING:ModuleNotFoundError:No module named 'onnxruntime'",
+    "openvino": "MISSING:ModuleNotFoundError:No module named 'openvino'",
+    "tensorrt": "MISSING:ModuleNotFoundError:No module named 'tensorrt'",
+    "fastapi": "MISSING:ModuleNotFoundError:No module named 'fastapi'",
+    "torch": "2.5.1+cu121",
+    "ultralytics": "8.4.190",
+    "cv2": "5.0.0",
+    "pytest": "9.2.0"
+  }
+}

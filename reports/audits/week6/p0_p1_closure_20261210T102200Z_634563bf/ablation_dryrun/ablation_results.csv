@@ -1,0 +1,10 @@
+run_id,axis,value,map50,map50_95,smoke_map50,fire_map50,status,event_level_status,config_hash,timestamp
+ablation_imgsz_416_a155fdc2b17f1e44,imgsz,416,,,,,DRY_RUN,BLOCKED,a155fdc2b17f1e44,2026-12-10T10:22:33Z
+ablation_imgsz_640_c2325eb3e51108bf,imgsz,640,,,,,DRY_RUN,BLOCKED,c2325eb3e51108bf,2026-12-10T10:22:33Z
+ablation_imgsz_960_3b01cea43808277a,imgsz,960,,,,,DRY_RUN,BLOCKED,3b01cea43808277a,2026-12-10T10:22:33Z
+ablation_conf_0.25_232efbd538782af9,conf,0.25,,,,,DRY_RUN,BLOCKED,232efbd538782af9,2026-12-10T10:22:33Z
+ablation_conf_0.35_c2325eb3e51108bf,conf,0.35,,,,,DRY_RUN,BLOCKED,c2325eb3e51108bf,2026-12-10T10:22:33Z
+ablation_conf_0.5_c95ce987ef40f634,conf,0.5,,,,,DRY_RUN,BLOCKED,c95ce987ef40f634,2026-12-10T10:22:33Z
+"ablation_k_n_[2, 8]_57d4a23e57d8febf",k_n,"[2, 8]",,,,,DRY_RUN,BLOCKED,57d4a23e57d8febf,2026-12-10T10:22:33Z
+"ablation_k_n_[3, 8]_c2325eb3e51108bf",k_n,"[3, 8]",,,,,DRY_RUN,BLOCKED,c2325eb3e51108bf,2026-12-10T10:22:33Z
+"ablation_k_n_[4, 10]_5a8e1b11ebb6fde5",k_n,"[4, 10]",,,,,DRY_RUN,BLOCKED,5a8e1b11ebb6fde5,2026-12-10T10:22:33Z

@@ -1,0 +1,23 @@
+{
+  "onnx_path": "D:\\DACN_NCKH\\runs\\benchmarks\\week6_closure_20261208_r1\\m0_fp32_b1_fresh.onnx",
+  "onnx_sha256": "7866f0f6ea2c5c91c642f509604737a84df64eab218c8fe800952d95d88c8faf",
+  "xml_path": "C:\\Users\\Admin\\AppData\\Local\\Temp\\firewatch-week6-v5-20261210-023915\\exact-export\\m0_fp32_b1_fresh.xml",
+  "xml_exists": true,
+  "probes": {
+    "ort_cpu_ov_cpu": {
+      "exit_code": 0,
+      "stdout": "1.20.1 ['CPUExecutionProvider'] [1, 3, 640, 640] [1, 6, 8400] 2024.6.0-17404-4c0f47d2335-releases/2024/6 ['CPU'] [1,3,640,640] [1,6,8400]",
+      "stderr": ""
+    },
+    "openvino_gpu": {
+      "exit_code": 1,
+      "stdout": "['CPU']",
+      "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"C:\\Users\\Admin\\AppData\\Local\\Temp\\firewatch-week6-v5-20261210-023915\\export-deps\\openvino\\runtime\\ie_api.py\", line 543, in compile_model\n    super().compile_model(model, device_name, {} if config is None else config),\nRuntimeError: Exception from src\\inference\\src\\cpp\\core.cpp:124:\nException from src\\inference\\src\\dev\\plugin.cpp:58:\nCheck 'contexts.count(device_id)' failed at src\\plugins\\intel_gpu\\src\\plugin\\plugin.cpp:232:\n[GPU] Context was not initialized for 0 device"
+    },
+    "ort_cuda": {
+      "exit_code": 0,
+      "stdout": "1.20.2 ['CUDAExecutionProvider', 'CPUExecutionProvider'] [1, 3, 640, 640] [1, 6, 8400]",
+      "stderr": ""
+    }
+  }
+}

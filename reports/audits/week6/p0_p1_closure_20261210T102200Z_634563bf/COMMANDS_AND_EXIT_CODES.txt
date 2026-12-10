@@ -1,0 +1,62 @@
+# Commands and Exit Codes Log — Run week6_p0_p1_closure_20261210T102200Z_634563bf
+# Repository: D:\DACN_NCKH | Branch: fix/week6-eof-auditor-closure-20261208 | HEAD: 634563bfda03fab08ad61f78ff5e038177b9d67f
+
+[1] git fetch origin --prune
+    Exit: 0 | Verified updated origin/optimization/firewatch-v2 at 2938ba1a790cd396c14768165defae556a407c63
+
+[2] git rev-parse HEAD origin/main origin/fix/week6-eof-auditor-closure-20261208 origin/audit/week6-human-review-20261206 origin/optimization/firewatch-v2 origin/week6/technical-closure-20261208
+    Exit: 0
+    Outputs: 634563bfda03fab08ad61f78ff5e038177b9d67f / 469992308dae646d37ae2036fb9741ec5338d02e / 634563bfda03fab08ad61f78ff5e038177b9d67f / e1a48f2a4e7cb922f0e37fb5abbabcc825489d2d / 2938ba1a790cd396c14768165defae556a407c63 / 3c22e125d2786d1590feb8918c1c9d0e1740ff29
+
+[3] git merge-base & git rev-list --left-right --count (vs origin/main)
+    Exit: 0
+    origin/fix/week6-eof-auditor-closure-20261208: base 3f9ee7d8858c18059e56915224c8f3715382bdb3, 20 behind / 36 ahead
+    origin/audit/week6-human-review-20261206: base e1a48f2a4e7cb922f0e37fb5abbabcc825489d2d, 28 behind / 0 ahead
+    origin/optimization/firewatch-v2: base 5bebec60323445f3970b367fc8889eb4d314c1d0, 7 behind / 15 ahead
+    origin/week6/technical-closure-20261208: base 3f9ee7d8858c18059e56915224c8f3715382bdb3, 20 behind / 23 ahead
+
+[4] D:\DACN_NCKH\.venv\Scripts\python.exe -B -m scripts.validate_week6_gate --output-dir D:\FireWatch_Audit\week6_p0_p1_closure_20261210T102200Z_634563bf\gate
+    Exit: 0 | Output: validation_gate_status="BLOCKED", phase_3_eligible=false, sha256=69754c101c299cdd57f39df05b9e069c64f3930e5117f9f5045399375e387bfc
+
+[5] D:\DACN_NCKH\.venv\Scripts\python.exe -B -m scripts.validate_week6_validation_reviews --output-dir D:\FireWatch_Audit\week6_p0_p1_closure_20261210T102200Z_634563bf\review_precheck
+    Exit: 0 | Output: validation_gate_status="BLOCKED"
+
+[6] Ablation fail-closed guard checks:
+    (a) python -B -m scripts.run_week6_ablation --gate-result D:\...\gate\validation_gate_result.json --phase3-approved --output-dir D:\...\ablation_guard_test -> Exit: 1 (VALIDATION_GATE_BLOCKED)
+    (b) python -B -m scripts.run_week6_ablation --split test --output-dir D:\...\ablation_guard_test -> Exit: 1 (TEST_SPLIT_FORBIDDEN_FOR_TUNING)
+    (c) python -B -m scripts.run_week6_ablation --dry-run --output-dir D:\...\ablation_dryrun -> Exit: 0 (9 planned runs, event_level_status=BLOCKED)
+
+[7] D:\DACN_NCKH\.venv\Scripts\python.exe -B -u C:\Users\Admin\.gemini\antigravity\brain\86e9e1b1-4916-4007-9190-84e742284f02\scratch\run_13_neg_audit.py
+    Exit: 0 (17m22s) | Probed 13/13 validation negative videos read-only; sha_before==sha_after for all 13.
+    Summary: 1 NORMAL_EOF (VN_NEG_03), 11 UNKNOWN_EOF (VN_NEG_42..47,49..53 cleanly decoded ffmpeg rc=0), 1 DECODE_ERROR (VN_NEG_48 rc=3199971767).
+
+[8] D:\DACN_NCKH\.venv\Scripts\python.exe -B C:\Users\Admin\.gemini\antigravity\brain\86e9e1b1-4916-4007-9190-84e742284f02\scratch\build_human_review_pack.py
+    Exit: 0 (22s) | Wrote 7 contact sheets (VN_NEG_03,42,48 + POS_07 AVI/MP4 + POS_08 AVI/MP4); sha_before==sha_after for all sources.
+
+[9] D:\DACN_NCKH\.venv\Scripts\python.exe -B -m scripts.week6.validate_failure_catalog --manifest runs\week6_m0_error_catalog_20261206_ebf22804\human_review_manifest.csv --expected-checkpoint-sha256 f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6 --negative-manifest data\negative_videos_manifest.json --min-verified 50 --output-json D:\FireWatch_Audit\week6_p0_p1_closure_20261210T102200Z_634563bf\failure_catalog_validation.json
+    Exit: 0 | status=VALID_INTEGRITY, acceptance_status=BLOCKED, 60 candidates, 0 human_verified, 0 violations.
+
+[10] Live .venv & isolated PYTHONPATH backend probes (live_venv_probe.json & isolated_backend_probes.json)
+    Default .venv module probe -> Exit: 0 (reported onnx/onnxruntime/openvino/tensorrt/fastapi MISSING ModuleNotFoundError)
+    Isolated PYTHONPATH probe (export-deps + ort-gpu-1202 on m0_fp32_b1_fresh.onnx SHA 7866f0f6...) -> Exit: 0
+      - ORT CPU 1.20.1 + OpenVINO CPU 2024.6.0: Exit 0
+      - OpenVINO GPU: Exit 1 ([GPU] Context was not initialized for 0 device -> BLOCKED_ENVIRONMENT)
+      - ORT CUDA 1.20.2 (disable_cpu_ep_fallback=1): Exit 0
+
+[11] Targeted Week 6 Regression (10 files):
+    D:\DACN_NCKH\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider -v -ra --basetemp D:\FireWatch_Audit\week6_p0_p1_closure_20261210T102200Z_634563bf\pytest_tmp_targeted tests/test_negative_video_audit.py tests/test_week6_m0_catalog_rebuild.py tests/test_week6_gate_fail_closed.py tests/test_week6_manifest_hash_parity.py tests/test_week6_ablation_execution_guard.py tests/test_week6_export_evidence.py tests/test_week6_export_safety.py tests/test_onnx_cpu_backend.py tests/test_validation_gate.py tests/test_webcam_capture.py
+    Exit: 0 | Duration: 112.48s (wall 115.52s) | Result: 313 passed, 11 skipped (WinError 1314/5/32)
+    Log: logs\targeted_regression.log | SHA-256: 49B202EC9198E6D3B6067577F3C73D1206ED18FF4273CD6D688E684C5422ED21
+
+[12] Exact CI Step 7 Regression (7 files):
+    D:\DACN_NCKH\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider -v -rs --basetemp D:\FireWatch_Audit\week6_p0_p1_closure_20261210T102200Z_634563bf\pytest_tmp_ci tests/test_inference_admission.py tests/test_detector_accounting.py tests/test_onnx_cpu_backend.py tests/test_webcam_capture.py tests/test_week7_camera.py tests/test_week7_api.py tests/test_week6_infrastructure.py
+    Exit: 0 | Duration: 25.22s (wall 28.92s) | Result: 53 passed, 1 skipped (missing fastapi)
+    Log: logs\ci_step7_regression.log | SHA-256: EACB329670008EF8802E13C42F83DAD96C5D16AE03B7631C7CAE2BE6302B23A7
+
+[13] Full Non-Hardware Regression Suite:
+    D:\DACN_NCKH\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider -v -ra -m "not hardware and not external_service and not stability and not private_catalog" --basetemp D:\FireWatch_Audit\week6_p0_p1_closure_20261210T102200Z_634563bf\pytest_tmp_full
+    Exit: 0 | Duration: 553.92s (wall 560.93s) | Result: 1061 passed, 16 skipped, 14 deselected, 83 subtests passed
+    Log: logs\full_regression.log | SHA-256: F5E716836C58EE6C257600D99D96971E85DF15169F9A502C9CFA7FF1822DD257
+
+[14] git status --short --untracked-files=all
+    Exit: 0 | Empty stdout -> 100% CLEAN REPOSITORY WORKING TREE
