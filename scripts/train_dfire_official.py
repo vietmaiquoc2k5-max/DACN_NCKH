@@ -32,6 +32,7 @@ from src.dfire_training_readiness import (
     verify_dfire_dataset_integrity,
     verify_execution_guard,
     verify_parent_checkpoint,
+    verify_pre_execution_drift,
     verify_splits_and_leakage,
     verify_ultralytics_args_compatibility,
 )
@@ -113,6 +114,7 @@ def run_preflight(
     verify_decode: bool = True,
     screen_near_duplicates: bool = True,
     near_dup_queue_output: Path | None = None,
+    inventory_output_path: Path | None = None,
 ) -> dict[str, Any]:
     """Execute full fail-closed preflight across config, dataset, test, splits, parents, and env."""
     config_sha = compute_file_sha256(config_path)
@@ -155,6 +157,7 @@ def run_preflight(
         reserved_test_manifest_path=reserved_test_manifest_path,
         expected_reserved_test_manifest_sha256=config.get("expected_reserved_test_manifest_sha256"),
         screen_near_duplicates=screen_near_duplicates,
+        inventory_output_path=inventory_output_path,
     )
     if (
         near_dup_queue_output is not None
@@ -280,8 +283,16 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--near-dup-output",
         type=Path,
-        default=PROJECT_ROOT / "deliverables" / "week8" / "validation" / "DFIRE_NEAR_DUPLICATE_REVIEW_QUEUE.json",
-        help="Path to save pending near-duplicate candidates if any are detected.",
+        default=None,
+        help="Optional path to save near-duplicate summary JSON.",
+    )
+    parser.add_argument(
+        "--near-dup-inventory-csv",
+        type=Path,
+        default=Path(os.environ.get("FIREWATCH_ARTIFACTS_ROOT", r"D:\workspace\FIREWATCH_TRAINING_ARTIFACTS"))
+        / "near_duplicate_inventory"
+        / "dfire_near_duplicate_inventory.csv",
+        help="Path outside source tree to write full near-duplicate candidate CSV.",
     )
     parser.add_argument(
         "--skip-image-decode",
@@ -303,7 +314,38 @@ def main(argv: list[str] | None = None) -> int:
         args.config.resolve(),
         verify_decode=not args.skip_image_decode,
         near_dup_queue_output=args.near_dup_output,
+        inventory_output_path=args.near_dup_inventory_csv,
     )
+    cfg_raw = yaml.safe_load(args.config.resolve().read_text(encoding="utf-8"))
+    manifest_p = (PROJECT_ROOT / cfg_raw["manifest_path"]).resolve()
+    test_man_p = (
+        (PROJECT_ROOT / cfg_raw["reserved_test_manifest_path"]).resolve()
+        if cfg_raw.get("reserved_test_manifest_path")
+        else None
+    )
+    env_lock_p = (
+        (PROJECT_ROOT / cfg_raw["env_lock_path"]).resolve()
+        if cfg_raw.get("env_lock_path")
+        else None
+    )
+    parent_paths = {
+        k: Path(_expand_env_default(str(v["parent_path"])))
+        for k, v in cfg_raw.get("models", {}).items()
+    }
+    git_now = _get_git_provenance()
+    drift_res = verify_pre_execution_drift(
+        preflight_report=preflight_report,
+        config_path=args.config.resolve(),
+        manifest_path=manifest_p,
+        reserved_test_manifest_path=test_man_p,
+        env_lock_path=env_lock_p,
+        parent_paths=parent_paths,
+        current_source_sha=git_now.get("source_sha"),
+        working_tree_clean=git_now.get("working_tree_clean"),
+    )
+    preflight_report["drift_guard"] = drift_res
+    effective_preflight_ok = bool(preflight_report["preflight_passed"]) and not drift_res["drift_detected"]
+
     parent_shas = {
         k: v.get("sha256", "")
         for k, v in preflight_report.get("parent_checkpoints", {}).items()
@@ -311,7 +353,7 @@ def main(argv: list[str] | None = None) -> int:
     guard = verify_execution_guard(
         execute=args.execute,
         approval_path=args.approval,
-        preflight_passed=preflight_report["preflight_passed"],
+        preflight_passed=effective_preflight_ok,
         expected_config_sha256=preflight_report["config_sha256"],
         expected_effective_config_sha256=preflight_report["effective_config_sha256"],
         expected_manifest_sha256=preflight_report["dataset_integrity"].get("manifest_sha256"),

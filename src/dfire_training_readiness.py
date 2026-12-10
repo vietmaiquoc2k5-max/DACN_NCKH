@@ -204,6 +204,10 @@ def prepare_isolated_training_working_copy(
     """Create an isolated physical working copy so trainer never mutates source data."""
     if source_dataset_root.resolve() == working_copy_root.resolve():
         raise ValueError("working_copy_root must be distinct from source_dataset_root")
+    if working_copy_root.exists() and any(working_copy_root.iterdir()):
+        raise FileExistsError(
+            f"Working copy directory already exists and is non-empty: {working_copy_root}"
+        )
     working_copy_root.mkdir(parents=True, exist_ok=True)
     copied = 0
     for rel in relative_paths:
@@ -225,12 +229,164 @@ def prepare_isolated_training_working_copy(
     }
 
 
+def build_working_copy_dataset_yaml(
+    working_copy_root: Path,
+    output_yaml_path: Path,
+) -> Path:
+    """Write dataset YAML pointing strictly to isolated working copy (no Reserved Test)."""
+    import yaml
+
+    wc_resolved = working_copy_root.resolve()
+    payload = {
+        "path": str(wc_resolved).replace("\\", "/"),
+        "train": "train/images",
+        "val": "val/images",
+        "nc": 2,
+        "names": {0: "smoke", 1: "fire"},
+    }
+    output_yaml_path.parent.mkdir(parents=True, exist_ok=True)
+    output_yaml_path.write_text(
+        yaml.safe_dump(payload, sort_keys=False), encoding="utf-8"
+    )
+    return output_yaml_path
+
+
+def _cluster_near_duplicate_pairs(
+    all_pairs: Sequence[tuple[str, str, str, str, int]],
+) -> dict[str, Any]:
+    """Run Union-Find connected-component clustering over all cross-split pairs."""
+    if not all_pairs:
+        return {
+            "unique_affected_images": 0,
+            "unique_train_images": 0,
+            "unique_val_images": 0,
+            "unique_test_images": 0,
+            "train_val_pairs": 0,
+            "train_test_pairs": 0,
+            "val_test_pairs": 0,
+            "total_components": 0,
+            "largest_component_size": 0,
+            "component_size_distribution": {
+                "size_2": 0, "size_3_5": 0, "size_6_20": 0, "size_21_100": 0, "size_gt_100": 0
+            },
+            "top_components": [],
+            "leakage_resolution_proposal": {
+                "status": "NO_CANDIDATES",
+                "train_images_affected": 0,
+                "val_images_affected": 0,
+                "reserved_test_untouched": True,
+            },
+        }
+
+    parent: dict[tuple[str, str], tuple[str, str]] = {}
+
+    def find(node: tuple[str, str]) -> tuple[str, str]:
+        while parent.get(node, node) != node:
+            parent[node] = parent.get(parent[node], parent[node])
+            node = parent[node]
+        return node
+
+    def union(a: tuple[str, str], b: tuple[str, str]) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    train_val_pairs = 0
+    train_test_pairs = 0
+    val_test_pairs = 0
+    for sp_a, path_a, sp_b, path_b, _ in all_pairs:
+        na, nb = (sp_a, path_a), (sp_b, path_b)
+        parent.setdefault(na, na)
+        parent.setdefault(nb, nb)
+        union(na, nb)
+        pair_splits = tuple(sorted((sp_a, sp_b)))
+        if pair_splits == ("train", "val"):
+            train_val_pairs += 1
+        elif pair_splits == ("test", "train"):
+            train_test_pairs += 1
+        elif pair_splits == ("test", "val"):
+            val_test_pairs += 1
+
+    comps: dict[tuple[str, str], list[tuple[str, str]]] = {}
+    for node in parent:
+        comps.setdefault(find(node), []).append(node)
+
+    dist = {"size_2": 0, "size_3_5": 0, "size_6_20": 0, "size_21_100": 0, "size_gt_100": 0}
+    for members in comps.values():
+        sz = len(members)
+        if sz == 2:
+            dist["size_2"] += 1
+        elif 3 <= sz <= 5:
+            dist["size_3_5"] += 1
+        elif 6 <= sz <= 20:
+            dist["size_6_20"] += 1
+        elif 21 <= sz <= 100:
+            dist["size_21_100"] += 1
+        else:
+            dist["size_gt_100"] += 1
+
+    unique_train = sum(1 for sp, _ in parent if sp == "train")
+    unique_val = sum(1 for sp, _ in parent if sp == "val")
+    unique_test = sum(1 for sp, _ in parent if sp == "test")
+
+    sorted_comps = sorted(comps.values(), key=len, reverse=True)
+    top_components = []
+    for idx, members in enumerate(sorted_comps[:25], start=1):
+        splits_count = {
+            "train": sum(1 for sp, _ in members if sp == "train"),
+            "val": sum(1 for sp, _ in members if sp == "val"),
+            "test": sum(1 for sp, _ in members if sp == "test"),
+        }
+        rep_sp, rep_path = sorted(members)[0]
+        top_components.append(
+            {
+                "component_id": f"ND_COMP_{idx:03d}",
+                "size": len(members),
+                "splits": splits_count,
+                "representative": {"split": rep_sp, "path": rep_path},
+                "sample_members": [{"split": sp, "path": p} for sp, p in sorted(members)[:10]],
+                "review_categories": [
+                    "CONFIRMED_DUPLICATE",
+                    "CONFIRMED_SAME_SOURCE",
+                    "CONFIRMED_SAME_SCENE",
+                    "FALSE_CANDIDATE",
+                    "UNCERTAIN",
+                ],
+                "review_status": "PENDING_HUMAN_REVIEW",
+            }
+        )
+
+    return {
+        "unique_affected_images": len(parent),
+        "unique_train_images": unique_train,
+        "unique_val_images": unique_val,
+        "unique_test_images": unique_test,
+        "train_val_pairs": train_val_pairs,
+        "train_test_pairs": train_test_pairs,
+        "val_test_pairs": val_test_pairs,
+        "total_components": len(comps),
+        "largest_component_size": len(sorted_comps[0]) if sorted_comps else 0,
+        "component_size_distribution": dist,
+        "top_components": top_components,
+        "leakage_resolution_proposal": {
+            "status": "PROPOSED_PENDING_HUMAN_REVIEW",
+            "policy": "Keep Reserved Test (4306) immutable; review connected components by representative + priority edges; isolate confirmed cross-split leakage from Train/Val in a future approved cohort revision.",
+            "train_images_affected": unique_train,
+            "val_images_affected": unique_val,
+            "reserved_test_untouched": True,
+        },
+    }
+
+
 def screen_cross_split_near_duplicates(
     split_image_paths: Mapping[str, Sequence[tuple[str, Path]]],
     max_hamming_distance: int = 2,
     max_candidates_recorded: int = 200,
+    image_sha_map: Mapping[str, str] | None = None,
+    source_meta_map: Mapping[str, str] | None = None,
+    inventory_output_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Screen cross-split near-duplicates via 64-bit dHash + 4x16-bit LSH bands."""
+    """Screen cross-split near-duplicates via 64-bit dHash + LSH, export full CSV & cluster."""
     items: list[tuple[str, str, Path]] = []
     for split, entries in split_image_paths.items():
         for rel, path in entries:
@@ -241,12 +397,25 @@ def screen_cross_split_near_duplicates(
         return sp, rel, _compute_dhash(p)
 
     hashed: list[tuple[str, str, int]] = []
+    decode_failures: list[str] = []
     with ThreadPoolExecutor(max_workers=min(8, max(1, os.cpu_count() or 4))) as pool:
         for sp, rel, dh in pool.map(_hash_item, items):
             if dh is not None:
                 hashed.append((sp, rel, dh))
+            else:
+                decode_failures.append(rel)
 
-    # Index into 4 bands of 16 bits each so Hamming <= 2 shares >= 2 bands (pigeonhole).
+    if decode_failures:
+        return {
+            "executed": True,
+            "total_input_images": len(items),
+            "hashed_images": len(hashed),
+            "decode_failures_count": len(decode_failures),
+            "decode_failures_sample": decode_failures[:20],
+            "pending_human_review_count": 0,
+            "status": "FAIL_DECODE_INCOMPLETE",
+        }
+
     buckets: dict[tuple[int, int], list[int]] = {}
     for idx, (_, _, dh) in enumerate(hashed):
         for band in range(4):
@@ -254,8 +423,8 @@ def screen_cross_split_near_duplicates(
             buckets.setdefault(key, []).append(idx)
 
     seen_pairs: set[tuple[int, int]] = set()
-    candidates: list[dict[str, Any]] = []
-    total_candidates = 0
+    all_pairs: list[tuple[str, str, str, str, int]] = []
+    preview_candidates: list[dict[str, Any]] = []
 
     for idx_a, (sp_a, rel_a, dh_a) in enumerate(hashed):
         cand_indices: set[int] = set()
@@ -274,10 +443,11 @@ def screen_cross_split_near_duplicates(
             seen_pairs.add(pair)
             dist = (dh_a ^ dh_b).bit_count()
             if dist <= max_hamming_distance:
-                total_candidates += 1
-                if len(candidates) < max_candidates_recorded:
-                    candidates.append(
+                all_pairs.append((sp_a, rel_a, sp_b, rel_b, dist))
+                if len(preview_candidates) < max_candidates_recorded:
+                    preview_candidates.append(
                         {
+                            "pair_id": f"ND_{len(all_pairs):06d}",
                             "split_a": sp_a,
                             "path_a": rel_a,
                             "split_b": sp_b,
@@ -287,13 +457,62 @@ def screen_cross_split_near_duplicates(
                         }
                     )
 
+    full_inv_sha: str | None = None
+    full_inv_str: str | None = None
+    if inventory_output_path is not None:
+        inventory_output_path.parent.mkdir(parents=True, exist_ok=True)
+        with inventory_output_path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(
+                [
+                    "pair_id",
+                    "split_a",
+                    "path_a",
+                    "sha256_a",
+                    "source_a",
+                    "split_b",
+                    "path_b",
+                    "sha256_b",
+                    "source_b",
+                    "dhash_distance",
+                    "review_status",
+                ]
+            )
+            sha_map = image_sha_map or {}
+            src_map = source_meta_map or {}
+            for idx, (sp_a, rel_a, sp_b, rel_b, dist) in enumerate(all_pairs, start=1):
+                writer.writerow(
+                    [
+                        f"ND_{idx:06d}",
+                        sp_a,
+                        rel_a,
+                        sha_map.get(rel_a, ""),
+                        src_map.get(rel_a, ""),
+                        sp_b,
+                        rel_b,
+                        sha_map.get(rel_b, ""),
+                        src_map.get(rel_b, ""),
+                        dist,
+                        "PENDING_HUMAN_REVIEW",
+                    ]
+                )
+        full_inv_sha = compute_file_sha256(inventory_output_path)
+        full_inv_str = str(inventory_output_path)
+
+    clustering = _cluster_near_duplicate_pairs(all_pairs)
+    total_candidates = len(all_pairs)
     return {
         "executed": True,
+        "total_input_images": len(items),
         "hashed_images": len(hashed),
+        "decode_failures_count": 0,
         "max_hamming_distance": max_hamming_distance,
         "pending_human_review_count": total_candidates,
-        "recorded_candidates_count": len(candidates),
-        "candidates": candidates,
+        "recorded_candidates_count": len(preview_candidates),
+        "full_inventory_path": full_inv_str,
+        "full_inventory_sha256": full_inv_sha,
+        "clustering": clustering,
+        "candidates": preview_candidates,
         "status": "PASS" if total_candidates == 0 else "PENDING_HUMAN_REVIEW",
     }
 
@@ -699,6 +918,7 @@ def verify_splits_and_leakage(
     expected_reserved_test_manifest_sha256: str | None = None,
     screen_near_duplicates: bool = True,
     dhash_max_distance: int = 2,
+    inventory_output_path: Path | None = None,
 ) -> dict[str, Any]:
     """Verify split disjointness, Reserved Test membership, and near-duplicate screening."""
     manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -708,6 +928,8 @@ def verify_splits_and_leakage(
     split_sources: dict[str, set[str]] = {"train": set(), "val": set()}
     split_scenes: dict[str, set[str]] = {"train": set(), "val": set()}
     split_img_paths: dict[str, list[tuple[str, Path]]] = {"train": [], "val": [], "test": []}
+    image_sha_map: dict[str, str] = {}
+    source_meta_map: dict[str, str] = {}
     unreadable_files: list[str] = []
 
     for row in rows:
@@ -722,8 +944,10 @@ def verify_splits_and_leakage(
         sha = compute_file_sha256(img_path)
         split_shas[split].setdefault(sha, []).append(img_rel)
         split_img_paths[split].append((img_rel, img_path))
+        image_sha_map[img_rel] = sha
         if row.get("source_group_id"):
             split_sources[split].add(str(row["source_group_id"]))
+            source_meta_map[img_rel] = str(row["source_group_id"])
         if row.get("scene_group_id"):
             split_scenes[split].add(str(row["scene_group_id"]))
 
@@ -736,8 +960,11 @@ def verify_splits_and_leakage(
         )
     for test_img in test_images:
         sha = compute_file_sha256(test_img)
-        split_shas["test"].setdefault(sha, []).append(str(test_img.name))
-        split_img_paths["test"].append((str(test_img.name), test_img))
+        t_key = str(test_img.name)
+        split_shas["test"].setdefault(sha, []).append(t_key)
+        split_img_paths["test"].append((t_key, test_img))
+        image_sha_map[t_key] = sha
+        source_meta_map[t_key] = "dfire_reserved_test"
 
     if reserved_test_manifest_path is not None:
         test_membership = verify_reserved_test_membership(
@@ -767,7 +994,11 @@ def verify_splits_and_leakage(
 
     if screen_near_duplicates:
         near_dup = screen_cross_split_near_duplicates(
-            split_img_paths, max_hamming_distance=dhash_max_distance
+            split_img_paths,
+            max_hamming_distance=dhash_max_distance,
+            image_sha_map=image_sha_map,
+            source_meta_map=source_meta_map,
+            inventory_output_path=inventory_output_path,
         )
         near_dup["firesmokelabeler_quarantine_proposal"] = (
             "175 frames (110 train posVideo7.876* + 65 val testpos03.819*) isolated for future VN/FireSmokeLabeler revision"
@@ -788,7 +1019,11 @@ def verify_splits_and_leakage(
         for s, sha_map in split_shas.items()
     }
 
-    near_dup_ok = bool(near_dup.get("executed")) and int(near_dup.get("pending_human_review_count", 0)) == 0
+    near_dup_ok = (
+        bool(near_dup.get("executed"))
+        and near_dup.get("status") != "FAIL_DECODE_INCOMPLETE"
+        and int(near_dup.get("pending_human_review_count", 0)) == 0
+    )
     passed = (
         test_ok
         and near_dup_ok
@@ -803,6 +1038,8 @@ def verify_splits_and_leakage(
 
     if not near_dup.get("executed"):
         status_str = "BLOCKED_NEAR_DUPLICATE_NOT_RUN"
+    elif near_dup.get("status") == "FAIL_DECODE_INCOMPLETE":
+        status_str = "FAIL_DECODE_INCOMPLETE"
     elif not (
         test_ok
         and not unreadable_files
@@ -1049,8 +1286,11 @@ def verify_pre_execution_drift(
     manifest_path: Path,
     reserved_test_manifest_path: Path | None = None,
     env_lock_path: Path | None = None,
+    parent_paths: Mapping[str, Path] | None = None,
+    current_source_sha: str | None = None,
+    working_tree_clean: bool | None = None,
 ) -> dict[str, Any]:
-    """Detect any file modification occurring between preflight and execution."""
+    """Detect any file, source, working-tree, or parent mutation since preflight."""
     drifts: list[str] = []
     if compute_file_sha256(config_path) != preflight_report.get("config_sha256"):
         drifts.append("CONFIG_SHA_DRIFT")
@@ -1064,6 +1304,18 @@ def verify_pre_execution_drift(
         exp_e = preflight_report.get("environment_readiness", {}).get("env_lock_sha256")
         if exp_e and compute_file_sha256(env_lock_path) != exp_e:
             drifts.append("ENV_LOCK_SHA_DRIFT")
+    if parent_paths is not None:
+        preflight_parents = preflight_report.get("parent_checkpoints", {})
+        for model_key, p_path in parent_paths.items():
+            exp_p = preflight_parents.get(model_key, {}).get("sha256")
+            if not p_path.is_file() or (exp_p and compute_file_sha256(p_path) != exp_p):
+                drifts.append(f"PARENT_SHA_DRIFT_{model_key.upper()}")
+    if current_source_sha is not None:
+        exp_s = preflight_report.get("source_provenance", {}).get("source_sha")
+        if exp_s and current_source_sha != exp_s:
+            drifts.append("SOURCE_SHA_DRIFT")
+    if working_tree_clean is False:
+        drifts.append("DIRTY_WORKING_TREE")
     return {"drift_detected": bool(drifts), "drifts": drifts}
 
 
@@ -1154,14 +1406,15 @@ def estimate_matrix_resources(
     seeds: Sequence[int] = (42, 123, 456),
     save_period: int = 1,
     checkpoint_size_mb: float = 13.0,
+    working_copy_disk_gb: float = 2.0,
     artifacts_root: Path = DEFAULT_ARTIFACTS_ROOT,
 ) -> dict[str, Any]:
-    """Estimate disk footprint & matrix duration using historical pilot baselines."""
+    """Estimate disk footprint including isolated working copy & checkpoints."""
     num_runs = len(models) * len(seeds)
     checkpoints_per_run = epochs + 2
     total_checkpoints = num_runs * checkpoints_per_run
     estimated_ckpt_gb = (total_checkpoints * checkpoint_size_mb) / 1024.0
-    estimated_total_gb = round(estimated_ckpt_gb + 1.5, 2)
+    estimated_total_gb = round(estimated_ckpt_gb + 1.5 + working_copy_disk_gb, 2)
 
     target_drive = artifacts_root.drive or str(artifacts_root.resolve())
     usage = shutil.disk_usage(artifacts_root if artifacts_root.exists() else artifacts_root.anchor or ".")
@@ -1173,6 +1426,7 @@ def estimate_matrix_resources(
         "save_period": save_period,
         "checkpoints_per_run": checkpoints_per_run,
         "total_checkpoints": total_checkpoints,
+        "working_copy_disk_gb": working_copy_disk_gb,
         "estimated_disk_gb": estimated_total_gb,
         "target_drive": target_drive,
         "free_disk_gb": free_gb,

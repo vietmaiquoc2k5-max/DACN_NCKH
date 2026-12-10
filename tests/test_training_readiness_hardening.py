@@ -20,6 +20,7 @@ from src.dfire_training_readiness import (
     LEGACY_DEMO_CHECKPOINT_SHA256,
     aggregate_seed_metrics,
     atomic_write_json,
+    build_working_copy_dataset_yaml,
     collect_environment_readiness,
     compute_file_sha256,
     create_persistent_run_layout,
@@ -1120,3 +1121,103 @@ def test_v12_post_preflight_data_drift_detected(tmp_path: Path) -> None:
     drift = verify_pre_execution_drift(report, cfg, man)
     assert drift["drift_detected"] is True
     assert "MANIFEST_SHA_DRIFT" in drift["drifts"]
+
+
+# ---------------------------------------------------------------------------
+# V1.3 DATASET CLOSURE & DRIFT GUARD TESTS (5 tests)
+# ---------------------------------------------------------------------------
+
+
+def test_v13_full_near_dup_inventory_csv_and_clustering(tmp_path: Path) -> None:
+    grad = np.tile(np.arange(32, dtype=np.uint8), (32, 1))
+    bgr = np.stack([grad, grad, grad], axis=-1)
+    p_train = tmp_path / "train_a.png"
+    p_val = tmp_path / "val_b.png"
+    p_test = tmp_path / "test_c.png"
+    cv2.imwrite(str(p_train), bgr)
+    cv2.imwrite(str(p_val), bgr)
+    cv2.imwrite(str(p_test), bgr)
+
+    inv_csv = tmp_path / "inv.csv"
+    res = screen_cross_split_near_duplicates(
+        {
+            "train": [("train/a.png", p_train)],
+            "val": [("val/b.png", p_val)],
+            "test": [("test/c.png", p_test)],
+        },
+        image_sha_map={"train/a.png": "sha_a", "val/b.png": "sha_b", "test/c.png": "sha_c"},
+        source_meta_map={"train/a.png": "src1", "val/b.png": "src2", "test/c.png": "src3"},
+        inventory_output_path=inv_csv,
+    )
+    assert res["status"] == "PENDING_HUMAN_REVIEW"
+    assert res["pending_human_review_count"] == 3
+    assert inv_csv.is_file()
+    lines = inv_csv.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 4  # header + 3 pairs
+    cl = res["clustering"]
+    assert cl["unique_affected_images"] == 3
+    assert cl["train_val_pairs"] == 1
+    assert cl["train_test_pairs"] == 1
+    assert cl["val_test_pairs"] == 1
+    assert cl["total_components"] == 1
+    assert cl["largest_component_size"] == 3
+
+
+def test_v13_decode_failure_sets_fail_decode_incomplete(tmp_path: Path) -> None:
+    bad_img = tmp_path / "corrupt.png"
+    bad_img.write_bytes(b"not-an-image")
+    res = screen_cross_split_near_duplicates({"train": [("train/corrupt.png", bad_img)]})
+    assert res["status"] == "FAIL_DECODE_INCOMPLETE"
+    assert res["decode_failures_count"] == 1
+
+
+def test_v13_working_copy_no_overwrite_and_yaml_excludes_test(tmp_path: Path) -> None:
+    _, root, _ = _build_fixture_dataset(tmp_path)
+    wc_root = tmp_path / "wc"
+    prepare_isolated_training_working_copy(
+        root, wc_root, ["train/images/sample_1.png", "train/labels/sample_1.txt"]
+    )
+    with pytest.raises(FileExistsError, match="non-empty"):
+        prepare_isolated_training_working_copy(
+            root, wc_root, ["train/images/sample_1.png"]
+        )
+    yaml_path = build_working_copy_dataset_yaml(wc_root, tmp_path / "wc_data.yaml")
+    yaml_text = yaml_path.read_text(encoding="utf-8")
+    assert "train/images" in yaml_text
+    assert "val/images" in yaml_text
+    assert "test:" not in yaml_text
+
+
+def test_v13_full_drift_guard_catches_parent_and_dirty_tree(tmp_path: Path) -> None:
+    cfg = tmp_path / "cfg.yaml"
+    man = tmp_path / "man.json"
+    par = tmp_path / "yolov8n.pt"
+    cfg.write_text("a: 1\n", encoding="utf-8")
+    man.write_text("{}", encoding="utf-8")
+    par.write_bytes(b"parent-orig")
+
+    report = {
+        "config_sha256": compute_file_sha256(cfg),
+        "dataset_integrity": {"manifest_sha256": compute_file_sha256(man)},
+        "parent_checkpoints": {"yolov8n": {"sha256": compute_file_sha256(par)}},
+        "source_provenance": {"source_sha": "abc123"},
+    }
+    par.write_bytes(b"parent-tampered")
+    drift = verify_pre_execution_drift(
+        report,
+        cfg,
+        man,
+        parent_paths={"yolov8n": par},
+        current_source_sha="def456",
+        working_tree_clean=False,
+    )
+    assert drift["drift_detected"] is True
+    assert "PARENT_SHA_DRIFT_YOLOV8N" in drift["drifts"]
+    assert "SOURCE_SHA_DRIFT" in drift["drifts"]
+    assert "DIRTY_WORKING_TREE" in drift["drifts"]
+
+
+def test_v13_estimate_matrix_resources_includes_working_copy(tmp_path: Path) -> None:
+    res = estimate_matrix_resources(working_copy_disk_gb=2.0, artifacts_root=tmp_path)
+    assert res["working_copy_disk_gb"] == 2.0
+    assert res["estimated_disk_gb"] >= 7.0
