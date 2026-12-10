@@ -67,6 +67,24 @@ REAL_VAL_NEG_HASHES = {
 }
 
 
+def _create_native_test_symlink(link: Path, target: Path) -> None:
+    try:
+        link.symlink_to(target)
+    except OSError as exc:
+        if os.name == "nt" and exc.winerror == 1314:
+            pytest.skip("Native symlink unavailable: Windows denied creation privilege (WinError 1314)")
+        raise
+
+
+def _require_open_handle_mutation(errors: list[PermissionError]) -> None:
+    if not errors:
+        return
+    error = errors[0]
+    if os.name == "nt" and error.winerror in {5, 32, 33}:
+        pytest.skip(f"Native filesystem mutation unavailable while the Windows handle is open (WinError {error.winerror})")
+    raise error
+
+
 @pytest.fixture
 def gate_env(tmp_path: Path):
     """Setup isolated test fixtures for Validation Gate."""
@@ -1486,10 +1504,7 @@ class TestValidationGateAuditor:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(b"symlink target bytes")
         link = approved / "link.mp4"
-        try:
-            link.symlink_to(target)
-        except (OSError, NotImplementedError) as exc:
-            pytest.fail(f"symlink scenario not executed because this host cannot create symlinks: {exc}")
+        _create_native_test_symlink(link, target)
         claim = hashlib.sha256(target.read_bytes()).hexdigest()
         result = verify_media_sha256(str(link), approved, claim, claim, repo_root=tmp_path)
         assert result["status"] == ("INVALID_PATH" if escape else "HASH_MATCH")
@@ -1498,10 +1513,7 @@ class TestValidationGateAuditor:
         approved = tmp_path / "datasets" / "negative_videos"
         approved.mkdir(parents=True)
         loop = approved / "loop.mp4"
-        try:
-            loop.symlink_to(loop)
-        except (OSError, NotImplementedError) as exc:
-            pytest.fail(f"symlink-loop scenario not executed because this host cannot create symlinks: {exc}")
+        _create_native_test_symlink(loop, loop)
         claim = hashlib.sha256(b"unused").hexdigest()
         result = verify_media_sha256(str(loop), approved, claim, claim, repo_root=tmp_path)
         assert result["status"] == "INVALID_PATH"
@@ -1523,17 +1535,11 @@ class TestValidationGateAuditor:
 
         def replace_with_escape(path: Path, approved_root: Path | None = None):
             path.unlink()
-            try:
-                path.symlink_to(outside)
-            except (OSError, NotImplementedError) as exc:
-                symlink_error.append(str(exc))
+            _create_native_test_symlink(path, outside)
             return original_open(path, approved_root)
 
-        symlink_error: list[str] = []
         monkeypatch.setattr(validator, "_open_media_file", replace_with_escape)
         result = verify_media_sha256(str(media), approved, claim, claim, repo_root=tmp_path)
-        if symlink_error:
-            pytest.fail(f"symlink-swap scenario not executed because this host cannot create symlinks: {symlink_error[0]}")
         assert result["status"] == "INVALID_PATH"
         assert result["sha256"] is None
 
@@ -1804,11 +1810,7 @@ class TestValidationGateAuditor:
         thread.join(timeout=5.0)
         assert not thread.is_alive()
         assert unexpected_worker_errors == []
-        if os_lock_errors:
-            pytest.fail(
-                f"OS-level {race_action} during open-handle read could not execute on this host "
-                f"due to Windows open-handle locking: {os_lock_errors[0]}"
-            )
+        _require_open_handle_mutation(os_lock_errors)
         assert result["status"] == expected_status
         assert result["sha256"] is None
 
@@ -2385,10 +2387,7 @@ class TestValidationGateAuditor:
         outside = tmp_path / "outside_rel.mp4"
         outside.write_bytes(b"outside relative target bytes")
         link = sub / "link.mp4"
-        try:
-            link.symlink_to(Path("..") / ".." / ".." / "outside_rel.mp4")
-        except (OSError, NotImplementedError) as exc:
-            pytest.fail(f"relative-symlink scenario not executed because this host cannot create symlinks: {exc}")
+        _create_native_test_symlink(link, Path("..") / ".." / ".." / "outside_rel.mp4")
         claim = hashlib.sha256(outside.read_bytes()).hexdigest()
         result = verify_media_sha256(str(link), approved, claim, claim, repo_root=tmp_path)
         assert result["status"] == "INVALID_PATH"
@@ -2519,11 +2518,7 @@ class TestValidationGateAuditor:
             thread.join(timeout=5.0)
             assert not thread.is_alive()
             assert unexpected_errors == []
-            if os_lock_errors:
-                pytest.fail(
-                    f"OS-level directory rename during open-handle read could not execute on this host "
-                    f"due to Windows open-handle directory locking: {os_lock_errors[0]}"
-                )
+            _require_open_handle_mutation(os_lock_errors)
             assert result["status"] == expected_status
             assert result["sha256"] is None
 
@@ -2691,11 +2686,7 @@ class TestValidationGateAuditor:
         assert not thread.is_alive()
         assert unexpected_errors == []
 
-        if os_lock_errors:
-            pytest.fail(
-                f"OS-level {race_mode} could not execute on this host due to Windows "
-                f"open-handle directory locking: {os_lock_errors[0]}"
-            )
+        _require_open_handle_mutation(os_lock_errors)
 
         assert metrics["moved_out_ok"] is True
         assert metrics["chunks_read"] >= 3

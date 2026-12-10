@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.private_catalog
+
 ROOT = Path(__file__).resolve().parent.parent
 RUN_DIR = ROOT / "runs/week6_m0_error_catalog_20261206_ebf22804"
 M0_SHA = "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6"

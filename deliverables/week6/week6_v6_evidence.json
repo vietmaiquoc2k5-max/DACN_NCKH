@@ -1,0 +1,3044 @@
+{
+  "schema_version": 1,
+  "closure": "PARTIAL",
+  "branch": "fix/week6-eof-auditor-closure-20261208",
+  "implementation_parent_sha": "eb813a6c86bd326f4415dc3703f1860d1c3eadc3",
+  "parent_of_implementation_parent": "68ed5b9d28f9b27965a2b5f5d3651b760f505e3c",
+  "raw_root_under_windows_temp": "firewatch-week6-v6-20261210-120901",
+  "v5_raw_root_under_windows_temp": "firewatch-week6-v5-20261210-023915",
+  "discovery": {
+    "path": "discovery.txt",
+    "bytes": 39810,
+    "sha256": "e6b0003464b34dcc76f82840ae2ba266a3e747173437c0ca1e4d9a1a13d6ce8f"
+  },
+  "environment": {
+    "path": "environment.txt",
+    "bytes": 527,
+    "sha256": "316375a7d879f15efa676911fee504b73b6510db24a88467d8940ae20e440e06"
+  },
+  "windows_regression": {
+    "targeted": {
+      "command": "python -B -m pytest -q -ra tests/test_validation_gate.py tests/test_week6_gate_fail_closed.py tests/test_week6_m0_catalog_rebuild.py tests/test_week6_failure_catalog.py tests/test_week6_failure_catalog_validator.py tests/test_negative_video_audit.py tests/test_fix4_evidence_gates.py tests/test_week6_cohort.py",
+      "exit_code": 0,
+      "summary": "322 passed, 12 skipped, 10 subtests passed in 90.34s (0:01:30)",
+      "log": {
+        "path": "targeted.log",
+        "bytes": 1296,
+        "sha256": "153afb2de15cb13bfd7fe176e9b9fd61fbc6a55a8f79b280e694c6dcff4647d8"
+      }
+    },
+    "private_catalog": {
+      "command": "python -B -m pytest -q -ra -m private_catalog tests/test_week6_m0_catalog_rebuild.py",
+      "exit_code": 0,
+      "summary": "10 passed in 0.58s",
+      "log": {
+        "path": "private-catalog.log",
+        "bytes": 104,
+        "sha256": "d6c93fe5f1f18ae39ac89d789966a60cacca5d9627f6fcdb3e451efd931bf772"
+      }
+    },
+    "full": {
+      "command": "python -B -m pytest -q -ra",
+      "exit_code": 0,
+      "summary": "1097 passed, 16 skipped, 1 warning, 83 subtests passed in 330.70s (0:05:30)",
+      "log": {
+        "path": "pytest-full.log",
+        "bytes": 3010,
+        "sha256": "5b4d514afd6eace7ca08486f94fbc8d60f641ab493e56f9007cb1526e86014ad"
+      }
+    },
+    "unittest": {
+      "command": "python -B -m unittest discover tests -p test_*.py -v",
+      "exit_code": 0,
+      "summary": [
+        "Ran 392 tests in 175.340s",
+        "OK (skipped=2)"
+      ],
+      "log": {
+        "path": "unittest.log",
+        "bytes": 91761,
+        "sha256": "36c2376ddbcc2a818e3cc0c14e06d37552f994b2efccac113987f6e72f7370f1"
+      }
+    }
+  },
+  "prior_hosted_ci": {
+    "id": 48394121994,
+    "head_sha": "eb813a6c86bd326f4415dc3703f1860d1c3eadc3",
+    "conclusion": "failure",
+    "status": "completed",
+    "html_url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/actions/runs/48394121994",
+    "full_pytest": {
+      "passed": 1095,
+      "failed": 1,
+      "errors": 9,
+      "skipped": 8
+    },
+    "log": {
+      "path": "github-job-eb813a6c.log",
+      "bytes": 320086,
+      "sha256": "acdcf98f739ece247d6896bc00fc770dc9c528285312337b56eb1efe6e6d025c"
+    }
+  },
+  "v6_gate": {
+    "command": "python -B -m scripts.validate_week6_gate --output-dir <raw>/gate",
+    "exit_code": 0,
+    "status": "BLOCKED",
+    "phase_3_eligible": false,
+    "metrics": {
+      "positive_events_agreed": 0,
+      "positive_events_target": 5,
+      "negative_videos_verified": 0,
+      "negative_videos_target": 13,
+      "admissible_far_exposure_hours": 0.0,
+      "target_far_exposure_hours": 5.0,
+      "shortfall_exposure_hours": 5.0
+    },
+    "active_blockers": [
+      "POSITIVE_GROUND_TRUTH_BLOCKED: 0/5 events agreed. (5 pending, 0 disputed, 0 invalid).",
+      "NEGATIVE_VIDEOS_BLOCKED: 0/13 videos verified. (13 pending human review, 13 technical faults).",
+      "FAR_EXPOSURE_SHORTFALL: Current valid exposure is 0.0h (0.0s). Shortfall to 5.0h is 5.0h (18000.0s).",
+      "APPROVED_TRUST_ROOT_AND_REVIEW_SIGNATURE_POLICY_NOT_INTEGRATED",
+      "PHYSICAL_DATASET_SPLIT_AND_CHECKPOINT_LINEAGE_NOT_VERIFIED",
+      "POSITIVE_SIGNED_REVIEW_ATTESTATIONS_NOT_VERIFIED"
+    ],
+    "receipt": {
+      "path": "gate/validation_gate_result.json",
+      "bytes": 16450,
+      "sha256": "073ee01d4d1b608a0cab25f46e6a962fa0b72ffda821700c13954656119dac0d"
+    }
+  },
+  "protected_v5_input_hashes_reverified": {
+    "configs/experiments/week6_protocol.yaml": "25f1a8386505336a8dfe4b18cd1e950f5133e4e6b890c1d79e3d79a855d273ba",
+    "configs/runtime/week7_baseline_provisional.json": "9eb00d4750e661bb8216726c73b4985a5cf83f23a96ce0b76a15bbd02d3d808a",
+    "data_dfire.yaml": "86cf24bac87b11f8250d33214fe19407d17ecd51e9663170ac269721ddcc6bb7",
+    "data/negative_videos_manifest.json": "5ba1855d624f65339f60fcd741ed2edc874ac5e327529a0d2c99c8460592ef23",
+    "data/ground_truth/events.jsonl": "8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3",
+    "datasets/vn_dataset/split_manifest.csv": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+    "reports/audits/firewatch_video_metadata.csv": "58420e222e11daae8dc65e23cd81c84b9c51b2e05cee133a4067331d554dc13a"
+  },
+  "mt2": {
+    "status": "BLOCKED",
+    "git_sha": "eb813a6c86bd326f4415dc3703f1860d1c3eadc3",
+    "historical_results": "week6_mt2_test_eval_20261208_r1",
+    "historical_source_git_claim": "ec6656eb4ef029188ae33c481a21aa94cbec41cd",
+    "historical_receipt_sha256": "ef33a35f0ee15a0856bfbcb860fdacb4d6065c31696e1b436bffc03184a142fb",
+    "split_metadata": {
+      "yaml_path": "data_dfire.yaml",
+      "yaml_sha256": "86cf24bac87b11f8250d33214fe19407d17ecd51e9663170ac269721ddcc6bb7",
+      "split_evaluated": "test",
+      "classes": {
+        "0": "smoke",
+        "1": "fire"
+      }
+    },
+    "local_data_yaml_sha256": "86cf24bac87b11f8250d33214fe19407d17ecd51e9663170ac269721ddcc6bb7",
+    "overlap_sha256": "9ff024a5185e9f12f7a7a04c3247480a0538ac0ca35eef1c38ef129447a0c285",
+    "overlap_summary": {
+      "counts": {
+        "train": 17221,
+        "val": 4700,
+        "test": 2153
+      },
+      "duplicate_hashes": 2547,
+      "pairs": {
+        "train/val": 2547
+      }
+    },
+    "yolo_runs": [
+      {
+        "model_run_name": "yolov8n_seed42",
+        "architecture": "yolov8n",
+        "seed": 42,
+        "checkpoint_path": "runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt",
+        "checkpoint_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+        "metrics": {
+          "precision": 0.75468,
+          "recall": 0.6976,
+          "map50": 0.76658,
+          "map50_95": 0.42831
+        },
+        "per_class": {
+          "smoke": {
+            "precision": 0.79931,
+            "recall": 0.76831,
+            "map50": 0.82485,
+            "map50_95": 0.50079
+          },
+          "fire": {
+            "precision": 0.71005,
+            "recall": 0.6269,
+            "map50": 0.70831,
+            "map50_95": 0.35583
+          }
+        },
+        "inference_speed_model_only": {
+          "gpu_fp16": {
+            "mean_ms": 30.405,
+            "p50_ms": 30.015,
+            "p95_ms": 35.618,
+            "fps": 32.889
+          },
+          "cpu_fp32": {
+            "mean_ms": 101.645,
+            "p50_ms": 100.468,
+            "p95_ms": 115.563,
+            "fps": 9.838
+          }
+        },
+        "training_config_sha256": "b6ba46a20d06325a13e63ea958f7ea2bd1f40c0f71f8addf85a01bed2b1fbbc9",
+        "training_config_git_history": "1e76b21d099e56fe5bc4ef9b7afc0ae09f197a57",
+        "checkpoint_git_history": "1e76b21d099e56fe5bc4ef9b7afc0ae09f197a57",
+        "training_config": {
+          "model": "yolov8n.pt",
+          "data": "data_dfire.yaml",
+          "seed": 42,
+          "epochs": 50,
+          "imgsz": 640
+        },
+        "training_execution_commit": null
+      },
+      {
+        "model_run_name": "yolov8n_seed123",
+        "architecture": "yolov8n",
+        "seed": 123,
+        "checkpoint_path": "runs/detect/runs/benchmarks/yolov8n_seed123/weights/best.pt",
+        "checkpoint_sha256": "620061ff1be61e550bb19430873b007efa2c863e4003cb3781b7b11003ca68cb",
+        "metrics": {
+          "precision": 0.77701,
+          "recall": 0.69814,
+          "map50": 0.76725,
+          "map50_95": 0.43924
+        },
+        "per_class": {
+          "smoke": {
+            "precision": 0.8125,
+            "recall": 0.77971,
+            "map50": 0.83061,
+            "map50_95": 0.51517
+          },
+          "fire": {
+            "precision": 0.74152,
+            "recall": 0.61658,
+            "map50": 0.7039,
+            "map50_95": 0.36331
+          }
+        },
+        "inference_speed_model_only": {
+          "gpu_fp16": {
+            "mean_ms": 31.633,
+            "p50_ms": 32.015,
+            "p95_ms": 38.921,
+            "fps": 31.612
+          },
+          "cpu_fp32": {
+            "mean_ms": 113.472,
+            "p50_ms": 105.362,
+            "p95_ms": 196.693,
+            "fps": 8.813
+          }
+        },
+        "training_config_sha256": "91bcb8d44304c64c6e3eaf2d35e95fe148bac34af8d0a6ee98ab7b1ad24e6f91",
+        "training_config_git_history": "1e76b21d099e56fe5bc4ef9b7afc0ae09f197a57",
+        "checkpoint_git_history": "1e76b21d099e56fe5bc4ef9b7afc0ae09f197a57",
+        "training_config": {
+          "model": "yolov8n.pt",
+          "data": "data_dfire.yaml",
+          "seed": 123,
+          "epochs": 50,
+          "imgsz": 640
+        },
+        "training_execution_commit": null
+      },
+      {
+        "model_run_name": "yolov8n_seed456",
+        "architecture": "yolov8n",
+        "seed": 456,
+        "checkpoint_path": "runs/detect/runs/benchmarks/yolov8n_seed456/weights/best.pt",
+        "checkpoint_sha256": "4b01af752a09f96404c07a147824a34a965820f0ebe202d4513042059ba18208",
+        "metrics": {
+          "precision": 0.76621,
+          "recall": 0.68948,
+          "map50": 0.76626,
+          "map50_95": 0.44032
+        },
+        "per_class": {
+          "smoke": {
+            "precision": 0.81007,
+            "recall": 0.76817,
+            "map50": 0.83481,
+            "map50_95": 0.52336
+          },
+          "fire": {
+            "precision": 0.72235,
+            "recall": 0.61079,
+            "map50": 0.69771,
+            "map50_95": 0.35727
+          }
+        },
+        "inference_speed_model_only": {
+          "gpu_fp16": {
+            "mean_ms": 34.02,
+            "p50_ms": 31.011,
+            "p95_ms": 56.374,
+            "fps": 29.394
+          },
+          "cpu_fp32": {
+            "mean_ms": 109.409,
+            "p50_ms": 102.136,
+            "p95_ms": 194.889,
+            "fps": 9.14
+          }
+        },
+        "training_config_sha256": "bef795391ccc19f5a42b3ac4b7dba95bec2d6efc817a255732a640a4a34e5b51",
+        "training_config_git_history": "1e76b21d099e56fe5bc4ef9b7afc0ae09f197a57",
+        "checkpoint_git_history": "1e76b21d099e56fe5bc4ef9b7afc0ae09f197a57",
+        "training_config": {
+          "model": "yolov8n.pt",
+          "data": "data_dfire.yaml",
+          "seed": 456,
+          "epochs": 50,
+          "imgsz": 640
+        },
+        "training_execution_commit": null
+      },
+      {
+        "model_run_name": "yolo11n_seed123",
+        "architecture": "yolo11n",
+        "seed": 123,
+        "checkpoint_path": "runs/detect/runs/benchmarks/yolo11n_seed123/weights/best.pt",
+        "checkpoint_sha256": "f3381f9b42a550f5238826d912913b633a2d7c5a78efbead1b42c69c5f468c49",
+        "metrics": {
+          "precision": 0.76074,
+          "recall": 0.69586,
+          "map50": 0.76883,
+          "map50_95": 0.44447
+        },
+        "per_class": {
+          "smoke": {
+            "precision": 0.81913,
+            "recall": 0.77962,
+            "map50": 0.84697,
+            "map50_95": 0.52787
+          },
+          "fire": {
+            "precision": 0.70234,
+            "recall": 0.61209,
+            "map50": 0.69069,
+            "map50_95": 0.36107
+          }
+        },
+        "inference_speed_model_only": {
+          "gpu_fp16": {
+            "mean_ms": 43.664,
+            "p50_ms": 41.266,
+            "p95_ms": 56.624,
+            "fps": 22.902
+          },
+          "cpu_fp32": {
+            "mean_ms": 114.329,
+            "p50_ms": 113.463,
+            "p95_ms": 135.369,
+            "fps": 8.747
+          }
+        },
+        "training_config_sha256": "f3f3b18ec0a6f807f087979668d5389ec7efa732dd9a91c9a094fd6817ea84d2",
+        "training_config_git_history": "0e9cdaa914b9a460ad4683cdc3fa86d43c23960f",
+        "checkpoint_git_history": "0e9cdaa914b9a460ad4683cdc3fa86d43c23960f",
+        "training_config": {
+          "model": "yolo11n.pt",
+          "data": "data_dfire.yaml",
+          "seed": 123,
+          "epochs": 50,
+          "imgsz": 640
+        },
+        "training_execution_commit": null
+      },
+      {
+        "model_run_name": "yolo11n_seed456",
+        "architecture": "yolo11n",
+        "seed": 456,
+        "checkpoint_path": "runs/detect/runs/benchmarks/yolo11n_seed456/weights/best.pt",
+        "checkpoint_sha256": "0b96d6fc7aaad682644c72a09b57b8f83bbc7cca274d54559487241f24e2413a",
+        "metrics": {
+          "precision": 0.75581,
+          "recall": 0.69803,
+          "map50": 0.76829,
+          "map50_95": 0.44173
+        },
+        "per_class": {
+          "smoke": {
+            "precision": 0.81223,
+            "recall": 0.77456,
+            "map50": 0.83979,
+            "map50_95": 0.52328
+          },
+          "fire": {
+            "precision": 0.6994,
+            "recall": 0.62149,
+            "map50": 0.69679,
+            "map50_95": 0.36019
+          }
+        },
+        "inference_speed_model_only": {
+          "gpu_fp16": {
+            "mean_ms": 41.784,
+            "p50_ms": 39.905,
+            "p95_ms": 55.452,
+            "fps": 23.933
+          },
+          "cpu_fp32": {
+            "mean_ms": 118.033,
+            "p50_ms": 112.581,
+            "p95_ms": 154.124,
+            "fps": 8.472
+          }
+        },
+        "training_config_sha256": "c7b080409d3c316eb69a7b62358049fe530466d7fbee5e4c4790fcb5aa2c6b62",
+        "training_config_git_history": "0e9cdaa914b9a460ad4683cdc3fa86d43c23960f",
+        "checkpoint_git_history": "0e9cdaa914b9a460ad4683cdc3fa86d43c23960f",
+        "training_config": {
+          "model": "yolo11n.pt",
+          "data": "data_dfire.yaml",
+          "seed": 456,
+          "epochs": 50,
+          "imgsz": 640
+        },
+        "training_execution_commit": null
+      }
+    ],
+    "missing_checkpoint_paths": [
+      {
+        "architecture": "yolo11n",
+        "seed": 42
+      },
+      {
+        "architecture": "yolov8s",
+        "seed": 42
+      },
+      {
+        "architecture": "yolov8s",
+        "seed": 123
+      },
+      {
+        "architecture": "yolov8s",
+        "seed": 456
+      },
+      {
+        "architecture": "yolo11s",
+        "seed": 42
+      },
+      {
+        "architecture": "yolo11s",
+        "seed": 123
+      },
+      {
+        "architecture": "yolo11s",
+        "seed": 456
+      },
+      {
+        "architecture": "rtdetr-l",
+        "seed": 42
+      },
+      {
+        "architecture": "rtdetr-l",
+        "seed": 123
+      },
+      {
+        "architecture": "rtdetr-l",
+        "seed": 456
+      }
+    ],
+    "baseline_b1": {
+      "model": "baseline_b1_hsv_ycbcr_static",
+      "task_type": "detection_box_iou_0.5",
+      "status": "MEASURED",
+      "dataset_split": "dfire/test",
+      "images_evaluated": 2153,
+      "input_list_sha256": "4c13d5a00a95d1d73d25a21348242503e8f6d771346b055d3178516af60a5614",
+      "device": "cpu",
+      "tp": 436,
+      "fp": 34624,
+      "fn": 2181,
+      "precision": 0.01244,
+      "recall": 0.1666,
+      "f1": 0.02314,
+      "negative_frames": 1002,
+      "negative_false_positive_frames": 974,
+      "false_positive_rate_on_negatives": 0.97206,
+      "per_class": {
+        "smoke": {
+          "tp": 179,
+          "fp": 22794,
+          "fn": 977,
+          "precision": 0.00779,
+          "recall": 0.15484
+        },
+        "fire": {
+          "tp": 257,
+          "fp": 11830,
+          "fn": 1204,
+          "precision": 0.02126,
+          "recall": 0.17591
+        }
+      },
+      "cpu_mean_ms": 34.347,
+      "cpu_fps": 29.115
+    },
+    "baseline_b2": {
+      "model": "baseline_b2_mobilenetv3_small",
+      "task_type": "frame_level_multilabel_classification",
+      "status": "BLOCKED_MISSING_CHECKPOINT",
+      "checkpoints_found": [],
+      "reproducible_command": "python baselines/train_b2.py --epochs 15 --batch 32 && python baselines/evaluate_b2.py"
+    },
+    "baseline_b2_report_sha256": "cea350381e595dda12cda906266b31d4ac07386523d94f9ab1af09bc60460e11",
+    "limitations": [
+      "Receipt source SHA predates introduction of the evaluator; training execution digests are unavailable.",
+      "Historical model-only timings and detection accuracy remain reference values.",
+      "The B2 historical report covers a 200-image frame classification subset and lacks an approved matching checkpoint."
+    ],
+    "audit": {
+      "path": "audit_v6.py",
+      "bytes": 7391,
+      "sha256": "4f0bc298579eca9afe0c3f2bdb5bcc6090dc89109a874cb5ece27c10d297985e"
+    },
+    "original_summary": {
+      "path": "mt2.json",
+      "bytes": 11417,
+      "sha256": "f3460cdc434c1b575245b9858a9bbd60cecb7a1525a90ea5b5fc16baba0a4480"
+    }
+  },
+  "catalog": {
+    "status": "VALID_INTEGRITY",
+    "acceptance_status": "BLOCKED",
+    "manifest_sha256": "f90ff33a6213c18e0bd84b1a457ad19ff38bc3e38331c17eac3ff4d49c66682d",
+    "counts": {
+      "total_candidates": 60,
+      "extracted_existing_on_disk": 60,
+      "human_verified": 0,
+      "pending_human_review": 60,
+      "min_verified_target": 50,
+      "shortfall_to_target": 50,
+      "violations_count": 0
+    },
+    "checkpoint_shas_observed": [
+      "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6"
+    ],
+    "split_distribution": {
+      "test": 19,
+      "train": 40,
+      "val": 1
+    },
+    "prediction_class_distribution": {
+      "FIRE": 30,
+      "SMOKE": 30
+    },
+    "verified_decision_distribution": {},
+    "verified_taxonomy_distribution": {},
+    "violations": [],
+    "git_sha": "eb813a6c86bd326f4415dc3703f1860d1c3eadc3",
+    "source_hashes_matched": 17,
+    "archived_event_rows_reproduced": 60,
+    "event_file_sha256": "81e325766c05a6fffe207f8afdb6ea6fd69a907e0ce9c75d518833c49495ce5c",
+    "event_run_id": "run_20261111_233035_neg_full",
+    "event_source_commit": "256065e7e54c35c335e6953d0bc373829ac94997",
+    "event_manifest_sha256": "d6c560cf853d2b7182077f7665ece01932fa54d0311a932c0ec9e267490b7f26",
+    "mapping_sha256": "95cc92ae740a1c6b792cad1e8a5287d4d763fa4b002bbaf6063b157f080c9f85",
+    "historical_pts_audit_commit": "469992308dae646d37ae2036fb9741ec5338d02e",
+    "historical_pts_holds": [
+      {
+        "case_id": "ERR_054",
+        "video_id": "VN_NEG_11",
+        "ff_status": "OK",
+        "mae_ff": 5.366
+      },
+      {
+        "case_id": "ERR_037",
+        "video_id": "VN_NEG_31",
+        "ff_status": "OK",
+        "mae_ff": 9.56
+      },
+      {
+        "case_id": "ERR_027",
+        "video_id": "VN_NEG_30",
+        "ff_status": "OK",
+        "mae_ff": 16.301
+      },
+      {
+        "case_id": "ERR_051",
+        "video_id": "VN_NEG_31",
+        "ff_status": "OK",
+        "mae_ff": 12.64
+      },
+      {
+        "case_id": "ERR_049",
+        "video_id": "VN_NEG_31",
+        "ff_status": "OK",
+        "mae_ff": 6.671
+      },
+      {
+        "case_id": "ERR_039",
+        "video_id": "VN_NEG_31",
+        "ff_status": "OK",
+        "mae_ff": 6.44
+      },
+      {
+        "case_id": "ERR_041",
+        "video_id": "VN_NEG_31",
+        "ff_status": "OK",
+        "mae_ff": 7.075
+      },
+      {
+        "case_id": "ERR_033",
+        "video_id": "VN_NEG_31",
+        "ff_status": "OK",
+        "mae_ff": 10.211
+      },
+      {
+        "case_id": "ERR_031",
+        "video_id": "VN_NEG_31",
+        "ff_status": "OK",
+        "mae_ff": 7.279
+      },
+      {
+        "case_id": "ERR_057",
+        "video_id": "VN_NEG_31",
+        "ff_status": "OK",
+        "mae_ff": 7.492
+      },
+      {
+        "case_id": "ERR_029",
+        "video_id": "VN_NEG_31",
+        "ff_status": "OK",
+        "mae_ff": 5.487
+      },
+      {
+        "case_id": "ERR_048",
+        "video_id": "VN_NEG_08",
+        "ff_status": "OK",
+        "mae_ff": 6.005
+      },
+      {
+        "case_id": "ERR_055",
+        "video_id": "VN_NEG_31",
+        "ff_status": "OK",
+        "mae_ff": 14.308
+      },
+      {
+        "case_id": "ERR_056",
+        "video_id": "VN_NEG_11",
+        "ff_status": "OK",
+        "mae_ff": 10.886
+      }
+    ],
+    "new_exact_frame_pts_associations_verified": 0,
+    "review_packets": {
+      "reviewer-a.csv": "e075270b33b50a94b2e8858b41187c52cab0ea8613cb3c188d8e5dcbec7dbc5e",
+      "reviewer-b.csv": "e075270b33b50a94b2e8858b41187c52cab0ea8613cb3c188d8e5dcbec7dbc5e",
+      "adjudication.csv": "e1415ec998e05d85c1e4e0d9f4ef71600a2389dbae9614d7f4083e659c025a9e"
+    },
+    "context_replay": {
+      "path": "archived-event-replay.csv",
+      "bytes": 14573,
+      "sha256": "b0960ebf7f2bb60fd19512611bb86602fa26d5ddec5d6ccb957730a4c103c917"
+    },
+    "original_summary": {
+      "path": "catalog.json",
+      "bytes": 3619,
+      "sha256": "2e20858c293bfd83ff6c473da519fffd052b23e80fa2cfda7f37dd445175a7d8"
+    },
+    "probe": {
+      "exit_code": 0,
+      "rows": [
+        {
+          "case_id": "ERR_054",
+          "archived_pts": 48.2,
+          "closest_native_packet_pts": 48.2,
+          "delta_sec": 0.0,
+          "within_half_frame": true,
+          "packet_count": 38,
+          "exit_code": 0,
+          "status": "HOLD_PTS"
+        },
+        {
+          "case_id": "ERR_037",
+          "archived_pts": 421.0206,
+          "closest_native_packet_pts": 421.0206,
+          "delta_sec": 0.0,
+          "within_half_frame": true,
+          "packet_count": 223,
+          "exit_code": 0,
+          "status": "HOLD_PTS"
+        },
+        {
+          "case_id": "ERR_027",
+          "archived_pts": 32.032,
+          "closest_native_packet_pts": 32.032,
+          "delta_sec": 0.0,
+          "within_half_frame": true,
+          "packet_count": 75,
+          "exit_code": 0,
+          "status": "HOLD_PTS"
+        },
+        {
+          "case_id": "ERR_051",
+          "archived_pts": 599.599,
+          "closest_native_packet_pts": 599.599,
+          "delta_sec": 0.0,
+          "within_half_frame": true,
+          "packet_count": 142,
+          "exit_code": 0,
+          "status": "HOLD_PTS"
+        },
+        {
+          "case_id": "ERR_049",
+          "archived_pts": 592.592,
+          "closest_native_packet_pts": 592.592,
+          "delta_sec": 0.0,
+          "within_half_frame": true,
+          "packet_count": 79,
+          "exit_code": 0,
+          "status": "HOLD_PTS"
+        },
+        {
+          "case_id": "ERR_039",
+          "archived_pts": 435.435,
+          "closest_native_packet_pts": 435.435,
+          "delta_sec": 0.0,
+          "within_half_frame": true,
+          "packet_count": 370,
+          "exit_code": 0,
+          "status": "HOLD_PTS"
+        },
+        {
+          "case_id": "ERR_041",
+          "archived_pts": 561.9614,
+          "closest_native_packet_pts": 561.9614,
+          "delta_sec": 0.0,
+          "within_half_frame": true,
+          "packet_count": 403,
+          "exit_code": 0,
+          "status": "HOLD_PTS"
+        },
+        {
+          "case_id": "ERR_033",
+          "archived_pts": 350.7504,
+          "closest_native_packet_pts": 350.7504,
+          "delta_sec": 0.0,
+          "within_half_frame": true,
+          "packet_count": 329,
+          "exit_code": 0,
+          "status": "HOLD_PTS"
+        },
+        {
+          "case_id": "ERR_031",
+          "archived_pts": 345.345,
+          "closest_native_packet_pts": 345.345,
+          "delta_sec": 0.0,
+          "within_half_frame": true,
+          "packet_count": 362,
+          "exit_code": 0,
+          "status": "HOLD_PTS"
+        },
+        {
+          "case_id": "ERR_057",
+          "archived_pts": 629.0284,
+          "closest_native_packet_pts": 629.0284,
+          "delta_sec": 0.0,
+          "within_half_frame": true,
+          "packet_count": 109,
+          "exit_code": 0,
+          "status": "HOLD_PTS"
+        },
+        {
+          "case_id": "ERR_029",
+          "archived_pts": 323.5232,
+          "closest_native_packet_pts": 323.5232,
+          "delta_sec": 0.0,
+          "within_half_frame": true,
+          "packet_count": 133,
+          "exit_code": 0,
+          "status": "HOLD_PTS"
+        },
+        {
+          "case_id": "ERR_048",
+          "archived_pts": 112.6,
+          "closest_native_packet_pts": 112.6,
+          "delta_sec": 0.0,
+          "within_half_frame": true,
+          "packet_count": 43,
+          "exit_code": 0,
+          "status": "HOLD_PTS"
+        },
+        {
+          "case_id": "ERR_055",
+          "archived_pts": 616.2156,
+          "closest_native_packet_pts": 616.2156,
+          "delta_sec": 0.0,
+          "within_half_frame": true,
+          "packet_count": 58,
+          "exit_code": 0,
+          "status": "HOLD_PTS"
+        },
+        {
+          "case_id": "ERR_056",
+          "archived_pts": 107.0,
+          "closest_native_packet_pts": 107.0,
+          "delta_sec": 0.0,
+          "within_half_frame": true,
+          "packet_count": 71,
+          "exit_code": 0,
+          "status": "HOLD_PTS"
+        }
+      ],
+      "raw": {
+        "path": "catalog-pts-probe.json",
+        "bytes": 7983,
+        "sha256": "0c219e5b399feaacc6a70827240909234979df7539f38da0ec1e41f5262fecf7"
+      }
+    }
+  },
+  "parity_review": {
+    "v5_index": {
+      "path": "deliverables/week6/week6_v5_evidence.json",
+      "bytes": 109884,
+      "sha256": "67372b83ebda05a6af6fea872b368e50859df839cb698c38fd43a9858f2dbf19"
+    },
+    "cpu": {
+      "onnxruntime_cpu_fp32": {
+        "frames_tested": 48,
+        "fully_matched_frames": 48,
+        "reference_detections": 42,
+        "backend_detections": 42,
+        "matched_detections": 42,
+        "min_matched_iou": 0.999997,
+        "max_conf_delta": 1.6689300537109375e-06,
+        "coord_max_abs_diff": 0.002349853515625,
+        "score_max_abs_diff": 5.27501106262207e-06,
+        "parity_pass_fp32": true,
+        "status": "PARITY_VERIFIED",
+        "active_providers": [
+          "CPUExecutionProvider"
+        ],
+        "exit_code": 0
+      },
+      "openvino_cpu_fp32": {
+        "frames_tested": 48,
+        "fully_matched_frames": 48,
+        "reference_detections": 42,
+        "backend_detections": 42,
+        "matched_detections": 42,
+        "min_matched_iou": 0.999997,
+        "max_conf_delta": 9.5367431640625e-07,
+        "coord_max_abs_diff": 0.0042724609375,
+        "score_max_abs_diff": 8.344650268554688e-06,
+        "parity_pass_fp32": true,
+        "status": "PARITY_VERIFIED",
+        "execution_device": "CPU",
+        "available_devices": [
+          "CPU"
+        ],
+        "exit_code": 0
+      }
+    },
+    "source_checkpoint_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+    "onnx_cuda_probe": {
+      "command": "python -B probe_ort_cuda.py <raw> <v5-raw>",
+      "wheel_1_20_1_exit_code": 1,
+      "wheel_1_20_2_exit_code": 0,
+      "probe_exit_code": 0,
+      "logs": [
+        {
+          "path": "ort-gpu-install.log",
+          "bytes": 696,
+          "sha256": "ebe7650f328d5ce13062e0872c89dc9bdd502b8b28450514792ce431b68e907c"
+        },
+        {
+          "path": "ort-gpu-1202-install.log",
+          "bytes": 290,
+          "sha256": "cd424daf79cc623c6e4a15220db5fdd3c3c535e75475be5f6d0c2ea45455b9ae"
+        },
+        {
+          "path": "ort-cuda.log",
+          "bytes": 1659,
+          "sha256": "25dea3e59a0059fc04e59ef729bd66f19632f1b9e5e2e424151a3e9bc5af20bf"
+        }
+      ],
+      "numerical_result": {
+        "onnxruntime_version": "1.20.2",
+        "device": "NVIDIA GeForce RTX 4050 Laptop GPU",
+        "git_sha_for_export": "68ed5b9d28f9b27965a2b5f5d3651b760f505e3c",
+        "checkpoint_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+        "onnx_sha256": "7866f0f6ea2c5c91c642f509604737a84df64eab218c8fe800952d95d88c8faf",
+        "prior_raw_bundle_sha256": "abcf9904d033fdf60eddded30d61e7dfcad14a48112d9f49ff48560cf8ca3b80",
+        "input_tensor_sha256": "7a83a3ab97eb22f1a94bad07eb636e64ba7aef980399ee677a0015b10898abb7",
+        "provider_node_events": {
+          "CUDAExecutionProvider": 8352
+        },
+        "cpu_fallback_disabled": true,
+        "tf32_requested": false,
+        "comparison": {
+          "frames_tested": 48,
+          "fully_matched_frames": 48,
+          "reference_detections": 42,
+          "backend_detections": 42,
+          "matched_detections": 42,
+          "min_matched_iou": 0.999997,
+          "max_conf_delta": 1.7285346984863281e-06,
+          "coord_max_abs_diff": 0.009765625,
+          "score_max_abs_diff": 8.13603401184082e-06,
+          "parity_pass_fp32": true
+        },
+        "p50_ms_including_transfers": 31.931349978549406,
+        "p95_ms_including_transfers": 39.93521500087808,
+        "profile_filename": "ort-cuda-profile_2026-12-10_12-19-22.json",
+        "profile_sha256": "d5e712910b77ee0107bbc55c2debd6759645fde0465bd2b635faf4d9eabe1c2f",
+        "raw_outputs_sha256": "9bbbb02501e9308935930c6c389c473e249c790e871c5f3d512a63da8c16d6a4",
+        "includes_first_call": true,
+        "scope": "fixed FP32 parity inputs, mixed host test workload; timings diagnostic",
+        "exit_code": 0
+      },
+      "probe_script": {
+        "path": "probe_ort_cuda.py",
+        "bytes": 3392,
+        "sha256": "b0ab160e4d92cf8d1c63ebc33fd80addc90460c63ed3ecda53f4f82ab7491ca3"
+      },
+      "node_profile": {
+        "path": "ort-cuda-profile_2026-12-10_12-19-22.json",
+        "bytes": 9749144,
+        "sha256": "d5e712910b77ee0107bbc55c2debd6759645fde0465bd2b635faf4d9eabe1c2f"
+      },
+      "raw_outputs": {
+        "path": "ort-cuda-raw.npz",
+        "bytes": 6424953,
+        "sha256": "9bbbb02501e9308935930c6c389c473e249c790e871c5f3d512a63da8c16d6a4"
+      },
+      "tensorrt_init": {
+        "exit_code": 3,
+        "log": {
+          "path": "tensorrt.log",
+          "bytes": 2545,
+          "sha256": "61fb9281d322889da17a0f1728f80d1e360c4e1071d53f322ad1a5477dacbf7d"
+        },
+        "probe_script": {
+          "path": "probe_tensorrt.py",
+          "bytes": 671,
+          "sha256": "4c10c61c1fc5a8a7d36845ce31faaf35bc718e38eac1050df66a65de3958223a"
+        }
+      }
+    }
+  },
+  "profile": {
+    "command": "python -B -m scripts.benchmark_week6_runtime --output <raw>/profile --seconds 6 --repeats 2 --warmup 8 --streams 4 --torch-threads 4",
+    "exit_code": 0,
+    "hardware": {
+      "platform": "Windows-10-10.0.26300-SP0",
+      "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+      "logical_cpus": 12,
+      "physical_cpus": 6,
+      "ram_bytes": 16438312960,
+      "python": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
+      "torch": "2.5.1+cu121",
+      "cuda_version": "12.1",
+      "cuda_available": true,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "opencv": "5.0.0",
+      "ultralytics": "8.4.190",
+      "sources": {
+        "FireSmokeLabeler\\videos\\posVideo1.868.avi": "e82b782e63e7e8ac7223ba134f184b58007a694d11434a55e45a3992dece67d8",
+        "FireSmokeLabeler\\videos\\posVideo2.871.avi": "051a9f952301795d164e6100034649c5626bf5929946da4e02097b68befd2f34",
+        "FireSmokeLabeler\\videos\\posVideo3.872.avi": "0b0371fb637bee82384024b4ebdf716a1faaeb088ce6496ec5c35244e8c48936",
+        "FireSmokeLabeler\\videos\\posVideo4.873.avi": "db50879d39b4a43739aae45a4311ea3cd2ac37cc64140c1cd2ee51eb01f5740e"
+      },
+      "checkpoint": "runs\\detect\\runs\\benchmarks\\yolov8n_seed42\\weights\\best.pt",
+      "checkpoint_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+      "seed": 42,
+      "imgsz": 640,
+      "batch_size": 1,
+      "warmup_per_stream": 8,
+      "measurement_seconds": 6,
+      "repetitions": 2,
+      "protocol": "EXPERIMENTAL_LOCAL_FILE",
+      "torch_cpu_threads": 4,
+      "opencv_threads": 1,
+      "ffmpeg_decode_threads_per_stream": 1,
+      "inference_wait": "time between requesting and acquiring the shared forward lock",
+      "application_queue": null,
+      "ui_serialization_in_pipeline": false
+    },
+    "protocol_config_sha256": "25f1a8386505336a8dfe4b18cd1e950f5133e4e6b890c1d79e3d79a855d273ba",
+    "runner_config_sha256": "db0b11959f1300baf5fd7221796f5a7abddf3d7fc780e48c60d54ff62ad10b82",
+    "raw": {
+      "path": "profile/week6_benchmark_raw_logs.jsonl",
+      "bytes": 21658,
+      "sha256": "a8ea4ff3376f6c93bb75e6cffa28388688da5ed63782c244ef777971774928fe"
+    },
+    "measurements": [
+      {
+        "backend": "cpu",
+        "mode": "model_only",
+        "streams": 1,
+        "repeat": 1,
+        "total_fps": 4.803230924749366,
+        "slowest_fps": 4.803230924749366,
+        "started_epoch": 1796879435.8821201,
+        "resources": {
+          "process_cpu_pct": 401.0,
+          "system_cpu_pct": 90.6,
+          "rss_bytes_end": 506609664,
+          "system_ram_pct_end": 93.1,
+          "gpu_util_pct_end": null,
+          "gpu_memory_mib_end": null,
+          "torch_peak_vram_bytes": null
+        },
+        "device_precision": "FP32",
+        "streams_detail": [
+          {
+            "stream": 1,
+            "samples": 29,
+            "seconds": 6.037602700002026,
+            "fps": 4.803230924749366,
+            "ms": {
+              "inference": {
+                "mean": 208.08967241439325,
+                "p50": 182.56660003680736,
+                "p95": 394.19046000111814,
+                "p99": 503.78733200952405
+              }
+            },
+            "dropped_frames": null,
+            "queue_backlog": null,
+            "source_loops": null
+          }
+        ]
+      },
+      {
+        "backend": "cpu",
+        "mode": "model_only",
+        "streams": 1,
+        "repeat": 2,
+        "total_fps": 5.824144895446537,
+        "slowest_fps": 5.824144895446537,
+        "started_epoch": 1796879443.5519881,
+        "resources": {
+          "process_cpu_pct": 467.4,
+          "system_cpu_pct": 80.7,
+          "rss_bytes_end": 508776448,
+          "system_ram_pct_end": 95.4,
+          "gpu_util_pct_end": null,
+          "gpu_memory_mib_end": null,
+          "torch_peak_vram_bytes": null
+        },
+        "device_precision": "FP32",
+        "streams_detail": [
+          {
+            "stream": 1,
+            "samples": 36,
+            "seconds": 6.181164899957366,
+            "fps": 5.824144895446537,
+            "ms": {
+              "inference": {
+                "mean": 171.5794138920804,
+                "p50": 165.83015001378953,
+                "p95": 193.25329997809604,
+                "p99": 253.75596498779475
+              }
+            },
+            "dropped_frames": null,
+            "queue_backlog": null,
+            "source_loops": null
+          }
+        ]
+      },
+      {
+        "backend": "cpu",
+        "mode": "file_pipeline",
+        "streams": 4,
+        "repeat": 1,
+        "total_fps": 5.483631965912375,
+        "slowest_fps": 1.310087340083024,
+        "started_epoch": 1796879451.0808604,
+        "resources": {
+          "process_cpu_pct": 636.7,
+          "system_cpu_pct": 96.5,
+          "rss_bytes_end": 651030528,
+          "system_ram_pct_end": 95.5,
+          "gpu_util_pct_end": null,
+          "gpu_memory_mib_end": null,
+          "torch_peak_vram_bytes": null
+        },
+        "device_precision": "FP32",
+        "streams_detail": [
+          {
+            "stream": 1,
+            "source": "FireSmokeLabeler\\videos\\posVideo1.868.avi",
+            "samples": 9,
+            "seconds": 6.291639600007329,
+            "fps": 1.430469730019106,
+            "ms": {
+              "decode": {
+                "mean": 1.147622210232334,
+                "p50": 1.145399990491569,
+                "p95": 1.6758399782702325,
+                "p99": 1.810687961988151
+              },
+              "preprocess": {
+                "mean": 7.701455557253212,
+                "p50": 7.683200004976243,
+                "p95": 8.717619988601655,
+                "p99": 9.036563977133483
+              },
+              "inference": {
+                "mean": 179.3289111034634,
+                "p50": 171.38039995916188,
+                "p95": 220.20347998477516,
+                "p99": 235.35621599294245
+              },
+              "postprocess": {
+                "mean": 1.0105222140231893,
+                "p50": 0.9467999916523695,
+                "p95": 1.402739982586354,
+                "p99": 1.4591879840008914
+              },
+              "temporal": {
+                "mean": 1.3791555732799072,
+                "p50": 1.3339000288397074,
+                "p95": 1.6748800058849156,
+                "p99": 1.7716159974224865
+              },
+              "total": {
+                "mean": 699.0438666673274,
+                "p50": 732.7887000283226,
+                "p95": 933.5767199983819,
+                "p99": 1011.7891040025279
+              },
+              "inference_wait": {
+                "mean": 508.26997778171466,
+                "p50": 550.291100051254,
+                "p95": 715.2018600143492,
+                "p99": 768.5785320028663
+              }
+            },
+            "source_loops": 0,
+            "dropped_frames": 0,
+            "queue_backlog": null
+          },
+          {
+            "stream": 2,
+            "source": "FireSmokeLabeler\\videos\\posVideo2.871.avi",
+            "samples": 9,
+            "seconds": 6.648352599993814,
+            "fps": 1.35371881449374,
+            "ms": {
+              "decode": {
+                "mean": 1.111066654428012,
+                "p50": 1.20009999955073,
+                "p95": 1.3348000007681549,
+                "p99": 1.362480006646365
+              },
+              "preprocess": {
+                "mean": 7.345811114646494,
+                "p50": 7.164000009652227,
+                "p95": 9.612480015493928,
+                "p99": 10.814656005240977
+              },
+              "inference": {
+                "mean": 186.32894445909187,
+                "p50": 176.60410003736615,
+                "p95": 214.76666001835838,
+                "p99": 217.26317201042548
+              },
+              "postprocess": {
+                "mean": 3.5985888874468706,
+                "p50": 3.8247000193223357,
+                "p95": 4.660140024498105,
+                "p99": 4.886828036978841
+              },
+              "temporal": {
+                "mean": 3.0252444557845592,
+                "p50": 3.2080000382848084,
+                "p95": 3.7392600090242922,
+                "p99": 3.751772011164576
+              },
+              "total": {
+                "mean": 738.674000002599,
+                "p50": 722.9406000114977,
+                "p95": 956.2001399928703,
+                "p99": 1059.0345079870895
+              },
+              "inference_wait": {
+                "mean": 537.0705333318458,
+                "p50": 506.55879999976605,
+                "p95": 753.5144199966452,
+                "p99": 844.01832399657
+              }
+            },
+            "source_loops": 0,
+            "dropped_frames": 0,
+            "queue_backlog": null
+          },
+          {
+            "stream": 3,
+            "source": "FireSmokeLabeler\\videos\\posVideo3.872.avi",
+            "samples": 9,
+            "seconds": 6.477820999978576,
+            "fps": 1.3893560813165053,
+            "ms": {
+              "decode": {
+                "mean": 1.5124222328368988,
+                "p50": 1.3304000021889806,
+                "p95": 2.438740036450326,
+                "p99": 2.826708029024303
+              },
+              "preprocess": {
+                "mean": 7.3623555557181435,
+                "p50": 7.314999995287508,
+                "p95": 9.582380019128323,
+                "p99": 10.017676036804914
+              },
+              "inference": {
+                "mean": 174.9181333450704,
+                "p50": 170.6817999947816,
+                "p95": 204.44540000753477,
+                "p99": 216.9476400059648
+              },
+              "postprocess": {
+                "mean": 2.9351888871234326,
+                "p50": 3.6613999982364476,
+                "p95": 6.12567999633029,
+                "p99": 7.0889759925194085
+              },
+              "temporal": {
+                "mean": 2.8844777779239745,
+                "p50": 2.375400043092668,
+                "p95": 5.786239984445273,
+                "p99": 6.3887679716572165
+              },
+              "total": {
+                "mean": 719.7246777812122,
+                "p50": 721.3702999870293,
+                "p95": 973.2491200091316,
+                "p99": 1068.793824003078
+              },
+              "inference_wait": {
+                "mean": 529.8320999847622,
+                "p50": 543.5954999993555,
+                "p95": 747.3124999785795,
+                "p99": 829.0091399708763
+              }
+            },
+            "source_loops": 0,
+            "dropped_frames": 0,
+            "queue_backlog": null
+          },
+          {
+            "stream": 4,
+            "source": "FireSmokeLabeler\\videos\\posVideo4.873.avi",
+            "samples": 8,
+            "seconds": 6.106463100004476,
+            "fps": 1.310087340083024,
+            "ms": {
+              "decode": {
+                "mean": 1.444350004021544,
+                "p50": 1.2937000137753785,
+                "p95": 2.068995003355667,
+                "p99": 2.1200390008743852
+              },
+              "preprocess": {
+                "mean": 7.546362503489945,
+                "p50": 6.672300019999966,
+                "p95": 9.895630000391975,
+                "p99": 10.003206004621461
+              },
+              "inference": {
+                "mean": 220.02397499454673,
+                "p50": 189.11669997032732,
+                "p95": 366.7703049926785,
+                "p99": 405.86942099442234
+              },
+              "postprocess": {
+                "mean": 4.722237485111691,
+                "p50": 4.520899994531646,
+                "p95": 7.095939997816457,
+                "p99": 7.785748002352192
+              },
+              "temporal": {
+                "mean": 4.494162501941901,
+                "p50": 3.810249996604398,
+                "p95": 7.1568600105820215,
+                "p99": 7.45153202151414
+              },
+              "total": {
+                "mean": 763.2740624976577,
+                "p50": 751.8146499933209,
+                "p95": 931.8102450022707,
+                "p99": 962.5064490066143
+              },
+              "inference_wait": {
+                "mean": 524.7610750011518,
+                "p50": 529.685449990211,
+                "p95": 607.102314993972,
+                "p99": 632.8111029800493
+              }
+            },
+            "source_loops": 0,
+            "dropped_frames": 0,
+            "queue_backlog": null
+          }
+        ]
+      },
+      {
+        "backend": "cpu",
+        "mode": "file_pipeline",
+        "streams": 4,
+        "repeat": 2,
+        "total_fps": 6.379679642796283,
+        "slowest_fps": 1.532472071778764,
+        "started_epoch": 1796879463.4767973,
+        "resources": {
+          "process_cpu_pct": 654.9,
+          "system_cpu_pct": 96.4,
+          "rss_bytes_end": 658317312,
+          "system_ram_pct_end": 94.6,
+          "gpu_util_pct_end": null,
+          "gpu_memory_mib_end": null,
+          "torch_peak_vram_bytes": null
+        },
+        "device_precision": "FP32",
+        "streams_detail": [
+          {
+            "stream": 1,
+            "source": "FireSmokeLabeler\\videos\\posVideo1.868.avi",
+            "samples": 10,
+            "seconds": 6.352148099977057,
+            "fps": 1.5742705998992872,
+            "ms": {
+              "decode": {
+                "mean": 1.1228499992284924,
+                "p50": 1.1225499911233783,
+                "p95": 1.4109149895375592,
+                "p99": 1.4805029955459759
+              },
+              "preprocess": {
+                "mean": 7.840710005257279,
+                "p50": 7.728450000286102,
+                "p95": 9.747110027819872,
+                "p99": 9.889022018760443
+              },
+              "inference": {
+                "mean": 162.33946000575088,
+                "p50": 160.603500000434,
+                "p95": 174.37221002182923,
+                "p99": 175.1066820404958
+              },
+              "postprocess": {
+                "mean": 0.9816700068768114,
+                "p50": 0.9269499860238284,
+                "p95": 1.359484990825876,
+                "p99": 1.5814970049541444
+              },
+              "temporal": {
+                "mean": 1.6153200005646795,
+                "p50": 1.3114000321365893,
+                "p95": 3.1687899958342314,
+                "p99": 3.1996779795736074
+              },
+              "total": {
+                "mean": 635.1849000027869,
+                "p50": 647.4497000162955,
+                "p95": 669.8850849847076,
+                "p99": 676.7339769791579
+              },
+              "inference_wait": {
+                "mean": 461.08711999841034,
+                "p50": 468.7440499837976,
+                "p95": 490.6601600116119,
+                "p99": 492.8623520163819
+              }
+            },
+            "source_loops": 0,
+            "dropped_frames": 0,
+            "queue_backlog": null
+          },
+          {
+            "stream": 2,
+            "source": "FireSmokeLabeler\\videos\\posVideo2.871.avi",
+            "samples": 10,
+            "seconds": 6.192376899998635,
+            "fps": 1.6148887836595032,
+            "ms": {
+              "decode": {
+                "mean": 1.028349989792332,
+                "p50": 0.9806999878492206,
+                "p95": 1.278374990215525,
+                "p99": 1.3008749939035624
+              },
+              "preprocess": {
+                "mean": 6.587199994828552,
+                "p50": 6.227150006452575,
+                "p95": 8.675960014807057,
+                "p99": 9.598712042206898
+              },
+              "inference": {
+                "mean": 162.56886000046507,
+                "p50": 161.54689999530092,
+                "p95": 169.82531999237835,
+                "p99": 170.31938398256898
+              },
+              "postprocess": {
+                "mean": 3.3000099996570498,
+                "p50": 3.3540000149514526,
+                "p95": 4.423284999211319,
+                "p99": 4.539456982747652
+              },
+              "temporal": {
+                "mean": 3.1662900000810623,
+                "p50": 3.0685999954584986,
+                "p95": 4.770714993355795,
+                "p99": 5.111742991721258
+              },
+              "total": {
+                "mean": 619.2139799939469,
+                "p50": 642.6837000180967,
+                "p95": 678.0597899574786,
+                "p99": 680.3053979575634
+              },
+              "inference_wait": {
+                "mean": 442.23530000890605,
+                "p50": 469.0470499917865,
+                "p95": 494.1704300319543,
+                "p99": 494.30024603556376
+              }
+            },
+            "source_loops": 0,
+            "dropped_frames": 0,
+            "queue_backlog": null
+          },
+          {
+            "stream": 3,
+            "source": "FireSmokeLabeler\\videos\\posVideo3.872.avi",
+            "samples": 10,
+            "seconds": 6.5254043999593705,
+            "fps": 1.532472071778764,
+            "ms": {
+              "decode": {
+                "mean": 1.1219399864785373,
+                "p50": 1.1155499669257551,
+                "p95": 1.4044949872186407,
+                "p99": 1.426418965565972
+              },
+              "preprocess": {
+                "mean": 7.220639998558909,
+                "p50": 6.9304500066209584,
+                "p95": 9.568730019964274,
+                "p99": 10.692146024666727
+              },
+              "inference": {
+                "mean": 162.94614999205805,
+                "p50": 162.46899997349828,
+                "p95": 173.47220000519883,
+                "p99": 174.0417200041702
+              },
+              "postprocess": {
+                "mean": 2.2705999843310565,
+                "p50": 2.295899990713224,
+                "p95": 3.986459982115775,
+                "p99": 4.13809196325019
+              },
+              "temporal": {
+                "mean": 2.5078900100197643,
+                "p50": 2.4810000031720847,
+                "p95": 3.938070003641769,
+                "p99": 4.107773996656761
+              },
+              "total": {
+                "mean": 652.5109399924986,
+                "p50": 651.0749999724794,
+                "p95": 674.4443550182041,
+                "p99": 678.0141510430258
+              },
+              "inference_wait": {
+                "mean": 476.23888000962324,
+                "p50": 474.8599500162527,
+                "p95": 492.4184200091986,
+                "p99": 495.1452040061122
+              }
+            },
+            "source_loops": 0,
+            "dropped_frames": 0,
+            "queue_backlog": null
+          },
+          {
+            "stream": 4,
+            "source": "FireSmokeLabeler\\videos\\posVideo4.873.avi",
+            "samples": 10,
+            "seconds": 6.03118779999204,
+            "fps": 1.658048187458729,
+            "ms": {
+              "decode": {
+                "mean": 1.2540700030513108,
+                "p50": 1.0230500192847103,
+                "p95": 2.2269049892202006,
+                "p99": 2.6398609904572368
+              },
+              "preprocess": {
+                "mean": 6.214200000977144,
+                "p50": 5.9843999915756285,
+                "p95": 7.621194986859336,
+                "p99": 7.964239000575617
+              },
+              "inference": {
+                "mean": 162.61838999926113,
+                "p50": 162.44544996879995,
+                "p95": 169.07239998108707,
+                "p99": 171.0343999590259
+              },
+              "postprocess": {
+                "mean": 3.418369992868975,
+                "p50": 3.4075999865308404,
+                "p95": 4.443465001531876,
+                "p99": 4.815813007880934
+              },
+              "temporal": {
+                "mean": 3.777339996304363,
+                "p50": 3.3947500050999224,
+                "p95": 5.083974980516358,
+                "p99": 5.272074987879023
+              },
+              "total": {
+                "mean": 603.1031399907079,
+                "p50": 639.113350014668,
+                "p95": 673.3214449777734,
+                "p99": 675.7197289669421
+              },
+              "inference_wait": {
+                "mean": 425.6333200028166,
+                "p50": 464.1701499931514,
+                "p95": 494.38409499416593,
+                "p99": 495.5356989830034
+              }
+            },
+            "source_loops": 0,
+            "dropped_frames": 0,
+            "queue_backlog": null
+          }
+        ]
+      },
+      {
+        "backend": "cuda:0",
+        "mode": "model_only",
+        "streams": 1,
+        "repeat": 1,
+        "total_fps": 28.330030524077227,
+        "slowest_fps": 28.330030524077227,
+        "started_epoch": 1796879476.8909664,
+        "resources": {
+          "process_cpu_pct": 196.4,
+          "system_cpu_pct": 61.6,
+          "rss_bytes_end": 1143599104,
+          "system_ram_pct_end": 96.8,
+          "gpu_util_pct_end": 30,
+          "gpu_memory_mib_end": 2455,
+          "torch_peak_vram_bytes": 18484736
+        },
+        "device_precision": "FP16",
+        "streams_detail": [
+          {
+            "stream": 1,
+            "samples": 170,
+            "seconds": 6.000699499971233,
+            "fps": 28.330030524077227,
+            "ms": {
+              "inference": {
+                "mean": 35.19487941110342,
+                "p50": 34.184099960839376,
+                "p95": 40.564670017920434,
+                "p99": 54.05679801246151
+              }
+            },
+            "dropped_frames": null,
+            "queue_backlog": null,
+            "source_loops": null
+          }
+        ]
+      },
+      {
+        "backend": "cuda:0",
+        "mode": "model_only",
+        "streams": 1,
+        "repeat": 2,
+        "total_fps": 27.378202589934485,
+        "slowest_fps": 27.378202589934485,
+        "started_epoch": 1796879484.7742476,
+        "resources": {
+          "process_cpu_pct": 191.8,
+          "system_cpu_pct": 61.8,
+          "rss_bytes_end": 1150820352,
+          "system_ram_pct_end": 97.0,
+          "gpu_util_pct_end": 38,
+          "gpu_memory_mib_end": 2455,
+          "torch_peak_vram_bytes": 18484736
+        },
+        "device_precision": "FP16",
+        "streams_detail": [
+          {
+            "stream": 1,
+            "samples": 165,
+            "seconds": 6.026692200044636,
+            "fps": 27.378202589934485,
+            "ms": {
+              "inference": {
+                "mean": 36.420450303139106,
+                "p50": 33.97280001081526,
+                "p95": 47.77260001283138,
+                "p99": 73.89063598820935
+              }
+            },
+            "dropped_frames": null,
+            "queue_backlog": null,
+            "source_loops": null
+          }
+        ]
+      },
+      {
+        "backend": "cuda:0",
+        "mode": "file_pipeline",
+        "streams": 4,
+        "repeat": 1,
+        "total_fps": 21.978787929358884,
+        "slowest_fps": 5.4403092891756035,
+        "started_epoch": 1796879491.233287,
+        "resources": {
+          "process_cpu_pct": 211.4,
+          "system_cpu_pct": 71.1,
+          "rss_bytes_end": 1350766592,
+          "system_ram_pct_end": 96.2,
+          "gpu_util_pct_end": 13,
+          "gpu_memory_mib_end": 2481,
+          "torch_peak_vram_bytes": 29109248
+        },
+        "device_precision": "FP16",
+        "streams_detail": [
+          {
+            "stream": 1,
+            "source": "FireSmokeLabeler\\videos\\posVideo1.868.avi",
+            "samples": 34,
+            "seconds": 6.097656600002665,
+            "fps": 5.5759125563064895,
+            "ms": {
+              "decode": {
+                "mean": 0.95702352529556,
+                "p50": 0.9003999875858426,
+                "p95": 1.193304979824461,
+                "p99": 2.2042670031078186
+              },
+              "preprocess": {
+                "mean": 5.919855889206862,
+                "p50": 5.566850013565272,
+                "p95": 8.716460011783056,
+                "p99": 10.244381996453743
+              },
+              "inference": {
+                "mean": 45.64145882613957,
+                "p50": 42.10530000273138,
+                "p95": 66.68730000383215,
+                "p99": 84.24612698319834
+              },
+              "postprocess": {
+                "mean": 2.8487882347476177,
+                "p50": 1.9668499880935997,
+                "p95": 7.907489963690727,
+                "p99": 14.966730009764433
+              },
+              "temporal": {
+                "mean": 0.95187353744062,
+                "p50": 0.8617999847047031,
+                "p95": 1.6309600323438618,
+                "p99": 2.987029023934157
+              },
+              "total": {
+                "mean": 179.33003529940513,
+                "p50": 174.47974998503923,
+                "p95": 240.19625501532565,
+                "p99": 268.11133502807934
+              },
+              "inference_wait": {
+                "mean": 122.74470587384285,
+                "p50": 120.21515000378713,
+                "p95": 175.67123998305757,
+                "p99": 189.47467395570132
+              }
+            },
+            "source_loops": 0,
+            "dropped_frames": 0,
+            "queue_backlog": null
+          },
+          {
+            "stream": 2,
+            "source": "FireSmokeLabeler\\videos\\posVideo2.871.avi",
+            "samples": 33,
+            "seconds": 6.000571399985347,
+            "fps": 5.499476266556979,
+            "ms": {
+              "decode": {
+                "mean": 0.9844393987970596,
+                "p50": 0.9379999828524888,
+                "p95": 1.3870400376617908,
+                "p99": 1.5575959999114275
+              },
+              "preprocess": {
+                "mean": 6.002387875041952,
+                "p50": 5.687700002454221,
+                "p95": 9.037419990636408,
+                "p99": 12.211891987826673
+              },
+              "inference": {
+                "mean": 41.69606362032055,
+                "p50": 38.863199995830655,
+                "p95": 59.14351999526843,
+                "p99": 69.9127840041183
+              },
+              "postprocess": {
+                "mean": 11.859987880046846,
+                "p50": 12.83820002572611,
+                "p95": 16.49829999078065,
+                "p99": 18.11279598157853
+              },
+              "temporal": {
+                "mean": 2.3327818083943743,
+                "p50": 2.4755000486038625,
+                "p95": 3.118220018222928,
+                "p99": 3.6295120185241103
+              },
+              "total": {
+                "mean": 181.81418181594574,
+                "p50": 180.61499996110797,
+                "p95": 232.66368000768122,
+                "p99": 252.82753201201558
+              },
+              "inference_wait": {
+                "mean": 118.68478789586912,
+                "p50": 113.1969999987632,
+                "p95": 162.42059998912734,
+                "p99": 179.92214403813705
+              }
+            },
+            "source_loops": 0,
+            "dropped_frames": 0,
+            "queue_backlog": null
+          },
+          {
+            "stream": 3,
+            "source": "FireSmokeLabeler\\videos\\posVideo3.872.avi",
+            "samples": 33,
+            "seconds": 6.065831599989906,
+            "fps": 5.4403092891756035,
+            "ms": {
+              "decode": {
+                "mean": 1.0997787819977738,
+                "p50": 0.8915999787859619,
+                "p95": 2.2648000041954215,
+                "p99": 2.718420000746846
+              },
+              "preprocess": {
+                "mean": 5.632175764097183,
+                "p50": 5.3456000168807805,
+                "p95": 7.519560039509087,
+                "p99": 11.864200029522179
+              },
+              "inference": {
+                "mean": 49.32165151518403,
+                "p50": 46.52279999572784,
+                "p95": 66.74657999537884,
+                "p99": 96.25372001202776
+              },
+              "postprocess": {
+                "mean": 7.916345458590623,
+                "p50": 7.963300042320043,
+                "p95": 16.276900027878582,
+                "p99": 16.72064000973478
+              },
+              "temporal": {
+                "mean": 2.126724240511204,
+                "p50": 2.2412000107578933,
+                "p95": 3.984139976091683,
+                "p99": 4.382304009050131
+              },
+              "total": {
+                "mean": 183.79980909362942,
+                "p50": 174.53640000894666,
+                "p95": 249.82197998324406,
+                "p99": 295.1578920055181
+              },
+              "inference_wait": {
+                "mean": 117.41144545587964,
+                "p50": 113.24779997812584,
+                "p95": 173.3139800140634,
+                "p99": 217.25890401983634
+              }
+            },
+            "source_loops": 0,
+            "dropped_frames": 0,
+            "queue_backlog": null
+          },
+          {
+            "stream": 4,
+            "source": "FireSmokeLabeler\\videos\\posVideo4.873.avi",
+            "samples": 33,
+            "seconds": 6.040537699998822,
+            "fps": 5.463089817319812,
+            "ms": {
+              "decode": {
+                "mean": 1.090487881535382,
+                "p50": 0.9968000231310725,
+                "p95": 1.8080600071698425,
+                "p99": 1.9676120462827384
+              },
+              "preprocess": {
+                "mean": 6.440124239871335,
+                "p50": 5.691099970135838,
+                "p95": 11.047739989589894,
+                "p99": 14.20917599927634
+              },
+              "inference": {
+                "mean": 45.67495454631915,
+                "p50": 43.448899989016354,
+                "p95": 61.24332002364098,
+                "p99": 71.98337201960385
+              },
+              "postprocess": {
+                "mean": 14.818054548055498,
+                "p50": 13.657100033015013,
+                "p95": 18.934760009869933,
+                "p99": 39.87408796558156
+              },
+              "temporal": {
+                "mean": 3.588530300255639,
+                "p50": 2.899100014474243,
+                "p95": 3.9028999977745116,
+                "p99": 17.361968040931963
+              },
+              "total": {
+                "mean": 183.03335454865274,
+                "p50": 179.40920003456995,
+                "p95": 241.72160000307483,
+                "p99": 265.6518440321088
+              },
+              "inference_wait": {
+                "mean": 111.19745453911354,
+                "p50": 107.46880003716797,
+                "p95": 150.0798599794507,
+                "p99": 169.9768159771338
+              }
+            },
+            "source_loops": 0,
+            "dropped_frames": 0,
+            "queue_backlog": null
+          }
+        ]
+      },
+      {
+        "backend": "cuda:0",
+        "mode": "file_pipeline",
+        "streams": 4,
+        "repeat": 2,
+        "total_fps": 25.438144505039393,
+        "slowest_fps": 6.29608391694947,
+        "started_epoch": 1796879500.0248077,
+        "resources": {
+          "process_cpu_pct": 221.8,
+          "system_cpu_pct": 56.5,
+          "rss_bytes_end": 1351999488,
+          "system_ram_pct_end": 97.3,
+          "gpu_util_pct_end": 32,
+          "gpu_memory_mib_end": 2484,
+          "torch_peak_vram_bytes": 28222976
+        },
+        "device_precision": "FP16",
+        "streams_detail": [
+          {
+            "stream": 1,
+            "source": "FireSmokeLabeler\\videos\\posVideo1.868.avi",
+            "samples": 39,
+            "seconds": 6.063884100003634,
+            "fps": 6.431521341243417,
+            "ms": {
+              "decode": {
+                "mean": 0.9304948721248179,
+                "p50": 0.8493000059388578,
+                "p95": 1.4114400139078498,
+                "p99": 1.9135640189051608
+              },
+              "preprocess": {
+                "mean": 6.40945640565732,
+                "p50": 5.95149997388944,
+                "p95": 8.714349992806092,
+                "p99": 10.574369991663836
+              },
+              "inference": {
+                "mean": 41.75800256556473,
+                "p50": 40.87899997830391,
+                "p95": 47.4257200374268,
+                "p99": 48.754876005696126
+              },
+              "postprocess": {
+                "mean": 2.703476930037141,
+                "p50": 1.7632999806664884,
+                "p95": 11.071740003535531,
+                "p99": 15.753754001343623
+              },
+              "temporal": {
+                "mean": 0.900299995779418,
+                "p50": 0.8268000092357397,
+                "p95": 1.8059499969240285,
+                "p99": 2.2281280020251866
+              },
+              "total": {
+                "mean": 155.47019487264782,
+                "p50": 156.37169999536127,
+                "p95": 170.82248998922296,
+                "p99": 177.39240799681284
+              },
+              "inference_wait": {
+                "mean": 102.53307691817052,
+                "p50": 104.62500003632158,
+                "p95": 116.6777300008107,
+                "p99": 120.2366320171859
+              }
+            },
+            "source_loops": 0,
+            "dropped_frames": 0,
+            "queue_backlog": null
+          },
+          {
+            "stream": 2,
+            "source": "FireSmokeLabeler\\videos\\posVideo2.871.avi",
+            "samples": 39,
+            "seconds": 6.1504142000339925,
+            "fps": 6.341036348378692,
+            "ms": {
+              "decode": {
+                "mean": 0.8598564115042487,
+                "p50": 0.7998999790288508,
+                "p95": 1.2226500024553393,
+                "p99": 1.5720979881007224
+              },
+              "preprocess": {
+                "mean": 6.060471795559025,
+                "p50": 5.729900032747537,
+                "p95": 8.149210014380515,
+                "p99": 8.670380027033387
+              },
+              "inference": {
+                "mean": 39.278407690103336,
+                "p50": 39.17689999798313,
+                "p95": 45.7318100030534,
+                "p99": 50.176779986359165
+              },
+              "postprocess": {
+                "mean": 10.652633325662464,
+                "p50": 12.676200014539063,
+                "p95": 16.17296002805233,
+                "p99": 16.663489976199344
+              },
+              "temporal": {
+                "mean": 2.114656412651619,
+                "p50": 2.2331999498419464,
+                "p95": 3.0731699895113707,
+                "p99": 3.1710380164440717
+              },
+              "total": {
+                "mean": 157.69112307596237,
+                "p50": 156.96180000668392,
+                "p95": 173.69752996601164,
+                "p99": 177.55390398902819
+              },
+              "inference_wait": {
+                "mean": 98.50778461445887,
+                "p50": 98.28840004047379,
+                "p95": 107.85349998041056,
+                "p99": 112.86627200781366
+              }
+            },
+            "source_loops": 0,
+            "dropped_frames": 0,
+            "queue_backlog": null
+          },
+          {
+            "stream": 3,
+            "source": "FireSmokeLabeler\\videos\\posVideo3.872.avi",
+            "samples": 39,
+            "seconds": 6.122926800046116,
+            "fps": 6.369502898467815,
+            "ms": {
+              "decode": {
+                "mean": 0.9586333374803265,
+                "p50": 0.8833999745547771,
+                "p95": 1.7267500224988912,
+                "p99": 2.223374021705239
+              },
+              "preprocess": {
+                "mean": 5.899482051459834,
+                "p50": 5.578799988143146,
+                "p95": 8.037039992632344,
+                "p99": 8.753723989939315
+              },
+              "inference": {
+                "mean": 36.36828205213906,
+                "p50": 36.421599972527474,
+                "p95": 40.617599996039644,
+                "p99": 44.15174601133912
+              },
+              "postprocess": {
+                "mean": 7.928774357797244,
+                "p50": 7.4751999927684665,
+                "p95": 18.42038002214395,
+                "p99": 22.64452198985963
+              },
+              "temporal": {
+                "mean": 1.996805131710015,
+                "p50": 2.2844999912194908,
+                "p95": 3.482300014002249,
+                "p99": 3.877288011135533
+              },
+              "total": {
+                "mean": 156.98697179920063,
+                "p50": 159.27319996990263,
+                "p95": 177.41356000187807,
+                "p99": 180.01284197089262
+              },
+              "inference_wait": {
+                "mean": 103.54379487958235,
+                "p50": 103.45669998787344,
+                "p95": 119.53582001151517,
+                "p99": 120.09105401462875
+              }
+            },
+            "source_loops": 0,
+            "dropped_frames": 0,
+            "queue_backlog": null
+          },
+          {
+            "stream": 4,
+            "source": "FireSmokeLabeler\\videos\\posVideo4.873.avi",
+            "samples": 38,
+            "seconds": 6.035497700038832,
+            "fps": 6.29608391694947,
+            "ms": {
+              "decode": {
+                "mean": 0.9685473709587792,
+                "p50": 0.9182000067085028,
+                "p95": 1.5827499912120397,
+                "p99": 2.1509819995844746
+              },
+              "preprocess": {
+                "mean": 5.716107900585293,
+                "p50": 5.570200009969994,
+                "p95": 7.037400041008367,
+                "p99": 8.259991997038018
+              },
+              "inference": {
+                "mean": 40.71723420853041,
+                "p50": 40.62314998009242,
+                "p95": 47.84885000262875,
+                "p99": 49.744947992730886
+              },
+              "postprocess": {
+                "mean": 13.635386844582268,
+                "p50": 13.446099997963756,
+                "p95": 17.1580949856434,
+                "p99": 17.7109700080473
+              },
+              "temporal": {
+                "mean": 2.5731631582235233,
+                "p50": 2.4821999832056463,
+                "p95": 3.2569249975495036,
+                "p99": 4.247356989653785
+              },
+              "total": {
+                "mean": 158.81793157926663,
+                "p50": 157.96789998421445,
+                "p95": 171.55106000427622,
+                "p99": 173.27167701674625
+              },
+              "inference_wait": {
+                "mean": 94.97556316139372,
+                "p50": 94.75109999766573,
+                "p95": 104.50865000602789,
+                "p99": 105.50035301712342
+              }
+            },
+            "source_loops": 0,
+            "dropped_frames": 0,
+            "queue_backlog": null
+          }
+        ]
+      }
+    ]
+  },
+  "application": {
+    "profiler": {
+      "path": "profile_app_v6.py",
+      "bytes": 2436,
+      "sha256": "d5ce7fb23979ef537eb9850a47b9e1a955f43b40ea405f3612b1c2d0e00776a5"
+    },
+    "variants": [
+      {
+        "metadata": {
+          "git_sha": "eb813a6c86bd326f4415dc3703f1860d1c3eadc3",
+          "runner_sha256": "e8fc798b55d218caa93e7c140077739a65e5351afbdf6b4164a358a614ba42c9",
+          "scope": "production application workers, local files, isolated SQLite, outbound delivery disabled",
+          "profile_sha256": "a06c9278520021947fc566625770d059f27e8dfc54deaaa1cb5111245a20c326",
+          "checkpoint_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+          "sources": {
+            "FireSmokeLabeler\\videos\\posVideo1.868.avi": "e82b782e63e7e8ac7223ba134f184b58007a694d11434a55e45a3992dece67d8",
+            "FireSmokeLabeler\\videos\\posVideo2.871.avi": "051a9f952301795d164e6100034649c5626bf5929946da4e02097b68befd2f34",
+            "FireSmokeLabeler\\videos\\posVideo3.872.avi": "0b0371fb637bee82384024b4ebdf716a1faaeb088ce6496ec5c35244e8c48936",
+            "FireSmokeLabeler\\videos\\posVideo4.873.avi": "db50879d39b4a43739aae45a4311ea3cd2ac37cc64140c1cd2ee51eb01f5740e"
+          },
+          "device": "cpu",
+          "warmup_frames": 8,
+          "seconds_target": 6.0,
+          "sample_period_sec": 0.1,
+          "environment": {
+            "os": "Windows-10-10.0.26300-SP0",
+            "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+            "logical_cpus": 12,
+            "python": "3.10.11",
+            "torch": "2.5.1+cu121",
+            "opencv": "5.0.0",
+            "cuda": "12.1",
+            "cudnn": 90100,
+            "gpu": null,
+            "torch_cpu_threads": 4
+          }
+        },
+        "runs": [
+          {
+            "streams": 4,
+            "repeat": 1,
+            "seconds": 6.0,
+            "per_camera": [
+              {
+                "source": "posVideo1.868.avi",
+                "camera": "CAM-10",
+                "captured_frames": 139,
+                "processed_frames": 12,
+                "unprocessed_frame_delta": 127,
+                "processed_fps": 2.0,
+                "latency_samples": 12,
+                "latency_sample_p50_ms": 156.5,
+                "latency_sample_p95_ms": 230.89999999999995,
+                "max_sampled_queue_depth": 1,
+                "disconnected_samples": 0,
+                "inference_accounting": {
+                  "capture_frames_skipped_sampling": 69,
+                  "inference_requests": 12,
+                  "inference_skipped_rate_limit": 0,
+                  "inference_skipped_out_of_order_timestamp": 0,
+                  "temporal_timestamp_fallbacks": 0,
+                  "inference_attempts": 13,
+                  "inference_completed": 12,
+                  "inference_skipped_busy": 0,
+                  "inference_skipped_admission": 0,
+                  "inference_unavailable": 0,
+                  "inference_invalid_input": 0,
+                  "inference_errors": 0,
+                  "inference_frames_processed": 12,
+                  "detector_inference_calls": 13,
+                  "detector_output_detections": 15,
+                  "tracker_calls": 12,
+                  "tracker_input_detections": 15,
+                  "tracker_output_tracks": 13,
+                  "temporal_verifier_calls": 12,
+                  "temporal_input_tracks_detections": 15,
+                  "temporal_confirmation_outputs": 20,
+                  "event_evaluation_calls": 12,
+                  "confirmed_events": 1
+                },
+                "event_rows_total_including_warmup": 1
+              },
+              {
+                "source": "posVideo2.871.avi",
+                "camera": "CAM-11",
+                "captured_frames": 140,
+                "processed_frames": 13,
+                "unprocessed_frame_delta": 127,
+                "processed_fps": 2.1666666666666665,
+                "latency_samples": 13,
+                "latency_sample_p50_ms": 140.0,
+                "latency_sample_p95_ms": 147.39999999999998,
+                "max_sampled_queue_depth": 1,
+                "disconnected_samples": 0,
+                "inference_accounting": {
+                  "capture_frames_skipped_sampling": 70,
+                  "inference_requests": 13,
+                  "inference_skipped_rate_limit": 0,
+                  "inference_skipped_out_of_order_timestamp": 0,
+                  "temporal_timestamp_fallbacks": 0,
+                  "inference_attempts": 12,
+                  "inference_completed": 13,
+                  "inference_skipped_busy": 0,
+                  "inference_skipped_admission": 0,
+                  "inference_unavailable": 0,
+                  "inference_invalid_input": 0,
+                  "inference_errors": 0,
+                  "inference_frames_processed": 13,
+                  "detector_inference_calls": 12,
+                  "detector_output_detections": 0,
+                  "tracker_calls": 13,
+                  "tracker_input_detections": 0,
+                  "tracker_output_tracks": 0,
+                  "temporal_verifier_calls": 13,
+                  "temporal_input_tracks_detections": 0,
+                  "temporal_confirmation_outputs": 0,
+                  "event_evaluation_calls": 13,
+                  "confirmed_events": 0
+                },
+                "event_rows_total_including_warmup": 0
+              },
+              {
+                "source": "posVideo3.872.avi",
+                "camera": "CAM-12",
+                "captured_frames": 140,
+                "processed_frames": 12,
+                "unprocessed_frame_delta": 128,
+                "processed_fps": 2.0,
+                "latency_samples": 12,
+                "latency_sample_p50_ms": 140.0,
+                "latency_sample_p95_ms": 163.2,
+                "max_sampled_queue_depth": 1,
+                "disconnected_samples": 0,
+                "inference_accounting": {
+                  "capture_frames_skipped_sampling": 70,
+                  "inference_requests": 12,
+                  "inference_skipped_rate_limit": 0,
+                  "inference_skipped_out_of_order_timestamp": 0,
+                  "temporal_timestamp_fallbacks": 0,
+                  "inference_attempts": 12,
+                  "inference_completed": 12,
+                  "inference_skipped_busy": 0,
+                  "inference_skipped_admission": 0,
+                  "inference_unavailable": 0,
+                  "inference_invalid_input": 0,
+                  "inference_errors": 0,
+                  "inference_frames_processed": 12,
+                  "detector_inference_calls": 12,
+                  "detector_output_detections": 4,
+                  "tracker_calls": 12,
+                  "tracker_input_detections": 4,
+                  "tracker_output_tracks": 4,
+                  "temporal_verifier_calls": 12,
+                  "temporal_input_tracks_detections": 4,
+                  "temporal_confirmation_outputs": 9,
+                  "event_evaluation_calls": 12,
+                  "confirmed_events": 1
+                },
+                "event_rows_total_including_warmup": 1
+              },
+              {
+                "source": "posVideo4.873.avi",
+                "camera": "CAM-13",
+                "captured_frames": 140,
+                "processed_frames": 12,
+                "unprocessed_frame_delta": 128,
+                "processed_fps": 2.0,
+                "latency_samples": 12,
+                "latency_sample_p50_ms": 140.0,
+                "latency_sample_p95_ms": 156.45,
+                "max_sampled_queue_depth": 1,
+                "disconnected_samples": 0,
+                "inference_accounting": {
+                  "capture_frames_skipped_sampling": 70,
+                  "inference_requests": 12,
+                  "inference_skipped_rate_limit": 0,
+                  "inference_skipped_out_of_order_timestamp": 0,
+                  "temporal_timestamp_fallbacks": 0,
+                  "inference_attempts": 12,
+                  "inference_completed": 12,
+                  "inference_skipped_busy": 0,
+                  "inference_skipped_admission": 0,
+                  "inference_unavailable": 0,
+                  "inference_invalid_input": 0,
+                  "inference_errors": 0,
+                  "inference_frames_processed": 12,
+                  "detector_inference_calls": 12,
+                  "detector_output_detections": 14,
+                  "tracker_calls": 12,
+                  "tracker_input_detections": 14,
+                  "tracker_output_tracks": 12,
+                  "temporal_verifier_calls": 12,
+                  "temporal_input_tracks_detections": 14,
+                  "temporal_confirmation_outputs": 12,
+                  "event_evaluation_calls": 12,
+                  "confirmed_events": 1
+                },
+                "event_rows_total_including_warmup": 2
+              }
+            ],
+            "cpu": {
+              "process_pct": 807.8,
+              "system_pct": 99.9,
+              "rss": 880562176
+            },
+            "gpu_util_and_mib_at_end": null,
+            "torch_peak_vram_bytes": null,
+            "sqlite_quick_check": "ok",
+            "sqlite_notification_jobs": 0,
+            "total_fps": 8.166666666666666,
+            "slowest_fps": 2.0,
+            "latency_trace_samples": 60,
+            "stage_timings": {
+              "scope": "calls over complete repeat, including warmup and shutdown; overlapping spans",
+              "stages": {
+                "fifo_admission": {
+                  "calls": 85,
+                  "p50_ms": 358.463,
+                  "p95_ms": 448.70043999999996
+                },
+                "detector_inclusive": {
+                  "calls": 82,
+                  "p50_ms": 116.08340000000001,
+                  "p95_ms": 172.10212500000003
+                },
+                "tracking": {
+                  "calls": 81,
+                  "p50_ms": 1.9662,
+                  "p95_ms": 4.2716
+                },
+                "temporal_verifier_and_event_decision": {
+                  "calls": 81,
+                  "p50_ms": 0.0785,
+                  "p95_ms": 0.1486
+                },
+                "temporal_features": {
+                  "calls": 43,
+                  "p50_ms": 0.7475,
+                  "p95_ms": 1.4025199999999998
+                },
+                "event_snapshot_and_sqlite_write": {
+                  "calls": 4,
+                  "p50_ms": 10.735199999999999,
+                  "p95_ms": 12.448559999999999
+                },
+                "notification_path_delivery_disabled": {
+                  "calls": 4,
+                  "p50_ms": 4.674099999999999,
+                  "p95_ms": 5.02532
+                }
+              }
+            }
+          },
+          {
+            "streams": 4,
+            "repeat": 2,
+            "seconds": 6.0,
+            "per_camera": [
+              {
+                "source": "posVideo1.868.avi",
+                "camera": "CAM-10",
+                "captured_frames": 140,
+                "processed_frames": 10,
+                "unprocessed_frame_delta": 130,
+                "processed_fps": 1.6666666666666667,
+                "latency_samples": 10,
+                "latency_sample_p50_ms": 188.0,
+                "latency_sample_p95_ms": 234.0,
+                "max_sampled_queue_depth": 1,
+                "disconnected_samples": 0,
+                "inference_accounting": {
+                  "capture_frames_skipped_sampling": 70,
+                  "inference_requests": 10,
+                  "inference_skipped_rate_limit": 0,
+                  "inference_skipped_out_of_order_timestamp": 0,
+                  "temporal_timestamp_fallbacks": 0,
+                  "inference_attempts": 9,
+                  "inference_completed": 10,
+                  "inference_skipped_busy": 0,
+                  "inference_skipped_admission": 0,
+                  "inference_unavailable": 0,
+                  "inference_invalid_input": 0,
+                  "inference_errors": 0,
+                  "inference_frames_processed": 10,
+                  "detector_inference_calls": 9,
+                  "detector_output_detections": 8,
+                  "tracker_calls": 10,
+                  "tracker_input_detections": 8,
+                  "tracker_output_tracks": 6,
+                  "temporal_verifier_calls": 10,
+                  "temporal_input_tracks_detections": 8,
+                  "temporal_confirmation_outputs": 11,
+                  "event_evaluation_calls": 10,
+                  "confirmed_events": 1
+                },
+                "event_rows_total_including_warmup": 2
+              },
+              {
+                "source": "posVideo2.871.avi",
+                "camera": "CAM-11",
+                "captured_frames": 139,
+                "processed_frames": 10,
+                "unprocessed_frame_delta": 129,
+                "processed_fps": 1.6666666666666667,
+                "latency_samples": 10,
+                "latency_sample_p50_ms": 171.5,
+                "latency_sample_p95_ms": 196.24999999999997,
+                "max_sampled_queue_depth": 1,
+                "disconnected_samples": 0,
+                "inference_accounting": {
+                  "capture_frames_skipped_sampling": 69,
+                  "inference_requests": 10,
+                  "inference_skipped_rate_limit": 0,
+                  "inference_skipped_out_of_order_timestamp": 0,
+                  "temporal_timestamp_fallbacks": 0,
+                  "inference_attempts": 10,
+                  "inference_completed": 10,
+                  "inference_skipped_busy": 0,
+                  "inference_skipped_admission": 0,
+                  "inference_unavailable": 0,
+                  "inference_invalid_input": 0,
+                  "inference_errors": 0,
+                  "inference_frames_processed": 10,
+                  "detector_inference_calls": 10,
+                  "detector_output_detections": 0,
+                  "tracker_calls": 10,
+                  "tracker_input_detections": 0,
+                  "tracker_output_tracks": 0,
+                  "temporal_verifier_calls": 10,
+                  "temporal_input_tracks_detections": 0,
+                  "temporal_confirmation_outputs": 0,
+                  "event_evaluation_calls": 10,
+                  "confirmed_events": 0
+                },
+                "event_rows_total_including_warmup": 0
+              },
+              {
+                "source": "posVideo3.872.avi",
+                "camera": "CAM-12",
+                "captured_frames": 140,
+                "processed_frames": 10,
+                "unprocessed_frame_delta": 130,
+                "processed_fps": 1.6666666666666667,
+                "latency_samples": 10,
+                "latency_sample_p50_ms": 172.0,
+                "latency_sample_p95_ms": 211.79999999999998,
+                "max_sampled_queue_depth": 1,
+                "disconnected_samples": 0,
+                "inference_accounting": {
+                  "capture_frames_skipped_sampling": 70,
+                  "inference_requests": 10,
+                  "inference_skipped_rate_limit": 0,
+                  "inference_skipped_out_of_order_timestamp": 0,
+                  "temporal_timestamp_fallbacks": 0,
+                  "inference_attempts": 10,
+                  "inference_completed": 10,
+                  "inference_skipped_busy": 0,
+                  "inference_skipped_admission": 0,
+                  "inference_unavailable": 0,
+                  "inference_invalid_input": 0,
+                  "inference_errors": 0,
+                  "inference_frames_processed": 10,
+                  "detector_inference_calls": 10,
+                  "detector_output_detections": 6,
+                  "tracker_calls": 10,
+                  "tracker_input_detections": 6,
+                  "tracker_output_tracks": 2,
+                  "temporal_verifier_calls": 10,
+                  "temporal_input_tracks_detections": 6,
+                  "temporal_confirmation_outputs": 0,
+                  "event_evaluation_calls": 10,
+                  "confirmed_events": 0
+                },
+                "event_rows_total_including_warmup": 0
+              },
+              {
+                "source": "posVideo4.873.avi",
+                "camera": "CAM-13",
+                "captured_frames": 141,
+                "processed_frames": 9,
+                "unprocessed_frame_delta": 132,
+                "processed_fps": 1.5,
+                "latency_samples": 9,
+                "latency_sample_p50_ms": 172.0,
+                "latency_sample_p95_ms": 206.6,
+                "max_sampled_queue_depth": 1,
+                "disconnected_samples": 0,
+                "inference_accounting": {
+                  "capture_frames_skipped_sampling": 70,
+                  "inference_requests": 9,
+                  "inference_skipped_rate_limit": 0,
+                  "inference_skipped_out_of_order_timestamp": 0,
+                  "temporal_timestamp_fallbacks": 0,
+                  "inference_attempts": 10,
+                  "inference_completed": 9,
+                  "inference_skipped_busy": 0,
+                  "inference_skipped_admission": 0,
+                  "inference_unavailable": 0,
+                  "inference_invalid_input": 0,
+                  "inference_errors": 0,
+                  "inference_frames_processed": 9,
+                  "detector_inference_calls": 10,
+                  "detector_output_detections": 9,
+                  "tracker_calls": 9,
+                  "tracker_input_detections": 9,
+                  "tracker_output_tracks": 9,
+                  "temporal_verifier_calls": 9,
+                  "temporal_input_tracks_detections": 9,
+                  "temporal_confirmation_outputs": 9,
+                  "event_evaluation_calls": 9,
+                  "confirmed_events": 1
+                },
+                "event_rows_total_including_warmup": 2
+              }
+            ],
+            "cpu": {
+              "process_pct": 671.4,
+              "system_pct": 100.0,
+              "rss": 889466880
+            },
+            "gpu_util_and_mib_at_end": null,
+            "torch_peak_vram_bytes": null,
+            "sqlite_quick_check": "ok",
+            "sqlite_notification_jobs": 0,
+            "total_fps": 6.5,
+            "slowest_fps": 1.5,
+            "latency_trace_samples": 60,
+            "stage_timings": {
+              "scope": "calls over complete repeat, including warmup and shutdown; overlapping spans",
+              "stages": {
+                "fifo_admission": {
+                  "calls": 75,
+                  "p50_ms": 455.6804,
+                  "p95_ms": 669.3124299999997
+                },
+                "detector_inclusive": {
+                  "calls": 72,
+                  "p50_ms": 153.36615,
+                  "p95_ms": 232.09512000000004
+                },
+                "tracking": {
+                  "calls": 71,
+                  "p50_ms": 2.037,
+                  "p95_ms": 3.6946
+                },
+                "temporal_verifier_and_event_decision": {
+                  "calls": 71,
+                  "p50_ms": 0.0757,
+                  "p95_ms": 0.16335
+                },
+                "temporal_features": {
+                  "calls": 33,
+                  "p50_ms": 0.897,
+                  "p95_ms": 1.8427599999999997
+                },
+                "event_snapshot_and_sqlite_write": {
+                  "calls": 4,
+                  "p50_ms": 10.8411,
+                  "p95_ms": 12.842809999999998
+                },
+                "notification_path_delivery_disabled": {
+                  "calls": 4,
+                  "p50_ms": 4.4027,
+                  "p95_ms": 4.708235
+                }
+              }
+            }
+          }
+        ],
+        "exit_code": 0,
+        "command": "python -B profile_app_v6.py --device cpu --output <raw>/app-cpu --streams 4 --seconds 6 --repeats 2 --warmup-frames 8",
+        "raw_results": {
+          "path": "app-cpu/results.jsonl",
+          "bytes": 458114,
+          "sha256": "c5f78c1b715d46148ba6c16c7b8d5f0e8308a41c23855cc72de1e2c3b88ad7e3"
+        },
+        "raw_metadata": {
+          "path": "app-cpu/metadata.json",
+          "bytes": 1785,
+          "sha256": "4af6bccb4d959f3b2fe161af69bb4d9f57e551274bab0b8323892f91abc40c70"
+        }
+      },
+      {
+        "metadata": {
+          "git_sha": "eb813a6c86bd326f4415dc3703f1860d1c3eadc3",
+          "runner_sha256": "e8fc798b55d218caa93e7c140077739a65e5351afbdf6b4164a358a614ba42c9",
+          "scope": "production application workers, local files, isolated SQLite, outbound delivery disabled",
+          "profile_sha256": "ecf2f95b2816fac9aae3729de35be2131cbb6ea878a9c4f9b51a8c2f63a0bbf4",
+          "checkpoint_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+          "sources": {
+            "FireSmokeLabeler\\videos\\posVideo1.868.avi": "e82b782e63e7e8ac7223ba134f184b58007a694d11434a55e45a3992dece67d8",
+            "FireSmokeLabeler\\videos\\posVideo2.871.avi": "051a9f952301795d164e6100034649c5626bf5929946da4e02097b68befd2f34",
+            "FireSmokeLabeler\\videos\\posVideo3.872.avi": "0b0371fb637bee82384024b4ebdf716a1faaeb088ce6496ec5c35244e8c48936",
+            "FireSmokeLabeler\\videos\\posVideo4.873.avi": "db50879d39b4a43739aae45a4311ea3cd2ac37cc64140c1cd2ee51eb01f5740e"
+          },
+          "device": "cuda:0",
+          "warmup_frames": 8,
+          "seconds_target": 6.0,
+          "sample_period_sec": 0.1,
+          "environment": {
+            "os": "Windows-10-10.0.26300-SP0",
+            "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+            "logical_cpus": 12,
+            "python": "3.10.11",
+            "torch": "2.5.1+cu121",
+            "opencv": "5.0.0",
+            "cuda": "12.1",
+            "cudnn": 90100,
+            "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+            "torch_cpu_threads": 4
+          }
+        },
+        "runs": [
+          {
+            "streams": 4,
+            "repeat": 1,
+            "seconds": 6.01600000000326,
+            "per_camera": [
+              {
+                "source": "posVideo1.868.avi",
+                "camera": "CAM-10",
+                "captured_frames": 140,
+                "processed_frames": 35,
+                "unprocessed_frame_delta": 105,
+                "processed_fps": 5.817819148933018,
+                "latency_samples": 35,
+                "latency_sample_p50_ms": 63.0,
+                "latency_sample_p95_ms": 94.0,
+                "max_sampled_queue_depth": 1,
+                "disconnected_samples": 0,
+                "inference_accounting": {
+                  "capture_frames_skipped_sampling": 70,
+                  "inference_requests": 35,
+                  "inference_skipped_rate_limit": 0,
+                  "inference_skipped_out_of_order_timestamp": 0,
+                  "temporal_timestamp_fallbacks": 0,
+                  "inference_attempts": 34,
+                  "inference_completed": 35,
+                  "inference_skipped_busy": 0,
+                  "inference_skipped_admission": 0,
+                  "inference_unavailable": 0,
+                  "inference_invalid_input": 0,
+                  "inference_errors": 0,
+                  "inference_frames_processed": 35,
+                  "detector_inference_calls": 34,
+                  "detector_output_detections": 43,
+                  "tracker_calls": 35,
+                  "tracker_input_detections": 43,
+                  "tracker_output_tracks": 33,
+                  "temporal_verifier_calls": 35,
+                  "temporal_input_tracks_detections": 43,
+                  "temporal_confirmation_outputs": 74,
+                  "event_evaluation_calls": 35,
+                  "confirmed_events": 2
+                },
+                "event_rows_total_including_warmup": 3
+              },
+              {
+                "source": "posVideo2.871.avi",
+                "camera": "CAM-11",
+                "captured_frames": 140,
+                "processed_frames": 35,
+                "unprocessed_frame_delta": 105,
+                "processed_fps": 5.817819148933018,
+                "latency_samples": 35,
+                "latency_sample_p50_ms": 62.0,
+                "latency_sample_p95_ms": 78.3,
+                "max_sampled_queue_depth": 1,
+                "disconnected_samples": 0,
+                "inference_accounting": {
+                  "capture_frames_skipped_sampling": 70,
+                  "inference_requests": 35,
+                  "inference_skipped_rate_limit": 0,
+                  "inference_skipped_out_of_order_timestamp": 0,
+                  "temporal_timestamp_fallbacks": 0,
+                  "inference_attempts": 35,
+                  "inference_completed": 35,
+                  "inference_skipped_busy": 0,
+                  "inference_skipped_admission": 0,
+                  "inference_unavailable": 0,
+                  "inference_invalid_input": 0,
+                  "inference_errors": 0,
+                  "inference_frames_processed": 35,
+                  "detector_inference_calls": 35,
+                  "detector_output_detections": 0,
+                  "tracker_calls": 35,
+                  "tracker_input_detections": 0,
+                  "tracker_output_tracks": 0,
+                  "temporal_verifier_calls": 35,
+                  "temporal_input_tracks_detections": 0,
+                  "temporal_confirmation_outputs": 0,
+                  "event_evaluation_calls": 35,
+                  "confirmed_events": 0
+                },
+                "event_rows_total_including_warmup": 0
+              },
+              {
+                "source": "posVideo3.872.avi",
+                "camera": "CAM-12",
+                "captured_frames": 140,
+                "processed_frames": 35,
+                "unprocessed_frame_delta": 105,
+                "processed_fps": 5.817819148933018,
+                "latency_samples": 35,
+                "latency_sample_p50_ms": 63.0,
+                "latency_sample_p95_ms": 94.0,
+                "max_sampled_queue_depth": 1,
+                "disconnected_samples": 0,
+                "inference_accounting": {
+                  "capture_frames_skipped_sampling": 70,
+                  "inference_requests": 35,
+                  "inference_skipped_rate_limit": 0,
+                  "inference_skipped_out_of_order_timestamp": 0,
+                  "temporal_timestamp_fallbacks": 0,
+                  "inference_attempts": 35,
+                  "inference_completed": 35,
+                  "inference_skipped_busy": 0,
+                  "inference_skipped_admission": 0,
+                  "inference_unavailable": 0,
+                  "inference_invalid_input": 0,
+                  "inference_errors": 0,
+                  "inference_frames_processed": 35,
+                  "detector_inference_calls": 35,
+                  "detector_output_detections": 14,
+                  "tracker_calls": 35,
+                  "tracker_input_detections": 14,
+                  "tracker_output_tracks": 12,
+                  "temporal_verifier_calls": 35,
+                  "temporal_input_tracks_detections": 14,
+                  "temporal_confirmation_outputs": 35,
+                  "event_evaluation_calls": 35,
+                  "confirmed_events": 1
+                },
+                "event_rows_total_including_warmup": 2
+              },
+              {
+                "source": "posVideo4.873.avi",
+                "camera": "CAM-13",
+                "captured_frames": 140,
+                "processed_frames": 34,
+                "unprocessed_frame_delta": 106,
+                "processed_fps": 5.651595744677789,
+                "latency_samples": 34,
+                "latency_sample_p50_ms": 63.0,
+                "latency_sample_p95_ms": 84.24999999999997,
+                "max_sampled_queue_depth": 1,
+                "disconnected_samples": 0,
+                "inference_accounting": {
+                  "capture_frames_skipped_sampling": 70,
+                  "inference_requests": 34,
+                  "inference_skipped_rate_limit": 0,
+                  "inference_skipped_out_of_order_timestamp": 0,
+                  "temporal_timestamp_fallbacks": 0,
+                  "inference_attempts": 35,
+                  "inference_completed": 34,
+                  "inference_skipped_busy": 0,
+                  "inference_skipped_admission": 0,
+                  "inference_unavailable": 0,
+                  "inference_invalid_input": 0,
+                  "inference_errors": 0,
+                  "inference_frames_processed": 34,
+                  "detector_inference_calls": 35,
+                  "detector_output_detections": 38,
+                  "tracker_calls": 34,
+                  "tracker_input_detections": 38,
+                  "tracker_output_tracks": 34,
+                  "temporal_verifier_calls": 34,
+                  "temporal_input_tracks_detections": 38,
+                  "temporal_confirmation_outputs": 34,
+                  "event_evaluation_calls": 34,
+                  "confirmed_events": 1
+                },
+                "event_rows_total_including_warmup": 2
+              }
+            ],
+            "cpu": {
+              "process_pct": 216.6,
+              "system_pct": 63.6,
+              "rss": 1609752576
+            },
+            "gpu_util_and_mib_at_end": [
+              46,
+              2469
+            ],
+            "torch_peak_vram_bytes": 23666688,
+            "sqlite_quick_check": "ok",
+            "sqlite_notification_jobs": 0,
+            "total_fps": 23.10505319147684,
+            "slowest_fps": 5.651595744677789,
+            "latency_trace_samples": 60,
+            "stage_timings": {
+              "scope": "calls over complete repeat, including warmup and shutdown; overlapping spans",
+              "stages": {
+                "fifo_admission": {
+                  "calls": 180,
+                  "p50_ms": 123.5624,
+                  "p95_ms": 179.49335999999994
+                },
+                "detector_inclusive": {
+                  "calls": 177,
+                  "p50_ms": 41.2454,
+                  "p95_ms": 59.75965999999999
+                },
+                "tracking": {
+                  "calls": 176,
+                  "p50_ms": 1.44135,
+                  "p95_ms": 3.5458
+                },
+                "temporal_verifier_and_event_decision": {
+                  "calls": 176,
+                  "p50_ms": 0.07264999999999999,
+                  "p95_ms": 0.142625
+                },
+                "temporal_features": {
+                  "calls": 100,
+                  "p50_ms": 1.0027,
+                  "p95_ms": 1.8975799999999996
+                },
+                "event_snapshot_and_sqlite_write": {
+                  "calls": 7,
+                  "p50_ms": 9.894,
+                  "p95_ms": 12.514539999999998
+                },
+                "notification_path_delivery_disabled": {
+                  "calls": 7,
+                  "p50_ms": 3.691,
+                  "p95_ms": 4.65503
+                }
+              }
+            }
+          },
+          {
+            "streams": 4,
+            "repeat": 2,
+            "seconds": 6.0,
+            "per_camera": [
+              {
+                "source": "posVideo1.868.avi",
+                "camera": "CAM-10",
+                "captured_frames": 140,
+                "processed_frames": 40,
+                "unprocessed_frame_delta": 100,
+                "processed_fps": 6.666666666666667,
+                "latency_samples": 40,
+                "latency_sample_p50_ms": 62.0,
+                "latency_sample_p95_ms": 93.05,
+                "max_sampled_queue_depth": 1,
+                "disconnected_samples": 0,
+                "inference_accounting": {
+                  "capture_frames_skipped_sampling": 70,
+                  "inference_requests": 40,
+                  "inference_skipped_rate_limit": 0,
+                  "inference_skipped_out_of_order_timestamp": 0,
+                  "temporal_timestamp_fallbacks": 0,
+                  "inference_attempts": 40,
+                  "inference_completed": 40,
+                  "inference_skipped_busy": 0,
+                  "inference_skipped_admission": 0,
+                  "inference_unavailable": 0,
+                  "inference_invalid_input": 0,
+                  "inference_errors": 0,
+                  "inference_frames_processed": 40,
+                  "detector_inference_calls": 40,
+                  "detector_output_detections": 47,
+                  "tracker_calls": 40,
+                  "tracker_input_detections": 47,
+                  "tracker_output_tracks": 41,
+                  "temporal_verifier_calls": 40,
+                  "temporal_input_tracks_detections": 47,
+                  "temporal_confirmation_outputs": 97,
+                  "event_evaluation_calls": 40,
+                  "confirmed_events": 2
+                },
+                "event_rows_total_including_warmup": 3
+              },
+              {
+                "source": "posVideo2.871.avi",
+                "camera": "CAM-11",
+                "captured_frames": 140,
+                "processed_frames": 38,
+                "unprocessed_frame_delta": 102,
+                "processed_fps": 6.333333333333333,
+                "latency_samples": 38,
+                "latency_sample_p50_ms": 62.0,
+                "latency_sample_p95_ms": 78.0,
+                "max_sampled_queue_depth": 1,
+                "disconnected_samples": 0,
+                "inference_accounting": {
+                  "capture_frames_skipped_sampling": 70,
+                  "inference_requests": 38,
+                  "inference_skipped_rate_limit": 0,
+                  "inference_skipped_out_of_order_timestamp": 0,
+                  "temporal_timestamp_fallbacks": 0,
+                  "inference_attempts": 38,
+                  "inference_completed": 38,
+                  "inference_skipped_busy": 0,
+                  "inference_skipped_admission": 0,
+                  "inference_unavailable": 0,
+                  "inference_invalid_input": 0,
+                  "inference_errors": 0,
+                  "inference_frames_processed": 38,
+                  "detector_inference_calls": 38,
+                  "detector_output_detections": 0,
+                  "tracker_calls": 38,
+                  "tracker_input_detections": 0,
+                  "tracker_output_tracks": 0,
+                  "temporal_verifier_calls": 38,
+                  "temporal_input_tracks_detections": 0,
+                  "temporal_confirmation_outputs": 0,
+                  "event_evaluation_calls": 38,
+                  "confirmed_events": 0
+                },
+                "event_rows_total_including_warmup": 0
+              },
+              {
+                "source": "posVideo3.872.avi",
+                "camera": "CAM-12",
+                "captured_frames": 140,
+                "processed_frames": 38,
+                "unprocessed_frame_delta": 102,
+                "processed_fps": 6.333333333333333,
+                "latency_samples": 38,
+                "latency_sample_p50_ms": 62.0,
+                "latency_sample_p95_ms": 78.0,
+                "max_sampled_queue_depth": 1,
+                "disconnected_samples": 0,
+                "inference_accounting": {
+                  "capture_frames_skipped_sampling": 70,
+                  "inference_requests": 38,
+                  "inference_skipped_rate_limit": 0,
+                  "inference_skipped_out_of_order_timestamp": 0,
+                  "temporal_timestamp_fallbacks": 0,
+                  "inference_attempts": 38,
+                  "inference_completed": 38,
+                  "inference_skipped_busy": 0,
+                  "inference_skipped_admission": 0,
+                  "inference_unavailable": 0,
+                  "inference_invalid_input": 0,
+                  "inference_errors": 0,
+                  "inference_frames_processed": 38,
+                  "detector_inference_calls": 38,
+                  "detector_output_detections": 15,
+                  "tracker_calls": 38,
+                  "tracker_input_detections": 15,
+                  "tracker_output_tracks": 13,
+                  "temporal_verifier_calls": 38,
+                  "temporal_input_tracks_detections": 15,
+                  "temporal_confirmation_outputs": 37,
+                  "event_evaluation_calls": 38,
+                  "confirmed_events": 2
+                },
+                "event_rows_total_including_warmup": 2
+              },
+              {
+                "source": "posVideo4.873.avi",
+                "camera": "CAM-13",
+                "captured_frames": 140,
+                "processed_frames": 39,
+                "unprocessed_frame_delta": 101,
+                "processed_fps": 6.5,
+                "latency_samples": 39,
+                "latency_sample_p50_ms": 62.0,
+                "latency_sample_p95_ms": 80.50000000000003,
+                "max_sampled_queue_depth": 1,
+                "disconnected_samples": 0,
+                "inference_accounting": {
+                  "capture_frames_skipped_sampling": 70,
+                  "inference_requests": 39,
+                  "inference_skipped_rate_limit": 0,
+                  "inference_skipped_out_of_order_timestamp": 0,
+                  "temporal_timestamp_fallbacks": 0,
+                  "inference_attempts": 39,
+                  "inference_completed": 39,
+                  "inference_skipped_busy": 0,
+                  "inference_skipped_admission": 0,
+                  "inference_unavailable": 0,
+                  "inference_invalid_input": 0,
+                  "inference_errors": 0,
+                  "inference_frames_processed": 39,
+                  "detector_inference_calls": 39,
+                  "detector_output_detections": 43,
+                  "tracker_calls": 39,
+                  "tracker_input_detections": 43,
+                  "tracker_output_tracks": 38,
+                  "temporal_verifier_calls": 39,
+                  "temporal_input_tracks_detections": 43,
+                  "temporal_confirmation_outputs": 39,
+                  "event_evaluation_calls": 39,
+                  "confirmed_events": 1
+                },
+                "event_rows_total_including_warmup": 2
+              }
+            ],
+            "cpu": {
+              "process_pct": 215.6,
+              "system_pct": 50.2,
+              "rss": 1623642112
+            },
+            "gpu_util_and_mib_at_end": [
+              15,
+              2467
+            ],
+            "torch_peak_vram_bytes": 23666688,
+            "sqlite_quick_check": "ok",
+            "sqlite_notification_jobs": 0,
+            "total_fps": 25.833333333333332,
+            "slowest_fps": 6.333333333333333,
+            "latency_trace_samples": 60,
+            "stage_timings": {
+              "scope": "calls over complete repeat, including warmup and shutdown; overlapping spans",
+              "stages": {
+                "fifo_admission": {
+                  "calls": 196,
+                  "p50_ms": 111.27695,
+                  "p95_ms": 144.794575
+                },
+                "detector_inclusive": {
+                  "calls": 193,
+                  "p50_ms": 37.278,
+                  "p95_ms": 51.611159999999984
+                },
+                "tracking": {
+                  "calls": 192,
+                  "p50_ms": 1.1949,
+                  "p95_ms": 3.507854999999999
+                },
+                "temporal_verifier_and_event_decision": {
+                  "calls": 192,
+                  "p50_ms": 0.0742,
+                  "p95_ms": 0.13544499999999987
+                },
+                "temporal_features": {
+                  "calls": 111,
+                  "p50_ms": 1.1379,
+                  "p95_ms": 1.91445
+                },
+                "event_snapshot_and_sqlite_write": {
+                  "calls": 7,
+                  "p50_ms": 10.0466,
+                  "p95_ms": 14.675509999999996
+                },
+                "notification_path_delivery_disabled": {
+                  "calls": 7,
+                  "p50_ms": 3.5696,
+                  "p95_ms": 4.68474
+                }
+              }
+            }
+          }
+        ],
+        "exit_code": 0,
+        "command": "python -B profile_app_v6.py --device cuda:0 --output <raw>/app-cuda --streams 4 --seconds 6 --repeats 2 --warmup-frames 8",
+        "raw_results": {
+          "path": "app-cuda/results.jsonl",
+          "bytes": 458722,
+          "sha256": "1a6ee8bc70ce8ca5f9336cf27d5d1136c15ed853f81daddf5b091cfe7f4f8be6"
+        },
+        "raw_metadata": {
+          "path": "app-cuda/metadata.json",
+          "bytes": 1824,
+          "sha256": "c940ecb8377fb0c7d1c383a718c3ce2aace533c33eace1e202efc528ec5fde06"
+        }
+      }
+    ]
+  }
+}
