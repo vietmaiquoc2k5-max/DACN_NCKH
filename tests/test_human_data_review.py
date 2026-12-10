@@ -307,3 +307,4 @@ def test_data_rights_no_autofill_and_app_compiles(tmp_path):
 
     # Streamlit UI file compiles cleanly
     py_compile.compile(str(ROOT / "tools" / "human_data_review_app.py"), doraise=True)
+

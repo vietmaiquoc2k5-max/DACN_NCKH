@@ -24,3 +24,4 @@ Optional environment overrides:
 4. **UNCERTAIN Handling:** Cases marked `UNCERTAIN` remain counted in `pending_cases` (both per reviewer and in adjudication).
 5. **Data Rights Register (`DATA RIGHTS` tab):** Starts blank/`PENDING` for `D-Fire`, `VN`, and `FireSmokeLabeler`. Never auto-fills license or permission claims without explicit human evidence (`APPROVED` requires non-empty `license` and `evidence_ref`).
 6. **Governance Constraints:** Does not run AI inference, does not modify Ground Truth or Train/Val/Test splits, does not open the Scientific Gate (`BLOCKED`), and does not upload private images or videos.
+
