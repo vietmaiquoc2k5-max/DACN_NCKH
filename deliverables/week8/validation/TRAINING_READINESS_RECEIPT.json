@@ -3880,5 +3880,22 @@
   "v14_regression": {
     "targeted": "76 passed in 7.27s (exit 0)",
     "broad": "933 passed, 5 skipped, 4 deselected (exit 0)"
-  }
+  },
+  "option_b_proposed_cohort_path": "handoff/week5/manifests/clean_dfire_manifest_option_b_proposed.json",
+  "option_b_proposed_cohort_sha256": "f41385b81a41762c905cc9c3e6964ffbe761c522dae52276d8abdb04cd5396d1",
+  "option_b_quarantine_ledger_path": "D:\\workspace\\FIREWATCH_TRAINING_ARTIFACTS\\quarantine\\dfire_option_b_quarantine_ledger.csv",
+  "option_b_quarantine_ledger_sha256": "8e224d3bf25811ec13c5ad9372b704078f4a1d0589f767efb58e72fe476f34ba",
+  "option_b_impact_report_ref": "deliverables/week8/validation/DFIRE_OPTION_B_IMPACT_REPORT.json",
+  "option_b_verification_status": "NOT_RUN_AWAITING_USER_APPROVAL",
+  "data_rights_status": {
+    "dfire": "CC0_1_0_WITH_THIRD_PARTY_SOURCE_CAVEAT",
+    "vn_dataset": "RIGHTS_UNVERIFIED_EXCLUDED_FROM_COHORT",
+    "firesmokelabeler": "RIGHTS_UNVERIFIED_EXCLUDED_FROM_COHORT"
+  },
+  "remaining_blockers": [
+    "26 IMAGE_SHA256_MISMATCH WEB*.jpg cases (all 26 remain in Option B kept set; PENDING_HUMAN_REVIEW)",
+    "Option B proposed cohort (9,346 Train / 1,795 Val) awaiting user approval before post-approval physical integrity & near-duplicate re-verification",
+    "Signed human approval JSON from configs/training/dfire_approval_template.json",
+    "D-Fire third-party image attribution verification per REPRODUCIBLE_TRAINING_PROTOCOL.md"
+  ]
 }

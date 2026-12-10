@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-10T10:44:57.818067+00:00",
+  "status": "PROPOSED_AWAITING_USER_APPROVAL",
+  "proposed_manifest_path": "handoff\\week5\\manifests\\clean_dfire_manifest_option_b_proposed.json",
+  "proposed_manifest_sha256": "f41385b81a41762c905cc9c3e6964ffbe761c522dae52276d8abdb04cd5396d1",
+  "quarantine_ledger_path": "D:\\workspace\\FIREWATCH_TRAINING_ARTIFACTS\\quarantine\\dfire_option_b_quarantine_ledger.csv",
+  "quarantine_ledger_sha256": "8e224d3bf25811ec13c5ad9372b704078f4a1d0589f767efb58e72fe476f34ba",
+  "counts": {
+    "train_before": 12409,
+    "train_after": 9346,
+    "train_quarantined": 3063,
+    "val_before": 2547,
+    "val_after": 1795,
+    "val_quarantined": 752,
+    "reserved_test_immutable": 4306
+  },
+  "negative_distribution_impact": {
+    "train_negative_before": 5514,
+    "train_negative_after": 3812,
+    "train_negative_reduction_pct": -30.87,
+    "train_negative_share_before_pct": 44.44,
+    "train_negative_share_after_pct": 40.79,
+    "val_negative_before": 1071,
+    "val_negative_after": 627,
+    "val_negative_reduction_pct": -41.46,
+    "val_negative_share_before_pct": 42.05,
+    "val_negative_share_after_pct": 34.93,
+    "scientific_risk": "Negative share drops from 44.4%->40.8% (Train) and 42.0%->34.9% (Val); may increase false-positive sensitivity unless threshold/temporal verification is calibrated on clean Val + negative video fixtures. No extra negatives added."
+  },
+  "aof_source_impact": {
+    "train_aof_before": 4079,
+    "train_aof_after": 1578,
+    "train_aof_reduction_pct": -61.31,
+    "val_aof_before": 714,
+    "val_aof_after": 177,
+    "val_aof_reduction_pct": -75.21,
+    "scientific_risk": "Heavy reduction in AoF burst/video-like scenes (-61.3% Train, -75.2% Val) because AoF accounts for most cross-split dHash clusters; remaining cohort is ~76% WEB / ~17% AoF / ~7% PublicDataset."
+  },
+  "jpeg_26_mismatch_overlap": {
+    "total_mismatches": 26,
+    "in_option_b_kept": 26,
+    "in_option_b_quarantined": 0,
+    "jpeg_review_status": "PENDING_HUMAN_REVIEW"
+  },
+  "working_copy_storage": {
+    "option_b_exact_bytes": 1258832535,
+    "option_b_exact_gib": 1.172,
+    "isolation_contract": "Physical shutil.copy2 working copy; symlinks and hardlinks rejected; labels.cache confined to working copy."
+  },
+  "post_approval_verification_status": "NOT_RUN_AWAITING_USER_APPROVAL"
+}
