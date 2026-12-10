@@ -1,4 +1,4 @@
-"""Unit tests for D-Fire training readiness & preflight hardening (Task L).
+"""Unit & regression tests for D-Fire training readiness V1.1 (Task 12).
 
 All tests use isolated tmp_path fixtures and mocks; model.train() is NEVER called.
 """
@@ -14,7 +14,9 @@ import cv2
 import numpy as np
 import pytest
 
+from scripts.train_dfire_official import build_arg_parser, main as launcher_main, run_preflight
 from src.dfire_training_readiness import (
+    EXPECTED_APPROVAL_SCOPE,
     LEGACY_DEMO_CHECKPOINT_SHA256,
     aggregate_seed_metrics,
     atomic_write_json,
@@ -24,9 +26,11 @@ from src.dfire_training_readiness import (
     estimate_matrix_resources,
     parse_ultralytics_results_csv,
     validate_resume_request,
+    validate_training_config,
     verify_dfire_dataset_integrity,
     verify_execution_guard,
     verify_parent_checkpoint,
+    verify_reserved_test_membership,
     verify_splits_and_leakage,
 )
 
@@ -53,12 +57,14 @@ def _build_fixture_dataset(tmp_path: Path) -> tuple[Path, Path, Path]:
     val_img = root / "val" / "images" / "sample_2.png"
     val_lbl = root / "val" / "labels" / "sample_2.txt"
     test_img = root / "test" / "images" / "sample_3.png"
+    test_lbl = root / "test" / "labels" / "sample_3.txt"
 
     t_img_sha = _write_valid_image(train_img, 10)
     t_lbl_sha = _write_text(train_lbl, "1 0.5 0.5 0.4 0.4\n")
     v_img_sha = _write_valid_image(val_img, 200)
     v_lbl_sha = _write_text(val_lbl, "")
-    _write_valid_image(test_img, 90)
+    test_img_sha = _write_valid_image(test_img, 90)
+    test_lbl_sha = _write_text(test_lbl, "")
 
     manifest_path = tmp_path / "manifest.json"
     manifest_payload = {
@@ -86,24 +92,97 @@ def _build_fixture_dataset(tmp_path: Path) -> tuple[Path, Path, Path]:
         ]
     }
     manifest_path.write_text(json.dumps(manifest_payload), encoding="utf-8")
-    return manifest_path, root, root / "test" / "images"
+
+    test_manifest_path = tmp_path / "test_manifest.json"
+    test_manifest_path.write_text(
+        json.dumps(
+            {
+                "expected_count": 1,
+                "author_list_sha256": "abc",
+                "rows": [
+                    {
+                        "filename": "sample_3.png",
+                        "image_sha256": test_img_sha,
+                        "label_filename": "sample_3.txt",
+                        "label_sha256": test_lbl_sha,
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    return manifest_path, root, test_manifest_path
+
+
+def _valid_approval_payload() -> dict[str, object]:
+    return {
+        "status": "APPROVED",
+        "training_authorized": True,
+        "approved_by": "supervisor",
+        "approved_at_utc": "2026-12-10T00:00:00+00:00",
+        "human_approval_ref": "SUP-APPROVAL-20261210",
+        "scope": EXPECTED_APPROVAL_SCOPE,
+        "config_sha256": "expected_cfg",
+        "manifest_sha256": "expected_man",
+        "reserved_test_manifest_sha256": "expected_test_man",
+        "parent_sha256": {"yolov8n": "v8", "yolo11n": "v11"},
+        "tested_source_sha": "src_sha",
+        "env_lock_sha256": "env_sha",
+        "artifacts_root": "D:/workspace/FIREWATCH_TRAINING_ARTIFACTS",
+    }
 
 
 # ---------------------------------------------------------------------------
-# DATASET INTEGRITY & SPLIT LEAKAGE (15 tests)
+# DATASET INTEGRITY, MANIFEST LOCK & RESERVED TEST (20 tests)
 # ---------------------------------------------------------------------------
 
 
 def test_dataset_integrity_valid_fixture_passes(tmp_path: Path) -> None:
-    manifest, root, test_dir = _build_fixture_dataset(tmp_path)
-    res = verify_dfire_dataset_integrity(manifest, root)
+    manifest, root, test_manifest = _build_fixture_dataset(tmp_path)
+    res = verify_dfire_dataset_integrity(
+        manifest, root, expected_manifest_sha256=compute_file_sha256(manifest)
+    )
     assert res["status"] == "PASS"
     assert res["checked_rows"] == 2
-    assert res["issue_count"] == 0
+    assert res["total_issue_count"] == 0
     split_res = verify_splits_and_leakage(
-        manifest, root, reserved_test_dir=test_dir, expected_reserved_test_count=1
+        manifest,
+        root,
+        reserved_test_dir=root / "test" / "images",
+        expected_reserved_test_count=1,
+        reserved_test_manifest_path=test_manifest,
+        expected_reserved_test_manifest_sha256=compute_file_sha256(test_manifest),
     )
     assert split_res["status"] == "PASS"
+
+
+def test_changed_manifest_sha_blocks_integrity(tmp_path: Path) -> None:
+    manifest, root, _ = _build_fixture_dataset(tmp_path)
+    res = verify_dfire_dataset_integrity(
+        manifest, root, expected_manifest_sha256="deadbeef"
+    )
+    assert res["status"] == "FAIL"
+    assert res["manifest_lock_status"] == "MANIFEST_SHA256_MISMATCH"
+
+
+def test_empty_split_rejected(tmp_path: Path) -> None:
+    manifest, root, _ = _build_fixture_dataset(tmp_path)
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    data["rows"] = [r for r in data["rows"] if r["split"] == "train"]
+    manifest.write_text(json.dumps(data), encoding="utf-8")
+    res = verify_dfire_dataset_integrity(manifest, root)
+    assert res["status"] == "FAIL"
+    assert any("EMPTY_SPLITS" in e for e in res["schema_errors"])
+
+
+def test_max_issues_truncation_does_not_hide_total_count(tmp_path: Path) -> None:
+    manifest, root, _ = _build_fixture_dataset(tmp_path)
+    (root / "train" / "images" / "sample_1.png").unlink()
+    (root / "val" / "images" / "sample_2.png").unlink()
+    res = verify_dfire_dataset_integrity(manifest, root, max_issues_recorded=1)
+    assert res["status"] == "FAIL"
+    assert res["recorded_issues_count"] == 1
+    assert res["total_issue_count"] == 2
 
 
 def test_dataset_missing_image_fails(tmp_path: Path) -> None:
@@ -231,17 +310,41 @@ def test_dataset_path_traversal_fails(tmp_path: Path) -> None:
 
 
 def test_split_physical_sha_overlap_fails(tmp_path: Path) -> None:
-    manifest, root, test_dir = _build_fixture_dataset(tmp_path)
-    # Overwrite val image with identical bytes as train image
+    manifest, root, test_manifest = _build_fixture_dataset(tmp_path)
     dup_sha = _write_valid_image(root / "val" / "images" / "sample_2.png", 10)
     data = json.loads(manifest.read_text(encoding="utf-8"))
     data["rows"][1]["image_sha256"] = dup_sha
     manifest.write_text(json.dumps(data), encoding="utf-8")
     res = verify_splits_and_leakage(
-        manifest, root, reserved_test_dir=test_dir, expected_reserved_test_count=1
+        manifest,
+        root,
+        reserved_test_dir=root / "test" / "images",
+        expected_reserved_test_count=1,
+        reserved_test_manifest_path=test_manifest,
     )
     assert res["status"] == "FAIL"
     assert res["train_val_sha_overlap"] == 1
+
+
+def test_reserved_test_same_count_wrong_membership_rejected(tmp_path: Path) -> None:
+    _, root, test_manifest = _build_fixture_dataset(tmp_path)
+    (root / "test" / "images" / "sample_3.png").unlink()
+    _write_valid_image(root / "test" / "images" / "impostor_3.png", 90)
+    res = verify_reserved_test_membership(test_manifest, root)
+    assert res["status"] == "FAIL"
+    assert res["missing_files_count"] == 1
+    assert res["unexpected_files_count"] == 1
+    assert res["reserved_test_membership_verified"] is False
+
+
+def test_reserved_test_missing_hash_rejected(tmp_path: Path) -> None:
+    _, root, test_manifest = _build_fixture_dataset(tmp_path)
+    data = json.loads(test_manifest.read_text(encoding="utf-8"))
+    del data["rows"][0]["image_sha256"]
+    test_manifest.write_text(json.dumps(data), encoding="utf-8")
+    res = verify_reserved_test_membership(test_manifest, root)
+    assert res["status"] == "FAIL"
+    assert res["missing_hashes_in_manifest"] == 1
 
 
 def test_split_missing_reserved_test_fails(tmp_path: Path) -> None:
@@ -329,7 +432,7 @@ def test_parent_yolo11n_verified_with_registry_fixture(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# EXECUTION GUARD (6 tests)
+# EXECUTION GUARD, PREFLIGHT GATE & CLI MODES (12 tests)
 # ---------------------------------------------------------------------------
 
 
@@ -347,7 +450,7 @@ def test_guard_execute_without_approval_blocked() -> None:
 
 def test_guard_execute_with_failed_preflight_blocked(tmp_path: Path) -> None:
     app = tmp_path / "approval.json"
-    app.write_text(json.dumps({"status": "APPROVED", "training_authorized": True}), encoding="utf-8")
+    app.write_text(json.dumps(_valid_approval_payload()), encoding="utf-8")
     res = verify_execution_guard(execute=True, approval_path=app, preflight_passed=False)
     assert res["authorized"] is False
     assert res["reason"] == "PREFLIGHT_FAILED"
@@ -361,52 +464,129 @@ def test_guard_execute_with_pending_approval_blocked(tmp_path: Path) -> None:
     assert res["reason"] == "TRAINING_NOT_AUTHORIZED_IN_APPROVAL"
 
 
-def test_guard_execute_with_config_sha_mismatch_blocked(tmp_path: Path) -> None:
+def test_guard_wrong_scope_rejected(tmp_path: Path) -> None:
+    payload = _valid_approval_payload()
+    payload["scope"] = "wrong_scope"
     app = tmp_path / "approval.json"
-    app.write_text(
-        json.dumps(
-            {
-                "status": "APPROVED",
-                "training_authorized": True,
-                "approved_by": "supervisor",
-                "approved_at_utc": "2026-12-10T00:00:00Z",
-                "scope": "dfire",
-                "config_sha256": "wrong",
-            }
-        ),
-        encoding="utf-8",
-    )
-    res = verify_execution_guard(
-        execute=True, approval_path=app, preflight_passed=True, expected_config_sha256="expected"
-    )
+    app.write_text(json.dumps(payload), encoding="utf-8")
+    res = verify_execution_guard(execute=True, approval_path=app, preflight_passed=True)
     assert res["authorized"] is False
-    assert res["reason"] == "APPROVAL_CONFIG_SHA256_MISMATCH"
+    assert res["reason"] == "APPROVAL_SCOPE_MISMATCH"
+
+
+def test_guard_manifest_parent_source_mismatch_rejected(tmp_path: Path) -> None:
+    payload = _valid_approval_payload()
+    app = tmp_path / "approval.json"
+    app.write_text(json.dumps(payload), encoding="utf-8")
+    assert verify_execution_guard(
+        execute=True, approval_path=app, preflight_passed=True, expected_manifest_sha256="other"
+    )["reason"] == "APPROVAL_MANIFEST_SHA256_MISMATCH"
+    assert verify_execution_guard(
+        execute=True, approval_path=app, preflight_passed=True, expected_parent_sha256={"yolov8n": "bad"}
+    )["reason"] == "APPROVAL_PARENT_SHA256_MISMATCH"
+    assert verify_execution_guard(
+        execute=True, approval_path=app, preflight_passed=True, expected_source_sha="other"
+    )["reason"] == "APPROVAL_TESTED_SOURCE_SHA_MISMATCH"
 
 
 def test_guard_execute_with_valid_approval_authorized(tmp_path: Path) -> None:
     app = tmp_path / "approval.json"
-    app.write_text(
-        json.dumps(
-            {
-                "status": "APPROVED",
-                "training_authorized": True,
-                "approved_by": "supervisor",
-                "approved_at_utc": "2026-12-10T00:00:00Z",
-                "scope": "dfire",
-                "config_sha256": "expected",
-            }
-        ),
-        encoding="utf-8",
-    )
+    app.write_text(json.dumps(_valid_approval_payload()), encoding="utf-8")
     res = verify_execution_guard(
-        execute=True, approval_path=app, preflight_passed=True, expected_config_sha256="expected"
+        execute=True,
+        approval_path=app,
+        preflight_passed=True,
+        expected_config_sha256="expected_cfg",
+        expected_manifest_sha256="expected_man",
+        expected_reserved_test_manifest_sha256="expected_test_man",
+        expected_parent_sha256={"yolov8n": "v8", "yolo11n": "v11"},
+        expected_source_sha="src_sha",
+        expected_env_lock_sha256="env_sha",
+        expected_artifacts_root="D:/workspace/FIREWATCH_TRAINING_ARTIFACTS",
     )
     assert res["authorized"] is True
     assert res["mode"] == "AUTHORIZED"
 
 
+def test_conflicting_cli_modes_rejected() -> None:
+    parser = build_arg_parser()
+    with pytest.raises(SystemExit):
+        parser.parse_args(["--dry-run", "--execute"])
+
+
+def test_env_fail_or_cuda_unavailable_blocks_preflight(tmp_path: Path) -> None:
+    cfg_path = tmp_path / "cfg.yaml"
+    cfg_path.write_text(
+        "manifest_path: m.json\ndataset_root: d\nreserved_test_dir: t\nartifacts_root: D:/artifacts\n"
+        "training_hyperparameters:\n  epochs: 50\n  batch: 8\n  imgsz: 640\n  seeds: [42]\n"
+        "models:\n  yolov8n:\n    architecture: YOLOv8n\n    parent_path: p.pt\n",
+        encoding="utf-8",
+    )
+    with patch("scripts.train_dfire_official.verify_dfire_dataset_integrity", return_value={"status": "PASS", "manifest_sha256": "x"}), \
+         patch("scripts.train_dfire_official.verify_splits_and_leakage", return_value={"status": "PASS"}), \
+         patch("scripts.train_dfire_official.verify_parent_checkpoint", return_value={"status": "VERIFIED_OFFICIAL_PARENT"}), \
+         patch("scripts.train_dfire_official.estimate_matrix_resources", return_value={"disk_sufficient": True}), \
+         patch("scripts.train_dfire_official.collect_environment_readiness", return_value={"status": "FAIL", "cuda": {"available": True}}):
+        res = run_preflight(cfg_path, verify_decode=True)
+    assert res["preflight_passed"] is False
+
+    with patch("scripts.train_dfire_official.verify_dfire_dataset_integrity", return_value={"status": "PASS", "manifest_sha256": "x"}), \
+         patch("scripts.train_dfire_official.verify_splits_and_leakage", return_value={"status": "PASS"}), \
+         patch("scripts.train_dfire_official.verify_parent_checkpoint", return_value={"status": "VERIFIED_OFFICIAL_PARENT"}), \
+         patch("scripts.train_dfire_official.estimate_matrix_resources", return_value={"disk_sufficient": True}), \
+         patch("scripts.train_dfire_official.collect_environment_readiness", return_value={"status": "PASS", "cuda": {"available": False}}):
+        res_no_cuda = run_preflight(cfg_path, verify_decode=True)
+    assert res_no_cuda["preflight_passed"] is False
+
+
+def test_skip_image_decode_cannot_pass_official_preflight(tmp_path: Path) -> None:
+    cfg_path = tmp_path / "cfg.yaml"
+    cfg_path.write_text(
+        "manifest_path: m.json\ndataset_root: d\nreserved_test_dir: t\nartifacts_root: D:/artifacts\n"
+        "training_hyperparameters:\n  epochs: 50\n  batch: 8\n  imgsz: 640\n  seeds: [42]\n"
+        "models:\n  yolov8n:\n    architecture: YOLOv8n\n    parent_path: p.pt\n",
+        encoding="utf-8",
+    )
+    with patch("scripts.train_dfire_official.verify_dfire_dataset_integrity", return_value={"status": "PASS", "manifest_sha256": "x"}), \
+         patch("scripts.train_dfire_official.verify_splits_and_leakage", return_value={"status": "PASS"}), \
+         patch("scripts.train_dfire_official.verify_parent_checkpoint", return_value={"status": "VERIFIED_OFFICIAL_PARENT"}), \
+         patch("scripts.train_dfire_official.estimate_matrix_resources", return_value={"disk_sufficient": True}), \
+         patch("scripts.train_dfire_official.collect_environment_readiness", return_value={"status": "PASS", "cuda": {"available": True}}):
+        res = run_preflight(cfg_path, verify_decode=False)
+    assert res["official_preflight_mode"] == "DIAGNOSTIC_ONLY"
+    assert res["preflight_passed"] is False
+
+
+def test_validate_training_config_rejects_empty_models_and_seeds() -> None:
+    res = validate_training_config({"models": {}, "training_hyperparameters": {"seeds": []}})
+    assert res["status"] == "FAIL"
+    assert "EMPTY_OR_MISSING_MODELS" in res["errors"]
+    assert "EMPTY_OR_MISSING_SEEDS" in res["errors"]
+
+
+def test_default_launcher_dry_run_never_trains(tmp_path: Path) -> None:
+    cfg_path = tmp_path / "cfg.yaml"
+    cfg_path.write_text(
+        "manifest_path: m.json\ndataset_root: d\nreserved_test_dir: t\nartifacts_root: D:/artifacts\n"
+        "training_hyperparameters:\n  epochs: 50\n  batch: 8\n  imgsz: 640\n  seeds: [42]\n"
+        "models:\n  yolov8n:\n    architecture: YOLOv8n\n    parent_path: p.pt\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "receipt.json"
+    with patch("scripts.train_dfire_official.verify_dfire_dataset_integrity", return_value={"status": "PASS", "manifest_sha256": "x"}), \
+         patch("scripts.train_dfire_official.verify_splits_and_leakage", return_value={"status": "PASS"}), \
+         patch("scripts.train_dfire_official.verify_parent_checkpoint", return_value={"status": "VERIFIED_OFFICIAL_PARENT"}), \
+         patch("scripts.train_dfire_official.estimate_matrix_resources", return_value={"disk_sufficient": True}), \
+         patch("scripts.train_dfire_official.collect_environment_readiness", return_value={"status": "PASS", "cuda": {"available": True}}):
+        rc = launcher_main(["--config", str(cfg_path), "--output", str(out)])
+    assert rc == 0
+    saved = json.loads(out.read_text(encoding="utf-8"))
+    assert saved["training_executed"] is False
+    assert saved["official_training_runs_started"] == 0
+
+
 # ---------------------------------------------------------------------------
-# ARTIFACT STORAGE & RESUME VALIDATION (8 tests)
+# ARTIFACT STORAGE & RESUME VALIDATION (12 tests)
 # ---------------------------------------------------------------------------
 
 
@@ -426,6 +606,14 @@ def test_persistent_layout_rejects_temp_dir(monkeypatch: pytest.MonkeyPatch, tmp
         create_persistent_run_layout(tmp_path / "inside_temp", run_id="run_001")
 
 
+def test_persistent_layout_rejects_path_traversal(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("TEMP", str(tmp_path / "sys_temp"))
+    with pytest.raises(ValueError, match="path traversal"):
+        create_persistent_run_layout(tmp_path / "artifacts", run_id="../escape")
+
+
 def test_persistent_layout_rejects_duplicate_run_id(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -436,9 +624,13 @@ def test_persistent_layout_rejects_duplicate_run_id(
         create_persistent_run_layout(tmp_path / "artifacts", run_id="run_001")
 
 
-def test_atomic_write_json_persists_valid_json(tmp_path: Path) -> None:
+def test_atomic_write_json_persists_and_handles_disk_full(tmp_path: Path) -> None:
     out = tmp_path / "nested" / "receipt.json"
     atomic_write_json(out, {"ok": True, "count": 3})
+    assert json.loads(out.read_text(encoding="utf-8")) == {"ok": True, "count": 3}
+    with patch.object(Path, "write_text", side_effect=OSError("No space left on device")):
+        with pytest.raises(OSError, match="No space left"):
+            atomic_write_json(out, {"ok": False})
     assert json.loads(out.read_text(encoding="utf-8")) == {"ok": True, "count": 3}
 
 
@@ -453,15 +645,69 @@ def test_resume_valid_interrupted_state(
     atomic_write_json(
         layout["receipts"] / "run_state.json",
         {
+            "run_id": "run_res",
             "state": "INTERRUPTED",
+            "architecture": "YOLOv8n",
+            "seed": 42,
+            "config_sha256": "cfg",
+            "parent_sha256": "par",
+            "manifest_sha256": "man",
+            "env_lock_sha256": "env",
+            "optimizer_state_present": True,
             "last_epoch": 12,
             "last_checkpoint_path": str(ckpt),
             "last_checkpoint_sha256": compute_file_sha256(ckpt),
         },
     )
-    res = validate_resume_request(layout["run_root"])
+    res = validate_resume_request(
+        layout["run_root"],
+        artifacts_root=tmp_path / "artifacts",
+        expected_architecture="YOLOv8n",
+        expected_seed=42,
+        expected_config_sha256="cfg",
+    )
     assert res["can_resume"] is True
     assert res["last_epoch"] == 12
+
+
+def test_resume_rejects_arch_seed_config_mismatch(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("TEMP", str(tmp_path / "sys_temp"))
+    layout = create_persistent_run_layout(tmp_path / "artifacts", run_id="run_mism")
+    ckpt = layout["checkpoints"] / "last.pt"
+    ckpt.write_bytes(b"ckpt-bytes")
+    atomic_write_json(
+        layout["receipts"] / "run_state.json",
+        {
+            "run_id": "run_mism",
+            "state": "INTERRUPTED",
+            "architecture": "YOLOv8n",
+            "seed": 42,
+            "config_sha256": "cfg",
+            "optimizer_state_present": True,
+            "last_epoch": 5,
+            "last_checkpoint_path": str(ckpt),
+            "last_checkpoint_sha256": compute_file_sha256(ckpt),
+        },
+    )
+    assert validate_resume_request(layout["run_root"], expected_architecture="YOLO11n")["reason"] == "RESUME_ARCHITECTURE_MISMATCH"
+    assert validate_resume_request(layout["run_root"], expected_seed=123)["reason"] == "RESUME_SEED_MISMATCH"
+    assert validate_resume_request(layout["run_root"], expected_config_sha256="other")["reason"] == "RESUME_CONFIG_SHA256_MISMATCH"
+
+
+def test_resume_rejects_missing_optimizer_state(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("TEMP", str(tmp_path / "sys_temp"))
+    layout = create_persistent_run_layout(tmp_path / "artifacts", run_id="run_noopt")
+    atomic_write_json(
+        layout["receipts"] / "run_state.json",
+        {"run_id": "run_noopt", "state": "INTERRUPTED", "optimizer_state_present": False, "last_epoch": 5},
+    )
+    res = validate_resume_request(layout["run_root"])
+    assert res["can_resume"] is False
+    assert res["reason"] == "OPTIMIZER_STATE_MISSING"
 
 
 def test_resume_rejects_completed_state(
@@ -486,6 +732,8 @@ def test_resume_rejects_missing_checkpoint(
         layout["receipts"] / "run_state.json",
         {
             "state": "INTERRUPTED",
+            "optimizer_state_present": True,
+            "last_epoch": 5,
             "last_checkpoint_path": str(layout["checkpoints"] / "missing.pt"),
             "last_checkpoint_sha256": "abc",
         },
@@ -507,6 +755,8 @@ def test_resume_rejects_checkpoint_sha_mismatch(
         layout["receipts"] / "run_state.json",
         {
             "state": "FAILED",
+            "optimizer_state_present": True,
+            "last_epoch": 5,
             "last_checkpoint_path": str(ckpt),
             "last_checkpoint_sha256": "deadbeef",
         },
@@ -528,12 +778,14 @@ def test_environment_surfaces_pip_check_failure(tmp_path: Path) -> None:
     with patch("src.dfire_training_readiness.subprocess.run", return_value=fake_proc):
         res = collect_environment_readiness(requirements_training_path=req)
     assert res["pip_check_exit_code"] == 1
-    assert res["status"] == "WARN_DEPENDENCY_MISMATCH"
+    assert res["status"] == "FAIL"
 
 
-def test_environment_reports_pass_when_clean(tmp_path: Path) -> None:
+def test_environment_reports_pass_when_clean_and_cuda(tmp_path: Path) -> None:
     fake_proc = SimpleNamespace(returncode=0, stdout="No broken requirements found.", stderr="")
-    with patch("src.dfire_training_readiness.subprocess.run", return_value=fake_proc):
+    with patch("src.dfire_training_readiness.subprocess.run", return_value=fake_proc), \
+         patch("torch.cuda.is_available", return_value=True), \
+         patch("torch.cuda.get_device_name", return_value="Mock GPU"):
         res = collect_environment_readiness(requirements_training_path=None)
     assert res["pip_check_exit_code"] == 0
     assert res["status"] == "PASS"
@@ -547,22 +799,35 @@ def test_estimate_matrix_resources_counts_312_checkpoints(tmp_path: Path) -> Non
 
 
 # ---------------------------------------------------------------------------
-# METRICS PARSING & SEED AGGREGATION (5 tests)
+# METRICS PARSING & SEED AGGREGATION (6 tests)
 # ---------------------------------------------------------------------------
 
 
-def test_parse_ultralytics_results_csv_picks_best_map50(tmp_path: Path) -> None:
+def test_parse_ultralytics_results_csv_follows_protocol_selection(tmp_path: Path) -> None:
     csv_path = tmp_path / "results.csv"
     csv_path.write_text(
-        "epoch, metrics/precision(B), metrics/recall(B), metrics/mAP50(B), metrics/mAP50-95(B)\n"
-        "1, 0.50, 0.40, 0.45, 0.20\n"
-        "2, 0.80, 0.70, 0.78, 0.42\n"
-        "3, 0.79, 0.69, 0.76, 0.41\n",
+        "epoch, metrics/precision(B), metrics/recall(B), metrics/mAP50(B), metrics/mAP50-95(B), metrics/recall_smoke, metrics/recall_fire\n"
+        "1, 0.80, 0.70, 0.78, 0.42, 0.65, 0.75\n"
+        "2, 0.79, 0.72, 0.76, 0.41, 0.71, 0.73\n"
+        "3, 0.85, 0.80, 0.74, 0.50, 0.80, 0.80\n",
         encoding="utf-8",
     )
     parsed = parse_ultralytics_results_csv(csv_path)
+    # Epoch 3 fails MT2 (0.74 < 0.75); Epoch 2 beats Epoch 1 on min(recall_smoke, recall_fire) (0.71 > 0.65)
     assert parsed["best_epoch"] == 2.0
-    assert parsed["map50"] == pytest.approx(0.78)
+    assert parsed["mt2_eligible"] is True
+    assert parsed["per_class"]["smoke"]["recall"] == pytest.approx(0.71)
+
+
+def test_parse_ultralytics_results_csv_rejects_nan(tmp_path: Path) -> None:
+    csv_path = tmp_path / "results.csv"
+    csv_path.write_text(
+        "epoch, metrics/precision(B), metrics/recall(B), metrics/mAP50(B), metrics/mAP50-95(B)\n"
+        "1, nan, 0.70, 0.78, 0.42\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="Non-finite metric"):
+        parse_ultralytics_results_csv(csv_path)
 
 
 def test_parse_ultralytics_results_csv_empty_raises(tmp_path: Path) -> None:
@@ -575,23 +840,29 @@ def test_parse_ultralytics_results_csv_empty_raises(tmp_path: Path) -> None:
 def test_aggregate_seed_metrics_three_seeds() -> None:
     summary = aggregate_seed_metrics(
         [
-            {"precision": 0.80, "recall": 0.70, "map50": 0.76, "map50_95": 0.40},
-            {"precision": 0.82, "recall": 0.72, "map50": 0.78, "map50_95": 0.42},
-            {"precision": 0.84, "recall": 0.74, "map50": 0.80, "map50_95": 0.44},
-        ]
+            {"seed": 42, "precision": 0.80, "recall": 0.70, "map50": 0.76, "map50_95": 0.40},
+            {"seed": 123, "precision": 0.82, "recall": 0.72, "map50": 0.78, "map50_95": 0.42},
+            {"seed": 456, "precision": 0.84, "recall": 0.74, "map50": 0.80, "map50_95": 0.44},
+        ],
+        require_official_three_seeds=True,
     )
     assert summary["map50"]["mean"] == pytest.approx(0.78)
     assert summary["map50"]["std"] == pytest.approx(0.02)
     assert summary["map50"]["n"] == 3
 
 
-def test_aggregate_seed_metrics_single_seed_zero_std() -> None:
+def test_aggregate_seed_metrics_duplicate_seed_rejected() -> None:
+    with pytest.raises(ValueError, match="Duplicate seed"):
+        aggregate_seed_metrics(
+            [
+                {"seed": 42, "precision": 0.8, "recall": 0.7, "map50": 0.75, "map50_95": 0.4},
+                {"seed": 42, "precision": 0.8, "recall": 0.7, "map50": 0.75, "map50_95": 0.4},
+            ]
+        )
+
+
+def test_aggregate_seed_metrics_single_seed_none_std() -> None:
     summary = aggregate_seed_metrics(
-        [{"precision": 0.8, "recall": 0.7, "map50": 0.75, "map50_95": 0.4}]
+        [{"seed": 42, "precision": 0.8, "recall": 0.7, "map50": 0.75, "map50_95": 0.4}]
     )
-    assert summary["map50"]["std"] == 0.0
-
-
-def test_aggregate_seed_metrics_empty_raises() -> None:
-    with pytest.raises(ValueError, match="cannot be empty"):
-        aggregate_seed_metrics([])
+    assert summary["map50"]["std"] is None

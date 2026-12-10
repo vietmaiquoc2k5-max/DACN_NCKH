@@ -1,12 +1,21 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "status": "PENDING",
   "training_authorized": false,
   "approved_by": null,
   "approved_at_utc": null,
+  "human_approval_ref": null,
   "scope": "dfire_6_run_official_baseline_matrix",
   "config_path": "configs/training/dfire_baseline.yaml",
   "config_sha256": null,
+  "manifest_sha256": "8ff32812724981b59d0f37d9d65a6260531eb3ed2c9c646a8046d1df2a0c6bc6",
+  "reserved_test_manifest_sha256": "9bf5583612902a340f2bd587a41d1994473d4f7f60687149b943146f992bda65",
+  "parent_sha256": {
+    "yolov8n": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+    "yolo11n": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1"
+  },
+  "tested_source_sha": null,
+  "env_lock_sha256": "2b630827974553f29b0d338c0791893ecc58e15b8695557cecd35189746a58e5",
+  "artifacts_root": "D:/workspace/FIREWATCH_TRAINING_ARTIFACTS",
   "notes": "Human authorization required before --execute can be unlocked."
 }
-

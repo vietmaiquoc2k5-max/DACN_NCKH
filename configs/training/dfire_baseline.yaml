@@ -1,30 +1,75 @@
-# FireWatch D-Fire Official Baseline Training Configuration (LOCKED)
+# FireWatch D-Fire Official Baseline Training Configuration (LOCKED V1.1)
 # TRAINING_AUTHORIZED = FALSE until human approval JSON is signed and validated.
 
-schema_version: "1.0.0"
+schema_version: "1.1.0"
 cohort: "dfire_clean_v1"
 manifest_path: "handoff/week5/manifests/clean_dfire_manifest.json"
 expected_manifest_sha256: "8ff32812724981b59d0f37d9d65a6260531eb3ed2c9c646a8046d1df2a0c6bc6"
-dataset_root: "D:/workspace/DACN_NCKH/datasets/dfire_author_linked_kaggle_v1/data"
-reserved_test_dir: "D:/workspace/DACN_NCKH/datasets/dfire_author_linked_kaggle_v1/data/test/images"
+reserved_test_manifest_path: "handoff/week5/manifests/dfire_reserved_test_manifest.json"
+expected_reserved_test_manifest_sha256: "9bf5583612902a340f2bd587a41d1994473d4f7f60687149b943146f992bda65"
+dataset_root: "${FIREWATCH_DFIRE_ROOT:-D:/workspace/DACN_NCKH/datasets/dfire_author_linked_kaggle_v1/data}"
+reserved_test_dir: "${FIREWATCH_DFIRE_ROOT:-D:/workspace/DACN_NCKH/datasets/dfire_author_linked_kaggle_v1/data}/test/images"
 expected_reserved_test_count: 4306
-artifacts_root: "D:/workspace/FIREWATCH_TRAINING_ARTIFACTS"
+artifacts_root: "${FIREWATCH_ARTIFACTS_ROOT:-D:/workspace/FIREWATCH_TRAINING_ARTIFACTS}"
+env_lock_path: "configs/training/training_env_lock.txt"
 
 training_hyperparameters:
   epochs: 50
   batch: 8
   imgsz: 640
+  workers: 0
+  device: 0
   optimizer: "SGD"
+  lr0: 0.01
+  lrf: 0.01
+  momentum: 0.937
+  weight_decay: 0.0005
+  warmup_epochs: 3
+  cos_lr: false
   amp: true
-  device: "cuda"
-  resume: false
+  deterministic: true
+  rect: false
+  cache: false
+  fraction: 1.0
+  patience: 51
   save_period: 1
+  exist_ok: false
+  resume: false
   seeds: [42, 123, 456]
+
+augmentation:
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  degrees: 10.0
+  translate: 0.1
+  scale: 0.5
+  fliplr: 0.5
+  flipud: 0.0
+  mosaic: 1.0
+  close_mosaic: 10
+  mixup: 0.0
+  copy_paste: 0.0
+
+selection_policy:
+  mt2_map50_threshold: 0.75
+  eval_imgsz: 640
+  eval_conf: 0.35
+  eval_nms_iou: 0.45
+  eval_match_iou: 0.50
+  ranking_order:
+    - "mt2_eligible_desc"
+    - "min_class_recall_desc"
+    - "map50_95_desc"
+    - "min_class_precision_desc"
+    - "epoch_asc"
+  tie_break_architecture: "yolov8n"
+  tie_break_seed: "smallest"
 
 models:
   yolov8n:
     architecture: "YOLOv8n"
-    parent_path: "D:/workspace/DACN_NCKH_opt_v2/yolov8n.pt"
+    parent_path: "${FIREWATCH_PARENTS_DIR:-D:/workspace/FIREWATCH_TRAINING_ARTIFACTS/parents}/yolov8n.pt"
     official_release_tag: "v8.3.0"
     asset_url: "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt"
     source_repository: "https://github.com/ultralytics/ultralytics"
@@ -33,7 +78,7 @@ models:
     expected_sha256: "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36"
   yolo11n:
     architecture: "YOLO11n"
-    parent_path: "C:/Users/thien/AppData/Local/Temp/fw_parents/yolo11n.pt"
+    parent_path: "${FIREWATCH_PARENTS_DIR:-D:/workspace/FIREWATCH_TRAINING_ARTIFACTS/parents}/yolo11n.pt"
     official_release_tag: "v8.3.0"
     asset_url: "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt"
     source_repository: "https://github.com/ultralytics/ultralytics"
@@ -46,4 +91,3 @@ scientific_constraints:
   allow_best_pt_as_parent: false
   overwrite_serving_best_pt: false
   open_scientific_gate: false
-

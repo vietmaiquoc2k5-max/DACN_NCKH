@@ -1,9 +1,10 @@
-"""Hardened D-Fire training readiness, preflight, and artifact management.
+"""Hardened D-Fire training readiness, preflight, and artifact management (V1.1).
 
-Implements fail-closed dataset integrity verification, split/leakage
-checks, official parent checkpoint provenance validation, persistent run
-storage layout, execution-guard enforcement, resource estimation, resume
-state validation, and seed-metric aggregation.
+Implements fail-closed dataset integrity verification, manifest SHA lock,
+Reserved Test membership verification, split/leakage & near-duplicate
+screening, official parent checkpoint provenance validation, persistent run
+storage layout, fail-closed execution guard, resource estimation, resume
+state validation, and protocol-compliant seed-metric aggregation.
 
 NOTE: This module never invokes ``model.train()``, ``yolo train``,
 ``.backward()``, or ``optimizer.step()``.
@@ -21,13 +22,13 @@ import shutil
 import subprocess
 import sys
 import uuid
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 import cv2
-import yaml
+import numpy as np
 
 LEGACY_DEMO_CHECKPOINT_SHA256 = (
     "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f"
@@ -35,9 +36,13 @@ LEGACY_DEMO_CHECKPOINT_SHA256 = (
 EXPECTED_MANIFEST_SHA256 = (
     "8ff32812724981b59d0f37d9d65a6260531eb3ed2c9c646a8046d1df2a0c6bc6"
 )
-DEFAULT_ARTIFACTS_ROOT = Path(r"D:\workspace\FIREWATCH_TRAINING_ARTIFACTS")
+EXPECTED_APPROVAL_SCOPE = "dfire_6_run_official_baseline_matrix"
+DEFAULT_ARTIFACTS_ROOT = Path(
+    os.environ.get("FIREWATCH_ARTIFACTS_ROOT", r"D:\workspace\FIREWATCH_TRAINING_ARTIFACTS")
+)
 MANIFEST_PREFIX = "datasets/dfire_author_linked_kaggle_v1/data/"
 VALID_CLASS_IDS = frozenset({0, 1})  # 0=smoke, 1=fire
+VALID_SPLITS = frozenset({"train", "val"})
 
 RUN_STATES = (
     "INITIALIZED",
@@ -103,13 +108,22 @@ def compute_file_sha256(path: Path, chunk_size: int = 1024 * 1024) -> str:
 
 
 def atomic_write_json(path: Path, payload: Any) -> None:
-    """Write JSON atomically via temporary file and os.replace."""
+    """Write JSON atomically via unique temporary file and os.replace."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = path.with_suffix(path.suffix + f".tmp.{os.getpid()}")
-    tmp_path.write_text(
-        json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8"
+    tmp_path = path.with_suffix(
+        f"{path.suffix}.tmp.{os.getpid()}.{uuid.uuid4().hex[:8]}"
     )
-    os.replace(tmp_path, path)
+    try:
+        tmp_path.write_text(
+            json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+        os.replace(tmp_path, path)
+    finally:
+        if tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
 
 
 def _resolve_under_root(root: Path, rel_path: str) -> Path | None:
@@ -124,6 +138,27 @@ def _resolve_under_root(root: Path, rel_path: str) -> Path | None:
     except ValueError:
         return None
     return candidate
+
+
+def _validate_run_id(run_id: str) -> None:
+    """Reject empty or path-traversal run IDs."""
+    if not run_id or not run_id.strip():
+        raise ValueError("run_id cannot be empty")
+    if ".." in run_id or "/" in run_id or "\\" in run_id or ":" in run_id:
+        raise ValueError(f"Unsafe run_id rejected (path traversal risk): {run_id}")
+
+
+def _compute_dhash(image_path: Path) -> int | None:
+    """Compute 64-bit difference hash (dHash) for near-duplicate screening."""
+    img = cv2.imread(str(image_path), cv2.IMREAD_GRAYSCALE)
+    if img is None or img.size == 0:
+        return None
+    resized = cv2.resize(img, (9, 8), interpolation=cv2.INTER_AREA)
+    diff = resized[:, 1:] > resized[:, :-1]
+    bits = 0
+    for val in diff.flatten():
+        bits = (bits << 1) | int(bool(val))
+    return bits
 
 
 def _validate_yolo_label_file(
@@ -177,29 +212,112 @@ def _validate_yolo_label_file(
     return True, None, len(lines)
 
 
+def validate_training_config(
+    config: Mapping[str, Any],
+    artifacts_root: Path | None = None,
+) -> dict[str, Any]:
+    """Validate training configuration schema, types, and protocol ranges (Tasks 2 & 9)."""
+    errors: list[str] = []
+    hp = config.get("training_hyperparameters")
+    if not isinstance(hp, Mapping):
+        errors.append("MISSING_TRAINING_HYPERPARAMETERS")
+        hp = {}
+
+    models = config.get("models")
+    if not isinstance(models, Mapping) or len(models) == 0:
+        errors.append("EMPTY_OR_MISSING_MODELS")
+
+    seeds = hp.get("seeds")
+    if not isinstance(seeds, list) or len(seeds) == 0:
+        errors.append("EMPTY_OR_MISSING_SEEDS")
+    elif len(set(seeds)) != len(seeds):
+        errors.append("DUPLICATE_SEEDS_IN_CONFIG")
+
+    epochs = hp.get("epochs")
+    if not isinstance(epochs, int) or epochs <= 0:
+        errors.append("INVALID_EPOCHS")
+
+    batch = hp.get("batch")
+    if not isinstance(batch, int) or batch <= 0:
+        errors.append("INVALID_BATCH_SIZE")
+
+    imgsz = hp.get("imgsz")
+    if imgsz not in (320, 416, 640, 832):
+        errors.append(f"INVALID_IMGSZ_{imgsz}")
+
+    fraction = hp.get("fraction", 1.0)
+    if not isinstance(fraction, (int, float)) or not (0.0 < float(fraction) <= 1.0):
+        errors.append("INVALID_FRACTION")
+
+    lr0 = hp.get("lr0", 0.01)
+    if not isinstance(lr0, (int, float)) or float(lr0) <= 0.0:
+        errors.append("INVALID_LR0")
+
+    momentum = hp.get("momentum", 0.937)
+    if not isinstance(momentum, (int, float)) or not (0.0 < float(momentum) < 1.0):
+        errors.append("INVALID_MOMENTUM")
+
+    root_to_check = artifacts_root or Path(str(config.get("artifacts_root", "")))
+    if not str(root_to_check):
+        errors.append("MISSING_ARTIFACTS_ROOT")
+    else:
+        temp_dir = Path(
+            os.environ.get("TEMP", "") or os.environ.get("TMP", "") or "/tmp"
+        ).resolve()
+        try:
+            root_to_check.resolve().relative_to(temp_dir)
+            errors.append("ARTIFACTS_ROOT_INSIDE_TEMP")
+        except ValueError:
+            pass
+
+    return {
+        "status": "PASS" if not errors else "FAIL",
+        "error_count": len(errors),
+        "errors": errors,
+    }
+
+
 def verify_dfire_dataset_integrity(
     manifest_path: Path,
     dataset_root: Path,
     splits: Sequence[str] = ("train", "val"),
     verify_image_decode: bool = True,
     max_issues_recorded: int = 200,
+    expected_manifest_sha256: str | None = None,
 ) -> dict[str, Any]:
-    """Perform fail-closed physical SHA-256 and annotation checks (Task A).
+    """Perform fail-closed physical SHA-256 and manifest-lock checks (Tasks A & 3)."""
+    if not manifest_path.is_file():
+        return {
+            "status": "FAIL",
+            "manifest_path": str(manifest_path),
+            "manifest_lock_status": "MANIFEST_MISSING",
+            "total_issue_count": 1,
+            "issue_count": 1,
+            "issues": [{"source_id": "MANIFEST", "relative_path": str(manifest_path), "split": "all", "reason": "MANIFEST_FILE_MISSING"}],
+        }
 
-    Recomputes physical SHA-256 for every image and label file in the
-    requested splits and compares against the locked manifest hashes.
-    """
     manifest_sha = compute_file_sha256(manifest_path)
+    manifest_lock_ok = True
+    if expected_manifest_sha256 and manifest_sha != expected_manifest_sha256:
+        manifest_lock_ok = False
+
     manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
     rows = manifest_data.get("rows", [])
+    schema_errors: list[str] = []
+    if not isinstance(rows, list) or len(rows) == 0:
+        schema_errors.append("EMPTY_OR_INVALID_MANIFEST_ROWS")
 
     issues: list[dict[str, str]] = []
+    total_issue_count = 0
     split_counts: dict[str, int] = {s: 0 for s in splits}
+    unknown_splits = 0
     missing_label_sha_in_manifest = 0
     checked_rows = 0
     physical_image_hashes: dict[str, dict[str, str]] = {s: {} for s in splits}
 
     def record_issue(source_id: str, rel_path: str, split: str, reason: str) -> None:
+        nonlocal total_issue_count
+        total_issue_count += 1
         if len(issues) < max_issues_recorded:
             issues.append(
                 asdict(
@@ -212,9 +330,15 @@ def verify_dfire_dataset_integrity(
                 )
             )
 
+    if not manifest_lock_ok:
+        record_issue("MANIFEST", str(manifest_path), "all", "MANIFEST_SHA256_MISMATCH")
+
     for row in rows:
         split = str(row.get("split", ""))
         if split not in split_counts:
+            if split not in VALID_SPLITS:
+                unknown_splits += 1
+                record_issue(str(row.get("source_group_id") or "ROW"), str(row.get("image_path", "")), split, f"UNKNOWN_SPLIT_{split}")
             continue
         split_counts[split] += 1
         checked_rows += 1
@@ -276,18 +400,137 @@ def verify_dfire_dataset_integrity(
             record_issue(source_id, lbl_rel, split, lbl_reason or "LABEL_INVALID")
             continue
 
-    passed = checked_rows > 0 and len(issues) == 0 and missing_label_sha_in_manifest == 0
+    empty_splits = [s for s, cnt in split_counts.items() if cnt == 0]
+    if empty_splits:
+        schema_errors.append(f"EMPTY_SPLITS_{','.join(empty_splits)}")
+
+    passed = (
+        manifest_lock_ok
+        and not schema_errors
+        and checked_rows > 0
+        and total_issue_count == 0
+        and missing_label_sha_in_manifest == 0
+        and unknown_splits == 0
+    )
     return {
         "status": "PASS" if passed else "FAIL",
         "manifest_path": str(manifest_path),
         "manifest_sha256": manifest_sha,
+        "manifest_lock_status": "LOCKED_MATCH" if manifest_lock_ok else "MANIFEST_SHA256_MISMATCH",
+        "schema_errors": schema_errors,
         "dataset_root": str(dataset_root),
         "checked_rows": checked_rows,
         "split_counts": split_counts,
-        "issue_count": len(issues),
+        "total_issue_count": total_issue_count,
+        "issue_count": total_issue_count,
+        "recorded_issues_count": len(issues),
         "missing_label_sha_in_manifest": missing_label_sha_in_manifest,
         "issues": issues,
         "physical_image_hashes": physical_image_hashes,
+    }
+
+
+def verify_reserved_test_membership(
+    reserved_test_manifest_path: Path | None,
+    dataset_root: Path,
+    expected_manifest_sha256: str | None = None,
+) -> dict[str, Any]:
+    """Verify Reserved Test exact filename membership and image/label SHA-256 (Task 4)."""
+    if reserved_test_manifest_path is None or not reserved_test_manifest_path.is_file():
+        return {
+            "status": "BLOCKED_TEST_PROVENANCE",
+            "reason": "RESERVED_TEST_MANIFEST_MISSING",
+            "reserved_test_membership_verified": False,
+        }
+
+    manifest_sha = compute_file_sha256(reserved_test_manifest_path)
+    if expected_manifest_sha256 and manifest_sha != expected_manifest_sha256:
+        return {
+            "status": "BLOCKED_TEST_PROVENANCE",
+            "manifest_sha256": manifest_sha,
+            "expected_manifest_sha256": expected_manifest_sha256,
+            "reason": "RESERVED_TEST_MANIFEST_SHA256_MISMATCH",
+            "reserved_test_membership_verified": False,
+        }
+
+    data = json.loads(reserved_test_manifest_path.read_text(encoding="utf-8"))
+    rows = data.get("rows", [])
+    expected_count = int(data.get("expected_count", 0))
+    if not rows or expected_count <= 0 or len(rows) != expected_count:
+        return {
+            "status": "BLOCKED_TEST_PROVENANCE",
+            "manifest_sha256": manifest_sha,
+            "reason": "RESERVED_TEST_MANIFEST_COUNT_INVALID",
+            "reserved_test_membership_verified": False,
+        }
+
+    test_img_dir = dataset_root / "test" / "images"
+    test_lbl_dir = dataset_root / "test" / "labels"
+    if not test_img_dir.is_dir():
+        return {
+            "status": "FAIL",
+            "manifest_sha256": manifest_sha,
+            "reason": "RESERVED_TEST_IMAGES_DIR_MISSING",
+            "reserved_test_membership_verified": False,
+        }
+
+    actual_files = {
+        p.name: p
+        for p in test_img_dir.iterdir()
+        if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png", ".bmp"}
+    }
+    expected_names = {str(r.get("filename", "")) for r in rows}
+    missing_files = sorted(expected_names - set(actual_files.keys()))
+    unexpected_files = sorted(set(actual_files.keys()) - expected_names)
+
+    image_hash_mismatches = 0
+    label_hash_mismatches = 0
+    missing_hashes_in_manifest = 0
+    seen_shas: set[str] = set()
+    duplicate_shas = 0
+
+    for r in rows:
+        fname = str(r.get("filename", ""))
+        exp_img_sha = r.get("image_sha256")
+        exp_lbl_sha = r.get("label_sha256")
+        lbl_name = str(r.get("label_filename", ""))
+        if not exp_img_sha or not exp_lbl_sha:
+            missing_hashes_in_manifest += 1
+            continue
+        ip = actual_files.get(fname)
+        if ip is not None:
+            act_sha = compute_file_sha256(ip)
+            if act_sha in seen_shas:
+                duplicate_shas += 1
+            seen_shas.add(act_sha)
+            if act_sha != exp_img_sha:
+                image_hash_mismatches += 1
+        lp = test_lbl_dir / lbl_name
+        if not lp.is_file() or compute_file_sha256(lp) != exp_lbl_sha:
+            label_hash_mismatches += 1
+
+    passed = (
+        len(missing_files) == 0
+        and len(unexpected_files) == 0
+        and image_hash_mismatches == 0
+        and label_hash_mismatches == 0
+        and missing_hashes_in_manifest == 0
+        and duplicate_shas == 0
+    )
+    return {
+        "status": "PASS" if passed else "FAIL",
+        "manifest_path": str(reserved_test_manifest_path),
+        "manifest_sha256": manifest_sha,
+        "author_list_sha256": data.get("author_list_sha256"),
+        "expected_count": expected_count,
+        "actual_count": len(actual_files),
+        "missing_files_count": len(missing_files),
+        "unexpected_files_count": len(unexpected_files),
+        "image_hash_mismatches": image_hash_mismatches,
+        "label_hash_mismatches": label_hash_mismatches,
+        "missing_hashes_in_manifest": missing_hashes_in_manifest,
+        "duplicate_shas": duplicate_shas,
+        "reserved_test_membership_verified": passed,
     }
 
 
@@ -296,14 +539,19 @@ def verify_splits_and_leakage(
     dataset_root: Path,
     reserved_test_dir: Path | None = None,
     expected_reserved_test_count: int = 4306,
+    reserved_test_manifest_path: Path | None = None,
+    expected_reserved_test_manifest_sha256: str | None = None,
+    screen_near_duplicates: bool = False,
+    dhash_max_distance: int = 2,
 ) -> dict[str, Any]:
-    """Verify split disjointness using physical file SHA-256 and Reserved Test count (Task B)."""
+    """Verify split disjointness, Reserved Test membership, and near-duplicate screening (Tasks B, 4, 5)."""
     manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
     rows = manifest_data.get("rows", [])
 
     split_shas: dict[str, dict[str, list[str]]] = {"train": {}, "val": {}, "test": {}}
     split_sources: dict[str, set[str]] = {"train": set(), "val": set()}
     split_scenes: dict[str, set[str]] = {"train": set(), "val": set()}
+    split_dhashes: dict[str, list[tuple[str, int]]] = {"train": [], "val": []}
     unreadable_files: list[str] = []
 
     for row in rows:
@@ -321,16 +569,37 @@ def verify_splits_and_leakage(
             split_sources[split].add(str(row["source_group_id"]))
         if row.get("scene_group_id"):
             split_scenes[split].add(str(row["scene_group_id"]))
+        if screen_near_duplicates:
+            dh = _compute_dhash(img_path)
+            if dh is not None:
+                split_dhashes[split].append((img_rel, dh))
 
     test_dir = reserved_test_dir or (dataset_root / "test" / "images")
     test_images: list[Path] = []
     if test_dir.is_dir():
         test_images = sorted(
-            p for p in test_dir.iterdir() if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png", ".bmp"}
+            p for p in test_dir.iterdir()
+            if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png", ".bmp"}
         )
     for test_img in test_images:
         sha = compute_file_sha256(test_img)
         split_shas["test"].setdefault(sha, []).append(str(test_img.name))
+
+    if reserved_test_manifest_path is not None:
+        test_membership = verify_reserved_test_membership(
+            reserved_test_manifest_path=reserved_test_manifest_path,
+            dataset_root=dataset_root,
+            expected_manifest_sha256=expected_reserved_test_manifest_sha256,
+        )
+        test_ok = bool(test_membership.get("reserved_test_membership_verified"))
+    else:
+        test_ok = len(test_images) == expected_reserved_test_count and len(test_images) > 0
+        test_membership = {
+            "status": "PASS" if test_ok else "FAIL",
+            "reserved_test_membership_verified": test_ok,
+            "actual_count": len(test_images),
+            "expected_count": expected_reserved_test_count,
+        }
 
     train_set = set(split_shas["train"].keys())
     val_set = set(split_shas["val"].keys())
@@ -342,14 +611,23 @@ def verify_splits_and_leakage(
     source_overlap = sorted(split_sources["train"] & split_sources["val"])
     scene_overlap = sorted(split_scenes["train"] & split_scenes["val"])
 
+    near_dup_candidates: list[dict[str, Any]] = []
+    if screen_near_duplicates:
+        for t_rel, t_dh in split_dhashes["train"]:
+            for v_rel, v_dh in split_dhashes["val"]:
+                dist = (t_dh ^ v_dh).bit_count()
+                if dist <= dhash_max_distance:
+                    near_dup_candidates.append(
+                        {"train_path": t_rel, "val_path": v_rel, "dhash_distance": dist, "status": "PENDING_HUMAN_REVIEW"}
+                    )
+
     intra_dups = {
         s: sum(len(paths) - 1 for paths in sha_map.values() if len(paths) > 1)
         for s, sha_map in split_shas.items()
     }
 
-    test_count_ok = len(test_images) == expected_reserved_test_count and len(test_images) > 0
     passed = (
-        test_count_ok
+        test_ok
         and not unreadable_files
         and not train_val_overlap
         and not train_test_overlap
@@ -364,7 +642,8 @@ def verify_splits_and_leakage(
         "reserved_test_dir": str(test_dir),
         "reserved_test_count": len(test_images),
         "expected_reserved_test_count": expected_reserved_test_count,
-        "reserved_test_membership_verified": test_count_ok,
+        "reserved_test_membership_verified": test_ok,
+        "reserved_test_membership": test_membership,
         "unreadable_file_count": len(unreadable_files),
         "train_val_sha_overlap": len(train_val_overlap),
         "train_test_sha_overlap": len(train_test_overlap),
@@ -372,6 +651,12 @@ def verify_splits_and_leakage(
         "source_group_overlap": len(source_overlap),
         "scene_group_overlap": len(scene_overlap),
         "intra_split_duplicates": intra_dups,
+        "near_duplicate_screening": {
+            "executed": screen_near_duplicates,
+            "pending_human_review_count": len(near_dup_candidates),
+            "candidates": near_dup_candidates[:50],
+            "firesmokelabeler_quarantine_proposal": "175 frames (110 train posVideo7.876* + 65 val testpos03.819*) isolated for future VN/FireSmokeLabeler revision",
+        },
         "provenance_scope": "D-Fire static/linked frames; VN & FireSmokeLabeler excluded from training cohort",
     }
 
@@ -381,7 +666,7 @@ def verify_parent_checkpoint(
     checkpoint_path: Path,
     provenance_registry: Mapping[str, Mapping[str, Any]] = OFFICIAL_PARENT_PROVENANCE,
 ) -> dict[str, Any]:
-    """Verify official parent checkpoint provenance, size, SHA-256, and head contract (Task D)."""
+    """Verify official parent checkpoint provenance, size, SHA-256, and head contract (Tasks D & 7)."""
     key = model_key.lower().strip()
     if key not in provenance_registry:
         return {
@@ -411,9 +696,7 @@ def verify_parent_checkpoint(
             "reason": "FORBIDDEN_LEGACY_BEST_PT_USED_AS_PARENT",
         }
 
-    size_ok = actual_size == int(spec["expected_size_bytes"])
-    sha_ok = actual_sha == str(spec["expected_sha256"])
-    if not size_ok or not sha_ok:
+    if actual_size != int(spec["expected_size_bytes"]) or actual_sha != str(spec["expected_sha256"]):
         return {
             "status": "BLOCKED_PARENT_PROVENANCE",
             "model_key": key,
@@ -445,7 +728,7 @@ def create_persistent_run_layout(
     artifacts_root: Path,
     run_id: str | None = None,
 ) -> dict[str, Path]:
-    """Create persistent run directory layout outside %TEMP% (Task E)."""
+    """Create persistent run directory layout outside %TEMP% (Tasks E & 10)."""
     resolved_root = artifacts_root.resolve()
     temp_dir = Path(os.environ.get("TEMP", "") or os.environ.get("TMP", "") or "/tmp").resolve()
     try:
@@ -456,7 +739,13 @@ def create_persistent_run_layout(
             raise
 
     rid = run_id or f"run_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}_{uuid.uuid4().hex[:8]}"
-    run_root = resolved_root / "runs" / rid
+    _validate_run_id(rid)
+    runs_base = (resolved_root / "runs").resolve()
+    run_root = (runs_base / rid).resolve()
+    try:
+        run_root.relative_to(runs_base)
+    except ValueError as exc:
+        raise ValueError(f"Run root escaped artifacts_root: {run_root}") from exc
     if run_root.exists():
         raise FileExistsError(f"Run directory already exists (no overwrite allowed): {run_root}")
 
@@ -479,8 +768,14 @@ def verify_execution_guard(
     approval_path: Path | None,
     preflight_passed: bool,
     expected_config_sha256: str | None = None,
+    expected_manifest_sha256: str | None = None,
+    expected_reserved_test_manifest_sha256: str | None = None,
+    expected_parent_sha256: Mapping[str, str] | None = None,
+    expected_source_sha: str | None = None,
+    expected_env_lock_sha256: str | None = None,
+    expected_artifacts_root: str | None = None,
 ) -> dict[str, Any]:
-    """Fail-closed training execution guard (Task F)."""
+    """Fail-closed training execution guard with full provenance binding (Task 8)."""
     if not execute:
         return {
             "authorized": False,
@@ -488,79 +783,132 @@ def verify_execution_guard(
             "reason": "EXECUTION_NOT_REQUESTED_DRY_RUN_ONLY",
         }
     if not preflight_passed:
-        return {
-            "authorized": False,
-            "mode": "BLOCKED",
-            "reason": "PREFLIGHT_FAILED",
-        }
+        return {"authorized": False, "mode": "BLOCKED", "reason": "PREFLIGHT_FAILED"}
     if approval_path is None or not approval_path.is_file():
-        return {
-            "authorized": False,
-            "mode": "BLOCKED",
-            "reason": "APPROVAL_FILE_MISSING",
-        }
+        return {"authorized": False, "mode": "BLOCKED", "reason": "APPROVAL_FILE_MISSING"}
 
     try:
         approval = json.loads(approval_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        return {
-            "authorized": False,
-            "mode": "BLOCKED",
-            "reason": f"APPROVAL_FILE_INVALID_JSON: {exc}",
-        }
+        return {"authorized": False, "mode": "BLOCKED", "reason": f"APPROVAL_FILE_INVALID_JSON: {exc}"}
 
     if approval.get("training_authorized") is not True or approval.get("status") != "APPROVED":
-        return {
-            "authorized": False,
-            "mode": "BLOCKED",
-            "reason": "TRAINING_NOT_AUTHORIZED_IN_APPROVAL",
-        }
+        return {"authorized": False, "mode": "BLOCKED", "reason": "TRAINING_NOT_AUTHORIZED_IN_APPROVAL"}
 
-    required_fields = ("approved_by", "approved_at_utc", "scope", "config_sha256")
+    if approval.get("scope") != EXPECTED_APPROVAL_SCOPE:
+        return {"authorized": False, "mode": "BLOCKED", "reason": "APPROVAL_SCOPE_MISMATCH"}
+
+    required_fields = (
+        "approved_by",
+        "approved_at_utc",
+        "human_approval_ref",
+        "config_sha256",
+        "manifest_sha256",
+        "reserved_test_manifest_sha256",
+        "parent_sha256",
+        "tested_source_sha",
+        "env_lock_sha256",
+        "artifacts_root",
+    )
     for field_name in required_fields:
         if not approval.get(field_name):
-            return {
-                "authorized": False,
-                "mode": "BLOCKED",
-                "reason": f"APPROVAL_MISSING_FIELD_{field_name.upper()}",
-            }
+            return {"authorized": False, "mode": "BLOCKED", "reason": f"APPROVAL_MISSING_FIELD_{field_name.upper()}"}
 
-    if expected_config_sha256 and approval.get("config_sha256") != expected_config_sha256:
-        return {
-            "authorized": False,
-            "mode": "BLOCKED",
-            "reason": "APPROVAL_CONFIG_SHA256_MISMATCH",
-        }
+    try:
+        datetime.fromisoformat(str(approval["approved_at_utc"]).replace("Z", "+00:00"))
+    except ValueError:
+        return {"authorized": False, "mode": "BLOCKED", "reason": "APPROVAL_INVALID_TIMESTAMP"}
+
+    checks = [
+        ("CONFIG_SHA256", expected_config_sha256, approval.get("config_sha256")),
+        ("MANIFEST_SHA256", expected_manifest_sha256, approval.get("manifest_sha256")),
+        ("RESERVED_TEST_MANIFEST_SHA256", expected_reserved_test_manifest_sha256, approval.get("reserved_test_manifest_sha256")),
+        ("TESTED_SOURCE_SHA", expected_source_sha, approval.get("tested_source_sha")),
+        ("ENV_LOCK_SHA256", expected_env_lock_sha256, approval.get("env_lock_sha256")),
+        ("ARTIFACTS_ROOT", expected_artifacts_root, approval.get("artifacts_root")),
+    ]
+    for label, exp_val, act_val in checks:
+        if exp_val and str(act_val) != str(exp_val):
+            return {"authorized": False, "mode": "BLOCKED", "reason": f"APPROVAL_{label}_MISMATCH"}
+
+    if expected_parent_sha256 and dict(approval.get("parent_sha256", {})) != dict(expected_parent_sha256):
+        return {"authorized": False, "mode": "BLOCKED", "reason": "APPROVAL_PARENT_SHA256_MISMATCH"}
 
     return {
         "authorized": True,
         "mode": "AUTHORIZED",
         "approved_by": approval["approved_by"],
         "approved_at_utc": approval["approved_at_utc"],
+        "human_approval_ref": approval["human_approval_ref"],
         "scope": approval["scope"],
     }
 
 
 def validate_resume_request(
     run_dir: Path,
+    artifacts_root: Path | None = None,
+    expected_architecture: str | None = None,
+    expected_seed: int | None = None,
+    expected_config_sha256: str | None = None,
+    expected_parent_sha256: str | None = None,
+    expected_manifest_sha256: str | None = None,
+    expected_env_lock_sha256: str | None = None,
+    total_epochs: int = 50,
     requested_state_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Validate whether an interrupted official run can safely resume (Task J)."""
+    """Validate whether an interrupted official run can safely resume (Task 10)."""
+    if artifacts_root is not None:
+        runs_base = (artifacts_root.resolve() / "runs").resolve()
+        try:
+            run_dir.resolve().relative_to(runs_base)
+        except ValueError:
+            return {"can_resume": False, "reason": "RUN_DIR_OUTSIDE_ARTIFACTS_ROOT"}
+
     state_path = requested_state_path or (run_dir / "receipts" / "run_state.json")
     if not state_path.is_file():
         return {"can_resume": False, "reason": "RUN_STATE_FILE_MISSING"}
 
     state_data = json.loads(state_path.read_text(encoding="utf-8"))
+    run_id = str(state_data.get("run_id", run_dir.name))
+    try:
+        _validate_run_id(run_id)
+    except ValueError:
+        return {"can_resume": False, "reason": "UNSAFE_RUN_ID"}
+
     state = state_data.get("state")
     if state not in RUN_STATES:
         return {"can_resume": False, "reason": f"UNKNOWN_RUN_STATE_{state}"}
     if state not in ("INTERRUPTED", "FAILED"):
         return {"can_resume": False, "reason": f"STATE_{state}_NOT_RESUMABLE"}
 
+    if expected_architecture and state_data.get("architecture") != expected_architecture:
+        return {"can_resume": False, "reason": "RESUME_ARCHITECTURE_MISMATCH"}
+    if expected_seed is not None and state_data.get("seed") != expected_seed:
+        return {"can_resume": False, "reason": "RESUME_SEED_MISMATCH"}
+    if expected_config_sha256 and state_data.get("config_sha256") != expected_config_sha256:
+        return {"can_resume": False, "reason": "RESUME_CONFIG_SHA256_MISMATCH"}
+    if expected_parent_sha256 and state_data.get("parent_sha256") != expected_parent_sha256:
+        return {"can_resume": False, "reason": "RESUME_PARENT_SHA256_MISMATCH"}
+    if expected_manifest_sha256 and state_data.get("manifest_sha256") != expected_manifest_sha256:
+        return {"can_resume": False, "reason": "RESUME_MANIFEST_SHA256_MISMATCH"}
+    if expected_env_lock_sha256 and state_data.get("env_lock_sha256") != expected_env_lock_sha256:
+        return {"can_resume": False, "reason": "RESUME_ENV_LOCK_SHA256_MISMATCH"}
+
+    if state_data.get("optimizer_state_present") is not True:
+        return {"can_resume": False, "reason": "OPTIMIZER_STATE_MISSING"}
+
+    last_epoch = state_data.get("last_epoch", 0)
+    if not isinstance(last_epoch, int) or last_epoch <= 0 or last_epoch >= total_epochs:
+        return {"can_resume": False, "reason": "INVALID_EPOCH_PROGRESSION"}
+
     last_ckpt_raw = state_data.get("last_checkpoint_path")
     if not last_ckpt_raw:
         return {"can_resume": False, "reason": "LAST_CHECKPOINT_PATH_MISSING"}
-    last_ckpt = Path(last_ckpt_raw)
+    last_ckpt = Path(last_ckpt_raw).resolve()
+    try:
+        last_ckpt.relative_to(run_dir.resolve())
+    except ValueError:
+        return {"can_resume": False, "reason": "LAST_CHECKPOINT_OUTSIDE_RUN_DIR"}
     if not last_ckpt.is_file():
         return {"can_resume": False, "reason": "LAST_CHECKPOINT_FILE_MISSING"}
 
@@ -570,9 +918,10 @@ def validate_resume_request(
 
     return {
         "can_resume": True,
+        "run_id": run_id,
         "state": state,
         "last_checkpoint_path": str(last_ckpt),
-        "last_epoch": state_data.get("last_epoch", 0),
+        "last_epoch": last_epoch,
     }
 
 
@@ -584,12 +933,12 @@ def estimate_matrix_resources(
     checkpoint_size_mb: float = 13.0,
     artifacts_root: Path = DEFAULT_ARTIFACTS_ROOT,
 ) -> dict[str, Any]:
-    """Estimate disk footprint & matrix duration using historical pilot baselines (Task I)."""
+    """Estimate disk footprint & matrix duration using historical pilot baselines."""
     num_runs = len(models) * len(seeds)
-    checkpoints_per_run = epochs + 2  # epoch_1..epoch_50 (save_period=1) + last.pt + best.pt
+    checkpoints_per_run = epochs + 2
     total_checkpoints = num_runs * checkpoints_per_run
     estimated_ckpt_gb = (total_checkpoints * checkpoint_size_mb) / 1024.0
-    estimated_total_gb = round(estimated_ckpt_gb + 1.5, 2)  # logs + plots + receipts headroom
+    estimated_total_gb = round(estimated_ckpt_gb + 1.5, 2)
 
     target_drive = artifacts_root.drive or str(artifacts_root.resolve())
     usage = shutil.disk_usage(artifacts_root if artifacts_root.exists() else artifacts_root.anchor or ".")
@@ -615,52 +964,113 @@ def estimate_matrix_resources(
     }
 
 
-def parse_ultralytics_results_csv(csv_path: Path) -> dict[str, float]:
-    """Parse final/best epoch metrics from Ultralytics results.csv (Task K)."""
+def parse_ultralytics_results_csv(
+    csv_path: Path,
+    mt2_map50_threshold: float = 0.75,
+) -> dict[str, Any]:
+    """Parse Ultralytics results.csv and select best epoch per protocol (Task 11).
+
+    Selection order: MT2 eligibility (mAP50 >= 0.75) -> min(recall_smoke, recall_fire)
+    desc -> mAP50-95 desc -> min(precision_smoke, precision_fire) desc -> epoch asc.
+    Rejects NaN/Inf values.
+    """
     with csv_path.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
         rows = list(reader)
     if not rows:
         raise ValueError(f"Empty results CSV: {csv_path}")
 
-    def _get_col(row: Mapping[str, str], candidates: Sequence[str]) -> float:
-        stripped = {k.strip(): v.strip() for k, v in row.items() if k}
+    def _get_float(stripped: Mapping[str, str], candidates: Sequence[str], required: bool = True) -> float | None:
         for name in candidates:
             if name in stripped:
-                return float(stripped[name])
-        raise KeyError(f"Missing expected metric column from {candidates}")
+                val = float(stripped[name])
+                if not math.isfinite(val):
+                    raise ValueError(f"Non-finite metric value ({val}) in column {name}")
+                return val
+        if required:
+            raise KeyError(f"Missing expected metric column from {candidates}")
+        return None
 
-    best_row = max(
-        rows,
-        key=lambda r: _get_col(r, ("metrics/mAP50(B)", "metrics/mAP50")),
+    parsed_rows: list[dict[str, Any]] = []
+    for row in rows:
+        stripped = {k.strip(): v.strip() for k, v in row.items() if k}
+        epoch = _get_float(stripped, ("epoch",))
+        prec = _get_float(stripped, ("metrics/precision(B)", "metrics/precision"))
+        rec = _get_float(stripped, ("metrics/recall(B)", "metrics/recall"))
+        map50 = _get_float(stripped, ("metrics/mAP50(B)", "metrics/mAP50"))
+        map50_95 = _get_float(stripped, ("metrics/mAP50-95(B)", "metrics/mAP50-95"))
+        rec_smoke = _get_float(stripped, ("metrics/recall_smoke", "per_class/smoke_recall"), required=False)
+        rec_fire = _get_float(stripped, ("metrics/recall_fire", "per_class/fire_recall"), required=False)
+        prec_smoke = _get_float(stripped, ("metrics/precision_smoke", "per_class/smoke_precision"), required=False)
+        prec_fire = _get_float(stripped, ("metrics/precision_fire", "per_class/fire_precision"), required=False)
+
+        assert epoch is not None and prec is not None and rec is not None and map50 is not None and map50_95 is not None
+        min_rec = min(rec_smoke, rec_fire) if (rec_smoke is not None and rec_fire is not None) else rec
+        min_prec = min(prec_smoke, prec_fire) if (prec_smoke is not None and prec_fire is not None) else prec
+
+        parsed_rows.append(
+            {
+                "best_epoch": epoch,
+                "precision": prec,
+                "recall": rec,
+                "map50": map50,
+                "map50_95": map50_95,
+                "min_class_recall": min_rec,
+                "min_class_precision": min_prec,
+                "mt2_eligible": map50 >= mt2_map50_threshold,
+                "per_class": {
+                    "smoke": {"recall": rec_smoke, "precision": prec_smoke},
+                    "fire": {"recall": rec_fire, "precision": prec_fire},
+                },
+            }
+        )
+
+    return max(
+        parsed_rows,
+        key=lambda r: (
+            1 if r["mt2_eligible"] else 0,
+            r["min_class_recall"],
+            r["map50_95"],
+            r["min_class_precision"],
+            -r["best_epoch"],
+        ),
     )
-    return {
-        "best_epoch": _get_col(best_row, ("epoch",)),
-        "precision": _get_col(best_row, ("metrics/precision(B)", "metrics/precision")),
-        "recall": _get_col(best_row, ("metrics/recall(B)", "metrics/recall")),
-        "map50": _get_col(best_row, ("metrics/mAP50(B)", "metrics/mAP50")),
-        "map50_95": _get_col(best_row, ("metrics/mAP50-95(B)", "metrics/mAP50-95")),
-    }
 
 
-def aggregate_seed_metrics(seed_metrics: Sequence[Mapping[str, float]]) -> dict[str, dict[str, float]]:
-    """Aggregate mean and sample std (ddof=1) across seeds (Task K)."""
+def aggregate_seed_metrics(
+    seed_metrics: Sequence[Mapping[str, Any]],
+    require_official_three_seeds: bool = False,
+) -> dict[str, dict[str, Any]]:
+    """Aggregate mean and sample std (ddof=1) across unique seeds (Task 11)."""
     if not seed_metrics:
         raise ValueError("seed_metrics cannot be empty")
+
+    seeds_seen: list[Any] = []
+    for item in seed_metrics:
+        if "seed" in item:
+            if item["seed"] in seeds_seen:
+                raise ValueError(f"Duplicate seed rejected: {item['seed']}")
+            seeds_seen.append(item["seed"])
+
+    if require_official_three_seeds and len(seed_metrics) != 3:
+        raise ValueError(f"Official aggregation requires 3 unique seeds, got {len(seed_metrics)}")
+
     keys = ("precision", "recall", "map50", "map50_95")
-    summary: dict[str, dict[str, float]] = {}
+    summary: dict[str, dict[str, Any]] = {}
     for key in keys:
         vals = [float(m[key]) for m in seed_metrics]
+        if any(not math.isfinite(v) for v in vals):
+            raise ValueError(f"Non-finite value in {key}")
         n = len(vals)
         mean = sum(vals) / n
         if n > 1:
             var = sum((v - mean) ** 2 for v in vals) / (n - 1)
-            std = math.sqrt(var)
+            std: float | None = round(math.sqrt(var), 6)
         else:
-            std = 0.0
+            std = None
         summary[key] = {
             "mean": round(mean, 6),
-            "std": round(std, 6),
+            "std": std,
             "min": round(min(vals), 6),
             "max": round(max(vals), 6),
             "n": n,
@@ -672,7 +1082,7 @@ def collect_environment_readiness(
     python_exe: str = sys.executable,
     requirements_training_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Collect real Python/CUDA/pip check status without masking issues (Task H)."""
+    """Collect real Python/CUDA/pip check status without masking issues (Task 6)."""
     pip_proc = subprocess.run(
         [python_exe, "-m", "pip", "check"],
         capture_output=True,
@@ -694,16 +1104,12 @@ def collect_environment_readiness(
     req_findings: list[str] = []
     if requirements_training_path and requirements_training_path.is_file():
         req_text = requirements_training_path.read_text(encoding="utf-8")
-        try:
-            import numpy as np
+        if "numpy>=1.24.0,<2.0.0" in req_text and int(np.__version__.split(".")[0]) >= 2:
+            req_findings.append(
+                f"requirements-training.txt pins numpy<2.0.0, but active runtime has numpy=={np.__version__}"
+            )
 
-            if "numpy>=1.24.0,<2.0.0" in req_text and int(np.__version__.split(".")[0]) >= 2:
-                req_findings.append(
-                    f"requirements-training.txt pins numpy<2.0.0, but active runtime has numpy=={np.__version__}"
-                )
-        except Exception:
-            pass
-
+    passed = pip_proc.returncode == 0 and not req_findings and bool(cuda_info.get("available"))
     return {
         "python_version": platform.python_version(),
         "python_executable": python_exe,
@@ -712,6 +1118,5 @@ def collect_environment_readiness(
         "pip_check_exit_code": pip_proc.returncode,
         "pip_check_output": (pip_proc.stdout or pip_proc.stderr).strip(),
         "requirement_mismatches": req_findings,
-        "status": "WARN_DEPENDENCY_MISMATCH" if (pip_proc.returncode != 0 or req_findings) else "PASS",
+        "status": "PASS" if passed else "FAIL",
     }
-

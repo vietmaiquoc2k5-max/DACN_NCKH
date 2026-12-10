@@ -1,39 +1,37 @@
-# FireWatch D-Fire Training Readiness & Preflight Hardening V1.0 Report
+# FireWatch D-Fire Training Readiness & Preflight Hardening V1.1 Report
 
 **Date (UTC):** 2026-12-10  
 **Branch:** `optimization/firewatch-v2`  
-**Base Source SHA:** `1c80687ec22a41f5c0b4559f9b912b202341e780`  
-**Training Authorized:** `FALSE` (`--dry-run` / `--preflight-only` only; zero `model.train()` calls)
+**Base Source SHA:** `48baf5239b94b93232b557953f1630639e09ee74`  
+**Training Authorized:** `FALSE` (`--dry-run` / `--preflight-only` only; `TRAINING_EXECUTED = FALSE`; `OFFICIAL_TRAINING_RUNS_STARTED = 0`)
 
 ---
 
 ## 1. Executive Summary
 
-Hardened preflight, dataset integrity, split/leakage, parent checkpoint provenance, persistent artifact storage, fail-closed execution guard, resource estimation, resume validation, and seed-metric aggregation have been implemented in `src/dfire_training_readiness.py` and `scripts/train_dfire_official.py`.
-
-Running the fail-closed physical preflight against `handoff/week5/manifests/clean_dfire_manifest.json` (`8ff32812724981b59d0f37d9d65a6260531eb3ed2c9c646a8046d1df2a0c6bc6`) and `D:\workspace\DACN_NCKH\datasets\dfire_author_linked_kaggle_v1\data` caught **26 physical `IMAGE_SHA256_MISMATCH` discrepancies** (21 in `train/images/WEB*.jpg`, 5 in `val/images/WEB*.jpg`) that the legacy pilot script missed because it did not recompute physical SHA-256 hashes. Consequently, `preflight_passed` is **`false`** (fail-closed) until those 26 manifest-vs-disk mismatches are audited and resolved under a new approved manifest revision.
+V1.1 closes all technical, environment, provenance, and guard blockers identified in the V1.0 audit:
+- **26 Image Hash Mismatches (Task 1):** Forensically audited in [DFIRE_26_MISMATCH_AUDIT.json](file:///d:/workspace/DACN_NCKH_opt_v2/deliverables/week8/validation/DFIRE_26_MISMATCH_AUDIT.json). All 26 `WEB*.jpg` files (`21` train, `5` val) have mtime `2026-12-10T07:59:31Z–07:59:45Z` matching `train/labels.cache` and `val/labels.cache` from the historical pilot run (`17ac01c2`, Ultralytics `verify_image_label` in-place JPEG restore), while all `label_sha256` and `bbox_count` values still match the locked manifest. Because no original Kaggle archive exists locally, `clean_dfire_manifest.json` (`8ff32812...`) is preserved untouched and a proposed revision [clean_dfire_manifest_v1_1_proposed.json](file:///d:/workspace/DACN_NCKH_opt_v2/handoff/week5/manifests/clean_dfire_manifest_v1_1_proposed.json) (`3399e3cc...`) awaits human decision. Fail-closed `preflight_passed` remains **`false`** (`BLOCKED_DATASET_HASH_MISMATCH`) until the user either restores original bytes or approves v1.1.
+- **Reserved Test Membership (Task 4):** Anchored to `D:\workspace\datasets\DFire_official_raw\dfire_test.txt` (`4,306` filenames, SHA-256 `6164d7d26255c1ff55366d5d12e855dc7077e635df85210703f89799e60bf3b1`) via [dfire_reserved_test_manifest.json](file:///d:/workspace/DACN_NCKH_opt_v2/handoff/week5/manifests/dfire_reserved_test_manifest.json) (`9bf55836...`). Verified `4,306/4,306` exact filenames, image SHA-256, and label SHA-256 (`0` missing, `0` unexpected, `0` hash mismatches, `0` duplicates).
+- **Isolated Training Environment (Task 6):** Created `D:\workspace\FIREWATCH_TRAINING_VENV` (`Python 3.11.9`, `torch 2.7.1+cu126`, `torchvision 0.22.1+cu126`, `ultralytics 8.4.19`, `numpy 1.26.4`, `pyreadline3 3.5.6`, `opencv-python 4.11.0.86`). `pip check` exited `0` (`No broken requirements found.`), CUDA verified (`NVIDIA GeForce RTX 3060 Laptop GPU`), synthetic forward-only `torch.no_grad()` check passed, and environment locked in [training_env_lock.txt](file:///d:/workspace/DACN_NCKH_opt_v2/configs/training/training_env_lock.txt) (`2b630827974553f29b0d338c0791893ecc58e15b8695557cecd35189746a58e5`).
+- **Parent Checkpoints (Task 7):** Copied and hash-verified both official parents into persistent storage `D:\workspace\FIREWATCH_TRAINING_ARTIFACTS\parents\` (`yolov8n.pt` `f59b3d83...`, `yolo11n.pt` `0ebbc80d...`). `best.pt` (`b9163379...`) remains untouched.
+- **Hardened Config, Guard, Resume, & Metric Selection (Tasks 2, 3, 5, 8, 9, 10, 11):** All protocol hyperparameters locked in [dfire_baseline.yaml](file:///d:/workspace/DACN_NCKH_opt_v2/configs/training/dfire_baseline.yaml), full provenance binding in [dfire_approval_template.json](file:///d:/workspace/DACN_NCKH_opt_v2/configs/training/dfire_approval_template.json), mutually exclusive CLI modes, `run_id` traversal guard, optimizer-state resume check, and protocol metric selection (`MT2 >= 0.75` -> `min_class_recall` -> `mAP50-95` -> `min_class_precision` -> `epoch` asc, `std=None` for single seed).
 
 ---
 
-## 2. Verified Checks Summary
+## 2. Verification & Regression Summary
 
-| Check | Status | Key Evidence |
+| Check | Result | Raw Evidence |
 | --- | --- | --- |
-| **Dataset Integrity (Task A)** | `FAIL` | 14,956 rows checked (`train=12409`, `val=2547`); `missing_label_sha_in_manifest=0`; **26 `IMAGE_SHA256_MISMATCH`** (`21` train, `5` val `WEB*.jpg` files). |
-| **Split & Leakage (Task B)** | `PASS` | Reserved Test verified (`4,306` images); `train_val_sha_overlap=0`, `train_test_sha_overlap=0`, `val_test_sha_overlap=0`, `source_group_overlap=0`, `scene_group_overlap=0`, intra-split duplicates `0`. |
-| **Human Review & FireSmokeLabeler (Task C)** | `ISOLATION_PROPOSED` | Two reviewers confirmed `39/39` `SAME_SOURCE` (`posVideo7.876` vs `testpos03.819`, 0 disagreement). Full source-group counts on disk: `110` train frames (`posVideo7.876*`) and `65` val frames (`testpos03.819*`). Proposal: quarantine all 175 frames in any future VN/FireSmokeLabeler cohort revision. Neither VN nor FireSmokeLabeler is in the D-Fire training cohort. |
-| **Parent Checkpoints (Task D)** | `VERIFIED_OFFICIAL_PARENT` | `yolov8n.pt`: `6,549,796` bytes, SHA-256 `f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36`; `yolo11n.pt`: `5,613,764` bytes, SHA-256 `0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1`. Legacy `best.pt` (`b9163379...`) explicitly forbidden and unchanged. |
-| **Persistent Storage (Task E)** | `HARDENED` | Configured root `D:\workspace\FIREWATCH_TRAINING_ARTIFACTS\runs\<run_id>\...`; rejects paths inside `%TEMP%` and duplicate `run_id`. |
-| **Execution Guard (Task F)** | `FAIL_CLOSED` | Defaults to `--dry-run`; `--execute` blocked without `APPROVED` JSON matching `config_sha256` and `preflight_passed=True`. |
-| **Environment Readiness (Task H)** | `WARN_DEPENDENCY_MISMATCH` | Python `3.11.9`, CUDA `12.6` (`NVIDIA GeForce RTX 3060 Laptop GPU`, `torch 2.7.1+cu126`). `pip check` exited `1` (`humanfriendly 10.0 requires pyreadline3, which is not installed.`), and runtime `numpy==2.4.6` conflicts with `requirements-training.txt` (`numpy>=1.24.0,<2.0.0`). |
-| **Resource Estimate (Task I)** | `SUFFICIENT_DISK` | 6 runs × 50 epochs (`save_period=1`) = `312` checkpoints (`~5.46 GB`); `D:` has `133.34 GB` free. Historical pilot temp dir is gone (`PILOT_ARTIFACT_NOT_RECOVERABLE`); historical reference cites `~30.35 h` total. |
+| **Targeted Readiness Tests (`FIREWATCH_TRAINING_VENV`)** | `58 passed in 3.16s` (exit `0`) | [v11_targeted_tests.log](file:///d:/workspace/DACN_NCKH_opt_v2/deliverables/week8/validation/logs/v11_targeted_tests.log) |
+| **Broad Regression (`DACN_NCKH_week8_final\.venv`)** | `915 passed, 5 skipped, 4 deselected` (exit `0`) | [v11_broad_regression.log](file:///d:/workspace/DACN_NCKH_opt_v2/deliverables/week8/validation/logs/v11_broad_regression.log) |
+| **Real V1.1 Preflight (`--dry-run`, `OFFICIAL` mode)** | `preflight_passed=False` (exit `1` due to 26 `IMAGE_SHA256_MISMATCH`) | [TRAINING_READINESS_RECEIPT.json](file:///d:/workspace/DACN_NCKH_opt_v2/deliverables/week8/validation/TRAINING_READINESS_RECEIPT.json) |
+| **`pip check` (`FIREWATCH_TRAINING_VENV`)** | `No broken requirements found.` (exit `0`) | [training_env_lock.txt](file:///d:/workspace/DACN_NCKH_opt_v2/configs/training/training_env_lock.txt) |
+| **`best.pt` Integrity** | `b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f` (unchanged) | Verified before & after |
 
 ---
 
-## 3. Remaining Blockers Before Any Official Training Authorization
+## 3. Remaining Human Actions & Scientific Gate
 
-1. **Dataset SHA-256 Mismatch (26 files):** Re-audit the 26 `WEB*.jpg` files in `D:\workspace\DACN_NCKH\datasets\dfire_author_linked_kaggle_v1\data` whose physical SHA-256 differs from `clean_dfire_manifest.json` (`8ff32812...`). Do not bypass hash checks.
-2. **Dependency Alignment:** Resolve `pip check` (`pyreadline3` for `humanfriendly`) and reconcile `numpy==2.4.6` vs `requirements-training.txt` (`numpy<2.0.0`).
-3. **Human Sign-Off:** Obtain signed approval JSON from `configs/training/dfire_approval_template.json` matching `config_sha256` before unlocking `--execute`.
-4. **Scientific Gate:** Remains `BLOCKED` (`phase_3_eligible=false`, `OP=PROVISIONAL`, `MT5=PARTIAL`, `Telegram=DEFERRED_BY_USER`).
-
+1. **Resolve 26 `WEB*.jpg` Hash Mismatches:** Either restore the 26 original Kaggle archive bytes or approve `handoff/week5/manifests/clean_dfire_manifest_v1_1_proposed.json` (`3399e3cc034bcafbf3f24ff0a48d79d84e305a536fe89ef17f34a2ffe2eda07a`).
+2. **Human Training Authorization:** Sign an approval JSON from `configs/training/dfire_approval_template.json` bound to `config_sha256`, `manifest_sha256`, `reserved_test_manifest_sha256`, `parent_sha256`, `tested_source_sha`, `env_lock_sha256`, and `human_approval_ref`.
+3. **Scientific Gate:** Remains `BLOCKED` (`phase_3_eligible=false`, `OP=PROVISIONAL`, `MT5=PARTIAL`, `Telegram=DEFERRED_BY_USER`).
