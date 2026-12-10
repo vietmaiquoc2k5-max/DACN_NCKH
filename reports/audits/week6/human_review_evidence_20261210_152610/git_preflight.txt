@@ -1,0 +1,48 @@
+Run ID: 20261210_152610
+Repository: D:\DACN_NCKH
+Remote: https://github.com/vietmaiquoc2k5-max/DACN_NCKH.git
+Branch: fix/week6-eof-auditor-closure-20261208
+HEAD: ae30901aee51a49804f4d4c9a61a4af4266a89c4
+Main (origin/main local ref): 469992308dae646d37ae2036fb9741ec5338d02e
+Started at: 2026-12-10T15:27:40+07:00
+Completed at: 2026-12-10T15:53:25+07:00
+Media roots: FireSmokeLabeler/videos, data, datasets, datasets/incoming_staging, datasets/negative_videos
+Scope: project dataset directories, FireSmokeLabeler/videos, and manifest-linked media under repository.
+Commands and results:
+$ git remote get-url origin [exit 0]
+https://github.com/vietmaiquoc2k5-max/DACN_NCKH.git
+
+$ git branch --show-current [exit 0]
+fix/week6-eof-auditor-closure-20261208
+
+$ git rev-parse HEAD origin/main [exit 0]
+ae30901aee51a49804f4d4c9a61a4af4266a89c4
+469992308dae646d37ae2036fb9741ec5338d02e
+
+$ git status --short --branch --untracked-files=all [exit 0]
+## fix/week6-eof-auditor-closure-20261208...origin/fix/week6-eof-auditor-closure-20261208
+
+$ git log -1 --format=%H %s [exit 0]
+ae30901aee51a49804f4d4c9a61a4af4266a89c4 audit(week6): publish blocker execution v2 evidence
+
+$ git status --short --branch --untracked-files=all [exit 0]
+## fix/week6-eof-auditor-closure-20261208...origin/fix/week6-eof-auditor-closure-20261208
+
+$ git rev-parse HEAD origin/main [exit 0]
+ae30901aee51a49804f4d4c9a61a4af4266a89c4
+469992308dae646d37ae2036fb9741ec5338d02e
+
+Source files and SHA-256:
+47fc8691e54721f6bd786a276221ece6269d6590dc8769d7365f4434b8c24580  reports/audits/week6/final_closure_20261210_144000/human_review_60_remaining.csv
+f90ff33a6213c18e0bd84b1a457ad19ff38bc3e38331c17eac3ff4d49c66682d  runs/week6_m0_error_catalog_20261206_ebf22804/human_review_manifest.csv
+1a060fdc6beabfc86ebd36520d9c384ebb92b75a867f82ff0f1a7a6c41773979  runs/audits/week6/validation_negative_review_manifest.csv
+8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3  data/ground_truth/events.jsonl
+2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4  datasets/vn_dataset/split_manifest.csv
+6adc2e9b371adfc16177564891806913f6e0d59b2cca38aeda462911188d76fc  reports/audits/week6/next_blocker_execution_20261210_150030/positive_timestamp_investigation.csv
+60239b8ffecf4728d87a53fda462acf122faf6a583214acb5cae1b26c7264a7f  reports/audits/week6/next_blocker_execution_20261210_150030/validation_gate_result.json
+58420e222e11daae8dc65e23cd81c84b9c51b2e05cee133a4067331d554dc13a  reports/audits/firewatch_video_metadata.csv
+82f33d2464b94df1649ed5cc98faf9985d08a7ab3c8a9951321a2e5c399f1fd3  data/video_dataset_list.csv
+4de77bb36a8e93ff2baabe4852aae8186c98f21c26a7c74cd6887ef50891b199  configs/negative_video_ingestion.yaml
+78c0553c66b5a34581a722716cc4d11541f29482140b625e8eaf62b9672076ff  data/vn_pos_preannotation_inventory.csv
+470e6110d784e90bf7a9eb537e9fa9709bf52eb8a673d5ebbf0d27759f8b8c2c  runs/audits/week6/validation_gt_review_worksheet.csv
+db0859710887162d0ae82c4797ba9ce3f3a5a82d2d5d1b4bd38cb4b73d8dcf1b  README.md

@@ -1,0 +1,60 @@
+{
+  "command": {
+    "argv": [
+      "ffmpeg",
+      "-hide_banner",
+      "-nostdin",
+      "-nostats",
+      "-loglevel",
+      "level+info",
+      "-xerror",
+      "-err_detect",
+      "+explode",
+      "-threads",
+      "2",
+      "-copyts",
+      "-ss",
+      "605.007400",
+      "-noautorotate",
+      "-i",
+      "datasets/negative_videos/VN_NEG_31.mp4",
+      "-map",
+      "0:v:0",
+      "-filter_threads",
+      "1",
+      "-vf",
+      "select=eq(pts\\,36481445),showinfo=checksum=0",
+      "-frames:v",
+      "1",
+      "-fps_mode",
+      "passthrough",
+      "-c:v",
+      "png",
+      "-threads",
+      "1",
+      "-f",
+      "image2",
+      "-update",
+      "1",
+      "-n",
+      "<PACK>\\ERR_053.png"
+    ],
+    "exit_code": 0,
+    "stderr": "[Parsed_showinfo_1 @ 0000024e9fcbaa40] [info] config in time_base: 1/60000, frame_rate: 60000/1001\n[Parsed_showinfo_1 @ 0000024e9fcbaa40] [info] config out time_base: 0/0, frame_rate: 0/0\n[Parsed_showinfo_1 @ 0000024e9fcbaa40] [info] n:   0 pts:36481445 pts_time:608.024083 duration:   1001 duration_time:0.0166833 fmt:yuv420p cl:left sar:1/1 s:1920x1080 i:P iskey:0 type:P \n[Parsed_showinfo_1 @ 0000024e9fcbaa40] [info] color_range:tv color_space:bt709 color_primaries:bt709 color_trc:bt709",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source": "datasets/negative_videos/VN_NEG_31.mp4",
+  "source_sha256": "b4b766383b57e8eff74b1479005650345d21978bd511d293d6cd5b134fce42b4",
+  "frame_index": 36444,
+  "native_pts": 36481445,
+  "time_base": "1/60000",
+  "output_png": "review_frames/ERR_053.png",
+  "output_sha256": "2a408b378a177b5b1630860257153400c0d505353da4f62003faeaa543b97735",
+  "extracted_showinfo": [
+    [
+      "0",
+      "36481445",
+      "1001"
+    ]
+  ]
+}

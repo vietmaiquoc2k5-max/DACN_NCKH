@@ -1,0 +1,108 @@
+{
+  "path": "datasets/test_videos/neg/negsVideo2.859.avi",
+  "sha256": "4ba3a1bdfb199ad18191d3c306bb476b593fa07c1bdb34b6028c9008c8b2d5df",
+  "started_at": "2026-12-10T15:50:41+07:00",
+  "finished_at": "2026-12-10T15:50:41+07:00",
+  "ffprobe": {
+    "argv": [
+      "ffprobe",
+      "-v",
+      "error",
+      "-show_entries",
+      "stream=index,codec_name,codec_type,width,height,pix_fmt,r_frame_rate,avg_frame_rate,nb_frames,start_pts,start_time,duration_ts,duration,time_base,color_range,color_space,color_transfer,color_primaries,field_order,has_b_frames,sample_aspect_ratio,display_aspect_ratio:stream_side_data=rotation:format=format_name,format_long_name,start_time,duration,size,bit_rate,nb_streams",
+      "-of",
+      "json",
+      "datasets/test_videos/neg/negsVideo2.859.avi"
+    ],
+    "exit_code": 0,
+    "stderr": "",
+    "stdout_sha256": "657889a9484cfee402b6c374d34f181c288aa2f5eaf35e88429e9f094888bc6b"
+  },
+  "metadata": {
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "mjpeg",
+        "codec_type": "video",
+        "width": 320,
+        "height": 240,
+        "has_b_frames": 0,
+        "sample_aspect_ratio": "1:1",
+        "display_aspect_ratio": "4:3",
+        "pix_fmt": "yuvj420p",
+        "color_range": "pc",
+        "color_space": "bt470bg",
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "time_base": "1/10",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 155,
+        "duration": "15.500000",
+        "nb_frames": "155"
+      }
+    ],
+    "format": {
+      "nb_streams": 1,
+      "format_name": "avi",
+      "format_long_name": "AVI (Audio Video Interleaved)",
+      "start_time": "0.000000",
+      "duration": "15.500000",
+      "size": "2418108",
+      "bit_rate": "1248055"
+    }
+  },
+  "decode": {
+    "argv": [
+      "ffmpeg",
+      "-hide_banner",
+      "-nostdin",
+      "-nostats",
+      "-loglevel",
+      "level+info",
+      "-xerror",
+      "-err_detect",
+      "+explode",
+      "-threads",
+      "2",
+      "-copyts",
+      "-noautorotate",
+      "-i",
+      "datasets/test_videos/neg/negsVideo2.859.avi",
+      "-map",
+      "0:v:0",
+      "-an",
+      "-sn",
+      "-dn",
+      "-filter_threads",
+      "1",
+      "-vf",
+      "showinfo=checksum=0",
+      "-fps_mode",
+      "passthrough",
+      "-f",
+      "null",
+      "-"
+    ],
+    "exit_code": 0,
+    "errors": [],
+    "first_pts": 0,
+    "last_pts": 154,
+    "last_duration_ticks": 1,
+    "frame_count": 155,
+    "monotonic_pts": true,
+    "contiguous_indices": true,
+    "observed_time_bases": [
+      "1/10"
+    ],
+    "selected_native_pts": {},
+    "stream_time_base": "1/10",
+    "native_duration_ticks": 155,
+    "decode_completed": true,
+    "explicit_truncation_diagnostic": false,
+    "eof_status": "NORMAL_EOF",
+    "reasons": [],
+    "technical_duration_sec": 15.5,
+    "partial_or_observed_native_duration_sec": 15.5
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "path": "FireSmokeLabeler/videos/testpos04.820.avi",
+  "sha256": "934d92ace78daf33bbf29abf385ed7f96cc8ba3469e53df9199829a4dfc445ec",
+  "started_at": "2026-12-10T15:36:10+07:00",
+  "finished_at": "2026-12-10T15:36:13+07:00",
+  "ffprobe": {
+    "argv": [
+      "ffprobe",
+      "-v",
+      "error",
+      "-show_entries",
+      "stream=index,codec_name,codec_type,width,height,pix_fmt,r_frame_rate,avg_frame_rate,nb_frames,start_pts,start_time,duration_ts,duration,time_base,color_range,color_space,color_transfer,color_primaries,field_order,has_b_frames,sample_aspect_ratio,display_aspect_ratio:stream_side_data=rotation:format=format_name,format_long_name,start_time,duration,size,bit_rate,nb_streams",
+      "-of",
+      "json",
+      "FireSmokeLabeler/videos/testpos04.820.avi"
+    ],
+    "exit_code": 0,
+    "stderr": "",
+    "stdout_sha256": "445071d20255d7e5657e6317c5e9cfd8874ad03fd1dfe30896774945919d3c3a"
+  },
+  "metadata": {
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "mjpeg",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "has_b_frames": 0,
+        "sample_aspect_ratio": "1:1",
+        "display_aspect_ratio": "16:9",
+        "pix_fmt": "yuvj420p",
+        "color_range": "pc",
+        "color_space": "bt470bg",
+        "r_frame_rate": "25/1",
+        "avg_frame_rate": "25/1",
+        "time_base": "1/25",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 1964,
+        "duration": "78.560000",
+        "nb_frames": "1964"
+      },
+      {
+        "index": 1,
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "r_frame_rate": "0/0",
+        "avg_frame_rate": "0/0",
+        "time_base": "32/1225",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 3021,
+        "duration": "78.915918",
+        "nb_frames": "3021"
+      }
+    ],
+    "format": {
+      "nb_streams": 2,
+      "format_name": "avi",
+      "format_long_name": "AVI (Audio Video Interleaved)",
+      "start_time": "0.000000",
+      "duration": "78.915918",
+      "size": "25206992",
+      "bit_rate": "2555326"
+    }
+  },
+  "decode": {
+    "argv": [
+      "ffmpeg",
+      "-hide_banner",
+      "-nostdin",
+      "-nostats",
+      "-loglevel",
+      "level+info",
+      "-xerror",
+      "-err_detect",
+      "+explode",
+      "-threads",
+      "2",
+      "-copyts",
+      "-noautorotate",
+      "-i",
+      "FireSmokeLabeler/videos/testpos04.820.avi",
+      "-map",
+      "0:v:0",
+      "-an",
+      "-sn",
+      "-dn",
+      "-filter_threads",
+      "1",
+      "-vf",
+      "showinfo=checksum=0",
+      "-fps_mode",
+      "passthrough",
+      "-f",
+      "null",
+      "-"
+    ],
+    "exit_code": 0,
+    "errors": [],
+    "first_pts": 0,
+    "last_pts": 1963,
+    "last_duration_ticks": 1,
+    "frame_count": 1964,
+    "monotonic_pts": true,
+    "contiguous_indices": true,
+    "observed_time_bases": [
+      "1/25"
+    ],
+    "selected_native_pts": {},
+    "stream_time_base": "1/25",
+    "native_duration_ticks": 1964,
+    "decode_completed": true,
+    "explicit_truncation_diagnostic": false,
+    "eof_status": "NORMAL_EOF",
+    "reasons": [],
+    "technical_duration_sec": 78.56,
+    "partial_or_observed_native_duration_sec": 78.56
+  }
+}

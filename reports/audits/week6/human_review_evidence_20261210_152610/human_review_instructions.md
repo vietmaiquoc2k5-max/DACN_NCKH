@@ -1,0 +1,7 @@
+# Hướng dẫn đọc gói review độc lập
+
+- Nguồn quy trình: \`runs/week6_m0_error_catalog_20261206_ebf22804/human_review_instructions.md\` SHA-256 \`3abc54f4dfdba82922ed337683a6e7ae52da885e668d3027710ada5bc5e221fb\`. Điểm xuất phát là manifest M0 và danh mục run trước. \`human_review_inventory.csv\` giữ readiness và phán quyết gốc; cột \`audit_frame_status\` chỉ mô tả bằng chứng ảnh lần này.
+- Xác minh \`SHA256SUMS.txt\` trước khi giao cùng một packet cho hai reviewer độc lập. Reviewer dùng case ID, video theo SHA, frame index, PTS và timebase trong manifest. Cần xem nguồn gốc ít nhất ±5 giây quanh mốc khi video cho phép. Contact sheet dành để định vị.
+- Frame được tạo bằng FFmpeg tại đúng PTS đã quan sát ở frame index ghi trong manifest. Kiểm tra mốc tương đối bằng (native PTS − PTS đầu) × timebase, làm tròn theo độ chính xác ghi trong manifest. Lệnh trích chọn exact native PTS và đối chiếu lại showinfo; mỗi ảnh có SHA và receipt. Ảnh thuộc split archive được xếp riêng, tối đa 20 ca mỗi trang. Các ca Test dùng cho hậu kiểm.
+- Với \`BLOCKED_MAPPING\`, người phụ trách xác minh ảnh lưu trữ, native PTS và nguồn đã băm. Giữ nguyên HOLD. Các ca READY nhưng thiếu ảnh kiểm chứng mới vẫn giữ readiness đã lưu, cần điều phối viên xử lý giới hạn trước khi giao packet.
+- Mỗi reviewer ghi ID, quyết định, nguyên nhân, UTC, xác nhận đủ ngữ cảnh và chữ ký theo trust policy được duyệt. Người phân xử chỉ xử lý sau khi có hai bản độc lập. Không suy ra nội dung negative từ metadata, trạng thái EOF hay ảnh đại diện.

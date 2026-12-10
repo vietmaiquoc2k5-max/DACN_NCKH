@@ -1,0 +1,27 @@
+{
+  "scope": "reread binaries, negative declarations from manifest, unique SHA for time totals",
+  "gate_cohort_rows": 13,
+  "gate_cohort_fresh_eof_counts": {
+    "NORMAL_EOF": 1,
+    "UNKNOWN_EOF": 11,
+    "DECODE_ERROR": 1
+  },
+  "gate_cohort_technical_seconds": 35.1,
+  "gate_cohort_admissible_seconds": 0,
+  "historical_gate_verified_count": 0,
+  "gate_target_admissible_seconds": 18000.0,
+  "gate_current_artifact_status": "BLOCKED",
+  "phase_3_eligible": false,
+  "gate_source": {
+    "path": "reports/audits/week6/next_blocker_execution_20261210_150030/validation_gate_result.json",
+    "sha256": "60239b8ffecf4728d87a53fda462acf122faf6a583214acb5cae1b26c7264a7f"
+  },
+  "broader_manifest_declared_negative_paths": 113,
+  "broader_manifest_eof_counts": {
+    "NORMAL_EOF": 40,
+    "UNKNOWN_EOF": 62,
+    "DECODE_ERROR": 2,
+    "BLOCKED": 9
+  },
+  "broader_strict_technical_seconds": 17111.512451178
+}

@@ -1,0 +1,120 @@
+{
+  "path": "datasets/negative_videos/VN_POS_20.mp4",
+  "sha256": "4e54bfb42ffd2bbe03fe70af325e6cfc3e187fa985b669fcfff7b5b24b95da31",
+  "started_at": "2026-12-10T15:45:46+07:00",
+  "finished_at": "2026-12-10T15:46:10+07:00",
+  "ffprobe": {
+    "argv": [
+      "ffprobe",
+      "-v",
+      "error",
+      "-show_entries",
+      "stream=index,codec_name,codec_type,width,height,pix_fmt,r_frame_rate,avg_frame_rate,nb_frames,start_pts,start_time,duration_ts,duration,time_base,color_range,color_space,color_transfer,color_primaries,field_order,has_b_frames,sample_aspect_ratio,display_aspect_ratio:stream_side_data=rotation:format=format_name,format_long_name,start_time,duration,size,bit_rate,nb_streams",
+      "-of",
+      "json",
+      "datasets/negative_videos/VN_POS_20.mp4"
+    ],
+    "exit_code": 0,
+    "stderr": "",
+    "stdout_sha256": "90eec09789830c8fe5ddca780df25ba117639e7213dc4311a2f18c80da72b311"
+  },
+  "metadata": {
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1920,
+        "height": 1080,
+        "has_b_frames": 0,
+        "sample_aspect_ratio": "1:1",
+        "display_aspect_ratio": "16:9",
+        "pix_fmt": "yuv420p",
+        "field_order": "progressive",
+        "r_frame_rate": "25/1",
+        "avg_frame_rate": "25/1",
+        "time_base": "1/25000",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 1938000,
+        "duration": "77.520000",
+        "nb_frames": "1938"
+      },
+      {
+        "index": 1,
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "r_frame_rate": "0/0",
+        "avg_frame_rate": "0/0",
+        "time_base": "1/48000",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 3720960,
+        "duration": "77.520000",
+        "nb_frames": "3635"
+      }
+    ],
+    "format": {
+      "nb_streams": 2,
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "format_long_name": "QuickTime / MOV",
+      "start_time": "0.000000",
+      "duration": "77.520000",
+      "size": "101123513",
+      "bit_rate": "10435863"
+    }
+  },
+  "decode": {
+    "argv": [
+      "ffmpeg",
+      "-hide_banner",
+      "-nostdin",
+      "-nostats",
+      "-loglevel",
+      "level+info",
+      "-xerror",
+      "-err_detect",
+      "+explode",
+      "-threads",
+      "2",
+      "-copyts",
+      "-noautorotate",
+      "-i",
+      "datasets/negative_videos/VN_POS_20.mp4",
+      "-map",
+      "0:v:0",
+      "-an",
+      "-sn",
+      "-dn",
+      "-filter_threads",
+      "1",
+      "-vf",
+      "showinfo=checksum=0",
+      "-fps_mode",
+      "passthrough",
+      "-f",
+      "null",
+      "-"
+    ],
+    "exit_code": 0,
+    "errors": [],
+    "first_pts": 0,
+    "last_pts": 1937000,
+    "last_duration_ticks": 1000,
+    "frame_count": 1938,
+    "monotonic_pts": true,
+    "contiguous_indices": true,
+    "observed_time_bases": [
+      "1/25000"
+    ],
+    "selected_native_pts": {},
+    "stream_time_base": "1/25000",
+    "native_duration_ticks": 1938000,
+    "decode_completed": true,
+    "explicit_truncation_diagnostic": false,
+    "eof_status": "NORMAL_EOF",
+    "reasons": [],
+    "technical_duration_sec": 77.52,
+    "partial_or_observed_native_duration_sec": 77.52
+  }
+}
