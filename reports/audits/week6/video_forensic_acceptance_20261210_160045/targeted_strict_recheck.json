@@ -1,0 +1,200 @@
+[
+  {
+    "video_id": "VN_NEG_03",
+    "source": "datasets/negative_videos/VN_NEG_03.mp4",
+    "source_sha256": "25fda9ea2b1ca96ca51b74fa34b6b75e67ffb06daa0fc0cb4f7eeb1f840e6b94",
+    "process": {
+      "argv": [
+        "<REPO>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "<PACK>\\collect.py",
+        "strict",
+        "25fda9ea2b1ca96ca51b74fa34b6b75e67ffb06daa0fc0cb4f7eeb1f840e6b94",
+        "datasets/negative_videos/VN_NEG_03.mp4"
+      ],
+      "started_at": "2026-12-10T16:10:53+07:00",
+      "finished_at": "2026-12-10T16:11:02+07:00",
+      "wall_seconds": 8.406,
+      "exit_code": 0,
+      "process_status": "EXITED",
+      "timeout_seconds": 900,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "",
+      "stderr": ""
+    },
+    "receipt": "fresh_strict/25fda9ea2b1ca96ca51b74fa34b6b75e67ffb06daa0fc0cb4f7eeb1f840e6b94.json",
+    "published_receipt": "targeted_strict_receipts/VN_NEG_03.json",
+    "comparison": {
+      "original_eof": "NORMAL_EOF",
+      "new_eof": "NORMAL_EOF",
+      "original_frames": 1053,
+      "new_frames": 1053
+    }
+  },
+  {
+    "video_id": "VN_NEG_10",
+    "source": "datasets/negative_videos/VN_NEG_10.mp4",
+    "source_sha256": "3ed5b015393ce74d1da992dece66ce4a4b7abcd4b77ce5d3d23264794c4eacbe",
+    "process": {
+      "argv": [
+        "<REPO>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "<PACK>\\collect.py",
+        "strict",
+        "3ed5b015393ce74d1da992dece66ce4a4b7abcd4b77ce5d3d23264794c4eacbe",
+        "datasets/negative_videos/VN_NEG_10.mp4"
+      ],
+      "started_at": "2026-12-10T16:10:54+07:00",
+      "finished_at": "2026-12-10T16:14:23+07:00",
+      "wall_seconds": 209.187,
+      "exit_code": 0,
+      "process_status": "EXITED",
+      "timeout_seconds": 900,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "",
+      "stderr": ""
+    },
+    "receipt": "fresh_strict/3ed5b015393ce74d1da992dece66ce4a4b7abcd4b77ce5d3d23264794c4eacbe.json",
+    "published_receipt": "targeted_strict_receipts/VN_NEG_10.json",
+    "comparison": {
+      "original_eof": "DECODE_ERROR",
+      "new_eof": "DECODE_ERROR",
+      "original_frames": 26556,
+      "new_frames": 26556
+    }
+  },
+  {
+    "video_id": "VN_NEG_48",
+    "source": "datasets/negative_videos/VN_NEG_48.mp4",
+    "source_sha256": "d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942",
+    "process": {
+      "argv": [
+        "<REPO>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "<PACK>\\collect.py",
+        "strict",
+        "d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942",
+        "datasets/negative_videos/VN_NEG_48.mp4"
+      ],
+      "started_at": "2026-12-10T16:11:02+07:00",
+      "finished_at": "2026-12-10T16:11:31+07:00",
+      "wall_seconds": 29.063,
+      "exit_code": 0,
+      "process_status": "EXITED",
+      "timeout_seconds": 900,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "",
+      "stderr": ""
+    },
+    "receipt": "fresh_strict/d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942.json",
+    "published_receipt": "targeted_strict_receipts/VN_NEG_48.json",
+    "comparison": {
+      "original_eof": "DECODE_ERROR",
+      "new_eof": "DECODE_ERROR",
+      "original_frames": 2533,
+      "new_frames": 2533
+    }
+  },
+  {
+    "video_id": "VN_POS_28",
+    "source": "datasets/negative_videos/VN_POS_28.mp4",
+    "source_sha256": "6a5eca4c5a59df3a142725f74ef4f316bbaf985ac95471c8f828431359eae21b",
+    "process": {
+      "argv": [
+        "<REPO>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "<PACK>\\collect.py",
+        "strict",
+        "6a5eca4c5a59df3a142725f74ef4f316bbaf985ac95471c8f828431359eae21b",
+        "datasets/negative_videos/VN_POS_28.mp4"
+      ],
+      "started_at": "2026-12-10T16:11:31+07:00",
+      "finished_at": "2026-12-10T16:11:41+07:00",
+      "wall_seconds": 9.89,
+      "exit_code": 0,
+      "process_status": "EXITED",
+      "timeout_seconds": 900,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "",
+      "stderr": ""
+    },
+    "receipt": "fresh_strict/6a5eca4c5a59df3a142725f74ef4f316bbaf985ac95471c8f828431359eae21b.json",
+    "published_receipt": "targeted_strict_receipts/VN_POS_28.json",
+    "comparison": {
+      "original_eof": "DECODE_ERROR",
+      "new_eof": "DECODE_ERROR",
+      "original_frames": 990,
+      "new_frames": 990
+    }
+  },
+  {
+    "video_id": "VN_POS_07",
+    "source": "datasets/negative_videos/VN_POS_07.mp4",
+    "source_sha256": "60d119f204a1da65f641e46d5774c5452711e0d1d0f5977fe41622a6ff5339e7",
+    "process": {
+      "argv": [
+        "<REPO>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "<PACK>\\collect.py",
+        "strict",
+        "60d119f204a1da65f641e46d5774c5452711e0d1d0f5977fe41622a6ff5339e7",
+        "datasets/negative_videos/VN_POS_07.mp4"
+      ],
+      "started_at": "2026-12-10T16:11:41+07:00",
+      "finished_at": "2026-12-10T16:11:52+07:00",
+      "wall_seconds": 10.86,
+      "exit_code": 0,
+      "process_status": "EXITED",
+      "timeout_seconds": 900,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "",
+      "stderr": ""
+    },
+    "receipt": "fresh_strict/60d119f204a1da65f641e46d5774c5452711e0d1d0f5977fe41622a6ff5339e7.json",
+    "published_receipt": "targeted_strict_receipts/VN_POS_07.json",
+    "comparison": {
+      "original_eof": "NORMAL_EOF",
+      "new_eof": "NORMAL_EOF",
+      "original_frames": 1847,
+      "new_frames": 1847
+    }
+  },
+  {
+    "video_id": "VN_POS_08",
+    "source": "datasets/negative_videos/VN_POS_08.mp4",
+    "source_sha256": "ecdccc494555a09ae60bedfd4fe67100be90446316fe083a914ac4ff4a654870",
+    "process": {
+      "argv": [
+        "<REPO>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "<PACK>\\collect.py",
+        "strict",
+        "ecdccc494555a09ae60bedfd4fe67100be90446316fe083a914ac4ff4a654870",
+        "datasets/negative_videos/VN_POS_08.mp4"
+      ],
+      "started_at": "2026-12-10T16:11:52+07:00",
+      "finished_at": "2026-12-10T16:11:55+07:00",
+      "wall_seconds": 2.922,
+      "exit_code": 0,
+      "process_status": "EXITED",
+      "timeout_seconds": 900,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "",
+      "stderr": ""
+    },
+    "receipt": "fresh_strict/ecdccc494555a09ae60bedfd4fe67100be90446316fe083a914ac4ff4a654870.json",
+    "published_receipt": "targeted_strict_receipts/VN_POS_08.json",
+    "comparison": {
+      "original_eof": "NORMAL_EOF",
+      "new_eof": "NORMAL_EOF",
+      "original_frames": 321,
+      "new_frames": 321
+    }
+  }
+]

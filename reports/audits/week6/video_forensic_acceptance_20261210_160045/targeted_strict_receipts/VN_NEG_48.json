@@ -1,0 +1,169 @@
+{
+  "wrapper_process": {
+    "argv": [
+      "<REPO>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "<PACK>\\collect.py",
+      "strict",
+      "d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942",
+      "datasets/negative_videos/VN_NEG_48.mp4"
+    ],
+    "started_at": "2026-12-10T16:11:02+07:00",
+    "finished_at": "2026-12-10T16:11:31+07:00",
+    "wall_seconds": 29.063,
+    "exit_code": 0,
+    "process_status": "EXITED",
+    "timeout_seconds": 900,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "",
+    "stderr": ""
+  },
+  "strict": {
+    "path": "datasets/negative_videos/VN_NEG_48.mp4",
+    "sha256": "d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942",
+    "started_at": "2026-12-10T16:11:03+07:00",
+    "finished_at": "2026-12-10T16:11:31+07:00",
+    "ffprobe": {
+      "argv": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-show_entries",
+        "stream=index,codec_name,codec_type,width,height,pix_fmt,r_frame_rate,avg_frame_rate,nb_frames,start_pts,start_time,duration_ts,duration,time_base,color_range,color_space,color_transfer,color_primaries,field_order,has_b_frames,sample_aspect_ratio,display_aspect_ratio:stream_side_data=rotation:format=format_name,format_long_name,start_time,duration,size,bit_rate,nb_streams",
+        "-of",
+        "json",
+        "datasets/negative_videos/VN_NEG_48.mp4"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout_sha256": "d5f7c7fcc7d0721af39a7de2f3f24979847569cca5b3f366605c9e1340af0a05"
+    },
+    "metadata": {
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "has_b_frames": 1,
+          "sample_aspect_ratio": "1:1",
+          "display_aspect_ratio": "16:9",
+          "pix_fmt": "yuv420p",
+          "color_range": "tv",
+          "color_space": "bt709",
+          "color_transfer": "bt709",
+          "color_primaries": "bt709",
+          "field_order": "progressive",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "time_base": "1/15360",
+          "start_pts": 512,
+          "start_time": "0.033333",
+          "duration_ts": 1329664,
+          "duration": "86.566667"
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/44100",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 12414398,
+          "duration": "281.505624"
+        }
+      ],
+      "format": {
+        "nb_streams": 2,
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "format_long_name": "QuickTime / MOV",
+        "start_time": "0.000000",
+        "duration": "281.505624",
+        "size": "48545679",
+        "bit_rate": "1379600"
+      }
+    },
+    "decode": {
+      "argv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-nostats",
+        "-loglevel",
+        "level+info",
+        "-xerror",
+        "-err_detect",
+        "+explode",
+        "-threads",
+        "2",
+        "-copyts",
+        "-noautorotate",
+        "-i",
+        "datasets/negative_videos/VN_NEG_48.mp4",
+        "-map",
+        "0:v:0",
+        "-an",
+        "-sn",
+        "-dn",
+        "-filter_threads",
+        "1",
+        "-vf",
+        "showinfo=checksum=0",
+        "-fps_mode",
+        "passthrough",
+        "-f",
+        "null",
+        "-"
+      ],
+      "exit_code": 3199971767,
+      "errors": [
+        "[h264 @ 00000275ed64e9c0] [error] Invalid NAL unit size (4356936 > 211708).",
+        "[h264 @ 00000275ed64e9c0] [error] missing picture in access unit with size 211712",
+        "[h264 @ 00000275ed64e9c0] [error] Invalid NAL unit size (943076661 > 9912).",
+        "[h264 @ 00000275ed64e9c0] [error] missing picture in access unit with size 9916",
+        "[h264 @ 00000275ed64e9c0] [error] Invalid NAL unit size (-706876214 > 4121).",
+        "[h264 @ 00000275ed64e9c0] [error] missing picture in access unit with size 4125",
+        "[h264 @ 00000275ed64e9c0] [error] Invalid NAL unit size (1937757395 > 4442).",
+        "[h264 @ 00000275ed64e9c0] [error] missing picture in access unit with size 4446",
+        "[h264 @ 00000275edbf0580] [error] Invalid NAL unit size (4356936 > 211708).",
+        "[h264 @ 00000275edbf0580] [error] Error splitting the input into NAL units.",
+        "[vist#0:0/h264 @ 00000275ebb3d900] [dec:h264 @ 00000275ed56c080] [error] Error processing packet in decoder: Invalid data found when processing input",
+        "[h264 @ 00000275edbf0940] [error] Invalid NAL unit size (943076661 > 9912).",
+        "[h264 @ 00000275edbf0940] [error] Error splitting the input into NAL units.",
+        "[h264 @ 00000275ed64e9c0] [error] Invalid NAL unit size (-303919900 > 5443).",
+        "[h264 @ 00000275ed64e9c0] [error] missing picture in access unit with size 5447",
+        "[vist#0:0/h264 @ 00000275ebb3d900] [dec:h264 @ 00000275ed56c080] [error] Task finished with error: Invalid data found when processing input",
+        "[vist#0:0/h264 @ 00000275ebb3d900] [dec:h264 @ 00000275ed56c080] [error] Terminating thread with error: Invalid data found when processing input"
+      ],
+      "first_pts": 512,
+      "last_pts": 1296896,
+      "last_duration_ticks": 512,
+      "frame_count": 2533,
+      "monotonic_pts": true,
+      "contiguous_indices": true,
+      "observed_time_bases": [
+        "1/15360"
+      ],
+      "selected_native_pts": {},
+      "stream_time_base": "1/15360",
+      "native_duration_ticks": 1296896,
+      "explicit_truncation_diagnostic": false,
+      "eof_status": "DECODE_ERROR",
+      "reasons": [
+        "STRICT_FFMPEG_NONZERO"
+      ],
+      "technical_duration_sec": null,
+      "partial_or_observed_native_duration_sec": 84.43333333333334
+    }
+  },
+  "comparison": {
+    "original_eof": "DECODE_ERROR",
+    "new_eof": "DECODE_ERROR",
+    "original_frames": 2533,
+    "new_frames": 2533
+  }
+}

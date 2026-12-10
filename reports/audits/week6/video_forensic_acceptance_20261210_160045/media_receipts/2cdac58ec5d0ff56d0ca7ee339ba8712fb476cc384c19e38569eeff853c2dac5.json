@@ -1,0 +1,232 @@
+{
+  "path": "datasets/negative_videos/VN_NEG_27.mp4",
+  "sha256": "2cdac58ec5d0ff56d0ca7ee339ba8712fb476cc384c19e38569eeff853c2dac5",
+  "started_at": "2026-12-10T16:23:59+07:00",
+  "finished_at": "2026-12-10T16:24:11+07:00",
+  "stable": true,
+  "eof_current": "UNKNOWN_EOF",
+  "strict_origin": {
+    "mode": "REUSED_SHA_BOUND",
+    "run_id": "20261210_152610",
+    "artifact": "reports/audits/week6/human_review_evidence_20261210_152610/receipts/2cdac58ec5d0ff56d0ca7ee339ba8712fb476cc384c19e38569eeff853c2dac5.json",
+    "receipt_sha256": "e9623ca1a0f936f9ed887743788391cc29badfd112df6c8ba84bfd3f54f343e2",
+    "ffmpeg_version": "ffmpeg 9.1-full_build-www.gyan.dev",
+    "limitation": "Prior receipt has effective start/end and diagnostic excerpt, no configured timeout."
+  },
+  "strict": {
+    "path": "datasets/negative_videos/VN_NEG_27.mp4",
+    "sha256": "2cdac58ec5d0ff56d0ca7ee339ba8712fb476cc384c19e38569eeff853c2dac5",
+    "started_at": "2026-12-10T15:38:19+07:00",
+    "finished_at": "2026-12-10T15:38:37+07:00",
+    "ffprobe": {
+      "argv": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-show_entries",
+        "stream=index,codec_name,codec_type,width,height,pix_fmt,r_frame_rate,avg_frame_rate,nb_frames,start_pts,start_time,duration_ts,duration,time_base,color_range,color_space,color_transfer,color_primaries,field_order,has_b_frames,sample_aspect_ratio,display_aspect_ratio:stream_side_data=rotation:format=format_name,format_long_name,start_time,duration,size,bit_rate,nb_streams",
+        "-of",
+        "json",
+        "datasets/negative_videos/VN_NEG_27.mp4"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout_sha256": "d9d2a6457b911fe2996fff7d11d2949e8d32856f67f9e18234c6095cae35cd6f"
+    },
+    "metadata": {
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "has_b_frames": 1,
+          "sample_aspect_ratio": "1:1",
+          "display_aspect_ratio": "16:9",
+          "pix_fmt": "yuv420p",
+          "color_range": "tv",
+          "color_space": "bt709",
+          "color_transfer": "bt709",
+          "color_primaries": "bt709",
+          "field_order": "progressive",
+          "r_frame_rate": "25/1",
+          "avg_frame_rate": "25/1",
+          "time_base": "1/12800",
+          "start_pts": 512,
+          "start_time": "0.040000",
+          "duration_ts": 763904,
+          "duration": "59.680000"
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/44100",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 2636516,
+          "duration": "59.784943"
+        }
+      ],
+      "format": {
+        "nb_streams": 2,
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "format_long_name": "QuickTime / MOV",
+        "start_time": "0.000000",
+        "duration": "59.784943",
+        "size": "16234254",
+        "bit_rate": "2172353"
+      }
+    },
+    "decode": {
+      "argv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-nostats",
+        "-loglevel",
+        "level+info",
+        "-xerror",
+        "-err_detect",
+        "+explode",
+        "-threads",
+        "2",
+        "-copyts",
+        "-noautorotate",
+        "-i",
+        "datasets/negative_videos/VN_NEG_27.mp4",
+        "-map",
+        "0:v:0",
+        "-an",
+        "-sn",
+        "-dn",
+        "-filter_threads",
+        "1",
+        "-vf",
+        "showinfo=checksum=0",
+        "-fps_mode",
+        "passthrough",
+        "-f",
+        "null",
+        "-"
+      ],
+      "exit_code": 0,
+      "errors": [],
+      "first_pts": 512,
+      "last_pts": 763904,
+      "last_duration_ticks": 512,
+      "frame_count": 1492,
+      "monotonic_pts": true,
+      "contiguous_indices": true,
+      "observed_time_bases": [
+        "1/12800"
+      ],
+      "selected_native_pts": {},
+      "stream_time_base": "1/12800",
+      "native_duration_ticks": 763904,
+      "decode_completed": true,
+      "explicit_truncation_diagnostic": false,
+      "eof_status": "UNKNOWN_EOF",
+      "reasons": [
+        "DECLARED_FRAME_COUNT_MISSING_OR_DIFFERENT"
+      ],
+      "technical_duration_sec": null,
+      "partial_or_observed_native_duration_sec": 59.68
+    }
+  },
+  "metadata_cmd": {
+    "argv": [
+      "ffprobe",
+      "-v",
+      "error",
+      "-show_entries",
+      "stream=index,codec_name,codec_type,channels,channel_layout,sample_rate,bit_rate,width,height,pix_fmt,r_frame_rate,avg_frame_rate,nb_frames,start_pts,start_time,duration_ts,duration,time_base,color_range,color_space,color_transfer,color_primaries,field_order,has_b_frames,sample_aspect_ratio,display_aspect_ratio:stream_side_data=rotation:format=format_name,format_long_name,start_time,duration,size,bit_rate,nb_streams",
+      "-of",
+      "json",
+      "datasets/negative_videos/VN_NEG_27.mp4"
+    ],
+    "started_at": "2026-12-10T16:23:59+07:00",
+    "finished_at": "2026-12-10T16:23:59+07:00",
+    "wall_seconds": 0.141,
+    "exit_code": 0,
+    "process_status": "EXITED",
+    "timeout_seconds": 60,
+    "stdout_sha256": "7e5b493eafa695eb43b8279e8b96b51d745bf7cc1d824edceec30eaca2b96b05",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "{\r\n    \"streams\": [\r\n        {\r\n            \"index\": 0,\r\n            \"codec_name\": \"h264\",\r\n            \"codec_type\": \"video\",\r\n            \"width\": 1920,\r\n            \"height\": 1080,\r\n            \"has_b_frames\": 1,\r\n            \"sample_aspect_ratio\": \"1:1\",\r\n            \"display_aspect_ratio\": \"16:9\",\r\n            \"pix_fmt\": \"yuv420p\",\r\n            \"color_range\": \"tv\",\r\n            \"color_space\": \"bt709\",\r\n            \"color_transfer\": \"bt709\",\r\n            \"color_primaries\": \"bt709\",\r\n            \"field_order\": \"progressive\",\r\n            \"r_frame_rate\": \"25/1\",\r\n            \"avg_frame_rate\": \"25/1\",\r\n            \"time_base\": \"1/12800\",\r\n            \"start_pts\": 512,\r\n            \"start_time\": \"0.040000\",\r\n            \"duration_ts\": 763904,\r\n            \"duration\": \"59.680000\",\r\n            \"bit_rate\": \"2044049\"\r\n        },\r\n        {\r\n            \"index\": 1,\r\n            \"codec_name\": \"aac\",\r\n            \"codec_type\": \"audio\",\r\n            \"sample_rate\": \"44100\",\r\n            \"channels\": 2,\r\n            \"channel_layout\": \"stereo\",\r\n            \"r_frame_rate\": \"0/0\",\r\n            \"avg_frame_rate\": \"0/0\",\r\n            \"time_base\": \"1/44100\",\r\n            \"start_pts\": 0,\r\n            \"start_time\": \"0.000000\",\r\n            \"duration_ts\": 2636516,\r\n            \"duration\": \"59.784943\",\r\n            \"bit_rate\": \"127914\"\r\n        }\r\n    ],\r\n    \"format\": {\r\n        \"nb_streams\": 2,\r\n        \"format_name\": \"mov,mp4,m4a,3gp,3g2,mj2\",\r\n        \"format_long_name\": \"QuickTime / MOV\",\r\n        \"start_time\": \"0.000000\",\r\n        \"duration\": \"59.784943\",\r\n        \"size\": \"16234254\",\r\n        \"bit_rate\": \"2172353\"\r\n    }\r\n}\r\n",
+    "stderr": ""
+  },
+  "packet_cmd": {
+    "argv": [
+      "ffprobe",
+      "-v",
+      "error",
+      "-select_streams",
+      "v:0",
+      "-show_packets",
+      "-show_entries",
+      "packet=pts,dts,duration",
+      "-of",
+      "compact=p=0:nk=0",
+      "datasets/negative_videos/VN_NEG_27.mp4"
+    ],
+    "started_at": "2026-12-10T16:23:59+07:00",
+    "finished_at": "2026-12-10T16:23:59+07:00",
+    "wall_seconds": 0.219,
+    "exit_code": 0,
+    "process_status": "EXITED",
+    "timeout_seconds": 300,
+    "stdout_sha256": "f38b11216c2203d521af1389dc17a4ea171639f9620b2053128d1822a3f23c19",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": {
+      "count": 1492,
+      "first_packet_pts": 512,
+      "first_packet_dts": 0,
+      "last_packet_pts": 763392,
+      "last_packet_dts": 763392,
+      "max_packet_pts": 763904,
+      "max_packet_end_ticks": 764416,
+      "missing_pts": 0,
+      "missing_dts": 0,
+      "dts_regressions": 0,
+      "pts_regressions_demux_order": 285
+    },
+    "stderr": ""
+  },
+  "opencv_cmd": {
+    "argv": [
+      "<REPO>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "<PACK>\\collect.py",
+      "opencv",
+      "datasets/negative_videos/VN_NEG_27.mp4"
+    ],
+    "started_at": "2026-12-10T16:23:59+07:00",
+    "finished_at": "2026-12-10T16:24:11+07:00",
+    "wall_seconds": 11.578,
+    "exit_code": 0,
+    "process_status": "EXITED",
+    "timeout_seconds": 1200,
+    "stdout_sha256": "b3f35e773d25c7d634643c5db25488406d2f67b5392b3d8cd0d26470e6ae1430",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "{\"version\": \"5.0.0\", \"opened\": true, \"reported_frames\": 1495.0, \"fps\": 25.0, \"grabbed_frames\": 1492, \"failed_sequential_grab_at\": 1492, \"first_readable_frame\": 0, \"last_sequentially_decoded_frame\": 1491, \"last_retrieve_confirmed_index\": 1491, \"last_sequence_pos_msec\": 0.0, \"nominal_duration_seconds\": 59.68, \"duration_basis\": \"nominal frame count / OpenCV reported FPS, diagnostic only\"}\r\n",
+    "stderr": ""
+  },
+  "opencv": {
+    "version": "5.0.0",
+    "opened": true,
+    "reported_frames": 1495.0,
+    "fps": 25.0,
+    "grabbed_frames": 1492,
+    "failed_sequential_grab_at": 1492,
+    "first_readable_frame": 0,
+    "last_sequentially_decoded_frame": 1491,
+    "last_retrieve_confirmed_index": 1491,
+    "last_sequence_pos_msec": 0.0,
+    "nominal_duration_seconds": 59.68,
+    "duration_basis": "nominal frame count / OpenCV reported FPS, diagnostic only"
+  }
+}

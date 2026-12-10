@@ -1,0 +1,233 @@
+{
+  "path": "datasets/test_videos/pos/testpos11.827.avi",
+  "sha256": "8066d6a50023145093251486b8f6f8e55b5cf6f76395221ef0887736a55b52c5",
+  "started_at": "2026-12-10T16:25:00+07:00",
+  "finished_at": "2026-12-10T16:25:01+07:00",
+  "stable": true,
+  "eof_current": "UNKNOWN_EOF",
+  "strict_origin": {
+    "mode": "REUSED_SHA_BOUND",
+    "run_id": "20261210_152610",
+    "artifact": "reports/audits/week6/human_review_evidence_20261210_152610/receipts/8066d6a50023145093251486b8f6f8e55b5cf6f76395221ef0887736a55b52c5.json",
+    "receipt_sha256": "381d85ea022b41ebd0db19309225cb2c2121f9fd6e62256d3ddbc7fb6be8a55f",
+    "ffmpeg_version": "ffmpeg 9.1-full_build-www.gyan.dev",
+    "limitation": "Prior receipt has effective start/end and diagnostic excerpt, no configured timeout."
+  },
+  "strict": {
+    "path": "FireSmokeLabeler/videos/testpos11.827.avi",
+    "sha256": "8066d6a50023145093251486b8f6f8e55b5cf6f76395221ef0887736a55b52c5",
+    "started_at": "2026-12-10T15:36:14+07:00",
+    "finished_at": "2026-12-10T15:36:15+07:00",
+    "ffprobe": {
+      "argv": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-show_entries",
+        "stream=index,codec_name,codec_type,width,height,pix_fmt,r_frame_rate,avg_frame_rate,nb_frames,start_pts,start_time,duration_ts,duration,time_base,color_range,color_space,color_transfer,color_primaries,field_order,has_b_frames,sample_aspect_ratio,display_aspect_ratio:stream_side_data=rotation:format=format_name,format_long_name,start_time,duration,size,bit_rate,nb_streams",
+        "-of",
+        "json",
+        "FireSmokeLabeler/videos/testpos11.827.avi"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout_sha256": "143792b968faeba73a93f1fb0565c56db48211f448d213e4d23090fc47465491"
+    },
+    "metadata": {
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "mjpeg",
+          "codec_type": "video",
+          "width": 320,
+          "height": 240,
+          "has_b_frames": 0,
+          "sample_aspect_ratio": "1:1",
+          "display_aspect_ratio": "4:3",
+          "pix_fmt": "yuvj420p",
+          "color_range": "pc",
+          "color_space": "bt470bg",
+          "r_frame_rate": "25/1",
+          "avg_frame_rate": "25/1",
+          "time_base": "1/25",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 678,
+          "duration": "27.120000",
+          "nb_frames": "678"
+        },
+        {
+          "index": 1,
+          "codec_name": "mp3",
+          "codec_type": "audio",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "32/1225",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 1053,
+          "duration": "27.506939",
+          "nb_frames": "1053"
+        }
+      ],
+      "format": {
+        "nb_streams": 2,
+        "format_name": "avi",
+        "format_long_name": "AVI (Audio Video Interleaved)",
+        "start_time": "0.000000",
+        "duration": "27.506939",
+        "size": "8611514",
+        "bit_rate": "2504535"
+      }
+    },
+    "decode": {
+      "argv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-nostats",
+        "-loglevel",
+        "level+info",
+        "-xerror",
+        "-err_detect",
+        "+explode",
+        "-threads",
+        "2",
+        "-copyts",
+        "-noautorotate",
+        "-i",
+        "FireSmokeLabeler/videos/testpos11.827.avi",
+        "-map",
+        "0:v:0",
+        "-an",
+        "-sn",
+        "-dn",
+        "-filter_threads",
+        "1",
+        "-vf",
+        "showinfo=checksum=0",
+        "-fps_mode",
+        "passthrough",
+        "-f",
+        "null",
+        "-"
+      ],
+      "exit_code": 0,
+      "errors": [],
+      "first_pts": 1,
+      "last_pts": 677,
+      "last_duration_ticks": 1,
+      "frame_count": 677,
+      "monotonic_pts": true,
+      "contiguous_indices": true,
+      "observed_time_bases": [
+        "1/25"
+      ],
+      "selected_native_pts": {},
+      "stream_time_base": "1/25",
+      "native_duration_ticks": 677,
+      "decode_completed": true,
+      "explicit_truncation_diagnostic": false,
+      "eof_status": "UNKNOWN_EOF",
+      "reasons": [
+        "DECLARED_FRAME_COUNT_MISSING_OR_DIFFERENT",
+        "STREAM_DURATION_TICKS_MISSING_OR_DIFFERENT",
+        "STREAM_START_PTS_MISSING_OR_DIFFERENT"
+      ],
+      "technical_duration_sec": null,
+      "partial_or_observed_native_duration_sec": 27.08
+    }
+  },
+  "metadata_cmd": {
+    "argv": [
+      "ffprobe",
+      "-v",
+      "error",
+      "-show_entries",
+      "stream=index,codec_name,codec_type,channels,channel_layout,sample_rate,bit_rate,width,height,pix_fmt,r_frame_rate,avg_frame_rate,nb_frames,start_pts,start_time,duration_ts,duration,time_base,color_range,color_space,color_transfer,color_primaries,field_order,has_b_frames,sample_aspect_ratio,display_aspect_ratio:stream_side_data=rotation:format=format_name,format_long_name,start_time,duration,size,bit_rate,nb_streams",
+      "-of",
+      "json",
+      "datasets/test_videos/pos/testpos11.827.avi"
+    ],
+    "started_at": "2026-12-10T16:25:00+07:00",
+    "finished_at": "2026-12-10T16:25:00+07:00",
+    "wall_seconds": 0.109,
+    "exit_code": 0,
+    "process_status": "EXITED",
+    "timeout_seconds": 60,
+    "stdout_sha256": "09bcb3b0847e44e9043aca9200344e73be16d0eb92c7d434124f8c8828d7193e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "{\r\n    \"streams\": [\r\n        {\r\n            \"index\": 0,\r\n            \"codec_name\": \"mjpeg\",\r\n            \"codec_type\": \"video\",\r\n            \"width\": 320,\r\n            \"height\": 240,\r\n            \"has_b_frames\": 0,\r\n            \"sample_aspect_ratio\": \"1:1\",\r\n            \"display_aspect_ratio\": \"4:3\",\r\n            \"pix_fmt\": \"yuvj420p\",\r\n            \"color_range\": \"pc\",\r\n            \"color_space\": \"bt470bg\",\r\n            \"r_frame_rate\": \"25/1\",\r\n            \"avg_frame_rate\": \"25/1\",\r\n            \"time_base\": \"1/25\",\r\n            \"start_pts\": 0,\r\n            \"start_time\": \"0.000000\",\r\n            \"duration_ts\": 678,\r\n            \"duration\": \"27.120000\",\r\n            \"bit_rate\": \"2402223\",\r\n            \"nb_frames\": \"678\"\r\n        },\r\n        {\r\n            \"index\": 1,\r\n            \"codec_name\": \"mp3\",\r\n            \"codec_type\": \"audio\",\r\n            \"sample_rate\": \"44100\",\r\n            \"channels\": 2,\r\n            \"channel_layout\": \"stereo\",\r\n            \"r_frame_rate\": \"0/0\",\r\n            \"avg_frame_rate\": \"0/0\",\r\n            \"time_base\": \"32/1225\",\r\n            \"start_pts\": 0,\r\n            \"start_time\": \"0.000000\",\r\n            \"duration_ts\": 1053,\r\n            \"duration\": \"27.506939\",\r\n            \"bit_rate\": \"128000\",\r\n            \"nb_frames\": \"1053\"\r\n        }\r\n    ],\r\n    \"format\": {\r\n        \"nb_streams\": 2,\r\n        \"format_name\": \"avi\",\r\n        \"format_long_name\": \"AVI (Audio Video Interleaved)\",\r\n        \"start_time\": \"0.000000\",\r\n        \"duration\": \"27.506939\",\r\n        \"size\": \"8611514\",\r\n        \"bit_rate\": \"2504535\"\r\n    }\r\n}\r\n",
+    "stderr": ""
+  },
+  "packet_cmd": {
+    "argv": [
+      "ffprobe",
+      "-v",
+      "error",
+      "-select_streams",
+      "v:0",
+      "-show_packets",
+      "-show_entries",
+      "packet=pts,dts,duration",
+      "-of",
+      "compact=p=0:nk=0",
+      "datasets/test_videos/pos/testpos11.827.avi"
+    ],
+    "started_at": "2026-12-10T16:25:00+07:00",
+    "finished_at": "2026-12-10T16:25:00+07:00",
+    "wall_seconds": 0.125,
+    "exit_code": 0,
+    "process_status": "EXITED",
+    "timeout_seconds": 300,
+    "stdout_sha256": "18ca84fd2295b7ace60cfc5290287d31f0aacbaf4c2462170c850f6b9de001ff",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": {
+      "count": 677,
+      "first_packet_pts": 1,
+      "first_packet_dts": 1,
+      "last_packet_pts": 677,
+      "last_packet_dts": 677,
+      "max_packet_pts": 677,
+      "max_packet_end_ticks": 678,
+      "missing_pts": 0,
+      "missing_dts": 0,
+      "dts_regressions": 0,
+      "pts_regressions_demux_order": 0
+    },
+    "stderr": ""
+  },
+  "opencv_cmd": {
+    "argv": [
+      "<REPO>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "<PACK>\\collect.py",
+      "opencv",
+      "datasets/test_videos/pos/testpos11.827.avi"
+    ],
+    "started_at": "2026-12-10T16:25:00+07:00",
+    "finished_at": "2026-12-10T16:25:01+07:00",
+    "wall_seconds": 1.172,
+    "exit_code": 0,
+    "process_status": "EXITED",
+    "timeout_seconds": 1200,
+    "stdout_sha256": "a208221d803f2c3cca371cd83d753c2db126861a1b34585d0cc69c0be57e349f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "{\"version\": \"5.0.0\", \"opened\": true, \"reported_frames\": 678.0, \"fps\": 25.0, \"grabbed_frames\": 677, \"failed_sequential_grab_at\": 677, \"first_readable_frame\": 0, \"last_sequentially_decoded_frame\": 676, \"last_retrieve_confirmed_index\": 676, \"last_sequence_pos_msec\": 0.0, \"nominal_duration_seconds\": 27.08, \"duration_basis\": \"nominal frame count / OpenCV reported FPS, diagnostic only\"}\r\n",
+    "stderr": ""
+  },
+  "opencv": {
+    "version": "5.0.0",
+    "opened": true,
+    "reported_frames": 678.0,
+    "fps": 25.0,
+    "grabbed_frames": 677,
+    "failed_sequential_grab_at": 677,
+    "first_readable_frame": 0,
+    "last_sequentially_decoded_frame": 676,
+    "last_retrieve_confirmed_index": 676,
+    "last_sequence_pos_msec": 0.0,
+    "nominal_duration_seconds": 27.08,
+    "duration_basis": "nominal frame count / OpenCV reported FPS, diagnostic only"
+  }
+}

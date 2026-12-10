@@ -1,0 +1,28 @@
+{
+  "review_counts": {
+    "train": {
+      "images": 1508,
+      "labels": 1508,
+      "valid_boxes": 750,
+      "legacy_reviewed": 835,
+      "rows": 1508
+    },
+    "val": {
+      "images": 503,
+      "labels": 503,
+      "valid_boxes": 258,
+      "legacy_reviewed": 272,
+      "rows": 503
+    },
+    "test": {
+      "images": 510,
+      "labels": 510,
+      "valid_boxes": 214,
+      "legacy_reviewed": 254,
+      "rows": 510
+    }
+  },
+  "split_rows": 3121,
+  "split_video_ids": 143,
+  "distinct_review_images": 2521
+}

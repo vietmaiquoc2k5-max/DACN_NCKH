@@ -1,0 +1,160 @@
+{
+  "wrapper_process": {
+    "argv": [
+      "<REPO>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "<PACK>\\collect.py",
+      "strict",
+      "3ed5b015393ce74d1da992dece66ce4a4b7abcd4b77ce5d3d23264794c4eacbe",
+      "datasets/negative_videos/VN_NEG_10.mp4"
+    ],
+    "started_at": "2026-12-10T16:10:54+07:00",
+    "finished_at": "2026-12-10T16:14:23+07:00",
+    "wall_seconds": 209.187,
+    "exit_code": 0,
+    "process_status": "EXITED",
+    "timeout_seconds": 900,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "",
+    "stderr": ""
+  },
+  "strict": {
+    "path": "datasets/negative_videos/VN_NEG_10.mp4",
+    "sha256": "3ed5b015393ce74d1da992dece66ce4a4b7abcd4b77ce5d3d23264794c4eacbe",
+    "started_at": "2026-12-10T16:10:55+07:00",
+    "finished_at": "2026-12-10T16:14:23+07:00",
+    "ffprobe": {
+      "argv": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-show_entries",
+        "stream=index,codec_name,codec_type,width,height,pix_fmt,r_frame_rate,avg_frame_rate,nb_frames,start_pts,start_time,duration_ts,duration,time_base,color_range,color_space,color_transfer,color_primaries,field_order,has_b_frames,sample_aspect_ratio,display_aspect_ratio:stream_side_data=rotation:format=format_name,format_long_name,start_time,duration,size,bit_rate,nb_streams",
+        "-of",
+        "json",
+        "datasets/negative_videos/VN_NEG_10.mp4"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout_sha256": "bfaaa28445be929819bfd88a22f643a075e025e667e9965cb2db99ff7ce0592e"
+    },
+    "metadata": {
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "has_b_frames": 1,
+          "sample_aspect_ratio": "1:1",
+          "display_aspect_ratio": "16:9",
+          "pix_fmt": "yuv420p",
+          "color_range": "tv",
+          "color_space": "bt709",
+          "color_transfer": "bt709",
+          "color_primaries": "bt709",
+          "field_order": "progressive",
+          "r_frame_rate": "60000/1001",
+          "avg_frame_rate": "60000/1001",
+          "time_base": "1/60000",
+          "start_pts": 1001,
+          "start_time": "0.016683",
+          "duration_ts": 26584558,
+          "duration": "443.075967"
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/44100",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 21927648,
+          "duration": "497.225578"
+        }
+      ],
+      "format": {
+        "nb_streams": 2,
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "format_long_name": "QuickTime / MOV",
+        "start_time": "0.000000",
+        "duration": "497.225578",
+        "size": "291944941",
+        "bit_rate": "4697182"
+      }
+    },
+    "decode": {
+      "argv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-nostats",
+        "-loglevel",
+        "level+info",
+        "-xerror",
+        "-err_detect",
+        "+explode",
+        "-threads",
+        "2",
+        "-copyts",
+        "-noautorotate",
+        "-i",
+        "datasets/negative_videos/VN_NEG_10.mp4",
+        "-map",
+        "0:v:0",
+        "-an",
+        "-sn",
+        "-dn",
+        "-filter_threads",
+        "1",
+        "-vf",
+        "showinfo=checksum=0",
+        "-fps_mode",
+        "passthrough",
+        "-f",
+        "null",
+        "-"
+      ],
+      "exit_code": 3199971767,
+      "errors": [
+        "[h264 @ 00000240cf8ea440] [error] Invalid NAL unit size (7937 > 7149).",
+        "[h264 @ 00000240cf8ea440] [error] missing picture in access unit with size 7153",
+        "[h264 @ 00000240cfedd040] [error] Invalid NAL unit size (7937 > 7149).",
+        "[h264 @ 00000240cfedd040] [error] Error splitting the input into NAL units.",
+        "[vist#0:0/h264 @ 00000240cd9fd900] [dec:h264 @ 00000240cda0dac0] [error] Decoding error: Invalid data found when processing input",
+        "[vist#0:0/h264 @ 00000240cd9fd900] [dec:h264 @ 00000240cda0dac0] [error] Error processing packet in decoder: Invalid data found when processing input",
+        "[vist#0:0/h264 @ 00000240cd9fd900] [dec:h264 @ 00000240cda0dac0] [error] Task finished with error: Invalid data found when processing input",
+        "[vist#0:0/h264 @ 00000240cd9fd900] [dec:h264 @ 00000240cda0dac0] [error] Terminating thread with error: Invalid data found when processing input"
+      ],
+      "first_pts": 1001,
+      "last_pts": 26582556,
+      "last_duration_ticks": 1001,
+      "frame_count": 26556,
+      "monotonic_pts": true,
+      "contiguous_indices": true,
+      "observed_time_bases": [
+        "1/60000"
+      ],
+      "selected_native_pts": {},
+      "stream_time_base": "1/60000",
+      "native_duration_ticks": 26582556,
+      "explicit_truncation_diagnostic": false,
+      "eof_status": "DECODE_ERROR",
+      "reasons": [
+        "STRICT_FFMPEG_NONZERO"
+      ],
+      "technical_duration_sec": null,
+      "partial_or_observed_native_duration_sec": 443.0426
+    }
+  },
+  "comparison": {
+    "original_eof": "DECODE_ERROR",
+    "new_eof": "DECODE_ERROR",
+    "original_frames": 26556,
+    "new_frames": 26556
+  }
+}
