@@ -3874,5 +3874,11 @@
     "reason": "EXECUTION_NOT_REQUESTED_DRY_RUN_ONLY"
   },
   "training_executed": false,
-  "official_training_runs_started": 0
+  "official_training_runs_started": 0,
+  "v14_tested_source_sha": "5c4244035dad3356ccea73250725b3a7e53db283",
+  "v14_cohort_options_ref": "deliverables/week8/validation/DFIRE_COHORT_RESOLUTION_OPTIONS.json",
+  "v14_regression": {
+    "targeted": "76 passed in 7.27s (exit 0)",
+    "broad": "933 passed, 5 skipped, 4 deselected (exit 0)"
+  }
 }
