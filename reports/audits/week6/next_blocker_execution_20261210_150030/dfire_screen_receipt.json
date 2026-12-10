@@ -1,0 +1,46 @@
+{
+  "scope": "physical local D-Fire files, diagnostic only",
+  "method": "64-bit grayscale dHash, nearest candidate Hamming distance <= 3, differing SHA bytes",
+  "interpretation": "right-side flagged file counts for each pair, no claim of exact scene identity",
+  "counts": {
+    "train": 17221,
+    "val": 4700,
+    "test": 2153
+  },
+  "decode_failures": {
+    "train": 0,
+    "val": 0,
+    "test": 0
+  },
+  "split_inventory_sha256": {
+    "train": "598ad2c893465ad1c2cfd7c196d50b54c7a488ae4b92ef0c8eafa62a19888f87",
+    "val": "2e256398886ecabbe3a528b4c33d32b6136b891e1e86897be0d0ca39487380e3",
+    "test": "8eda4be9617040659d0610a4c003bc60edadfdb7e5551ef79659a668c4fc64e8"
+  },
+  "overlap": [
+    {
+      "splits": [
+        "train",
+        "val"
+      ],
+      "exact_distinct_sha_overlap": 2547,
+      "right_split_files_with_nonidentical_bytes_near_match": 1851
+    },
+    {
+      "splits": [
+        "train",
+        "test"
+      ],
+      "exact_distinct_sha_overlap": 0,
+      "right_split_files_with_nonidentical_bytes_near_match": 978
+    },
+    {
+      "splits": [
+        "val",
+        "test"
+      ],
+      "exact_distinct_sha_overlap": 0,
+      "right_split_files_with_nonidentical_bytes_near_match": 750
+    }
+  ]
+}

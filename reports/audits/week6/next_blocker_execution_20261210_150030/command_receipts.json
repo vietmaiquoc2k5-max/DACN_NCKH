@@ -1,0 +1,358 @@
+[
+  {
+    "label": "git-status",
+    "argv": [
+      "git",
+      "status",
+      "--short",
+      "--branch",
+      "--untracked-files=all"
+    ],
+    "start_utc": "2026-12-10T08:00:58.012939+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "ae849ddc18bb4578c854c8306b37453e1c999a94d5be30900fe12730cd522dd4",
+    "stdout": "## fix/week6-eof-auditor-closure-20261208...origin/fix/week6-eof-auditor-closure-20261208\n",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": ""
+  },
+  {
+    "label": "git-head",
+    "argv": [
+      "git",
+      "rev-parse",
+      "HEAD",
+      "origin/main"
+    ],
+    "start_utc": "2026-12-10T08:00:58.013936+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "28b70ee2234b1f6c982de4227cde7f8cdc0cd354f9e6e4444226bbea98170040",
+    "stdout": "5b81e5e244073f3498a61597c026334592a005cf\n469992308dae646d37ae2036fb9741ec5338d02e\n",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": ""
+  },
+  {
+    "label": "git-merge-base",
+    "argv": [
+      "git",
+      "merge-base",
+      "HEAD",
+      "origin/main"
+    ],
+    "start_utc": "2026-12-10T08:00:58.013936+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "1cb6cf792be915ecd91e0ea3a7fc57ccd0f2760b7737593dd525505f874dc566",
+    "stdout": "3f9ee7d8858c18059e56915224c8f3715382bdb3\n",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": ""
+  },
+  {
+    "label": "git-divergence",
+    "argv": [
+      "git",
+      "rev-list",
+      "--left-right",
+      "--count",
+      "HEAD...origin/main"
+    ],
+    "start_utc": "2026-12-10T08:00:58.014939+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "f89c4925648817f8b5a764b4680515f639840a1ab96b0ade47a58c3d1b50a194",
+    "stdout": "32\t20\n",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": ""
+  },
+  {
+    "label": "targeted",
+    "argv": [
+      "<REPO>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-m",
+      "pytest",
+      "-q",
+      "-ra",
+      "-p",
+      "no:cacheprovider",
+      "--basetemp",
+      "<RUN_TEMP>\\pytest",
+      "tests/test_week6_m0_catalog_rebuild.py",
+      "tests/test_week6_gate_fail_closed.py",
+      "tests/test_week6_manifest_hash_parity.py",
+      "tests/test_validation_gate.py",
+      "tests/test_week6_ablation_execution_guard.py",
+      "tests/test_week6_export_evidence.py",
+      "tests/test_week6_export_safety.py",
+      "tests/test_onnx_cpu_backend.py"
+    ],
+    "start_utc": "2026-12-10T08:00:58.128042+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "d22550962a3cb6405a9a70d8e3b09fe19730c81e4f2e911e2b4f40c11d53bca5",
+    "stdout": "........................................................................ [ 28%]\r\n........................................................................ [ 56%]\r\n....................ssss.....................ss................s....s... [ 84%]\r\nsss......................................                                [100%]\r\n=========================== short test summary info ===========================\r\nSKIPPED [5] tests\\test_validation_gate.py:75: Native symlink unavailable: Windows denied creation privilege (WinError 1314)\r\nSKIPPED [5] tests\\test_validation_gate.py:84: Native filesystem mutation unavailable while the Windows handle is open (WinError 5)\r\nSKIPPED [1] tests\\test_validation_gate.py:84: Native filesystem mutation unavailable while the Windows handle is open (WinError 32)\r\n246 passed, 11 skipped in 53.77s\r\n",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": ""
+  },
+  {
+    "label": "gate",
+    "argv": [
+      "<REPO>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-m",
+      "scripts.validate_week6_gate",
+      "--output-dir",
+      "<RUN_TEMP>\\gate"
+    ],
+    "start_utc": "2026-12-10T08:00:58.015935+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "dd66b602aa64549e443928062d4ea5d9e29104cc89a02c4154a53da51e57edec",
+    "stdout": "Validation Gate status: BLOCKED\r\n",
+    "stderr_sha256": "508af589e1fa752d89dc0be66713cbc19b8ed50c7499b68be2f88da252804396",
+    "stderr": "2026-12-10 15:00:58,873 [INFO] validation_gate_auditor: Running full Validation Gate certification...\r\n2026-12-10 15:01:01,124 [INFO] validation_gate_auditor: Validation Gate evaluation completed. Verdict: BLOCKED (Phase 3 Eligible: False). Saved to <RUN_TEMP>\\gate\r\n"
+  },
+  {
+    "label": "dfire",
+    "argv": [
+      "<REPO>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-final-20261210_144000\\screen_dfire.py"
+    ],
+    "start_utc": "2026-12-10T08:00:58.454405+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "84b5ffeb9a14779b5b887de9a1e614966ee6eeb416a05e28ef9cafc2bb7b9c25",
+    "stdout": "{\r\n  \"scope\": \"physical local D-Fire files, diagnostic only\",\r\n  \"method\": \"64-bit grayscale dHash, nearest candidate Hamming distance <= 3, differing SHA bytes\",\r\n  \"interpretation\": \"right-side flagged file counts for each pair, no claim of exact scene identity\",\r\n  \"counts\": {\r\n    \"train\": 17221,\r\n    \"val\": 4700,\r\n    \"test\": 2153\r\n  },\r\n  \"decode_failures\": {\r\n    \"train\": 0,\r\n    \"val\": 0,\r\n    \"test\": 0\r\n  },\r\n  \"split_inventory_sha256\": {\r\n    \"train\": \"598ad2c893465ad1c2cfd7c196d50b54c7a488ae4b92ef0c8eafa62a19888f87\",\r\n    \"val\": \"2e256398886ecabbe3a528b4c33d32b6136b891e1e86897be0d0ca39487380e3\",\r\n    \"test\": \"8eda4be9617040659d0610a4c003bc60edadfdb7e5551ef79659a668c4fc64e8\"\r\n  },\r\n  \"overlap\": [\r\n    {\r\n      \"splits\": [\r\n        \"train\",\r\n        \"val\"\r\n      ],\r\n      \"exact_distinct_sha_overlap\": 2547,\r\n      \"right_split_files_with_nonidentical_bytes_near_match\": 1851\r\n    },\r\n    {\r\n      \"splits\": [\r\n        \"train\",\r\n        \"test\"\r\n      ],\r\n      \"exact_distinct_sha_overlap\": 0,\r\n      \"right_split_files_with_nonidentical_bytes_near_match\": 978\r\n    },\r\n    {\r\n      \"splits\": [\r\n        \"val\",\r\n        \"test\"\r\n      ],\r\n      \"exact_distinct_sha_overlap\": 0,\r\n      \"right_split_files_with_nonidentical_bytes_near_match\": 750\r\n    }\r\n  ]\r\n}\r\n",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": ""
+  },
+  {
+    "label": "driver",
+    "argv": [
+      "nvidia-smi",
+      "--query-gpu=name,driver_version",
+      "--format=csv,noheader"
+    ],
+    "start_utc": "2026-12-10T08:00:58.174789+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "3b745e62e08c614a03d5a03fe660c8b66a3c1ede500d204c486b546e510c1990",
+    "stdout": "NVIDIA GeForce RTX 4050 Laptop GPU, 617.42\r\n",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": ""
+  },
+  {
+    "label": "ffprobe-version",
+    "argv": [
+      "ffprobe",
+      "-version"
+    ],
+    "start_utc": "2026-12-10T08:00:58.294506+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "cdf14762268a124121d6064293aef8cd2a2473d6ec65a56e016249962337f717",
+    "stdout": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers\r\nbuilt with gcc 16.2.0 (Rev6, Built by MSYS2 project)\r\nconfiguration: --enable-gpl --enable-version3 --enable-shared --disable-w32threads --disable-autodetect --enable-cairo --enable-fontconfig --enable-iconv --enable-gnutls --enable-lcms2 --enable-libxml2 --enable-gmp --enable-bzlib --enable-lzma --enable-libsnappy --enable-zlib --enable-libcurl --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-libbluray --enable-libcaca --enable-libdvdnav --enable-libdvdread --enable-sdl2 --enable-vapoursynth --enable-libaribb24 --enable-libaribcaption --enable-libdav1d --enable-libdavs2 --enable-liblcevc-dec --enable-libopenjpeg --enable-libquirc --enable-libuavs3d --enable-libxevd --enable-libzvbi --enable-libastcenc --enable-liboapv --enable-libqrencode --enable-librav1e --enable-libsvtav1 --enable-libvvenc --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxavs2 --enable-libxeve --enable-libxvid --enable-libaom --enable-libjxl --enable-libsvtjpegxs --enable-libvpx --enable-mediafoundation --enable-libass --enable-frei0r --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-liblensfun --enable-libopencolorio --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuda-llvm --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-libvpl --enable-nvdec --enable-nvenc --enable-vaapi --enable-vulkan --enable-libplacebo --enable-opencl --enable-libcdio --enable-openal --enable-libgme --enable-libmodplug --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libshine --enable-libtheora --enable-libtwolame --enable-libvo-amrwbenc --enable-libcodec2 --enable-libilbc --enable-libgsm --enable-liblc3 --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-ladspa --enable-libbs2b --enable-libflite --enable-libmysofa --enable-librubberband --enable-libsoxr --enable-chromaprint --enable-whisper\r\nlibavutil      61. 19.100 / 61. 19.100\r\nlibavcodec     63. 24.100 / 63. 24.100\r\nlibavformat    63. 16.100 / 63. 16.100\r\nlibavdevice    63.  5.100 / 63.  5.100\r\nlibavfilter    12.  8.100 / 12.  8.100\r\nlibswscale     10.  5.100 / 10.  5.100\r\nlibswresample   7.  6.100 /  7.  6.100\r\n",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": ""
+  },
+  {
+    "label": "pts-POS_07",
+    "argv": [
+      "ffprobe",
+      "-v",
+      "error",
+      "-select_streams",
+      "v:0",
+      "-show_frames",
+      "-show_streams",
+      "-show_format",
+      "-show_entries",
+      "frame=best_effort_timestamp,best_effort_timestamp_time,duration,duration_time,pkt_duration,pkt_duration_time:stream=time_base,start_pts,duration_ts,duration,nb_frames:format=duration",
+      "-of",
+      "json",
+      "datasets\\negative_videos\\VN_POS_07.mp4"
+    ],
+    "start_utc": "2026-12-10T08:01:01.199082+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "7a1e359fceb9d5476d831a027ad1a3da800ff700b2f1fd64f835ee3dacc1e4ff",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "label": "pts-POS_08",
+    "argv": [
+      "ffprobe",
+      "-v",
+      "error",
+      "-select_streams",
+      "v:0",
+      "-show_frames",
+      "-show_streams",
+      "-show_format",
+      "-show_entries",
+      "frame=best_effort_timestamp,best_effort_timestamp_time,duration,duration_time,pkt_duration,pkt_duration_time:stream=time_base,start_pts,duration_ts,duration,nb_frames:format=duration",
+      "-of",
+      "json",
+      "datasets\\negative_videos\\VN_POS_08.mp4"
+    ],
+    "start_utc": "2026-12-10T08:01:01.771587+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "eb0955fab494c8121c91809ffcc165d4608f798cac3f3002d86ae2b2f914ac06",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "label": "runtime",
+    "argv": [
+      "<REPO>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-c",
+      "import json,sys,importlib.util,shutil,cv2,torch,onnxruntime as o,openvino as v; core=v.Core(); print(json.dumps(dict(python=sys.version.split()[0],opencv=cv2.__version__,torch=torch.__version__,cuda=torch.version.cuda,cudnn=torch.backends.cudnn.version(),ort=o.__version__,ort_providers=o.get_available_providers(),openvino=v.__version__,openvino_devices=core.available_devices,tensorrt_python=bool(importlib.util.find_spec('tensorrt')),trtexec=bool(shutil.which('trtexec'))))); exec(\"try:\\n core.get_property('GPU','FULL_DEVICE_NAME')\\nexcept Exception as e:\\n print(type(e).__name__, str(e))\")"
+    ],
+    "start_utc": "2026-12-10T08:00:58.173392+00:00",
+    "exit_code": 1,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "",
+    "stderr_sha256": "1ed9dab59efe4093927ca97e319decb43f3b03c3464852c11e073e460003af31",
+    "stderr": "Traceback (most recent call last):\r\n  File \"<string>\", line 1, in <module>\r\nModuleNotFoundError: No module named 'onnxruntime'\r\n"
+  },
+  {
+    "label": "isolated-cpu",
+    "argv": [
+      "<REPO>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-c",
+      "import json,onnxruntime as o,openvino as v,sys; c=v.Core(); print(json.dumps([o.__version__,o.get_available_providers(),v.__version__,c.available_devices])); s=o.InferenceSession(sys.argv[1],providers=['CPUExecutionProvider']); m=c.compile_model(sys.argv[2],'CPU'); print(s.get_providers(),s.get_inputs()[0].shape,s.get_outputs()[0].shape,m.input(0).shape,m.output(0).shape)",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-v5-20261210-023915\\exact-export\\m0_fp32_b1_fresh.onnx",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-v5-20261210-023915\\exact-export\\m0_fp32_b1_fresh.xml"
+    ],
+    "start_utc": "2026-12-10T08:02:24.598142+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "80e806f46ebc31d406f572d18e44e0333dd2ab3f0a9d964135f508d4b92570a1",
+    "stdout": "[\"1.20.1\", [\"AzureExecutionProvider\", \"CPUExecutionProvider\"], \"2024.6.0-17404-4c0f47d2335-releases/2024/6\", [\"CPU\"]]\r\n['CPUExecutionProvider'] [1, 3, 640, 640] [1, 6, 8400] [1,3,640,640] [1,6,8400]\r\n",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": "",
+    "PYTHONPATH": "<USER_TEMP>/firewatch-week6-v5-20261210-023915/export-deps"
+  },
+  {
+    "label": "isolated-openvino-gpu",
+    "argv": [
+      "<REPO>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-c",
+      "import openvino as v,sys; c=v.Core(); print(v.__version__,c.available_devices,flush=True); c.compile_model(sys.argv[2],'GPU')",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-v5-20261210-023915\\exact-export\\m0_fp32_b1_fresh.onnx",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-v5-20261210-023915\\exact-export\\m0_fp32_b1_fresh.xml"
+    ],
+    "start_utc": "2026-12-10T08:02:38.083658+00:00",
+    "exit_code": 1,
+    "stdout_sha256": "c7568cdd8988c607824da3468abb928cb3bac962c0fb980aa147caf9b727385a",
+    "stdout": "2024.6.0-17404-4c0f47d2335-releases/2024/6 ['CPU']\r\n",
+    "stderr_sha256": "e7daafc3712796af19cc676ecadbed85665d9b65d2e01670d98cd9c3e57859c0",
+    "stderr": "Traceback (most recent call last):\r\n  File \"<string>\", line 1, in <module>\r\n  File \"<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-v5-20261210-023915\\export-deps\\openvino\\runtime\\ie_api.py\", line 543, in compile_model\r\n    super().compile_model(model, device_name, {} if config is None else config),\r\nRuntimeError: Exception from src\\inference\\src\\cpp\\core.cpp:124:\r\nException from src\\inference\\src\\dev\\plugin.cpp:58:\r\nCheck 'contexts.count(device_id)' failed at src\\plugins\\intel_gpu\\src\\plugin\\plugin.cpp:232:\r\n[GPU] Context was not initialized for 0 device\r\n\r\n\r\n\r\n",
+    "PYTHONPATH": "<USER_TEMP>/firewatch-week6-v5-20261210-023915/export-deps"
+  },
+  {
+    "label": "isolated-ort-cuda",
+    "argv": [
+      "<REPO>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-c",
+      "import torch,onnxruntime as o,sys; print(o.__version__,o.get_available_providers(),flush=True); q=o.SessionOptions(); q.add_session_config_entry('session.disable_cpu_ep_fallback','1'); s=o.InferenceSession(sys.argv[1],sess_options=q,providers=['CUDAExecutionProvider']); s.disable_fallback(); print(s.get_providers(),s.get_inputs()[0].shape,s.get_outputs()[0].shape)",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-v5-20261210-023915\\exact-export\\m0_fp32_b1_fresh.onnx",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-v5-20261210-023915\\exact-export\\m0_fp32_b1_fresh.xml"
+    ],
+    "start_utc": "2026-12-10T08:02:45.379764+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "f0b84be8afe992b6003452d9552189b6a72e1a29011da84cfb4c4b6eb9ff6dc1",
+    "stdout": "1.20.2 ['TensorrtExecutionProvider', 'CUDAExecutionProvider', 'CPUExecutionProvider']\r\n['CUDAExecutionProvider', 'CPUExecutionProvider'] [1, 3, 640, 640] [1, 6, 8400]\r\n",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": "",
+    "PYTHONPATH": "<USER_TEMP>/firewatch-week6-v6-20261210-120901/ort-gpu-1202"
+  },
+  {
+    "label": "isolated-tensorrt",
+    "argv": [
+      "<REPO>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-v6-20261210-120901\\probe_tensorrt.py",
+      "<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-v5-20261210-023915\\exact-export\\m0_fp32_b1_fresh.onnx"
+    ],
+    "start_utc": "2026-12-10T08:02:51.181282+00:00",
+    "exit_code": 3,
+    "stdout_sha256": "005304516138069adff53f33394a11ea2b107fbd6f74057b099348a45bff696d",
+    "stdout": "*************** EP Error ***************\r\nEP Error D:\\a\\_work\\1\\s\\onnxruntime\\python\\onnxruntime_pybind_state.cc:507 onnxruntime::python::RegisterTensorRTPluginsAsCustomOps Please install TensorRT libraries as mentioned in the GPU requirements page, make sure they're in the PATH or LD_LIBRARY_PATH, and that your GPU is supported.\r\n when using ['TensorrtExecutionProvider']\r\nFalling back to ['CPUExecutionProvider'] and retrying.\r\n****************************************\r\nInvalidArgument [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Conflicting session configuration: explicitly added the CPU EP to the session, but also disabled fallback to the CPU EP via session configuration options.\r\n",
+    "stderr_sha256": "d332e53d9de0084f5b6fd2441eb94efd34c8dd323e368cd770a9ce88635e4a3a",
+    "stderr": "\u001b[1;31m2026-12-10 15:02:55.2346538 [E:onnxruntime:Default, provider_bridge_ort.cc:1848 onnxruntime::TryGetProviderInfo_TensorRT] D:\\a\\_work\\1\\s\\onnxruntime\\core\\session\\provider_bridge_ort.cc:1539 onnxruntime::ProviderLibrary::Get [ONNXRuntimeError] : 1 : FAIL : LoadLibrary failed with error 126 \"\" when trying to load \"<USER_HOME>\\AppData\\Local\\Temp\\firewatch-week6-v6-20261210-120901\\ort-gpu-1202\\onnxruntime\\capi\\onnxruntime_providers_tensorrt.dll\"\n\u001b[m\n\u001b[1;31m2026-12-10 15:02:55.3397022 [E:onnxruntime:, inference_session.cc:1999 onnxruntime::InferenceSession::Initialize] Conflicting session configuration: explicitly added the CPU EP to the session, but also disabled fallback to the CPU EP via session configuration options.\u001b[m\n",
+    "PYTHONPATH": "<USER_TEMP>/firewatch-week6-v6-20261210-120901/ort-gpu-1202"
+  },
+  {
+    "label": "fresh-lineage",
+    "argv": [
+      "<REPO>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "<RUN_TEMP>\\compare_live.py",
+      "lineage"
+    ],
+    "start_utc": "2026-12-10T08:05:28.691874+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "ec2e00951923e74b9480a8b77dd5e2373736b8e9abf741d8bef5bcba1b0f4cc4",
+    "stdout": "{\r\n  \"manifest\": \"handoff/week5/manifests/clean_dfire_manifest.json\",\r\n  \"manifest_sha256\": \"8ff32812724981b59d0f37d9d65a6260531eb3ed2c9c646a8046d1df2a0c6bc6\",\r\n  \"counts\": [\r\n    {\r\n      \"splits\": [\r\n        \"train\",\r\n        \"val\"\r\n      ],\r\n      \"distinct_overlap\": 2547,\r\n      \"left_physical_files_for_common_sha\": 2547,\r\n      \"right_physical_files_for_common_sha\": 2547,\r\n      \"common_sha_present_in_week5_manifest\": 2542,\r\n      \"common_sha_multiple_source_or_scene_entries_in_week5_manifest\": 0\r\n    },\r\n    {\r\n      \"splits\": [\r\n        \"train\",\r\n        \"test\"\r\n      ],\r\n      \"distinct_overlap\": 0,\r\n      \"left_physical_files_for_common_sha\": 0,\r\n      \"right_physical_files_for_common_sha\": 0,\r\n      \"common_sha_present_in_week5_manifest\": 0,\r\n      \"common_sha_multiple_source_or_scene_entries_in_week5_manifest\": 0\r\n    },\r\n    {\r\n      \"splits\": [\r\n        \"val\",\r\n        \"test\"\r\n      ],\r\n      \"distinct_overlap\": 0,\r\n      \"left_physical_files_for_common_sha\": 0,\r\n      \"right_physical_files_for_common_sha\": 0,\r\n      \"common_sha_present_in_week5_manifest\": 0,\r\n      \"common_sha_multiple_source_or_scene_entries_in_week5_manifest\": 0\r\n    }\r\n  ]\r\n}\r\n",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": ""
+  },
+  {
+    "label": "near-lineage",
+    "argv": [
+      "<REPO>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "<RUN_TEMP>\\near_lineage.py",
+      "screen"
+    ],
+    "start_utc": "2026-12-10T08:07:21.774092+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "abbf5bdb480bc27e4e53b1e55f0aeab5824565cbeb1d00f148904463283f4066",
+    "stdout": "{\r\n  \"scope\": \"physical local D-Fire files, diagnostic only\",\r\n  \"method\": \"64-bit grayscale dHash, nearest candidate Hamming distance <= 3, differing SHA bytes\",\r\n  \"interpretation\": \"right-side flagged file counts for each pair, no claim of exact scene identity\",\r\n  \"counts\": {\r\n    \"train\": 17221,\r\n    \"val\": 4700,\r\n    \"test\": 2153\r\n  },\r\n  \"decode_failures\": {\r\n    \"train\": 0,\r\n    \"val\": 0,\r\n    \"test\": 0\r\n  },\r\n  \"split_inventory_sha256\": {\r\n    \"train\": \"598ad2c893465ad1c2cfd7c196d50b54c7a488ae4b92ef0c8eafa62a19888f87\",\r\n    \"val\": \"2e256398886ecabbe3a528b4c33d32b6136b891e1e86897be0d0ca39487380e3\",\r\n    \"test\": \"8eda4be9617040659d0610a4c003bc60edadfdb7e5551ef79659a668c4fc64e8\"\r\n  },\r\n  \"overlap\": [\r\n    {\r\n      \"splits\": [\r\n        \"train\",\r\n        \"val\"\r\n      ],\r\n      \"exact_distinct_sha_overlap\": 2547,\r\n      \"right_split_files_with_nonidentical_bytes_near_match\": 1851,\r\n      \"flagged_right_files_with_both_sides_scene_mapped\": 861,\r\n      \"flagged_right_files_with_candidate_sharing_manifest_scene_id\": 0,\r\n      \"flagged_right_files_with_candidate_sharing_manifest_source_id\": 0\r\n    },\r\n    {\r\n      \"splits\": [\r\n        \"train\",\r\n        \"test\"\r\n      ],\r\n      \"exact_distinct_sha_overlap\": 0,\r\n      \"right_split_files_with_nonidentical_bytes_near_match\": 978,\r\n      \"flagged_right_files_with_both_sides_scene_mapped\": 0,\r\n      \"flagged_right_files_with_candidate_sharing_manifest_scene_id\": 0,\r\n      \"flagged_right_files_with_candidate_sharing_manifest_source_id\": 0\r\n    },\r\n    {\r\n      \"splits\": [\r\n        \"val\",\r\n        \"test\"\r\n      ],\r\n      \"exact_distinct_sha_overlap\": 0,\r\n      \"right_split_files_with_nonidentical_bytes_near_match\": 750,\r\n      \"flagged_right_files_with_both_sides_scene_mapped\": 0,\r\n      \"flagged_right_files_with_candidate_sharing_manifest_scene_id\": 0,\r\n      \"flagged_right_files_with_candidate_sharing_manifest_source_id\": 0\r\n    }\r\n  ]\r\n}\r\n",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": ""
+  },
+  {
+    "label": "fresh-cpu",
+    "argv": [
+      "<REPO>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "<RUN_TEMP>\\compare_live.py",
+      "cpu"
+    ],
+    "start_utc": "2026-12-10T08:06:09.951353+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "6d4f1049bf941d51c74221f55660465376c2e09ed430747d6fe9bf5a410cfe7f",
+    "stdout": "{\r\n  \"backend\": \"cpu\",\r\n  \"provider_node_events\": null,\r\n  \"comparison\": {\r\n    \"frames_tested\": 48,\r\n    \"fully_matched_frames\": 48,\r\n    \"reference_detections\": 42,\r\n    \"backend_detections\": 42,\r\n    \"matched_detections\": 42,\r\n    \"min_matched_iou\": 0.999997,\r\n    \"max_conf_delta\": 1.6689300537109375e-06,\r\n    \"coord_max_abs_diff\": 0.002349853515625,\r\n    \"score_max_abs_diff\": 5.27501106262207e-06,\r\n    \"parity_pass_fp32\": true\r\n  },\r\n  \"concatenated_raw_output_sha256\": \"9f3683b878c01059d605912fda1d6ccd7befe18af1612edd02a44a6d65a9a427\"\r\n}\r\n",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": "",
+    "PYTHONPATH": "<USER_TEMP>/firewatch-week6-v5-20261210-023915/export-deps"
+  },
+  {
+    "label": "fresh-openvino",
+    "argv": [
+      "<REPO>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "<RUN_TEMP>\\compare_live.py",
+      "openvino"
+    ],
+    "start_utc": "2026-12-10T08:06:22.671530+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "96994763c8d960331923ecdf0d17db13c887f73a3c33e4c1d4bb8d902e8369f4",
+    "stdout": "{\r\n  \"backend\": \"openvino\",\r\n  \"provider_node_events\": null,\r\n  \"comparison\": {\r\n    \"frames_tested\": 48,\r\n    \"fully_matched_frames\": 48,\r\n    \"reference_detections\": 42,\r\n    \"backend_detections\": 42,\r\n    \"matched_detections\": 42,\r\n    \"min_matched_iou\": 0.999997,\r\n    \"max_conf_delta\": 9.5367431640625e-07,\r\n    \"coord_max_abs_diff\": 0.0042724609375,\r\n    \"score_max_abs_diff\": 8.344650268554688e-06,\r\n    \"parity_pass_fp32\": true\r\n  },\r\n  \"concatenated_raw_output_sha256\": \"cb0b724101c0a4b60a8cd79fe4a9cb6b1967afa6dc620f92d8f7fb5eed6a7f86\"\r\n}\r\n",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": "",
+    "PYTHONPATH": "<USER_TEMP>/firewatch-week6-v5-20261210-023915/export-deps"
+  },
+  {
+    "label": "fresh-cuda",
+    "argv": [
+      "<REPO>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "<RUN_TEMP>\\compare_live.py",
+      "cuda"
+    ],
+    "start_utc": "2026-12-10T08:06:32.550818+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "89ab65db3cca7dc296627f3178787eabda4a0957af8caebe781748ad9015e38e",
+    "stdout": "{\r\n  \"backend\": \"cuda\",\r\n  \"provider_node_events\": {\r\n    \"CUDAExecutionProvider\": 8352\r\n  },\r\n  \"comparison\": {\r\n    \"frames_tested\": 48,\r\n    \"fully_matched_frames\": 48,\r\n    \"reference_detections\": 42,\r\n    \"backend_detections\": 42,\r\n    \"matched_detections\": 42,\r\n    \"min_matched_iou\": 0.999997,\r\n    \"max_conf_delta\": 1.7285346984863281e-06,\r\n    \"coord_max_abs_diff\": 0.009765625,\r\n    \"score_max_abs_diff\": 8.13603401184082e-06,\r\n    \"parity_pass_fp32\": true\r\n  },\r\n  \"concatenated_raw_output_sha256\": \"d28309f0e7d6f1910389dfde43d5a9069a0f896c3494387ffc2cebf91e6eee7c\"\r\n}\r\n",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": "",
+    "PYTHONPATH": "<USER_TEMP>/firewatch-week6-v6-20261210-120901/ort-gpu-1202"
+  }
+]

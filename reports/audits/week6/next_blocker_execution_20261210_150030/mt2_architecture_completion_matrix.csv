@@ -1,0 +1,9 @@
+architecture,variant,proposal,matched_seeds,missing_seed_or_evidence,status,fully_verified_training_receipts,plan_reference
+YOLOv8,v8n,YOLOv8n/s,"42,123,456","Training commit, dataset lineage",PARTIAL,0,docs/ke_hoach_trien_khai_tuan_3_den_8.md
+YOLOv8,v8s,YOLOv8n/s,,"42,123,456",NOT_VERIFIED,0,docs/ke_hoach_trien_khai_tuan_3_den_8.md
+YOLO11,11n,YOLO11n/s,"123,456",42 plus training and split lineage,PARTIAL,0,docs/ke_hoach_trien_khai_tuan_3_den_8.md
+YOLO11,11s,YOLO11n/s,,"42,123,456",NOT_VERIFIED,0,docs/ke_hoach_trien_khai_tuan_3_den_8.md
+RT-DETR,R18,Named in proposal experiment step,,"42,123,456 and approved recipe",NOT_VERIFIED,0,docs/ke_hoach_trien_khai_tuan_3_den_8.md
+RT-DETR,L,Legacy repository inventory path,,"Variant alignment and 42,123,456",NOT_VERIFIED,0,docs/ke_hoach_trien_khai_tuan_3_den_8.md
+B1,Color + motion,Baseline,,Paired motion receipt over approved common coverage,PARTIAL,0,docs/ke_hoach_trien_khai_tuan_3_den_8.md
+B2,MobileNetV3-Small,Frame classification baseline,,Approved checkpoint and split-bound classification metrics,NOT_VERIFIED,0,docs/ke_hoach_trien_khai_tuan_3_den_8.md

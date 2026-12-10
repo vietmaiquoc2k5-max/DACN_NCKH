@@ -1,0 +1,77 @@
+{
+  "exact_sha_join": {
+    "manifest": "handoff/week5/manifests/clean_dfire_manifest.json",
+    "manifest_sha256": "8ff32812724981b59d0f37d9d65a6260531eb3ed2c9c646a8046d1df2a0c6bc6",
+    "counts": [
+      {
+        "splits": [
+          "train",
+          "val"
+        ],
+        "distinct_overlap": 2547,
+        "left_physical_files_for_common_sha": 2547,
+        "right_physical_files_for_common_sha": 2547,
+        "common_sha_present_in_week5_manifest": 2542,
+        "common_sha_multiple_source_or_scene_entries_in_week5_manifest": 0
+      },
+      {
+        "splits": [
+          "train",
+          "test"
+        ],
+        "distinct_overlap": 0,
+        "left_physical_files_for_common_sha": 0,
+        "right_physical_files_for_common_sha": 0,
+        "common_sha_present_in_week5_manifest": 0,
+        "common_sha_multiple_source_or_scene_entries_in_week5_manifest": 0
+      },
+      {
+        "splits": [
+          "val",
+          "test"
+        ],
+        "distinct_overlap": 0,
+        "left_physical_files_for_common_sha": 0,
+        "right_physical_files_for_common_sha": 0,
+        "common_sha_present_in_week5_manifest": 0,
+        "common_sha_multiple_source_or_scene_entries_in_week5_manifest": 0
+      }
+    ]
+  },
+  "near_candidate_join": [
+    {
+      "splits": [
+        "train",
+        "val"
+      ],
+      "exact_distinct_sha_overlap": 2547,
+      "right_split_files_with_nonidentical_bytes_near_match": 1851,
+      "flagged_right_files_with_both_sides_scene_mapped": 861,
+      "flagged_right_files_with_candidate_sharing_manifest_scene_id": 0,
+      "flagged_right_files_with_candidate_sharing_manifest_source_id": 0
+    },
+    {
+      "splits": [
+        "train",
+        "test"
+      ],
+      "exact_distinct_sha_overlap": 0,
+      "right_split_files_with_nonidentical_bytes_near_match": 978,
+      "flagged_right_files_with_both_sides_scene_mapped": 0,
+      "flagged_right_files_with_candidate_sharing_manifest_scene_id": 0,
+      "flagged_right_files_with_candidate_sharing_manifest_source_id": 0
+    },
+    {
+      "splits": [
+        "val",
+        "test"
+      ],
+      "exact_distinct_sha_overlap": 0,
+      "right_split_files_with_nonidentical_bytes_near_match": 750,
+      "flagged_right_files_with_both_sides_scene_mapped": 0,
+      "flagged_right_files_with_candidate_sharing_manifest_scene_id": 0,
+      "flagged_right_files_with_candidate_sharing_manifest_source_id": 0
+    }
+  ],
+  "interpretation": "Counts use historical candidate group IDs and byte SHA. Require approved lineage and manual adjudication to establish scene independence."
+}

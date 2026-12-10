@@ -1,0 +1,71 @@
+{
+  "paths": [
+    {
+      "artifact": "ONNX FP32",
+      "path": "<USER_TEMP>/firewatch-week6-v5-20261210-023915/exact-export/m0_fp32_b1_fresh.onnx",
+      "expected_sha256": "7866f0f6ea2c5c91c642f509604737a84df64eab218c8fe800952d95d88c8faf",
+      "status": "MATCH"
+    },
+    {
+      "artifact": "OpenVINO XML",
+      "path": "<USER_TEMP>/firewatch-week6-v5-20261210-023915/exact-export/m0_fp32_b1_fresh.xml",
+      "expected_sha256": "b8de997a4538bd547d3393ce12595421398d08163c9cdaf9174cf8f946e5300b",
+      "status": "MATCH"
+    },
+    {
+      "artifact": "OpenVINO BIN",
+      "path": "<USER_TEMP>/firewatch-week6-v5-20261210-023915/exact-export/m0_fp32_b1_fresh.bin",
+      "expected_sha256": "dda613148fbaa704a9d85a6c22bafe04d0b2aea0d94341f9365e2d1b685ea04f",
+      "status": "MATCH"
+    },
+    {
+      "artifact": "V5 raw tensors",
+      "path": "<USER_TEMP>/firewatch-week6-v5-20261210-023915/exact-export/parity_outputs.npz",
+      "expected_sha256": "abcf9904d033fdf60eddded30d61e7dfcad14a48112d9f49ff48560cf8ca3b80",
+      "status": "MATCH"
+    },
+    {
+      "artifact": "node_profile",
+      "path": "<USER_TEMP>/firewatch-week6-v6-20261210-120901/ort-cuda-profile_2026-12-10_12-19-22.json",
+      "expected_sha256": "d5e712910b77ee0107bbc55c2debd6759645fde0465bd2b635faf4d9eabe1c2f",
+      "status": "MATCH"
+    },
+    {
+      "artifact": "raw_outputs",
+      "path": "<USER_TEMP>/firewatch-week6-v6-20261210-120901/ort-cuda-raw.npz",
+      "expected_sha256": "9bbbb02501e9308935930c6c389c473e249c790e871c5f3d512a63da8c16d6a4",
+      "status": "MATCH"
+    },
+    {
+      "artifact": "V6 TensorRT init log",
+      "path": "<USER_TEMP>/firewatch-week6-v6-20261210-120901/tensorrt.log",
+      "expected_sha256": "61fb9281d322889da17a0f1728f80d1e360c4e1071d53f322ad1a5477dacbf7d",
+      "status": "MATCH"
+    }
+  ],
+  "preprocessing": "LetterBox(640x640, auto=False, pad=114), BGR->RGB, NCHW, float32 / 255.0",
+  "postprocessing": "Deterministic class-wise greedy NMS (conf=0.35, iou=0.70, max_det=25, nc=2)",
+  "class_mapping": {
+    "0": "smoke",
+    "1": "fire"
+  },
+  "checkpoint_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+  "input_tensor_sha256": "7a83a3ab97eb22f1a94bad07eb636e64ba7aef980399ee677a0015b10898abb7",
+  "onnx_shape": [
+    [
+      1,
+      3,
+      640,
+      640
+    ],
+    [
+      1,
+      6,
+      8400
+    ]
+  ],
+  "historical_cpu_fallback_disabled": true,
+  "historical_cuda_node_events": {
+    "CUDAExecutionProvider": 8352
+  }
+}

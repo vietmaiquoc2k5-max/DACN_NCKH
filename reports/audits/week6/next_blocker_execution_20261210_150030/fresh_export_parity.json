@@ -1,0 +1,65 @@
+{
+  "parity": {
+    "cpu": {
+      "backend": "cpu",
+      "provider_node_events": null,
+      "comparison": {
+        "frames_tested": 48,
+        "fully_matched_frames": 48,
+        "reference_detections": 42,
+        "backend_detections": 42,
+        "matched_detections": 42,
+        "min_matched_iou": 0.999997,
+        "max_conf_delta": 1.6689300537109375e-06,
+        "coord_max_abs_diff": 0.002349853515625,
+        "score_max_abs_diff": 5.27501106262207e-06,
+        "parity_pass_fp32": true
+      },
+      "concatenated_raw_output_sha256": "9f3683b878c01059d605912fda1d6ccd7befe18af1612edd02a44a6d65a9a427"
+    },
+    "openvino": {
+      "backend": "openvino",
+      "provider_node_events": null,
+      "comparison": {
+        "frames_tested": 48,
+        "fully_matched_frames": 48,
+        "reference_detections": 42,
+        "backend_detections": 42,
+        "matched_detections": 42,
+        "min_matched_iou": 0.999997,
+        "max_conf_delta": 9.5367431640625e-07,
+        "coord_max_abs_diff": 0.0042724609375,
+        "score_max_abs_diff": 8.344650268554688e-06,
+        "parity_pass_fp32": true
+      },
+      "concatenated_raw_output_sha256": "cb0b724101c0a4b60a8cd79fe4a9cb6b1967afa6dc620f92d8f7fb5eed6a7f86"
+    },
+    "cuda": {
+      "backend": "cuda",
+      "provider_node_events": {
+        "CUDAExecutionProvider": 8352
+      },
+      "comparison": {
+        "frames_tested": 48,
+        "fully_matched_frames": 48,
+        "reference_detections": 42,
+        "backend_detections": 42,
+        "matched_detections": 42,
+        "min_matched_iou": 0.999997,
+        "max_conf_delta": 1.7285346984863281e-06,
+        "coord_max_abs_diff": 0.009765625,
+        "score_max_abs_diff": 8.13603401184082e-06,
+        "parity_pass_fp32": true
+      },
+      "concatenated_raw_output_sha256": "d28309f0e7d6f1910389dfde43d5a9069a0f896c3494387ffc2cebf91e6eee7c"
+    }
+  },
+  "run_id": "20261210_150030",
+  "commit_sha": "5b81e5e244073f3498a61597c026334592a005cf",
+  "source_checkpoint_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+  "input_tensor_sha256": "7a83a3ab97eb22f1a94bad07eb636e64ba7aef980399ee677a0015b10898abb7",
+  "onnx_sha256": "7866f0f6ea2c5c91c642f509604737a84df64eab218c8fe800952d95d88c8faf",
+  "openvino_xml_sha256": "b8de997a4538bd547d3393ce12595421398d08163c9cdaf9174cf8f946e5300b",
+  "openvino_bin_sha256": "dda613148fbaa704a9d85a6c22bafe04d0b2aea0d94341f9365e2d1b685ea04f",
+  "cuda_profile_sha256": "803c573b7862dc380b724d75b8bf2ae962286d038084c10ee3af711c40202de6"
+}

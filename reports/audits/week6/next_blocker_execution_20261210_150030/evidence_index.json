@@ -1,0 +1,80 @@
+{
+  "run_id": "20261210_150030",
+  "commit_sha": "5b81e5e244073f3498a61597c026334592a005cf",
+  "prior_run_id": "20261210_144000",
+  "negatives_run_id": "20261210_133912",
+  "prior_bundle_sha256": "f6f61b31a3ef7ca20639a6e7eade9b423161f90fc5ddc64b22729f1bd807c653",
+  "fresh_gate_raw_sha256": "7f43ca1f357018e1f0f500c5c81874e110b04ca1d7da587253e4525c36645b12",
+  "sources": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "0dc878a35b8f68dc8582f89402e9aed62c868f72dc84a62338ae9fcb5069122f"
+    },
+    {
+      "path": "data/ground_truth/events.jsonl",
+      "sha256": "8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3"
+    },
+    {
+      "path": "runs/audits/week6/validation_gt_review_worksheet.csv",
+      "sha256": "470e6110d784e90bf7a9eb537e9fa9709bf52eb8a673d5ebbf0d27759f8b8c2c"
+    },
+    {
+      "path": "runs/audits/week6/validation_negative_review_manifest.csv",
+      "sha256": "1a060fdc6beabfc86ebd36520d9c384ebb92b75a867f82ff0f1a7a6c41773979"
+    },
+    {
+      "path": "datasets/vn_dataset/split_manifest.csv",
+      "sha256": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4"
+    },
+    {
+      "path": "runs/audits/week6/far_exposure_reconciliation.json",
+      "sha256": "34c4116f5960b8797d308e238a030a7318b38d2e1aa4e03dc6a2232d48db83a1"
+    },
+    {
+      "path": "docs/ke_hoach_trien_khai_tuan_3_den_8.md",
+      "sha256": "6218d15f0848c8e32d425879023c13086770dcbd7957a813de3734f3419a6b60"
+    },
+    {
+      "path": "docs/week4_readiness_audit.md",
+      "sha256": "ae849f7539404c03bbf287f650c71f68de7c0e5fbc9e3cc9b1930d4293be1f8d"
+    },
+    {
+      "path": "data_dfire.yaml",
+      "sha256": "86cf24bac87b11f8250d33214fe19407d17ecd51e9663170ac269721ddcc6bb7"
+    },
+    {
+      "path": "handoff/week5/manifests/clean_dfire_manifest.json",
+      "sha256": "8ff32812724981b59d0f37d9d65a6260531eb3ed2c9c646a8046d1df2a0c6bc6"
+    },
+    {
+      "path": "configs/research/week5_execution_protocol_v2.json",
+      "sha256": "68746b570001a852b87630c29ec9ee7669ded3387047c430cf1a731541b47d51"
+    },
+    {
+      "path": "runs/benchmarks/week5_domain_adaptation/final_gpu_handoff/comparison.csv",
+      "sha256": "5394a5c203d95887335c8af6aac2dc994fa352e1869d6e5f0d62d20a6b323d65"
+    },
+    {
+      "path": "runs/benchmarks/week5_domain_adaptation/final_gpu_handoff/comparison.json",
+      "sha256": "f11863a2565c8ce068899aaa9f7377a85a70b9939cec94bdbdbb1ae9968a8f49"
+    },
+    {
+      "path": "deliverables/week6/week6_v5_evidence.json",
+      "sha256": "67372b83ebda05a6af6fea872b368e50859df839cb698c38fd43a9858f2dbf19"
+    },
+    {
+      "path": "deliverables/week6/week6_v6_evidence.json",
+      "sha256": "47472721ecae1729a084b8ac2fa2f088154cccde0c58007accae4d0f2e5a3790"
+    }
+  ],
+  "historical_reviewer_forms": [
+    {
+      "name": "V6 reviewer-a.csv",
+      "sha256": "e075270b33b50a94b2e8858b41187c52cab0ea8613cb3c188d8e5dcbec7dbc5e"
+    },
+    {
+      "name": "V6 reviewer-b.csv",
+      "sha256": "e075270b33b50a94b2e8858b41187c52cab0ea8613cb3c188d8e5dcbec7dbc5e"
+    }
+  ]
+}

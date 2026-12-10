@@ -1,0 +1,102 @@
+[
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/GIT_PREFLIGHT.md",
+    "expected": "7e4b3cc3020ed82462f2e1dd428a34a43a8ed3c3173f34f98e2bfed2e3359378",
+    "actual": "7e4b3cc3020ed82462f2e1dd428a34a43a8ed3c3173f34f98e2bfed2e3359378"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/HUMAN_REVIEW_GUIDE.md",
+    "expected": "b5927bd59ca67d58118684078f59db50b99fd0859b18bad5b8892740cbffca9c",
+    "actual": "b5927bd59ca67d58118684078f59db50b99fd0859b18bad5b8892740cbffca9c"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/MT2_REMAINING_WORK.md",
+    "expected": "4d113160cc40989610f5f283f613b9760d09ef970ce37db31592d4b267e1f64c",
+    "actual": "4d113160cc40989610f5f283f613b9760d09ef970ce37db31592d4b267e1f64c"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/WEEK6_FINAL_STATUS.md",
+    "expected": "bf9a05748782f40f331041e09d249ee2490d9bed9be73af1a05606a3e9b62b8d",
+    "actual": "bf9a05748782f40f331041e09d249ee2490d9bed9be73af1a05606a3e9b62b8d"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/audit_evidence_receipt.json",
+    "expected": "9778dab1ebfaa6f32c7b630eacd06fbadf77fd7b058814955bbe492823f6d2bd",
+    "actual": "9778dab1ebfaa6f32c7b630eacd06fbadf77fd7b058814955bbe492823f6d2bd"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/command_receipts.json",
+    "expected": "f78daef52840371dab036a65615c83c957ec496c78476af87811658152d39b33",
+    "actual": "f78daef52840371dab036a65615c83c957ec496c78476af87811658152d39b33"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/dfire_screen_receipt.json",
+    "expected": "a7c87913a612971f9de8ac0f67f865c6eed3671acd6f8fe51c5433c1d96119fc",
+    "actual": "a7c87913a612971f9de8ac0f67f865c6eed3671acd6f8fe51c5433c1d96119fc"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/human_review_60_remaining.csv",
+    "expected": "47fc8691e54721f6bd786a276221ece6269d6590dc8769d7365f4434b8c24580",
+    "actual": "47fc8691e54721f6bd786a276221ece6269d6590dc8769d7365f4434b8c24580"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/mt2_architecture_matrix.csv",
+    "expected": "637cb3538699e87f9e9f08296650e82bd4072eefd23ea75ed92cccd38d2e98e7",
+    "actual": "637cb3538699e87f9e9f08296650e82bd4072eefd23ea75ed92cccd38d2e98e7"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/mt2_run_provenance.csv",
+    "expected": "b7118ecf5481fce1dd8bcfecde854474408fec7d7c2e9a96ee31b55f0fb0db4d",
+    "actual": "b7118ecf5481fce1dd8bcfecde854474408fec7d7c2e9a96ee31b55f0fb0db4d"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/mt2_split_integrity_report.md",
+    "expected": "504b6fcb3d93d93392aa33a3873b4adef69f0e34df8477c9a1c570903ceb2802",
+    "actual": "504b6fcb3d93d93392aa33a3873b4adef69f0e34df8477c9a1c570903ceb2802"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/mt4_evidence_readiness.md",
+    "expected": "075875b74cc18aed7c2025d1722ec06e69f1572495c1e300501f5ff1a290230c",
+    "actual": "075875b74cc18aed7c2025d1722ec06e69f1572495c1e300501f5ff1a290230c"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/negative_13_blocker_report.csv",
+    "expected": "1f74af8f08a6f092ecde24124cad4b94a09411476714bbfe32ed190a1bc8b934",
+    "actual": "1f74af8f08a6f092ecde24124cad4b94a09411476714bbfe32ed190a1bc8b934"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/negative_exposure_summary.json",
+    "expected": "f037cc2e3debd1e404e5869fa2d1868cb5fc2e1fbaef0e20cfe3f04ce450e99a",
+    "actual": "f037cc2e3debd1e404e5869fa2d1868cb5fc2e1fbaef0e20cfe3f04ce450e99a"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/positive_5_blocker_report.csv",
+    "expected": "2115e0d184ee02354ac51efbfc7bb0af22ac5c1ff89ceb0edf7b3aa02929e17b",
+    "actual": "2115e0d184ee02354ac51efbfc7bb0af22ac5c1ff89ceb0edf7b3aa02929e17b"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/test_execution_log.md",
+    "expected": "c78a1de9f374e535151ad7a29df1a93c3c7418963a91934703008826a1aee9de",
+    "actual": "c78a1de9f374e535151ad7a29df1a93c3c7418963a91934703008826a1aee9de"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/validation_gate_result.json",
+    "expected": "3b9c25e45850918b0fc9a378feeb67d8a8cc2d90a82a960bd48ff832fb694507",
+    "actual": "3b9c25e45850918b0fc9a378feeb67d8a8cc2d90a82a960bd48ff832fb694507"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/week6_benchmark_summary.csv",
+    "expected": "e033bee260e192a15f3af22017dd427b1e7368942f5bda88c8ad202c0d5a1490",
+    "actual": "e033bee260e192a15f3af22017dd427b1e7368942f5bda88c8ad202c0d5a1490"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/week6_export_status.csv",
+    "expected": "c913c8407361c2a73c8c0c42c92da14f30811e695aa87b857faae56b7108af67",
+    "actual": "c913c8407361c2a73c8c0c42c92da14f30811e695aa87b857faae56b7108af67"
+  },
+  {
+    "path": "reports/audits/week6/final_closure_20261210_144000/week6_performance_blockers.md",
+    "expected": "60bfc304f4223d0d3c974224c14ff21eb5835d82d7dc79eb49cd9a1a8c8d2c0c",
+    "actual": "60bfc304f4223d0d3c974224c14ff21eb5835d82d7dc79eb49cd9a1a8c8d2c0c"
+  }
+]

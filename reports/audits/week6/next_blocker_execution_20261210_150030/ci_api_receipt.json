@@ -1,0 +1,72 @@
+{
+  "exit_code": 0,
+  "command": "Invoke-RestMethod",
+  "run": {
+    "id": 48499467205,
+    "head_sha": "5b81e5e244073f3498a61597c026334592a005cf",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/actions/runs/48499467205"
+  },
+  "jobs": [
+    {
+      "conclusion": "success",
+      "head_sha": "5b81e5e244073f3498a61597c026334592a005cf",
+      "id": 148989876612,
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Checkout code",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up Python 3.10",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install FFmpeg",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install dependencies",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run Video Audit & Poisson CI Unit Tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run Temporal Verifier & Event Eval Unit Tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run Pytest Suite (Scheduler, Detector, ONNX, Camera, API)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run Week 6 regression with checkout fixtures",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Set up Python 3.10",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Checkout code",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "get_urls": [
+    "https://api.github.com/repos/vietmaiquoc2k5-max/DACN_NCKH/actions/runs/48499467205",
+    "https://api.github.com/repos/vietmaiquoc2k5-max/DACN_NCKH/actions/runs/48499467205/jobs"
+  ]
+}
