@@ -1,0 +1,6 @@
+event_id,source_exists,sha_match,duration_from_bound_decoded_pts_sec,annotator_01_offset_sec,offset_delta_past_end_sec,annotation_time_in_range,second_review_status
+VAL_POS_07_FIRE,True,True,73.88,80.28,6.4,False,PENDING_REVIEW
+VAL_POS_08_FIRE,True,True,10.706088888888889,25.8,15.093911,False,PENDING_REVIEW
+VAL_POS_08_SMOKE,True,True,10.706088888888889,25.8,15.093911,False,PENDING_REVIEW
+VAL_POS_17_SMOKE,True,True,1500.44,20.1,0,True,PENDING_REVIEW
+VAL_POS_18_SMOKE,True,True,4425.0,70.1,0,True,PENDING_REVIEW

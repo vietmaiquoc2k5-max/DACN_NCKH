@@ -1,0 +1,18 @@
+architecture,seed,file_exists,sha_match,config_exists,training_source_commit
+yolov8n,42,True,True,True,NOT_VERIFIED
+yolov8n,123,True,True,True,NOT_VERIFIED
+yolov8n,456,True,True,True,NOT_VERIFIED
+yolo11n,42,False,False,False,NOT_VERIFIED
+yolo11n,123,True,True,True,NOT_VERIFIED
+yolo11n,456,True,True,True,NOT_VERIFIED
+yolov8s,42,False,False,False,NOT_VERIFIED
+yolov8s,123,False,False,False,NOT_VERIFIED
+yolov8s,456,False,False,False,NOT_VERIFIED
+yolo11s,42,False,False,False,NOT_VERIFIED
+yolo11s,123,False,False,False,NOT_VERIFIED
+yolo11s,456,False,False,False,NOT_VERIFIED
+rtdetr-l,42,False,False,False,NOT_VERIFIED
+rtdetr-l,123,False,False,False,NOT_VERIFIED
+rtdetr-l,456,False,False,False,NOT_VERIFIED
+B1 color + motion,,NOT_APPLICABLE,,True,NOT_VERIFIED
+B2 MobileNetV3-Small,,False,,True,NOT_VERIFIED
