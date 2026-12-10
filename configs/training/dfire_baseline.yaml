@@ -1,0 +1,49 @@
+# FireWatch D-Fire Official Baseline Training Configuration (LOCKED)
+# TRAINING_AUTHORIZED = FALSE until human approval JSON is signed and validated.
+
+schema_version: "1.0.0"
+cohort: "dfire_clean_v1"
+manifest_path: "handoff/week5/manifests/clean_dfire_manifest.json"
+expected_manifest_sha256: "8ff32812724981b59d0f37d9d65a6260531eb3ed2c9c646a8046d1df2a0c6bc6"
+dataset_root: "D:/workspace/DACN_NCKH/datasets/dfire_author_linked_kaggle_v1/data"
+reserved_test_dir: "D:/workspace/DACN_NCKH/datasets/dfire_author_linked_kaggle_v1/data/test/images"
+expected_reserved_test_count: 4306
+artifacts_root: "D:/workspace/FIREWATCH_TRAINING_ARTIFACTS"
+
+training_hyperparameters:
+  epochs: 50
+  batch: 8
+  imgsz: 640
+  optimizer: "SGD"
+  amp: true
+  device: "cuda"
+  resume: false
+  save_period: 1
+  seeds: [42, 123, 456]
+
+models:
+  yolov8n:
+    architecture: "YOLOv8n"
+    parent_path: "D:/workspace/DACN_NCKH_opt_v2/yolov8n.pt"
+    official_release_tag: "v8.3.0"
+    asset_url: "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt"
+    source_repository: "https://github.com/ultralytics/ultralytics"
+    license: "AGPL-3.0"
+    expected_size_bytes: 6549796
+    expected_sha256: "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36"
+  yolo11n:
+    architecture: "YOLO11n"
+    parent_path: "C:/Users/thien/AppData/Local/Temp/fw_parents/yolo11n.pt"
+    official_release_tag: "v8.3.0"
+    asset_url: "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt"
+    source_repository: "https://github.com/ultralytics/ultralytics"
+    license: "AGPL-3.0"
+    expected_size_bytes: 5613764
+    expected_sha256: "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1"
+
+scientific_constraints:
+  evaluate_reserved_test: false
+  allow_best_pt_as_parent: false
+  overwrite_serving_best_pt: false
+  open_scientific_gate: false
+

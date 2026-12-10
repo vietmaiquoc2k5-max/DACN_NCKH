@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "status": "PENDING",
+  "training_authorized": false,
+  "approved_by": null,
+  "approved_at_utc": null,
+  "scope": "dfire_6_run_official_baseline_matrix",
+  "config_path": "configs/training/dfire_baseline.yaml",
+  "config_sha256": null,
+  "notes": "Human authorization required before --execute can be unlocked."
+}
+

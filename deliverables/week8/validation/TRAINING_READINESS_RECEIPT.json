@@ -1,0 +1,360 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-10T08:33:11.065801+00:00",
+  "config_path": "D:\\workspace\\DACN_NCKH_opt_v2\\configs\\training\\dfire_baseline.yaml",
+  "config_sha256": "f5bf3afe23f8e9e2e12b71aee2efae10bc2274127323cb09af9d42299b164557",
+  "preflight_passed": false,
+  "dataset_integrity": {
+    "status": "FAIL",
+    "manifest_path": "D:\\workspace\\DACN_NCKH_opt_v2\\handoff\\week5\\manifests\\clean_dfire_manifest.json",
+    "manifest_sha256": "8ff32812724981b59d0f37d9d65a6260531eb3ed2c9c646a8046d1df2a0c6bc6",
+    "dataset_root": "D:\\workspace\\DACN_NCKH\\datasets\\dfire_author_linked_kaggle_v1\\data",
+    "checked_rows": 14956,
+    "split_counts": {
+      "train": 12409,
+      "val": 2547
+    },
+    "issue_count": 26,
+    "missing_label_sha_in_manifest": 0,
+    "issues": [
+      {
+        "source_id": "DFIRE_SRC_WEB02521",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB02521.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB06626",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB06626.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07199",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07199.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07271",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07271.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07278",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07278.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07297",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07297.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07305",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07305.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07312",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07312.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07534",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07534.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07538",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07538.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07540",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07540.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07541",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07541.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07543",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07543.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07552",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07552.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07554",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07554.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07555",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07555.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07556",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07556.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07557",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07557.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07559",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07559.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07562",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07562.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07639",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB07639.jpg",
+        "split": "train",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07535",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/val/images/WEB07535.jpg",
+        "split": "val",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07536",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/val/images/WEB07536.jpg",
+        "split": "val",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07539",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/val/images/WEB07539.jpg",
+        "split": "val",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07542",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/val/images/WEB07542.jpg",
+        "split": "val",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      },
+      {
+        "source_id": "DFIRE_SRC_WEB07561",
+        "relative_path": "datasets/dfire_author_linked_kaggle_v1/data/val/images/WEB07561.jpg",
+        "split": "val",
+        "reason": "IMAGE_SHA256_MISMATCH"
+      }
+    ]
+  },
+  "split_and_leakage": {
+    "status": "PASS",
+    "reserved_test_dir": "D:\\workspace\\DACN_NCKH\\datasets\\dfire_author_linked_kaggle_v1\\data\\test\\images",
+    "reserved_test_count": 4306,
+    "expected_reserved_test_count": 4306,
+    "reserved_test_membership_verified": true,
+    "unreadable_file_count": 0,
+    "train_val_sha_overlap": 0,
+    "train_test_sha_overlap": 0,
+    "val_test_sha_overlap": 0,
+    "source_group_overlap": 0,
+    "scene_group_overlap": 0,
+    "intra_split_duplicates": {
+      "train": 0,
+      "val": 0,
+      "test": 0
+    },
+    "provenance_scope": "D-Fire static/linked frames; VN & FireSmokeLabeler excluded from training cohort"
+  },
+  "parent_checkpoints": {
+    "yolov8n": {
+      "status": "VERIFIED_OFFICIAL_PARENT",
+      "model_key": "yolov8n",
+      "architecture": "YOLOv8n",
+      "official_release_tag": "v8.3.0",
+      "asset_url": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt",
+      "source_repository": "https://github.com/ultralytics/ultralytics",
+      "license": "AGPL-3.0",
+      "checkpoint_path": "D:\\workspace\\DACN_NCKH_opt_v2\\yolov8n.pt",
+      "file_size_bytes": 6549796,
+      "sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+      "expected_parent_classes": 80,
+      "head_adaptation_contract": "Ultralytics Detect head rebuilt to nc=2 {0: 'smoke', 1: 'fire'} during supervised fine-tuning; parent weights verified before load."
+    },
+    "yolo11n": {
+      "status": "VERIFIED_OFFICIAL_PARENT",
+      "model_key": "yolo11n",
+      "architecture": "YOLO11n",
+      "official_release_tag": "v8.3.0",
+      "asset_url": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt",
+      "source_repository": "https://github.com/ultralytics/ultralytics",
+      "license": "AGPL-3.0",
+      "checkpoint_path": "C:\\Users\\thien\\AppData\\Local\\Temp\\fw_parents\\yolo11n.pt",
+      "file_size_bytes": 5613764,
+      "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+      "expected_parent_classes": 80,
+      "head_adaptation_contract": "Ultralytics Detect head rebuilt to nc=2 {0: 'smoke', 1: 'fire'} during supervised fine-tuning; parent weights verified before load."
+    }
+  },
+  "resource_estimate": {
+    "num_runs": 6,
+    "epochs_per_run": 50,
+    "save_period": 1,
+    "checkpoints_per_run": 52,
+    "total_checkpoints": 312,
+    "estimated_disk_gb": 5.46,
+    "target_drive": "D:",
+    "free_disk_gb": 133.34,
+    "disk_sufficient": true,
+    "historical_pilot_reference": {
+      "status": "PILOT_ARTIFACT_NOT_RECOVERABLE",
+      "note": "Historical pilot temp directory was cleaned; numbers below are historical receipt citations only.",
+      "yolov8n_1ep_sec": 414.56,
+      "yolo11n_1ep_sec": 313.78,
+      "estimated_6run_hours": 30.35
+    }
+  },
+  "environment_readiness": {
+    "python_version": "3.11.9",
+    "python_executable": "D:\\workspace\\DACN_NCKH_week8_final\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "cuda": {
+      "available": true,
+      "torch_version": "2.7.1+cu126",
+      "device_name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+      "cuda_version": "12.6"
+    },
+    "pip_check_exit_code": 1,
+    "pip_check_output": "humanfriendly 10.0 requires pyreadline3, which is not installed.",
+    "requirement_mismatches": [
+      "requirements-training.txt pins numpy<2.0.0, but active runtime has numpy==2.4.6"
+    ],
+    "status": "WARN_DEPENDENCY_MISMATCH"
+  },
+  "planned_matrix": [
+    {
+      "run_name": "dfire_yolov8n_seed42_ep50",
+      "model_key": "yolov8n",
+      "architecture": "YOLOv8n",
+      "parent_path": "D:/workspace/DACN_NCKH_opt_v2/yolov8n.pt",
+      "seed": 42,
+      "epochs": 50,
+      "batch": 8,
+      "imgsz": 640,
+      "optimizer": "SGD",
+      "amp": true,
+      "device": "cuda",
+      "resume": false,
+      "save_period": 1
+    },
+    {
+      "run_name": "dfire_yolov8n_seed123_ep50",
+      "model_key": "yolov8n",
+      "architecture": "YOLOv8n",
+      "parent_path": "D:/workspace/DACN_NCKH_opt_v2/yolov8n.pt",
+      "seed": 123,
+      "epochs": 50,
+      "batch": 8,
+      "imgsz": 640,
+      "optimizer": "SGD",
+      "amp": true,
+      "device": "cuda",
+      "resume": false,
+      "save_period": 1
+    },
+    {
+      "run_name": "dfire_yolov8n_seed456_ep50",
+      "model_key": "yolov8n",
+      "architecture": "YOLOv8n",
+      "parent_path": "D:/workspace/DACN_NCKH_opt_v2/yolov8n.pt",
+      "seed": 456,
+      "epochs": 50,
+      "batch": 8,
+      "imgsz": 640,
+      "optimizer": "SGD",
+      "amp": true,
+      "device": "cuda",
+      "resume": false,
+      "save_period": 1
+    },
+    {
+      "run_name": "dfire_yolo11n_seed42_ep50",
+      "model_key": "yolo11n",
+      "architecture": "YOLO11n",
+      "parent_path": "C:/Users/thien/AppData/Local/Temp/fw_parents/yolo11n.pt",
+      "seed": 42,
+      "epochs": 50,
+      "batch": 8,
+      "imgsz": 640,
+      "optimizer": "SGD",
+      "amp": true,
+      "device": "cuda",
+      "resume": false,
+      "save_period": 1
+    },
+    {
+      "run_name": "dfire_yolo11n_seed123_ep50",
+      "model_key": "yolo11n",
+      "architecture": "YOLO11n",
+      "parent_path": "C:/Users/thien/AppData/Local/Temp/fw_parents/yolo11n.pt",
+      "seed": 123,
+      "epochs": 50,
+      "batch": 8,
+      "imgsz": 640,
+      "optimizer": "SGD",
+      "amp": true,
+      "device": "cuda",
+      "resume": false,
+      "save_period": 1
+    },
+    {
+      "run_name": "dfire_yolo11n_seed456_ep50",
+      "model_key": "yolo11n",
+      "architecture": "YOLO11n",
+      "parent_path": "C:/Users/thien/AppData/Local/Temp/fw_parents/yolo11n.pt",
+      "seed": 456,
+      "epochs": 50,
+      "batch": 8,
+      "imgsz": 640,
+      "optimizer": "SGD",
+      "amp": true,
+      "device": "cuda",
+      "resume": false,
+      "save_period": 1
+    }
+  ],
+  "execution_guard": {
+    "authorized": false,
+    "mode": "DRY_RUN",
+    "reason": "EXECUTION_NOT_REQUESTED_DRY_RUN_ONLY"
+  },
+  "training_executed": false
+}
