@@ -1292,9 +1292,9 @@ def verify_pre_execution_drift(
 ) -> dict[str, Any]:
     """Detect any file, source, working-tree, or parent mutation since preflight."""
     drifts: list[str] = []
-    if compute_file_sha256(config_path) != preflight_report.get("config_sha256"):
+    if not config_path.is_file() or compute_file_sha256(config_path) != preflight_report.get("config_sha256"):
         drifts.append("CONFIG_SHA_DRIFT")
-    if compute_file_sha256(manifest_path) != preflight_report.get("dataset_integrity", {}).get("manifest_sha256"):
+    if not manifest_path.is_file() or compute_file_sha256(manifest_path) != preflight_report.get("dataset_integrity", {}).get("manifest_sha256"):
         drifts.append("MANIFEST_SHA_DRIFT")
     if reserved_test_manifest_path is not None:
         exp_t = preflight_report.get("split_and_leakage", {}).get("reserved_test_membership", {}).get("manifest_sha256")

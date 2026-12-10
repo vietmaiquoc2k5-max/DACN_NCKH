@@ -651,7 +651,8 @@ def test_default_launcher_dry_run_never_trains(tmp_path: Path) -> None:
          patch("scripts.train_dfire_official.verify_splits_and_leakage", return_value={"status": "PASS", "near_duplicate_screening": {"executed": True, "pending_human_review_count": 0}}), \
          patch("scripts.train_dfire_official.verify_parent_checkpoint", return_value={"status": "VERIFIED_OFFICIAL_PARENT"}), \
          patch("scripts.train_dfire_official.estimate_matrix_resources", return_value={"disk_sufficient": True}), \
-         patch("scripts.train_dfire_official.collect_environment_readiness", return_value={"status": "PASS", "cuda": {"available": True}}):
+         patch("scripts.train_dfire_official.collect_environment_readiness", return_value={"status": "PASS", "cuda": {"available": True}}), \
+         patch("scripts.train_dfire_official.verify_pre_execution_drift", return_value={"drift_detected": False, "drifts": []}):
         rc = launcher_main(["--config", str(cfg_path), "--output", str(out)])
     assert rc == 0
     saved = json.loads(out.read_text(encoding="utf-8"))
@@ -1100,7 +1101,8 @@ def test_v12_dry_run_never_invokes_trainer_or_starts_process(tmp_path: Path) -> 
          patch("scripts.train_dfire_official.verify_splits_and_leakage", return_value={"status": "PASS", "near_duplicate_screening": {"executed": True, "pending_human_review_count": 0}}), \
          patch("scripts.train_dfire_official.verify_parent_checkpoint", return_value={"status": "VERIFIED_OFFICIAL_PARENT"}), \
          patch("scripts.train_dfire_official.estimate_matrix_resources", return_value={"disk_sufficient": True}), \
-         patch("scripts.train_dfire_official.collect_environment_readiness", return_value={"status": "PASS", "cuda": {"available": True}}):
+         patch("scripts.train_dfire_official.collect_environment_readiness", return_value={"status": "PASS", "cuda": {"available": True}}), \
+         patch("scripts.train_dfire_official.verify_pre_execution_drift", return_value={"drift_detected": False, "drifts": []}):
         rc = launcher_main(["--dry-run", "--config", str(cfg_path), "--output", str(out)])
     assert rc == 0
     saved = json.loads(out.read_text(encoding="utf-8"))
