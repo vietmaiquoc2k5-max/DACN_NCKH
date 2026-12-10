@@ -251,6 +251,80 @@ def build_working_copy_dataset_yaml(
     return output_yaml_path
 
 
+def run_mock_execution_pipeline(
+    manifest_path: Path,
+    source_dataset_root: Path,
+    artifacts_root: Path,
+    config_path: Path,
+    mock_trainer_fn: Any,
+    run_id: str | None = None,
+    expected_manifest_sha256: str | None = None,
+) -> dict[str, Any]:
+    """Execute full mock pipeline without calling model.train() (Task 4).
+
+    Flow: manifest integrity -> physical working copy -> dataset YAML ->
+    isolation check -> drift guard -> mock_trainer_fn -> persistent artifacts
+    -> post-run source immutability check.
+    """
+    integrity = verify_dfire_dataset_integrity(
+        manifest_path=manifest_path,
+        dataset_root=source_dataset_root,
+        splits=("train", "val"),
+        verify_image_decode=True,
+        expected_manifest_sha256=expected_manifest_sha256,
+    )
+    if integrity["status"] != "PASS":
+        return {"status": "BLOCKED_INTEGRITY", "integrity": integrity, "mock_executed": False}
+
+    manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    rel_paths: list[str] = []
+    source_hashes_before: dict[str, str] = {}
+    for row in manifest_data.get("rows", []):
+        if row.get("split") not in ("train", "val"):
+            continue
+        for key in ("image_path", "label_path"):
+            rel = str(row[key])
+            rel_paths.append(rel)
+            p = _resolve_under_root(source_dataset_root, rel)
+            assert p is not None and p.is_file()
+            source_hashes_before[rel] = compute_file_sha256(p)
+
+    layout = create_persistent_run_layout(artifacts_root, run_id=run_id)
+    wc_root = layout["run_root"] / "working_copy"
+    prepare_isolated_training_working_copy(source_dataset_root, wc_root, rel_paths)
+    wc_yaml = build_working_copy_dataset_yaml(wc_root, layout["config"] / "working_copy_data.yaml")
+
+    preflight_snapshot = {
+        "config_sha256": compute_file_sha256(config_path),
+        "dataset_integrity": {"manifest_sha256": integrity["manifest_sha256"]},
+    }
+    drift = verify_pre_execution_drift(preflight_snapshot, config_path, manifest_path)
+    if drift["drift_detected"]:
+        return {"status": "BLOCKED_DRIFT", "drift": drift, "mock_executed": False}
+
+    trainer_result = mock_trainer_fn(wc_root, wc_yaml, layout)
+
+    source_mutated: list[str] = []
+    for rel, old_sha in source_hashes_before.items():
+        p = _resolve_under_root(source_dataset_root, rel)
+        if p is None or not p.is_file() or compute_file_sha256(p) != old_sha:
+            source_mutated.append(rel)
+
+    receipt_path = layout["receipts"] / "mock_execution_receipt.json"
+    receipt = {
+        "status": "PASS" if not source_mutated else "FAIL_SOURCE_MUTATED",
+        "run_root": str(layout["run_root"]),
+        "working_copy_root": str(wc_root),
+        "working_copy_yaml": str(wc_yaml),
+        "copied_files_count": len(rel_paths),
+        "source_mutated_count": len(source_mutated),
+        "trainer_result": trainer_result,
+        "training_executed": False,
+    }
+    atomic_write_json(receipt_path, receipt)
+    return receipt
+
+
 def _cluster_near_duplicate_pairs(
     all_pairs: Sequence[tuple[str, str, str, str, int]],
 ) -> dict[str, Any]:

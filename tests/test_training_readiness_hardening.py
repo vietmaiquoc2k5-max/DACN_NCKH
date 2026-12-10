@@ -27,6 +27,7 @@ from src.dfire_training_readiness import (
     estimate_matrix_resources,
     parse_ultralytics_results_csv,
     prepare_isolated_training_working_copy,
+    run_mock_execution_pipeline,
     screen_cross_split_near_duplicates,
     validate_resume_request,
     validate_training_config,
@@ -1223,3 +1224,71 @@ def test_v13_estimate_matrix_resources_includes_working_copy(tmp_path: Path) -> 
     res = estimate_matrix_resources(working_copy_disk_gb=2.0, artifacts_root=tmp_path)
     assert res["working_copy_disk_gb"] == 2.0
     assert res["estimated_disk_gb"] >= 7.0
+
+
+# ---------------------------------------------------------------------------
+# V1.4 MOCK EXECUTION CONTRACT TESTS (3 tests)
+# ---------------------------------------------------------------------------
+
+
+def test_v14_mock_execution_pipeline_end_to_end(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("TEMP", str(tmp_path / "sys_temp"))
+    monkeypatch.setenv("TMP", str(tmp_path / "sys_temp"))
+    manifest, root, _ = _build_fixture_dataset(tmp_path)
+    cfg = tmp_path / "cfg.yaml"
+    cfg.write_text("epochs: 50\n", encoding="utf-8")
+    artifacts = tmp_path / "artifacts"
+
+    def _mock_trainer(wc_root: Path, wc_yaml: Path, layout: dict[str, Path]) -> dict[str, object]:
+        # Simulate trainer mutating working copy image & writing labels.cache + checkpoint
+        (wc_root / "train" / "images" / "sample_1.png").write_bytes(b"mutated-in-wc")
+        (wc_root / "train" / "labels.cache").write_bytes(b"cache-bytes")
+        ckpt = layout["checkpoints"] / "last.pt"
+        ckpt.write_bytes(b"mock-ckpt")
+        yaml_txt = wc_yaml.read_text(encoding="utf-8")
+        assert "test:" not in yaml_txt
+        assert not (wc_root / "test").exists()
+        return {"mock_epochs": 1, "ckpt": str(ckpt)}
+
+    res = run_mock_execution_pipeline(
+        manifest_path=manifest,
+        source_dataset_root=root,
+        artifacts_root=artifacts,
+        config_path=cfg,
+        mock_trainer_fn=_mock_trainer,
+        run_id="mock_run_v14",
+        expected_manifest_sha256=compute_file_sha256(manifest),
+    )
+    assert res["status"] == "PASS"
+    assert res["source_mutated_count"] == 0
+    assert res["training_executed"] is False
+    assert (artifacts / "runs" / "mock_run_v14" / "receipts" / "mock_execution_receipt.json").is_file()
+    assert (artifacts / "runs" / "mock_run_v14" / "checkpoints" / "last.pt").is_file()
+
+
+def test_v14_mock_execution_blocks_on_manifest_drift(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("TEMP", str(tmp_path / "sys_temp"))
+    manifest, root, _ = _build_fixture_dataset(tmp_path)
+    cfg = tmp_path / "cfg.yaml"
+    cfg.write_text("epochs: 50\n", encoding="utf-8")
+    called = False
+
+    def _mock_trainer(*_args: object) -> dict[str, object]:
+        nonlocal called
+        called = True
+        return {}
+
+    res = run_mock_execution_pipeline(
+        manifest_path=manifest,
+        source_dataset_root=root,
+        artifacts_root=tmp_path / "artifacts",
+        config_path=cfg,
+        mock_trainer_fn=_mock_trainer,
+        expected_manifest_sha256="wrong_sha",
+    )
+    assert res["status"] == "BLOCKED_INTEGRITY"
+    assert called is False
