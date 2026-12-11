@@ -1,0 +1,54 @@
+# COMMANDS AND EXIT CODES — week6_closure_v4_20261211
+# Base HEAD verified: a65b343af9a7a49b19f704722a5311d8784461c3 (week6/technical-closure-20261208)
+
+1. Git fetch & state check:
+   cmd: git fetch origin --prune; git branch --show-current; git rev-parse HEAD; git rev-parse origin/week6/technical-closure-20261208; git rev-parse origin/main; git merge-base origin/main HEAD
+   exit: 0
+   result: week6/technical-closure-20261208 @ a65b343af9a7a49b19f704722a5311d8784461c3; origin/main @ 46999230...; merge-base 3f9ee7d8...; CI Run 48693141798 completed/success
+
+2. Standalone test_validation_gate.py (analyze 11 broad-suite failures):
+   cmd: .\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider -v -rs --tb=long tests/test_validation_gate.py
+   exit: 1
+   result: 11 failed, 200 passed in 48.09s (all 11 = BLOCKED_ENVIRONMENT: 5 WinError 1314 symlink privilege + 6 WinError 5/32 open-handle lock)
+   log: D:\FireWatch_Audit\week6_closure_v4_20261211\v4_validation_gate.log
+
+3. Read-only Gate, Failure Catalog, and Ablation dry-run:
+   cmd: .\.venv\Scripts\python.exe -B -m scripts.validate_week6_gate --output-dir ...\scratch\v4\gate_audit
+   exit: 0 -> validation_gate_status=BLOCKED, phase_3_eligible=false, 0/5 pos, 0/13 neg, 0.0/5.0h
+   cmd: .\.venv\Scripts\python.exe -B -m scripts.week6.validate_failure_catalog --manifest runs\week6_m0_error_catalog_20261206_ebf22804\human_review_manifest.csv --expected-checkpoint-sha256 f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6 --negative-manifest data\negative_videos_manifest.json --min-verified 50
+   exit: 0 -> VALID_INTEGRITY, acceptance_status=BLOCKED, 60/60 candidates, 0/50 human verified
+   cmd: .\.venv\Scripts\python.exe -B -m scripts.run_week6_ablation --dry-run --output ...\scratch\v4\ablation_dry
+   exit: 0 -> 9 dry-run configs, no Phase 3 execution
+
+4. Live V4 Export Parity & Before/After Benchmark (vendored export_deps):
+   cmd: .\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider -v -rs tests/test_week6_export_parity_unit.py tests/test_week6_export_safety.py
+   exit: 0 -> 10 passed in 8.34s
+   cmd: .\.venv\Scripts\python.exe -B -m scripts.week6.run_export_parity_and_bench --run-id week6_export_bench_v4_20261211 --work-dir ...\scratch\v4\export_work --export-receipt ...\scratch\v4\v4_export_receipt.json --bench-receipt ...\scratch\v4\v4_bench_receipt.json --duration 5.0 --repeats 2 --include-batched --include-async-batched
+   exit: 0 -> ORT CPU B=1/B=4 & OpenVINO CPU B=1/B=4 PARITY_VERIFIED (48/48, 42/42); GPU parity BLOCKED_ENVIRONMENT; GPU b4 async E2E 16.183-18.006 FPS/stream (46 bench rows)
+
+5. Post-edit CI Step 6 (unittest):
+   cmd: .\.venv\Scripts\python.exe -B -m unittest tests/test_video_audit_and_consistency.py tests/test_poisson_ci.py -v
+   exit: 0 -> Ran 66 tests in 45.816s - OK
+   log: D:\FireWatch_Audit\week6_closure_v4_20261211\v4_ci_step6.log
+
+6. Post-edit CI Step 8 (pytest):
+   cmd: .\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider -v -rs tests/test_inference_admission.py tests/test_detector_accounting.py tests/test_onnx_cpu_backend.py tests/test_webcam_capture.py tests/test_week7_camera.py tests/test_week7_api.py tests/test_week6_infrastructure.py
+   exit: 0 -> 45 passed, 1 skipped in 13.85s
+   log: D:\FireWatch_Audit\week6_closure_v4_20261211\v4_ci_step8.log
+
+7. Post-edit CI Step 9 (pytest):
+   cmd: .\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider -v -rs tests/test_negative_video_audit.py tests/test_webcam_capture_regression.py tests/test_week6_export_parity_unit.py tests/test_week6_export_safety.py tests/test_week6_gate_fail_closed.py tests/test_week6_failure_catalog_validator.py tests/test_week6_event_metrics.py tests/test_week6_ablation_execution_guard.py tests/test_week6_manifest_hash_parity.py
+   exit: 0 -> 123 passed in 40.64s
+   log: D:\FireWatch_Audit\week6_closure_v4_20261211\v4_ci_step9.log
+
+8. Post-edit Targeted Week 6 Full:
+   cmd: .\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider -q -rs ... (23 test files)
+   exit: -1073741816 (0xC0000008 Windows C++ DLL teardown after pytest printed [100%])
+   result: 234 passed, 2 skipped in 66.76s
+   log: D:\FireWatch_Audit\week6_closure_v4_20261211\v4_targeted.log
+
+9. Post-edit Full Non-Hardware Broad Suite:
+   cmd: .\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider -v -rs --tb=short -m "not hardware and not external_service and not stability"
+   exit: 1
+   result: 11 failed, 1059 passed, 7 skipped, 4 deselected, 81 subtests passed in 485.66s (all 11 fails in tests/test_validation_gate.py BLOCKED_ENVIRONMENT)
+   log: D:\FireWatch_Audit\week6_closure_v4_20261211\v4_broad_suite.log

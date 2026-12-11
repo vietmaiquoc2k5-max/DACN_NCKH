@@ -7,6 +7,7 @@ import numpy as np
 
 from scripts.week6.run_export_parity_and_bench import (
     _bench_batched,
+    _bench_batched_async,
     _compare_outputs,
     _decode_yolo_nms,
     _display_path,
@@ -91,4 +92,34 @@ def test_bench_batched_records_four_stream_batch_contract():
     assert rows[0]["streams"] == 4
     assert rows[0]["queue_depth"] == 4
     assert rows[0]["dropped_frames"] == 0
+    assert seen_shapes and all(shape == (4, 3, 64, 64) for shape in seen_shapes)
+
+
+def test_bench_batched_async_records_bounded_queue_contract():
+    seen_shapes = []
+
+    def fake_infer(batch_inp):
+        seen_shapes.append(batch_inp.shape)
+
+    rows = _bench_batched_async(
+        fake_infer,
+        backend="synthetic_cpu_async",
+        precision="FP32",
+        mode="file_end_to_end_async",
+        source_type="SYNTHETIC_TENSOR",
+        streams=4,
+        videos=[],
+        imgsz=64,
+        duration_s=0.08,
+        repeats=1,
+        warmup_iters=2,
+        queue_maxsize=2,
+        synthetic_mode=True,
+    )
+    assert len(rows) == 1
+    assert rows[0]["batch_size"] == 4
+    assert rows[0]["streams"] == 4
+    assert rows[0]["queue_depth"] == 8
+    assert rows[0]["dropped_frames"] == 0
+    assert rows[0]["frames_processed"] >= 4
     assert seen_shapes and all(shape == (4, 3, 64, 64) for shape in seen_shapes)

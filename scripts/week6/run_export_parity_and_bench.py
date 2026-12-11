@@ -15,10 +15,12 @@ import importlib.util
 import json
 import os
 import platform
+import queue
 import shutil
 import statistics
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -422,6 +424,145 @@ def _bench_batched(
     return rows
 
 
+def _bench_batched_async(
+    fn,
+    *,
+    backend: str,
+    precision: str,
+    mode: str,
+    source_type: str,
+    streams: int,
+    videos: list[Path],
+    imgsz: int,
+    duration_s: float,
+    repeats: int,
+    warmup_iters: int,
+    queue_maxsize: int = 2,
+    synthetic_mode: bool = False,
+) -> list[dict[str, Any]]:
+    """Benchmark N-stream bounded-queue parallel decode/preprocess feeding batched inference."""
+    proc = psutil.Process(os.getpid())
+    rows: list[dict[str, Any]] = []
+    batch_buf = np.zeros((streams, 3, imgsz, imgsz), dtype=np.float32)
+
+    for rep in range(1, repeats + 1):
+        for _ in range(warmup_iters):
+            fn(batch_buf)
+        if "cuda" in backend and torch.cuda.is_available():
+            torch.cuda.synchronize()
+            torch.cuda.reset_peak_memory_stats()
+
+        stop_event = threading.Event()
+        stream_queues: list[queue.Queue[np.ndarray]] = [
+            queue.Queue(maxsize=queue_maxsize) for _ in range(streams)
+        ]
+        worker_errors: list[BaseException] = []
+
+        def _producer(s_idx: int) -> None:
+            cap = None if synthetic_mode else cv2.VideoCapture(str(videos[s_idx % len(videos)]))
+            try:
+                dummy_item = np.zeros((3, imgsz, imgsz), dtype=np.float32)
+                while not stop_event.is_set():
+                    if synthetic_mode:
+                        item = dummy_item
+                    else:
+                        ok, frame = cap.read()
+                        if not ok or frame is None:
+                            cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                            ok, frame = cap.read()
+                            if not ok or frame is None:
+                                raise RuntimeError(f"Failed reading stream {s_idx}")
+                        item = _letterbox(frame, imgsz)[0]
+                    while not stop_event.is_set():
+                        try:
+                            stream_queues[s_idx].put(item, timeout=0.05)
+                            break
+                        except queue.Full:
+                            continue
+            except BaseException as exc:
+                worker_errors.append(exc)
+                stop_event.set()
+            finally:
+                if cap is not None:
+                    cap.release()
+
+        workers = [threading.Thread(target=_producer, args=(i,), daemon=True) for i in range(streams)]
+        for t in workers:
+            t.start()
+
+        # Pre-fill one frame per stream before starting clock
+        for q in stream_queues:
+            while not stop_event.is_set():
+                try:
+                    _ = q.get(timeout=0.05)
+                    break
+                except queue.Empty:
+                    continue
+
+        proc.cpu_percent(interval=None)
+        psutil.cpu_percent(interval=None)
+        lat_ms: list[float] = []
+        per_stream_counts = [0] * streams
+        t_start = time.perf_counter()
+
+        try:
+            while (time.perf_counter() - t_start) < duration_s and not worker_errors:
+                t0 = time.perf_counter()
+                for s_idx, q in enumerate(stream_queues):
+                    batch_buf[s_idx] = q.get(timeout=2.0)
+                fn(batch_buf)
+                if "cuda" in backend and torch.cuda.is_available():
+                    torch.cuda.synchronize()
+                lat_ms.append((time.perf_counter() - t0) * 1000.0)
+                for s_idx in range(streams):
+                    per_stream_counts[s_idx] += 1
+        finally:
+            stop_event.set()
+            for q in stream_queues:
+                while True:
+                    try:
+                        q.get_nowait()
+                    except queue.Empty:
+                        break
+            for t in workers:
+                t.join(timeout=5.0)
+
+        if worker_errors:
+            raise RuntimeError(f"Async decode worker failure: {worker_errors[0]}")
+
+        elapsed = time.perf_counter() - t_start
+        per_stream_fps = [round(c / elapsed, 3) for c in per_stream_counts]
+        lat_sorted = sorted(lat_ms) if lat_ms else [0.0]
+        vram_mib = round(torch.cuda.max_memory_allocated() / (1024 ** 2), 2) if ("cuda" in backend and torch.cuda.is_available()) else None
+
+        rows.append({
+            "backend": backend,
+            "precision": precision,
+            "mode": mode,
+            "source_type": source_type,
+            "imgsz": imgsz,
+            "streams": streams,
+            "batch_size": streams,
+            "repeat": rep,
+            "warmup_iters": warmup_iters,
+            "elapsed_sec": round(elapsed, 3),
+            "frames_processed": sum(per_stream_counts),
+            "dropped_frames": 0,
+            "queue_depth": streams * queue_maxsize,
+            "total_fps": round(sum(per_stream_counts) / elapsed, 3),
+            "per_stream_fps": per_stream_fps,
+            "slowest_stream_fps": min(per_stream_fps) if per_stream_fps else 0.0,
+            "p50_ms": round(lat_sorted[len(lat_sorted) // 2], 3),
+            "p95_ms": round(lat_sorted[int(len(lat_sorted) * 0.95)], 3),
+            "mean_ms": round(statistics.mean(lat_ms), 3) if lat_ms else 0.0,
+            "sys_cpu_pct": round(psutil.cpu_percent(interval=None), 1),
+            "proc_cpu_pct": round(proc.cpu_percent(interval=None), 1),
+            "rss_mib": round(proc.memory_info().rss / (1024 ** 2), 1),
+            "torch_peak_vram_mib": vram_mib,
+        })
+    return rows
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Fresh Week 6 Export, Parity, and 1/2/4-Cam Benchmark.")
     parser.add_argument("--run-id", default=f"week6_export_bench_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}")
@@ -433,6 +574,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--duration", type=float, default=6.0)
     parser.add_argument("--repeats", type=int, default=2)
     parser.add_argument("--include-batched", action="store_true", help="Also export & benchmark 4-stream batch=4 runs.")
+    parser.add_argument("--include-async-batched", action="store_true", help="Also benchmark 4-stream async bounded-queue batch=4 runs.")
     args = parser.parse_args(argv)
 
     from ultralytics import YOLO
@@ -740,6 +882,20 @@ def main(argv: list[str] | None = None) -> int:
                     source_type=stype, streams=4, videos=bench_paths, imgsz=args.imgsz,
                     duration_s=args.duration, repeats=args.repeats, warmup_iters=8,
                 ))
+        if args.include_async_batched:
+            pinned_host = torch.empty((4, 3, args.imgsz, args.imgsz), dtype=torch.float32, pin_memory=True)
+
+            def _run_pt_cuda_pinned(inp: np.ndarray) -> None:
+                pinned_host.copy_(torch.from_numpy(inp))
+                with torch.no_grad():
+                    pt_cuda(pinned_host.to("cuda", dtype=torch.float16, non_blocking=True))
+
+            bench_rows.extend(_bench_batched_async(
+                _run_pt_cuda_pinned, backend="pytorch_cuda_fp16_b4_async", precision="FP16",
+                mode="file_end_to_end_async", source_type="LOCAL_AVI_FILE_PLAYBACK",
+                streams=4, videos=bench_paths, imgsz=args.imgsz,
+                duration_s=args.duration, repeats=args.repeats, warmup_iters=8,
+            ))
 
     # PyTorch CPU FP32
     def _run_pt_cpu(inp: np.ndarray) -> None:
@@ -787,6 +943,14 @@ def main(argv: list[str] | None = None) -> int:
                     source_type=stype, streams=4, videos=bench_paths, imgsz=args.imgsz,
                     duration_s=args.duration, repeats=args.repeats, warmup_iters=3,
                 ))
+            if args.include_async_batched:
+                bench_rows.extend(_bench_batched_async(
+                    lambda inp: ort_b4_sess.run([b4_out], {b4_in: inp}),
+                    backend="onnxruntime_cpu_fp32_b4_async", precision="FP32",
+                    mode="file_end_to_end_async", source_type="LOCAL_AVI_FILE_PLAYBACK",
+                    streams=4, videos=bench_paths, imgsz=args.imgsz,
+                    duration_s=args.duration, repeats=args.repeats, warmup_iters=3,
+                ))
 
     # OpenVINO CPU FP32 (1, 2, 4 streams)
     if ov_compiled is not None:
@@ -815,6 +979,14 @@ def main(argv: list[str] | None = None) -> int:
                     lambda inp: ov_b4_req.infer({0: inp}),
                     backend="openvino_cpu_fp32_b4_throughput", precision="FP32", mode=mode,
                     source_type=stype, streams=4, videos=bench_paths, imgsz=args.imgsz,
+                    duration_s=args.duration, repeats=args.repeats, warmup_iters=3,
+                ))
+            if args.include_async_batched:
+                bench_rows.extend(_bench_batched_async(
+                    lambda inp: ov_b4_req.infer({0: inp}),
+                    backend="openvino_cpu_fp32_b4_throughput_async", precision="FP32",
+                    mode="file_end_to_end_async", source_type="LOCAL_AVI_FILE_PLAYBACK",
+                    streams=4, videos=bench_paths, imgsz=args.imgsz,
                     duration_s=args.duration, repeats=args.repeats, warmup_iters=3,
                 ))
 
