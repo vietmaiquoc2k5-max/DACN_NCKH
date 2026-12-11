@@ -3,7 +3,7 @@
 - **Repository:** `https://github.com/vietmaiquoc2k5-max/DACN_NCKH`
 - **Branch:** `week6/technical-closure-20261208`
 - **Base Commit Trước V3:** `6106ca68167c6cefff0ed1057cfe76da22f40d1d` (`fix(week6): harden EOF auditor, CI parity guards, and technical closure evidence`; merge-base với `origin/main` `46999230...` là `3f9ee7d8858c18059e56915224c8f3715382bdb3`)
-- **Commit Đóng Gói V3 (Lịch sử trước fix Gate fixture):** `34da117c345c5a964571b5e8ff46acd22aef9464` -> Run `48684941593` (Steps 1–8 `success`, Step 9 `failure`); `e21ec5e9226fd5b672ac68fa8926975c69f924e7` -> Run `48688280045` (Steps 1–8 `success`, Step 9 `failure`); `752be9127a9f18a86a27619b7bd65e1d121d68fb` -> Run `48690788459` (Steps 1–8 `success`, Step 9 `failure` trong 9s vì `test_week6_gate_fail_closed.py` đọc `datasets/negative_videos/*.mp4` không có trên CI runner). Đã cô lập media fixture của `test_week6_gate_fail_closed.py` vào `tmp_path`.
+- **Commit CI Green V3:** `3960ab8dec21e42840441b1b288efe240c6a62e9` -> **GitHub Actions Run `48692018959` (`completed success` toàn bộ Steps 1–19 trên `ubuntu-latest`)**, giải quyết dứt điểm chuỗi `48684941593` (`34da117c`), `48688280045` (`e21ec5e9`), `48690788459` (`752be912`).
 - **CI Failure Ban Đầu (`6106ca68`):** GitHub Actions Run `48544234546` (`job 149143991356`, conclusion `failure` ở Step 8 vì `tests/test_webcam_capture.py::test_webcam_skips_backend_that_only_returns_black_frames` không ghim `src.camera_manager.os.name = "nt"` khi chạy trên Ubuntu runner; Step 9 bị skipped do Step 8 fail).
 
 ---
