@@ -1393,7 +1393,7 @@ class TestHardenedForensicEOFRequirements:
         vid_vfr = hard_env["video_dir"] / "h14_vfr.mp4"
         _make_h264_mp4(
             vid_vfr, duration_sec=4.0, fps=30,
-            extra_video_args=["-vf", "setpts=if(lt(N\\,30)\\,N*0.064/TB\\,(1.920+(N-30)*0.032)/TB)", "-fps_mode", "vfr", "-enc_time_base", "1/1000"]
+            extra_video_args=["-vf", "setpts=if(lt(N\\,30)\\,N*0.080/TB\\,(2.400+(N-30)*0.040)/TB)", "-fps_mode", "vfr", "-enc_time_base", "1/1000"]
         )
         aud = NegativeVideoTechnicalAuditor(
             hard_env["manifest_path"], hard_env["split_manifest_path"], [hard_env["video_dir"]], hard_env["output_dir"]

@@ -713,6 +713,7 @@ class NegativeVideoTechnicalAuditor:
             "-xerror",
             "-i", str(video_path),
             "-map", "0:v:0",
+            "-fps_mode", "passthrough",
             "-f", "null",
             "-",
         ]
@@ -879,6 +880,9 @@ class NegativeVideoTechnicalAuditor:
         stream_packet_fc = ffprobe_info["packet_count"] if ffprobe_info["ok"] else 0
         if expected_frames > 0:
             effective_declared_fc = max(container_frames, expected_frames, ffprobe_info["nb_frames"])
+        elif ffprobe_info["ok"] and ffprobe_info["nb_frames"] > 0 and ffprobe_info["stream_start_time_sec"] > 0.0:
+            # Avoid OpenCV CAP_PROP_FRAME_COUNT including empty edit/start_time gaps.
+            effective_declared_fc = ffprobe_info["nb_frames"]
         else:
             effective_declared_fc = (
                 container_frames if container_frames > 0
