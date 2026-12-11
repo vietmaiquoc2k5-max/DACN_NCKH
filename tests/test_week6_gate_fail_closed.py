@@ -6,6 +6,7 @@ review signatures, or scientific evidence.
 from __future__ import annotations
 
 import csv
+import hashlib
 import sys
 from pathlib import Path
 
@@ -15,14 +16,42 @@ _TESTS_DIR = Path(__file__).resolve().parent
 if str(_TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(_TESTS_DIR))
 
+import scripts.validate_week6_gate as gate_mod
 import test_validation_gate as legacy_tests
 from test_validation_gate import EXPECTED_VAL_NEG_VIDEOS, ValidationGateAuditor
 
 
 @pytest.fixture
-def gate_env(tmp_path):
-    """Reuse the existing isolated legacy fixture without changing its tests."""
-    return legacy_tests.gate_env.__wrapped__(tmp_path)
+def gate_env(tmp_path, monkeypatch):
+    """Reuse the isolated legacy fixture with self-contained media inside tmp_path."""
+    env = legacy_tests.gate_env.__wrapped__(tmp_path)
+    repo_root = tmp_path / "isolated_repo"
+    neg_dir = repo_root / "datasets" / "negative_videos"
+    cfg_dir = repo_root / "configs"
+    neg_dir.mkdir(parents=True, exist_ok=True)
+    cfg_dir.mkdir(parents=True, exist_ok=True)
+    (cfg_dir / "negative_video_ingestion.yaml").write_text(
+        "storage:\n  negative_videos_dir: 'datasets/negative_videos'\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(gate_mod, "ROOT", repo_root)
+
+    with env["neg_manifest"].open(newline="", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    for row in rows:
+        vid = row["video_id"]
+        media_file = neg_dir / f"{vid}.mp4"
+        payload = f"synthetic-negative-media-{vid}".encode("utf-8")
+        media_file.write_bytes(payload)
+        digest = hashlib.sha256(payload).hexdigest()
+        row["file_path"] = f"datasets/negative_videos/{vid}.mp4"
+        row["sha256_actual"] = digest
+        row["sha256_expected"] = digest
+    with env["neg_manifest"].open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    return env
 
 
 def _auditor(gate_env):
@@ -144,7 +173,7 @@ def test_missing_media_file_blocks_negative_admissibility(gate_env):
     rows = _read_rows(gate_env)
     row = rows[0]
     _verify(row)
-    row["relative_path"] = "datasets/negative_videos/NON_EXISTENT_MISSING_MEDIA_9999.mp4"
+    row["file_path"] = "datasets/negative_videos/NON_EXISTENT_MISSING_MEDIA_9999.mp4"
     _write_rows(gate_env, rows)
 
     report = _auditor(gate_env).audit_negative_videos()
