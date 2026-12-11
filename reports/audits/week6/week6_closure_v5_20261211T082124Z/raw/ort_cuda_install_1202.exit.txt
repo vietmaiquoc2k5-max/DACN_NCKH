@@ -1,0 +1,3 @@
+session_exit=1
+termination=cancelled_after_stalled_wheel_download
+wheel_bytes_observed=0

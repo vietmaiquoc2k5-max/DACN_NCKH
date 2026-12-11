@@ -1,0 +1,59 @@
+{
+  "run_id": "week6_closure_v5_20261211T082124Z_mt4",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "result": {
+    "runs": [
+      {
+        "run": "run_freeze_backbone_seed42",
+        "receipt_sha256": "72d364ca3a47641c912ec8ef73d2db40caee0c84c94d352653c38bc56b47d40a",
+        "locked_input_sha256": "578fb059e79639cf4733f1f2444f629ff81a6b2f2670922fb9b49c9c64876775",
+        "checkpoint_sha256": "0fa658c2f041175b36bf33f2fcf59c055b1c19a12e057baf3d079ce4c70546cc",
+        "recorded_best_sha256": "0fa658c2f041175b36bf33f2fcf59c055b1c19a12e057baf3d079ce4c70546cc",
+        "dataset_sha256": "b72e210b29724943bf762b1b17bbdf0d06ee077a3630061e58c4b593f07d2864",
+        "config_sha256": "42317372c1a622c7ba41c3c1d26ebab454f8b0ec85a606d6de9d5cf3701bdd47",
+        "source_manifest": null,
+        "baseline_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+        "frozen_state": {}
+      },
+      {
+        "run": "run_full_finetune_seed42",
+        "receipt_sha256": "d577d064f062a2de89cc32e7d7fd35e8e68404ac73d6ff1e4440bbf0349be228",
+        "locked_input_sha256": "3dca8a16e21ca6669729441dd3d31d2e82ebe442f86e7fd4efd3db14e60c79ef",
+        "checkpoint_sha256": "11f460c7bc1408c3da9bd99fb9299da3d7b78c80ac3a36161b39a9652339050b",
+        "recorded_best_sha256": "11f460c7bc1408c3da9bd99fb9299da3d7b78c80ac3a36161b39a9652339050b",
+        "dataset_sha256": "b72e210b29724943bf762b1b17bbdf0d06ee077a3630061e58c4b593f07d2864",
+        "config_sha256": "42317372c1a622c7ba41c3c1d26ebab454f8b0ec85a606d6de9d5cf3701bdd47",
+        "source_manifest": null,
+        "baseline_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+        "frozen_state": {}
+      },
+      {
+        "run": "run_replay_20_percent_seed42",
+        "receipt_sha256": "bcaf4663ec7843240b7155d0b1e5e834562f9b60b5df352b3786868da2031c0e",
+        "locked_input_sha256": "912ccb4a61176357fe50699a198f07bf4b3f208f112ee0d8732e6896c5e3b0f3",
+        "checkpoint_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+        "recorded_best_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+        "dataset_sha256": "b72e210b29724943bf762b1b17bbdf0d06ee077a3630061e58c4b593f07d2864",
+        "config_sha256": "42317372c1a622c7ba41c3c1d26ebab454f8b0ec85a606d6de9d5cf3701bdd47",
+        "source_manifest": null,
+        "baseline_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+        "frozen_state": {}
+      }
+    ],
+    "replay_sha256": "08cc563ff46b80377f932a5e603800f8fd110eb3efa6e2f86285c4788a5df728",
+    "replay": {
+      "seed": 42,
+      "vn_presentations": 585,
+      "dfire_presentations": 147,
+      "actual_replay_fraction": 0.20081967213114754,
+      "rounding_difference_from_point2": 0.0008196721311475308,
+      "replacement": false,
+      "repetition_policy": "SAME_SELECTION_EACH_EPOCH; EACH_SELECTED_IMAGE_ONCE_PER_EPOCH",
+      "definition": "ceil(V/4) D-Fire train image presentations in V+ceil(V/4) combined epoch"
+    },
+    "replay_selected": 147,
+    "replay_selected_splits": {
+      "train": 147
+    }
+  }
+}

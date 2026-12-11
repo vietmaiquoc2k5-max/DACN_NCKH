@@ -1,0 +1,215 @@
+{
+  "run_id": "week6_closure_v5_20261211T082124Z_export",
+  "generated_utc": "2026-12-11T08:27:01.501742+00:00",
+  "git_sha": "37fc9b38d6c05f6a2b948192380e1aa8d7fc1f2c",
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python": "3.10.11",
+    "torch": "2.5.1+cu121",
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "opencv": "5.0.0",
+    "onnx": "1.17.0",
+    "onnxruntime": "1.20.1",
+    "ort_providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "openvino": "2024.6.0-17404-4c0f47d2335-releases/2024/6",
+    "openvino_devices": [
+      "CPU"
+    ],
+    "tensorrt": null
+  },
+  "source_checkpoint": {
+    "path": "runs\\detect\\runs\\benchmarks\\yolov8n_seed42\\weights\\best.pt",
+    "sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+    "class_mapping": {
+      "0": "smoke",
+      "1": "fire"
+    }
+  },
+  "preprocessing": "LetterBox(640x640, auto=False, pad=114), BGR->RGB, NCHW, float32 / 255.0",
+  "postprocessing": "Deterministic class-wise greedy NMS (conf=0.35, iou=0.70, max_det=25, nc=2)",
+  "parity_input_videos": [
+    "datasets/test_videos/pos/posVideo1.868.avi",
+    "datasets/test_videos/pos/posVideo10.869.avi",
+    "datasets/test_videos/neg/negsVideo1.858.avi",
+    "datasets/test_videos/neg/negsVideo10.1072.avi"
+  ],
+  "parity_input_video_sha256": {
+    "datasets/test_videos/pos/posVideo1.868.avi": "e82b782e63e7e8ac7223ba134f184b58007a694d11434a55e45a3992dece67d8",
+    "datasets/test_videos/pos/posVideo10.869.avi": "fc1b33b3fc231c52c36eaabde63fb7f33632715fd9cbd5a52f170cc8a60f7554",
+    "datasets/test_videos/neg/negsVideo1.858.avi": "54594879622ecf02e3137ea536baf1e4dcf0965a5ad695a59ece75c02717b266",
+    "datasets/test_videos/neg/negsVideo10.1072.avi": "1c3481d319f2266903c83f560d69db8ea328141b24904483a8ef2c0231eea5a6"
+  },
+  "parity_input_tensor_sha256": "7a83a3ab97eb22f1a94bad07eb636e64ba7aef980399ee677a0015b10898abb7",
+  "exports": {
+    "onnx_fp32_b1": {
+      "status": "EXPORTED_AND_VERIFIED",
+      "path": "reports\\audits\\week6\\week6_closure_v5_20261211T082124Z\\scratch\\exports\\m0_fp32_b1_fresh.onnx",
+      "sha256": "7866f0f6ea2c5c91c642f509604737a84df64eab218c8fe800952d95d88c8faf",
+      "size_bytes": 12246943,
+      "opset": 17,
+      "dtype": "float32",
+      "shape_mode": "static",
+      "input_shape": [
+        1,
+        3,
+        640,
+        640
+      ],
+      "output_shape": [
+        1,
+        6,
+        8400
+      ],
+      "onnx_checker": "PASS",
+      "exit_code": 0
+    },
+    "openvino_fp32_b1": {
+      "status": "EXPORTED_AND_VERIFIED",
+      "xml_path": "reports\\audits\\week6\\week6_closure_v5_20261211T082124Z\\scratch\\exports\\m0_fp32_b1_fresh.xml",
+      "xml_sha256": "b8de997a4538bd547d3393ce12595421398d08163c9cdaf9174cf8f946e5300b",
+      "bin_sha256": "dda613148fbaa704a9d85a6c22bafe04d0b2aea0d94341f9365e2d1b685ea04f",
+      "dtype": "float32",
+      "shape_mode": "static",
+      "input_shape": [
+        1,
+        3,
+        640,
+        640
+      ],
+      "output_shape": [
+        1,
+        6,
+        8400
+      ],
+      "read_model": "PASS",
+      "exit_code": 0
+    },
+    "onnx_fp32_b4": {
+      "status": "EXPORTED_AND_VERIFIED",
+      "path": "reports\\audits\\week6\\week6_closure_v5_20261211T082124Z\\scratch\\exports\\m0_fp32_b4_fresh.onnx",
+      "sha256": "b4717b2a4ebfa4b60268cd85b4c50fce7b358f9985cdf722e8ddad389e30eaaf",
+      "input_shape": [
+        4,
+        3,
+        640,
+        640
+      ],
+      "output_shape": [
+        4,
+        6,
+        8400
+      ],
+      "exit_code": 0
+    },
+    "openvino_fp32_b4": {
+      "status": "EXPORTED_AND_VERIFIED",
+      "xml_path": "reports\\audits\\week6\\week6_closure_v5_20261211T082124Z\\scratch\\exports\\m0_fp32_b4_fresh.xml",
+      "xml_sha256": "425b1355b62f04233cf59ca7ca8fa737eac28b8581f192161e3dd4f2188bd204",
+      "bin_sha256": "034100852269b243bbd9ec7eeb4e51bd692771a1aa7ac88892e6f1db3ded8793",
+      "input_shape": [
+        4,
+        3,
+        640,
+        640
+      ],
+      "output_shape": [
+        4,
+        6,
+        8400
+      ],
+      "exit_code": 0
+    }
+  },
+  "parity_results": {
+    "onnxruntime_cpu_fp32": {
+      "frames_tested": 48,
+      "fully_matched_frames": 48,
+      "reference_detections": 42,
+      "backend_detections": 42,
+      "matched_detections": 42,
+      "min_matched_iou": 0.999997,
+      "max_conf_delta": 1.8477439880371094e-06,
+      "coord_max_abs_diff": 0.002349853515625,
+      "score_max_abs_diff": 5.662441253662109e-06,
+      "parity_pass_fp32": true,
+      "status": "PARITY_VERIFIED",
+      "active_providers": [
+        "CPUExecutionProvider"
+      ],
+      "exit_code": 0
+    },
+    "openvino_cpu_fp32": {
+      "frames_tested": 48,
+      "fully_matched_frames": 48,
+      "reference_detections": 42,
+      "backend_detections": 42,
+      "matched_detections": 42,
+      "min_matched_iou": 0.999997,
+      "max_conf_delta": 9.5367431640625e-07,
+      "coord_max_abs_diff": 0.00457763671875,
+      "score_max_abs_diff": 8.732080459594727e-06,
+      "parity_pass_fp32": true,
+      "status": "PARITY_VERIFIED",
+      "execution_devices": [
+        "CPU"
+      ],
+      "available_devices": [
+        "CPU"
+      ],
+      "exit_code": 0
+    },
+    "onnxruntime_cpu_fp32_b4": {
+      "frames_tested": 48,
+      "fully_matched_frames": 48,
+      "reference_detections": 42,
+      "backend_detections": 42,
+      "matched_detections": 42,
+      "min_matched_iou": 0.999997,
+      "max_conf_delta": 1.8477439880371094e-06,
+      "coord_max_abs_diff": 0.002349853515625,
+      "score_max_abs_diff": 5.662441253662109e-06,
+      "parity_pass_fp32": true,
+      "status": "PARITY_VERIFIED",
+      "active_providers": [
+        "CPUExecutionProvider"
+      ],
+      "exit_code": 0
+    },
+    "openvino_cpu_fp32_b4_throughput": {
+      "frames_tested": 48,
+      "fully_matched_frames": 48,
+      "reference_detections": 42,
+      "backend_detections": 42,
+      "matched_detections": 42,
+      "min_matched_iou": 0.999997,
+      "max_conf_delta": 9.5367431640625e-07,
+      "coord_max_abs_diff": 0.00457763671875,
+      "score_max_abs_diff": 8.732080459594727e-06,
+      "parity_pass_fp32": true,
+      "status": "PARITY_VERIFIED",
+      "execution_devices": [
+        "CPU"
+      ],
+      "performance_hint": "THROUGHPUT",
+      "exit_code": 0
+    }
+  },
+  "blocked_backends": {
+    "onnxruntime_cuda_ep": {
+      "status": "BLOCKED_ENVIRONMENT",
+      "reason": "Enumerated ORT providers=['AzureExecutionProvider', 'CPUExecutionProvider']. CUDA parity is not executed by this runner."
+    },
+    "openvino_gpu": {
+      "status": "BLOCKED_ENVIRONMENT",
+      "reason": "Enumerated OpenVINO devices=['CPU']. GPU parity is not executed by this runner."
+    },
+    "tensorrt_fp16": {
+      "status": "BLOCKED_ENVIRONMENT",
+      "reason": "No importable TensorRT module"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+﻿.venv/Scripts/python.exe -B -X faulthandler -m pytest -p no:cacheprovider -v -rs --tb=short tests/test_validation_gate.py

@@ -1,0 +1,142 @@
+{
+  "run_id": "20261211_153040_ae299235",
+  "commit": "37fc9b38d6c05f6a2b948192380e1aa8d7fc1f2c",
+  "status": "PASS_METRICS",
+  "failure_reasons": [],
+  "started_at": "2026-12-11T08:30:40.170+00:00",
+  "measurement_start": "2026-12-11T08:31:35.806+00:00",
+  "measurement_end": "2026-12-11T08:31:50.811+00:00",
+  "measurement_duration_seconds": 15.0,
+  "environment": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
+    "numpy": "2.2.6",
+    "torch": "2.5.1+cu121",
+    "cuda_available": true,
+    "opencv": "5.0.0",
+    "mediaMTX": "v1.21.4",
+    "ffmpeg": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "source_scope": "FILE_REPUBLISHED_OVER_LOOPBACK_RTSP",
+  "inputs": {
+    "MediaMTX executable": {
+      "path": "D:\\FIREWATCH_WEEK6_EXECUTION\\run_20261129_135504_0275afeb\\tools\\mediamtx.exe",
+      "sha256": "18ea5e8ddbe561c99262679acd03faab4a284713bda6e8a21319fc1b57f9765e"
+    },
+    "MediaMTX configuration": {
+      "path": "D:\\DACN_NCKH\\reports\\audits\\week6\\week6_closure_v5_20261211T082124Z\\raw\\mediamtx.yml",
+      "sha256": "a24318ae1014537e725885c403ac41644f3dde187d579f2d58daaba0c28763a7"
+    },
+    "test video": {
+      "path": "D:\\DACN_NCKH\\datasets\\negative_videos\\VN_NEG_03.mp4",
+      "sha256": "25fda9ea2b1ca96ca51b74fa34b6b75e67ffb06daa0fc0cb4f7eeb1f840e6b94"
+    },
+    "checkpoint": {
+      "path": "D:\\DACN_NCKH\\runs\\detect\\runs\\benchmarks\\yolov8n_seed42\\weights\\best.pt",
+      "sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6"
+    }
+  },
+  "model": {
+    "loaded": true,
+    "requested_path": "D:\\DACN_NCKH\\runs\\detect\\runs\\benchmarks\\yolov8n_seed42\\weights\\best.pt",
+    "path": "D:\\DACN_NCKH\\runs\\detect\\runs\\benchmarks\\yolov8n_seed42\\weights\\best.pt",
+    "names": {
+      "0": "SMOKE",
+      "1": "FIRE"
+    },
+    "raw_names": {
+      "0": "smoke",
+      "1": "fire"
+    },
+    "device": "GPU: NVIDIA GeForce RTX 4050 Laptop GPU (FP16)",
+    "device_id": "cuda:0",
+    "backend": "pytorch",
+    "architecture": "",
+    "checkpoint_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+    "nms_iou_threshold": null,
+    "half_precision": true,
+    "precision_fallback_reason": "",
+    "has_cuda": true,
+    "error": "",
+    "last_infer_ms": 0.0
+  },
+  "measurement_method": "counter deltas / time.monotonic; camera workers actual captured and inferred frame counters",
+  "cameras": [
+    {
+      "camera_id": "CAM-10",
+      "source_id": "SIMULATED_RTSP_1",
+      "endpoint": "rtsp://127.0.0.1:8554/cam1",
+      "measurement_start": "2026-12-11T08:31:35.806+00:00",
+      "measurement_end": "2026-12-11T08:31:50.811+00:00",
+      "duration_seconds": 15.0,
+      "decoded_frames": 447,
+      "inference_frames": 41,
+      "capture_fps": 29.8,
+      "inference_fps": 2.7333333333333334,
+      "reported_capture_fps": 28.4,
+      "reported_inference_fps": 2.72,
+      "inference_latency_ms": 105.4,
+      "end_to_end_latency_ms": 141.0,
+      "dropped_frames_counter": 674,
+      "reconnect_attempts": 0,
+      "final_state": "CONNECTED"
+    },
+    {
+      "camera_id": "CAM-11",
+      "source_id": "SIMULATED_RTSP_2",
+      "endpoint": "rtsp://127.0.0.1:8554/cam2",
+      "measurement_start": "2026-12-11T08:31:35.806+00:00",
+      "measurement_end": "2026-12-11T08:31:50.811+00:00",
+      "duration_seconds": 15.0,
+      "decoded_frames": 444,
+      "inference_frames": 42,
+      "capture_fps": 29.6,
+      "inference_fps": 2.8,
+      "reported_capture_fps": 27.3,
+      "reported_inference_fps": 2.69,
+      "inference_latency_ms": 107.5,
+      "end_to_end_latency_ms": 140.0,
+      "dropped_frames_counter": 678,
+      "reconnect_attempts": 0,
+      "final_state": "CONNECTED"
+    },
+    {
+      "camera_id": "CAM-12",
+      "source_id": "SIMULATED_RTSP_3",
+      "endpoint": "rtsp://127.0.0.1:8554/cam3",
+      "measurement_start": "2026-12-11T08:31:35.806+00:00",
+      "measurement_end": "2026-12-11T08:31:50.811+00:00",
+      "duration_seconds": 15.0,
+      "decoded_frames": 447,
+      "inference_frames": 42,
+      "capture_fps": 29.8,
+      "inference_fps": 2.8,
+      "reported_capture_fps": 29.9,
+      "reported_inference_fps": 2.62,
+      "inference_latency_ms": 102.4,
+      "end_to_end_latency_ms": 109.0,
+      "dropped_frames_counter": 476,
+      "reconnect_attempts": 0,
+      "final_state": "CONNECTED"
+    },
+    {
+      "camera_id": "CAM-13",
+      "source_id": "SIMULATED_RTSP_4",
+      "endpoint": "rtsp://127.0.0.1:8554/cam4",
+      "measurement_start": "2026-12-11T08:31:35.806+00:00",
+      "measurement_end": "2026-12-11T08:31:50.811+00:00",
+      "duration_seconds": 15.0,
+      "decoded_frames": 444,
+      "inference_frames": 42,
+      "capture_fps": 29.6,
+      "inference_fps": 2.8,
+      "reported_capture_fps": 26.8,
+      "reported_inference_fps": 2.79,
+      "inference_latency_ms": 148.3,
+      "end_to_end_latency_ms": 172.0,
+      "dropped_frames_counter": 470,
+      "reconnect_attempts": 0,
+      "final_state": "CONNECTED"
+    }
+  ]
+}

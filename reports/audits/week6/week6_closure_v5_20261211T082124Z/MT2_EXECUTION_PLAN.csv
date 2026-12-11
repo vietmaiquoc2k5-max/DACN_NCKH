@@ -1,0 +1,12 @@
+﻿family,model,seed,status,command
+YOLO11,yolo11n,42,BLOCKED,.venv/Scripts/python.exe -B scripts/train_benchmarks.py --models yolo11n --seeds 42 --data data_dfire.yaml --epochs 50 --imgsz 640 --batch 16 --device 0 --project-dir runs/mt2/RUN_ID_yolo11n_seed42
+YOLOv8,yolov8s,42,BLOCKED,.venv/Scripts/python.exe -B scripts/train_benchmarks.py --models yolov8s --seeds 42 --data data_dfire.yaml --epochs 50 --imgsz 640 --batch 16 --device 0 --project-dir runs/mt2/RUN_ID_yolov8s_seed42
+YOLOv8,yolov8s,123,BLOCKED,.venv/Scripts/python.exe -B scripts/train_benchmarks.py --models yolov8s --seeds 123 --data data_dfire.yaml --epochs 50 --imgsz 640 --batch 16 --device 0 --project-dir runs/mt2/RUN_ID_yolov8s_seed123
+YOLOv8,yolov8s,456,BLOCKED,.venv/Scripts/python.exe -B scripts/train_benchmarks.py --models yolov8s --seeds 456 --data data_dfire.yaml --epochs 50 --imgsz 640 --batch 16 --device 0 --project-dir runs/mt2/RUN_ID_yolov8s_seed456
+YOLO11,yolo11s,42,BLOCKED,.venv/Scripts/python.exe -B scripts/train_benchmarks.py --models yolo11s --seeds 42 --data data_dfire.yaml --epochs 50 --imgsz 640 --batch 16 --device 0 --project-dir runs/mt2/RUN_ID_yolo11s_seed42
+YOLO11,yolo11s,123,BLOCKED,.venv/Scripts/python.exe -B scripts/train_benchmarks.py --models yolo11s --seeds 123 --data data_dfire.yaml --epochs 50 --imgsz 640 --batch 16 --device 0 --project-dir runs/mt2/RUN_ID_yolo11s_seed123
+YOLO11,yolo11s,456,BLOCKED,.venv/Scripts/python.exe -B scripts/train_benchmarks.py --models yolo11s --seeds 456 --data data_dfire.yaml --epochs 50 --imgsz 640 --batch 16 --device 0 --project-dir runs/mt2/RUN_ID_yolo11s_seed456
+RT-DETR,rtdetr-l,42,BLOCKED,.venv/Scripts/python.exe -B scripts/train_benchmarks.py --models rtdetr-l --seeds 42 --data data_dfire.yaml --epochs 50 --imgsz 640 --batch 16 --device 0 --project-dir runs/mt2/RUN_ID_rtdetr-l_seed42
+RT-DETR,rtdetr-l,123,BLOCKED,.venv/Scripts/python.exe -B scripts/train_benchmarks.py --models rtdetr-l --seeds 123 --data data_dfire.yaml --epochs 50 --imgsz 640 --batch 16 --device 0 --project-dir runs/mt2/RUN_ID_rtdetr-l_seed123
+RT-DETR,rtdetr-l,456,BLOCKED,.venv/Scripts/python.exe -B scripts/train_benchmarks.py --models rtdetr-l --seeds 456 --data data_dfire.yaml --epochs 50 --imgsz 640 --batch 16 --device 0 --project-dir runs/mt2/RUN_ID_rtdetr-l_seed456
+

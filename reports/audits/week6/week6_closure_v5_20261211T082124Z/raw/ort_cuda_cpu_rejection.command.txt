@@ -1,0 +1,2 @@
+PYTHONPATH=runs/benchmarks/week6_sprint/sprint_20261129_cbb0ad36/blocker_unlock_20261129_cbb0ad36/export_deps
+.venv/Scripts/python.exe -B reports/audits/week6/week6_closure_v5_20261211T082124Z/check_ort_cuda.py reports/audits/week6/week6_closure_v5_20261211T082124Z/scratch/forbidden_cpu_receipt.json

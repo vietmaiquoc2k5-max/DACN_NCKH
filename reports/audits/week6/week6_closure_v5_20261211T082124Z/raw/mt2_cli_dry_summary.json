@@ -1,0 +1,8 @@
+[
+  {
+    "model": "yolo11n",
+    "seed": 42,
+    "status": "dry_run_success",
+    "weights": "yolo11n.pt"
+  }
+]

@@ -1,0 +1,121 @@
+{
+  "run_id": "week6_closure_v5_20261211T082124Z_mt2",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "result": {
+    "runs": [
+      {
+        "run": "yolov8n_seed42",
+        "sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+        "config_sha256": "b6ba46a20d06325a13e63ea958f7ea2bd1f40c0f71f8addf85a01bed2b1fbbc9",
+        "results_sha256": "c8ef85aeea619aa35a586d8a22e44f0d87696b8e94fbfd0522dfc68999d46993",
+        "config": {
+          "data": "data_dfire.yaml",
+          "seed": 42,
+          "model": "yolov8n.pt",
+          "imgsz": 640,
+          "epochs": 50,
+          "batch": 8,
+          "split": "val",
+          "device": "0"
+        },
+        "historical_evaluation_sha": "ec6656eb4ef029188ae33c481a21aa94cbec41cd",
+        "historical_evaluation_split": "dfire/test",
+        "training_source_and_dataset_content_sha": "NOT_VERIFIED"
+      },
+      {
+        "run": "yolov8n_seed123",
+        "sha256": "620061ff1be61e550bb19430873b007efa2c863e4003cb3781b7b11003ca68cb",
+        "config_sha256": "91bcb8d44304c64c6e3eaf2d35e95fe148bac34af8d0a6ee98ab7b1ad24e6f91",
+        "results_sha256": "9bb9e09ee46e458ba3f10508148ace347bc169903ae5de780413a68061f64ae5",
+        "config": {
+          "data": "data_dfire.yaml",
+          "seed": 123,
+          "model": "yolov8n.pt",
+          "imgsz": 640,
+          "epochs": 50,
+          "batch": 8,
+          "split": "val",
+          "device": "0"
+        },
+        "historical_evaluation_sha": "ec6656eb4ef029188ae33c481a21aa94cbec41cd",
+        "historical_evaluation_split": "dfire/test",
+        "training_source_and_dataset_content_sha": "NOT_VERIFIED"
+      },
+      {
+        "run": "yolov8n_seed456",
+        "sha256": "4b01af752a09f96404c07a147824a34a965820f0ebe202d4513042059ba18208",
+        "config_sha256": "bef795391ccc19f5a42b3ac4b7dba95bec2d6efc817a255732a640a4a34e5b51",
+        "results_sha256": "d9a2b2cf732d57dc8ce5e00346b8c9561e4d80ecb97548e17420f7d6299a7414",
+        "config": {
+          "data": "data_dfire.yaml",
+          "seed": 456,
+          "model": "yolov8n.pt",
+          "imgsz": 640,
+          "epochs": 50,
+          "batch": 8,
+          "split": "val",
+          "device": "0"
+        },
+        "historical_evaluation_sha": "ec6656eb4ef029188ae33c481a21aa94cbec41cd",
+        "historical_evaluation_split": "dfire/test",
+        "training_source_and_dataset_content_sha": "NOT_VERIFIED"
+      },
+      {
+        "run": "yolo11n_seed123",
+        "sha256": "f3381f9b42a550f5238826d912913b633a2d7c5a78efbead1b42c69c5f468c49",
+        "config_sha256": "f3f3b18ec0a6f807f087979668d5389ec7efa732dd9a91c9a094fd6817ea84d2",
+        "results_sha256": "e70fab6a004c450b6c2d606324a1cec74711b802dc652af48434ed795c4c0d4f",
+        "config": {
+          "data": "data_dfire.yaml",
+          "seed": 123,
+          "model": "yolo11n.pt",
+          "imgsz": 640,
+          "epochs": 50,
+          "batch": 8,
+          "split": "val",
+          "device": "0"
+        },
+        "historical_evaluation_sha": "ec6656eb4ef029188ae33c481a21aa94cbec41cd",
+        "historical_evaluation_split": "dfire/test",
+        "training_source_and_dataset_content_sha": "NOT_VERIFIED"
+      },
+      {
+        "run": "yolo11n_seed456",
+        "sha256": "0b96d6fc7aaad682644c72a09b57b8f83bbc7cca274d54559487241f24e2413a",
+        "config_sha256": "c7b080409d3c316eb69a7b62358049fe530466d7fbee5e4c4790fcb5aa2c6b62",
+        "results_sha256": "885e7d93a51cb0ab4015a7836f58e25a019a293d0998aabd942dd844f7befe01",
+        "config": {
+          "data": "data_dfire.yaml",
+          "seed": 456,
+          "model": "yolo11n.pt",
+          "imgsz": 640,
+          "epochs": 50,
+          "batch": 8,
+          "split": "val",
+          "device": "0"
+        },
+        "historical_evaluation_sha": "ec6656eb4ef029188ae33c481a21aa94cbec41cd",
+        "historical_evaluation_split": "dfire/test",
+        "training_source_and_dataset_content_sha": "NOT_VERIFIED"
+      }
+    ],
+    "receipt_sha256": "ef33a35f0ee15a0856bfbcb860fdacb4d6065c31696e1b436bffc03184a142fb",
+    "dataset_config_sha256": "86cf24bac87b11f8250d33214fe19407d17ecd51e9663170ac269721ddcc6bb7",
+    "b1": {
+      "video": "datasets\\negative_videos\\VN_NEG_03.mp4",
+      "sha256": "25fda9ea2b1ca96ca51b74fa34b6b75e67ffb06daa0fc0cb4f7eeb1f840e6b94",
+      "imgsz": "source",
+      "frames": 120,
+      "git_sha": "37fc9b38d6c05f6a2b948192380e1aa8d7fc1f2c",
+      "cv2": "5.0.0",
+      "first_frame_index": 0,
+      "counts": {
+        "motion": 6696,
+        "static": 1387,
+        "different_output_frames": 119
+      },
+      "scope": "MOTION_PATH_SMOKE_ONLY"
+    },
+    "b2_exists": false
+  }
+}

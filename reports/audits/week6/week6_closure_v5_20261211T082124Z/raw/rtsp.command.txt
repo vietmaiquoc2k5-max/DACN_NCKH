@@ -1,0 +1,2 @@
+﻿ALERTS_ENABLED=false
+.venv/Scripts/python.exe -B -m scripts.verify_week7_rtsp_metrics --duration-seconds 15 --output-root reports/audits/week6/week6_closure_v5_20261211T082124Z/raw/rtsp --server D:/FIREWATCH_WEEK6_EXECUTION/run_20261129_135504_0275afeb/tools/mediamtx.exe --config reports/audits/week6/week6_closure_v5_20261211T082124Z/raw/mediamtx.yml --video datasets/negative_videos/VN_NEG_03.mp4 --checkpoint runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt

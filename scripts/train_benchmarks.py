@@ -156,7 +156,8 @@ def run_benchmarks(
     batch_size: int = 16,
     seeds: List[int] = None,
     device: str = "auto",
-    dry_run: bool = False
+    dry_run: bool = False,
+    project_dir: Path | None = None,
 ):
     """Quản lý toàn bộ tiến trình huấn luyện các mô hình MT2."""
     if seeds is None:
@@ -177,8 +178,14 @@ def run_benchmarks(
     if not verify_dataset_yaml(data_yaml):
         return False
 
-    project_dir = Path("runs/benchmarks")
-    project_dir.mkdir(parents=True, exist_ok=True)
+    if project_dir is None:
+        project_dir = Path("runs/benchmarks")
+        project_dir.mkdir(parents=True, exist_ok=True)
+    else:
+        if len(models_to_train) != len(set(models_to_train)) or len(seeds) != len(set(seeds)):
+            raise ValueError("An isolated benchmark project requires unique models and seeds")
+        project_dir = project_dir.resolve()
+        project_dir.mkdir(parents=True, exist_ok=False)
 
     all_results = []
 
@@ -229,11 +236,12 @@ def main():
     parser.add_argument("--batch", type=int, default=16, help="Kích thước batch")
     parser.add_argument("--seeds", nargs="+", type=int, default=[42, 123, 456], help="Danh sách random seeds")
     parser.add_argument("--device", default="auto", help="Thiết bị ('auto', 'cpu', '0')")
+    parser.add_argument("--project-dir", type=Path, help="New, unused output directory for this run")
     parser.add_argument("--dry-run", action="store_true", help="Chạy kiểm tra tải và cấu trúc không huấn luyện thực sự")
     args = parser.parse_args()
 
     models = list(SUPPORTED_MODELS.keys()) if "all" in args.models else args.models
-    run_benchmarks(
+    success = run_benchmarks(
         models_to_train=models,
         data_yaml=args.data,
         epochs=args.epochs,
@@ -241,9 +249,11 @@ def main():
         batch_size=args.batch,
         seeds=args.seeds,
         device=args.device,
-        dry_run=args.dry_run
+        dry_run=args.dry_run,
+        project_dir=args.project_dir,
     )
+    return 0 if success else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

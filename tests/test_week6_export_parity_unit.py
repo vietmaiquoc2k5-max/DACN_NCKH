@@ -2,9 +2,13 @@
 from __future__ import annotations
 
 from pathlib import Path
+import threading
+import time
 
 import numpy as np
+import pytest
 
+from scripts.week6 import run_export_parity_and_bench as runner
 from scripts.week6.run_export_parity_and_bench import (
     _bench_batched,
     _bench_batched_async,
@@ -119,7 +123,117 @@ def test_bench_batched_async_records_bounded_queue_contract():
     assert len(rows) == 1
     assert rows[0]["batch_size"] == 4
     assert rows[0]["streams"] == 4
-    assert rows[0]["queue_depth"] == 8
-    assert rows[0]["dropped_frames"] == 0
+    assert 0 < rows[0]["queue_depth"] <= rows[0]["queue_capacity"] == 8
+    assert rows[0]["dropped_frames"] == sum(row["dropped_frames"] for row in rows[0]["stream_metrics"])
     assert rows[0]["frames_processed"] >= 4
     assert seen_shapes and all(shape == (4, 3, 64, 64) for shape in seen_shapes)
+
+
+def _run_file_batch(monkeypatch, sources, *, infer=lambda batch: None, release_delay=0, **overrides):
+    released = []
+
+    class Capture:
+        def __init__(self, path, *_args):
+            self.path = path
+            self.delay, self.count, self.fail = sources[path]
+            self.index = 0
+
+        def isOpened(self):
+            return True
+
+        def get(self, _prop):
+            return self.count
+
+        def read(self):
+            time.sleep(self.delay)
+            if self.index == self.fail:
+                raise ValueError("test decode error")
+            if self.index == self.count:
+                return False, None
+            self.index += 1
+            return True, np.full((4, 4, 3), self.index, dtype=np.uint8)
+
+        def release(self):
+            time.sleep(release_delay)
+            released.append(self.path)
+
+    monkeypatch.setattr(runner.cv2, "VideoCapture", Capture)
+    options = dict(
+        backend="test_cpu", precision="FP32", mode="file_end_to_end_async",
+        source_type="TEST_FIXTURE", streams=len(sources), videos=list(sources), imgsz=4,
+        duration_s=0.5, repeats=1, warmup_iters=0, queue_maxsize=1,
+        loop_files=False, stream_timeout_s=0.2,
+    )
+    try:
+        return _bench_batched_async(infer, **(options | overrides))[0]
+    finally:
+        assert sorted(released) == sorted(sources)
+        assert not any(t.name.startswith("week6-decode-") for t in threading.enumerate())
+
+
+def test_async_measurement_excludes_release_and_counts_first_and_last_frames(monkeypatch):
+    seen = []
+
+    def infer(batch):
+        seen.append(round(float(batch[0, 0, 0, 0]) * 255))
+
+    row = _run_file_batch(monkeypatch, {"short": (0, 3, None)}, infer=infer, release_delay=0.2)
+    assert seen == [1, 2, 3]
+    assert row["cleanup_sec"] > row["elapsed_sec"]
+    assert row["frames_processed"] == 3
+    assert row["total_fps"] == pytest.approx(3 / row["elapsed_sec"])
+    assert row["stream_metrics"][0]["eof_count"] == 1
+
+
+def test_async_unequal_decoder_and_eof_keep_other_stream_processing(monkeypatch):
+    row = _run_file_batch(monkeypatch, {"fast": (0, 5, None), "slow": (0.015, 2, None)})
+    fast, slow = row["stream_metrics"]
+    assert [fast["frames_processed"], slow["frames_processed"]] == [5, 2]
+    assert fast["last_completion"] > slow["last_completion"]
+    assert fast["decode_ms"] < slow["decode_ms"]
+    assert all(r["measurement_start_monotonic_sec"] <= r["first_completion"] for r in (fast, slow))
+    assert row["slowest_stream_fps"] == pytest.approx(2 / row["elapsed_sec"])
+    assert row["total_fps"] == pytest.approx(sum(row["per_stream_fps"]))
+    assert row["padding_slots"] == 3
+
+
+def test_async_slow_inference_backpressures_and_cancels_full_queues(monkeypatch):
+    row = _run_file_batch(
+        monkeypatch, {"a": (0, 100, None), "b": (0, 100, None)},
+        infer=lambda batch: time.sleep(0.025), duration_s=0.08,
+    )
+    assert row["queue_depth"] == row["queue_capacity"] == 2
+    assert row["dropped_frames"] == 2
+    # Windows sleep and perf_counter use different clock resolutions.
+    assert row["stage_ms_total"]["inference"] >= 20 * row["batches_processed"]
+    assert all(s["backpressure_waits"] and s["queued_unprocessed_at_stop"] == 1 for s in row["stream_metrics"])
+
+
+def test_async_decode_exception_is_recorded_while_other_stream_continues(monkeypatch):
+    row = _run_file_batch(monkeypatch, {"bad": (0, 4, 1), "good": (0.005, 4, None)})
+    bad, good = row["stream_metrics"]
+    assert row["status"] == "STREAM_FAILURE"
+    assert row["decode_errors"] == bad["decode_errors"] == 1
+    assert bad["frames_processed"] == 1
+    assert good["frames_processed"] == 4
+    assert good["source_status"] == "eof"
+
+
+def test_async_timeout_cancels_slow_source_and_continues_other_stream(monkeypatch):
+    row = _run_file_batch(
+        monkeypatch, {"fast": (0, 4, None), "stall": (0.2, 4, None)}, stream_timeout_s=0.05,
+    )
+    assert row["status"] == "STREAM_FAILURE"
+    assert row["timed_out_streams"] == 1
+    assert row["stream_metrics"][0]["frames_processed"] == 4
+    assert row["stream_metrics"][1]["source_status"] == "timeout"
+    assert row["stream_metrics"][1]["frames_processed"] == 0
+    assert row["cleanup_sec"] > 0.05
+
+
+def test_async_inference_exception_cleans_up_backpressured_workers(monkeypatch):
+    def fail(_batch):
+        raise ValueError("test inference error")
+
+    with pytest.raises(ValueError, match="test inference error"):
+        _run_file_batch(monkeypatch, {"a": (0, 100, None), "b": (0, 100, None)}, infer=fail)

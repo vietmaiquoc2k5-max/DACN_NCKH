@@ -1,0 +1,11 @@
+rtspAddress: 127.0.0.1:8554
+rtspTransports: [tcp]
+rtmp: false
+hls: false
+webrtc: false
+srt: false
+paths:
+  cam1:
+  cam2:
+  cam3:
+  cam4:

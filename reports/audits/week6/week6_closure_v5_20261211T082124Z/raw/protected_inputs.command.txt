@@ -1,0 +1,2 @@
+git diff --exit-code -- data datasets models runs/week6_m0_error_catalog_20261206_ebf22804
+Get-FileHash runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt

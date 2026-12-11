@@ -1,0 +1,1 @@
+Proposed curl.exe --silent --show-error --fail --location --max-time 90 --output <isolated wheel path> <PyPI wheel URL from ort_cuda_wheel_probe.json>

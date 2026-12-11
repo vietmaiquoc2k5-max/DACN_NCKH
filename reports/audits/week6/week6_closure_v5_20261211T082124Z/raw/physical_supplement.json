@@ -1,0 +1,34 @@
+{
+  "run_id": "week6_closure_v5_20261211T082124Z_physical",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "result": {
+    "dfire": {
+      "physical_counts": {
+        "train": 17221,
+        "val": 4700,
+        "test": 2153
+      },
+      "train_val_byte_groups": 2547,
+      "physical_other_cross_split_groups": 0,
+      "handoff_rows": 14956,
+      "handoff_cross_split_byte_groups": 0,
+      "handoff_mismatch_counts": {
+        "FAIL_MISMATCH": 26
+      },
+      "handoff_declared_scene_cross_split": [],
+      "handoff_source_sha_cross_split": [],
+      "handoff_source_sha_available_rows": 0
+    },
+    "vn": {
+      "manifest_sha256": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+      "declared_split_counts": {
+        "train": 1868,
+        "val": 623,
+        "test": 630
+      },
+      "missing_images": [],
+      "cross_split_video_ids": [],
+      "cross_split_byte_groups": 0
+    }
+  }
+}

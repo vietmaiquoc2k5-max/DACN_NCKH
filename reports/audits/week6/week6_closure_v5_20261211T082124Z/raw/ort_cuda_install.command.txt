@@ -1,0 +1,1 @@
+﻿.venv/Scripts/python.exe -B -m pip --isolated install --disable-pip-version-check --no-deps --only-binary=:all: --no-cache-dir --index-url https://pypi.org/simple --target reports/audits/week6/week6_closure_v5_20261211T082124Z/scratch/ort_cuda onnxruntime-gpu==1.20.1

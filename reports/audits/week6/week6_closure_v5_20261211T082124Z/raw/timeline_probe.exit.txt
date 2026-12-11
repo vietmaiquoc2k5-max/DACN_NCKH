@@ -1,0 +1,3 @@
+datasets/negative_videos/VN_POS_07.mp4=0
+datasets/negative_videos/VN_POS_08.mp4=0
+datasets/negative_videos/VN_NEG_48.mp4=0

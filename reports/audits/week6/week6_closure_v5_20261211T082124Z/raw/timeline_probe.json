@@ -1,0 +1,60 @@
+﻿[
+    {
+        "path":  "datasets/negative_videos/VN_POS_07.mp4",
+        "sha256":  "60d119f204a1da65f641e46d5774c5452711e0d1d0f5977fe41622a6ff5339e7",
+        "exit_code":  0,
+        "result":  {
+                       "streams":  [
+                                       {
+                                           "avg_frame_rate":  "25/1",
+                                           "start_time":  "0.000000",
+                                           "duration":  "73.880000",
+                                           "nb_frames":  "1847"
+                                       }
+                                   ],
+                       "format":  {
+                                      "duration":  "73.955556"
+                                  }
+                   }
+    },
+    {
+        "path":  "datasets/negative_videos/VN_POS_08.mp4",
+        "sha256":  "ecdccc494555a09ae60bedfd4fe67100be90446316fe083a914ac4ff4a654870",
+        "exit_code":  0,
+        "result":  {
+                       "streams":  [
+                                       {
+                                           "avg_frame_rate":  "7222500/240887",
+                                           "start_time":  "0.000000",
+                                           "duration":  "10.706089",
+                                           "nb_frames":  "321",
+                                           "side_data_list":  [
+                                                                  {
+
+                                                                  }
+                                                              ]
+                                       }
+                                   ],
+                       "format":  {
+                                      "duration":  "10.736792"
+                                  }
+                   }
+    },
+    {
+        "path":  "datasets/negative_videos/VN_NEG_48.mp4",
+        "sha256":  "d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942",
+        "exit_code":  0,
+        "result":  {
+                       "streams":  [
+                                       {
+                                           "avg_frame_rate":  "30/1",
+                                           "start_time":  "0.033333",
+                                           "duration":  "86.566667"
+                                       }
+                                   ],
+                       "format":  {
+                                      "duration":  "281.505624"
+                                  }
+                   }
+    }
+]

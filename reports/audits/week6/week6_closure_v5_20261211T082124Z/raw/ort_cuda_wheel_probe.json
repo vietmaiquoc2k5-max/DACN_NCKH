@@ -1,0 +1,10 @@
+{
+    "filename":  "onnxruntime_gpu-1.20.2-cp310-cp310-win_amd64.whl",
+    "url":  "https://files.pythonhosted.org/packages/a5/2a/8afc5aee996fd33fb816bc3067fdbde96a2a7520d4c275fa502f3aef7e54/onnxruntime_gpu-1.20.2-cp310-cp310-win_amd64.whl",
+    "size":  279696089,
+    "digests":  {
+                    "blake2b_256":  "a52a8afc5aee996fd33fb816bc3067fdbde96a2a7520d4c275fa502f3aef7e54",
+                    "md5":  "a279d8d07e7a04c808022483f213c4b1",
+                    "sha256":  "75a7557292b2741e63fb73236ee84faa08075cead52d9a8d302a67036fc64f16"
+                }
+}

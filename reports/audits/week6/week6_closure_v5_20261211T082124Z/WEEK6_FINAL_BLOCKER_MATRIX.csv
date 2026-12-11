@@ -1,0 +1,13 @@
+﻿objective,status,evidence,closure
+A,TESTED,WEEK6_BENCHMARK_FINAL.md,Corrected bounded pipeline and synchronized throughput replay
+B,PARTIAL,WEEK6_REGRESSION_FINAL.md,Windows symlink permission and NTFS file sharing prevent eleven real filesystem scenarios
+C,PARTIAL,WEEK6_EXPORT_PARITY_FINAL.md,CPU parity proven and accelerator claim is provider-specific
+D,FAIL,WEEK6_BENCHMARK_FINAL.md,CPU four-stream throughput remains below 5 FPS per stream
+E,BLOCKED,WEEK6_RTSP_READINESS.md,Loopback integration tested and physical cameras plus soak pending
+F,PARTIAL,WEEK6_MT2_EXECUTION_READINESS_V5.md,Approve the cohort family and B2 checkpoint before missing runs
+G,BLOCKED,WEEK6_FAILURE_CATALOG_FINAL.md,0 of 50 human verified and 14 PTS holds
+H,BLOCKED,WEEK6_GATE_READ_ONLY_AUDIT_V5.md,Zero consensus and exposure with trust and lineage outstanding
+I,PARTIAL,WEEK6_MT4_READINESS_V5.md,Historical pilot missed both targets and further runs need approval
+J,IMPLEMENTED,WEEK6_FINAL_STATUS.md,Run-specific logs receipts commands and hashes
+
+

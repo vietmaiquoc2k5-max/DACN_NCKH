@@ -1,0 +1,1 @@
+﻿.venv/Scripts/python.exe -B -m scripts.validate_week6_gate --output-dir reports/audits/week6/week6_closure_v5_20261211T082124Z/raw/gate_audit

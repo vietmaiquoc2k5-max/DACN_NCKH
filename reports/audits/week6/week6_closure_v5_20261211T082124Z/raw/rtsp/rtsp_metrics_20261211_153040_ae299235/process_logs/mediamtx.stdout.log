@@ -1,0 +1,87 @@
+2026/12/11 15:30:40 INF MediaMTX v1.21.4, windows, amd64
+2026/12/11 15:30:40 INF configuration loaded from D:\DACN_NCKH\reports\audits\week6\week6_closure_v5_20261211T082124Z\raw\mediamtx.yml
+2026/12/11 15:30:40 INF [RTSP] started with listeners on 127.0.0.1:8554 (TCP/RTSP)
+2026/12/11 15:30:40 WAR [MoQ] certificate auto.key not found, generating it from scratch
+2026/12/11 15:30:40 INF [MoQ] started with listeners on :8892 (TCP/HTTP2), :8892 (UDP/HTTP3), :8893 (UDP/QUIC)
+2026/12/11 15:30:41 INF [RTSP] [conn 127.0.0.1:55222] opened
+2026/12/11 15:30:41 INF [RTSP] [conn 127.0.0.1:55222] closed: EOF
+2026/12/11 15:30:41 INF [RTSP] [conn 127.0.0.1:55223] opened
+2026/12/11 15:30:41 INF [RTSP] [conn 127.0.0.1:55223] closed: no stream is available on path 'cam1'
+2026/12/11 15:30:41 INF [RTSP] [conn 127.0.0.1:55224] opened
+2026/12/11 15:30:41 INF [RTSP] [session 68977120] created by 127.0.0.1:55224
+2026/12/11 15:30:41 INF [path cam1] stream is available and online, 1 track (H264)
+2026/12/11 15:30:41 INF [RTSP] [session 68977120] is publishing to path 'cam1'
+2026/12/11 15:30:41 INF [path cam1] RTP packets are too big (1460 > 1440), remuxing them into smaller ones
+2026/12/11 15:30:41 INF [RTSP] [conn 127.0.0.1:55225] opened
+2026/12/11 15:30:41 INF [RTSP] [session ba402257] created by 127.0.0.1:55225
+2026/12/11 15:30:41 INF [path cam2] stream is available and online, 1 track (H264)
+2026/12/11 15:30:41 INF [RTSP] [session ba402257] is publishing to path 'cam2'
+2026/12/11 15:30:41 INF [path cam2] RTP packets are too big (1460 > 1440), remuxing them into smaller ones
+2026/12/11 15:30:41 INF [RTSP] [conn 127.0.0.1:55226] opened
+2026/12/11 15:30:41 INF [RTSP] [session 35dee86e] created by 127.0.0.1:55226
+2026/12/11 15:30:41 INF [path cam3] stream is available and online, 1 track (H264)
+2026/12/11 15:30:41 INF [RTSP] [session 35dee86e] is publishing to path 'cam3'
+2026/12/11 15:30:41 INF [path cam3] RTP packets are too big (1460 > 1440), remuxing them into smaller ones
+2026/12/11 15:30:41 INF [RTSP] [conn 127.0.0.1:55227] opened
+2026/12/11 15:30:41 INF [RTSP] [session 119b6215] created by 127.0.0.1:55227
+2026/12/11 15:30:41 INF [path cam4] stream is available and online, 1 track (H264)
+2026/12/11 15:30:41 INF [RTSP] [session 119b6215] is publishing to path 'cam4'
+2026/12/11 15:30:41 INF [path cam4] RTP packets are too big (1460 > 1440), remuxing them into smaller ones
+2026/12/11 15:30:41 INF [RTSP] [conn 127.0.0.1:55228] opened
+2026/12/11 15:30:41 INF [RTSP] [session 433ba78f] created by 127.0.0.1:55228
+2026/12/11 15:30:41 INF [RTSP] [session 433ba78f] is reading from path 'cam1', with TCP, 1 track (H264)
+2026/12/11 15:30:49 INF [RTSP] [session 433ba78f] destroyed: torn down by 127.0.0.1:55228
+2026/12/11 15:30:49 INF [RTSP] [conn 127.0.0.1:55228] closed: read tcp 127.0.0.1:8554->127.0.0.1:55228: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/11 15:30:49 INF [RTSP] [conn 127.0.0.1:55233] opened
+2026/12/11 15:30:49 INF [RTSP] [session ed411f6b] created by 127.0.0.1:55233
+2026/12/11 15:30:49 INF [RTSP] [session ed411f6b] is reading from path 'cam2', with TCP, 1 track (H264)
+2026/12/11 15:30:58 INF [RTSP] [session ed411f6b] destroyed: torn down by 127.0.0.1:55233
+2026/12/11 15:30:58 INF [RTSP] [conn 127.0.0.1:55233] closed: read tcp 127.0.0.1:8554->127.0.0.1:55233: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/11 15:30:58 INF [RTSP] [conn 127.0.0.1:55235] opened
+2026/12/11 15:30:58 INF [RTSP] [session a800b125] created by 127.0.0.1:55235
+2026/12/11 15:30:58 INF [RTSP] [session a800b125] is reading from path 'cam3', with TCP, 1 track (H264)
+2026/12/11 15:31:06 INF [RTSP] [session a800b125] destroyed: torn down by 127.0.0.1:55235
+2026/12/11 15:31:06 INF [RTSP] [conn 127.0.0.1:55235] closed: read tcp 127.0.0.1:8554->127.0.0.1:55235: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/11 15:31:06 INF [RTSP] [conn 127.0.0.1:55238] opened
+2026/12/11 15:31:06 INF [RTSP] [session 5881cd67] created by 127.0.0.1:55238
+2026/12/11 15:31:06 INF [RTSP] [session 5881cd67] is reading from path 'cam4', with TCP, 1 track (H264)
+2026/12/11 15:31:14 INF [RTSP] [session 5881cd67] destroyed: torn down by 127.0.0.1:55238
+2026/12/11 15:31:14 INF [RTSP] [conn 127.0.0.1:55238] closed: read tcp 127.0.0.1:8554->127.0.0.1:55238: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/11 15:31:22 INF [RTSP] [conn 127.0.0.1:55248] opened
+2026/12/11 15:31:22 INF [RTSP] [session ca5be586] created by 127.0.0.1:55248
+2026/12/11 15:31:22 INF [RTSP] [session ca5be586] is reading from path 'cam1', with TCP, 1 track (H264)
+2026/12/11 15:31:23 INF [RTSP] [conn 127.0.0.1:55249] opened
+2026/12/11 15:31:23 INF [RTSP] [session e24b88e3] created by 127.0.0.1:55249
+2026/12/11 15:31:23 INF [RTSP] [session e24b88e3] is reading from path 'cam2', with TCP, 1 track (H264)
+2026/12/11 15:31:24 INF [RTSP] [conn 127.0.0.1:55250] opened
+2026/12/11 15:31:24 INF [RTSP] [session beee1516] created by 127.0.0.1:55250
+2026/12/11 15:31:24 INF [RTSP] [session beee1516] is reading from path 'cam4', with TCP, 1 track (H264)
+2026/12/11 15:31:25 INF [RTSP] [conn 127.0.0.1:55251] opened
+2026/12/11 15:31:25 INF [RTSP] [session c159c998] created by 127.0.0.1:55251
+2026/12/11 15:31:25 INF [RTSP] [session c159c998] is reading from path 'cam3', with TCP, 1 track (H264)
+2026/12/11 15:31:30 INF [RTSP] [session beee1516] destroyed: torn down by 127.0.0.1:55250
+2026/12/11 15:31:30 INF [RTSP] [conn 127.0.0.1:55250] closed: read tcp 127.0.0.1:8554->127.0.0.1:55250: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/11 15:31:31 INF [RTSP] [session c159c998] destroyed: torn down by 127.0.0.1:55251
+2026/12/11 15:31:31 INF [RTSP] [conn 127.0.0.1:55251] closed: read tcp 127.0.0.1:8554->127.0.0.1:55251: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/11 15:31:31 INF [RTSP] [conn 127.0.0.1:55260] opened
+2026/12/11 15:31:31 INF [RTSP] [session 16441903] created by 127.0.0.1:55260
+2026/12/11 15:31:31 INF [RTSP] [session 16441903] is reading from path 'cam4', with TCP, 1 track (H264)
+2026/12/11 15:31:32 INF [RTSP] [conn 127.0.0.1:55261] opened
+2026/12/11 15:31:32 INF [RTSP] [session 8c622ae4] created by 127.0.0.1:55261
+2026/12/11 15:31:32 INF [RTSP] [session 8c622ae4] is reading from path 'cam3', with TCP, 1 track (H264)
+2026/12/11 15:31:51 INF [RTSP] [session 8c622ae4] destroyed: torn down by 127.0.0.1:55261
+2026/12/11 15:31:51 INF [RTSP] [conn 127.0.0.1:55261] closed: read tcp 127.0.0.1:8554->127.0.0.1:55261: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/11 15:31:51 INF [RTSP] [session 16441903] destroyed: torn down by 127.0.0.1:55260
+2026/12/11 15:31:51 INF [RTSP] [conn 127.0.0.1:55260] closed: read tcp 127.0.0.1:8554->127.0.0.1:55260: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/11 15:31:51 INF [RTSP] [session e24b88e3] destroyed: torn down by 127.0.0.1:55249
+2026/12/11 15:31:51 INF [RTSP] [conn 127.0.0.1:55249] closed: read tcp 127.0.0.1:8554->127.0.0.1:55249: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/11 15:31:51 INF [RTSP] [session ca5be586] destroyed: torn down by 127.0.0.1:55248
+2026/12/11 15:31:51 INF [RTSP] [conn 127.0.0.1:55248] closed: read tcp 127.0.0.1:8554->127.0.0.1:55248: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/11 15:31:51 INF [RTSP] [conn 127.0.0.1:55224] closed: read tcp 127.0.0.1:8554->127.0.0.1:55224: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/11 15:31:51 INF [RTSP] [session 68977120] destroyed: not in use
+2026/12/11 15:31:51 INF [RTSP] [conn 127.0.0.1:55225] closed: read tcp 127.0.0.1:8554->127.0.0.1:55225: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/11 15:31:51 INF [RTSP] [session ba402257] destroyed: not in use
+2026/12/11 15:31:51 INF [RTSP] [conn 127.0.0.1:55226] closed: read tcp 127.0.0.1:8554->127.0.0.1:55226: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/11 15:31:51 INF [RTSP] [session 35dee86e] destroyed: not in use
+2026/12/11 15:31:51 INF [RTSP] [conn 127.0.0.1:55227] closed: read tcp 127.0.0.1:8554->127.0.0.1:55227: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/11 15:31:51 INF [RTSP] [session 119b6215] destroyed: not in use

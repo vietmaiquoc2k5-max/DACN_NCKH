@@ -1,0 +1,12 @@
+{
+  "run_id": "week6_closure_v5_20261211T082124Z_catalog",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "result": {
+    "candidates": 60,
+    "sources": 17,
+    "holds": 38,
+    "pts_receipt_sha256": "f8ad597175c8734adac1fd39c42be2ca0098db6d9a526a440e4ed1d214c30504",
+    "provenance_sha256": "149cbda0ee13b3f8c3b2c24cbe10954f39d8233dc080d8ed33cd668d079f12e3",
+    "fn_candidates": 0
+  }
+}

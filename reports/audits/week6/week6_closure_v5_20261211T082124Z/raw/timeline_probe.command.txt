@@ -1,0 +1,1 @@
+ffprobe -v error -select_streams v:0 -show_entries stream=start_time,duration,avg_frame_rate,nb_frames:format=duration -of json <VN_POS_07.mp4 | VN_POS_08.mp4 | VN_NEG_48.mp4>, then Get-FileHash for each media

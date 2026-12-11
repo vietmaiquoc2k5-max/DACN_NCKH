@@ -1,0 +1,2 @@
+﻿YOLO_CONFIG_DIR=reports/audits/week6/week6_closure_v5_20261211T082124Z/scratch/ultralytics
+.venv/Scripts/python.exe -B reports/audits/week6/week6_closure_v5_20261211T082124Z/collect_read_only.py physical

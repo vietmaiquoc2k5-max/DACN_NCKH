@@ -1,0 +1,1 @@
+Invoke-RestMethod https://api.github.com/repos/vietmaiquoc2k5-max/DACN_NCKH/actions/runs/48738628888 | Select-Object head_sha,head_branch,status,conclusion,html_url | ConvertTo-Json

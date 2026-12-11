@@ -15,13 +15,14 @@ import importlib.util
 import json
 import os
 import platform
-import queue
+import math
 import shutil
 import statistics
 import subprocess
 import sys
 import threading
 import time
+from collections import deque
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -439,102 +440,223 @@ def _bench_batched_async(
     warmup_iters: int,
     queue_maxsize: int = 2,
     synthetic_mode: bool = False,
+    stream_timeout_s: float = 2.0,
+    loop_files: bool = True,
+    postprocess=None,
 ) -> list[dict[str, Any]]:
-    """Benchmark N-stream bounded-queue parallel decode/preprocess feeding batched inference."""
+    """Measure synchronized batch throughput from bounded, independently decoded streams."""
+    if min(streams, queue_maxsize, repeats, imgsz) < 1 or warmup_iters < 0:
+        raise ValueError("Invalid stream, queue, repeat, image or warmup count")
+    if not all(math.isfinite(x) and x > 0 for x in (duration_s, stream_timeout_s)):
+        raise ValueError("Duration and stream timeout must be finite and positive")
+    if not synthetic_mode and not videos:
+        raise ValueError("Local file playback requires at least one input video")
+
     proc = psutil.Process(os.getpid())
     rows: list[dict[str, Any]] = []
     batch_buf = np.zeros((streams, 3, imgsz, imgsz), dtype=np.float32)
+    cuda = "cuda" in backend and torch.cuda.is_available()
 
     for rep in range(1, repeats + 1):
+        batch_buf.fill(0)
         for _ in range(warmup_iters):
-            fn(batch_buf)
-        if "cuda" in backend and torch.cuda.is_available():
+            output = fn(batch_buf)
+            if postprocess is not None:
+                postprocess(output, range(streams))
+        if cuda:
             torch.cuda.synchronize()
             torch.cuda.reset_peak_memory_stats()
 
-        stop_event = threading.Event()
-        stream_queues: list[queue.Queue[np.ndarray]] = [
-            queue.Queue(maxsize=queue_maxsize) for _ in range(streams)
+        changed = threading.Condition()
+        pending = [deque() for _ in range(streams)]
+        stopping = False
+        active = set(range(streams))
+        stats = [
+            dict(frames_prepared=0, frames_processed=0, queue_high_water=0,
+                 backpressure_waits=0, decode_errors=0, eof_count=0, timeout=False,
+                 decode_ms=0.0, preprocess_ms=0.0, first_completion=None,
+                 last_completion=None, source_status="running")
+            for _ in range(streams)
         ]
-        worker_errors: list[BaseException] = []
+        high_water = 0
 
-        def _producer(s_idx: int) -> None:
-            cap = None if synthetic_mode else cv2.VideoCapture(str(videos[s_idx % len(videos)]))
+        def produce(idx: int) -> None:
+            nonlocal high_water
+            cap = None
+            source_status = "stopped"
+            record = stats[idx]
+            frames_read = 0
             try:
-                dummy_item = np.zeros((3, imgsz, imgsz), dtype=np.float32)
-                while not stop_event.is_set():
-                    if synthetic_mode:
-                        item = dummy_item
-                    else:
+                if not synthetic_mode:
+                    timeout_ms = max(1, math.ceil(stream_timeout_s * 1000))
+                    cap = cv2.VideoCapture(
+                        str(videos[idx % len(videos)]), cv2.CAP_FFMPEG,
+                        [cv2.CAP_PROP_OPEN_TIMEOUT_MSEC, timeout_ms,
+                         cv2.CAP_PROP_READ_TIMEOUT_MSEC, timeout_ms],
+                    )
+                    if not cap.isOpened():
+                        raise RuntimeError("Video capture did not open")
+                    expected_frames = cap.get(cv2.CAP_PROP_FRAME_COUNT)
+                else:
+                    item = np.zeros((3, imgsz, imgsz), dtype=np.float32)
+
+                while True:
+                    with changed:
+                        if len(pending[idx]) >= queue_maxsize and not stopping and idx in active:
+                            record["backpressure_waits"] += 1
+                        changed.wait_for(
+                            lambda: stopping or idx not in active or len(pending[idx]) < queue_maxsize
+                        )
+                        if stopping or idx not in active:
+                            break
+
+                    decode_start = time.perf_counter()
+                    if cap is not None:
                         ok, frame = cap.read()
                         if not ok or frame is None:
-                            cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
-                            ok, frame = cap.read()
-                            if not ok or frame is None:
-                                raise RuntimeError(f"Failed reading stream {s_idx}")
-                        item = _letterbox(frame, imgsz)[0]
-                    while not stop_event.is_set():
-                        try:
-                            stream_queues[s_idx].put(item, timeout=0.05)
-                            break
-                        except queue.Full:
+                            if expected_frames <= 0 or frames_read < expected_frames:
+                                raise RuntimeError("Decode ended before a known EOF")
+                            with changed:
+                                if not stopping and idx in active:
+                                    record["eof_count"] += 1
+                            if not loop_files:
+                                source_status = "eof"
+                                break
+                            if not cap.set(cv2.CAP_PROP_POS_FRAMES, 0):
+                                raise RuntimeError("Unable to rewind local video")
+                            frames_read = 0
                             continue
-            except BaseException as exc:
-                worker_errors.append(exc)
-                stop_event.set()
+                        frames_read += 1
+                    decode_end = time.perf_counter()
+                    if cap is not None:
+                        item = _letterbox(frame, imgsz)[0]
+                    ready = time.perf_counter()
+                    with changed:
+                        if stopping or idx not in active:
+                            break
+                        pending[idx].append(item)
+                        record["frames_prepared"] += 1
+                        record["decode_ms"] += (decode_end - decode_start) * 1000
+                        record["preprocess_ms"] += (ready - decode_end) * 1000
+                        record["queue_high_water"] = max(record["queue_high_water"], len(pending[idx]))
+                        high_water = max(high_water, sum(map(len, pending)))
+                        changed.notify_all()
+            except Exception as exc:
+                source_status = "decode_error"
+                with changed:
+                    if not stopping and idx in active:
+                        record["decode_errors"] += 1
+                        record["error_type"] = type(exc).__name__
             finally:
+                with changed:
+                    if not stopping and idx in active:
+                        record["source_status"] = source_status
+                    changed.notify_all()
                 if cap is not None:
                     cap.release()
 
-        workers = [threading.Thread(target=_producer, args=(i,), daemon=True) for i in range(streams)]
-        for t in workers:
-            t.start()
-
-        # Pre-fill one frame per stream before starting clock
-        for q in stream_queues:
-            while not stop_event.is_set():
-                try:
-                    _ = q.get(timeout=0.05)
-                    break
-                except queue.Empty:
-                    continue
-
+        workers = [
+            threading.Thread(target=produce, args=(idx,), name=f"week6-decode-{idx}", daemon=True)
+            for idx in range(streams)
+        ]
+        started_workers = []
+        lat_ms: list[float] = []
+        infer_ms = nms_ms = queue_ms = 0.0
         proc.cpu_percent(interval=None)
         psutil.cpu_percent(interval=None)
-        lat_ms: list[float] = []
-        per_stream_counts = [0] * streams
-        t_start = time.perf_counter()
-
+        start = time.perf_counter()
+        deadline = start + duration_s
         try:
-            while (time.perf_counter() - t_start) < duration_s and not worker_errors:
-                t0 = time.perf_counter()
-                for s_idx, q in enumerate(stream_queues):
-                    batch_buf[s_idx] = q.get(timeout=2.0)
-                fn(batch_buf)
-                if "cuda" in backend and torch.cuda.is_available():
-                    torch.cuda.synchronize()
-                lat_ms.append((time.perf_counter() - t0) * 1000.0)
-                for s_idx in range(streams):
-                    per_stream_counts[s_idx] += 1
-        finally:
-            stop_event.set()
-            for q in stream_queues:
-                while True:
-                    try:
-                        q.get_nowait()
-                    except queue.Empty:
+            for worker in workers:
+                worker.start()
+                started_workers.append(worker)
+            while active and time.perf_counter() < deadline:
+                batch_start = time.perf_counter()
+                timeout_at = batch_start + stream_timeout_s
+                with changed:
+                    while True:
+                        waiting = {
+                            idx for idx in active
+                            if not pending[idx] and stats[idx]["source_status"] == "running"
+                        }
+                        remaining = min(deadline, timeout_at) - time.perf_counter()
+                        if not waiting or remaining <= 0:
+                            break
+                        changed.wait(remaining)
+                    now = time.perf_counter()
+                    if now >= deadline:
                         break
-            for t in workers:
-                t.join(timeout=5.0)
+                    for idx in waiting:
+                        stats[idx]["timeout"] = True
+                        stats[idx]["source_status"] = "timeout"
+                    active.difference_update(waiting)
+                    active.intersection_update(
+                        idx for idx in range(streams)
+                        if pending[idx] or stats[idx]["source_status"] == "running"
+                    )
+                    indices = sorted(active)
+                    for idx in indices:
+                        batch_buf[idx] = pending[idx].popleft()
+                    changed.notify_all()
+                if not indices:
+                    break
 
-        if worker_errors:
-            raise RuntimeError(f"Async decode worker failure: {worker_errors[0]}")
+                if len(indices) < streams:
+                    for idx in range(streams):
+                        if idx not in active:
+                            batch_buf[idx].fill(0)
+                infer_start = time.perf_counter()
+                output = fn(batch_buf)
+                if cuda:
+                    torch.cuda.synchronize()
+                infer_end = time.perf_counter()
+                if postprocess is not None:
+                    postprocess(output, indices)
+                completed = time.perf_counter()
+                queue_ms += (infer_start - batch_start) * 1000
+                infer_ms += (infer_end - infer_start) * 1000
+                nms_ms += (completed - infer_end) * 1000
+                lat_ms.append((completed - batch_start) * 1000)
+                for idx in indices:
+                    record = stats[idx]
+                    record["frames_processed"] += 1
+                    if record["first_completion"] is None:
+                        record["first_completion"] = completed
+                    record["last_completion"] = completed
+        finally:
+            with changed:
+                end = time.perf_counter()
+                stopping = True
+                queued_at_end = [len(items) for items in pending]
+                changed.notify_all()
+            try:
+                sys_cpu_pct = psutil.cpu_percent(interval=None)
+                proc_cpu_pct = proc.cpu_percent(interval=None)
+                rss_mib = proc.memory_info().rss / (1024 ** 2)
+            finally:
+                cleanup_deadline = time.perf_counter() + stream_timeout_s + 1
+                for worker in started_workers:
+                    worker.join(timeout=max(0, cleanup_deadline - time.perf_counter()))
+                live = [worker.name for worker in started_workers if worker.is_alive()]
+                if live:
+                    raise RuntimeError(f"Decoder cleanup timed out: {', '.join(live)}")
 
-        elapsed = time.perf_counter() - t_start
-        per_stream_fps = [round(c / elapsed, 3) for c in per_stream_counts]
-        lat_sorted = sorted(lat_ms) if lat_ms else [0.0]
-        vram_mib = round(torch.cuda.max_memory_allocated() / (1024 ** 2), 2) if ("cuda" in backend and torch.cuda.is_available()) else None
+        elapsed = end - start
+        for idx, record in enumerate(stats):
+            record["stream_index"] = idx
+            record["measurement_start_monotonic_sec"] = start
+            record["measurement_end_monotonic_sec"] = end
+            record["measurement_elapsed_sec"] = elapsed
+            record["completion_span_sec"] = (
+                record["last_completion"] - record["first_completion"]
+                if record["first_completion"] is not None else None
+            )
+            record["dropped_frames"] = record["frames_prepared"] - record["frames_processed"]
+            record["queued_unprocessed_at_stop"] = queued_at_end[idx]
+            record["fps"] = record["frames_processed"] / elapsed
 
+        processed = sum(record["frames_processed"] for record in stats)
+        per_stream_fps = [record["fps"] for record in stats]
         rows.append({
             "backend": backend,
             "precision": precision,
@@ -545,20 +667,38 @@ def _bench_batched_async(
             "batch_size": streams,
             "repeat": rep,
             "warmup_iters": warmup_iters,
-            "elapsed_sec": round(elapsed, 3),
-            "frames_processed": sum(per_stream_counts),
-            "dropped_frames": 0,
-            "queue_depth": streams * queue_maxsize,
-            "total_fps": round(sum(per_stream_counts) / elapsed, 3),
+            "requested_duration_sec": duration_s,
+            "stream_timeout_sec": stream_timeout_s,
+            "loop_files": loop_files,
+            "elapsed_sec": elapsed,
+            "cleanup_sec": time.perf_counter() - end,
+            "frames_processed": processed,
+            "dropped_frames": sum(record["dropped_frames"] for record in stats),
+            "decode_errors": sum(record["decode_errors"] for record in stats),
+            "timed_out_streams": sum(record["timeout"] for record in stats),
+            "status": (
+                "STREAM_FAILURE" if any(r["decode_errors"] or r["timeout"] for r in stats)
+                else "COMPLETED" if processed else "NO_FRAMES_PROCESSED"
+            ),
+            "queue_depth": high_water,
+            "queue_capacity": streams * queue_maxsize,
+            "throughput_scope": "synchronized_batch_stream_accounting",
+            "total_fps": processed / elapsed,
             "per_stream_fps": per_stream_fps,
-            "slowest_stream_fps": min(per_stream_fps) if per_stream_fps else 0.0,
-            "p50_ms": round(lat_sorted[len(lat_sorted) // 2], 3),
-            "p95_ms": round(lat_sorted[int(len(lat_sorted) * 0.95)], 3),
-            "mean_ms": round(statistics.mean(lat_ms), 3) if lat_ms else 0.0,
-            "sys_cpu_pct": round(psutil.cpu_percent(interval=None), 1),
-            "proc_cpu_pct": round(proc.cpu_percent(interval=None), 1),
-            "rss_mib": round(proc.memory_info().rss / (1024 ** 2), 1),
-            "torch_peak_vram_mib": vram_mib,
+            "slowest_stream_fps": min(per_stream_fps),
+            "stream_metrics": stats,
+            "batches_processed": len(lat_ms),
+            "padding_slots": streams * len(lat_ms) - processed,
+            "p50_ms": float(np.percentile(lat_ms, 50)) if lat_ms else None,
+            "p95_ms": float(np.percentile(lat_ms, 95)) if lat_ms else None,
+            "mean_ms": statistics.mean(lat_ms) if lat_ms else None,
+            "stage_ms_total": {"batch_wait_and_pack": queue_ms, "inference": infer_ms,
+                               "nms": nms_ms if postprocess is not None else None},
+            "sys_cpu_pct": round(sys_cpu_pct, 1),
+            "proc_cpu_pct": round(proc_cpu_pct, 1),
+            "rss_mib": round(rss_mib, 1),
+            "system_ram_pct": psutil.virtual_memory().percent,
+            "torch_peak_vram_mib": round(torch.cuda.max_memory_allocated() / (1024 ** 2), 2) if cuda else None,
         })
     return rows
 
@@ -575,14 +715,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repeats", type=int, default=2)
     parser.add_argument("--include-batched", action="store_true", help="Also export & benchmark 4-stream batch=4 runs.")
     parser.add_argument("--include-async-batched", action="store_true", help="Also benchmark 4-stream async bounded-queue batch=4 runs.")
+    parser.add_argument("--export-only", action="store_true", help="Write the export/parity receipt without running benchmarks.")
     args = parser.parse_args(argv)
+    if args.include_async_batched:
+        args.include_batched = True
+    outputs = [args.export_receipt.resolve(), args.bench_receipt.resolve()]
+    if outputs[0] == outputs[1] or any(path.exists() for path in outputs):
+        parser.error("Receipt paths must be distinct and unused")
 
     from ultralytics import YOLO
 
     args.work_dir = args.work_dir.resolve()
     args.checkpoint = args.checkpoint.resolve()
-    args.work_dir.mkdir(parents=True, exist_ok=True)
     ckpt_sha = _sha256_file(args.checkpoint)
+    args.work_dir.mkdir(parents=True, exist_ok=False)
     ckpt_copy = args.work_dir / "m0_copy.pt"
     shutil.copy2(args.checkpoint, ckpt_copy)
 
@@ -705,7 +851,7 @@ def main(argv: list[str] | None = None) -> int:
         ov_cpu_parity = _compare_outputs(ref_raws, ov_raws)
         ov_cpu_parity.update({
             "status": "PARITY_VERIFIED" if ov_cpu_parity["parity_pass_fp32"] else "PARITY_FAILED",
-            "execution_device": "CPU",
+            "execution_devices": ov_compiled.get_property("EXECUTION_DEVICES"),
             "available_devices": ov_devices,
             "exit_code": 0 if ov_cpu_parity["parity_pass_fp32"] else 1,
         })
@@ -725,19 +871,17 @@ def main(argv: list[str] | None = None) -> int:
     # Explicit blocked GPU backends (NO silent fallback)
     blocked_backends = {
         "onnxruntime_cuda_ep": {
-            "status": "BLOCKED_ENVIRONMENT" if "CUDAExecutionProvider" not in ort_providers else "AVAILABLE",
-            "exit_code": 3 if "CUDAExecutionProvider" not in ort_providers else 0,
-            "reason": f"Available ORT providers={ort_providers} (no CUDAExecutionProvider)",
+            "status": "NOT_RUN" if "CUDAExecutionProvider" in ort_providers else "BLOCKED_ENVIRONMENT",
+            "reason": f"Enumerated ORT providers={ort_providers}. CUDA parity is not executed by this runner.",
         },
         "openvino_gpu": {
-            "status": "BLOCKED_ENVIRONMENT" if "GPU" not in ov_devices else "AVAILABLE",
-            "exit_code": 3 if "GPU" not in ov_devices else 0,
-            "reason": f"OpenVINO available_devices={ov_devices} (no GPU device)",
+            "status": "NOT_RUN" if any(d.split(".")[0] == "GPU" for d in ov_devices) else "BLOCKED_ENVIRONMENT",
+            "reason": f"Enumerated OpenVINO devices={ov_devices}. GPU parity is not executed by this runner.",
         },
         "tensorrt_fp16": {
-            "status": "BLOCKED_ENVIRONMENT" if not has_trt else "AVAILABLE",
-            "exit_code": 3 if not has_trt else 0,
-            "reason": "No module named 'tensorrt'; trtexec/nvcc unavailable on host" if not has_trt else "Available",
+            "status": "NOT_RUN" if has_trt else "BLOCKED_ENVIRONMENT",
+            "reason": "TensorRT module detected. FP16 parity is not executed by this runner."
+            if has_trt else "No importable TensorRT module",
         },
     }
 
@@ -767,6 +911,7 @@ def main(argv: list[str] | None = None) -> int:
         "preprocessing": f"LetterBox({args.imgsz}x{args.imgsz}, auto=False, pad=114), BGR->RGB, NCHW, float32 / 255.0",
         "postprocessing": "Deterministic class-wise greedy NMS (conf=0.35, iou=0.70, max_det=25, nc=2)",
         "parity_input_videos": PARITY_VIDEOS,
+        "parity_input_video_sha256": {path: _sha256_file(ROOT / path) for path in PARITY_VIDEOS},
         "parity_input_tensor_sha256": parity_input_sha,
         "exports": {
             "onnx_fp32_b1": onnx_artifact,
@@ -804,7 +949,7 @@ def main(argv: list[str] | None = None) -> int:
                 res_b4 = ort_b4_sess.run([b4_out], {b4_in: batch_inp})[0]
                 for idx in range(res_b4.shape[0]):
                     ort_b4_raws.append(res_b4[idx : idx + 1])
-            ort_b4_parity = _compare_outputs(ref_raws[: len(ort_b4_raws)], ort_b4_raws)
+            ort_b4_parity = _compare_outputs(ref_raws[: 4 * len(parity_batches)], ort_b4_raws)
             ort_b4_parity.update({
                 "status": "PARITY_VERIFIED" if ort_b4_parity["parity_pass_fp32"] else "PARITY_FAILED",
                 "active_providers": ort_b4_sess.get_providers(),
@@ -832,10 +977,11 @@ def main(argv: list[str] | None = None) -> int:
                     res_b4 = np.asarray(next(iter(ov_b4_req.infer({0: batch_inp}).values())))
                     for idx in range(res_b4.shape[0]):
                         ov_b4_raws.append(res_b4[idx : idx + 1])
-                ov_b4_parity = _compare_outputs(ref_raws[: len(ov_b4_raws)], ov_b4_raws)
+                ov_b4_parity = _compare_outputs(ref_raws[: 4 * len(parity_batches)], ov_b4_raws)
                 ov_b4_parity.update({
                     "status": "PARITY_VERIFIED" if ov_b4_parity["parity_pass_fp32"] else "PARITY_FAILED",
-                    "execution_device": "CPU", "performance_hint": "THROUGHPUT",
+                    "execution_devices": ov_b4_compiled.get_property("EXECUTION_DEVICES"),
+                    "performance_hint": "THROUGHPUT",
                     "exit_code": 0 if ov_b4_parity["parity_pass_fp32"] else 1,
                 })
                 export_report["exports"]["openvino_fp32_b4"] = {
@@ -847,7 +993,13 @@ def main(argv: list[str] | None = None) -> int:
                 export_report["parity_results"]["openvino_cpu_fp32_b4_throughput"] = ov_b4_parity
 
     args.export_receipt.parent.mkdir(parents=True, exist_ok=True)
-    args.export_receipt.write_text(json.dumps(export_report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    with args.export_receipt.open("x", encoding="utf-8") as receipt:
+        json.dump(export_report, receipt, indent=2, ensure_ascii=False)
+        receipt.write("\n")
+    parity_failed = any(result["status"] == "PARITY_FAILED" for result in export_report["parity_results"].values())
+    if args.export_only:
+        print(f"Wrote export receipt -> {args.export_receipt}")
+        return 1 if parity_failed else 0
 
     # 3. 1 / 2 / 4-Camera Benchmarks (Model-Only & End-to-End Local File Playback)
     bench_paths = [ROOT / p for p in BENCH_VIDEOS]
@@ -1002,10 +1154,13 @@ def main(argv: list[str] | None = None) -> int:
         "benchmarks": bench_rows,
     }
     args.bench_receipt.parent.mkdir(parents=True, exist_ok=True)
-    args.bench_receipt.write_text(json.dumps(bench_report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    with args.bench_receipt.open("x", encoding="utf-8") as receipt:
+        json.dump(bench_report, receipt, indent=2, ensure_ascii=False)
+        receipt.write("\n")
     print(f"Wrote export receipt -> {args.export_receipt}")
     print(f"Wrote bench receipt  -> {args.bench_receipt} ({len(bench_rows)} rows)")
-    return 0
+    failed_stream = any(row.get("status") in {"STREAM_FAILURE", "NO_FRAMES_PROCESSED"} for row in bench_rows)
+    return 1 if parity_failed or failed_stream else 0
 
 
 if __name__ == "__main__":
