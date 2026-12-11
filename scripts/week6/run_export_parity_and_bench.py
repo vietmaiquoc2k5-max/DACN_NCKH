@@ -331,6 +331,97 @@ def _bench_callable(
     return rows
 
 
+def _bench_batched(
+    fn,
+    *,
+    backend: str,
+    precision: str,
+    mode: str,
+    source_type: str,
+    streams: int,
+    videos: list[Path],
+    imgsz: int,
+    duration_s: float,
+    repeats: int,
+    warmup_iters: int,
+) -> list[dict[str, Any]]:
+    """Benchmark concurrent N-stream micro-batched inference with reusable buffer and CUDA sync."""
+    proc = psutil.Process(os.getpid())
+    rows: list[dict[str, Any]] = []
+    batch_buf = np.zeros((streams, 3, imgsz, imgsz), dtype=np.float32)
+
+    for rep in range(1, repeats + 1):
+        caps = [cv2.VideoCapture(str(videos[i % len(videos)])) for i in range(streams)] if mode == "file_end_to_end" else []
+
+        for _ in range(warmup_iters):
+            fn(batch_buf)
+        if "cuda" in backend and torch.cuda.is_available():
+            torch.cuda.synchronize()
+            torch.cuda.reset_peak_memory_stats()
+
+        proc.cpu_percent(interval=None)
+        psutil.cpu_percent(interval=None)
+        lat_ms: list[float] = []
+        per_stream_counts = [0] * streams
+        dropped = 0
+        t_start = time.perf_counter()
+
+        while (time.perf_counter() - t_start) < duration_s:
+            t0 = time.perf_counter()
+            if mode == "file_end_to_end":
+                for s_idx in range(streams):
+                    ok, frame = caps[s_idx].read()
+                    if not ok or frame is None:
+                        caps[s_idx].set(cv2.CAP_PROP_POS_FRAMES, 0)
+                        ok, frame = caps[s_idx].read()
+                        if not ok or frame is None:
+                            dropped += 1
+                            continue
+                    batch_buf[s_idx] = _letterbox(frame, imgsz)[0]
+            fn(batch_buf)
+            if "cuda" in backend and torch.cuda.is_available():
+                torch.cuda.synchronize()
+            batch_lat = (time.perf_counter() - t0) * 1000.0
+            lat_ms.append(batch_lat)
+            for s_idx in range(streams):
+                per_stream_counts[s_idx] += 1
+
+        elapsed = time.perf_counter() - t_start
+        for cap in caps:
+            cap.release()
+
+        per_stream_fps = [round(c / elapsed, 3) for c in per_stream_counts]
+        lat_sorted = sorted(lat_ms) if lat_ms else [0.0]
+        vram_mib = round(torch.cuda.max_memory_allocated() / (1024 ** 2), 2) if ("cuda" in backend and torch.cuda.is_available()) else None
+
+        rows.append({
+            "backend": backend,
+            "precision": precision,
+            "mode": mode,
+            "source_type": source_type,
+            "imgsz": imgsz,
+            "streams": streams,
+            "batch_size": streams,
+            "repeat": rep,
+            "warmup_iters": warmup_iters,
+            "elapsed_sec": round(elapsed, 3),
+            "frames_processed": sum(per_stream_counts),
+            "dropped_frames": dropped,
+            "queue_depth": streams,
+            "total_fps": round(sum(per_stream_counts) / elapsed, 3),
+            "per_stream_fps": per_stream_fps,
+            "slowest_stream_fps": min(per_stream_fps) if per_stream_fps else 0.0,
+            "p50_ms": round(lat_sorted[len(lat_sorted) // 2], 3),
+            "p95_ms": round(lat_sorted[int(len(lat_sorted) * 0.95)], 3),
+            "mean_ms": round(statistics.mean(lat_ms), 3) if lat_ms else 0.0,
+            "sys_cpu_pct": round(psutil.cpu_percent(interval=None), 1),
+            "proc_cpu_pct": round(proc.cpu_percent(interval=None), 1),
+            "rss_mib": round(proc.memory_info().rss / (1024 ** 2), 1),
+            "torch_peak_vram_mib": vram_mib,
+        })
+    return rows
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Fresh Week 6 Export, Parity, and 1/2/4-Cam Benchmark.")
     parser.add_argument("--run-id", default=f"week6_export_bench_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}")
@@ -341,6 +432,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--duration", type=float, default=6.0)
     parser.add_argument("--repeats", type=int, default=2)
+    parser.add_argument("--include-batched", action="store_true", help="Also export & benchmark 4-stream batch=4 runs.")
     args = parser.parse_args(argv)
 
     from ultralytics import YOLO
@@ -419,6 +511,7 @@ def main(argv: list[str] | None = None) -> int:
         sess_opts = ort.SessionOptions()
         sess_opts.intra_op_num_threads = max(1, os.cpu_count() // 2 if os.cpu_count() else 4)
         ort_sess = ort.InferenceSession(str(onnx_path), sess_options=sess_opts, providers=["CPUExecutionProvider"])
+        ort_sess.disable_fallback()
         in_name = ort_sess.get_inputs()[0].name
         out_name = ort_sess.get_outputs()[0].name
 
@@ -543,6 +636,74 @@ def main(argv: list[str] | None = None) -> int:
         },
         "blocked_backends": blocked_backends,
     }
+    # Explicit batched (B=4) exports, parity & 4-stream throughput benchmarks when requested
+    ort_b4_sess = None
+    ov_b4_compiled = None
+    if args.include_batched:
+        parity_batches = [np.concatenate(parity_tensors[i : i + 4], axis=0) for i in range(0, len(parity_tensors) - (len(parity_tensors) % 4), 4)]
+        if has_onnx and has_ort:
+            import onnx
+            import onnxruntime as ort
+
+            onnx_b4_path = args.work_dir / "m0_fp32_b4_fresh.onnx"
+            dummy_b4 = torch.zeros((4, 3, args.imgsz, args.imgsz), dtype=torch.float32)
+            torch.onnx.export(
+                pt_model_cpu, dummy_b4, str(onnx_b4_path), opset_version=17,
+                input_names=["images"], output_names=["output0"], do_constant_folding=True,
+            )
+            onnx.checker.check_model(onnx.load(str(onnx_b4_path)))
+            s_opts_b4 = ort.SessionOptions()
+            s_opts_b4.intra_op_num_threads = max(1, os.cpu_count() // 2 if os.cpu_count() else 4)
+            ort_b4_sess = ort.InferenceSession(str(onnx_b4_path), sess_options=s_opts_b4, providers=["CPUExecutionProvider"])
+            ort_b4_sess.disable_fallback()
+            b4_in, b4_out = ort_b4_sess.get_inputs()[0].name, ort_b4_sess.get_outputs()[0].name
+            ort_b4_raws: list[np.ndarray] = []
+            for batch_inp in parity_batches:
+                res_b4 = ort_b4_sess.run([b4_out], {b4_in: batch_inp})[0]
+                for idx in range(res_b4.shape[0]):
+                    ort_b4_raws.append(res_b4[idx : idx + 1])
+            ort_b4_parity = _compare_outputs(ref_raws[: len(ort_b4_raws)], ort_b4_raws)
+            ort_b4_parity.update({
+                "status": "PARITY_VERIFIED" if ort_b4_parity["parity_pass_fp32"] else "PARITY_FAILED",
+                "active_providers": ort_b4_sess.get_providers(),
+                "exit_code": 0 if ort_b4_parity["parity_pass_fp32"] else 1,
+            })
+            export_report["exports"]["onnx_fp32_b4"] = {
+                "status": "EXPORTED_AND_VERIFIED", "path": _display_path(onnx_b4_path),
+                "sha256": _sha256_file(onnx_b4_path), "input_shape": [4, 3, args.imgsz, args.imgsz],
+                "output_shape": [4, *list(ort_b4_raws[0].shape[1:])] if ort_b4_raws else [], "exit_code": 0,
+            }
+            export_report["parity_results"]["onnxruntime_cpu_fp32_b4"] = ort_b4_parity
+
+            if has_ov:
+                import openvino as ov
+
+                ov_b4_xml = args.work_dir / "m0_fp32_b4_fresh.xml"
+                ov.save_model(ov.convert_model(str(onnx_b4_path)), str(ov_b4_xml), compress_to_fp16=False)
+                core_b4 = ov.Core()
+                ov_b4_compiled = core_b4.compile_model(
+                    core_b4.read_model(str(ov_b4_xml)), "CPU", {"PERFORMANCE_HINT": "THROUGHPUT"}
+                )
+                ov_b4_req = ov_b4_compiled.create_infer_request()
+                ov_b4_raws: list[np.ndarray] = []
+                for batch_inp in parity_batches:
+                    res_b4 = np.asarray(next(iter(ov_b4_req.infer({0: batch_inp}).values())))
+                    for idx in range(res_b4.shape[0]):
+                        ov_b4_raws.append(res_b4[idx : idx + 1])
+                ov_b4_parity = _compare_outputs(ref_raws[: len(ov_b4_raws)], ov_b4_raws)
+                ov_b4_parity.update({
+                    "status": "PARITY_VERIFIED" if ov_b4_parity["parity_pass_fp32"] else "PARITY_FAILED",
+                    "execution_device": "CPU", "performance_hint": "THROUGHPUT",
+                    "exit_code": 0 if ov_b4_parity["parity_pass_fp32"] else 1,
+                })
+                export_report["exports"]["openvino_fp32_b4"] = {
+                    "status": "EXPORTED_AND_VERIFIED", "xml_path": _display_path(ov_b4_xml),
+                    "xml_sha256": _sha256_file(ov_b4_xml), "bin_sha256": _sha256_file(ov_b4_xml.with_suffix(".bin")),
+                    "input_shape": [4, 3, args.imgsz, args.imgsz],
+                    "output_shape": [4, *list(ov_b4_raws[0].shape[1:])] if ov_b4_raws else [], "exit_code": 0,
+                }
+                export_report["parity_results"]["openvino_cpu_fp32_b4_throughput"] = ov_b4_parity
+
     args.export_receipt.parent.mkdir(parents=True, exist_ok=True)
     args.export_receipt.write_text(json.dumps(export_report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -567,6 +728,16 @@ def main(argv: list[str] | None = None) -> int:
                 bench_rows.extend(_bench_callable(
                     _run_pt_cuda, backend="pytorch_cuda_fp16", precision="FP16", mode=mode,
                     source_type=stype, streams=n_cam, videos=bench_paths, imgsz=args.imgsz,
+                    duration_s=args.duration, repeats=args.repeats, warmup_iters=8,
+                ))
+        if args.include_batched:
+            for mode, stype in (
+                ("model_only", "SYNTHETIC_TENSOR"),
+                ("file_end_to_end", "LOCAL_AVI_FILE_PLAYBACK"),
+            ):
+                bench_rows.extend(_bench_batched(
+                    _run_pt_cuda, backend="pytorch_cuda_fp16_b4", precision="FP16", mode=mode,
+                    source_type=stype, streams=4, videos=bench_paths, imgsz=args.imgsz,
                     duration_s=args.duration, repeats=args.repeats, warmup_iters=8,
                 ))
 
@@ -604,6 +775,18 @@ def main(argv: list[str] | None = None) -> int:
                     source_type=stype, streams=n_cam, videos=bench_paths, imgsz=args.imgsz,
                     duration_s=args.duration, repeats=args.repeats, warmup_iters=3,
                 ))
+        if ort_b4_sess is not None:
+            b4_in, b4_out = ort_b4_sess.get_inputs()[0].name, ort_b4_sess.get_outputs()[0].name
+            for mode, stype in (
+                ("model_only", "SYNTHETIC_TENSOR"),
+                ("file_end_to_end", "LOCAL_AVI_FILE_PLAYBACK"),
+            ):
+                bench_rows.extend(_bench_batched(
+                    lambda inp: ort_b4_sess.run([b4_out], {b4_in: inp}),
+                    backend="onnxruntime_cpu_fp32_b4", precision="FP32", mode=mode,
+                    source_type=stype, streams=4, videos=bench_paths, imgsz=args.imgsz,
+                    duration_s=args.duration, repeats=args.repeats, warmup_iters=3,
+                ))
 
     # OpenVINO CPU FP32 (1, 2, 4 streams)
     if ov_compiled is not None:
@@ -620,6 +803,18 @@ def main(argv: list[str] | None = None) -> int:
                 bench_rows.extend(_bench_callable(
                     _run_ov_cpu, backend="openvino_cpu_fp32", precision="FP32", mode=mode,
                     source_type=stype, streams=n_cam, videos=bench_paths, imgsz=args.imgsz,
+                    duration_s=args.duration, repeats=args.repeats, warmup_iters=3,
+                ))
+        if ov_b4_compiled is not None:
+            ov_b4_req = ov_b4_compiled.create_infer_request()
+            for mode, stype in (
+                ("model_only", "SYNTHETIC_TENSOR"),
+                ("file_end_to_end", "LOCAL_AVI_FILE_PLAYBACK"),
+            ):
+                bench_rows.extend(_bench_batched(
+                    lambda inp: ov_b4_req.infer({0: inp}),
+                    backend="openvino_cpu_fp32_b4_throughput", precision="FP32", mode=mode,
+                    source_type=stype, streams=4, videos=bench_paths, imgsz=args.imgsz,
                     duration_s=args.duration, repeats=args.repeats, warmup_iters=3,
                 ))
 

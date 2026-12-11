@@ -35,6 +35,7 @@ def test_webcam_skips_backend_that_only_returns_black_frames(monkeypatch):
         cv2.CAP_MSMF: msmf,
         cv2.CAP_ANY: any_backend,
     }
+    monkeypatch.setattr("src.camera_manager.os.name", "nt")
     monkeypatch.setattr(
         "src.camera_manager.cv2.VideoCapture",
         lambda _index, backend: captures[backend],

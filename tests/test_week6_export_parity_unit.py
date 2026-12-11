@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from scripts.week6.run_export_parity_and_bench import (
+    _bench_batched,
     _compare_outputs,
     _decode_yolo_nms,
     _display_path,
@@ -60,7 +61,34 @@ def test_compare_outputs_rejects_shifted_bbox_and_different_nms_iou():
     assert len(nms_relaxed) == 2
 
 
-def test_display_path_supports_external_work_dir():
-    external = Path("D:/FireWatch_Audit/external_export_dir/m0.onnx")
+def test_display_path_supports_external_work_dir(tmp_path: Path):
+    external = tmp_path / "external_export_dir" / "m0.onnx"
     out = _display_path(external)
     assert out.endswith("m0.onnx")
+
+
+def test_bench_batched_records_four_stream_batch_contract():
+    seen_shapes = []
+
+    def fake_infer(batch_inp):
+        seen_shapes.append(batch_inp.shape)
+
+    rows = _bench_batched(
+        fake_infer,
+        backend="synthetic_cpu",
+        precision="FP32",
+        mode="model_only",
+        source_type="SYNTHETIC_TENSOR",
+        streams=4,
+        videos=[],
+        imgsz=64,
+        duration_s=0.05,
+        repeats=1,
+        warmup_iters=2,
+    )
+    assert len(rows) == 1
+    assert rows[0]["batch_size"] == 4
+    assert rows[0]["streams"] == 4
+    assert rows[0]["queue_depth"] == 4
+    assert rows[0]["dropped_frames"] == 0
+    assert seen_shapes and all(shape == (4, 3, 64, 64) for shape in seen_shapes)
