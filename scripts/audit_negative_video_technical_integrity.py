@@ -694,8 +694,13 @@ class NegativeVideoTechnicalAuditor:
             duration is not None and duration > 0 and delta > duration + TIMESTAMP_EPSILON_SEC
             for delta, duration in zip(deltas, durations)
         )
-        if result["pts_monotonic"] and durations[-1] is not None and durations[-1] > 0:
-            result["decoded_duration_sec"] = timestamps[-1] - timestamps[0] + durations[-1]
+        trailing_dur = durations[-1]
+        if (trailing_dur is None or trailing_dur <= 0) and result["pts_monotonic"]:
+            trailing_dur = next((d for d in reversed(durations) if d is not None and d > 0), None)
+            if trailing_dur is None and result["fps"] > 0:
+                trailing_dur = 1.0 / result["fps"]
+        if result["pts_monotonic"] and trailing_dur is not None and trailing_dur > 0:
+            result["decoded_duration_sec"] = timestamps[-1] - timestamps[0] + trailing_dur
         return result
 
     def _run_ffmpeg_decode_audit(self, video_path: Path) -> dict[str, Any]:
@@ -1081,9 +1086,17 @@ class NegativeVideoTechnicalAuditor:
         ):
             notes.append("Sequential frame count or native presentation timeline lacks EOF proof")
             eof_status = EOFStatus.UNKNOWN_EOF.value
-        elif any(
-            abs(native_duration - target) > duration_tolerance
-            for target in (manifest_duration, declared_video_duration) if target > 0
+        elif (
+            (manifest_duration > 0 and abs(native_duration - manifest_duration) > duration_tolerance)
+            or (
+                declared_video_duration > 0
+                and abs(native_duration - declared_video_duration) > duration_tolerance
+                and not (
+                    ffprobe_info["stream_start_time_sec"] > 0.0
+                    and abs((native_duration + ffprobe_info["stream_start_time_sec"]) - declared_video_duration)
+                    <= duration_tolerance
+                )
+            )
         ):
             notes.append("Decoded presentation endpoint disagrees with declared video duration")
             eof_status = EOFStatus.UNKNOWN_EOF.value
