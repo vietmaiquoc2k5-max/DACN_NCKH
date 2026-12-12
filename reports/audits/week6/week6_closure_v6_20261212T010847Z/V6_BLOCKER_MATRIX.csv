@@ -1,0 +1,12 @@
+objective,area,v6_status,measured_metric,remaining_blocker,owner
+Obj A,ONNX Runtime CUDA EP 1.20.2,PASS,"48/48 frames, 42/42 dets, min IoU 0.999997 (use_tf32=0), 522 CUDA nodes, 20.80-25.48 FPS/stream B=4 E2E",Isolated runtime only; runtime owner decides production wheel deployment,Runtime owner
+Obj A,OpenVINO GPU,BLOCKED_ENVIRONMENT,"available_devices=['CPU'] on host",Install compatible GPU OpenCL ICD / Intel GPU hardware if required,Runtime owner
+Obj A,TensorRT FP16,BLOCKED_ENVIRONMENT,No tensorrt module / nvinfer / trtexec,Provision TensorRT 10.x + CUDA 12.x runtime and re-verify parity,Runtime owner
+Obj B,CPU 4-Stream Optimization (60s x 3),PARTIAL,"Mean 5.091 FPS/stream (R1=5.380, R2=5.061, R3=4.833) vs 3.495 BEFORE (+45.7%)",Sustained 3rd-minute thermal throttle drops R3 to 4.833 FPS/stream (<5.0) at FP32 640x640,Hardware / Runtime owner
+Obj C,POSIX & Windows Test Regression,PARTIAL,"Windows broad: 1068 passed, 11 failed (WinError 1314/5/32), 7 skipped; WSL/Docker absent (POSIX local NOT_RUN)",Provide Linux/POSIX runner for standalone test_validation_gate.py execution,CI owner
+Obj D,RTSP 4-Stream Readiness,PARTIAL,"V6 loopback PASS: 30.0 FPS cap / 5.60-5.67 FPS GPU serial infer; 2h physical soak BLOCKED",Provide 4 physical RTSP cameras + 2h soak window; B=4 batched MultiCameraManager integration if >=15 FPS/cam required via CameraManager,Camera owner / Eng
+Obj E,MT2 Detector & Baseline Readiness,PARTIAL,"5 historical checkpoints verified (YOLOv8n=0.76670 +- 0.00051, YOLO11n=0.76856 +- 0.00038)",10 missing runs + 4th architecture + MobileNetV3 B2 weights missing + training lineage unverified,ML lead
+Obj F,Error Failure Catalog (50 Cases),BLOCKED,"60/60 integrity PASS, 0/50 human-verified, 14 PTS holds preserved",Complete blind Reviewer A/B review of >=50 cases and resolve 14 PTS holds,Catalog reviewers
+Obj G,MT1 & Scientific Gate,BLOCKED,"phase_3_eligible=false, 0/5 pos consensus, 0/13 neg verified, 0.0h exposure, FAR=UNDEFINED",Resolve POS_07/POS_08 timelines, collect human pos/neg/cross-review signoffs & >=5h exposure,Data owner / Approver
+Obj H,MT4 Domain Adaptation Readiness,PARTIAL,"Seed 42 Replay pilot: +1.58 pp VN / -3.05 pp D-Fire Val; frozen digest verified",Missed +5 pp VN / <=2 pp forgetting targets; Gate lock + seeds 123/456 & Test NOT_RUN,ML lead / Approver
+Obj I,V6 Audit Package & Checksums,IMPLEMENTED,12 deliverables + raw logs/receipts + external D:\FireWatch_Audit archive,Verify pushed commit triggers green Ubuntu CI run,Coordinator / CI

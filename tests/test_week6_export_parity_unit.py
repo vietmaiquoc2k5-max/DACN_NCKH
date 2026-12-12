@@ -12,9 +12,11 @@ from scripts.week6 import run_export_parity_and_bench as runner
 from scripts.week6.run_export_parity_and_bench import (
     _bench_batched,
     _bench_batched_async,
+    _build_openvino_cpu_properties,
     _compare_outputs,
     _decode_yolo_nms,
     _display_path,
+    _letterbox,
 )
 
 
@@ -237,3 +239,50 @@ def test_async_inference_exception_cleans_up_backpressured_workers(monkeypatch):
 
     with pytest.raises(ValueError, match="test inference error"):
         _run_file_batch(monkeypatch, {"a": (0, 100, None), "b": (0, 100, None)}, infer=fail)
+
+
+def test_letterbox_fast_blob_matches_reference():
+    rng = np.random.default_rng(7)
+    sample = rng.integers(0, 256, size=(480, 640, 3), dtype=np.uint8)
+    ref = _letterbox(sample, 640, fast_blob=False)
+    fast = _letterbox(sample, 640, fast_blob=True)
+    assert fast.shape == (1, 3, 640, 640)
+    assert fast.dtype == np.float32
+    assert float(np.max(np.abs(ref - fast))) <= 1e-6
+
+
+def test_build_openvino_cpu_properties_and_validation():
+    props = _build_openvino_cpu_properties("THROUGHPUT", num_streams=1, num_threads=11)
+    assert props == {"PERFORMANCE_HINT": "THROUGHPUT", "NUM_STREAMS": 1, "INFERENCE_NUM_THREADS": 11}
+    with pytest.raises(ValueError):
+        _build_openvino_cpu_properties("THROUGHPUT", num_streams=0)
+    with pytest.raises(ValueError):
+        _build_openvino_cpu_properties("THROUGHPUT", num_threads=0)
+
+
+def test_async_batched_nms_stage_tracking_with_fast_letterbox(monkeypatch):
+    def infer_with_box(batch):
+        arr = np.zeros((batch.shape[0], 6, 8400), dtype=np.float32)
+        arr[:, 0, 0] = 320.0
+        arr[:, 1, 0] = 320.0
+        arr[:, 2, 0] = 50.0
+        arr[:, 3, 0] = 50.0
+        arr[:, 5, 0] = 0.85
+        return arr
+
+    seen_counts = []
+
+    def nms_cb(out, indices):
+        for i in indices:
+            seen_counts.append(len(_decode_yolo_nms(out[i : i + 1], conf_thres=0.35, iou_thres=0.70, max_det=25)))
+
+    row = _run_file_batch(
+        monkeypatch,
+        {"a": (0, 2, None), "b": (0, 2, None)},
+        infer=infer_with_box,
+        postprocess=nms_cb,
+        fast_blob=True,
+    )
+    assert row["status"] == "COMPLETED"
+    assert row["stage_ms_total"]["nms"] is not None
+    assert seen_counts == [1, 1, 1, 1]

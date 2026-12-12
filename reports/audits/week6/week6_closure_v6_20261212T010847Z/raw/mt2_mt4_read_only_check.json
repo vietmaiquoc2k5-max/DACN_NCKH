@@ -1,0 +1,80 @@
+{
+  "mt2_receipt_sha256": "ef33a35f0ee15a0856bfbcb860fdacb4d6065c31696e1b436bffc03184a142fb",
+  "mt2_runs": [
+    {
+      "run": "yolov8n_seed42",
+      "exists": true,
+      "weights_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+      "args_sha256": "b6ba46a20d06325a13e63ea958f7ea2bd1f40c0f71f8addf85a01bed2b1fbbc9",
+      "results_sha256": "c8ef85aeea619aa35a586d8a22e44f0d87696b8e94fbfd0522dfc68999d46993"
+    },
+    {
+      "run": "yolov8n_seed123",
+      "exists": true,
+      "weights_sha256": "620061ff1be61e550bb19430873b007efa2c863e4003cb3781b7b11003ca68cb",
+      "args_sha256": "91bcb8d44304c64c6e3eaf2d35e95fe148bac34af8d0a6ee98ab7b1ad24e6f91",
+      "results_sha256": "9bb9e09ee46e458ba3f10508148ace347bc169903ae5de780413a68061f64ae5"
+    },
+    {
+      "run": "yolov8n_seed456",
+      "exists": true,
+      "weights_sha256": "4b01af752a09f96404c07a147824a34a965820f0ebe202d4513042059ba18208",
+      "args_sha256": "bef795391ccc19f5a42b3ac4b7dba95bec2d6efc817a255732a640a4a34e5b51",
+      "results_sha256": "d9a2b2cf732d57dc8ce5e00346b8c9561e4d80ecb97548e17420f7d6299a7414"
+    },
+    {
+      "run": "yolo11n_seed123",
+      "exists": true,
+      "weights_sha256": "f3381f9b42a550f5238826d912913b633a2d7c5a78efbead1b42c69c5f468c49",
+      "args_sha256": "f3f3b18ec0a6f807f087979668d5389ec7efa732dd9a91c9a094fd6817ea84d2",
+      "results_sha256": "e70fab6a004c450b6c2d606324a1cec74711b802dc652af48434ed795c4c0d4f"
+    },
+    {
+      "run": "yolo11n_seed456",
+      "exists": true,
+      "weights_sha256": "0b96d6fc7aaad682644c72a09b57b8f83bbc7cca274d54559487241f24e2413a",
+      "args_sha256": "c7b080409d3c316eb69a7b62358049fe530466d7fbee5e4c4790fcb5aa2c6b62",
+      "results_sha256": "885e7d93a51cb0ab4015a7836f58e25a019a293d0998aabd942dd844f7befe01"
+    }
+  ],
+  "b2_checkpoint_exists": false,
+  "mt4_runs": [
+    {
+      "run": "run_full_finetune_seed42",
+      "weights_path": "runs\\benchmarks\\week5_domain_adaptation\\gpu_training\\run_full_finetune_seed42\\fit\\weights\\best.pt",
+      "exists": true,
+      "weights_sha256": "11f460c7bc1408c3da9bd99fb9299da3d7b78c80ac3a36161b39a9652339050b",
+      "recorded_best_sha256": null,
+      "frozen_state_digest_pre": null,
+      "frozen_state_digest_post": null
+    },
+    {
+      "run": "run_freeze_backbone_seed42",
+      "weights_path": "runs\\benchmarks\\week5_domain_adaptation\\gpu_training\\run_freeze_backbone_seed42\\fit\\weights\\best.pt",
+      "exists": true,
+      "weights_sha256": "0fa658c2f041175b36bf33f2fcf59c055b1c19a12e057baf3d079ce4c70546cc",
+      "recorded_best_sha256": null,
+      "frozen_state_digest_pre": null,
+      "frozen_state_digest_post": null
+    },
+    {
+      "run": "run_replay_20_percent_seed42",
+      "weights_path": "runs\\benchmarks\\week5_domain_adaptation\\gpu_training\\run_replay_20_percent_seed42\\fit\\weights\\best.pt",
+      "exists": true,
+      "weights_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+      "recorded_best_sha256": null,
+      "frozen_state_digest_pre": null,
+      "frozen_state_digest_post": null
+    }
+  ],
+  "vn_split_counts": {
+    "train": 1868,
+    "val": 623,
+    "test": 630
+  },
+  "dfire_counts": {
+    "train": 17221,
+    "val": 4700,
+    "test": 2153
+  }
+}
