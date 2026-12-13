@@ -1,6 +1,6 @@
 # Tuần 6 — Xác minh Draft VN_NEG_45 và Validation Gate
 
-Audit ngày `2026-12-13` (+07:00). **`VERIFIED_LOCAL_DRAFT`, Revision 2.** SQLite có đúng một review, là head của `reviewer01` và khớp SHA-256 nguồn đã pin. Mốc **00:00:36–00:00:39** có trong ghi chú. Hai danh sách interval đều rỗng, nên Draft còn thiếu interval `SMOKE` để Submit `CONTAINS_SMOKE`. Gate vẫn **`BLOCKED`** và video đóng góp **0 giây** exposure.
+Audit ngày `2026-12-13` (+07:00). **`VERIFIED_LOCAL_DRAFT`, Revision 7 ở lần tái kiểm tra.** SQLite có đúng một review, là head của `reviewer01` và khớp SHA-256 nguồn đã pin. Mốc **00:00:36–00:00:39** có trong ghi chú. Hai danh sách interval đều rỗng, nên Draft còn thiếu interval `SMOKE` để Submit `CONTAINS_SMOKE`. Gate vẫn **`BLOCKED`** và video đóng góp **0 giây** exposure. Các mục dưới lưu bằng chứng ở Revision 2 và phần tái kiểm tra ở Revision 7.
 
 ## Git và bản ghi SQLite
 
@@ -43,3 +43,23 @@ Receipt v2 ở `fe6e22998adb1269ec4b0be081fa1815ea94714a` ghi **`NORMAL_EOF`** c
 Database được giữ bằng Windows handle chỉ đọc chặn ghi đồng thời. SQLite dùng `mode=ro&immutable=1`, `query_only=ON` và authorizer chỉ cho `SELECT`/`READ`. Truy vấn exit `0` và `total_changes=0`. WAL, SHM và journal vắng mặt trước/sau. SHA-256 toàn file trước/sau cùng là `bbd461f5d4362b1f1eb073982111dc6c029a3698094afbde55a036374a392a9b`, last-write giữ nguyên `2026-12-13T08:57:13.1463389Z`. Audit không chạy Studio, decode, test hay Gate, và không thay đổi dữ liệu.
 
 Reviewer đối chiếu hai frame nguồn tại **36–39 giây**. Nếu khói được xác nhận theo SOP, reviewer thực hiện lưu interval `SMOKE` với mốc frame thật trước khi Submit. Người đánh giá độc lập và điều phối viên phụ trách đối soát thời điểm lịch sử, chữ ký và receipt EOF. Audit này không công nhận MT1 PASS hoặc cho phép Phase 3.
+
+## Tái kiểm tra Revision 7
+
+Trước khi lưu phần bổ sung này, local HEAD và ref tracking Tuần 6 cùng trỏ tới `16150f40e563f7bd65b326a7c571370cd273220b` (`docs(week6): verify VN_NEG_45 draft and Gate evidence`). Đây là commit lưu snapshot Revision 2. Commit `fe83524d1961b19eeffa2ff6e0c42b89ce255838` là audit SQLite của `VN_NEG_44` và nằm trong lịch sử của cả hai ref hiện có. Remote GitHub live chưa được truy vấn.
+
+Đọc lại `D:\week4_private_human_review\ground_truth_studio.sqlite3` xác nhận đúng một record `VN_NEG_45`, review ID `3ed2a420-1dc0-46f0-b7fc-fb3f8916fab0`, là head của `reviewer01` với slot và role `annotator_01`. Trạng thái **`DRAFT`, Revision `7`, `submitted_at=NULL`**. Source SHA khớp catalog và hash lại file media local. Payload vẫn `decision=CONTAINS_SMOKE`, `evidence_ref=FULL_VIDEO_REVIEW_VN_NEG_45`, `events=[]`, `uncertain_intervals=[]`, không có trường `label` cấp payload. Ghi chú vẫn có mốc 36–39 giây. Timestamp interval và frame provenance của đoạn này chưa được lưu, nên không có interval có cấu trúc để kiểm tra lệch timestamp hoặc FPS.
+
+| Action mới | Revision | Thời điểm ngày 2026-12-13 (+07:00) |
+| --- | --- | --- |
+| `SAVE_DRAFT` | `3` | `16:05:20.194363` |
+| `SAVE_DRAFT` | `4` | `16:05:23.216838` |
+| `SAVE_DRAFT` | `5` | `16:05:30.714410` |
+| `SAVE_DRAFT` | `6` | `16:06:00.042985` |
+| `SAVE_DRAFT` | `7` | `16:06:46.069431` |
+
+Cả bảy lần `SAVE_DRAFT` ghi SHA-256 `0de410c5b189e04288091094794891e76f588da76df1d8b6061a33153544b275`. Hash tính lại từ payload Revision 7 khớp audit log. Hai cờ `attest_full_view` và `attest_independent` vẫn `true`. Không có `SUBMIT_REVIEW`, trường chữ ký, action A/B, reviewer thứ hai, adjudication hoặc mục registry export tương ứng. Trạng thái **`DRAFT_SCHEMA_INCOMPLETE`** cho Submit, **`NOT_SUBMITTED`**, **`NOT_SIGNED`**, **`INDEPENDENT_REVIEW_PENDING`**. `CONTAINS_SMOKE` yêu cầu một interval `SMOKE` trong `events`, với mốc giây hữu hạn trong duration, frame ordinal hợp lệ, source SHA và timestamp provenance. [Validator](../../ground_truth_studio/annotation_service.py#L27) · [Schema interval](../../ground_truth_studio/models.py#L42)
+
+Receipt v2 ghi `NORMAL_EOF` cho 4.695 frame tại 25 fps và duration 187,80 s. Preflight của receipt ghi FFmpeg và ffprobe `9.0.2-essentials_build-www.gyan.dev`. Hai lượt ffprobe và full decode FFmpeg exit `0`, stderr rỗng, `progress=end` và PTS liên tục. CSV Gate local vẫn khớp digest input Recovery V1. Gate đã commit và output local cũ vẫn ghi `PENDING_HUMAN_REVIEW`, verdict OpenCV chưa xác minh EOF, `admissible_far=false`, **`GATE_BLOCKED`**, `phase_3_eligible=false`. Không chạy lại Gate hoặc decode. [Preflight](../../runs/benchmarks/week4_decode_audit_v2/run_20261113/preflight.json#L597) · [Receipt](../../runs/benchmarks/week4_decode_audit_v2/run_20261113/records/VN_NEG_45/record.json#L110) · [Gate row](../../reports/audits/week6/gt_recovery_v1_20261212T025600Z/raw/gate_audit/validation_gate_result.json#L186)
+
+SQLite được mở bằng handle chỉ đọc chặn ghi đồng thời, `mode=ro&immutable=1`, `query_only=ON` và authorizer chỉ cho `SELECT`/`READ`. Truy vấn exit `0`, `total_changes=0`. WAL/SHM/journal đều vắng mặt trước và sau. SHA-256 database trước và sau là `2199da99a45fed58917ec03800ac7ee159635d5a721207f2d5d9da82d224d489`. Last-write giữ nguyên `2026-12-13T09:06:46.0806039Z`. Bản cập nhật Tuần 6 chỉ ghi bằng chứng audit.
