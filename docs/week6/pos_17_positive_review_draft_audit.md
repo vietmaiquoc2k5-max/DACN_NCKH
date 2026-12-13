@@ -20,10 +20,10 @@ Người dùng báo đã xem toàn bộ video khoảng 20 giây, chỉ thấy SM
 
 | Tiêu chí | Kết quả | Bằng chứng |
 |---|---|---|
-| Event POS_17 lịch sử | **PASS** | `events.jsonl:27` có đúng một record cho ID `POS_17`, label `SMOKE`, **0,40–20,10 giây**, `pending_verification`. |
-| FIRE hoặc trùng trong GT lịch sử | **PASS trong phạm vi events.jsonl** | Không có record FIRE hoặc record POS_17 thứ hai. Worksheet và Gate tham chiếu cùng event lịch sử. |
-| Interval lịch sử trong biên thời lượng | **PASS về biên** | Nằm trong thời lượng đã ghi nhận của cả AVI và MP4. Audit EOF ánh xạ offset sang native PTS 20,12 giây của MP4, vẫn `PENDING_INDEPENDENT_REVIEW`. |
-| Source binding giữa Studio catalog và worksheet | **FAIL** | Catalog dùng AVI, worksheet pin MP4 khác SHA và timeline. |
+| Event POS_17 lịch sử | **VERIFIED** | `events.jsonl:27` có đúng một record cho ID `POS_17`, label `SMOKE`, **0,40–20,10 giây**, `pending_verification`. |
+| FIRE hoặc trùng trong GT lịch sử | **VERIFIED trong phạm vi events.jsonl** | Không có record FIRE hoặc record POS_17 thứ hai. Worksheet và Gate tham chiếu cùng event lịch sử. |
+| Interval lịch sử trong biên thời lượng | **VERIFIED về biên** | Nằm trong thời lượng đã ghi nhận của cả AVI và MP4. Audit EOF ánh xạ offset sang native PTS 20,12 giây của MP4, vẫn `PENDING_INDEPENDENT_REVIEW`. |
+| Source binding giữa Studio catalog và worksheet | **BLOCKED** | Catalog dùng AVI, worksheet pin MP4 khác SHA và timeline. |
 | Review ID, reviewer/slot, timestamp, revision | **NOT VERIFIED** | Chưa tìm thấy artifact thuộc lần lưu mới. Thông tin annotator_01 trong JSONL thuộc annotation lịch sử. |
 | `FULL_VIDEO_REVIEW_POS_17`, payload, `SAVE_DRAFT` và SHA-256 | **NOT VERIFIED** | Chưa tìm thấy payload đọc lại hoặc audit event có revision/hash tương ứng. |
 | Reviewer 2, phân xử và Gate acceptance | **NOT VERIFIED / PENDING_REVIEW** | Gate thiếu annotator_02 và chưa ghi nhận event đồng thuận hoặc accepted. |
@@ -41,6 +41,31 @@ Người dùng báo đã xem toàn bộ video khoảng 20 giây, chỉ thấy SM
 
 **HIGH — Chưa có bằng chứng Save Draft và review độc lập.** Gate Recovery V1 tại `ee5bcd3f` ghi `VAL_POS_17_SMOKE=PENDING_REVIEW`, reviewer thứ hai còn trống, toàn Gate `BLOCKED`, **0/5 positive events agreed** và `phase_3_eligible=false`. Kết quả kỹ thuật decode và annotation lịch sử chưa xác nhận lượt review mới. [Gate snapshot](../../reports/audits/week6/gt_recovery_v1_20261212T025600Z/raw/gate_audit/validation_gate_result.json)
 
+## Đối soát bổ sung về provenance và receipt
+
+Trước khi cập nhật tài liệu, HEAD local và nhánh GitHub `week6/technical-closure-20261208` cùng trỏ tới `bc9648c342d8c9be4799b4f7a03c8944134ae944`. Commit đó chỉ thêm báo cáo kiểm toán ban đầu. Tìm chính xác `FULL_VIDEO_REVIEW_POS_17` trong lịch sử tài liệu và artifact đã kiểm tra chỉ tìm thấy báo cáo, chưa thấy review record hoặc receipt độc lập. [Diff báo cáo ban đầu](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/commit/bc9648c342d8c9be4799b4f7a03c8944134ae944)
+
+| Hạng mục | Kết quả đối soát |
+|---|---|
+| AVI đã commit | `git ls-tree` tìm thấy `FireSmokeLabeler/videos/testpos06.822.avi`, Git blob `123fb3987fd5737f68be5ce2bbaabf0eeb8b8833`. SHA-256 tính từ toàn bộ 1.420.202 byte Git blob là `fb28263a6215465aaa617ddc52e4f08d498f37dcbc7a80687282f0722fa4975b`, khớp artifact Recovery V1 cho cả hai đường dẫn AVI. |
+| AVI tại đường dẫn ưu tiên và MP4 worksheet | Cây của HEAD đã kiểm tra không chứa `datasets/test_videos/pos/testpos06.822.avi` hoặc `datasets/negative_videos/VN_POS_17.mp4`. SHA MP4 được đối chiếu giữa worksheet và receipt decode `VN_POS_17`, chưa được tính lại từ media. |
+| Quan hệ nội dung và timeline | **BLOCKED.** Hai SHA và hai timeline khác nhau. Worksheet ghi original parent timeline chưa xác minh. Báo cáo EOF ghi PTS tương ứng với mốc trên MP4, chưa có ánh xạ frame/PTS từ AVI sang MP4 hoặc bằng chứng về đoạn cắt, nguồn cha hay nội dung tương ứng. |
+| Sự kiện lịch sử | Đọc lại `events.jsonl` cho đúng ID `POS_17` thu được một event `SMOKE`, `0,40–20,10` giây, `pending_verification`. Không thấy FIRE hoặc event POS_17 thứ hai trong file này. |
+
+[Blob AVI GitHub](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/bc9648c342d8c9be4799b4f7a03c8944134ae944/FireSmokeLabeler/videos/testpos06.822.avi) · [Receipt MP4](../../runs/benchmarks/vn_pos_preannotation/run_20261114_6942fa56/records/VN_POS_17/record.json) · [Worksheet dòng 5](../../reports/audits/week6/blocker_closure_evidence_20261203/positive_events_coordinator.csv#L5)
+
+### Transaction và bằng chứng đọc lại
+
+Studio tạo review ID riêng và giữ owner, video, slot, revision, trạng thái, payload và metadata nguồn trong `review_sessions`. Nút Save Draft chuyển review ID, revision và payload sang `AnnotationService.save`. Service kiểm tra owner và nguồn rồi gọi repository. Repository cập nhật đúng owner, revision và trạng thái `DRAFT`, tăng revision và ghi `SAVE_DRAFT` trong cùng giao dịch. Bản ghi audit có actor, ref là review ID, timestamp UTC, revision mới và SHA-256 của `json.dumps(payload, sort_keys=True).encode()`. Sau giao dịch, repository gọi `self.review(token, review_id)` để trả bản ghi đọc lại. Luồng này ghi hash và đọc lại record. Việc xác minh hash của bản đọc lại cần đối chiếu với audit event tương ứng. [Nút Save Draft](../../ground_truth_studio/app.py#L279) · [Dữ liệu nguồn và payload](../../ground_truth_studio/annotation_service.py#L20) · [Giao dịch và audit hash](../../ground_truth_studio/review_repository.py#L228) · [Audit timestamp](../../ground_truth_studio/review_repository.py#L97)
+
+**NOT VERIFIED cho lượt POS_17 được báo.** Chưa có artifact ghi đồng thời ID, reviewer/slot, revision, timestamp, SHA nguồn, evidence ref, payload và `SAVE_DRAFT` có hash khớp bản đọc lại. Kết quả trên chỉ xác nhận thiết kế của Studio. Không đọc SQLite, không mở video để đánh giá nội dung, không tạo event và không thay đổi interval hoặc cohort.
+
+### Gate và test
+
+Gate snapshot gần nhất trong Git vẫn ghi `VAL_POS_17_SMOKE=PENDING_REVIEW`, thiếu annotator_02, `0/5` positive events agreed, `BLOCKED` và `phase_3_eligible=false`. Kiểm tra bằng Git và script đọc blob trong bộ nhớ hoàn tất exit `0`. **NOT_RUN** cho pytest vì bản cập nhật chỉ sửa tài liệu. Không chạy Phase 3. [Gate snapshot](../../reports/audits/week6/gt_recovery_v1_20261212T025600Z/raw/gate_audit/validation_gate_result.json)
+
 ## Bằng chứng cần bổ sung
 
 Reviewer cần xác nhận SHA của bản đã xem và mở lại đúng lượt POS_17. Bằng chứng đọc lại cần có review ID, reviewer/slot, revision, source SHA, event SMOKE với hai mốc frame/PTS thực tế và evidence ref `FULL_VIDEO_REVIEW_POS_17`. Xác nhận `SAVE_DRAFT` của cùng review và revision qua SHA-256 khớp payload. Reviewer thứ hai thực hiện lượt độc lập trên cùng nguồn trước khi phân xử.
+
+Điều phối viên cần xác nhận nguồn có thẩm quyền cho event. Nếu đề xuất dùng MP4 cho sự kiện đã review trên AVI, cần bằng chứng nguồn cha hoặc đoạn cắt và ánh xạ frame/PTS giữa hai SHA. Nếu chưa có ánh xạ, tiếp tục giữ trạng thái `BLOCKED` cho provenance và `PENDING_REVIEW` cho event.
