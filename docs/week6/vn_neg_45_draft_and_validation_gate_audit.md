@@ -1,0 +1,45 @@
+# Tuần 6 — Xác minh Draft VN_NEG_45 và Validation Gate
+
+Audit ngày `2026-12-13` (+07:00). **`VERIFIED_LOCAL_DRAFT`, Revision 2.** SQLite có đúng một review, là head của `reviewer01` và khớp SHA-256 nguồn đã pin. Mốc **00:00:36–00:00:39** có trong ghi chú. Hai danh sách interval đều rỗng, nên Draft còn thiếu interval `SMOKE` để Submit `CONTAINS_SMOKE`. Gate vẫn **`BLOCKED`** và video đóng góp **0 giây** exposure.
+
+## Git và bản ghi SQLite
+
+Lúc audit, nhánh `week6/technical-closure-20261208` và ref tracking `origin/week6/technical-closure-20261208` cùng trỏ tới `fe83524d1961b19eeffa2ff6e0c42b89ce255838` (`docs(week6): verify local VN_NEG_44 draft revision`). Ahead/behind `0/0`, working tree sạch. Audit dùng refs hiện có và chưa kiểm tra remote trực tiếp. [Audit VN_NEG_43](vn_neg_43_review_and_validation_gate_audit.md) · [Audit SQLite VN_NEG_44](vn_neg_44_draft_and_validation_gate_audit.md#xác-minh-draft-trong-sqlite-chỉ-đọc)
+
+| Hạng mục | Giá trị xác minh |
+| --- | --- |
+| Database | `D:\week4_private_human_review\ground_truth_studio.sqlite3`. Truy vấn theo video trả đúng một review và một head. |
+| Video và source SHA-256 | `VN_NEG_45` · `0e6a343c81cea59e54551cee61d30df97d921b9e9c98cf674db91fea57649c28`. Khớp file media local tại `datasets/negative_videos/VN_NEG_45.mp4`, source metadata, catalog pin và negative manifest. [Manifest](../../data/negative_videos_manifest.json#L1509) |
+| Review ID / head | `3ed2a420-1dc0-46f0-b7fc-fb3f8916fab0` |
+| Owner / slot / role | `reviewer01` / `annotator_01` / `annotator_01` |
+| Status / revision / submitted_at | `DRAFT` / `2` / `NULL` |
+| Label và semantic | `label=null`, `payload.decision=CONTAINS_SMOKE` |
+| Intervals | `events=[]`, `uncertain_intervals=[]` |
+| Evidence và ghi chú | `FULL_VIDEO_REVIEW_VN_NEG_45`. Ghi chú xác nhận xem hết video, không thấy lửa, ghi bụi/khói gây nhiễu và khói từ đốt đồng/rơm rạ ở 36–39 giây. |
+| Attestation flags | `attest_full_view=true`, `attest_independent=true`. |
+| SHA-256 payload theo audit | `0de410c5b189e04288091094794891e76f588da76df1d8b6061a33153544b275`, khớp audit log Revision 2. |
+
+`review_sessions` không có cột `created_at`/`updated_at`. Các mốc dưới đây được lấy từ `audit_log`, cùng ngày `2026-12-13` (+07:00) và cùng actor `reviewer01`. Hai lần Save ghi cùng hash payload. [Schema](../../ground_truth_studio/review_repository.py#L59) · [Cách tính audit hash](../../ground_truth_studio/review_repository.py#L228)
+
+| Thời điểm (+07:00) | Action | Revision |
+| --- | --- | --- |
+| `15:17:56.452689` | `START_DRAFT` | — |
+| `15:57:10.281667` | `SAVE_DRAFT` | `1` |
+| `15:57:13.144191` | `SAVE_DRAFT` | `2` |
+
+## Submit, independent review và chữ ký
+
+- **`DRAFT_SCHEMA_INCOMPLETE` cho Submit, `NOT_SUBMITTED`.** Save Draft cho phép hai danh sách interval rỗng. Submit `CONTAINS_SMOKE` yêu cầu ít nhất một interval `SMOKE` trong `events`, với mốc trong duration, `frame_start`/`frame_end` hợp lệ, source SHA khớp và timestamp provenance rõ. Giá trị được phép là `SOURCE_PTS` hoặc `ESTIMATED_FRAME_INDEX_OVER_FPS`. Metadata Draft hiện ghi `SOURCE_PTS`. Submit còn yêu cầu evidence và xác nhận xem toàn bộ, cùng xác nhận độc lập nếu là lượt A/B. [Service](../../ground_truth_studio/annotation_service.py#L20) · [Interval validation](../../ground_truth_studio/models.py#L42)
+- **Chữ ký và A/B `NOT_VERIFIED`.** Không có `SUBMIT_REVIEW`, action mở lượt A/B, reviewer thứ hai, chữ ký payload, adjudication hoặc mục export khớp video/review ID trong dữ liệu đã kiểm tra. Các cờ xác nhận nằm trong Draft. A/B cần hai người đã Submit và kết quả còn chờ phân xử. Hồ sơ điều phối lịch sử giữ `HOLD` và yêu cầu đối chiếu ghi chú `04:10–06:20` vì vượt thời lượng video. [A/B service](../../ground_truth_studio/independent_review.py#L44) · [Audit reviewer thứ hai](../../VN_NEG_45_SECOND_REVIEW_AUDIT_REPORT.md#L20) · [Worksheet điều phối](../../reports/audits/week6/blocker_closure_evidence_20261203/negative_videos_coordinator.csv#L6)
+
+## Decode và Gate
+
+Receipt v2 ở `fe6e22998adb1269ec4b0be081fa1815ea94714a` ghi **`NORMAL_EOF`** cho đúng source SHA trước và sau decode. OpenCV sequential decode, ffprobe frame/packet count và FFmpeg đều ghi **4.695**. Hai lượt ffprobe và FFmpeg exit `0`, stderr sạch và FFmpeg có `progress=end`. PTS liên tục, không có DTS regression, 25 fps, timebase `1/12800` và duration 187,80 s. Metadata cũ ghi 4.698 frame và Gate cũ dùng 187,92 s. [Receipt v2](../../runs/benchmarks/week4_decode_audit_v2/run_20261113/records/VN_NEG_45/record.json#L110) · [Recovery summary](../../reports/audits/week6/gt_recovery_v1_20261212T025600Z/VIDEO_TECHNICAL_INTEGRITY_SUMMARY.csv#L69)
+
+`VN_NEG_45` có trong cohort Validation âm tính. CSV local `runs/audits/week6/validation_negative_review_manifest.csv` khớp SHA-256 input Recovery V1 `1a060fdc6beabfc86ebd36520d9c384ebb92b75a867f82ff0f1a7a6c41773979`. Dòng video còn `PENDING_HUMAN_REVIEW`, `attest_full_video_viewed=FALSE`, `PROBED_OPENCV_OK_UNVERIFIED_EOF`. Gate đã commit ở `ee5bcd3f275a07209e9f565219e55e4482a70cd0` vẫn `BLOCKED`, `admissible_far=false`, `phase_3_eligible=false`, Positive `0/5`, Negative `0/13`, exposure `0/5 giờ`. Output local mặc định cũ hơn cũng ghi `BLOCKED`. Trước khi thêm báo cáo, tìm review UUID và evidence reference trong artifact đã commit không có kết quả. [Split](../../datasets/vn_dataset/split_manifest.csv#L2940) · [Gate row](../../reports/audits/week6/gt_recovery_v1_20261212T025600Z/raw/gate_audit/validation_gate_result.json#L186)
+
+## Bằng chứng chỉ đọc và bước tiếp theo
+
+Database được giữ bằng Windows handle chỉ đọc chặn ghi đồng thời. SQLite dùng `mode=ro&immutable=1`, `query_only=ON` và authorizer chỉ cho `SELECT`/`READ`. Truy vấn exit `0` và `total_changes=0`. WAL, SHM và journal vắng mặt trước/sau. SHA-256 toàn file trước/sau cùng là `bbd461f5d4362b1f1eb073982111dc6c029a3698094afbde55a036374a392a9b`, last-write giữ nguyên `2026-12-13T08:57:13.1463389Z`. Audit không chạy Studio, decode, test hay Gate, và không thay đổi dữ liệu.
+
+Reviewer đối chiếu hai frame nguồn tại **36–39 giây**. Nếu khói được xác nhận theo SOP, reviewer thực hiện lưu interval `SMOKE` với mốc frame thật trước khi Submit. Người đánh giá độc lập và điều phối viên phụ trách đối soát thời điểm lịch sử, chữ ký và receipt EOF. Audit này không công nhận MT1 PASS hoặc cho phép Phase 3.
