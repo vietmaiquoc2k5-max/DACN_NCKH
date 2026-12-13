@@ -126,13 +126,21 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
             if hint.get('decode_status') != 'NORMAL_EOF':
                 st.warning("Nguồn chưa đạt audit giải mã đầy đủ; không dùng để nghiệm thu test độc lập. Giữ nguyên video gốc.")
         if st.button("Mở / tiếp tục phiên review", type="primary"):
-            review = repository.start_review(token, selected)
+            review = own.get(selected)
+            if review is None or review["status"] != "DRAFT":
+                review = repository.start_review(token, selected)
             st.session_state["active_review"] = review["id"]
-            st.session_state.pop("editing_payload", None)
     if "active_review" not in st.session_state:
         st.info("Chọn video và mở phiên review. Nhãn, mốc thời gian của người khác và kết quả AI được ẩn.")
         return
-    review = repository.review(token, st.session_state["active_review"])
+    try:
+        review = repository.review(token, st.session_state["active_review"])
+    except PermissionError as error:
+        st.session_state.pop("active_review", None)
+        st.session_state.pop("editing_review", None)
+        st.session_state.pop("editing_payload", None)
+        st.error(str(error))
+        return
     if review["video_id"] != selected:
         st.info("Nhấn Mở / tiếp tục để chuyển sang video đã chọn.")
         return
@@ -175,9 +183,9 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
         return
     key = "frame_" + review["id"]
     st.session_state.setdefault(key, 0)
-    if st.session_state.get("editing_review") != review["id"]:
-        st.session_state["editing_review"] = review["id"]
+    if st.session_state.get("editing_review") != review["id"] or "editing_payload" not in st.session_state:
         st.session_state["editing_payload"] = copy.deepcopy(review["payload"])
+        st.session_state["editing_review"] = review["id"]
     payload = st.session_state["editing_payload"]
     left, right = st.columns([1.8, 1])
     with left:

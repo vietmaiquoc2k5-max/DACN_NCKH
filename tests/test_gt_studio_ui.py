@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import time
+from contextlib import contextmanager
+from hashlib import sha256
 from pathlib import Path
 from unittest.mock import patch
 
@@ -18,6 +20,125 @@ class TestStudioUI(StudioCase):
                 self.fail("Background source preparation exceeded fixture timeout")
             time.sleep(.05)
             app.run()
+
+    def draft_fixture(self, reviewer="second", video_id="NEG_01", revision=3):
+        token = self.tokens[reviewer]
+        draft = self.repository.start_review(token, video_id)
+        payload = dict(draft["payload"], notes=f"fixture {reviewer} {video_id}", evidence_ref="FIXTURE_ONLY")
+        for current_revision in range(revision):
+            draft = self.repository.save(token, draft["id"], current_revision, payload, None)
+        return draft
+
+    def draft_snapshot(self):
+        with self.repository.connection() as db:
+            drafts = [
+                (row["id"], row["revision"], json.loads(row["payload"]), sha256(row["payload"].encode()).hexdigest())
+                for row in db.execute("SELECT id, revision, payload FROM review_sessions ORDER BY id")
+            ]
+            heads = [tuple(row) for row in db.execute("SELECT * FROM review_heads ORDER BY video_id, slot")]
+            audit_count = db.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0]
+        return drafts, heads, audit_count
+
+    @contextmanager
+    def read_only_editor(self):
+        connection = self.repository.connection
+
+        @contextmanager
+        def query_only_connection():
+            with connection() as db:
+                db.execute("PRAGMA query_only=ON")
+                yield db
+
+        app = AppTest.from_string(
+            "import streamlit as st\n"
+            "from ground_truth_studio.app import review_page\n"
+            "state = st.session_state\n"
+            "review_page(state.fixture_repository, state.fixture_videos, state.fixture_token, state.fixture_kind)\n",
+            default_timeout=60,
+        )
+        app.session_state["fixture_repository"] = self.repository
+        app.session_state["fixture_videos"] = self.videos
+        app.session_state["fixture_token"] = self.tokens["second"]
+        app.session_state["fixture_kind"] = "negative"
+        before = self.draft_snapshot()
+        with patch.object(self.repository, "connection", query_only_connection):
+            yield app
+        self.assertEqual(self.draft_snapshot(), before)
+
+    def open_draft(self, app):
+        next(button for button in app.button if button.label == "Mở / tiếp tục phiên review").click().run()
+        self.settle(app)
+        self.assertFalse(app.exception)
+        self.assertFalse(app.error)
+
+    def test_review_session_resume_without_payload(self):
+        draft = self.draft_fixture()
+        with self.read_only_editor() as app:
+            app.run()
+            self.open_draft(app)
+            del app.session_state["editing_payload"]
+            self.assertEqual(app.session_state["editing_review"], draft["id"])
+            self.open_draft(app)
+            self.assertEqual(app.session_state["editing_payload"], dict(draft["payload"], attest_independent=False))
+
+    def test_review_session_resume_preserves_pending_payload(self):
+        draft = self.draft_fixture()
+        with self.read_only_editor() as app:
+            app.run()
+            self.open_draft(app)
+            app.text_area[0].set_value("unsaved fixture note").run()
+            pending_payload = app.session_state["editing_payload"]
+            self.open_draft(app)
+            self.assertEqual(app.session_state["editing_review"], draft["id"])
+            self.assertIs(app.session_state["editing_payload"], pending_payload)
+            self.assertEqual(app.session_state["editing_payload"]["notes"], "unsaved fixture note")
+
+    def test_review_session_switch_loads_other_review(self):
+        previous = self.draft_fixture()
+        target = self.draft_fixture(video_id="POS_01", revision=1)
+        with self.read_only_editor() as app:
+            app.run()
+            self.open_draft(app)
+            self.assertEqual(app.session_state["editing_review"], previous["id"])
+            app.session_state["fixture_kind"] = "positive"
+            app.run()
+            self.open_draft(app)
+            self.assertEqual(app.session_state["editing_review"], target["id"])
+            self.assertEqual(app.session_state["editing_payload"], dict(target["payload"], attest_independent=False))
+
+    def assert_editor_rejects(self, app, review_id):
+        app.session_state["active_review"] = review_id
+        app.run()
+        self.assertFalse(app.exception)
+        self.assertEqual([error.value for error in app.error], ["Only your own review is visible here"])
+        for key in ("active_review", "editing_review", "editing_payload"):
+            self.assertNotIn(key, app.session_state)
+        self.assertFalse(any(button.label == "Save Draft" for button in app.button))
+
+    def test_review_session_missing_review_is_rejected(self):
+        self.draft_fixture()
+        with self.read_only_editor() as app:
+            app.run()
+            self.open_draft(app)
+            self.assert_editor_rejects(app, "missing-review")
+
+    def test_review_session_other_owner_is_rejected(self):
+        other = self.draft_fixture(reviewer="first")
+        self.draft_fixture()
+        with self.read_only_editor() as app:
+            app.run()
+            self.open_draft(app)
+            self.assert_editor_rejects(app, other["id"])
+
+    def test_review_session_open_resume_does_not_write_revision_three(self):
+        draft = self.draft_fixture()
+        self.assertEqual(draft["revision"], 3)
+        with self.read_only_editor() as app:
+            app.run()
+            self.open_draft(app)
+            self.open_draft(app)
+            self.assertTrue(any("Revision 3" in caption.value for caption in app.caption))
+            self.assertEqual(app.session_state["editing_payload"], dict(draft["payload"], attest_independent=False))
 
     def test_login_frame_seek_mark_and_save_draft(self):
         config = self.private / "ui_test_settings.json"
