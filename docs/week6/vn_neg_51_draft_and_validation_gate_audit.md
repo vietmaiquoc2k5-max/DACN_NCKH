@@ -32,6 +32,31 @@ Receipt tại `fe6e22998adb1269ec4b0be081fa1815ea94714a` ghi `NORMAL_EOF`, `prog
 
 Gate tại `ee5bcd3f275a07209e9f565219e55e4482a70cd0` dùng **67,60 giây**, trạng thái `PROBED_OPENCV_OK_UNVERIFIED_EOF` và verdict `PASS_OPENCV_PROBE_UNVERIFIED_EOF`. Gate báo lỗi trạng thái decode và lỗi cặp trạng thái/verdict ở dòng 129–130. Tổng negative verified là **0/13**, exposure FAR admissible **0/5 giờ**. Cần đối soát receipt EOF và trường duration theo cùng SHA pin trước khi đánh giá lại. [Gate errors](../../reports/audits/week6/gt_recovery_v1_20261212T025600Z/raw/gate_audit/validation_gate_result.json#L129) · [Gate row VN_NEG_51](../../reports/audits/week6/gt_recovery_v1_20261212T025600Z/raw/gate_audit/validation_gate_result.json#L252)
 
+## Đối soát bổ sung tại `479ea966`
+
+GitHub và local cùng trỏ tới `479ea966e7e7f24c1bfbbd00e4e109caa8ca15e2` trên nhánh Tuần 6 tại lần đối soát tiếp theo. Commit ngày 13/12/2026 lúc 18:45:37 +07:00 thêm 37 dòng trong báo cáo này so với parent `553941e008e2d78a64206da0ef90e6c472086d28`. Chưa có commit mới hơn trên nhánh tại thời điểm kiểm tra. Tìm evidence reference tại HEAD chỉ trả về phần ghi kỳ vọng trong báo cáo. **Draft vẫn `NOT VERIFIED` từ Git.** Khoảng trống bằng chứng là chưa có bản đọc lại hoặc audit log cho chính lượt VN_NEG_51. Trạng thái giao dịch thực tế trong Studio nằm ngoài phạm vi kiểm tra commit.
+
+### Save Draft và test
+
+Nút Save Draft gọi `AnnotationService.save` với review ID, revision và payload. Service kiểm tra nguồn cùng các interval, sau đó chuyển payload và metadata nguồn cho repository. Repository cập nhật `review_sessions` khi owner, revision và trạng thái `DRAFT` khớp, tăng revision thêm 1, ghi `SAVE_DRAFT` và hash SHA-256 của `json.dumps(payload, sort_keys=True).encode()`. Sau giao dịch, repository đọc lại record của reviewer. UI resume tải payload đã lưu khi đổi review hoặc khi session thiếu payload. [Nút lưu](../../ground_truth_studio/app.py#L279) · [Service](../../ground_truth_studio/annotation_service.py#L20) · [Repository và audit hash](../../ground_truth_studio/review_repository.py#L228) · [Resume](../../ground_truth_studio/app.py#L186)
+
+Test UI bao phủ Save Draft, resume và hành vi giữ revision trên fixture. Báo cáo đã commit ghi 11 và 2 test passed, hai lượt exit `0` trên `070ec028d3df117430b82b1e6bd6a73777a47378`. `VN_NEG_51` xuất hiện trong fixture SHA của test Gate. Chưa tìm thấy test Save Draft cho bản ghi thật của video này. Lần đối soát chỉ đọc code, test và báo cáo đã lưu. [Test Save Draft](../../tests/test_gt_studio_ui.py#L143) · [Test Gate](../../tests/test_validation_gate.py#L64) · [Kết quả đã commit](studio_post_fix_evidence_audit.md#L36)
+
+### Tái lập receipt và checksum
+
+Run `week4_decode_audit_v2/run_20261113` tại `fe6e22998adb1269ec4b0be081fa1815ea94714a` báo FFmpeg, ffprobe và OpenCV cùng đếm **1.687** frame giải mã. ffprobe cũng đếm 1.687 packet và không có `nb_frames_metadata` tường minh. OpenCV báo 1.690 qua trường frame count. Timeline có 0 gián đoạn frame, 0 lần DTS lùi, time base `1/12800` và FPS 25. Classifier v2 xác nhận `NORMAL_EOF` theo kết thúc FFmpeg, các bộ đếm độc lập, PTS và SHA pin. Cơ chế container tạo ra giá trị khai báo 1.690 chưa xác định từ artifact. [Receipt](../../runs/benchmarks/week4_decode_audit_v2/run_20261113/records/VN_NEG_51/record.json#L105) · [Classifier](../../src/video_audit_v2.py#L98)
+
+Tính SHA-256 trên byte lấy bằng `git show` cho các file trong thư mục receipt cho kết quả sau. Chuyển đổi xuống dòng được thực hiện trong bộ nhớ. Không ghi lại artifact.
+
+| Tệp | So với checksum ghi trong receipt hoặc `record.sha256` |
+|---|---|
+| `counts.stdout`, `timeline.stdout`, `record.json` | Blob Git nguyên trạng lệch. Cả ba khớp khi tái tạo xuống dòng CRLF. |
+| `ffmpeg.stdout`, `counts.stderr`, `ffmpeg.stderr`, `timeline.stderr` | Blob Git nguyên trạng khớp. |
+
+**MEDIUM:** Công cụ kiểm checksum trên byte nguyên trạng sẽ báo lệch cho ba tệp phụ thuộc CRLF. Kết quả này áp dụng cho checksum của artifact decode. SHA pin video và SHA payload review là các phép đối chiếu riêng. [Checksum receipt](../../runs/benchmarks/week4_decode_audit_v2/run_20261113/records/VN_NEG_51/record.sha256) · [Logic kiểm checksum](../../src/video_audit_v2.py#L223)
+
+**HIGH:** Gate vẫn dùng verdict probe OpenCV và duration 67,60 giây. Cần đối chiếu bằng chứng EOF và trường duration theo cùng SHA, sau đó mới đánh giá lại theo quy trình được phép. Kết quả hiện tại vẫn `BLOCKED`, `phase_3_eligible=false`, 0/13 negative verified và VN_NEG_51 có 0 giây exposure FAR.
+
 ## Việc người đánh giá cần thực hiện
 
 Xác nhận SHA bản đã xem và kiểm tra Draft trong Studio. Bằng chứng đọc lại cần có review ID, slot, revision, decision, evidence ref, ghi chú, intervals, thời điểm `SAVE_DRAFT` và SHA payload khớp audit log. Reviewer thứ hai hoàn tất lượt độc lập trên cùng SHA trước khi điều phối viên phân xử.
