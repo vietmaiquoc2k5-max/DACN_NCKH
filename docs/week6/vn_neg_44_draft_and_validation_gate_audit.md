@@ -32,3 +32,14 @@ Hồ sơ nguồn lịch sử giữ `SOURCE_IDENTITY_REVIEW_REQUIRED`. Preview t�
 3. **Gate:** Recovery V1 vẫn dùng probe OpenCV cũ. Cần gắn receipt EOF vào đầu vào đã phê duyệt, xác minh review/chữ ký và các điều kiện exposure. Audit giữ nguyên cohort, split, GT và kết quả Gate. [Quy tắc EOF](../../scripts/validate_week6_gate.py#L1422) · [Blocker exposure](../../scripts/validate_week6_gate.py#L1509)
 
 Audit không mở SQLite, không chạy Studio, test hoặc Gate và không thay đổi dữ liệu.
+
+## Đối soát lại commit trên nhánh Tuần 6
+
+**`PARTIALLY_VERIFIED`.** Commit `81d9c7245d99ae469e705c4c86a4f2130df34570` đã thêm báo cáo này. Diff từ parent `19d5473e5be26d22e38949511732000887d477f1` chỉ thêm file Markdown. `UNCERTAIN`, `CONTAINS_FIRE`, mốc `00:02:24–00:02:30` và evidence reference dự kiến được ghi là thông tin do người dùng báo. Draft Studio vẫn **`NOT VERIFIED IN COMMIT`** vì chưa có review ID, revision, payload hoặc bản ghi `SAVE_DRAFT` cho lượt này.
+
+| Hạng mục | Kết quả đối soát |
+| --- | --- |
+| Git snapshot | Local HEAD và ref tracking `origin/week6/technical-closure-20261208` cùng trỏ tới `81d9c7245d99ae469e705c4c86a4f2130df34570`, ahead/behind `0/0` tại lúc kiểm tra. Author và committer `minhthien26102005`, timestamp `2026-12-13 15:21:10 +07:00`, subject `docs(week6): record VN_NEG_44 draft and Gate evidence`. Ref GitHub live chưa được truy vấn trong lần đối soát này. |
+| Phạm vi tìm kiếm | 13 tip SHA phân biệt từ local branches và remote-tracking refs. `git log --all --full-history --no-ext-diff --no-textconv -S FULL_VIDEO_REVIEW_VN_NEG_44` trả exit `0` và chỉ nhận diện commit thêm báo cáo này. Không tìm thấy SQLite Studio trong lịch sử các ref đã kiểm tra. |
+| Review lịch sử trên nhánh khác | `93cecfe6be7488ce52485a6904eea47a8024de54` nằm trên `fix-4` và `backup/week6-before-large-file-recovery-20261129`. `git merge-base --is-ancestor 93cecfe6 HEAD` trả exit `1`. Hồ sơ đó ghi quan sát sương/đèn, chưa có mốc nghi vấn cụ thể, giữ `PENDING_REVIEW` và `reviewer_signature_verified=FALSE`. [Hồ sơ lịch sử](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/93cecfe6be7488ce52485a6904eea47a8024de54/VN_NEG_44_HUMAN_REVIEW_RECORD.md#L16) |
+| Gate và bước tiếp theo | Chưa có bằng chứng commit mới về Submit, chữ ký, thay đổi cohort hoặc Gate acceptance. Recovery V1 tiếp tục là snapshot gần nhất tìm thấy, với `admissible_far=false` và `phase_3_eligible=false`. Reviewer cần xác nhận review ID, revision và source SHA của lượt trong Studio. Một commit riêng chứa artifact Draft có thể được đối chiếu theo SHA hoặc ref cụ thể. [Gate row](../../reports/audits/week6/gt_recovery_v1_20261212T025600Z/raw/gate_audit/validation_gate_result.json#L175) |
