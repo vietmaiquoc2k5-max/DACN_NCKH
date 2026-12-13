@@ -36,6 +36,21 @@ Xác minh SHA của hai file thành công với exit **0**. Metadata PTS, frame 
 
 `events.jsonl:28` ghi SMOKE lịch sử **11,20–70,10 giây**, `pending_verification`. Gate tại `ee5bcd3f275a07209e9f565219e55e4482a70cd0` vẫn ghi `VAL_POS_18_SMOKE=PENDING_REVIEW`, reviewer thứ hai trống, **0/5 positive events agreed**, `BLOCKED` và `phase_3_eligible=false`. Interval lịch sử chưa xuất hiện trong payload đọc lại ở Revision 7. [Event lịch sử](../../data/ground_truth/events.jsonl#L28) · [Gate dòng 82](../../reports/audits/week6/gt_recovery_v1_20261212T025600Z/raw/gate_audit/validation_gate_result.json#L82)
 
+## Kiểm tra trước khi thêm event SMOKE
+
+Kiểm tra lại nhánh `week6/technical-closure-20261208` tại `c26c7f235ead55a6223755b43e8faae951c8bb98`. Commit này chỉ công bố báo cáo POS_18. Working tree sạch trước lần kiểm tra. Truy vấn SQLite theo đúng review ID chạy ở chế độ `mode=ro&immutable=1` và `query_only`, exit `0`, `total_changes=0`. Fingerprint database trước và sau truy vấn trùng nhau, không có sidecar.
+
+| Hạng mục | Kết quả kiểm tra lại |
+|---|---|
+| Review hiện hành | `ac119cb7-71a6-4d85-900a-c0f1f7d61e0e`, POS_18, head của `annotator_01`, `DRAFT`, Revision **7**, `submitted_at=NULL`. |
+| Receipt và readback | `SAVE_DRAFT` Revision 7 lúc `2026-12-13T15:40:11.089350Z`, actor khớp owner. Hash audit và hash tính lại từ payload cùng là `d03260f0bc89a8b24ca37a3b6dc725f62dde59e3aadf3d05676943b025634601`. |
+| Nội dung trước thao tác | `events=[]`, `uncertain_intervals=[]`. Chưa có SMOKE hoặc FIRE trong Draft. |
+| Nguồn AVI | SHA-256 tính lại từ `datasets/test_videos/pos/testpos07.823.avi` là `f6d26e5c3a9552819590ece4e9acd1c7d160e6ab66ec3985d8999390b7d41c4f`, khớp snapshot nguồn của review. Snapshot ghi `SOURCE_PTS`, 701 frame, 10 fps, 70,10 giây. |
+| Onset và offset SMOKE | **BLOCKED**. Reviewer chưa cung cấp hai frame hoặc PTS đã xác nhận trên nguồn AVI này. Quan sát khoảng 70 giây và interval lịch sử chưa xác lập hai mốc cho lượt mới. |
+| Kết quả thao tác | Chưa thực hiện Add Event hoặc Save Draft. Revision trước và sau kiểm tra đều là **7**. Reviewer 2 vẫn chờ. Gate vẫn `BLOCKED`, `phase_3_eligible=false`. |
+
+Repository lưu revision kế tiếp bằng cách cập nhật cùng review row và giữ revision/hash trong audit log. Để bảo toàn toàn bộ Revision 7 theo yêu cầu, cần giữ bản đọc lại riêng tư trước lần lưu kế tiếp. Cần reviewer xác nhận cả onset và offset bằng frame index hoặc source PTS trước khi thực hiện. [Editor Mark Start/End và Add Event](../../ground_truth_studio/app.py#L235) · [Cơ chế lưu revision](../../ground_truth_studio/review_repository.py#L228)
+
 ## Việc còn thiếu
 
 Reviewer mở lại đúng lượt POS_18 trên AVI, xác nhận SHA và kiểm tra revision hiện hành. Nếu xác nhận SMOKE, chọn hai frame hoặc PTS theo quan sát trực tiếp, dùng **Add Event** và kiểm tra danh sách trước khi Save Draft. Đối chiếu revision mới và `SAVE_DRAFT` với hash payload đọc lại. Reviewer thứ hai cần đánh giá độc lập đúng nguồn. Nếu điều phối viên chọn MP4, cần bằng chứng ánh xạ frame/PTS trước khi dùng interval từ AVI. Lần kiểm toán không chạy pytest, Gate hay Phase 3.
