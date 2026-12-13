@@ -1,6 +1,6 @@
 # POS_17 — kiểm toán Positive Review, Save Draft và nguồn video
 
-**`LIVE_DRAFT_NOT_VERIFIABLE_FROM_COMMITTED_SOURCE`.** Git có một event SMOKE lịch sử cho POS_17, từ **0,40 đến 20,10 giây**, ở trạng thái `pending_verification`. Chưa thấy bằng chứng đã commit xác nhận lần Save Draft mới. Gate Recovery V1 ghi `PENDING_REVIEW` cho `VAL_POS_17_SMOKE` và `phase_3_eligible=false`.
+**Tái kiểm tra: `SAVE_DRAFT_VERIFIED_LOCAL`, Revision 4, payload chưa có event.** Bản đọc lại SQLite khớp audit log của Draft. Việc lưu event SMOKE cho lượt này chưa được xác nhận vì payload đọc lại có `events=[]`. Git có một event SMOKE lịch sử từ **0,40 đến 20,10 giây**, trạng thái `pending_verification`. Quan hệ AVI–MP4 vẫn `BLOCKED`. Gate Recovery V1 giữ `VAL_POS_17_SMOKE` ở `PENDING_REVIEW` và `phase_3_eligible=false`.
 
 ## Phạm vi và commit
 
@@ -64,8 +64,37 @@ Studio tạo review ID riêng và giữ owner, video, slot, revision, trạng th
 
 Gate snapshot gần nhất trong Git vẫn ghi `VAL_POS_17_SMOKE=PENDING_REVIEW`, thiếu annotator_02, `0/5` positive events agreed, `BLOCKED` và `phase_3_eligible=false`. Kiểm tra bằng Git và script đọc blob trong bộ nhớ hoàn tất exit `0`. **NOT_RUN** cho pytest vì bản cập nhật chỉ sửa tài liệu. Không chạy Phase 3. [Gate snapshot](../../reports/audits/week6/gt_recovery_v1_20261212T025600Z/raw/gate_audit/validation_gate_result.json)
 
+## Xác minh receipt và provenance tại `943cd16e`
+
+Trước lần cập nhật này, HEAD local và GitHub của `week6/technical-closure-20261208` cùng là `943cd16ed4441ad1f562fe0a9d984be421d2d53e`. Working tree và index sạch. Kết luận bên trên các mục lịch sử mô tả phạm vi Git của lần trước. Lần này đã đối chiếu đúng video qua bản đọc SQLite chỉ đọc và chỉ đưa kết quả kỹ thuật tối thiểu vào báo cáo. Database, payload nguyên văn, tên tài khoản, notes và giá trị evidence ref thực tế được giữ ở nơi lưu nội bộ. [Commit trước](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/commit/943cd16ed4441ad1f562fe0a9d984be421d2d53e)
+
+| Hạng mục receipt | Kết quả đọc lại |
+|---|---|
+| Review ID và slot | `8711ae32-8aed-4f3b-9e30-f2f88b3c78e3`, `POS_17`, head của `annotator_01`. Actor của các sự kiện audit khớp owner của record. |
+| Trạng thái và revision | `DRAFT`, Revision **4**, `submitted_at=NULL`. Chỉ một review POS_17 trong database đã đọc. |
+| Audit timestamp UTC | `START_DRAFT` lúc `2026-12-13T15:06:53.298116+00:00`. `SAVE_DRAFT` Revision 4 lúc `2026-12-13T15:11:59.971068+00:00` (22:11:59 +07:00). |
+| Hash và readback | SHA-256 tính lại theo đúng `json.dumps(payload, sort_keys=True).encode()` là `3f5bcef4a246647b67f809ff96af8cecf453e2a990f1f44840244e79ec48bd67`. Hash khớp sự kiện `SAVE_DRAFT` của cùng ID và Revision 4. Cả bốn lần lưu ghi cùng hash. |
+| Source | Studio catalog trỏ `datasets/test_videos/pos/testpos06.822.avi`. Snapshot nguồn trong review ghi SHA AVI `fb28263a6215465aaa617ddc52e4f08d498f37dcbc7a80687282f0722fa4975b`, `SOURCE_PTS`, 201 frame, 10 fps và 20,10 giây. |
+| Nội dung payload | `events=[]`, `uncertain_intervals=[]`, `decision=""`. Có notes. `attest_full_view=true` và `attest_independent=true`. Evidence ref có giá trị nhưng **khác** `FULL_VIDEO_REVIEW_POS_17` khi so sánh chính xác. Chưa có interval SMOKE hoặc FIRE trong Draft này. |
+| Vòng đời review | Chưa có `SUBMIT_REVIEW`, lượt thứ hai hoặc adjudication trong snapshot. Hai cờ xác nhận thuộc cùng Draft. |
+
+**Root cause của phần event còn thiếu.** Bản lưu thành công chứa danh sách event rỗng. UI chỉ đưa event vào payload khi thêm hoặc cập nhật interval. Save Draft có thể lưu danh sách rỗng, kèm notes và các cờ xác nhận. Audit chứng minh payload đã lưu, chưa xác định được thao tác UI nào dẫn đến danh sách rỗng. Event SMOKE lịch sử không được tính là event của Draft Revision 4. [Add Event](../../ground_truth_studio/app.py#L242) · [Save Draft](../../ground_truth_studio/app.py#L279) · [Validator](../../ground_truth_studio/annotation_service.py#L20)
+
+**Nguồn AVI và MP4.** Tính SHA-256 bằng `Get-FileHash` trên đúng hai đường dẫn nguồn đã ghi nhận. AVI **1.420.202 byte** khớp SHA trong Draft và blob AVI đã commit. MP4 **307.904.523 byte** khớp SHA `12b0557237d1f68acf667f8574011b4ff542d3241305fd4efab8d06bf541408e` trong worksheet và receipt preannotation. Receipt MP4 ghi `NORMAL_EOF`, 37.511 frame, 25 fps và stream **1.500,44 giây**. Bằng chứng xác nhận danh tính byte của hai file. Chưa có bằng chứng nguồn cha, đoạn cắt, offset hoặc bảng ánh xạ frame/PTS giữa chúng. Quan hệ nội dung và timeline **`BLOCKED`**. [Receipt MP4](../../runs/benchmarks/vn_pos_preannotation/run_20261114_6942fa56/records/VN_POS_17/record.json) · [Worksheet](../../reports/audits/week6/blocker_closure_evidence_20261203/positive_events_coordinator.csv#L5)
+
+### Cơ chế receipt tối thiểu đề xuất
+
+Người có quyền đọc Studio giữ bản receipt đầy đủ trong khu vực riêng. Trong một snapshot nhất quán, đọc row theo video/review ID và slot, lấy audit event `SAVE_DRAFT` cùng ref, revision và actor, rồi tính lại hash trên **payload gốc** theo serializer của repository. Giữ timestamp UTC, source path/SHA, evidence ref, các event với frame/PTS và provenance, cùng kết quả so khớp hash. Khi chia sẻ qua Git, dùng bản tóm tắt đã lọc như bảng trên. Bản đã lọc phục vụ kiểm tra trạng thái và trỏ tới bằng chứng nội bộ. Việc tái tính hash gốc cần payload gốc trong khu vực được phép đọc.
+
+### Kiểm tra và trạng thái
+
+- Truy vấn POS_17 chạy bằng `.\.venv\Scripts\python.exe -B -` với SQLite `mode=ro&immutable=1` và `PRAGMA query_only=ON`, exit **0**. Trước/sau có cùng fingerprint database, không có sidecar và `total_changes=0`. Không gọi repository constructor hoặc chạy Studio.
+- Tính SHA-256 hai file nguồn bằng `Get-FileHash -Algorithm SHA256 -LiteralPath <source>`, cả hai thành công trong lượt kiểm tra exit **0**. Bước này kiểm tra byte, không giải mã lại hoặc đánh giá nội dung video.
+- **`NOT_RUN` pytest:** commit chỉ sửa báo cáo. Không chạy Gate hay Phase 3.
+- Một record SMOKE lịch sử vẫn ở `pending_verification`. Gate `BLOCKED`, `VAL_POS_17_SMOKE=PENDING_REVIEW`, `phase_3_eligible=false`. Lượt Draft mới đã lưu và chưa có event, Submit, reviewer thứ hai hoặc adjudication.
+
 ## Bằng chứng cần bổ sung
 
-Reviewer cần xác nhận SHA của bản đã xem và mở lại đúng lượt POS_17. Bằng chứng đọc lại cần có review ID, reviewer/slot, revision, source SHA, event SMOKE với hai mốc frame/PTS thực tế và evidence ref `FULL_VIDEO_REVIEW_POS_17`. Xác nhận `SAVE_DRAFT` của cùng review và revision qua SHA-256 khớp payload. Reviewer thứ hai thực hiện lượt độc lập trên cùng nguồn trước khi phân xử.
+Reviewer mở lại đúng Draft POS_17 ở Revision 4 và xác nhận SHA AVI. Nếu xác nhận có SMOKE, đánh dấu hai frame do chính reviewer xác định, chọn SMOKE, bấm **Add Event** và kiểm tra event xuất hiện trong danh sách. Kiểm tra evidence ref theo quy ước `FULL_VIDEO_REVIEW_POS_17`, sau đó chính reviewer Save Draft và kiểm tra revision kế tiếp, payload đọc lại cùng audit hash. Nếu có phiên lưu xen giữa, tải lại revision hiện hành trước khi chỉnh. Reviewer thứ hai thực hiện lượt độc lập trên cùng nguồn trước khi phân xử.
 
 Điều phối viên cần xác nhận nguồn có thẩm quyền cho event. Nếu đề xuất dùng MP4 cho sự kiện đã review trên AVI, cần bằng chứng nguồn cha hoặc đoạn cắt và ánh xạ frame/PTS giữa hai SHA. Nếu chưa có ánh xạ, tiếp tục giữ trạng thái `BLOCKED` cho provenance và `PENDING_REVIEW` cho event.
