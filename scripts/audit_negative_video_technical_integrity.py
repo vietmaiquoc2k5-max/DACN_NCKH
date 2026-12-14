@@ -386,7 +386,6 @@ class NegativeVideoTechnicalAuditor:
             candidate_paths.append(self.trusted_receipt_path)
         candidate_paths.extend([
             self.output_dir / "negative_video_integrity_manifest.json",
-            ROOT / "runs/audits/week6/negative_video_integrity_manifest.json",
         ])
 
         for p in candidate_paths:
@@ -411,6 +410,8 @@ class NegativeVideoTechnicalAuditor:
                             and item.get("pts_monotonic") is True
                             and type(item.get("process_return_code")) is int
                             and item["process_return_code"] == 0
+                            and item.get("decoder_errors") == ""
+                            and item.get("ffprobe_error") == ""
                             and type(count) is int and count > 0
                             and item.get("ffprobe_frame_count") == count
                             and duration is not None and duration > 0
@@ -1457,7 +1458,8 @@ class NegativeVideoTechnicalAuditor:
             if split_cat == "TRAIN":
                 ineligibility_reasons.append("TRAIN_SPLIT_LEAKAGE_RISK")
 
-            eligible_for_far = (len(ineligibility_reasons) == 0)
+            ineligibility_reasons.append("SIGNED_REVIEW_INTERVALS_AND_COVERAGE_NOT_BOUND")
+            eligible_for_far = False
 
             # Aggregate exposure metrics
             total_declared_sec += declared_dur

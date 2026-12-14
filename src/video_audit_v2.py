@@ -102,11 +102,13 @@ def classify(evidence: dict[str, Any]) -> dict[str, Any]:
     status = "NEEDS_REVIEW"
     if evidence.get("sha256_verified") is not True:
         reasons.append("SOURCE_SHA256_MISMATCH_OR_MISSING")
+    if "tool_versions" in evidence and not all(evidence["tool_versions"].get(tool) for tool in ("ffmpeg", "ffprobe")):
+        reasons.append("DECODER_TOOL_VERSION_UNVERIFIED")
     for name in ("counts", "timeline", "ffmpeg"):
         tool = tools.get(name, {})
         if tool.get("timed_out"):
             reasons.append(name.upper() + "_TIMEOUT")
-        elif tool.get("exit_code") != 0:
+        elif type(tool.get("exit_code")) is not int or tool["exit_code"] != 0:
             reasons.append(name.upper() + "_NONZERO_OR_MISSING_EXIT")
         if tool.get("stderr"):
             reasons.append(name.upper() + "_DECODER_OR_PROBE_ERRORS")
@@ -170,11 +172,16 @@ def audit_video(entry: dict[str, Any], root: Path, folder: Path, ffmpeg: str, ff
         record.update(classify(record))
         write_json(folder / "record.json", record)
         return record
+    record["tool_versions"] = {}
+    for name, executable in (("ffmpeg", ffmpeg), ("ffprobe", ffprobe)):
+        version = run_tool([executable, "-version"], folder, name + "_version", min(timeout, 10))
+        lines = (folder / version["stdout_path"]).read_text(encoding="utf-8", errors="replace").splitlines()
+        record["tool_versions"][name] = lines[0] if version["exit_code"] == 0 and not version["stderr"] and lines else None
     command = [ffprobe, "-v", "error", "-threads", "2", "-select_streams", "v:0", "-count_frames", "-count_packets",
-        "-show_entries", "stream=codec_name,nb_frames,nb_read_frames,nb_read_packets,duration,duration_ts,start_pts,time_base,avg_frame_rate,r_frame_rate:format=duration", "-of", "json", str(path)]
+        "-show_entries", "stream=codec_name,width,height,nb_frames,nb_read_frames,nb_read_packets,duration,duration_ts,start_pts,time_base,avg_frame_rate,r_frame_rate:format=duration", "-of", "json", str(path)]
     record["tools"]["counts"] = run_tool(command, folder, "counts", timeout)
     raw = json.loads((folder / "counts.stdout").read_text(encoding="utf-8")) if record["tools"]["counts"]["exit_code"] == 0 else {}
-    stream = raw.get("streams", [{}])[0]
+    stream = next(iter(raw.get("streams", [])), {})
     record["raw_probe"] = raw
     for field in ("time_base", "avg_frame_rate", "r_frame_rate", "codec_name"):
         record[field] = stream.get(field)

@@ -430,18 +430,19 @@ class TestNegativeVideoTechnicalAudit:
         assert summary["duration_indices"]["remaining_duration_to_5h_sec"] == 18000.0
         assert summary["duration_indices_hours"]["remaining_duration_to_5h_hours"] == 5.0
 
-        # 2. When a video is genuinely human verified and eligible (10s)
+        # 2. An unsigned review claim is insufficient, even for a valid stream.
         manifest_data["videos"][0]["human_review_status"] = "VERIFIED_NEGATIVE"
         manifest_data["videos"][0]["reviewer_name"] = "researcher_01"
         manifest_data["videos"][0]["review_timestamp"] = "2026-11-17T18:00:00Z"
         manifest_data["videos"][0]["attest_full_video_viewed"] = "TRUE"
         test_env["manifest_path"].write_text(json.dumps(manifest_data), encoding="utf-8")
 
-        _, summary2 = auditor.audit_all(probe_decode=True)
+        records, summary2 = auditor.audit_all(probe_decode=True)
         eligible_sec = summary2["duration_indices"]["far_eligible_duration_sec"]
-        assert eligible_sec > 0.0
-        expected_remaining = round(max(0.0, 18000.0 - eligible_sec), 2)
-        assert summary2["duration_indices"]["remaining_duration_to_5h_sec"] == expected_remaining
+        assert records[0].technical_verdict == "PASS"
+        assert "SIGNED_REVIEW_INTERVALS_AND_COVERAGE_NOT_BOUND" in records[0].ineligibility_reasons
+        assert eligible_sec == 0.0
+        assert summary2["duration_indices"]["remaining_duration_to_5h_sec"] == 18000.0
 
     def test_case_11_duration_mismatch_detection(self, test_env):
         """Case 11: Declared vs decoded duration discrepancy detected and reported."""
@@ -764,7 +765,8 @@ class TestScientificIntegrityMandatoryRequirements:
         records, summary = auditor.audit_all(probe_decode=True)
 
         assert records[0].is_duplicate_sha is False
-        assert records[0].eligible_for_far is True
+        assert records[0].eligible_for_far is False
+        assert "SIGNED_REVIEW_INTERVALS_AND_COVERAGE_NOT_BOUND" in records[0].ineligibility_reasons
         assert records[1].is_duplicate_sha is True
         assert records[1].eligible_for_far is False
         assert "DUPLICATE_SHA256_OF_DUP_A" in records[1].ineligibility_reasons
@@ -847,10 +849,10 @@ class TestScientificIntegrityMandatoryRequirements:
         records, summary = auditor.audit_all(probe_decode=True)
 
         dur = summary["duration_indices"]
-        assert dur["val_far_eligible_duration_sec"] == 3.0
-        assert dur["test_far_eligible_duration_sec"] == 5.0
-        # Validation exposure MUST NOT include test exposure
-        assert dur["val_far_eligible_duration_sec"] != (3.0 + 5.0)
+        assert {row.video_id: row.split_membership for row in records} == {"VAL_VID": "VAL", "TEST_VID": "TEST"}
+        assert all(row.technical_verdict == "PASS" for row in records)
+        assert dur["val_far_eligible_duration_sec"] == 0.0
+        assert dur["test_far_eligible_duration_sec"] == 0.0
 
     def test_req_09_unresolved_split(self, test_env):
         """Req 9: Video without split assignment is HELD_OUT and excluded from Validation and Test."""

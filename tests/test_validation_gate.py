@@ -68,8 +68,17 @@ REAL_VAL_NEG_HASHES = {
 
 
 @pytest.fixture
-def gate_env(tmp_path: Path):
+def gate_env(tmp_path: Path, monkeypatch):
     """Setup isolated test fixtures for Validation Gate."""
+    import scripts.validate_week6_gate as validator
+
+    repo = tmp_path / "gate_fixture_repo"
+    (repo / "configs").mkdir(parents=True)
+    (repo / "datasets" / "negative_videos").mkdir(parents=True)
+    (repo / "configs" / "negative_video_ingestion.yaml").write_text(
+        "storage:\n  negative_videos_dir: datasets/negative_videos\n", encoding="utf-8",
+    )
+    monkeypatch.setattr(validator, "ROOT", repo)
     gt_worksheet = tmp_path / "validation_gt_review_worksheet.csv"
     events_jsonl = tmp_path / "events.jsonl"
     neg_manifest = tmp_path / "validation_negative_review_manifest.csv"

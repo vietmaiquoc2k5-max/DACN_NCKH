@@ -1323,7 +1323,6 @@ class ValidationGateAuditor:
 
         seen_vids: set[str] = set()
         seen_shas: set[str] = set()
-        verified_count = 0
         pending_count = 0
         hazard_count = 0
         technical_fail_count = 0
@@ -1331,7 +1330,6 @@ class ValidationGateAuditor:
         records: list[dict[str, Any]] = []
 
         total_exposure_sec = 0.0
-        verified_exposure_sec = 0.0
 
         for _, row in rows:
             vid = (row.get("video_id") or "").strip()
@@ -1421,52 +1419,32 @@ class ValidationGateAuditor:
 
             tech_verdict = row.get("technical_verdict", "").strip()
             decode_status = row.get("decode_status", "").strip().upper()
-            tech_verdict_upper = tech_verdict.upper()
+            pair = (decode_status, tech_verdict)
+            # Historical spellings are diagnostic only in the legacy CSV adapter.
+            # It cannot authenticate any EOF receipt, including a strict producer's claim.
+            if pair == ("NORMAL_EOF", "PASS"):
+                technical_status = "TRUST_VERIFIER_NOT_PROVISIONED"
+            elif pair in {
+                ("NORMAL_EOF", "PASS_NORMAL_EOF"),
+                ("PASS_NORMAL_EOF", "PASS_NORMAL_EOF"),
+                ("NORMAL_EOF", "PASS_FFMPEG_VERIFIED"),
+            }:
+                technical_status = "STRICT_EOF_RECEIPT_NOT_BOUND"
+            elif pair == ("PROBED_OPENCV_OK_UNVERIFIED_EOF", "PASS_OPENCV_PROBE_UNVERIFIED_EOF"):
+                technical_status = "PROBE_OK_EOF_UNVERIFIED"
+            elif decode_status in {"TRUNCATED_STREAM", "DECODE_ERROR", "UNKNOWN_EOF"}:
+                technical_status = f"FAIL_STATUS_{decode_status}"
+            else:
+                technical_status = "INVALID_STATUS_VERDICT_COMBINATION"
 
-            # A probe is not a complete decode. Only full-decode terminal statuses
-            # can pass this legacy technical check; provenance is separately gated.
-            is_valid_normal_eof = decode_status in ("NORMAL_EOF", "PASS_NORMAL_EOF")
-            has_corrupt_status = (
-                decode_status in ("TRUNCATED_STREAM", "DECODE_ERROR", "UNKNOWN_EOF")
-                or any(k in decode_status for k in ("TRUNCAT", "DECODE_ERROR"))
-                or not is_valid_normal_eof
-            )
-            has_corrupt_verdict = (
-                not tech_verdict.startswith("PASS")
-                or any(k in tech_verdict_upper for k in ("TRUNCATED", "DECODE_ERROR", "UNKNOWN_EOF", "FAIL"))
-            )
-
-            tech_pass = (
-                sha_match
-                and not has_corrupt_status
-                and not has_corrupt_verdict
-            )
-
-            if not tech_pass:
-                technical_fail_count += 1
-                if not sha_match and sha_verification_status in {"HASH_MISMATCH", "INVALID_HASH"}:
-                    errors.append(f"SHA256_MISMATCH: Video {vid} hash verification failed ({sha_verification_status})")
-                if "TRUNCATED" in decode_status or "TRUNCATED" in tech_verdict_upper:
-                    errors.append(f"TRUNCATED_STREAM: Video {vid} is truncated ({decode_status}/{tech_verdict}); permanently ineligible (FAIL_STATUS_TRUNCATED_STREAM)")
-                elif "DECODE_ERROR" in decode_status or "DECODE_ERROR" in tech_verdict_upper:
-                    errors.append(f"DECODE_ERROR: Video {vid} encountered decode failure ({decode_status}/{tech_verdict}) (FAIL_STATUS_DECODE_ERROR)")
-                elif "UNKNOWN_EOF" in decode_status or "UNKNOWN_EOF" in tech_verdict_upper:
-                    errors.append(f"UNKNOWN_EOF: Video {vid} has unknown EOF ({decode_status}/{tech_verdict}) (FAIL_STATUS_UNKNOWN_EOF)")
-                elif not is_valid_normal_eof:
-                    errors.append(f"INVALID_DECODE_STATUS: Video {vid} has invalid decode status '{decode_status}' (FAIL_STATUS_{decode_status})")
-                elif not tech_verdict.startswith("PASS"):
-                    errors.append(f"TECHNICAL_VERDICT_FAIL: Video {vid} technical verdict '{tech_verdict}' does not start with PASS (FAIL_VERDICT_{tech_verdict})")
-
-                if (is_valid_normal_eof and not tech_verdict.startswith("PASS")) or (tech_verdict.startswith("PASS") and not is_valid_normal_eof):
-                    errors.append(f"INVALID_STATUS_VERDICT_COMBINATION: Video {vid} contradictory decode_status='{decode_status}' and technical_verdict='{tech_verdict}'")
+            technical_fail_count += 1
+            errors.append(f"{technical_status}: Video {vid} ({decode_status}/{tech_verdict})")
 
             if decision == "PENDING_HUMAN_REVIEW" or not decision:
                 pending_count += 1
-                admissible = False
                 notes = "Pending human content verification"
             elif decision in ("FIRE_PRESENT", "SMOKE_PRESENT", "UNCERTAIN"):
                 hazard_count += 1
-                admissible = False
                 notes = f"Flagged as {decision}; inadmissible as negative exposure"
             elif decision in ("VERIFIED_NEGATIVE", "VERIFIED_NO_FIRE_SMOKE"):
                 case_errors: list[str] = []
@@ -1476,22 +1454,12 @@ class ValidationGateAuditor:
                     case_errors.append(f"Invalid review timestamp '{review_ts}'")
                 if not attest_full:
                     case_errors.append("Reviewer must attest viewing full video (attest_full_video_viewed=TRUE)")
-                if not tech_pass:
-                    case_errors.append(f"Technical failure ({tech_verdict})")
+                case_errors.append(f"Technical evidence unverified ({technical_status})")
 
-                if case_errors:
-                    errors.extend([f"{vid}: {ce}" for ce in case_errors])
-                    admissible = False
-                    notes = "; ".join(case_errors)
-                else:
-                    verified_count += 1
-                    admissible = False
-                    # Legacy CSV rows contain neither signed eligible intervals nor
-                    # run-bound inference coverage, so full duration is inadmissible.
-                    notes = "Legacy review only; signed eligible intervals and inference coverage are not verified"
+                errors.extend(f"{vid}: {issue}" for issue in case_errors)
+                notes = "; ".join(case_errors)
             else:
                 errors.append(f"{vid}: Unrecognized decision '{decision}'")
-                admissible = False
                 notes = f"Unrecognized decision: {decision}"
 
             records.append({
@@ -1501,8 +1469,9 @@ class ValidationGateAuditor:
                 "sha_verification_status": sha_verification_status,
                 "verified_media_sha256": media_result["sha256"] if media_result and sha_match else None,
                 "technical_verdict": tech_verdict,
+                "technical_evidence_status": technical_status,
                 "content_decision": decision,
-                "admissible_far": admissible,
+                "admissible_far": False,
                 "notes": notes
             })
 
@@ -1514,44 +1483,35 @@ class ValidationGateAuditor:
             "INFERENCE_COVERAGE_RECEIPT_NOT_BOUND: no run-bound coverage receipt",
         ])
 
-        neg_gate_status = (
-            "PASSED"
-            if verified_count == len(EXPECTED_VAL_NEG_VIDEOS) and len(errors) == 0
-            else "BLOCKED"
-        )
-
         return {
-            "status": neg_gate_status,
+            "status": "BLOCKED",
+            "receipt_adapter": "LEGACY_NEGATIVE_CSV_V1",
             "expected_count": len(EXPECTED_VAL_NEG_VIDEOS),
             "audited_count": len(rows),
-            "verified_count": verified_count,
+            "verified_count": 0,
             "pending_count": pending_count,
             "hazard_count": hazard_count,
             "technical_fail_count": technical_fail_count,
             "total_exposure_sec": round(total_exposure_sec, 2),
-            "verified_exposure_sec": round(verified_exposure_sec, 2),
+            "verified_exposure_sec": 0.0,
             "total_exposure_hours": round(total_exposure_sec / 3600.0, 4),
-            "verified_exposure_hours": round(verified_exposure_sec / 3600.0, 4),
+            "verified_exposure_hours": 0.0,
             "errors": errors,
             "input_errors": [],
             "records": records,
         }
 
     def audit_exposure_and_shortfall(self, val_neg_report: dict[str, Any]) -> dict[str, Any]:
-        """Audit total FAR exposure against the 5.0h (18,000s) research standard."""
-        admissible_sec = val_neg_report.get("verified_exposure_sec", 0.0)
-        shortfall_sec = max(0.0, TARGET_FAR_EXPOSURE_SEC - admissible_sec)
-        status = "PASSED" if (admissible_sec >= TARGET_FAR_EXPOSURE_SEC) else "BLOCKED"
-
+        """Legacy negative reports cannot authenticate the scientific FAR denominator."""
         return {
-            "status": status,
+            "status": "BLOCKED",
             "required_target_sec": TARGET_FAR_EXPOSURE_SEC,
             "required_target_hours": round(TARGET_FAR_EXPOSURE_SEC / 3600.0, 2),
-            "admissible_exposure_sec": round(admissible_sec, 2),
-            "admissible_exposure_hours": round(admissible_sec / 3600.0, 4),
-            "shortfall_sec": round(shortfall_sec, 2),
-            "shortfall_hours": round(shortfall_sec / 3600.0, 4),
-            "meets_5h_criterion": (admissible_sec >= TARGET_FAR_EXPOSURE_SEC),
+            "admissible_exposure_sec": 0.0,
+            "admissible_exposure_hours": 0.0,
+            "shortfall_sec": TARGET_FAR_EXPOSURE_SEC,
+            "shortfall_hours": round(TARGET_FAR_EXPOSURE_SEC / 3600.0, 4),
+            "meets_5h_criterion": False,
         }
 
     def audit_provenance(self) -> dict[str, Any]:
@@ -1590,6 +1550,7 @@ class ValidationGateAuditor:
 
         return {
             "status": "VALID" if len(errors) == 0 else "INVALID",
+            "trust_verification_status": "TRUST_VERIFIER_NOT_PROVISIONED",
             "git_commit_head": git_head,
             "script_version": "v1.0.0-scientific-audit",
             "audit_engine": "ValidationGateAuditor",

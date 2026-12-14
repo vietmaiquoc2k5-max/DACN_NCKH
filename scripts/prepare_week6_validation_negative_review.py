@@ -23,7 +23,7 @@ import json
 import logging
 import os
 import shutil
-import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -31,6 +31,10 @@ from typing import Any
 import cv2
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.video_audit_v2 import POLICY, audit_video
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 LOG = logging.getLogger("validation_neg_prep")
@@ -104,9 +108,13 @@ def get_validation_negative_videos_from_split(split_manifest_path: Path) -> list
 
 
 def probe_video_decode(
-    video_path: Path,
+    video_path: Path | None,
     expected_frames: int,
-    ffmpeg_available: bool
+    ffmpeg_available: bool,
+    *,
+    video_id: str = "",
+    expected_sha: str = "",
+    evidence_dir: Path | None = None,
 ) -> tuple[str, str, int, float, int, int, list[str]]:
     """Probe video decoding integrity.
 
@@ -119,25 +127,26 @@ def probe_video_decode(
         Tuple of (decode_status, tool_used, decoded_frame_count, fps, width, height, errors).
     """
     errors: list[str] = []
-    if not video_path.exists():
+    if video_path is None or not video_path.is_file():
         return "FILE_NOT_FOUND", "NONE", 0, 0.0, 0, 0, ["File not found on disk"]
 
-    tool_used = "FFMPEG_FFPROBE" if ffmpeg_available else "OPENCV_STREAM_PROBE (FFMPEG_UNAVAILABLE)"
-
-    # If FFmpeg is available, run full decode check
     if ffmpeg_available:
-        try:
-            cmd = ["ffmpeg", "-v", "error", "-i", str(video_path), "-f", "null", "-"]
-            proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=120)
-            if proc.returncode == 0:
-                # Normal EOF
-                pass
-            else:
-                errors.append(f"ffmpeg decode error: {proc.stderr[:200]}")
-        except Exception as e:
-            errors.append(f"ffmpeg run error: {e}")
+        if not video_id or evidence_dir is None:
+            return "UNKNOWN_EOF", POLICY, 0, 0.0, 0, 0, ["Source-bound decode evidence is required"]
+        record = audit_video(
+            {"video_id": video_id, "relative_path": video_path.name, "sha256": expected_sha},
+            video_path.parent, evidence_dir, "ffmpeg", "ffprobe",
+        )
+        status = record["decode_status"]
+        if status not in {"NORMAL_EOF", "TRUNCATED_STREAM", "DECODE_ERROR"}:
+            status = "UNKNOWN_EOF"
+        stream = next(iter(record.get("raw_probe", {}).get("streams", [])), {})
+        return (status, POLICY, record.get("ffmpeg_decoded_frames") or 0,
+                record.get("opencv_fps") or 0.0, stream.get("width", 0), stream.get("height", 0),
+                record["exclusion_reasons"])
 
     # Inspect stream with OpenCV
+    tool_used = "OPENCV_STREAM_PROBE (FFMPEG_UNAVAILABLE)"
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
         return "DECODE_ERROR", tool_used, 0, 0.0, 0, 0, ["OpenCV could not open video stream"]
@@ -168,15 +177,7 @@ def probe_video_decode(
 
     cap.release()
 
-    if not probed_frames_ok:
-        status = "TRUNCATED_STREAM" if probe_bound > 0 else "DECODE_ERROR"
-    elif ffmpeg_available and not errors:
-        status = "NORMAL_EOF"
-    elif not ffmpeg_available:
-        # Crucial Scientific Rule: OpenCV alone cannot attest NORMAL_EOF
-        status = "PROBED_OPENCV_OK_UNVERIFIED_EOF"
-    else:
-        status = "DECODE_WARNING"
+    status = "PROBED_OPENCV_OK_UNVERIFIED_EOF" if probed_frames_ok and not errors else "UNKNOWN_EOF"
 
     return status, tool_used, reported_frames, fps, width, height, errors
 
@@ -236,11 +237,16 @@ def prepare_validation_negative_review(
 
         # Probe decode
         expected_frames = int(meta.get("reported_frame_count", 0))
+        evidence_dir = output_dir / "decode_receipts" / vid
         dec_status, tool, frames, fps, w, h, dec_errors = probe_video_decode(
-            video_path, expected_frames, ffmpeg_available
+            video_path, expected_frames, ffmpeg_available, video_id=vid, expected_sha=expected_sha,
+            evidence_dir=evidence_dir,
         )
 
         duration_sec = round(frames / fps, 2) if fps > 0 else duration_meta
+        receipt_path = evidence_dir / "record.json"
+        if dec_status == "NORMAL_EOF":
+            duration_sec = json.loads(receipt_path.read_text(encoding="utf-8"))["duration_seconds"]
 
         # Scientific Technical Evaluation
         if not file_exists:
@@ -250,9 +256,11 @@ def prepare_validation_negative_review(
         elif dec_status in ("DECODE_ERROR", "TRUNCATED_STREAM"):
             tech_verdict = f"FAIL_{dec_status}"
         elif dec_status == "NORMAL_EOF":
-            tech_verdict = "PASS_FFMPEG_VERIFIED"
-        else:
+            tech_verdict = "PASS"
+        elif dec_status == "PROBED_OPENCV_OK_UNVERIFIED_EOF":
             tech_verdict = "PASS_OPENCV_PROBE_UNVERIFIED_EOF"
+        else:
+            tech_verdict = "NOT_VERIFIED"
 
         manifest_rows.append({
             "video_id": vid,
@@ -270,6 +278,8 @@ def prepare_validation_negative_review(
             "decode_status": dec_status,
             "decode_tool": tool,
             "technical_verdict": tech_verdict,
+            "decode_receipt_path": receipt_path.relative_to(output_dir).as_posix() if receipt_path.is_file() else "",
+            "decode_receipt_sha256": sha256_file(receipt_path) if receipt_path.is_file() else "",
             # Content verification: strictly PENDING_HUMAN_REVIEW initially
             "content_decision": "PENDING_HUMAN_REVIEW",
             "reviewer_name": "",
@@ -295,6 +305,8 @@ def prepare_validation_negative_review(
         "decode_status",
         "decode_tool",
         "technical_verdict",
+        "decode_receipt_path",
+        "decode_receipt_sha256",
         "content_decision",
         "reviewer_name",
         "review_timestamp",
@@ -321,7 +333,7 @@ def _write_negative_review_report(
 ) -> None:
     """Generate Markdown report and human inspection guide."""
     total_hours = sum(r["duration_seconds"] for r in rows) / 3600.0
-    tech_passed_count = sum(1 for r in rows if r["technical_verdict"].startswith("PASS"))
+    tech_passed_count = sum(1 for r in rows if (r["decode_status"], r["technical_verdict"]) == ("NORMAL_EOF", "PASS"))
     pending_content_count = sum(1 for r in rows if r["content_decision"] == "PENDING_HUMAN_REVIEW")
 
     lines = [

@@ -318,7 +318,7 @@ def validate_negative_review_manifest(
     manifest_csv: Path,
     split_manifest_csv: Path
 ) -> dict[str, Any]:
-    """Audit Validation negative video review manifest and compute eligible FAR exposure.
+    """Audit legacy Validation negative review claims for diagnostics.
 
     Args:
         manifest_csv: Path to validation_negative_review_manifest.csv.
@@ -335,7 +335,6 @@ def validate_negative_review_manifest(
         rows = list(reader)
 
     seen_vids = set()
-    verified_negative_count = 0
     pending_count = 0
     hazard_count = 0
     technical_fail_count = 0
@@ -343,7 +342,6 @@ def validate_negative_review_manifest(
     records: list[dict[str, Any]] = []
 
     total_duration_sec = 0.0
-    verified_negative_exposure_sec = 0.0
 
     for row in rows:
         vid = row.get("video_id", "").strip()
@@ -370,7 +368,7 @@ def validate_negative_review_manifest(
             continue
 
         # Technical integrity check
-        tech_ok = sha_match and tech_verdict.startswith("PASS")
+        tech_ok = sha_match and (row.get("decode_status", "").strip(), tech_verdict) == ("NORMAL_EOF", "PASS")
         if not tech_ok:
             technical_fail_count += 1
             if not sha_match:
@@ -396,15 +394,10 @@ def validate_negative_review_manifest(
             if not tech_ok:
                 case_errors.append(f"Cannot admit video with technical failure ({tech_verdict})")
 
-            if case_errors:
-                errors.extend([f"{vid}: {ce}" for ce in case_errors])
-                far_admissible = False
-                notes = "; ".join(case_errors)
-            else:
-                verified_negative_count += 1
-                far_admissible = True
-                verified_negative_exposure_sec += dur
-                notes = "Human certified negative and technically intact"
+            case_errors.append("TRUST_VERIFIER_NOT_PROVISIONED: signed review and paired coverage are unverified")
+            errors.extend(f"{vid}: {issue}" for issue in case_errors)
+            far_admissible = False
+            notes = "; ".join(case_errors)
         else:
             errors.append(f"{vid}: Unknown decision '{decision}'")
             far_admissible = False
@@ -424,18 +417,17 @@ def validate_negative_review_manifest(
     if missing_vids:
         errors.append(f"MISSING_VALIDATION_VIDEOS: Manifest is missing {sorted(list(missing_vids))}")
 
-    far_gate_status = "PASSED" if (verified_negative_count >= 10 and len(errors) == 0) else "BLOCKED"
-
     return {
         "expected_videos_count": len(EXPECTED_VAL_NEG_VIDEOS),
         "audited_videos_count": len(rows),
-        "verified_negative_count": verified_negative_count,
+        "verified_negative_count": 0,
         "pending_count": pending_count,
         "hazard_flagged_count": hazard_count,
         "technical_fail_count": technical_fail_count,
         "total_duration_hours": round(total_duration_sec / 3600.0, 4),
-        "verified_exposure_hours": round(verified_negative_exposure_sec / 3600.0, 4),
-        "far_gate_status": far_gate_status,
+        "verified_exposure_hours": 0.0,
+        "far_gate_status": "BLOCKED",
+        "summary_scope": "LEGACY_DIAGNOSTIC",
         "errors": errors,
         "records": records
     }
@@ -462,10 +454,9 @@ def validate_all_validation_reviews(
             f"verified. ({gt_report['pending_count']} pending, {gt_report['disputed_count']} disputed)."
         )
 
-    if neg_report["verified_negative_count"] == 0:
+    if neg_report["far_gate_status"] != "PASSED":
         blockers.append(
-            f"Validation Negative Verification is PENDING: 0/{neg_report['expected_videos_count']} videos "
-            f"have been human-verified as negative. Eligible FAR exposure = 0.0h."
+            "Negative exposure is BLOCKED: signed review intervals and paired inference coverage are unverified."
         )
 
     if neg_report["technical_fail_count"] > 0:

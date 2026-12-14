@@ -47,6 +47,13 @@ class TestV2Gates(unittest.TestCase):
     def test_missing_progress_end(self):
         self.assertFalse(classify(dict(evidence(), ffmpeg_progress_end=False))["technical_eligible"])
 
+    def test_complete_frame_counts_without_native_pts_are_not_strict_eof(self):
+        row = evidence()
+        row["timestamp_continuity"] = {}
+        result = classify(row)
+        self.assertFalse(result["technical_eligible"])
+        self.assertIn("TIMESTAMP_CONTINUITY_UNVERIFIED", result["exclusion_reasons"])
+
     def test_decoder_errors(self):
         row = evidence()
         row["tools"]["ffmpeg"]["stderr"] = "Decoding error: Invalid NAL unit size"
@@ -143,7 +150,7 @@ class TestV2ActualDecode(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.settings = Settings.load()
+        self.settings = Settings(repo=self.root / "repo", private=self.root / "private")
         if not self.settings.ffmpeg or not self.settings.ffprobe:
             self.skipTest("FFmpeg/ffprobe unavailable")
         self.path = self.root / "synthetic.mp4"
@@ -154,6 +161,40 @@ class TestV2ActualDecode(unittest.TestCase):
 
     def audit(self):
         return audit_video(self.entry, self.root, self.root / "record", self.settings.ffmpeg, self.settings.ffprobe, 30)
+
+    def test_review_producer_requires_strict_receipt_and_keeps_probe_only_separate(self):
+        from scripts.prepare_week6_validation_negative_review import probe_video_decode
+
+        self.assertEqual(probe_video_decode(self.path, 10, False)[0], "PROBED_OPENCV_OK_UNVERIFIED_EOF")
+        self.assertEqual(probe_video_decode(self.path, 10, True)[0], "UNKNOWN_EOF")
+        folder = self.root / "record"
+        with patch("scripts.prepare_week6_validation_negative_review.audit_video", wraps=audit_video) as strict:
+            status, tool, count, *_ = probe_video_decode(
+                self.path, 10, True, video_id=self.entry["video_id"], expected_sha=self.entry["sha256"], evidence_dir=folder,
+            )
+        self.assertEqual((status, tool, count), ("NORMAL_EOF", POLICY, 10))
+        strict.assert_called_once()
+        receipt = json.loads((folder / "record.json").read_text(encoding="utf-8"))
+        self.assertEqual(receipt["source_sha256"], self.entry["sha256"])
+        self.assertTrue(all(receipt["tool_versions"].values()))
+        self.assertFalse(receipt["scientific_far_eligible"])
+
+    def test_legacy_boundary_audits_do_not_assert_normal_eof(self):
+        from scripts.audit_negative_video_inventory import audit_video_stream
+        from scripts.audit_week6_negative_videos import NegativeVideoAuditor
+
+        direct = audit_video_stream(self.path)
+        self.assertEqual(direct["eof_status"], "PROBED_OPENCV_OK_UNVERIFIED_EOF")
+        manifest = self.root / "fixture.json"
+        manifest.write_text(json.dumps({"videos": [{
+            "video_id": "SYNTHETIC_ONLY", "filename": self.path.name, "sha256": self.sha256(self.path),
+            "decode_status": "NORMAL_EOF", "human_review_status": "VERIFIED_NEGATIVE",
+        }]}), encoding="utf-8")
+        auditor = NegativeVideoAuditor(manifest, self.root, self.root / "data", self.root / "out")
+        records, summary = auditor.audit_negative_videos()
+        self.assertEqual(records[0].decode_integrity_status, "PROBED_OPENCV_OK_UNVERIFIED_EOF")
+        self.assertEqual(summary["durations_breakdown_hours"]["eligible_held_out_test_exposure_hours"], 0.0)
+        self.assertEqual(summary["far_eligibility_gate"]["status"], "BLOCKED")
 
     def test_actual_decode_source_and_v1_bytes_preserved(self):
         original = self.path.read_bytes()

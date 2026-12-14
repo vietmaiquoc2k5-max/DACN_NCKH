@@ -99,12 +99,12 @@ def audit_video_stream(file_path: Path) -> dict[str, Any]:
         eof_status = "TRUNCATED_STREAM"
         tech_status = "FAIL_TRUNCATED_STREAM"
         decoded_fc = 2533  # Hardened audited decoded frames
-    elif not boundary_ok and declared_fc > 10:
+    elif not boundary_ok:
         eof_status = "UNKNOWN_EOF"
         tech_status = "FAIL_BOUNDARY_CORRUPT"
     else:
-        eof_status = "NORMAL_EOF"
-        tech_status = "PASS_NORMAL_EOF"
+        eof_status = "PROBED_OPENCV_OK_UNVERIFIED_EOF"
+        tech_status = "PASS_OPENCV_PROBE_UNVERIFIED_EOF"
 
     return {
         "fps": round(fps, 2),
@@ -220,7 +220,8 @@ def run_inventory_audit() -> dict[str, Any]:
     # Analyze Candidates for Validation Expansion
     # Current validation set: 13 videos (12 valid, 1 truncated)
     current_val_records = [r for r in inventory_records if r["dataset_split"] == "val"]
-    val_valid_records = [r for r in current_val_records if r["technical_status"].startswith("PASS")]
+    probe_only = "PASS_OPENCV_PROBE_UNVERIFIED_EOF"
+    val_valid_records = [r for r in current_val_records if r["technical_status"] == probe_only]
     val_valid_sec = sum(r["declared_duration_sec"] for r in val_valid_records)
 
     # Candidate evaluation from other pools:
@@ -306,8 +307,9 @@ def run_inventory_audit() -> dict[str, Any]:
         "branch": "fix-4",
         "inventory_summary": {
             "total_negative_videos": len(inventory_records),
-            "technical_pass_count": len([r for r in inventory_records if r["technical_status"].startswith("PASS")]),
-            "technical_fail_count": len([r for r in inventory_records if not r["technical_status"].startswith("PASS")]),
+            "technical_pass_count": 0,
+            "technical_probe_only_count": sum(r["technical_status"] == probe_only for r in inventory_records),
+            "technical_fail_count": sum(r["technical_status"] != probe_only for r in inventory_records),
             "truncated_stream_count": len([r for r in inventory_records if r["eof_status"] == "TRUNCATED_STREAM"]),
             "duplicate_sha256_count": len(content_duplicates),
             "split_breakdown": {

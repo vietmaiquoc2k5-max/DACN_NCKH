@@ -8,7 +8,7 @@ Scientific Integrity Hardened Integration Tests:
 5. Train split leakage detection and prevention
 6. Test split leakage detection and prevention
 7. Unresolved / held-out split handling
-8. Full stream sequential decode verifying exact frame counts and NORMAL_EOF (no seek substitution)
+8. Full stream sequential decode reports exact frame counts without claiming strict EOF.
 9. Full stream decode detecting TRUNCATED_STREAM on truncated streams
 10. Full stream decode detecting DECODE_ERROR on zero-byte/corrupted files
 11. Duration mismatch detection between declared and decoded streams
@@ -17,10 +17,12 @@ Scientific Integrity Hardened Integration Tests:
 14. Exclusion of missing/invalid review timestamp from FAR exposure
 15. Prevention of duplicate duration accumulation (no double-counting)
 16. Exposure below 18,000 seconds strictly enforces Gate BLOCKED
-17. Exposure reaches 18,000 seconds logic with 0 pending passes Gate
+17. Legacy candidate duration cannot authorize the Gate
 18. Gate remains BLOCKED when any prerequisite condition fails
 """
 from pathlib import Path
+from dataclasses import replace
+import json
 from typing import Any
 
 import cv2
@@ -149,7 +151,8 @@ class TestNegativeVideoIngestionPipeline:
 
         summary = pipeline.calculate_cohort_exposure_summary([rec1, rec2])
         # Only rec1 counted, rec2 rejected as duplicate
-        assert summary.far_eligible_duration_sec == rec1.declared_duration_sec
+        assert summary.human_reviewed_negative_duration_sec == rec1.declared_duration_sec
+        assert summary.far_eligible_duration_sec == 0
 
     def test_case_04_missing_provenance_flagged(self, pipeline, tmp_path: Path):
         """Test Case 4: Candidate video lacking provenance metadata is marked UNRESOLVED_PROVENANCE."""
@@ -245,7 +248,7 @@ class TestNegativeVideoIngestionPipeline:
         assert eligibility == SplitEligibility.UNRESOLVED_PROVENANCE
 
     def test_case_08_full_stream_decode_clean_normal_eof(self, pipeline, tmp_path: Path):
-        """Test Case 8: Sequential decode reads all frames sequentially and confirms NORMAL_EOF."""
+        """Test Case 8: Sequential OpenCV coverage cannot verify strict EOF."""
         vid_path = tmp_path / "clean_30.mp4"
         create_synthetic_mp4(vid_path, num_frames=30, fps=10.0)
 
@@ -254,8 +257,8 @@ class TestNegativeVideoIngestionPipeline:
         assert meta["declared_frame_count"] == 30
         assert meta["decoded_frame_count"] == 30
         assert meta["diff_frames"] == 0
-        assert meta["eof_status"] == EOFStatus.NORMAL_EOF.value
-        assert meta["technical_verdict"] == "PASS_NORMAL_EOF"
+        assert meta["eof_status"] == EOFStatus.OPENCV_EOF_UNVERIFIED.value
+        assert meta["technical_verdict"] == "PASS_OPENCV_PROBE_UNVERIFIED_EOF"
 
     def test_case_09_full_stream_decode_truncated_stream(self, pipeline, tmp_path: Path):
         """Test Case 9: Sequential decode detects TRUNCATED_STREAM on truncated video."""
@@ -376,7 +379,8 @@ class TestNegativeVideoIngestionPipeline:
         )
         records = [rec, rec]  # duplicated entry
         summary = pipeline.calculate_cohort_exposure_summary(records)
-        assert summary.far_eligible_duration_sec == 500.0  # Not 1000.0
+        assert summary.human_reviewed_negative_duration_sec == 500.0  # Not 1000.0
+        assert summary.far_eligible_duration_sec == 0
 
     def test_case_16_exposure_below_18000s_blocks_gate(self, pipeline):
         """Test Case 16: Exposure below 18,000s strictly enforces Gate BLOCKED."""
@@ -394,10 +398,12 @@ class TestNegativeVideoIngestionPipeline:
         summary = pipeline.calculate_cohort_exposure_summary([record])
         assert summary.gate_verdict == "BLOCKED"
         assert not summary.phase_3_eligible
-        assert summary.remaining_shortfall_sec == 13000.0
+        assert summary.far_eligible_duration_sec == 0.0
+        assert summary.remaining_shortfall_sec == 18000.0
 
-    def test_case_17_exposure_reaches_18000s_logic(self, pipeline):
-        """Test Case 17: When 18,000s verified negative is reached with 0 pending, Gate passes."""
+    @pytest.mark.parametrize("decision", ["VERIFIED_NO_FIRE_SMOKE", "PENDING_HUMAN_REVIEW", "HOLD", "UNCERTAIN"])
+    def test_case_17_exposure_reaches_18000s_logic(self, pipeline, tmp_path, decision):
+        """Declared duration and a single reviewer cannot supply signed coverage."""
         records = [
             VideoIngestionRecord(
                 video_id=f"VN_FULL_{i}", filename=f"v_{i}.mp4", relative_path=f"path/v_{i}.mp4",
@@ -407,16 +413,28 @@ class TestNegativeVideoIngestionPipeline:
                 eof_status="NORMAL_EOF", technical_verdict="PASS_NORMAL_EOF",
                 source_origin="Cam1", camera_id="C1", environmental_condition="Day",
                 split_eligibility="ELIGIBLE_FOR_VALIDATION", current_split="val",
-                duplicate_flag="UNIQUE", human_content_verdict="VERIFIED_NO_FIRE_SMOKE",
+                duplicate_flag="UNIQUE", human_content_verdict=decision,
                 reviewer_id="human_01", review_timestamp="2026-11-20T10:00:00Z", full_view_attestation=True
             )
             for i in range(5)  # 5 * 3600 = 18,000s
         ]
         summary = pipeline.calculate_cohort_exposure_summary(records)
-        assert summary.far_eligible_duration_sec >= 18000.0
-        assert summary.pending_review_duration_sec == 0.0
-        assert summary.gate_verdict == "PASSED"
-        assert summary.phase_3_eligible
+        assert summary.technical_valid_duration_sec == 18000
+        assert summary.human_reviewed_negative_duration_sec == (18000 if decision == "VERIFIED_NO_FIRE_SMOKE" else 0)
+        assert summary.far_eligible_duration_sec == 0
+        assert summary.pending_review_duration_sec == (18000 if decision == "PENDING_HUMAN_REVIEW" else 0)
+        assert summary.gate_verdict == "BLOCKED"
+        assert summary.phase_3_eligible is False
+        receipt = tmp_path / "diagnostic.json"
+        assert not receipt.exists()
+        pipeline.export_exposure_status_json(
+            replace(summary, gate_verdict="PASSED", phase_3_eligible=True, far_eligible_duration_sec=18000), receipt,
+        )
+        exported = json.loads(receipt.read_text(encoding="utf-8"))
+        assert exported["summary_scope"] == "LEGACY_DIAGNOSTIC"
+        assert exported["phase_3_eligible"] is False
+        assert exported["gate_verdict"] == "BLOCKED"
+        assert exported["far_eligible_duration_sec"] == 0
 
     def test_case_18_gate_remains_blocked_when_any_condition_fails(self, pipeline):
         """Test Case 18: If one video in cohort is PENDING, gate remains BLOCKED even with high duration."""

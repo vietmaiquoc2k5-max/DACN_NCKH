@@ -33,6 +33,26 @@ def test_passing_flags_are_insufficient_without_trusted_permit(tmp_path):
         require_phase3_authorization(gate, approved=True)
 
 
+def test_stale_legacy_eligibility_cannot_open_phase3(tmp_path):
+    gate = tmp_path / "legacy-summary.json"
+    gate.write_text(json.dumps({"gate_verdict": "PASSED", "phase_3_eligible": True, "far_eligible_duration_sec": 18000}))
+    with pytest.raises(PermissionError, match="VALIDATION_GATE_BLOCKED"):
+        require_phase3_authorization(gate, approved=True)
+
+
+@pytest.mark.parametrize("unverified_metadata", [
+    {"artifact_role": "wrong-role"}, {"source_commit": "wrong-commit"}, {"run_id": "wrong-run"},
+    {"config_sha256": "0" * 64}, {"checkpoint_sha256": "0" * 64}, {"signer": "unknown"},
+])
+def test_unverified_receipt_metadata_cannot_supply_authorization(tmp_path, unverified_metadata):
+    gate = tmp_path / "receipt.json"
+    gate.write_text(json.dumps({
+        "validation_gate_status": "PASSED", "phase_3_eligible": True, **unverified_metadata,
+    }))
+    with pytest.raises(PermissionError, match="PHASE3_TRUSTED_PERMIT_REQUIRED"):
+        require_phase3_authorization(gate, approved=True)
+
+
 def test_partially_reviewed_positive_events_remain_blocked(tmp_path):
     ground_truth = tmp_path / "synthetic-events.jsonl"
     ground_truth.write_text(json.dumps({"video_id": "POS_07", "verification_status": "cross_verified"}) + "\n")

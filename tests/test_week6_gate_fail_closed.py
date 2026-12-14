@@ -24,7 +24,7 @@ from test_validation_gate import EXPECTED_VAL_NEG_VIDEOS, ValidationGateAuditor
 @pytest.fixture
 def gate_env(tmp_path, monkeypatch):
     """Reuse the isolated legacy fixture with self-contained media inside tmp_path."""
-    env = legacy_tests.gate_env.__wrapped__(tmp_path)
+    env = legacy_tests.gate_env.__wrapped__(tmp_path, monkeypatch)
     repo_root = tmp_path / "isolated_repo"
     neg_dir = repo_root / "datasets" / "negative_videos"
     cfg_dir = repo_root / "configs"
@@ -97,7 +97,9 @@ def test_incomplete_negative_cohort_is_blocked(gate_env, verified_target):
     _write_rows(gate_env, rows)
 
     report = _auditor(gate_env).audit_negative_videos()
-    assert report["verified_count"] == verified_target
+    assert report["verified_count"] == 0
+    assert sum(item["technical_evidence_status"] == "STRICT_EOF_RECEIPT_NOT_BOUND"
+               and item["content_decision"] == "VERIFIED_NEGATIVE" for item in report["records"]) == verified_target
     assert report["status"] == "BLOCKED"
 
 
@@ -124,7 +126,8 @@ def test_legacy_reviews_never_create_admissible_exposure(gate_env):
     auditor = _auditor(gate_env)
     report = auditor.audit_negative_videos()
     exposure = auditor.audit_exposure_and_shortfall(report)
-    assert report["verified_count"] == 13
+    assert report["verified_count"] == 0
+    assert all(item["technical_evidence_status"] == "STRICT_EOF_RECEIPT_NOT_BOUND" for item in report["records"])
     assert report["status"] == "BLOCKED"
     assert report["verified_exposure_sec"] == 0
     assert exposure["admissible_exposure_sec"] == 0
@@ -139,6 +142,68 @@ def test_gate_remains_blocked_without_approved_protocol_bindings(gate_env):
     assert "APPROVED_TRUST_ROOT_AND_REVIEW_SIGNATURE_POLICY_NOT_INTEGRATED" in result["active_blockers"]
     assert "PHYSICAL_DATASET_SPLIT_AND_CHECKPOINT_LINEAGE_NOT_VERIFIED" in result["active_blockers"]
     assert "POSITIVE_SIGNED_REVIEW_ATTESTATIONS_NOT_VERIFIED" in result["active_blockers"]
+
+
+def test_reported_coverage_cannot_supply_scientific_exposure(gate_env):
+    exposure = _auditor(gate_env).audit_exposure_and_shortfall({
+        "status": "PASSED", "verified_exposure_sec": 18000.0,
+    })
+    assert exposure["status"] == "BLOCKED"
+    assert exposure["admissible_exposure_sec"] == 0.0
+    assert exposure["shortfall_sec"] == 18000.0
+    assert exposure["meets_5h_criterion"] is False
+
+
+@pytest.mark.parametrize("verdict", ["PASS", "PASS_OPENCV_PROBE_UNVERIFIED_EOF"])
+def test_legacy_reconciliation_cannot_promote_unsigned_rows(gate_env, verdict):
+    from scripts.validate_week6_validation_reviews import validate_negative_review_manifest
+
+    rows = _read_rows(gate_env)
+    for row in rows:
+        _verify(row)
+        row["technical_verdict"] = verdict
+        row["duration_seconds"] = "18000"
+    _write_rows(gate_env, rows)
+    report = validate_negative_review_manifest(gate_env["neg_manifest"], gate_env["split_manifest"])
+    assert report["far_gate_status"] == "BLOCKED"
+    assert report["verified_negative_count"] == 0
+    assert report["verified_exposure_hours"] == 0.0
+    assert all(not item["far_admissible"] for item in report["records"])
+    assert all("TRUST_VERIFIER_NOT_PROVISIONED" in item["notes"] for item in report["records"])
+
+
+@pytest.mark.parametrize(("status", "verdict", "reason"), [
+    ("NORMAL_EOF", "PASS", "TRUST_VERIFIER_NOT_PROVISIONED"),
+    ("NORMAL_EOF", "FAIL", "INVALID_STATUS_VERDICT_COMBINATION"),
+    ("NORMAL_EOF", "PASS_OPENCV_PROBE_UNVERIFIED_EOF", "INVALID_STATUS_VERDICT_COMBINATION"),
+    ("NORMAL_EOF", "UNKNOWN_VERDICT", "INVALID_STATUS_VERDICT_COMBINATION"),
+    ("PROBED_OPENCV_OK_UNVERIFIED_EOF", "PASS", "INVALID_STATUS_VERDICT_COMBINATION"),
+    ("PROBED_OPENCV_OK_UNVERIFIED_EOF", "PASS_OPENCV_PROBE_UNVERIFIED_EOF", "PROBE_OK_EOF_UNVERIFIED"),
+    ("UNKNOWN_EOF", "PASS", "FAIL_STATUS_UNKNOWN_EOF"),
+    ("TRUNCATED_STREAM", "PASS", "FAIL_STATUS_TRUNCATED_STREAM"),
+    ("DECODE_ERROR", "PASS", "FAIL_STATUS_DECODE_ERROR"),
+    ("UNKNOWN_STATUS", "PASS", "INVALID_STATUS_VERDICT_COMBINATION"),
+    ("NORMAL_EOF", "PASS_RANDOM_TOKEN", "INVALID_STATUS_VERDICT_COMBINATION"),
+])
+def test_exact_decode_pairs_fail_closed_even_with_verified_media_bytes(gate_env, status, verdict, reason):
+    rows = _read_rows(gate_env)
+    row = rows[0]
+    _verify(row)
+    row.update(decode_status=status, technical_verdict=verdict)
+    _write_rows(gate_env, rows)
+
+    report = _auditor(gate_env).audit_negative_videos()
+    assert report["status"] == "BLOCKED"
+    assert report["verified_count"] == report["verified_exposure_sec"] == 0
+    if status == "UNKNOWN_STATUS":
+        assert not report["records"]
+        assert report["input_errors"][0]["code"] == "CSV_INVALID_ENUM"
+        assert report["input_errors"][0]["field"] == "decode_status"
+    else:
+        record = next(item for item in report["records"] if item["video_id"] == row["video_id"])
+        assert record["sha_verification_status"] == "HASH_MATCH"
+        assert record["technical_evidence_status"] == reason
+        assert record["admissible_far"] is False
 
 
 def test_missing_reviewer_signature_blocks_negative_admissibility(gate_env):

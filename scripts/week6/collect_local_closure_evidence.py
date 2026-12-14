@@ -170,10 +170,14 @@ def read_drafts(out: Path, *, include_intervals: bool = False) -> None:
     from ground_truth_studio.config import Settings
 
     db_path = Settings.load().private / "ground_truth_studio.sqlite3"
+    write_json(out / "drafts.json", snapshot_drafts(db_path, include_intervals=include_intervals))
+
+
+def snapshot_drafts(db_path: Path, *, include_intervals: bool = False) -> dict:
+    """Read the authoritative heads from a stable database without creating output."""
     sidecars = [Path(str(db_path) + suffix) for suffix in ("-wal", "-shm", "-journal")]
     if not db_path.is_file() or any(p.exists() for p in sidecars):
-        write_json(out / "drafts.json", {"status": "BLOCKED_MISSING_DB_OR_ACTIVE_SIDECAR"})
-        return
+        return {"status": "BLOCKED_MISSING_DB_OR_ACTIVE_SIDECAR"}
     before = sha(db_path)
     ids = sorted(NEGATIVE | PAIRS.keys())
     args = ",".join("?" for _ in ids)
@@ -182,7 +186,16 @@ def read_drafts(out: Path, *, include_intervals: bool = False) -> None:
     try:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA query_only=ON")
-        for row in db.execute(f"SELECT * FROM review_sessions WHERE video_id IN ({args}) ORDER BY video_id, slot, revision", ids):
+        heads = db.execute(f"""
+            SELECT h.video_id AS head_video_id, h.slot AS head_slot, r.*
+            FROM review_heads h
+            LEFT JOIN review_sessions r ON r.id = h.review_id
+            WHERE h.video_id IN ({args})
+            ORDER BY h.video_id, h.slot
+        """, ids)
+        for row in heads:
+            if row["head_video_id"] != row["video_id"] or row["head_slot"] != row["slot"]:
+                return {"status": "BLOCKED_INVALID_REVIEW_HEAD"}
             payload = json.loads(row["payload"])
             audit = db.execute("SELECT data, created_at FROM audit_log WHERE ref=? AND action='SAVE_DRAFT' AND actor=? ORDER BY id DESC",
                                (row["id"], row["user_id"]))
@@ -205,9 +218,8 @@ def read_drafts(out: Path, *, include_intervals: bool = False) -> None:
     finally:
         db.close()
     unchanged = before == sha(db_path) and not any(p.exists() for p in sidecars)
-    write_json(out / "drafts.json", {"status": "READ_ONLY_SNAPSHOT" if unchanged else "BLOCKED_SNAPSHOT_CHANGED",
-                                   "database_unchanged": unchanged, "total_changes": changes,
-                                   "records": results if unchanged else []})
+    return {"status": "READ_ONLY_SNAPSHOT" if unchanged else "BLOCKED_SNAPSHOT_CHANGED",
+            "database_unchanged": unchanged, "total_changes": changes, "records": results if unchanged else []}
 
 
 def inventory_dfire(out: Path) -> None:
