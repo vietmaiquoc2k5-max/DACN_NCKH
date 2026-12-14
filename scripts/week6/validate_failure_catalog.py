@@ -10,6 +10,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import re
 import sys
 from collections import Counter
@@ -26,6 +27,7 @@ BANNED_REVIEWER_IDS = {
 }
 
 APPROVED_DECISIONS = {"FP", "FN", "TP", "AMBIGUOUS"}
+ARCHIVED_DECISION_ALIASES = {"CONFIRMED_FP": "FP", "INCONCLUSIVE": "AMBIGUOUS"}
 
 APPROVED_TAXONOMY = {
     "SMOKE_CONFUSION",
@@ -43,6 +45,22 @@ APPROVED_TAXONOMY = {
     "TRACKING",
     "TEMPORAL_VERIFIER",
     "OTHER_DOCUMENTED",
+}
+
+# Preserve the SOP's detailed causes when comparing the two reviews. Group
+# them only for reporting once the cause has been agreed or adjudicated.
+ARCHIVED_CAUSE_GROUPS = {
+    "VEHICLE_LIGHT": "LIGHTING",
+    "LED_DISPLAY": "LIGHTING",
+    "SUNSET_OR_SUNRISE": "LIGHTING",
+    "DUST_OR_HAZE": "FOG_STEAM_DUST",
+    "STEAM": "FOG_STEAM_DUST",
+    "CLOUD_OR_FOG": "FOG_STEAM_DUST",
+    "BRIGHT_OBJECT": "BRIGHT_OBJECT",
+    "CAMERA_ARTIFACT": "CAMERA_ARTIFACT",
+    "TRUE_FIRE_OR_SMOKE": "TRUE_FIRE_OR_SMOKE",
+    "UNKNOWN": "OTHER_DOCUMENTED",
+    "OTHER": "OTHER_DOCUMENTED",
 }
 
 TRUTHY_ATTESTATIONS = {"true", "yes", "1"}
@@ -98,6 +116,17 @@ def _is_valid_human_reviewer(reviewer_id: str) -> bool:
     if any(tok in norm for tok in ("agent", "bot", "gpt", "claude", "gemini", "codex", "auto_")):
         return False
     return len(norm) >= 3
+
+
+def _normalize_decision(raw: str | None) -> str:
+    decision = (raw or "").strip().upper()
+    return ARCHIVED_DECISION_ALIASES.get(decision, decision)
+
+
+def _valid_cause(cause: str, notes: str | None) -> bool:
+    if cause in {"UNKNOWN", "OTHER"}:
+        return bool((notes or "").strip())
+    return cause in APPROVED_TAXONOMY or cause in ARCHIVED_CAUSE_GROUPS
 
 
 def validate_failure_catalog_manifest(
@@ -200,8 +229,8 @@ def validate_failure_catalog_manifest(
 
         try:
             pts = float((row.get("pts_seconds") or "").strip())
-            if pts < 0:
-                raise ValueError("negative")
+            if not math.isfinite(pts) or pts < 0:
+                raise ValueError("invalid PTS")
             if vid in neg_by_id:
                 dur = neg_by_id[vid].get("duration_seconds")
                 if dur is not None and float(dur) > 0 and pts > float(dur):
@@ -243,8 +272,8 @@ def validate_failure_catalog_manifest(
         # Anti-self-promotion checks for any row claiming VERIFIED
         r1 = (row.get("reviewer_1_id") or "").strip()
         r2 = (row.get("reviewer_2_id") or "").strip()
-        d1 = (row.get("reviewer_1_decision") or "").strip().upper()
-        d2 = (row.get("reviewer_2_decision") or "").strip().upper()
+        d1 = _normalize_decision(row.get("reviewer_1_decision"))
+        d2 = _normalize_decision(row.get("reviewer_2_decision"))
         c1 = (row.get("reviewer_1_cause") or "").strip().upper()
         c2 = (row.get("reviewer_2_cause") or "").strip().upper()
         t1 = (row.get("reviewer_1_timestamp_utc") or "").strip()
@@ -261,7 +290,7 @@ def validate_failure_catalog_manifest(
             row_errors.append("duplicate_reviewer_1_and_2")
         if d1 not in APPROVED_DECISIONS or d2 not in APPROVED_DECISIONS:
             row_errors.append(f"invalid_decision:{d1}/{d2}")
-        if c1 not in APPROVED_TAXONOMY or c2 not in APPROVED_TAXONOMY:
+        if not _valid_cause(c1, row.get("reviewer_1_notes")) or not _valid_cause(c2, row.get("reviewer_2_notes")):
             row_errors.append(f"invalid_taxonomy:{c1}/{c2}")
         if not _valid_iso_with_tz(t1) or not _valid_iso_with_tz(t2):
             row_errors.append("missing_or_naive_timestamp")
@@ -269,9 +298,11 @@ def validate_failure_catalog_manifest(
             row_errors.append("missing_full_video_attestation")
 
         final_decision = d1
-        if d1 != d2:
+        final_cause = c1
+        if d1 != d2 or c1 != c2:
             adj_id = (row.get("adjudicator_id") or "").strip()
-            adj_dec = (row.get("adjudicated_decision") or "").strip().upper()
+            adj_dec = _normalize_decision(row.get("adjudicated_decision"))
+            adj_cause = (row.get("adjudicated_cause") or "").strip().upper()
             adj_ts = (row.get("adjudicated_timestamp_utc") or "").strip()
             if (
                 not _is_valid_human_reviewer(adj_id)
@@ -282,6 +313,11 @@ def validate_failure_catalog_manifest(
                 row_errors.append("unresolved_disagreement_requires_independent_adjudicator")
             else:
                 final_decision = adj_dec
+            if c1 != c2 or adj_cause:
+                if _valid_cause(adj_cause, row.get("adjudication_notes")):
+                    final_cause = adj_cause
+                else:
+                    row_errors.append("missing_or_invalid_adjudicated_cause")
 
         if row_errors:
             violations.append({
@@ -292,7 +328,7 @@ def validate_failure_catalog_manifest(
         else:
             verified_count += 1
             decision_counts[final_decision] += 1
-            taxonomy_counts[c1] += 1
+            taxonomy_counts[ARCHIVED_CAUSE_GROUPS.get(final_cause, final_cause)] += 1
 
     if len(checkpoint_shas) > 1:
         violations.append({

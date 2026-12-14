@@ -60,6 +60,16 @@ def _sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def find_b2_checkpoints(root: Path) -> list[Path]:
+    # The B2 trainer writes this .pt path. Keep supporting historical .pth files.
+    candidates = [
+        root / "models/mobilenetv3_b2.pt",
+        *root.rglob("baseline_b2*.pth"),
+        *root.rglob("mobilenet*.pth"),
+    ]
+    return sorted(path for path in candidates if path.is_file())
+
+
 def _git_sha() -> str:
     r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
     return r.stdout.strip() if r.returncode == 0 else "UNKNOWN"
@@ -316,7 +326,7 @@ def main(argv: list[str] | None = None) -> int:
     ]
 
     b1_result = evaluate_baseline_b1_raw(ROOT / str(data_cfg.get("path", "datasets/dfire")), split="test", max_images=args.b1_max_images)
-    b2_candidates = list(ROOT.glob("**/baseline_b2*.pth")) + list(ROOT.glob("**/mobilenet*.pth"))
+    b2_candidates = find_b2_checkpoints(ROOT)
     b2_result = {
         "model": "baseline_b2_mobilenetv3_small",
         "task_type": "frame_level_multilabel_classification",

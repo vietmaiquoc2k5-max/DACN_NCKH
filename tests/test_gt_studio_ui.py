@@ -39,16 +39,7 @@ class TestStudioUI(StudioCase):
             audit_count = db.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0]
         return drafts, heads, audit_count
 
-    @contextmanager
-    def read_only_editor(self):
-        connection = self.repository.connection
-
-        @contextmanager
-        def query_only_connection():
-            with connection() as db:
-                db.execute("PRAGMA query_only=ON")
-                yield db
-
+    def fixture_editor(self):
         app = AppTest.from_string(
             "import streamlit as st\n"
             "from ground_truth_studio.app import review_page\n"
@@ -60,6 +51,19 @@ class TestStudioUI(StudioCase):
         app.session_state["fixture_videos"] = self.videos
         app.session_state["fixture_token"] = self.tokens["second"]
         app.session_state["fixture_kind"] = "negative"
+        return app
+
+    @contextmanager
+    def read_only_editor(self):
+        connection = self.repository.connection
+
+        @contextmanager
+        def query_only_connection():
+            with connection() as db:
+                db.execute("PRAGMA query_only=ON")
+                yield db
+
+        app = self.fixture_editor()
         before = self.draft_snapshot()
         with patch.object(self.repository, "connection", query_only_connection):
             yield app
@@ -139,6 +143,49 @@ class TestStudioUI(StudioCase):
             self.open_draft(app)
             self.assertTrue(any("Revision 3" in caption.value for caption in app.caption))
             self.assertEqual(app.session_state["editing_payload"], dict(draft["payload"], attest_independent=False))
+
+    def test_stale_editor_cannot_overwrite_newer_draft(self):
+        draft = self.draft_fixture()
+        app = self.fixture_editor().run()
+        self.open_draft(app)
+        app.text_area[0].set_value("older unsaved note").run()
+        latest = self.repository.save(
+            self.tokens["second"], draft["id"], draft["revision"],
+            dict(draft["payload"], notes="newer saved note"), None,
+        )
+        before = self.draft_snapshot()
+
+        next(button for button in app.button if button.label == "Save Draft").click().run()
+
+        self.assertFalse(app.exception)
+        self.assertEqual(self.draft_snapshot(), before)
+        self.assertEqual(app.session_state["editing_payload"]["notes"], "older unsaved note")
+        next(button for button in app.button if button.label == "Nạp lại draft đã lưu").click().run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.text_area[0].value, "newer saved note")
+        self.assertEqual(app.session_state["editing_revision"], latest["revision"])
+        self.assertEqual(self.draft_snapshot(), before)
+
+    def test_save_keeps_its_revision_if_readback_sees_another_writer(self):
+        draft = self.draft_fixture()
+        app = self.fixture_editor().run()
+        self.open_draft(app)
+        app.text_area[0].set_value("note saved by editor").run()
+        original_save = self.annotations.save
+
+        def save_with_later_readback(token, review_id, revision, payload):
+            saved = original_save(token, review_id, revision, payload)
+            return self.repository.save(
+                token, review_id, saved["revision"], dict(payload, notes="later writer"), saved["source"],
+            )
+
+        with patch("ground_truth_studio.app.AnnotationService.save", side_effect=save_with_later_readback):
+            next(button for button in app.button if button.label == "Save Draft").click().run()
+
+        self.assertFalse(app.exception)
+        self.assertEqual(app.session_state["editing_revision"], draft["revision"] + 1)
+        self.assertEqual(app.session_state["editing_payload"]["notes"], "note saved by editor")
+        self.assertTrue(any(button.label == "Nạp lại draft đã lưu" for button in app.button))
 
     def test_login_frame_seek_mark_and_save_draft(self):
         config = self.private / "ui_test_settings.json"

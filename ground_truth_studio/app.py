@@ -139,6 +139,7 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
         st.session_state.pop("active_review", None)
         st.session_state.pop("editing_review", None)
         st.session_state.pop("editing_payload", None)
+        st.session_state.pop("editing_revision", None)
         st.error(str(error))
         return
     if review["video_id"] != selected:
@@ -186,7 +187,20 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
     if st.session_state.get("editing_review") != review["id"] or "editing_payload" not in st.session_state:
         st.session_state["editing_payload"] = copy.deepcopy(review["payload"])
         st.session_state["editing_review"] = review["id"]
+        st.session_state["editing_revision"] = review["revision"]
     payload = st.session_state["editing_payload"]
+    editing_revision = st.session_state.get("editing_revision")
+    stale_draft = editing_revision != review["revision"]
+    if stale_draft:
+        st.warning("Phiên khác đã lưu draft mới. Hãy sao lưu nội dung đang chỉnh sửa trước khi nạp lại draft đã lưu.")
+        if st.button("Nạp lại draft đã lưu"):
+            for prefix in ("evidence_", "notes_", "attest_", "independent_"):
+                st.session_state.pop(prefix + review["id"], None)
+            for suffix in ("mark_start", "mark_end"):
+                st.session_state.pop(review["id"] + suffix, None)
+            st.session_state.pop("edit_event", None)
+            st.session_state.pop("editing_payload", None)
+            st.rerun()
     left, right = st.columns([1.8, 1])
     with left:
         clock_key = "media_" + review["id"]
@@ -274,17 +288,21 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
         payload["notes"] = st.text_area("Ghi chú của ngài", value=payload.get("notes", ""), key="notes_" + review["id"])
         payload["attest_full_view"] = st.checkbox("Tôi đã xem toàn bộ nguồn gốc và chịu trách nhiệm cho review này", value=payload.get("attest_full_view", False), key="attest_" + review["id"])
         payload["attest_independent"] = st.checkbox("Tôi đánh giá lượt này độc lập, không xem nhãn chung/nhãn người kia/detector", value=payload.get("attest_independent", False), key="independent_" + review["id"])
+        if stale_draft:
+            return
         service = AnnotationService(repository, videos)
         save, submit = st.columns(2)
         if save.button("Save Draft", type="primary"):
-            service.save(token, review["id"], review["revision"], payload)
+            service.save(token, review["id"], editing_revision, payload)
+            # The repository read-back can already see a subsequent writer.
+            st.session_state["editing_revision"] = editing_revision + 1
             st.success("Đã lưu bền vững bản nháp")
             st.rerun()
         if submit.button("Submit Review"):
-            service.save(token, review["id"], review["revision"], payload, submit=True)
+            service.save(token, review["id"], editing_revision, payload, submit=True)
             st.rerun()
         if st.button("Nạp bản CSV của chính tài khoản này thành draft"):
-            service.import_own_csv_draft(token, review["id"], review["revision"])
+            service.import_own_csv_draft(token, review["id"], editing_revision)
             st.session_state.pop("editing_review", None)
             st.rerun()
 
