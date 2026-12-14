@@ -166,7 +166,7 @@ def examine_video(row: dict, root_out: Path, reuse: Path | None) -> dict:
     return result
 
 
-def read_drafts(out: Path) -> None:
+def read_drafts(out: Path, *, include_intervals: bool = False) -> None:
     from ground_truth_studio.config import Settings
 
     db_path = Settings.load().private / "ground_truth_studio.sqlite3"
@@ -197,6 +197,10 @@ def read_drafts(out: Path) -> None:
                             "attest_independent": payload.get("attest_independent"), "payload_sha256": payload_sha,
                             "save_draft_time": last["created_at"] if last else None,
                             "matches_save_audit": bool(last and json.loads(last["data"]).get("payload_sha256") == payload_sha)})
+            if include_intervals:
+                results[-1].update(events=payload.get("events", []),
+                                   uncertain_intervals=payload.get("uncertain_intervals", []),
+                                   evidence_ref=payload.get("evidence_ref", ""))
         changes = db.total_changes
     finally:
         db.close()
