@@ -26,10 +26,10 @@ def test_approval_alone_cannot_open_a_blocked_gate(tmp_path):
         require_phase3_authorization(gate, approved=True)
 
 
-def test_passing_flags_are_insufficient_without_provenance(tmp_path):
+def test_passing_flags_are_insufficient_without_trusted_permit(tmp_path):
     gate = tmp_path / "receipt.json"
     gate.write_text(json.dumps({"validation_gate_status": "PASSED", "phase_3_eligible": True}))
-    with pytest.raises(PermissionError, match="VALIDATION_GATE_PROVENANCE_REQUIRED"):
+    with pytest.raises(PermissionError, match="PHASE3_TRUSTED_PERMIT_REQUIRED"):
         require_phase3_authorization(gate, approved=True)
 
 
@@ -40,7 +40,7 @@ def test_partially_reviewed_positive_events_remain_blocked(tmp_path):
     assert check_validation_gt_status(tmp_path / "missing.jsonl")["is_blocked"]
 
 
-def test_gate_receipt_cannot_be_reused_after_evidence_changes(tmp_path):
+def test_matching_artifact_hashes_cannot_authorize_unsigned_receipt(tmp_path):
     names = (
         "events.jsonl", "split_manifest.csv", "validation_gt_review_worksheet.csv",
         "validation_negative_review_manifest.csv", "far_exposure_reconciliation.json",
@@ -61,10 +61,34 @@ def test_gate_receipt_cannot_be_reused_after_evidence_changes(tmp_path):
         "phase_3_eligible": True,
         "provenance_gate": {"status": "VALID", "artifacts": entries},
     }), encoding="utf-8")
-    require_phase3_authorization(receipt, approved=True)
-    (tmp_path / "events.jsonl").write_bytes(b"changed synthetic fixture")
-    with pytest.raises(PermissionError, match="VALIDATION_GATE_STALE"):
+    with pytest.raises(PermissionError, match="PHASE3_TRUSTED_PERMIT_REQUIRED"):
         require_phase3_authorization(receipt, approved=True)
+
+
+@pytest.mark.parametrize("content", ["not-json", "[]"])
+def test_malformed_gate_receipt_is_blocked(tmp_path, content):
+    receipt = tmp_path / "receipt.json"
+    receipt.write_text(content, encoding="utf-8")
+    with pytest.raises(PermissionError, match="VALIDATION_GATE_INVALID_RECEIPT"):
+        require_phase3_authorization(receipt, approved=True)
+
+
+def test_receipt_supplied_authority_cannot_enable_runner(tmp_path, monkeypatch):
+    def unexpected_read(*_):
+        pytest.fail("An unauthenticated receipt must not trigger artifact hashing")
+
+    monkeypatch.setattr(ablation, "sha256_file", unexpected_read)
+    receipt = tmp_path / "receipt.json"
+    receipt.write_text(json.dumps({
+        "validation_gate_status": "PASSED", "phase_3_eligible": True,
+        "signature": "claimed-signature", "trust_root": "claimed-root",
+        "provenance_gate": {"status": "VALID", "artifacts": [{"path": "some-local-file"}]},
+    }), encoding="utf-8")
+    output = tmp_path / "results"
+    with pytest.raises(PermissionError, match="PHASE3_TRUSTED_PERMIT_REQUIRED"):
+        run_ablation_sweep(*([tmp_path / "missing"] * 4), output,
+                           gate_result_path=receipt, phase3_approved=True)
+    assert not output.exists()
 
 
 def test_image_runner_rejects_event_axes_after_authorization(tmp_path, monkeypatch):

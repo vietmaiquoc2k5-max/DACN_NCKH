@@ -45,25 +45,21 @@ def check_split_protection(split: str) -> None:
 
 
 def require_phase3_authorization(gate_path: Path | None, approved: bool) -> None:
-    """Require an explicit execution decision and a current passing gate receipt."""
+    """Reject Phase 3 execution until a trusted permit verifier is provisioned."""
     if not approved or gate_path is None:
         raise PermissionError("PHASE3_APPROVAL_REQUIRED: explicit approval and a gate receipt are required")
-    receipt = json.loads(gate_path.read_text(encoding="utf-8"))
+    try:
+        receipt = json.loads(gate_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise PermissionError("VALIDATION_GATE_INVALID_RECEIPT") from error
+    if not isinstance(receipt, dict):
+        raise PermissionError("VALIDATION_GATE_INVALID_RECEIPT")
     if receipt.get("validation_gate_status") != "PASSED" or receipt.get("phase_3_eligible") is not True:
         raise PermissionError("VALIDATION_GATE_BLOCKED: a passing gate receipt is required")
 
-    provenance = receipt.get("provenance_gate", {})
-    required = {
-        "events.jsonl", "split_manifest.csv", "validation_gt_review_worksheet.csv",
-        "validation_negative_review_manifest.csv", "far_exposure_reconciliation.json",
-    }
-    artifacts = provenance.get("artifacts", [])
-    if provenance.get("status") != "VALID" or {item.get("artifact") for item in artifacts} != required:
-        raise PermissionError("VALIDATION_GATE_PROVENANCE_REQUIRED")
-    for item in artifacts:
-        path = Path(item["path"])
-        if not path.is_file() or sha256_file(path) != item.get("sha256"):
-            raise PermissionError(f"VALIDATION_GATE_STALE: {item['artifact']}")
+    # The legacy Gate format carries no authenticated permit. Receipt fields
+    # cannot provision a trust root or authorize reads of its artifact paths.
+    raise PermissionError("PHASE3_TRUSTED_PERMIT_REQUIRED: approved trust and run-input verification are not provisioned")
 
 
 def check_validation_gt_status(gt_path: Path) -> dict[str, Any]:
