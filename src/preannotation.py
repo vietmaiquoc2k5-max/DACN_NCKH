@@ -75,7 +75,7 @@ def match_frames(first: list[dict[str, Any]], second: list[dict[str, Any]]) -> l
     pairs: dict[tuple[int, int], dict[str, Any]] = {}
     for ai, bi in zip(*np.where(distances <= 6)):
         i, av = a[ai]; j, bv = b[bi]
-        dh = (int(av['dhash'], 16) ^ int(bv['dhash'], 16)).bit_count()
+        dh = bin(int(av['dhash'], 16) ^ int(bv['dhash'], 16)).count('1')
         if dh > 8:
             continue
         color = sum(min(x, y) for x, y in zip(first[i]['color_hist'], second[j]['color_hist']))

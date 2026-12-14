@@ -3,6 +3,8 @@
 This module does not select an active cohort or issue a Validation Gate receipt.
 Intervals are half-open integer milliseconds on documented source clocks.
 """
+from __future__ import annotations
+
 import hashlib
 import json
 import re

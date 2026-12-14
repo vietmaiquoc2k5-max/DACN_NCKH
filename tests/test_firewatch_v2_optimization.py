@@ -1,5 +1,7 @@
 """Portable unit, parity, multi-client, telemetry, and temporal tests for FireWatch V2.1."""
 
+from __future__ import annotations
+
 import os
 from pathlib import Path
 import sys

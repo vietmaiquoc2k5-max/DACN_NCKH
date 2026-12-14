@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import math
+from itertools import zip_longest
 from pathlib import Path
 import re
 import shutil
@@ -57,8 +58,20 @@ def validation_inventory_sha256(frames: list[dict[str, Any]]) -> str:
 
 def digest(path: Path) -> str:
     """Return a file digest without modifying its contents."""
+    hasher = hashlib.sha256()
     with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            hasher.update(block)
+    return hasher.hexdigest()
+
+
+def strict_zip(*iterables):
+    """Pair streaming results without silently dropping unmatched items on Python 3.9."""
+    missing = object()
+    for items in zip_longest(*iterables, fillvalue=missing):
+        if any(item is missing for item in items):
+            raise ValueError("iterables have different lengths")
+        yield items
 
 
 def locked_file(root: Path, path: str, expected: str) -> Path:
@@ -213,12 +226,12 @@ def review_queue(
     paths = sorted((root / "images" / "val").iterdir())
     outputs = model.predict([str(p) for p in paths], stream=True, imgsz=imgsz, device=device,
                             batch=1, conf=RUNTIME_CONF, iou=NMS_IOU, max_det=25, verbose=False)
-    for path, row, result in zip(paths, rows, outputs, strict=True):
+    for path, row, result in strict_zip(paths, rows, outputs):
         if Path(result.path).name != path.name:
             raise ValueError("prediction output order does not match the manifest")
         boxes = result.boxes
         candidates = sorted(
-            zip(boxes.cls.tolist(), boxes.conf.tolist(), boxes.xywhn.tolist(), strict=True),
+            strict_zip(boxes.cls.tolist(), boxes.conf.tolist(), boxes.xywhn.tolist()),
             key=lambda prediction: -prediction[1],
         )
         unmatched = set(range(len(row["boxes"])))

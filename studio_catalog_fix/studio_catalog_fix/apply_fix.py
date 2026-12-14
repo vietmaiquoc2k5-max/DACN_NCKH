@@ -28,7 +28,8 @@ def apply(repo: Path) -> None:
         raise RuntimeError('BLOCKED_BACKUP_CONFLICT: backup exists with different bytes')
     if not backup.exists():
         shutil.copy2(path, backup)
-    path.write_text(new_content, encoding='utf-8', newline='')
+    with path.open('w', encoding='utf-8', newline='') as stream:
+        stream.write(new_content)
     print(f'PATCH_APPLIED: {path}')
     print('This changes UI only; the manifest, database and video files were not modified.')
 

@@ -56,7 +56,9 @@ def main() -> None:
             for b in frames['VN_POS_08']:
                 tested+=1
                 if a['pixels_sha256']==b['pixels_sha256']:exact.append([a['index'],b['index']])
-                p,q=a['fingerprint'],b['fingerprint'];ph=(int(p['phash'],16)^int(q['phash'],16)).bit_count();dh=(int(p['dhash'],16)^int(q['dhash'],16)).bit_count()
+                p,q=a['fingerprint'],b['fingerprint']
+                ph=bin(int(p['phash'],16)^int(q['phash'],16)).count('1')
+                dh=bin(int(p['dhash'],16)^int(q['dhash'],16)).count('1')
                 if min(p['std'],q['std'])>=10 and ph<=6 and dh<=8:near.append([a['index'],b['index'],ph,dh])
                 if a['descriptors'] is None or b['descriptors'] is None or len(b['descriptors'])<2:continue
                 good=[pair[0] for pair in matcher.knnMatch(a['descriptors'],b['descriptors'],k=2) if len(pair)==2 and pair[0].distance<.75*pair[1].distance]

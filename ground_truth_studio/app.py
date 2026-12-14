@@ -311,6 +311,13 @@ def adjudication_page(repository: ReviewRepository, videos: VideoService, token:
         st.success("Đã lưu quyết định và provenance; không thay snapshot frozen")
 
 
+def logout_session(repository: ReviewRepository, videos: VideoService, token: str) -> None:
+    """Clear reviewer state before rendering the next page's widgets."""
+    repository.logout(token)
+    videos.close()
+    st.session_state.clear()
+
+
 def main() -> None:
     st.set_page_config(page_title="Ground Truth Review Studio", page_icon="◉", layout="wide", initial_sidebar_state="expanded")
     st.markdown("""<style>.stApp{background:#0b121a;color:#dbe7ef}section[data-testid=stSidebar]{background:#111f2a}h1,h2,h3,p,label{color:inherit!important}input,textarea,[data-baseweb=select]>div{background:#182a35!important;color:#e5f1ee!important}div[data-testid=stMetric]{border:1px solid #26423d;border-radius:12px;padding:16px;background:#10231f}button[kind=primary]{background:#207a5b}header[data-testid=stHeader]{background:#0b121a}div[data-testid=stForm]{border-color:#284039}</style>""", unsafe_allow_html=True)
@@ -349,11 +356,7 @@ def main() -> None:
         if actor["role"] in {"adjudicator", "admin"}:
             pages += ["Export Report"]
         page = st.radio("Điều hướng", pages)
-        if st.button("Đăng xuất"):
-            repository.logout(token)
-            videos.close()
-            st.session_state.clear()
-            st.rerun()
+        st.button("Đăng xuất", on_click=logout_session, args=(repository, videos, token))
     if page == "Overview":
         overview(repository)
     elif page == "BBox QA":

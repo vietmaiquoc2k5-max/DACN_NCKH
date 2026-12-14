@@ -36,7 +36,10 @@ class TestStudioUI(StudioCase):
             try:
                 self.assertFalse(app.exception)
                 self.assertFalse(app.error)
-                self.assertEqual(len(app.get("image")), 1)
+                # Streamlit 1.50 serializes st.image as an ImageList named "imgs".
+                images = app.get("imgs")
+                self.assertEqual(len(images), 1)
+                self.assertTrue(images[0].proto.imgs[0].url)
                 next(button for button in app.button if button.label == "Next Frame →").click().run()
                 self.assertEqual(app.number_input[0].value, 1)
                 next(button for button in app.button if button.label == "Mark Start").click().run()

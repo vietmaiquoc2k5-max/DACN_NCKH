@@ -277,7 +277,8 @@ class GpuMicroBatchScheduler:
             actual_size = max((res.batch_size or 0 for res in results), default=0)
             if actual_size:
                 self._batch_sizes[actual_size] += 1
-            for packet, result in zip(batch, results, strict=True):
+            # Result cardinality was validated above, including error outcomes.
+            for packet, result in zip(batch, results):
                 if packet.result is not None:
                     continue
                 if finished >= packet.deadline:
@@ -1019,7 +1020,8 @@ class SharedFireSmokeDetector:
             self.last_infer_ms = per_frame_ms
             if len(results) != len(indices) or any(result is None for result in results):
                 raise ValueError("model prediction count or content does not match batch")
-            for index, prediction in zip(indices, results, strict=True):
+            # The explicit count check above also supports Python 3.9.
+            for index, prediction in zip(indices, results):
                 result = self._parse_prediction_result(prediction, frames[index].shape[:2], per_frame_ms, lock_wait_ms)
                 output[index] = DetectionResult(
                     result.status, result.detections, result.inference_ms, lock_wait_ms, batch_size=len(indices),
