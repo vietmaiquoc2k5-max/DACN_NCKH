@@ -6,9 +6,8 @@ import argparse
 import csv
 import hashlib
 import json
-import re
+import shutil
 import sqlite3
-import subprocess
 import sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -53,32 +52,24 @@ def write_csv(path: Path, rows: list[dict]) -> None:
         writer.writerows(rows)
 
 
-def run_command(command: list[str], folder: Path, name: str) -> dict:
-    start = now()
-    stdout, stderr = [folder / f"{name}.{suffix}.log" for suffix in ("stdout", "stderr")]
-    with stdout.open("xb") as out, stderr.open("xb") as err:
-        try:
-            exit_code = subprocess.run(command, cwd=ROOT, stdout=out, stderr=err, timeout=600).returncode
-        except subprocess.TimeoutExpired:
-            exit_code = None
-    receipt = {"command": command, "cwd": str(ROOT), "started_utc": start,
-               "ended_utc": now(), "exit_code": exit_code,
-               "logs": {p.name: sha(p) for p in (stdout, stderr)}}
-    write_json(folder / f"{name}.command.json", receipt)
-    return receipt
-
-
-def existing_command(folder: Path, name: str, media: Path) -> dict:
-    receipt = json.loads((folder / f"{name}.command.json").read_text(encoding="utf-8"))
-    expected_logs = {f"{name}.{kind}.log" for kind in ("stdout", "stderr")}
-    if str(media) not in receipt["command"] or set(receipt["logs"]) != expected_logs:
-        raise ValueError(f"Unexpected command or log names for {folder.name}/{name}")
-    if any(sha(folder / filename) != recorded for filename, recorded in receipt["logs"].items()):
-        raise ValueError(f"Evidence logs changed for {folder.name}/{name}")
-    return receipt
+def decode_inventory_fields(record: dict) -> dict:
+    timeline = record.get("timestamp_continuity", {})
+    tools = record["tools"]
+    container = record.get("raw_probe", {}).get("format")
+    return dict(audit_status=record["decode_status"], file_size_bytes=record["file_size_bytes"],
+                observed_sha256=record["source_sha256"], after_sha256=record.get("source_sha256_after_decode"),
+                codec=record.get("codec_name"), container=container.get("format_name") if isinstance(container, dict) else None,
+                duration_seconds=record["duration_seconds"], fps=record.get("avg_frame_rate"),
+                timebase=record.get("time_base"), first_pts=timeline.get("first_frame_pts_ticks"),
+                last_pts=timeline.get("last_frame_pts_ticks"), frames_decoded=record.get("ffmpeg_decoded_frames") or 0,
+                pts_rows=timeline.get("frame_records", 0), ffmpeg_exit=tools.get("ffmpeg", {}).get("exit_code"),
+                ffprobe_exit=tools.get("counts", {}).get("exit_code"), pts_exit=tools.get("timeline", {}).get("exit_code"),
+                decode_evidence_schema=record["evidence_schema"])
 
 
 def examine_video(row: dict, root_out: Path, reuse: Path | None) -> dict:
+    from src.video_audit_v2 import EVIDENCE_SCHEMA, audit_video, resume_record
+
     path = (ROOT / row["relative_path"]).resolve()
     if not path.is_relative_to(ROOT) or not path.is_file():
         return dict(row, audit_status="SOURCE_UNAVAILABLE")
@@ -86,67 +77,29 @@ def examine_video(row: dict, root_out: Path, reuse: Path | None) -> dict:
     if actual != row["sha256"]:
         return dict(row, audit_status="SOURCE_SHA_MISMATCH", observed_sha256=actual)
     folder = root_out / row["video_id"]
-    folder.mkdir()
-    metadata_fields = ("stream=codec_name,width,height,avg_frame_rate,time_base,duration,nb_frames:"
-                       "format=format_name,duration")
-    commands = {
-        "probe": ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-                  metadata_fields, "-of", "json", str(path)],
-        "pts": ["ffprobe", "-v", "error", "-threads", "2", "-select_streams", "v:0", "-show_frames",
-                "-show_entries", "frame=best_effort_timestamp,best_effort_timestamp_time", "-of", "csv=p=0", str(path)],
-        "decode": ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-threads", "2", "-i", str(path),
-                   "-map", "0:v:0", "-fps_mode", "passthrough", "-progress", "pipe:1", "-f", "null", "-"],
-    }
-    evidence = {}
-    log_roots = {}
-    for name, command in commands.items():
-        prior = reuse / row["video_id"] if reuse else None
-        if prior and (prior / f"{name}.command.json").is_file():
-            evidence[name] = existing_command(prior, name, path)
-            log_roots[name] = prior
-        else:
-            evidence[name] = run_command(command, folder, name)
-            log_roots[name] = folder
-    probe, pts, decode = [evidence[name] for name in ("probe", "pts", "decode")]
-    raw_probe = json.loads((log_roots["probe"] / "probe.stdout.log").read_text(
-        encoding="utf-8", errors="replace")) if probe["exit_code"] == 0 else {}
-    streams = raw_probe.get("streams", [{}])
-    stream = streams[0] if streams else {}
-    progress = (log_roots["decode"] / "decode.stdout.log").read_text(encoding="utf-8", errors="replace")
-    frames = [int(i) for i in re.findall(r"^frame=\s*(\d+)", progress, re.M)]
-    ticks = []
-    for line in (log_roots["pts"] / "pts.stdout.log").read_text(encoding="utf-8").splitlines():
-        tick = line.split(",", 1)[0]
-        if re.fullmatch(r"-?\d+", tick):
-            ticks.append(int(tick))
-    count = frames[-1] if frames else 0
-    errors = any((log_roots[n] / f"{n}.stderr.log").stat().st_size for n in ("decode", "pts"))
-    eof = "NORMAL_EOF" if (probe["exit_code"] == pts["exit_code"] == decode["exit_code"] == 0
-                            and "progress=end" in progress and not errors and count and len(ticks) == count
-                            and all(a < b for a, b in zip(ticks, ticks[1:]))) else "NEEDS_REVIEW"
-    if errors and decode["exit_code"] not in (None, 0):
-        eof = "DECODE_ERROR"
-    after = sha(path)
-    if after != actual:
-        eof = "SOURCE_CHANGED_DURING_AUDIT"
-    result = dict(row, audit_status=eof, file_size_bytes=path.stat().st_size,
-                  observed_sha256=actual, after_sha256=after, codec=stream.get("codec_name"),
-                  container=raw_probe.get("format", {}).get("format_name"), duration_seconds=stream.get("duration"),
-                  fps=stream.get("avg_frame_rate"), timebase=stream.get("time_base"),
-                  first_pts=ticks[0] if ticks else None, last_pts=ticks[-1] if ticks else None,
-                  frames_decoded=count, pts_rows=len(ticks), ffmpeg_exit=decode["exit_code"],
-                  ffprobe_exit=probe["exit_code"], pts_exit=pts["exit_code"],
-                  probe_log_directory=str(log_roots["probe"]), pts_log_directory=str(log_roots["pts"]),
-                  decode_log_directory=str(log_roots["decode"]))
+    prior = reuse / row["video_id"] if reuse else None
+    record = None
+    if prior and (prior / "record.sha256").is_file():
+        previous = resume_record(prior, row, ROOT)
+        if previous.get("evidence_schema") == EVIDENCE_SCHEMA:
+            folder.mkdir(parents=True)
+            for name in (*previous["artifact_sha256"], "record.json", "record.sha256"):
+                shutil.copyfile(prior / name, folder / name)
+            record = resume_record(folder, row, ROOT)
+    if record is None:
+        record = audit_video(row, ROOT, folder, "ffmpeg", "ffprobe", timeout=600)
+
+    result = {**row, **decode_inventory_fields(record), "decode_record_path": str(folder / "record.json")}
     # These previews use nominal frame ordinals and are not event boundary evidence.
-    if eof == "NORMAL_EOF":
+    if record["decode_status"] == "NORMAL_EOF":
         import cv2
 
+        count = result["frames_decoded"]
         cap = cv2.VideoCapture(str(path))
-        result["opencv_reported_frames"] = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) if cap.isOpened() else None
-        result["opencv_reported_fps"] = cap.get(cv2.CAP_PROP_FPS) if cap.isOpened() else None
         tiles = []
         try:
+            result["opencv_reported_frames"] = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) if cap.isOpened() else None
+            result["opencv_reported_fps"] = cap.get(cv2.CAP_PROP_FPS) if cap.isOpened() else None
             for ordinal in dict.fromkeys((0, count // 4, count // 2, count * 3 // 4, count - 1)):
                 cap.set(cv2.CAP_PROP_POS_FRAMES, ordinal)
                 ok, frame = cap.read()
@@ -158,6 +111,13 @@ def examine_video(row: dict, root_out: Path, reuse: Path | None) -> dict:
                 tiles.append(tile)
         finally:
             cap.release()
+        try:
+            result["after_sha256"] = sha(path)
+        except OSError:
+            result["after_sha256"] = None
+        if result["after_sha256"] != actual:
+            result.update(audit_status="SOURCE_CHANGED_DURING_AUDIT", duration_seconds=None)
+            return result
         if tiles:
             ok, encoded = cv2.imencode(".jpg", cv2.hconcat(tiles))
             if ok:

@@ -16,9 +16,13 @@ from fractions import Fraction
 from pathlib import Path
 
 if __package__:
-    from .collect_local_closure_evidence import NEGATIVE, PAIRS, RECOVERY, ROOT, now, sha, snapshot_drafts, write_csv, write_json
+    from .collect_local_closure_evidence import (
+        NEGATIVE, PAIRS, RECOVERY, ROOT, decode_inventory_fields, now, sha, snapshot_drafts, write_csv, write_json,
+    )
 else:
-    from collect_local_closure_evidence import NEGATIVE, PAIRS, RECOVERY, ROOT, now, sha, snapshot_drafts, write_csv, write_json
+    from collect_local_closure_evidence import (
+        NEGATIVE, PAIRS, RECOVERY, ROOT, decode_inventory_fields, now, sha, snapshot_drafts, write_csv, write_json,
+    )
 
 
 POS_WORKSHEET = ROOT / "reports/audits/week6/blocker_closure_evidence_20261203/positive_events_coordinator.csv"
@@ -190,28 +194,31 @@ class Evidence:
             self.checked[key] = digest
         return resolved
 
-    def logs_for(self, item: dict) -> tuple[Path, dict]:
-        """Verify the command receipts and all raw logs before reusing any result."""
-        receipts = {}
-        for kind in ("probe", "pts", "decode"):
-            folder = Path(item[f"{kind}_log_directory"])
-            receipt = json.loads(self.verify(folder / f"{kind}.command.json").read_text(encoding="utf-8"))
-            expected_logs = {f"{kind}.{stream}.log" for stream in ("stdout", "stderr")}
-            if (str((ROOT / item["relative_path"]).resolve()) not in receipt["command"]
-                    or set(receipt["logs"]) != expected_logs):
-                raise ValueError(f"Receipt references a different source for {item['video_id']}")
-            for name, digest in receipt["logs"].items():
-                verified = self.verify(folder / name)
-                if self.checked[verified.relative_to(self.root).as_posix()] != digest:
-                    raise ValueError(f"Receipt digest mismatch: {name}")
-            receipts[kind] = receipt
-        pts = self.verify(Path(item["pts_log_directory"]) / "pts.stdout.log")
-        return pts, receipts
+    def logs_for(self, item: dict) -> tuple[Path, dict, list[int]]:
+        """Revalidate a strict record against its source, raw logs and inventory."""
+        from src.video_audit_v2 import EVIDENCE_SCHEMA, inspect_timeline, resume_record
 
-
-def read_pts(path: Path) -> list[int]:
-    return [int(match.group(1)) for line in path.read_text(encoding="utf-8").splitlines()
-            if (match := re.match(r"^(-?\d+),", line))]
+        if item.get("decode_evidence_schema") != EVIDENCE_SCHEMA or not item.get("decode_record_path"):
+            raise ValueError(f"Strict EOF receipt required for {item['video_id']}; collect fresh evidence")
+        record_path = self.verify(Path(item["decode_record_path"]))
+        if record_path.name != "record.json":
+            raise ValueError(f"Invalid decode receipt path for {item['video_id']}")
+        folder = record_path.parent
+        self.verify(folder / "record.sha256")
+        submitted = json.loads(record_path.read_text(encoding="utf-8"))
+        if submitted.get("evidence_schema") != EVIDENCE_SCHEMA:
+            raise ValueError(f"Legacy decode receipt for {item['video_id']}; collect fresh evidence")
+        for name in submitted["artifact_sha256"]:
+            self.verify(folder / name)
+        record = resume_record(folder, item, ROOT)
+        if any(str(item.get(key, "")) != ("" if value is None else str(value))
+               for key, value in decode_inventory_fields(record).items()):
+            raise ValueError(f"Inventory disagrees with strict decode receipt for {item['video_id']}")
+        pts = self.verify(folder / "timeline.stdout")
+        ticks: list[int] = []
+        if record["technical_eligible"]:
+            inspect_timeline(pts, presentation_pts=ticks)
+        return pts, record, ticks
 
 
 def sheet_for_negative(item: dict, ticks: list[int], out: Path) -> tuple[list[dict], list[dict]]:
@@ -342,9 +349,11 @@ Reviewer A/B và adjudicator nhập riêng. Chưa có chữ ký được xác mi
             item = media[vid]
             legacy = reviews[vid]
             bad = item["audit_status"] != "NORMAL_EOF"
-            status = "HOLD_DECODE_ERROR" if bad else "PENDING_FULL_VIEW"
+            status = "HOLD_EOF_UNVERIFIED" if bad else "PENDING_FULL_VIEW"
+            if item["audit_status"] in {"DECODE_ERROR", "TRUNCATED_STREAM"}:
+                status = "HOLD_DECODE_ERROR"
             draft = drafts[vid]
-            pts_path = evidence.verify(Path(item["pts_log_directory"]) / "pts.stdout.log")
+            pts_path = item["pts_ledger_path"]
             sheet = f"contact_sheets/{vid}.jpg" if sampled else ""
             negative.append({"video_id": vid, "source_path": item["relative_path"], "source_sha256": item["sha256"],
                              "duration_seconds": item["duration_seconds"], "gate_worksheet_duration_seconds": legacy["duration_seconds"],
@@ -370,9 +379,9 @@ Reviewer A/B và adjudicator nhập riêng. Chưa có chữ ký được xác mi
 Các mẫu chỉ giúp điều hướng. Reviewer A và B xem toàn bộ nguồn đủ điều kiện, điền riêng hai worksheet và ký; điều phối viên phân xử nếu cần.
 """)
             classification.extend([
-                {"id": vid, "artifact": "full decode and native PTS", "class": "VERIFIED_EXISTING", "detail": item["audit_status"]},
-                {"id": vid, "artifact": "Gate decode status", "class": "STALE" if not bad else "VERIFIED_EXISTING",
-                 "detail": "Existing Gate probe differs from local full decode" if not bad else "FAIL_TRUNCATED_STREAM retained"},
+                {"id": vid, "artifact": "full decode and native PTS", "class": "PRESENT_NOT_VERIFIED" if bad else "VERIFIED_EXISTING", "detail": item["audit_status"]},
+                {"id": vid, "artifact": "Gate decode status", "class": "PRESENT_NOT_VERIFIED",
+                 "detail": f"Historical Gate verdict: {legacy['technical_verdict']}"},
                 {"id": vid, "artifact": "source rights and signed intervals", "class": "MISSING", "detail": "requires human review and authority"},
             ])
             missing.append({"id": vid, "status": status, "missing": "Authorized disposition" if bad else "Full independent view, signed intervals and source authority"})
@@ -464,26 +473,22 @@ def main() -> None:
     decode_rows = []
     negative_ticks = {}
     for item in media.values():
-        pts, receipts = ev.logs_for(item)
+        pts, record, ticks = ev.logs_for(item)
         vid = item["video_id"]
-        if item["audit_status"] == "NORMAL_EOF":
-            if any(type(receipt["exit_code"]) is not int or receipt["exit_code"] != 0 for receipt in receipts.values()):
-                raise ValueError(f"Incomplete command evidence for {vid}")
-            if receipts["decode"]["logs"]["decode.stderr.log"] != hashlib.sha256(b"").hexdigest():
-                raise ValueError(f"Unresolved decoder diagnostics for {vid}")
-            ticks = read_pts(pts)
-            if (not ticks or len(ticks) != int(item["frames_decoded"])
-                    or any(a >= b for a, b in zip(ticks, ticks[1:]))):
-                raise ValueError(f"PTS coverage does not match the pinned full decode for {vid}")
-            if vid in NEGATIVE:
-                negative_ticks[vid] = ticks
+        item["pts_ledger_path"] = pts
+        if ticks and vid in NEGATIVE:
+            negative_ticks[vid] = ticks
         decode_rows.append({"video_id": item["video_id"], "source_path": item["relative_path"], "sha256": item["sha256"],
                             "file_size_bytes": item["file_size_bytes"], "codec": item["codec"], "container": item["container"],
                             "duration_seconds": item["duration_seconds"], "fps": item["fps"], "timebase": item["timebase"],
                             "first_pts": item["first_pts"], "last_pts": item["last_pts"], "frames_decoded": item["frames_decoded"],
-                            "decode_status": item["audit_status"], "native_pts_ledger": relative(pts, published), "receipts": receipts})
+                            "decode_status": item["audit_status"], "native_pts_ledger": relative(pts, published),
+                            "reason_code": record["reason_code"], "tool_versions": record["tool_versions"],
+                            "record_path": relative(pts.with_name("record.json"), published),
+                            "record_sha256": sha(pts.with_name("record.json")),
+                            "artifact_sha256": record["artifact_sha256"], "receipts": record["tools"]})
     error = next(item for item in decode_rows if item["video_id"] == "VN_NEG_48")
-    if error["decode_status"] != "DECODE_ERROR" or error["receipts"]["decode"]["exit_code"] in (0, None):
+    if error["decode_status"] not in {"DECODE_ERROR", "TRUNCATED_STREAM"} or error["receipts"]["ffmpeg"]["exit_code"] in (0, None):
         raise ValueError("Unexpected VN_NEG_48 decode disposition")
     positive_rows = csv_rows(POS_WORKSHEET)
     negative_rows = [row for row in csv_rows(NEG_WORKSHEET) if row["video_id"] in NEGATIVE]
@@ -534,8 +539,8 @@ def write_package(out: Path, published: Path, ev: Evidence, media: dict, drafts:
     write_json(out / "decode_audit/receipt_index.json", decode_rows)
     md(out / "decode_audit/VN_NEG_48_disposition.md", f"""# VN_NEG_48 — chờ quyết định xử lý
 
-Giữ `DECODE_ERROR` và verdict Gate `FAIL_TRUNCATED_STREAM`. SHA nguồn `{error['sha256']}`.
-FFmpeg strict exit `{error['receipts']['decode']['exit_code']}`, {error['frames_decoded']} frame. PTS cuối được ghi `{error['last_pts']}` ticks, timebase `{error['timebase']}`. Xem command, log SHA và PTS gốc trong [receipt index](receipt_index.json).
+Receipt decode ghi `{error['decode_status']}`. Verdict Gate lịch sử là `FAIL_TRUNCATED_STREAM`. SHA nguồn `{error['sha256']}`.
+FFmpeg strict exit `{error['receipts']['ffmpeg']['exit_code']}`, {error['frames_decoded']} frame. PTS cuối được ghi `{error['last_pts']}` ticks, timebase `{error['timebase']}`. Xem command, log SHA và PTS gốc trong [receipt index](receipt_index.json).
 
 Contact sheet mới được dừng cho ca lỗi. Chủ dự án xác nhận nguồn và quyết định cách xử lý bằng evidence được phê duyệt. Cohort và split giữ nguyên. Exposure đủ điều kiện bằng 0 giây.
 """)
@@ -571,7 +576,8 @@ Source `{head}` · nhánh `{branch}`. Scientific Gate `BLOCKED`, `phase_3_eligib
         "run_id": out.name, "source_commit": head, "branch": branch, "started_utc": start, "ended_utc": now(),
         "command": sys.argv, "cwd": str(ROOT), "python": sys.version, "opencv": opencv_version,
         "prior_run": str(ev.root), "prior_manifest_sha256": sha(ev.root / "artifact_sha256.txt"),
-        **stats, "sha_verified_media": len(media), "decode_errors": 1,
+        **stats, "sha_verified_media": len(media),
+        "decode_errors": sum(row["decode_status"] in {"DECODE_ERROR", "TRUNCATED_STREAM"} for row in decode_rows),
         "drafts_verified": sum(row["matches_save_audit"] for row in current["records"]),
         "reused_artifacts": len(ev.checked), "new_artifacts_including_manifest_and_sums": len(files) + 2,
         "gate_status": gate["validation_gate_status"], "phase_3_eligible": gate["phase_3_eligible"],

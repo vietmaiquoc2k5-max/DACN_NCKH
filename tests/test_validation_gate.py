@@ -1821,6 +1821,25 @@ class TestValidationGateAuditor:
         assert result["status"] == expected_status
         assert result["sha256"] is None
 
+    @pytest.mark.parametrize("status", ["HASH_MATCH", "HASH_MISMATCH"])
+    def test_media_verification_releases_handles_before_returning(self, tmp_path: Path, status: str):
+        approved = tmp_path / "approved"
+        nested = approved / "nested"
+        nested.mkdir(parents=True)
+        media = nested / "clip.mp4"
+        media.write_bytes(b"synthetic media bytes")
+        expected = hashlib.sha256(media.read_bytes() if status == "HASH_MATCH" else b"other bytes").hexdigest()
+        result = verify_media_sha256(str(media), approved, expected, expected, repo_root=tmp_path)
+        assert result["status"] == status
+
+        replacement = nested / "replacement.tmp"
+        replacement.write_bytes(b"replacement after verification")
+        os.replace(replacement, media)
+        moved = nested.rename(approved / "moved")
+        assert (moved / media.name).read_bytes() == b"replacement after verification"
+        (moved / media.name).unlink()
+        assert not list(moved.iterdir())
+
     def test_unit_post_read_disappearance_hook_classifies_missing_file(self, tmp_path: Path, monkeypatch):
         """Unit-level hook test (not OS-level unlink): FileNotFoundError on post-read stat fails closed."""
         import scripts.validate_week6_gate as validator

@@ -57,9 +57,9 @@ class TestV2Gates(unittest.TestCase):
     def test_decoder_errors(self):
         row = evidence()
         row["tools"]["ffmpeg"]["stderr"] = "Decoding error: Invalid NAL unit size"
-        self.assertEqual(classify(row)["decode_status"], "TRUNCATED_STREAM")
-        row["opencv_actual_decoded_frames"] = 0
         self.assertEqual(classify(row)["decode_status"], "DECODE_ERROR")
+        row["tools"]["ffmpeg"]["stderr"] += "; partial file"
+        self.assertEqual(classify(row)["decode_status"], "TRUNCATED_STREAM")
 
     def timeline(self, durations, positions=None):
         directory = tempfile.TemporaryDirectory()
