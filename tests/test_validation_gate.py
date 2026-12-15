@@ -1763,7 +1763,7 @@ class TestValidationGateAuditor:
     def test_os_level_threaded_open_handle_replace_and_unlink_during_read(
         self, tmp_path: Path, monkeypatch, race_action: str, expected_status: str
     ):
-        """Real OS-level os.replace / unlink while handle is open; never fakes PASS on Windows."""
+        """Exercise either the actual mutation or the Windows sharing denial and release."""
         import scripts.validate_week6_gate as validator
 
         approved = tmp_path / "datasets" / "negative_videos"
@@ -1773,6 +1773,16 @@ class TestValidationGateAuditor:
         media.write_bytes(original_bytes)
         claim = hashlib.sha256(original_bytes).hexdigest()
         original_hash_stream = validator._sha256_stream
+        staged = approved / "raced_os_new.tmp"
+        replacement = b"replaced inode bytes from concurrent writer"
+        if race_action == "os_replace":
+            staged.write_bytes(replacement)
+
+        def mutate():
+            if race_action == "os_replace":
+                os.replace(staged, media)
+            else:
+                media.unlink()
 
         entered_read = threading.Event()
         mutation_done = threading.Event()
@@ -1782,20 +1792,10 @@ class TestValidationGateAuditor:
         def worker():
             try:
                 assert entered_read.wait(timeout=5.0)
-                if race_action == "os_replace":
-                    staged = approved / "raced_os_new.tmp"
-                    staged.write_bytes(b"replaced inode bytes from concurrent writer")
-                    try:
-                        os.replace(staged, media)
-                    except PermissionError as exc:
-                        os_lock_errors.append(exc)
-                        if staged.exists():
-                            staged.unlink()
-                else:
-                    try:
-                        media.unlink()
-                    except PermissionError as exc:
-                        os_lock_errors.append(exc)
+                try:
+                    mutate()
+                except PermissionError as exc:
+                    os_lock_errors.append(exc)
             except BaseException as exc:
                 unexpected_worker_errors.append(exc)
             finally:
@@ -1814,10 +1814,18 @@ class TestValidationGateAuditor:
         assert not thread.is_alive()
         assert unexpected_worker_errors == []
         if os_lock_errors:
-            pytest.fail(
-                f"OS-level {race_action} during open-handle read could not execute on this host "
-                f"due to Windows open-handle locking: {os_lock_errors[0]}"
-            )
+            assert os.name == "nt" and os_lock_errors[0].winerror in (5, 32), os_lock_errors
+            assert result == {"status": "HASH_MATCH", "sha256": claim, "error": None}
+            assert media.read_bytes() == original_bytes
+            if race_action == "os_replace":
+                assert staged.read_bytes() == replacement
+            mutate()  # The exact denied operation must succeed once the verifier closes its handle.
+            if race_action == "os_replace":
+                assert not staged.exists()
+                assert media.read_bytes() == replacement
+            else:
+                assert not media.exists()
+            return
         assert result["status"] == expected_status
         assert result["sha256"] is None
 
@@ -2592,7 +2600,7 @@ class TestValidationGateAuditor:
     def test_directory_rename_race_before_open_and_during_read(
         self, tmp_path: Path, monkeypatch, rename_case: str, expected_status: str
     ):
-        """Real OS directory rename races; never fakes PASS if OS blocks open-handle dir rename."""
+        """Exercise directory moves before open or verify actual open-handle behavior."""
         import scripts.validate_week6_gate as validator
 
         approved = tmp_path / "datasets" / "negative_videos"
@@ -2657,16 +2665,21 @@ class TestValidationGateAuditor:
             assert not thread.is_alive()
             assert unexpected_errors == []
             if os_lock_errors:
-                pytest.fail(
-                    f"OS-level directory rename during open-handle read could not execute on this host "
-                    f"due to Windows open-handle directory locking: {os_lock_errors[0]}"
-                )
+                assert os.name == "nt" and os_lock_errors[0].winerror in (5, 32), os_lock_errors
+                assert result == {"status": "HASH_MATCH", "sha256": claim, "error": None}
+                assert media.read_bytes() == payload
+                assert not moved_sub.exists()
+                os.replace(sub, moved_sub)
+                assert not sub.exists()
+                assert (moved_sub / media.name).read_bytes() == payload
+                return
             assert result["status"] == expected_status
             assert result["sha256"] is None
 
     @pytest.mark.parametrize("root_case,expected_status", [
-        ("windows_root_lstat_symlink", "INVALID_PATH"),
+        ("windows_root_lstat_symlink", "INVALID_ROOT"),
         ("root_identity_changed_before_read", "INVALID_ROOT"),
+        ("root_identity_changed_during_containment_check", "INVALID_ROOT"),
         ("root_identity_changed_during_read", "INVALID_ROOT"),
     ])
     def test_approved_root_symlink_and_identity_change_fail_closed(
@@ -2684,8 +2697,18 @@ class TestValidationGateAuditor:
         root_raw = os.fspath(approved.resolve(strict=True))
         real_root_stat = os.lstat(root_raw)
         original_lstat = os.lstat
+        original_open = validator._open_media_file
+        original_resolve = validator._resolve_media_path
         original_hash_stream = validator._sha256_stream
-        state = {"lstat_root_calls": 0, "hashed": False, "hash_calls": 0}
+        phase = "initial"
+        injected = False
+        hash_calls = 0
+        mutation_phase = {
+            "windows_root_lstat_symlink": "opening",
+            "root_identity_changed_before_read": "opened",
+            "root_identity_changed_during_containment_check": "resolved_after_open",
+            "root_identity_changed_during_read": "hashed",
+        }[root_case]
 
         class FakeRootStat:
             st_mode = (stat.S_IFLNK | 0o777) if root_case == "windows_root_lstat_symlink" else real_root_stat.st_mode
@@ -2696,33 +2719,44 @@ class TestValidationGateAuditor:
             st_ctime_ns = real_root_stat.st_ctime_ns
 
         def intercept_lstat(raw_path: str, *args, **kwargs):
-            if os.fspath(raw_path) == root_raw:
-                state["lstat_root_calls"] += 1
-                if root_case == "windows_root_lstat_symlink" and state["lstat_root_calls"] == 2:
-                    return FakeRootStat()
-                if root_case == "root_identity_changed_before_read" and state["lstat_root_calls"] == 3:
-                    return FakeRootStat()
-                if root_case == "root_identity_changed_during_read" and state["hashed"]:
-                    return FakeRootStat()
+            nonlocal injected
+            if os.fspath(raw_path) == root_raw and phase == mutation_phase:
+                injected = True
+                return FakeRootStat()
             return original_lstat(raw_path, *args, **kwargs)
 
+        def track_open(path, approved_root):
+            nonlocal phase
+            phase = "opening"
+            stream = original_open(path, approved_root)
+            phase = "opened"
+            return stream
+
+        def track_resolve(path):
+            nonlocal phase
+            resolved = original_resolve(path)
+            if phase == "opened":
+                phase = "resolved_after_open"
+            return resolved
+
         def track_hash(stream):
-            state["hash_calls"] += 1
+            nonlocal phase, hash_calls
+            hash_calls += 1
             digest = original_hash_stream(stream)
-            state["hashed"] = True
+            phase = "hashed"
             return digest
 
-        monkeypatch.setattr(validator, "_media_platform_name", lambda: "nt")
+        if root_case == "windows_root_lstat_symlink":
+            monkeypatch.setattr(validator, "_media_platform_name", lambda: "nt")
         monkeypatch.setattr(os, "lstat", intercept_lstat)
+        monkeypatch.setattr(validator, "_open_media_file", track_open)
+        monkeypatch.setattr(validator, "_resolve_media_path", track_resolve)
         monkeypatch.setattr(validator, "_sha256_stream", track_hash)
 
         result = verify_media_sha256(str(media), approved, claim, claim, repo_root=tmp_path)
-        assert result["status"] == expected_status
-        assert result["sha256"] is None
-        if root_case != "root_identity_changed_during_read":
-            assert state["hash_calls"] == 0
-        else:
-            assert state["hash_calls"] == 1
+        assert injected
+        assert result == {"status": expected_status, "sha256": None, "error": expected_status}
+        assert hash_calls == (1 if root_case == "root_identity_changed_during_read" else 0)
 
     @pytest.mark.parametrize("race_mode", [
         "w3_rename_before_first_byte",
@@ -2732,7 +2766,7 @@ class TestValidationGateAuditor:
     def test_directory_rename_w3_w4_before_first_byte_mid_chunk_and_double_rename(
         self, tmp_path: Path, monkeypatch, race_mode: str
     ):
-        """OS-level W3/W4 directory rename races measuring real bytes read; never fakes PASS on Windows."""
+        """Measure real reads during a directory move or verify Windows prevents the move."""
         import scripts.validate_week6_gate as validator
 
         approved = tmp_path / "datasets" / "negative_videos"
@@ -2815,10 +2849,21 @@ class TestValidationGateAuditor:
         assert unexpected_errors == []
 
         if os_lock_errors:
-            pytest.fail(
-                f"OS-level {race_mode} could not execute on this host due to Windows "
-                f"open-handle directory locking: {os_lock_errors[0]}"
-            )
+            assert os.name == "nt" and os_lock_errors[0].winerror in (5, 32), os_lock_errors
+            assert not metrics["moved_out_ok"] and not metrics["moved_back_ok"]
+            assert metrics["bytes_read_while_outside"] == 0
+            assert metrics["chunks_read"] >= 3
+            assert metrics["total_bytes_read"] == len(payload)
+            assert result == {"status": "HASH_MATCH", "sha256": claim, "error": None}
+            assert not moved_sub.exists()
+            os.replace(sub, moved_sub)
+            assert not sub.exists()
+            assert (moved_sub / media.name).read_bytes() == payload
+            if race_mode == "w3_w4_double_rename_out_and_back":
+                os.replace(moved_sub, sub)
+                assert not moved_sub.exists()
+                assert media.read_bytes() == payload
+            return
 
         assert metrics["moved_out_ok"] is True
         assert metrics["chunks_read"] >= 3

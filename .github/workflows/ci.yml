@@ -95,9 +95,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ffprobe -version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip install pytest numpy opencv-python-headless scipy pyyaml
+          # Keep the focused Windows test environment, with pandas from the shared requirements.
+          $pandas = @(Select-String -LiteralPath requirements.txt -Pattern '^pandas(?=[<>=!~])' | ForEach-Object { $_.Line })
+          if ($pandas.Count -ne 1) { throw 'Expected one pandas requirement in requirements.txt' }
+          python -m pip install pytest numpy opencv-python-headless scipy pyyaml $pandas[0]
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import pandas; print(pandas.__version__)"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip list
           exit $LASTEXITCODE

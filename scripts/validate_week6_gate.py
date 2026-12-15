@@ -131,6 +131,10 @@ class _NotRegularMediaFileError(OSError):
     """Raised when a media path or opened descriptor is not a regular file."""
 
 
+class _InvalidMediaRootError(OSError):
+    """The approved root could not be validated independently of the media path."""
+
+
 def _media_platform_name() -> str:
     return os.name
 
@@ -165,6 +169,16 @@ def _is_symlink_or_reparse_point(info: os.stat_result) -> bool:
     if getattr(info, "st_reparse_tag", 0) != 0:
         return True
     return False
+
+
+def _approved_media_root_identity(root: Path) -> tuple[int, int]:
+    try:
+        info = os.lstat(os.fspath(root))
+    except OSError as exc:
+        raise _InvalidMediaRootError(exc.errno, "cannot inspect approved root", os.fspath(root)) from exc
+    if _is_symlink_or_reparse_point(info) or not stat.S_ISDIR(info.st_mode):
+        raise _InvalidMediaRootError(errno.ENOTDIR, "approved root is not a plain directory", os.fspath(root))
+    return info.st_dev, info.st_ino
 
 
 def _close_fd_safely(fd: int) -> None:
@@ -236,10 +250,13 @@ def _open_media_file(path: Path, approved_root: Path | None = None):
 
         cur_fd: int | None = None
         try:
-            cur_fd = os.open(os.fspath(approved_root), root_flags)
-            root_info = os.fstat(cur_fd)
+            try:
+                cur_fd = os.open(os.fspath(approved_root), root_flags)
+                root_info = os.fstat(cur_fd)
+            except OSError as exc:
+                raise _InvalidMediaRootError(exc.errno, "cannot pin approved root", os.fspath(approved_root)) from exc
             if not stat.S_ISDIR(root_info.st_mode):
-                raise OSError(errno.ENOTDIR, "approved_root is not a directory", os.fspath(approved_root))
+                raise _InvalidMediaRootError(errno.ENOTDIR, "approved root is not a directory", os.fspath(approved_root))
             for dirname in rel_parts[:-1]:
                 next_fd = os.open(dirname, dir_flags, dir_fd=cur_fd)
                 old_fd = cur_fd
@@ -252,11 +269,7 @@ def _open_media_file(path: Path, approved_root: Path | None = None):
 
     elif platform_name == "nt":
         if approved_root is not None:
-            root_info = os.lstat(os.fspath(approved_root))
-            if _is_symlink_or_reparse_point(root_info):
-                raise OSError(errno.ELOOP, "approved_root symbolic link or reparse point refused on media open", os.fspath(approved_root))
-            if not stat.S_ISDIR(root_info.st_mode):
-                raise OSError(errno.ENOTDIR, "approved_root is not a directory", os.fspath(approved_root))
+            _approved_media_root_identity(approved_root)
             rel_parts = path.relative_to(approved_root).parts
             if not rel_parts:
                 raise _NotRegularMediaFileError(errno.EISDIR, "target resolves to approved_root", raw_path)
@@ -360,12 +373,9 @@ def verify_media_sha256(file_path: str, approved_root: Path,
         resolved_repo = repo_root.resolve(strict=True)
         root = approved_root.resolve(strict=True)
         root.relative_to(resolved_repo)
-        root_lstat = os.lstat(os.fspath(root))
-        if _is_symlink_or_reparse_point(root_lstat) or not stat.S_ISDIR(root_lstat.st_mode):
-            return {"status": "INVALID_ROOT", "sha256": None, "error": "INVALID_ROOT"}
+        root_identity = _approved_media_root_identity(root)
     except (FileNotFoundError, PermissionError, RuntimeError, OSError, ValueError):
         return {"status": "INVALID_ROOT", "sha256": None, "error": "INVALID_ROOT"}
-    root_identity = (root_lstat.st_dev, root_lstat.st_ino)
 
     if not is_valid_sha256_hex(sha_actual) or not is_valid_sha256_hex(sha_expected):
         return {"status": "INVALID_HASH", "sha256": None, "error": "INVALID_HASH"}
@@ -415,10 +425,7 @@ def verify_media_sha256(file_path: str, approved_root: Path,
             if not stat.S_ISREG(before.st_mode):
                 return {"status": "INVALID_PATH", "sha256": None, "error": "NOT_REGULAR_FILE"}
             # Re-verify root identity, containment, and handle identity BEFORE reading any bytes.
-            root_before = os.lstat(os.fspath(root))
-            if (_is_symlink_or_reparse_point(root_before)
-                    or not stat.S_ISDIR(root_before.st_mode)
-                    or (root_before.st_dev, root_before.st_ino) != root_identity):
+            if _approved_media_root_identity(root) != root_identity:
                 return {"status": "INVALID_ROOT", "sha256": None, "error": "INVALID_ROOT"}
             resolved_before = _resolve_media_path(resolved)
             candidate_resolved_before = (
@@ -433,18 +440,20 @@ def verify_media_sha256(file_path: str, approved_root: Path,
                     or resolved_before != resolved
                     or candidate_resolved_before != resolved):
                 return {"status": "FILE_CHANGED_DURING_READ", "sha256": None, "error": "FILE_CHANGED_DURING_READ"}
+            # Path resolution above can observe a different root than the earlier check.
+            if _approved_media_root_identity(root) != root_identity:
+                return {"status": "INVALID_ROOT", "sha256": None, "error": "INVALID_ROOT"}
             actual_digest = _sha256_stream(stream)
             after = os.fstat(stream.fileno())
-            root_after = os.lstat(os.fspath(root))
-            if (_is_symlink_or_reparse_point(root_after)
-                    or not stat.S_ISDIR(root_after.st_mode)
-                    or (root_after.st_dev, root_after.st_ino) != root_identity):
+            if _approved_media_root_identity(root) != root_identity:
                 return {"status": "INVALID_ROOT", "sha256": None, "error": "INVALID_ROOT"}
             path_after = _stat_media_path(resolved)
             resolved_after = _resolve_media_path(resolved)
             candidate_resolved_after = (
                 _resolve_media_path(candidate) if candidate != resolved else resolved_after
             )
+    except _InvalidMediaRootError:
+        return {"status": "INVALID_ROOT", "sha256": None, "error": "INVALID_ROOT"}
     except _NotRegularMediaFileError:
         return {"status": "INVALID_PATH", "sha256": None, "error": "NOT_REGULAR_FILE"}
     except FileNotFoundError:
