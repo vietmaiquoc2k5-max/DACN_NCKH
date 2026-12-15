@@ -1840,6 +1840,115 @@ class TestValidationGateAuditor:
         (moved / media.name).unlink()
         assert not list(moved.iterdir())
 
+    @pytest.mark.parametrize(("failure", "expected"), [
+        ("read", "UNREADABLE_FILE"),
+        ("post_read_stat", "MISSING_FILE"),
+        ("close", "UNREADABLE_FILE"),
+        ("read_and_close", "UNREADABLE_FILE"),
+        ("stat_and_close", "MISSING_FILE"),
+    ])
+    def test_media_error_lifecycle(self, tmp_path, monkeypatch, caplog, failure, expected):
+        import scripts.validate_week6_gate as validator
+
+        approved = tmp_path / "approved"
+        approved.mkdir()
+        media = approved / "clip.mp4"
+        payload = b"synthetic media bytes"
+        media.write_bytes(payload)
+        digest = hashlib.sha256(payload).hexdigest()
+        original_open = validator._open_media_file
+        original_stat = validator._stat_media_path
+        opened = []
+        stats = 0
+        closes = 0
+
+        class FaultedStream:
+            def __init__(self, stream):
+                self.stream = stream
+                self.fd = stream.fileno()
+
+            def fileno(self):
+                return self.fd
+
+            def read(self, size):
+                if failure in {"read", "read_and_close"}:
+                    raise OSError(errno.EIO, "primary read failure")
+                return self.stream.read(size)
+
+            def close(self):
+                nonlocal closes
+                closes += 1
+                self.stream.close()
+                if failure in {"close", "read_and_close", "stat_and_close"}:
+                    raise OSError(errno.ELOOP, "secondary close failure")
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                self.close()
+
+        def open_stream(*args):
+            stream = FaultedStream(original_open(*args))
+            opened.append(stream)
+            return stream
+
+        def stat_path(path):
+            nonlocal stats
+            stats += 1
+            if stats == 2 and failure in {"post_read_stat", "stat_and_close"}:
+                raise FileNotFoundError(errno.ENOENT, "primary post-read stat failure")
+            return original_stat(path)
+
+        monkeypatch.setattr(validator, "_open_media_file", open_stream)
+        monkeypatch.setattr(validator, "_stat_media_path", stat_path)
+        result = verify_media_sha256(str(media), approved, digest, digest, repo_root=tmp_path)
+
+        assert result == {"status": expected, "sha256": None, "error": expected}
+        if failure in {"close", "read_and_close", "stat_and_close"}:
+            assert "secondary close failure" in caplog.text
+        stream, = opened
+        assert closes == 1
+        assert stream.stream.closed
+        with pytest.raises(OSError) as closed:
+            os.fstat(stream.fd)
+        assert closed.value.errno == errno.EBADF
+        assert media.rename(approved / "after.mp4").read_bytes() == payload
+
+    def test_media_fd_cleanup_reports_secondary_failure_and_preserves_primary(self, tmp_path, monkeypatch, caplog):
+        import scripts.validate_week6_gate as validator
+
+        approved = tmp_path / "approved"
+        approved.mkdir()
+        media = approved / "clip.mp4"
+        media.write_bytes(b"fixture")
+        real_close = os.close
+        opened = []
+        closed = []
+
+        def fail_fdopen(fd, *_):
+            opened.append(fd)
+            raise OSError(errno.EMFILE, "primary fdopen failure")
+
+        def fault_after_close(fd):
+            real_close(fd)
+            if fd in opened:
+                closed.append(fd)
+                raise OSError(errno.EIO, "secondary descriptor cleanup failure")
+
+        with monkeypatch.context() as m:
+            m.setattr(os, "fdopen", fail_fdopen)
+            m.setattr(os, "close", fault_after_close)
+            with pytest.raises(OSError) as primary:
+                validator._open_media_file(media.resolve(), approved.resolve())
+        assert primary.value.errno == errno.EMFILE
+        fd, = opened
+        assert closed == [fd]
+        assert "secondary descriptor cleanup failure" in caplog.text
+        with pytest.raises(OSError) as already_closed:
+            os.fstat(fd)
+        assert already_closed.value.errno == errno.EBADF
+
     def test_unit_post_read_disappearance_hook_classifies_missing_file(self, tmp_path: Path, monkeypatch):
         """Unit-level hook test (not OS-level unlink): FileNotFoundError on post-read stat fails closed."""
         import scripts.validate_week6_gate as validator

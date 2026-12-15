@@ -32,6 +32,7 @@ import re
 import stat
 import subprocess
 import tempfile
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -300,6 +301,25 @@ def _open_negative_manifest(path: Path):
     return path.open("r", encoding="utf-8", errors="strict", newline="")
 
 
+@contextmanager
+def _media_stream_for_hashing(path: Path, approved_root: Path):
+    stream = _open_media_file(path, approved_root)
+    try:
+        yield stream
+    except BaseException:
+        try:
+            stream.close()
+        except Exception:
+            LOG.warning("Failed to close media stream while handling a verification error: %s", path, exc_info=True)
+        raise
+    else:
+        try:
+            stream.close()
+        except Exception as exc:
+            LOG.warning("Failed to close media stream: %s", path, exc_info=True)
+            raise OSError(errno.EIO, "media stream close failed", os.fspath(path)) from exc
+
+
 def _resolve_media_path(path: Path) -> Path:
     return path.resolve(strict=True)
 
@@ -390,7 +410,7 @@ def verify_media_sha256(file_path: str, approved_root: Path,
         return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
     try:
-        with _open_media_file(resolved, root) as stream:
+        with _media_stream_for_hashing(resolved, root) as stream:
             before = os.fstat(stream.fileno())
             if not stat.S_ISREG(before.st_mode):
                 return {"status": "INVALID_PATH", "sha256": None, "error": "NOT_REGULAR_FILE"}

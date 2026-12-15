@@ -25,6 +25,7 @@ jobs:
           sudo apt-get install -y ffmpeg
 
       - name: Install dependencies
+        id: ubuntu_dependencies
         run: |
           python -m pip install --upgrade pip "setuptools>=77.0.3"
           pip install numpy opencv-python-headless scipy pytest
@@ -47,4 +48,101 @@ jobs:
       - name: Run Week 6 EOF, Parity, and Guard Suite
         run: |
           pytest -v -rs tests/test_negative_video_audit.py tests/test_webcam_capture_regression.py tests/test_week6_export_parity_unit.py tests/test_week6_export_safety.py tests/test_week6_gate_fail_closed.py tests/test_week6_failure_catalog_validator.py tests/test_week6_event_metrics.py tests/test_week6_ablation_execution_guard.py tests/test_week6_manifest_hash_parity.py
+
+      - name: Run Week 6 Validation Gate and Collector EOF pytest suites
+        if: ${{ !cancelled() && steps.ubuntu_dependencies.outcome == 'success' }}
+        run: |
+          pwd
+          git rev-parse HEAD
+          set +e
+          python -B -m pytest --noconftest -p no:cacheprovider -v -ra --tb=short --junitxml="$RUNNER_TEMP/week6-ubuntu.xml" tests/test_validation_gate.py tests/test_week6_collector_eof.py 2>&1 | tee "$RUNNER_TEMP/week6-ubuntu.log"
+          status=("${PIPESTATUS[@]}")
+          echo "pytest exit code: ${status[0]}"
+          if (( status[0] != 0 )); then exit "${status[0]}"; fi
+          exit "${status[1]}"
+
+      - name: Upload Ubuntu Week 6 pytest evidence
+        if: ${{ !cancelled() && steps.ubuntu_dependencies.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: week6-ubuntu-pytest
+          path: |
+            ${{ runner.temp }}/week6-ubuntu.log
+            ${{ runner.temp }}/week6-ubuntu.xml
+
+  windows-week6:
+    runs-on: windows-2022
+    permissions:
+      contents: read
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install and verify Windows test dependencies
+        id: windows_dependencies
+        shell: pwsh
+        run: |
+          if (!(Get-Command ffmpeg -ErrorAction SilentlyContinue) -or !(Get-Command ffprobe -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          ffmpeg -version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ffprobe -version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install pytest numpy opencv-python-headless scipy pyyaml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list
+          exit $LASTEXITCODE
+
+      - name: Verify Windows symlink capability
+        shell: pwsh
+        run: |
+          whoami /priv
+          @'
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+
+          with TemporaryDirectory() as directory:
+              root = Path(directory)
+              source = root / 'target.txt'
+              source.write_text('symlink capability fixture', encoding='utf-8')
+              link = root / 'link.txt'
+              try:
+                  link.symlink_to(source)
+              except OSError as error:
+                  if error.winerror == 1314:
+                      print(f'::error::BLOCKED_ENVIRONMENT: symlink privilege unavailable ({error})')
+                      raise SystemExit(3) from error
+                  raise
+              assert link.read_bytes() == source.read_bytes()
+          '@ | python -B -
+          exit $LASTEXITCODE
+
+      - name: Run Windows Validation Gate, Collector EOF, and G1–G5 regression
+        if: ${{ !cancelled() && steps.windows_dependencies.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          Get-Location
+          git rev-parse HEAD
+          python -B -m pytest --noconftest -p no:cacheprovider -v -ra --tb=short "--junitxml=$env:RUNNER_TEMP/week6-windows.xml" tests/test_validation_gate.py tests/test_week6_collector_eof.py tests/test_video_audit_v2.py tests/test_negative_video_audit.py tests/test_negative_video_ingestion_pipeline.py tests/test_week6_gate_fail_closed.py tests/test_week6_human_review_package.py tests/test_week6_ablation_execution_guard.py tests/test_week6_event_metrics.py tests/test_week6_failure_catalog_validator.py -k 'not benchmark_provenance and not backend_output_parity and not image_runner_rejects_event_axes_after_authorization and not dry_run_resume' 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/week6-windows.log"
+          $testExit = $LASTEXITCODE
+          "pytest exit code: $testExit" | Tee-Object -FilePath "$env:RUNNER_TEMP/week6-windows.log" -Append
+          exit $testExit
+
+      - name: Upload Windows Week 6 pytest evidence
+        if: ${{ !cancelled() && steps.windows_dependencies.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: week6-windows-pytest
+          path: |
+            ${{ runner.temp }}/week6-windows.log
+            ${{ runner.temp }}/week6-windows.xml
 
