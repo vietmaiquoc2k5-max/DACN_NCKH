@@ -130,6 +130,7 @@ def run_ablation_sweep(
         'protocol_sha256': sha256_file(protocol_path),
         'data_yaml': str(data_yaml.resolve()),
         'data_yaml_sha256': sha256_file(data_yaml) if data_yaml.is_file() else None,
+        'ground_truth_sha256': sha256_file(gt_path) if gt_path.is_file() else None,
         'gate_receipt_sha256': sha256_file(gate_result_path) if not dry_run else None,
     }
 
@@ -173,7 +174,8 @@ def run_ablation_sweep(
             executed_runs.append(previous_run)
             continue
 
-        LOG.info('Executing ablation run [%s]: axis=%s, value=%s, cfg=%s', run_key, axis, val, current_cfg)
+        LOG.info('%s ablation run [%s]: axis=%s, value=%s, cfg=%s',
+                 'Planning' if dry_run else 'Executing', run_key, axis, val, current_cfg)
 
         run_record: dict[str, Any] = {
             'run_id': f"ablation_{run_key}_{config_hash}",
@@ -237,6 +239,7 @@ def run_ablation_sweep(
 
     summary = {
         'dry_run': dry_run,
+        'plan_sha256': sha256_file(plan_path),
         'inputs': inputs,
         'protocol_version': protocol.get('protocol_version'),
         'checkpoint_path': str(checkpoint_path),

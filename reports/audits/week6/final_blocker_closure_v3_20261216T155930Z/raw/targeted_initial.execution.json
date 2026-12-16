@@ -1,0 +1,19 @@
+{
+    "tests":  [
+                  "tests/test_week6_legacy_publication_guards.py",
+                  "tests/test_week6_ablation_execution_guard.py",
+                  "tests/test_week6_gate_fail_closed.py",
+                  "tests/test_validation_gate.py",
+                  "tests/test_week6_event_metrics.py",
+                  "tests/test_week4_event_eval.py",
+                  "tests/test_week6_human_review_package.py",
+                  "tests/test_gt_studio_adjudication.py",
+                  "tests/test_week6_collector_eof.py",
+                  "tests/test_video_audit_v2.py",
+                  "tests/test_scientific_validation_integrity.py",
+                  "tests/test_week6_failure_catalog_validator.py"
+              ],
+    "start_utc":  "2026-12-16T16:02:14.1349229+00:00",
+    "end_utc":  "2026-12-16T16:03:16.9697587+00:00",
+    "exit_code":  1
+}

@@ -1,0 +1,62 @@
+python.exe : Traceback (most recent call last):
+At line:7 char:1
++ & '.\.venv\Scripts\python.exe' -B -m scripts.week6.verify_m0_cuda --o ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+  File "<WORKSPACE>\scripts\week6\verify_m0_cuda.py", line 96, in verify
+    inferred, = session.run(None, {input_name: inp})
+ValueError: too many values to unpack (expected 1)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\shutil.py", line 618, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process:
+'<USER_HOME>\\AppData\\Local\\Temp\\firewatch-cuda-profile-ltiosqz1\\b1_default_tf32_2026-12-16_23-08-06.json'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\tempfile.py", line 843, in onerror
+    _os.unlink(path)
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process:
+'<USER_HOME>\\AppData\\Local\\Temp\\firewatch-cuda-profile-ltiosqz1\\b1_default_tf32_2026-12-16_23-08-06.json'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "<WORKSPACE>\scripts\week6\verify_m0_cuda.py", line 151, in <module>
+    raise SystemExit(main())
+  File "<WORKSPACE>\scripts\week6\verify_m0_cuda.py", line 53, in main
+    return verify(args)
+  File "<WORKSPACE>\scripts\week6\verify_m0_cuda.py", line 81, in verify
+    with tempfile.TemporaryDirectory(prefix="firewatch-cuda-profile-") as scratch:
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\tempfile.py", line 869, in __exit__
+    self.cleanup()
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\tempfile.py", line 873, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\tempfile.py", line 855, in _rmtree
+    _shutil.rmtree(name, onerror=onerror)
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\shutil.py", line 750, in rmtree
+    return _rmtree_unsafe(path, onerror)
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\shutil.py", line 620, in _rmtree_unsafe
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\tempfile.py", line 846, in onerror
+    cls._rmtree(path, ignore_errors=ignore_errors)
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\tempfile.py", line 855, in _rmtree
+    _shutil.rmtree(name, onerror=onerror)
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\shutil.py", line 750, in rmtree
+    return _rmtree_unsafe(path, onerror)
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\shutil.py", line 601, in _rmtree_unsafe
+    onerror(os.scandir, path, sys.exc_info())
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\shutil.py", line 598, in _rmtree_unsafe
+    with os.scandir(path) as scandir_it:
+NotADirectoryError: [WinError 267] The directory name is invalid:
+'<USER_HOME>\\AppData\\Local\\Temp\\firewatch-cuda-profile-ltiosqz1\\b1_default_tf32_2026-12-16_23-08-06.json'

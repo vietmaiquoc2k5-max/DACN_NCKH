@@ -1,0 +1,6 @@
+{
+    "start_utc":  "2026-12-16T16:07:48.6143927+00:00",
+    "command":  "python -B -m scripts.week6.verify_m0_cuda --onnx-dir \u003cexisting-v6-models\u003e --output \u003cnew-receipt\u003e --benchmark",
+    "end_utc":  "2026-12-16T16:08:09.7682463+00:00",
+    "exit_code":  1
+}

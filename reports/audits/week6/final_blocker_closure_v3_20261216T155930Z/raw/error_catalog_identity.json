@@ -1,0 +1,26 @@
+{
+  "manifest_location": "runs/week6_m0_error_catalog_20261206_ebf22804/human_review_manifest.csv",
+  "manifest_sha256": "f90ff33a6213c18e0bd84b1a457ad19ff38bc3e38331c17eac3ff4d49c66682d",
+  "cases": 60,
+  "source_and_evidence_hash_matches": 60,
+  "unique_case_ids": 60,
+  "unique_source_frame_pairs": 60,
+  "verified": 0,
+  "v5_pts_holds": 38,
+  "original_mismatch_subset": [
+    "ERR_027",
+    "ERR_029",
+    "ERR_031",
+    "ERR_033",
+    "ERR_037",
+    "ERR_039",
+    "ERR_041",
+    "ERR_048",
+    "ERR_049",
+    "ERR_051",
+    "ERR_054",
+    "ERR_055",
+    "ERR_056",
+    "ERR_057"
+  ]
+}

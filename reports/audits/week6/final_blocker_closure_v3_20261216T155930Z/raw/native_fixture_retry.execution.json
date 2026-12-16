@@ -1,0 +1,21 @@
+{
+  "start_utc": "2026-12-16T16:20:42.263026+00:00",
+  "end_utc": "2026-12-16T16:20:58.199004+00:00",
+  "exit_code": 1,
+  "command": [
+    ".venv/Scripts/python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "--noconftest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "-ra",
+    "--tb=short",
+    "tests/test_week6_cohort.py",
+    "tests/test_validation_gate.py"
+  ],
+  "scope": "synthetic pytest fixture capabilities outside restricted sandbox",
+  "source_fingerprint_file": "final_test_source.json"
+}

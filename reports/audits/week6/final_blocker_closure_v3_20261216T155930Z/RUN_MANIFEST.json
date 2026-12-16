@@ -1,0 +1,604 @@
+{
+  "run_id": "final_blocker_closure_v3_20261216T155930Z",
+  "generated_at_utc": "2026-12-16T16:22:21.919549+00:00",
+  "branch": "week6/technical-closure-20261208",
+  "source": {
+    "head": "7299b3cb385d13e2dcef2536f547f210e6da5bce",
+    "diff_sha256": "d6b64725e9b24d0dc61611027dfc82a59bcf9b2c5516208ec8af06c560828d6a",
+    "modified_source_file_sha256": {
+      "scripts/ablation_validation_recall.py": "35b62a17ee696bd89626509a2a96ef100b5ea70f3493529e4c3fb6b021472369",
+      "scripts/evaluate_negative_dataset_unified.py": "1714b0126f77f49f8570d55c5b259881f33dc5a73ebb08d0755e7680decf5d13",
+      "scripts/export_locked_test_evaluation.py": "c3833a0e39a894c36a651f28cd8236411cbcd1ba3bbb5166db5324f93959ffc5",
+      "scripts/reconcile_scientific_operating_point.py": "5be8f6a4156d2a48b1d45c6ac7e1c2d2618ce054ac357a89c5722dc3935bc185",
+      "scripts/register_negative_videos.py": "63f9c7d91352ef5624ccd24ce75c653c1588b648cf82de77c3e10fd948a635f7",
+      "scripts/run_phase3_to_phase8.py": "469f0198b0a2c535795c2871a85aa61159b907c1ec0771373030d0ba7ffe24c0",
+      "scripts/run_week4_complete_validation.py": "31d284216e6244b332fce2b71aa822ce599bc6b687e2f492cce500c62719a18b",
+      "scripts/run_week6_ablation.py": "8a174a6d26049f190c90196086ee576fa1290163305b048097fec3b7a525bc7b",
+      "scripts/sync_week4_metrics.py": "606b42691da246824fcce5c22c8c7d3abb22000ede4403efb9143193e347357a",
+      "scripts/update_negative_manifest_full_sha256.py": "6745a42d43718e4da305d26aca2d1f7b981420cf0830493bb4c8bc51889d9557",
+      "scripts/verify_and_snapshot_gt.py": "645fe1f6748a40a735a0ce20817871b014cbfda7089f937ad14f1c8f9294a9e5",
+      "scripts/week6/inspect_m0_candidate.py": "23cc052cc746e4ee529ff2536ae3c7baaf75086fb682f5c45fe00820b63636d8",
+      "scripts/week6/verify_m0_cuda.py": "5a67215f1571b299437c93f8d242796c0d7f7a0803d55bc09f426c681b0368c9",
+      "src/event_eval.py": "c9c69dc0194cf769900c00c79b6a64433f22783b6bbcf2845199583f71187658",
+      "tests/test_week6_legacy_publication_guards.py": "e445aacc90ef4080830b51a726918ac35c17f38ac5fa1b8392941dcec083657c"
+    },
+    "python": "3.10.11",
+    "os": "Windows"
+  },
+  "audited_source_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+  "origin_main_sha": "cdb403f8a04036c33702c6ac0b8f73de0d707e0b",
+  "recorded_gate": {
+    "status": "BLOCKED",
+    "phase_3_eligible": false,
+    "far": "UNDEFINED",
+    "new_scientific_execution": false
+  },
+  "environment": {
+    "native_cpu": "AMD Ryzen 5 7535HS, OpenVINO 2024.6.0, static FP32 batch 4",
+    "native_cuda": "NVIDIA RTX 4050 Laptop, driver 617.42, isolated ORT 1.20.2",
+    "test_limitations": [
+      "Windows lacks native symlink privilege",
+      "20 OpenSSH fixture setup failures inside sandbox were cleared in a targeted retry outside it"
+    ]
+  },
+  "commands_and_status": {
+    "command_log": "COMMAND_LOG.txt",
+    "regression": "REGRESSION_REPORT.md",
+    "cpu_benchmark": "CPU_BENCHMARK_REPORT.md",
+    "cuda_parity": "CUDA_PARITY_REPORT.md",
+    "cuda_benchmark": "NOT_RUN_GATED_BY_STRICT_PARITY",
+    "requirements": "REQUIREMENTS_STATUS.csv"
+  },
+  "publication_exclusions": [
+    "DACN_NCKH.bundle",
+    "branches.txt",
+    "commits.txt",
+    "video and model binaries",
+    "temporary original logs",
+    "private review database"
+  ],
+  "limitations": [
+    "Positive evidence consists of local drafts, no signed independent consensus was located",
+    "Measured experimental matrix and locked OP require trusted authorization and approved lineage",
+    "Source fingerprint describes code under scripts/src/tests, not unrelated staged additions. No commit was created."
+  ],
+  "handoff_log_transformations": [
+    {
+      "path": "raw/ablation_dry_run/ablation_results.csv",
+      "original_sha256": "2cef4ced8cee2d8fc926686999d1a3698449af27600143f228753e8281bfc209",
+      "handoff_sha256": "f7a40c63483cc6d4b9b971dbb8085afc5cddef2e5d8d8012967adff043bca450",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/ablation_dry_run/ablation_results.json",
+      "original_sha256": "ab254b7bea74a589c9847d5b9f9006faef4b068947c5ec6870d27380c2cd2e09",
+      "handoff_sha256": "e15dbe711c42ca16b477200d88fa6088cd8d4dff433cc86d94149d5871e29f6b",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/ablation_dry_run.log",
+      "original_sha256": "ec56b5e0285ad020616cd14595ef1b7d03a00d5d31c38d41b099dd89f249306f",
+      "handoff_sha256": "7e5cc120fb173fbdb761304c3e7cbe3ed83a2b0d4d10d2ddb96b43c265a3417c",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/ablation_dry_run_final/ablation_results.csv",
+      "original_sha256": "d83525029a9252240df342a053514c52353cadd06b9b5c78adc01c7ee2ad04ba",
+      "handoff_sha256": "4b53819ce358e31f34a1ab5f0063b5f32083bfe5369a3b6ff3c5afbbfcb6cd0a",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/ablation_dry_run_final/ablation_results.json",
+      "original_sha256": "e1efbce21cda15ee9f33cd8dd21c2e4ef1de4b828f4272a5a0a4ad6df123d6aa",
+      "handoff_sha256": "36f680b298334ec6ff2bbf7779a2df4be531d31c0bc4b720d0b5c78d195c06df",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/ablation_dry_run_final.exit.txt",
+      "original_sha256": "a9f58776a09b5dac438049683f24bf85764e0ff8e7455952456165c68c158627",
+      "handoff_sha256": "bde294368bfed77c2cddf8cec271d398aee9cdbab3b26e1059281bd33adb0120",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/ablation_dry_run_final.log",
+      "original_sha256": "643df8bec7c19bb06db71b2dab4858b6bffe0e65e4af1d69a2caa03d5a567e90",
+      "handoff_sha256": "4802579efdd5031c6ad726de6cf7d457c62b1d1ff0fbef48ed1f104e43abff8f",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/error_catalog_validator.log",
+      "original_sha256": "8caeba3faaaf200a012777bc968b4baba19b923a4f354ed5377d43d6765938ed",
+      "handoff_sha256": "f2bcf4ddeb8fdc4ded825ec512b0f4aa4b3903bf0a21629a22c00106d2f3e370",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/full_regression.log",
+      "original_sha256": "1d88ad038d40d6b9736b48ec87682811ccf89821ce96eb3bb21409dbdc6669df",
+      "handoff_sha256": "e5483468c1d7f30dc441515d13b09ce4a4ce9584afbb1d1b8a2d33915a20cba7",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/native_cpu.execution.json",
+      "original_sha256": "ed451d73b331018d12fff6c9f6487bd7aedc21670edb9a78d8b72b7da88c8594",
+      "handoff_sha256": "dad2ca199675896a476d09d7e21693f31ed2fe7ce6e70deb63f825015d247380",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/native_cpu.log",
+      "original_sha256": "cbe2ea9ced02cec746d36f1dac4107aa9b84e88d3247c5b500e022e5aef1dc7b",
+      "handoff_sha256": "2feedd4764088b2cc594ec37b6df7e84a9dfb3ac536be7ddfc8a178e1192bb61",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/native_cpu_export.json",
+      "original_sha256": "73f13f7725f8e33f27a7c591964cef5740fd226433ba412509af55b7bb3342b1",
+      "handoff_sha256": "2b5d5289b2d8c8b09270f7542383f0c36de84b4e25a131891c775845364cf03a",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/native_cpu_threads8.execution.json",
+      "original_sha256": "f5539f786c723aceffb83aba9e0079863e2e15045addfb69ec68f4541aefce36",
+      "handoff_sha256": "012809def96796908405f11735ba8770dc92da3ddd13b227f41e63392261bf49",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/native_cpu_threads8.log",
+      "original_sha256": "86b2038d73164c7d5a4f7614676c1b057539cb5d1da5ec18e647ec5b31725ba8",
+      "handoff_sha256": "018e4fb4a1b2c756be38680cc4a1dc7b5cbeab4b79a8111ffd04958da977a14c",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/native_cpu_threads8_export.json",
+      "original_sha256": "e8e6dac7524c3b4a37d1c6739834b8425f063a49cbbc216db39fc03d55e5de54",
+      "handoff_sha256": "1bcaff35d45fc5977cbdfc499a5969dd47953d84ccb9967ad3c54059fc527d3f",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/native_cuda.execution.json",
+      "original_sha256": "7ebd2a5f6de666821a3801dbec571785bd1e867a30a81a5d86bbb1e656a7d8e0",
+      "handoff_sha256": "e51613802e2d90682f98b641ee9e1086d5e00f306e9ac0027e9e6a957dfe3f58",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/native_cuda.log",
+      "original_sha256": "29fa13aac5f5a645a657a35f0833749b226590514c438e5e9dba2043a73153fe",
+      "handoff_sha256": "e94983d2044476422cc8585c9754478e5c3f58fac17e8baf8f326816060a6ca4",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/native_cuda_retry.execution.json",
+      "original_sha256": "b835b7dfaad56d280f4ccbde6d0f1651bf29686f38eac0077ada8cb9d1199489",
+      "handoff_sha256": "797f6faffe3b13f18f3078d0995625c30a6adb21da601ea29f597f4c87acb653",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/native_fixture_retry.log",
+      "original_sha256": "8c6706de8d99032cc71df78ce4d499d5ea3163c4d4afb504e9884af8e50e0763",
+      "handoff_sha256": "b57f091ae0fe44e14be6282ae0866014497598e85ef706b623f1b2af73262a31",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/readiness_exit_codes.txt",
+      "original_sha256": "1d0ed83e86e799e668fc45305844da3bc6cb38c369f611373dbc2fc7abdf63c3",
+      "handoff_sha256": "7421a898ba102bf62c7893420b4b3fb06afb8f465c237bd67e06cd7001f44374",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/targeted_final.log",
+      "original_sha256": "ebe8c51516d3be18edf8a8ff139ec24e09d5386932ced2c38d7fcdc0f6fc2213",
+      "handoff_sha256": "5fb1c70b3fd15bfab7f844ac7268651d0e878834f844d92b118e3a5793e26ae0",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/targeted_initial.execution.json",
+      "original_sha256": "30135c906952389cfc5b6d113972e905100a81904fbbea56818edcf238f55002",
+      "handoff_sha256": "8db1bf9545acf11f5d49ea18d7ba2efb12b7e35addcab5cf7f6297d1b1994493",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    },
+    {
+      "path": "raw/targeted_initial.log",
+      "original_sha256": "c8d094e4ce7cee8cb50cd8c3d134d87b7cdee61bdb738f05c13b8ec25d2041d6",
+      "handoff_sha256": "a08844d3002fb10874b49ded243c038a3e00d81995585a5cb1d4eb1884901982",
+      "processing": "Local path redaction and/or UTF-8 and whitespace normalization. Raw original retained outside Git."
+    }
+  ],
+  "outside_git_originals_namespace": "firewatch-v3-original-evidence-xpoh0h9l",
+  "artifacts": [
+    {
+      "path": "CHECKPOINT_MANIFEST.json",
+      "sha256": "c6351bc5f687d2f335d19b4a9c178ea34aace83f73cbaffd44e1098c4403b6a5",
+      "bytes": 1680
+    },
+    {
+      "path": "COHORT_AMENDMENT_PROPOSAL.md",
+      "sha256": "746c889933da5afd8d046272c2340337b210d0e850a88db336067ddf4607039b",
+      "bytes": 1197
+    },
+    {
+      "path": "COMMAND_LOG.txt",
+      "sha256": "788d5139df397da2f539c4a45ddd3d51256f9065c7e17cb5596319161cc13d77",
+      "bytes": 2453
+    },
+    {
+      "path": "COMMIT_PROPOSAL.md",
+      "sha256": "e9a5dcd742cba04d86e44871b770295975d18d9cc6b9ba894313d1e51e73ac7f",
+      "bytes": 1117
+    },
+    {
+      "path": "CPU_BENCHMARK_REPORT.md",
+      "sha256": "9d2095dd994375958e86cc3fee3ba5c3f9ebe201feaca09f7b6a8c02df7ff6f7",
+      "bytes": 1863
+    },
+    {
+      "path": "CUDA_PARITY_REPORT.md",
+      "sha256": "fa9c3401bd9d8535bb4b9715297fde771621f8ed7caefd1ffce04f176a526e92",
+      "bytes": 1309
+    },
+    {
+      "path": "DAY_NIGHT_REVIEW_QUEUE.csv",
+      "sha256": "cb35d6a8d959a62c85ad41cd60c984813907308afa53cd672f79f00a60cea928",
+      "bytes": 13029
+    },
+    {
+      "path": "ERROR_CATALOG_RECOVERY_REPORT.md",
+      "sha256": "a778d49f46e4c384281f87e8214ed6c4aee36642f1532a086d9a7efe24581070",
+      "bytes": 792
+    },
+    {
+      "path": "ERROR_PTS_HOLD_QUEUE.csv",
+      "sha256": "5e76c3c28f12316eaa6446174acd80c1b0fc8a2792a6344882771276d9461554",
+      "bytes": 16101
+    },
+    {
+      "path": "ERROR_REVIEW_QUEUE.csv",
+      "sha256": "19e3ecca7d7779681ea37858713a0938447c2c6333840dafe850ec477d819913",
+      "bytes": 24076
+    },
+    {
+      "path": "ERROR_REVIEW_QUICKSTART.md",
+      "sha256": "9041a51e4c2628ab3f707e4bdbcf9423f4d860ab299b49ca8a1ea69e9bc44934",
+      "bytes": 1933
+    },
+    {
+      "path": "EXPERIMENT_READINESS_REPORT.md",
+      "sha256": "300dc388cee7ee97ba4aa990cd2a82cca96ce2db8c8ae217b309a1901a16fb86",
+      "bytes": 613
+    },
+    {
+      "path": "EXPORT_MANIFEST.json",
+      "sha256": "766f19fe81c37b74aa93d936fb439bd9e78b938bcbd9c5ae17e0dea0e104e945",
+      "bytes": 5717
+    },
+    {
+      "path": "GPU_BENCHMARK_REPORT.md",
+      "sha256": "6bd242c325aa4bbdd33bcdf8b30f7e177ea65dc93af1a1ea6de816a294d62c1d",
+      "bytes": 500
+    },
+    {
+      "path": "HUMAN_REVIEW_PENDING.csv",
+      "sha256": "9d3b8db246574fc44ed7a45719c6850a5f71d637e141580f309624e412ca129a",
+      "bytes": 3583
+    },
+    {
+      "path": "IMPLEMENTATION_SUMMARY.md",
+      "sha256": "bb148ddf0bdf4dba19de73bef4953a10d113c40aba19b6177b1b70d24238f467",
+      "bytes": 2910
+    },
+    {
+      "path": "NEGATIVE_EXPOSURE_BASELINE.json",
+      "sha256": "968b6e8286b58e57e98ae6b47cab44aed7b828bbfd61ab0caeb5a2a837de6f5d",
+      "bytes": 2168
+    },
+    {
+      "path": "NEGATIVE_EXPOSURE_CANDIDATES.csv",
+      "sha256": "8957b9172c63f427cda782b077fe70259414fc2ddc8bd8a7df304c749a4f445b",
+      "bytes": 39346
+    },
+    {
+      "path": "NEGATIVE_INTERVAL_LEDGER_TEMPLATE.csv",
+      "sha256": "57c83d2a03429c1be23ede383870087c616c5e03673e3779c029a87aece3cfa6",
+      "bytes": 121
+    },
+    {
+      "path": "NEGATIVE_REVIEW_QUEUE.csv",
+      "sha256": "b22b535fc1bec6e0b9aa7fb3119a83d6c84dbfc181d9f93e8692641d0501514e",
+      "bytes": 5027
+    },
+    {
+      "path": "NEGATIVE_REVIEW_QUICKSTART.md",
+      "sha256": "c8bc02b763d7a0928eae7a818ee199b3fd804bb557e96d3524a41e440604b1c3",
+      "bytes": 2182
+    },
+    {
+      "path": "POSITIVE_REVIEW_VERIFICATION.json",
+      "sha256": "6ef3853786b8a5a8818addd13222fed0c6dc3f8c1f1ba2d845cfeda08344e992",
+      "bytes": 7616
+    },
+    {
+      "path": "raw/ablation_dry_run/ablation_results.csv",
+      "sha256": "f7a40c63483cc6d4b9b971dbb8085afc5cddef2e5d8d8012967adff043bca450",
+      "bytes": 1058
+    },
+    {
+      "path": "raw/ablation_dry_run/ablation_results.json",
+      "sha256": "e15dbe711c42ca16b477200d88fa6088cd8d4dff433cc86d94149d5871e29f6b",
+      "bytes": 7554
+    },
+    {
+      "path": "raw/ablation_dry_run.log",
+      "sha256": "7e5cc120fb173fbdb761304c3e7cbe3ed83a2b0d4d10d2ddb96b43c265a3417c",
+      "bytes": 2043
+    },
+    {
+      "path": "raw/ablation_dry_run_final/ablation_results.csv",
+      "sha256": "4b53819ce358e31f34a1ab5f0063b5f32083bfe5369a3b6ff3c5afbbfcb6cd0a",
+      "bytes": 1058
+    },
+    {
+      "path": "raw/ablation_dry_run_final/ablation_results.json",
+      "sha256": "36f680b298334ec6ff2bbf7779a2df4be531d31c0bc4b720d0b5c78d195c06df",
+      "bytes": 7734
+    },
+    {
+      "path": "raw/ablation_dry_run_final.exit.txt",
+      "sha256": "bde294368bfed77c2cddf8cec271d398aee9cdbab3b26e1059281bd33adb0120",
+      "bytes": 12
+    },
+    {
+      "path": "raw/ablation_dry_run_final.log",
+      "sha256": "4802579efdd5031c6ad726de6cf7d457c62b1d1ff0fbef48ed1f104e43abff8f",
+      "bytes": 2046
+    },
+    {
+      "path": "raw/error_catalog_identity.json",
+      "sha256": "dc611202e7c6fe842a3b2369704e82678ce95387e825cce87a334568700acfa8",
+      "bytes": 592
+    },
+    {
+      "path": "raw/error_catalog_validator.json",
+      "sha256": "f2bcf4ddeb8fdc4ded825ec512b0f4aa4b3903bf0a21629a22c00106d2f3e370",
+      "bytes": 842
+    },
+    {
+      "path": "raw/error_catalog_validator.log",
+      "sha256": "f2bcf4ddeb8fdc4ded825ec512b0f4aa4b3903bf0a21629a22c00106d2f3e370",
+      "bytes": 842
+    },
+    {
+      "path": "raw/final_test_source.json",
+      "sha256": "335031ef99cc76073a7773d6e7f69d92b39101a77fa446ef2a62b3ef38735641",
+      "bytes": 1905
+    },
+    {
+      "path": "raw/full_regression.execution.json",
+      "sha256": "bfff16c93bb7731205846b3b28728bab4f8c4734b85ab36e591e2eb97f9c3095",
+      "bytes": 334
+    },
+    {
+      "path": "raw/full_regression.log",
+      "sha256": "e5483468c1d7f30dc441515d13b09ce4a4ce9584afbb1d1b8a2d33915a20cba7",
+      "bytes": 24253
+    },
+    {
+      "path": "raw/native_cpu.execution.json",
+      "sha256": "dad2ca199675896a476d09d7e21693f31ed2fe7ce6e70deb63f825015d247380",
+      "bytes": 1345
+    },
+    {
+      "path": "raw/native_cpu.log",
+      "sha256": "2feedd4764088b2cc594ec37b6df7e84a9dfb3ac536be7ddfc8a178e1192bb61",
+      "bytes": 240
+    },
+    {
+      "path": "raw/native_cpu_benchmark.json",
+      "sha256": "492305c2c3c501ef5239c183115e5fe079b98788d264d33a4c4e0cdb8969c279",
+      "bytes": 16653
+    },
+    {
+      "path": "raw/native_cpu_export.json",
+      "sha256": "2b5d5289b2d8c8b09270f7542383f0c36de84b4e25a131891c775845364cf03a",
+      "bytes": 6884
+    },
+    {
+      "path": "raw/native_cpu_threads8.execution.json",
+      "sha256": "012809def96796908405f11735ba8770dc92da3ddd13b227f41e63392261bf49",
+      "bytes": 1250
+    },
+    {
+      "path": "raw/native_cpu_threads8.log",
+      "sha256": "018e4fb4a1b2c756be38680cc4a1dc7b5cbeab4b79a8111ffd04958da977a14c",
+      "bytes": 258
+    },
+    {
+      "path": "raw/native_cpu_threads8_benchmark.json",
+      "sha256": "f34001a58e913a532e0cd04595b8bcb825e2b4a10c221dd95193ed1df48a8da2",
+      "bytes": 16668
+    },
+    {
+      "path": "raw/native_cpu_threads8_export.json",
+      "sha256": "1bcaff35d45fc5977cbdfc499a5969dd47953d84ccb9967ad3c54059fc527d3f",
+      "bytes": 6884
+    },
+    {
+      "path": "raw/native_cuda.execution.json",
+      "sha256": "e51613802e2d90682f98b641ee9e1086d5e00f306e9ac0027e9e6a957dfe3f58",
+      "bytes": 280
+    },
+    {
+      "path": "raw/native_cuda.log",
+      "sha256": "e94983d2044476422cc8585c9754478e5c3f58fac17e8baf8f326816060a6ca4",
+      "bytes": 3811
+    },
+    {
+      "path": "raw/native_cuda_retry.execution.json",
+      "sha256": "797f6faffe3b13f18f3078d0995625c30a6adb21da601ea29f597f4c87acb653",
+      "bytes": 280
+    },
+    {
+      "path": "raw/native_cuda_verified.json",
+      "sha256": "d645d45fd2614982865adcdc292c1c622dd0b0ad30f2d2c82b7e50f43f6c1413",
+      "bytes": 107043
+    },
+    {
+      "path": "raw/native_fixture_retry.execution.json",
+      "sha256": "45b7570ae00d27e63a68df7ef9bd17b237bcd3e1f47c602849e7fc7f90aee92b",
+      "bytes": 504
+    },
+    {
+      "path": "raw/native_fixture_retry.log",
+      "sha256": "b57f091ae0fe44e14be6282ae0866014497598e85ef706b623f1b2af73262a31",
+      "bytes": 7576
+    },
+    {
+      "path": "raw/readiness_exit_codes.txt",
+      "sha256": "7421a898ba102bf62c7893420b4b3fb06afb8f465c237bd67e06cd7001f44374",
+      "bytes": 30
+    },
+    {
+      "path": "raw/targeted_final.execution.json",
+      "sha256": "3d86a2ce645d951493b9a157e098dacd2c2b601f43b1b751c25f2bd5499b4754",
+      "bytes": 981
+    },
+    {
+      "path": "raw/targeted_final.log",
+      "sha256": "5fb1c70b3fd15bfab7f844ac7268651d0e878834f844d92b118e3a5793e26ae0",
+      "bytes": 7429
+    },
+    {
+      "path": "raw/targeted_initial.execution.json",
+      "sha256": "8db1bf9545acf11f5d49ea18d7ba2efb12b7e35addcab5cf7f6297d1b1994493",
+      "bytes": 872
+    },
+    {
+      "path": "raw/targeted_initial.log",
+      "sha256": "a08844d3002fb10874b49ded243c038a3e00d81995585a5cb1d4eb1884901982",
+      "bytes": 7760
+    },
+    {
+      "path": "REGRESSION_REPORT.md",
+      "sha256": "7ffacc2b5a2899cfd400e72cd54308b06bacf0fda91bbdcf8d6d733d6e844770",
+      "bytes": 1482
+    },
+    {
+      "path": "REMAINING_BLOCKERS.md",
+      "sha256": "793874d5951786fc4f5c9630591ef596c3c05f66957e8e4992c4e0855f11b4ac",
+      "bytes": 1801
+    },
+    {
+      "path": "REQUIREMENTS_STATUS.csv",
+      "sha256": "672c5a987433bcfba81dc23bce3b630c31ab909848d92590093d80d5fc1e75d3",
+      "bytes": 5119
+    },
+    {
+      "path": "SCIENTIFIC_GATE_RECEIPT.json",
+      "sha256": "7b7cd02160e4bc1d14c811ac27e77ff06aa3c8344800ea3c39ee3a74fa0fcdef",
+      "bytes": 613
+    },
+    {
+      "path": "TENSORRT_ENVIRONMENT_REPORT.md",
+      "sha256": "4c0f25a2bdd3569bd5ac6652301a9a2687c70156232592b8fb7dc07264aabb69",
+      "bytes": 706
+    },
+    {
+      "path": "WEEK6_SELECTIVE_INTEGRATION_PLAN.md",
+      "sha256": "b936a64f4443fad17290502511cce15e2841c6a77de7b8042ba65f3b404aeaa1",
+      "bytes": 1561
+    }
+  ],
+  "git_publication": {
+    "source_bytes": {
+      "scripts/ablation_validation_recall.py": {
+        "test_worktree_sha256": "35b62a17ee696bd89626509a2a96ef100b5ea70f3493529e4c3fb6b021472369",
+        "git_blob_sha256": "35b62a17ee696bd89626509a2a96ef100b5ea70f3493529e4c3fb6b021472369"
+      },
+      "scripts/evaluate_negative_dataset_unified.py": {
+        "test_worktree_sha256": "1714b0126f77f49f8570d55c5b259881f33dc5a73ebb08d0755e7680decf5d13",
+        "git_blob_sha256": "1714b0126f77f49f8570d55c5b259881f33dc5a73ebb08d0755e7680decf5d13"
+      },
+      "scripts/export_locked_test_evaluation.py": {
+        "test_worktree_sha256": "c3833a0e39a894c36a651f28cd8236411cbcd1ba3bbb5166db5324f93959ffc5",
+        "git_blob_sha256": "c3833a0e39a894c36a651f28cd8236411cbcd1ba3bbb5166db5324f93959ffc5"
+      },
+      "scripts/reconcile_scientific_operating_point.py": {
+        "test_worktree_sha256": "5be8f6a4156d2a48b1d45c6ac7e1c2d2618ce054ac357a89c5722dc3935bc185",
+        "git_blob_sha256": "5be8f6a4156d2a48b1d45c6ac7e1c2d2618ce054ac357a89c5722dc3935bc185"
+      },
+      "scripts/register_negative_videos.py": {
+        "test_worktree_sha256": "63f9c7d91352ef5624ccd24ce75c653c1588b648cf82de77c3e10fd948a635f7",
+        "git_blob_sha256": "63f9c7d91352ef5624ccd24ce75c653c1588b648cf82de77c3e10fd948a635f7"
+      },
+      "scripts/run_phase3_to_phase8.py": {
+        "test_worktree_sha256": "469f0198b0a2c535795c2871a85aa61159b907c1ec0771373030d0ba7ffe24c0",
+        "git_blob_sha256": "469f0198b0a2c535795c2871a85aa61159b907c1ec0771373030d0ba7ffe24c0"
+      },
+      "scripts/run_week4_complete_validation.py": {
+        "test_worktree_sha256": "31d284216e6244b332fce2b71aa822ce599bc6b687e2f492cce500c62719a18b",
+        "git_blob_sha256": "31d284216e6244b332fce2b71aa822ce599bc6b687e2f492cce500c62719a18b"
+      },
+      "scripts/run_week6_ablation.py": {
+        "test_worktree_sha256": "8a174a6d26049f190c90196086ee576fa1290163305b048097fec3b7a525bc7b",
+        "git_blob_sha256": "cb45654e22b6603e3b7bbb65a58d2a939f36f6a68850a2f981faecb27cb22c75"
+      },
+      "scripts/sync_week4_metrics.py": {
+        "test_worktree_sha256": "606b42691da246824fcce5c22c8c7d3abb22000ede4403efb9143193e347357a",
+        "git_blob_sha256": "606b42691da246824fcce5c22c8c7d3abb22000ede4403efb9143193e347357a"
+      },
+      "scripts/update_negative_manifest_full_sha256.py": {
+        "test_worktree_sha256": "6745a42d43718e4da305d26aca2d1f7b981420cf0830493bb4c8bc51889d9557",
+        "git_blob_sha256": "6745a42d43718e4da305d26aca2d1f7b981420cf0830493bb4c8bc51889d9557"
+      },
+      "scripts/verify_and_snapshot_gt.py": {
+        "test_worktree_sha256": "645fe1f6748a40a735a0ce20817871b014cbfda7089f937ad14f1c8f9294a9e5",
+        "git_blob_sha256": "645fe1f6748a40a735a0ce20817871b014cbfda7089f937ad14f1c8f9294a9e5"
+      },
+      "scripts/week6/inspect_m0_candidate.py": {
+        "test_worktree_sha256": "23cc052cc746e4ee529ff2536ae3c7baaf75086fb682f5c45fe00820b63636d8",
+        "git_blob_sha256": "23cc052cc746e4ee529ff2536ae3c7baaf75086fb682f5c45fe00820b63636d8"
+      },
+      "scripts/week6/verify_m0_cuda.py": {
+        "test_worktree_sha256": "5a67215f1571b299437c93f8d242796c0d7f7a0803d55bc09f426c681b0368c9",
+        "git_blob_sha256": "5a67215f1571b299437c93f8d242796c0d7f7a0803d55bc09f426c681b0368c9"
+      },
+      "src/event_eval.py": {
+        "test_worktree_sha256": "c9c69dc0194cf769900c00c79b6a64433f22783b6bbcf2845199583f71187658",
+        "git_blob_sha256": "f142d39488ac74f36ee85d1eafacb17e7b809a772356629aa60150baa5017f00"
+      },
+      "tests/test_week6_legacy_publication_guards.py": {
+        "test_worktree_sha256": "e445aacc90ef4080830b51a726918ac35c17f38ac5fa1b8392941dcec083657c",
+        "git_blob_sha256": "e445aacc90ef4080830b51a726918ac35c17f38ac5fa1b8392941dcec083657c"
+      }
+    },
+    "normalization": "Git text blobs use LF. Source differences from the tested worktree are line endings only.",
+    "prepublication_evidence_manifest_sha256": "b8a1bc3eed8e07b2886e300db6a8345d06c78dd969a55c2c9349bca4fa7636bc",
+    "prepublication_evidence_sha256_for_line_ending_changes": {
+      "CHECKPOINT_MANIFEST.json": "4b7aebbc22fe8c1c30bf8948f2888485ca0d9080ab39f05a41d205258d03c131",
+      "DAY_NIGHT_REVIEW_QUEUE.csv": "f3112404e1ad20bbc7cafbd62545fccdf3a1a61f53d1170a8030f9c7537eae28",
+      "ERROR_PTS_HOLD_QUEUE.csv": "6d14da2dcf62f39148375acd22760ee8b9de074101c78dbcd57b55ac1839235d",
+      "ERROR_REVIEW_QUEUE.csv": "167a7476e259d5547c995008151c4afd619da98dc807577388a494315ff509a4",
+      "EXPORT_MANIFEST.json": "bb8fcaa6c68916c64601f30a78009b07b488688b71849e38329914fd3f8b3fbe",
+      "HUMAN_REVIEW_PENDING.csv": "05c62f1b08447f26aed04340283ba2d80a49c66d374dd15e6b508683bd1ee408",
+      "NEGATIVE_EXPOSURE_BASELINE.json": "b11cbe3f47b486647e128e71fa3325f48a3063f9d8609f4edd0738cc977e27d4",
+      "NEGATIVE_EXPOSURE_CANDIDATES.csv": "77eb0dfdf42c41227f2c863e57b15b3ef6553b457cff3b2d15869423908da54a",
+      "NEGATIVE_INTERVAL_LEDGER_TEMPLATE.csv": "4582e8fd99055b2866dcd5a7fdbf19e2b5995e76c6ff850ea17b1f5fc90bc87e",
+      "NEGATIVE_REVIEW_QUEUE.csv": "a228e7b8aa794baaf01f8ff7e330dfcd4b159407e1f39a367722b3f8f1870fec",
+      "POSITIVE_REVIEW_VERIFICATION.json": "a22474e39a613c68ca979e4473bc39e64798d84d7c13367ca5371b88f68363b0",
+      "raw/error_catalog_identity.json": "444c4568ef25c8b20e3aa6ce6e6e8f664841934aa964a02ec47fa6f9cfb1c68c",
+      "raw/error_catalog_validator.json": "566a0c0310c055d83f882818f5f7c3ebfb00b21b42444d5432b73fc669f700fc",
+      "raw/final_test_source.json": "f7d6ab2ce2052bbc21195fcafba21e7e92fb308ceb3181cce663f6b470c89292",
+      "raw/full_regression.execution.json": "9d3ab3ce4e738b6812f483a8ddb9df0fe1fcb2123164e25f6a9482489f94be4b",
+      "raw/native_cpu.execution.json": "a06562f785348c275404b2733811b14ca5ad1a26004a987ca4ad31af37b663b1",
+      "raw/native_cpu_benchmark.json": "c41d5aa09f373bc0704ebd8925859c4528c5d680b0be44c0ee219971879a5915",
+      "raw/native_cpu_threads8.execution.json": "1dba73b80e0da0b3d913308470608628021b69848d17d3073563b3cd02a6be9f",
+      "raw/native_cpu_threads8_benchmark.json": "1769989b8571f361d6fb8f54f2c0fc924b1dc19339908d525bcd0c707b8cded4",
+      "raw/native_cuda.execution.json": "a6d4f30b929cd1d5933435fde878fec3f428c50698e6ab2fefa2ffb3003dc86d",
+      "raw/native_cuda_retry.execution.json": "e01eb82a6a51075cdaa18a721ba1fbabace46ee16cddb5da1a50b1e372a47b4d",
+      "raw/native_cuda_verified.json": "9d19470e4814ae4116fd7e3160c7c98ee31dc3632532579a0e8e6df361434133",
+      "raw/native_fixture_retry.execution.json": "6ebab3c1f05cf6131633057bb99f67e06669dc588ba1e4607b60913c3e954139",
+      "raw/targeted_final.execution.json": "292bad0d6c501d2138785c83ae03f628b8f10fb5cb9c490073a202e2162f557e",
+      "raw/targeted_initial.execution.json": "c913464b0ef1fc8b8bd3a1ee98c1e6540669cd4679f79bf13bddac067f968507",
+      "REQUIREMENTS_STATUS.csv": "b770d4309af0d2524c81a21dd89a6b04f441e3d1fa1fb3bd4cc77990b2369cd7",
+      "RUN_MANIFEST.json": "9ef879115c41c1236556215a0f72af1c2edf852d8ae1a64d447685af15bb205d",
+      "SCIENTIFIC_GATE_RECEIPT.json": "4e2b9991511fcadb7b6c25f05dfd4b32761bc36c3ff246fae62f7558a71d13a5"
+    }
+  }
+}

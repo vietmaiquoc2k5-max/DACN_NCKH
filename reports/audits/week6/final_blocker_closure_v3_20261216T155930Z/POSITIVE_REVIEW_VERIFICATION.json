@@ -1,0 +1,192 @@
+{
+  "method": "Read-only immutable SQLite snapshot, no WAL at either check and DB modification time stable. No identities or notes exported. SHA computed for each local AVI when present.",
+  "export_count": 0,
+  "adjudication_count": 0,
+  "events": [
+    {
+      "event_id": "VAL_POS_07_FIRE",
+      "label": "FIRE",
+      "user_reported_status": "COMPLETED",
+      "evidence_status": "DRAFT_NO_EVENT_BOUNDARIES",
+      "reviewer_records": [
+        {
+          "video_id": "POS_07",
+          "slot": "annotator_01",
+          "status": "DRAFT",
+          "revision": 3,
+          "round_index": null,
+          "person_group": 1,
+          "source": {
+            "source_sha256": "dd0461b4fc585efa27c7dd632b642a93cfbddced1acb25a6c3462618aa188454",
+            "fps": 29.97002997002997
+          },
+          "events": []
+        }
+      ],
+      "consensus_status": "NO_ADJUDICATION_OR_SIGNED_CONSENSUS_LOCATED",
+      "studio_avi_source": "datasets/test_videos/pos/posVideo5.874.avi",
+      "source_sha256": "dd0461b4fc585efa27c7dd632b642a93cfbddced1acb25a6c3462618aa188454",
+      "local_media_sha256": "dd0461b4fc585efa27c7dd632b642a93cfbddced1acb25a6c3462618aa188454",
+      "local_media_matches_draft": true,
+      "source_timing": {
+        "frame_count": 2406,
+        "fps": 29.97002997002997,
+        "duration": 80.280199,
+        "timestamp_provenance": "SOURCE_PTS"
+      },
+      "reviewed_onset_offset_seconds": null,
+      "reviewed_boundary_pts": null,
+      "gate_ingestion_status": "PENDING_REVIEW",
+      "gate_status_scope": "HISTORICAL_RECEIPT",
+      "remaining_blocker": "Attach existing event boundaries and PTS for the pinned source, then provide independent submitted receipts and any required adjudication."
+    },
+    {
+      "event_id": "VAL_POS_08_FIRE",
+      "label": "FIRE",
+      "user_reported_status": "COMPLETED",
+      "evidence_status": "DRAFT_NO_EVENT_BOUNDARIES",
+      "reviewer_records": [
+        {
+          "video_id": "POS_08",
+          "slot": "annotator_01",
+          "status": "DRAFT",
+          "revision": 3,
+          "round_index": null,
+          "person_group": 1,
+          "source": {
+            "source_sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+            "fps": 10
+          },
+          "events": []
+        }
+      ],
+      "consensus_status": "NO_ADJUDICATION_OR_SIGNED_CONSENSUS_LOCATED",
+      "studio_avi_source": "datasets/test_videos/pos/posVideo6.875.avi",
+      "source_sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+      "local_media_sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+      "local_media_matches_draft": true,
+      "source_timing": {
+        "frame_count": 258,
+        "fps": 10,
+        "duration": 25.799999999999997,
+        "timestamp_provenance": "SOURCE_PTS"
+      },
+      "reviewed_onset_offset_seconds": null,
+      "reviewed_boundary_pts": null,
+      "gate_ingestion_status": "PENDING_REVIEW",
+      "gate_status_scope": "HISTORICAL_RECEIPT",
+      "remaining_blocker": "Attach existing event boundaries and PTS for the pinned source, then provide independent submitted receipts and any required adjudication."
+    },
+    {
+      "event_id": "VAL_POS_08_SMOKE",
+      "label": "SMOKE",
+      "user_reported_status": "COMPLETED",
+      "evidence_status": "DRAFT_NO_EVENT_BOUNDARIES",
+      "reviewer_records": [
+        {
+          "video_id": "POS_08",
+          "slot": "annotator_01",
+          "status": "DRAFT",
+          "revision": 3,
+          "round_index": null,
+          "person_group": 1,
+          "source": {
+            "source_sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+            "fps": 10
+          },
+          "events": []
+        }
+      ],
+      "consensus_status": "NO_ADJUDICATION_OR_SIGNED_CONSENSUS_LOCATED",
+      "studio_avi_source": "datasets/test_videos/pos/posVideo6.875.avi",
+      "source_sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+      "local_media_sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+      "local_media_matches_draft": true,
+      "source_timing": {
+        "frame_count": 258,
+        "fps": 10,
+        "duration": 25.799999999999997,
+        "timestamp_provenance": "SOURCE_PTS"
+      },
+      "reviewed_onset_offset_seconds": null,
+      "reviewed_boundary_pts": null,
+      "gate_ingestion_status": "PENDING_REVIEW",
+      "gate_status_scope": "HISTORICAL_RECEIPT",
+      "remaining_blocker": "Attach existing event boundaries and PTS for the pinned source, then provide independent submitted receipts and any required adjudication."
+    },
+    {
+      "event_id": "VAL_POS_17_SMOKE",
+      "label": "SMOKE",
+      "user_reported_status": "COMPLETED",
+      "evidence_status": "DRAFT_NO_EVENT_BOUNDARIES",
+      "reviewer_records": [
+        {
+          "video_id": "POS_17",
+          "slot": "annotator_01",
+          "status": "DRAFT",
+          "revision": 4,
+          "round_index": null,
+          "person_group": 1,
+          "source": {
+            "source_sha256": "fb28263a6215465aaa617ddc52e4f08d498f37dcbc7a80687282f0722fa4975b",
+            "fps": 10
+          },
+          "events": []
+        }
+      ],
+      "consensus_status": "NO_ADJUDICATION_OR_SIGNED_CONSENSUS_LOCATED",
+      "studio_avi_source": "datasets/test_videos/pos/testpos06.822.avi",
+      "source_sha256": "fb28263a6215465aaa617ddc52e4f08d498f37dcbc7a80687282f0722fa4975b",
+      "local_media_sha256": "fb28263a6215465aaa617ddc52e4f08d498f37dcbc7a80687282f0722fa4975b",
+      "local_media_matches_draft": true,
+      "source_timing": {
+        "frame_count": 201,
+        "fps": 10,
+        "duration": 20.1,
+        "timestamp_provenance": "SOURCE_PTS"
+      },
+      "reviewed_onset_offset_seconds": null,
+      "reviewed_boundary_pts": null,
+      "gate_ingestion_status": "PENDING_REVIEW",
+      "gate_status_scope": "HISTORICAL_RECEIPT",
+      "remaining_blocker": "Attach existing event boundaries and PTS for the pinned source, then provide independent submitted receipts and any required adjudication."
+    },
+    {
+      "event_id": "VAL_POS_18_SMOKE",
+      "label": "SMOKE",
+      "user_reported_status": "COMPLETED",
+      "evidence_status": "DRAFT_NO_EVENT_BOUNDARIES",
+      "reviewer_records": [
+        {
+          "video_id": "POS_18",
+          "slot": "annotator_01",
+          "status": "DRAFT",
+          "revision": 7,
+          "round_index": null,
+          "person_group": 1,
+          "source": {
+            "source_sha256": "f6d26e5c3a9552819590ece4e9acd1c7d160e6ab66ec3985d8999390b7d41c4f",
+            "fps": 10
+          },
+          "events": []
+        }
+      ],
+      "consensus_status": "NO_ADJUDICATION_OR_SIGNED_CONSENSUS_LOCATED",
+      "studio_avi_source": "datasets/test_videos/pos/testpos07.823.avi",
+      "source_sha256": "f6d26e5c3a9552819590ece4e9acd1c7d160e6ab66ec3985d8999390b7d41c4f",
+      "local_media_sha256": "f6d26e5c3a9552819590ece4e9acd1c7d160e6ab66ec3985d8999390b7d41c4f",
+      "local_media_matches_draft": true,
+      "source_timing": {
+        "frame_count": 701,
+        "fps": 10,
+        "duration": 70.1,
+        "timestamp_provenance": "SOURCE_PTS"
+      },
+      "reviewed_onset_offset_seconds": null,
+      "reviewed_boundary_pts": null,
+      "gate_ingestion_status": "PENDING_REVIEW",
+      "gate_status_scope": "HISTORICAL_RECEIPT",
+      "remaining_blocker": "Attach existing event boundaries and PTS for the pinned source, then provide independent submitted receipts and any required adjudication."
+    }
+  ]
+}

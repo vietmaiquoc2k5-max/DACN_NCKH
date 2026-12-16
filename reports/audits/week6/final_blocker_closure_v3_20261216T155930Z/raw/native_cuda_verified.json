@@ -1,0 +1,3423 @@
+{
+  "checkpoint_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+  "input_tensor_sha256": "7a83a3ab97eb22f1a94bad07eb636e64ba7aef980399ee677a0015b10898abb7",
+  "onnxruntime_version": "1.20.2",
+  "torch_version": "2.5.1+cu121",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "parity": {
+    "batch_1_default_tf32": {
+      "frames_tested": 48,
+      "fully_matched_frames": 47,
+      "reference_detections": 42,
+      "backend_detections": 43,
+      "matched_detections": 42,
+      "min_matched_iou": 0.997048,
+      "max_conf_delta": 0.000961005687713623,
+      "coord_max_abs_diff": 1.97467041015625,
+      "score_max_abs_diff": 0.0029703527688980103,
+      "parity_pass_fp32": false,
+      "onnx_sha256": "7866f0f6ea2c5c91c642f509604737a84df64eab218c8fe800952d95d88c8faf",
+      "provider_options": {
+        "device_id": "0",
+        "has_user_compute_stream": "0",
+        "cudnn_conv1d_pad_to_nc1d": "0",
+        "user_compute_stream": "0",
+        "gpu_external_alloc": "0",
+        "gpu_mem_limit": "18446744073709551615",
+        "enable_cuda_graph": "0",
+        "gpu_external_free": "0",
+        "gpu_external_empty_cache": "0",
+        "arena_extend_strategy": "kNextPowerOfTwo",
+        "cudnn_conv_algo_search": "EXHAUSTIVE",
+        "do_copy_in_default_stream": "1",
+        "cudnn_conv_use_max_workspace": "1",
+        "tunable_op_enable": "0",
+        "tunable_op_tuning_enable": "0",
+        "tunable_op_max_tuning_duration_ms": "0",
+        "enable_skip_layer_norm_strict_mode": "0",
+        "prefer_nhwc": "0",
+        "use_ep_level_unified_stream": "0",
+        "use_tf32": "1",
+        "sdpa_kernel": "0",
+        "fuse_conv_bias": "0"
+      },
+      "native_node_count": 8352,
+      "profile_sha256": "d2bcf4df823b146643dea2d11b0b8d3f14000a308024e0b7682e38155fd22bcf",
+      "failed_frames": [
+        {
+          "fixture_sample_index": 0,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.862457275390625,
+            "score_max_abs_diff": 0.00013911351561546326,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 1,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.8861083984375,
+            "score_max_abs_diff": 0.0005740076303482056,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 2,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.493560791015625,
+            "score_max_abs_diff": 0.00023914873600006104,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 3,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 2,
+            "backend_detections": 2,
+            "matched_detections": 2,
+            "min_matched_iou": 0.999517,
+            "max_conf_delta": 0.00015458464622497559,
+            "coord_max_abs_diff": 0.489959716796875,
+            "score_max_abs_diff": 0.0007135272026062012,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              205.7512969970703,
+              426.83642578125,
+              253.9871063232422,
+              471.9178466796875,
+              0.4987886846065521,
+              1.0
+            ],
+            [
+              321.4447021484375,
+              485.3647766113281,
+              639.9166259765625,
+              592.932373046875,
+              0.4202518165111542,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              205.75425720214844,
+              426.8375244140625,
+              253.98780822753906,
+              471.9146728515625,
+              0.49863409996032715,
+              1.0
+            ],
+            [
+              321.41650390625,
+              485.37799072265625,
+              639.8743286132812,
+              592.9174194335938,
+              0.42012566328048706,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 4,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.999789,
+            "max_conf_delta": 4.1484832763671875e-05,
+            "coord_max_abs_diff": 0.471405029296875,
+            "score_max_abs_diff": 0.0008144080638885498,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              -0.370361328125,
+              56.7032470703125,
+              640.02734375,
+              462.634765625,
+              0.7721131443977356,
+              0.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              -0.34283447265625,
+              56.68511962890625,
+              640.0,
+              462.66766357421875,
+              0.7720716595649719,
+              0.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 5,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 2,
+            "backend_detections": 2,
+            "matched_detections": 2,
+            "min_matched_iou": 0.999846,
+            "max_conf_delta": 0.00035953521728515625,
+            "coord_max_abs_diff": 0.491485595703125,
+            "score_max_abs_diff": 0.0029703527688980103,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              -0.45751953125,
+              54.76918029785156,
+              637.432861328125,
+              478.5052490234375,
+              0.8148042559623718,
+              0.0
+            ],
+            [
+              71.53341674804688,
+              498.103515625,
+              151.96693420410156,
+              581.784912109375,
+              0.7009209394454956,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              -0.4635009765625,
+              54.73388671875,
+              637.41064453125,
+              478.493896484375,
+              0.8148543238639832,
+              0.0
+            ],
+            [
+              71.52928161621094,
+              498.1041259765625,
+              151.9727325439453,
+              581.782958984375,
+              0.7005614042282104,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 6,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.999745,
+            "max_conf_delta": 0.00012618303298950195,
+            "coord_max_abs_diff": 0.326446533203125,
+            "score_max_abs_diff": 0.0007638037204742432,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              -0.3499755859375,
+              55.330291748046875,
+              639.2310791015625,
+              471.2264099121094,
+              0.680346667766571,
+              0.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              -0.31658935546875,
+              55.36016845703125,
+              639.3046264648438,
+              471.2330322265625,
+              0.6804728507995605,
+              0.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 7,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.999864,
+            "max_conf_delta": 4.1365623474121094e-05,
+            "coord_max_abs_diff": 0.441436767578125,
+            "score_max_abs_diff": 0.00038430094718933105,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              -0.096343994140625,
+              505.5061950683594,
+              40.099212646484375,
+              581.2650146484375,
+              0.5395309925079346,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              -0.09640884399414062,
+              505.51373291015625,
+              40.1005973815918,
+              581.2650756835938,
+              0.5394896268844604,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 8,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 2,
+            "backend_detections": 2,
+            "matched_detections": 2,
+            "min_matched_iou": 0.999794,
+            "max_conf_delta": 0.0004963278770446777,
+            "coord_max_abs_diff": 0.553192138671875,
+            "score_max_abs_diff": 0.000889122486114502,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              457.5389709472656,
+              455.4058837890625,
+              640.0152587890625,
+              588.3006591796875,
+              0.5792205333709717,
+              1.0
+            ],
+            [
+              259.3928527832031,
+              469.94012451171875,
+              361.0361022949219,
+              583.1010131835938,
+              0.47591137886047363,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              457.525390625,
+              455.3975830078125,
+              640.0155029296875,
+              588.298828125,
+              0.5790330171585083,
+              1.0
+            ],
+            [
+              259.38519287109375,
+              469.93914794921875,
+              361.0260009765625,
+              583.0984497070312,
+              0.47541505098342896,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 9,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 4,
+            "backend_detections": 4,
+            "matched_detections": 4,
+            "min_matched_iou": 0.999688,
+            "max_conf_delta": 0.0001869797706604004,
+            "coord_max_abs_diff": 0.455902099609375,
+            "score_max_abs_diff": 0.0006161332130432129,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              257.67669677734375,
+              499.98681640625,
+              383.47259521484375,
+              584.0360107421875,
+              0.8077512979507446,
+              1.0
+            ],
+            [
+              429.8546142578125,
+              452.0487060546875,
+              639.914794921875,
+              588.719970703125,
+              0.5688439607620239,
+              1.0
+            ],
+            [
+              0.271697998046875,
+              496.4454345703125,
+              42.648651123046875,
+              581.10205078125,
+              0.44524651765823364,
+              1.0
+            ],
+            [
+              -0.189453125,
+              58.8546142578125,
+              636.862060546875,
+              453.8388671875,
+              0.35982364416122437,
+              0.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              257.667724609375,
+              499.99493408203125,
+              383.46136474609375,
+              584.0314331054688,
+              0.8076711297035217,
+              1.0
+            ],
+            [
+              429.8831787109375,
+              452.0409851074219,
+              639.9183349609375,
+              588.70849609375,
+              0.568690836429596,
+              1.0
+            ],
+            [
+              0.2713966369628906,
+              496.4464111328125,
+              42.64481735229492,
+              581.1043701171875,
+              0.4452730417251587,
+              1.0
+            ],
+            [
+              -0.15966796875,
+              58.89312744140625,
+              636.8837280273438,
+              453.85101318359375,
+              0.36001062393188477,
+              0.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 10,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 4,
+            "backend_detections": 4,
+            "matched_detections": 4,
+            "min_matched_iou": 0.999812,
+            "max_conf_delta": 0.000961005687713623,
+            "coord_max_abs_diff": 0.507568359375,
+            "score_max_abs_diff": 0.0010955333709716797,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              61.48699951171875,
+              475.038330078125,
+              142.22474670410156,
+              582.3857421875,
+              0.5076284408569336,
+              1.0
+            ],
+            [
+              364.8143005371094,
+              502.34857177734375,
+              489.4768371582031,
+              582.3815307617188,
+              0.46575069427490234,
+              1.0
+            ],
+            [
+              366.011474609375,
+              497.4578552246094,
+              639.2501220703125,
+              588.5216064453125,
+              0.4504643678665161,
+              1.0
+            ],
+            [
+              41.214111328125,
+              47.7435302734375,
+              640.2758178710938,
+              445.7783203125,
+              0.3871194124221802,
+              0.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              61.49171447753906,
+              475.0304870605469,
+              142.2266845703125,
+              582.388427734375,
+              0.50666743516922,
+              1.0
+            ],
+            [
+              364.81353759765625,
+              502.35174560546875,
+              489.47711181640625,
+              582.3748168945312,
+              0.4650915861129761,
+              1.0
+            ],
+            [
+              366.02056884765625,
+              497.4630432128906,
+              639.268798828125,
+              588.5242919921875,
+              0.4508768320083618,
+              1.0
+            ],
+            [
+              41.20947265625,
+              47.76513671875,
+              640.29345703125,
+              445.76702880859375,
+              0.38733893632888794,
+              0.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 11,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 3,
+            "backend_detections": 3,
+            "matched_detections": 3,
+            "min_matched_iou": 0.999491,
+            "max_conf_delta": 0.00037348270416259766,
+            "coord_max_abs_diff": 0.647979736328125,
+            "score_max_abs_diff": 0.0009692013263702393,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              100.12381744384766,
+              491.74993896484375,
+              180.45272827148438,
+              582.6290893554688,
+              0.7795326113700867,
+              1.0
+            ],
+            [
+              389.2880859375,
+              467.3403015136719,
+              463.8624267578125,
+              579.4404296875,
+              0.6799299716949463,
+              1.0
+            ],
+            [
+              0.65325927734375,
+              46.33551025390625,
+              640.1442260742188,
+              459.10394287109375,
+              0.5201443433761597,
+              0.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              100.1098403930664,
+              491.76544189453125,
+              180.44277954101562,
+              582.6254272460938,
+              0.7791591286659241,
+              1.0
+            ],
+            [
+              389.2901306152344,
+              467.3501892089844,
+              463.8631896972656,
+              579.4176025390625,
+              0.6799623966217041,
+              1.0
+            ],
+            [
+              0.65374755859375,
+              46.347686767578125,
+              640.0859985351562,
+              459.0599365234375,
+              0.520209014415741,
+              0.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 12,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 3,
+            "backend_detections": 3,
+            "matched_detections": 3,
+            "min_matched_iou": 0.999706,
+            "max_conf_delta": 5.14984130859375e-05,
+            "coord_max_abs_diff": 1.060302734375,
+            "score_max_abs_diff": 0.0005665719509124756,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              183.47686767578125,
+              255.91372680664062,
+              397.15887451171875,
+              384.9682922363281,
+              0.7348905205726624,
+              1.0
+            ],
+            [
+              520.6160888671875,
+              452.2159423828125,
+              610.2650146484375,
+              475.672119140625,
+              0.44047072529792786,
+              1.0
+            ],
+            [
+              168.05076599121094,
+              250.4478759765625,
+              405.6224365234375,
+              426.655517578125,
+              0.3619648814201355,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              183.4722900390625,
+              255.9239044189453,
+              397.17059326171875,
+              384.97027587890625,
+              0.7348390221595764,
+              1.0
+            ],
+            [
+              520.6199340820312,
+              452.2177734375,
+              610.2573852539062,
+              475.67071533203125,
+              0.4404299855232239,
+              1.0
+            ],
+            [
+              168.05294799804688,
+              250.428955078125,
+              405.6164855957031,
+              426.682373046875,
+              0.36199843883514404,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 13,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 2,
+            "backend_detections": 2,
+            "matched_detections": 2,
+            "min_matched_iou": 0.999646,
+            "max_conf_delta": 0.00012812018394470215,
+            "coord_max_abs_diff": 1.72772216796875,
+            "score_max_abs_diff": 0.00045171380043029785,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              169.69503784179688,
+              269.2435302734375,
+              398.5806579589844,
+              384.555908203125,
+              0.6668218970298767,
+              1.0
+            ],
+            [
+              519.917724609375,
+              452.88677978515625,
+              609.51806640625,
+              476.02716064453125,
+              0.42053261399269104,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              169.69970703125,
+              269.2641296386719,
+              398.587646484375,
+              384.5531921386719,
+              0.6667215824127197,
+              1.0
+            ],
+            [
+              519.9263916015625,
+              452.89208984375,
+              609.5184326171875,
+              476.0277099609375,
+              0.42066073417663574,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 14,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 2,
+            "backend_detections": 2,
+            "matched_detections": 2,
+            "min_matched_iou": 0.998689,
+            "max_conf_delta": 0.00028192996978759766,
+            "coord_max_abs_diff": 1.503662109375,
+            "score_max_abs_diff": 0.0008265972137451172,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              146.64353942871094,
+              246.29718017578125,
+              413.5126953125,
+              450.9974365234375,
+              0.6474341154098511,
+              1.0
+            ],
+            [
+              147.10983276367188,
+              247.13523864746094,
+              409.6017761230469,
+              390.232177734375,
+              0.5544737577438354,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              146.65867614746094,
+              246.31231689453125,
+              413.49072265625,
+              450.77252197265625,
+              0.6472503542900085,
+              1.0
+            ],
+            [
+              147.08755493164062,
+              247.1426544189453,
+              409.6187438964844,
+              390.19915771484375,
+              0.5541918277740479,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 15,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 3,
+            "backend_detections": 3,
+            "matched_detections": 3,
+            "min_matched_iou": 0.999358,
+            "max_conf_delta": 0.00018006563186645508,
+            "coord_max_abs_diff": 0.73187255859375,
+            "score_max_abs_diff": 0.0004811286926269531,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              143.8651580810547,
+              288.13128662109375,
+              412.60906982421875,
+              404.74468994140625,
+              0.6092550754547119,
+              1.0
+            ],
+            [
+              140.60980224609375,
+              286.468017578125,
+              418.786376953125,
+              476.134521484375,
+              0.5233964323997498,
+              1.0
+            ],
+            [
+              518.8262939453125,
+              452.9835205078125,
+              611.1241455078125,
+              475.773681640625,
+              0.4208601415157318,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              143.85455322265625,
+              288.132080078125,
+              412.59619140625,
+              404.6807861328125,
+              0.6090750098228455,
+              1.0
+            ],
+            [
+              140.6536407470703,
+              286.46746826171875,
+              418.79119873046875,
+              476.13800048828125,
+              0.5233131647109985,
+              1.0
+            ],
+            [
+              518.8348388671875,
+              452.98675537109375,
+              611.1177978515625,
+              475.77349853515625,
+              0.42078202962875366,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 16,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 2,
+            "backend_detections": 2,
+            "matched_detections": 2,
+            "min_matched_iou": 0.997244,
+            "max_conf_delta": 0.0002346634864807129,
+            "coord_max_abs_diff": 0.53271484375,
+            "score_max_abs_diff": 0.0018129944801330566,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              142.12648010253906,
+              277.13818359375,
+              417.5377197265625,
+              435.65228271484375,
+              0.6766770482063293,
+              1.0
+            ],
+            [
+              517.1614990234375,
+              452.1884765625,
+              610.792236328125,
+              475.67608642578125,
+              0.40931105613708496,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              142.10198974609375,
+              277.1546630859375,
+              417.52947998046875,
+              435.2506103515625,
+              0.6764423847198486,
+              1.0
+            ],
+            [
+              517.1616821289062,
+              452.187744140625,
+              610.8125610351562,
+              475.6756591796875,
+              0.4092698097229004,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 17,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 3,
+            "backend_detections": 3,
+            "matched_detections": 3,
+            "min_matched_iou": 0.999635,
+            "max_conf_delta": 9.337067604064941e-05,
+            "coord_max_abs_diff": 0.8958740234375,
+            "score_max_abs_diff": 0.00042888522148132324,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              127.360107421875,
+              292.36053466796875,
+              418.85955810546875,
+              391.3826904296875,
+              0.6797871589660645,
+              1.0
+            ],
+            [
+              516.225341796875,
+              453.15582275390625,
+              612.326171875,
+              475.77313232421875,
+              0.42128750681877136,
+              1.0
+            ],
+            [
+              142.53146362304688,
+              396.24578857421875,
+              283.7423095703125,
+              472.17218017578125,
+              0.3693660795688629,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              127.356689453125,
+              292.34686279296875,
+              418.89556884765625,
+              391.39178466796875,
+              0.6797905564308167,
+              1.0
+            ],
+            [
+              516.2300415039062,
+              453.1580810546875,
+              612.3401489257812,
+              475.7738037109375,
+              0.421380877494812,
+              1.0
+            ],
+            [
+              142.52230834960938,
+              396.24566650390625,
+              283.7421875,
+              472.18194580078125,
+              0.36937546730041504,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 18,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.999733,
+            "max_conf_delta": 6.645917892456055e-05,
+            "coord_max_abs_diff": 0.86322021484375,
+            "score_max_abs_diff": 0.001530975103378296,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              104.545654296875,
+              265.29229736328125,
+              412.02740478515625,
+              391.23333740234375,
+              0.6719393730163574,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              104.49455261230469,
+              265.2900390625,
+              412.04425048828125,
+              391.229736328125,
+              0.672005832195282,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 19,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.999767,
+            "max_conf_delta": 0.0001614093780517578,
+            "coord_max_abs_diff": 1.2491455078125,
+            "score_max_abs_diff": 0.0007615983486175537,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              130.4393768310547,
+              283.1675109863281,
+              414.32305908203125,
+              394.1046447753906,
+              0.6509742736816406,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              130.44143676757812,
+              283.1585693359375,
+              414.2838439941406,
+              394.10546875,
+              0.6511356830596924,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 20,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.997048,
+            "max_conf_delta": 0.00021284818649291992,
+            "coord_max_abs_diff": 0.83258056640625,
+            "score_max_abs_diff": 0.001155167818069458,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              117.86798095703125,
+              266.0721130371094,
+              425.040283203125,
+              438.5268249511719,
+              0.6554638743400574,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              117.84747314453125,
+              266.09375,
+              425.0059814453125,
+              438.0699462890625,
+              0.6552510261535645,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 21,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.999685,
+            "max_conf_delta": 5.0067901611328125e-05,
+            "coord_max_abs_diff": 0.569488525390625,
+            "score_max_abs_diff": 0.0006209835410118103,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              125.12030029296875,
+              251.82400512695312,
+              426.7447509765625,
+              392.6186218261719,
+              0.6442207098007202,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              125.14312744140625,
+              251.85385131835938,
+              426.74884033203125,
+              392.6166687011719,
+              0.6442707777023315,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 22,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 0,
+            "reference_detections": 1,
+            "backend_detections": 2,
+            "matched_detections": 1,
+            "min_matched_iou": 0.997109,
+            "max_conf_delta": 0.00010377168655395508,
+            "coord_max_abs_diff": 1.2373046875,
+            "score_max_abs_diff": 0.0014888346195220947,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              125.57977294921875,
+              277.8890075683594,
+              429.58673095703125,
+              422.0973205566406,
+              0.6689385175704956,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              125.58642578125,
+              277.8919677734375,
+              429.615966796875,
+              421.7003173828125,
+              0.6688347458839417,
+              1.0
+            ],
+            [
+              125.6943359375,
+              277.95751953125,
+              438.55438232421875,
+              477.4140625,
+              0.3678790330886841,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 23,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.999844,
+            "max_conf_delta": 0.00016802549362182617,
+            "coord_max_abs_diff": 0.86981201171875,
+            "score_max_abs_diff": 0.0003330707550048828,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              121.17051696777344,
+              280.67279052734375,
+              432.01953125,
+              477.42724609375,
+              0.6888467669487,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              121.16542053222656,
+              280.6551513671875,
+              432.0059814453125,
+              477.4285888671875,
+              0.6886787414550781,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 24,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.60760498046875,
+            "score_max_abs_diff": 0.00022790580987930298,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 25,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.832427978515625,
+            "score_max_abs_diff": 7.654773071408272e-06,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 26,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 1.97467041015625,
+            "score_max_abs_diff": 8.187256753444672e-06,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 27,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.402130126953125,
+            "score_max_abs_diff": 0.00025375187397003174,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 28,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.586151123046875,
+            "score_max_abs_diff": 3.208871930837631e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 29,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.999601,
+            "max_conf_delta": 0.00037223100662231445,
+            "coord_max_abs_diff": 0.69219970703125,
+            "score_max_abs_diff": 0.0004871189594268799,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              104.21826171875,
+              243.08316040039062,
+              143.51336669921875,
+              295.7357482910156,
+              0.5821369290351868,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              104.22450256347656,
+              243.08285522460938,
+              143.5101776123047,
+              295.7276916503906,
+              0.5817646980285645,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 30,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.62457275390625,
+            "score_max_abs_diff": 1.607951708137989e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 31,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.657470703125,
+            "score_max_abs_diff": 0.00013220682740211487,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 32,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.773529052734375,
+            "score_max_abs_diff": 8.295290172100067e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 33,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.71270751953125,
+            "score_max_abs_diff": 1.0431045666337013e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 34,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.86090087890625,
+            "score_max_abs_diff": 6.493180990219116e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 35,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.679656982421875,
+            "score_max_abs_diff": 3.2018579076975584e-07,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 36,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.81024169921875,
+            "score_max_abs_diff": 6.881542503833771e-06,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 37,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 1.11468505859375,
+            "score_max_abs_diff": 0.00011678040027618408,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 38,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 1.379638671875,
+            "score_max_abs_diff": 2.6851892471313477e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 39,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.700836181640625,
+            "score_max_abs_diff": 1.6946345567703247e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 40,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.868499755859375,
+            "score_max_abs_diff": 2.452172338962555e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 41,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.611419677734375,
+            "score_max_abs_diff": 1.6915611922740936e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 42,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.54803466796875,
+            "score_max_abs_diff": 0.0002656504511833191,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 43,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.8236083984375,
+            "score_max_abs_diff": 9.049195796251297e-06,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 44,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.8680419921875,
+            "score_max_abs_diff": 1.4852965250611305e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 45,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.941864013671875,
+            "score_max_abs_diff": 1.3028271496295929e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 46,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.73455810546875,
+            "score_max_abs_diff": 8.687004446983337e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 47,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 1.2821044921875,
+            "score_max_abs_diff": 2.9550865292549133e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        }
+      ]
+    },
+    "batch_1_strict_no_tf32": {
+      "frames_tested": 48,
+      "fully_matched_frames": 48,
+      "reference_detections": 42,
+      "backend_detections": 42,
+      "matched_detections": 42,
+      "min_matched_iou": 0.999998,
+      "max_conf_delta": 1.6093254089355469e-06,
+      "coord_max_abs_diff": 0.010009765625,
+      "score_max_abs_diff": 7.867813110351562e-06,
+      "parity_pass_fp32": false,
+      "onnx_sha256": "7866f0f6ea2c5c91c642f509604737a84df64eab218c8fe800952d95d88c8faf",
+      "provider_options": {
+        "device_id": "0",
+        "has_user_compute_stream": "0",
+        "cudnn_conv1d_pad_to_nc1d": "0",
+        "user_compute_stream": "0",
+        "gpu_external_alloc": "0",
+        "gpu_mem_limit": "18446744073709551615",
+        "enable_cuda_graph": "0",
+        "gpu_external_free": "0",
+        "gpu_external_empty_cache": "0",
+        "arena_extend_strategy": "kNextPowerOfTwo",
+        "cudnn_conv_algo_search": "EXHAUSTIVE",
+        "do_copy_in_default_stream": "1",
+        "cudnn_conv_use_max_workspace": "1",
+        "tunable_op_enable": "0",
+        "tunable_op_tuning_enable": "0",
+        "tunable_op_max_tuning_duration_ms": "0",
+        "enable_skip_layer_norm_strict_mode": "0",
+        "prefer_nhwc": "0",
+        "use_ep_level_unified_stream": "0",
+        "use_tf32": "0",
+        "sdpa_kernel": "0",
+        "fuse_conv_bias": "0"
+      },
+      "native_node_count": 8352,
+      "profile_sha256": "f2ec7f0a090f5b66cffd3b1d2514653ae19e5bd89784bfab3db20d82c5fc79fd",
+      "failed_frames": [
+        {
+          "fixture_sample_index": 19,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.999999,
+            "max_conf_delta": 6.556510925292969e-07,
+            "coord_max_abs_diff": 0.010009765625,
+            "score_max_abs_diff": 1.0728836059570312e-06,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              130.4393768310547,
+              283.1675109863281,
+              414.32305908203125,
+              394.1046447753906,
+              0.6509742736816406,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              130.43936157226562,
+              283.16754150390625,
+              414.3230285644531,
+              394.10467529296875,
+              0.6509736180305481,
+              1.0
+            ]
+          ]
+        }
+      ]
+    },
+    "batch_4_default_tf32": {
+      "frames_tested": 48,
+      "fully_matched_frames": 47,
+      "reference_detections": 42,
+      "backend_detections": 43,
+      "matched_detections": 42,
+      "min_matched_iou": 0.997184,
+      "max_conf_delta": 0.0005457401275634766,
+      "coord_max_abs_diff": 2.096954345703125,
+      "score_max_abs_diff": 0.0016225576400756836,
+      "parity_pass_fp32": false,
+      "onnx_sha256": "b4717b2a4ebfa4b60268cd85b4c50fce7b358f9985cdf722e8ddad389e30eaaf",
+      "provider_options": {
+        "device_id": "0",
+        "has_user_compute_stream": "0",
+        "cudnn_conv1d_pad_to_nc1d": "0",
+        "user_compute_stream": "0",
+        "gpu_external_alloc": "0",
+        "gpu_mem_limit": "18446744073709551615",
+        "enable_cuda_graph": "0",
+        "gpu_external_free": "0",
+        "gpu_external_empty_cache": "0",
+        "arena_extend_strategy": "kNextPowerOfTwo",
+        "cudnn_conv_algo_search": "EXHAUSTIVE",
+        "do_copy_in_default_stream": "1",
+        "cudnn_conv_use_max_workspace": "1",
+        "tunable_op_enable": "0",
+        "tunable_op_tuning_enable": "0",
+        "tunable_op_max_tuning_duration_ms": "0",
+        "enable_skip_layer_norm_strict_mode": "0",
+        "prefer_nhwc": "0",
+        "use_ep_level_unified_stream": "0",
+        "use_tf32": "1",
+        "sdpa_kernel": "0",
+        "fuse_conv_bias": "0"
+      },
+      "native_node_count": 2088,
+      "profile_sha256": "63ab69a4aeafc089c84b9e29e0b857b6fa1b744ae4151c97907ae51405ee3c11",
+      "failed_frames": [
+        {
+          "fixture_sample_index": 0,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.90185546875,
+            "score_max_abs_diff": 0.00011646375060081482,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 1,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 1.315582275390625,
+            "score_max_abs_diff": 0.0008784681558609009,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 2,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.5386810302734375,
+            "score_max_abs_diff": 0.0002635940909385681,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 3,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 2,
+            "backend_detections": 2,
+            "matched_detections": 2,
+            "min_matched_iou": 0.999581,
+            "max_conf_delta": 9.73045825958252e-05,
+            "coord_max_abs_diff": 0.9278564453125,
+            "score_max_abs_diff": 0.0004115104675292969,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              205.7512969970703,
+              426.83642578125,
+              253.9871063232422,
+              471.9178466796875,
+              0.4987886846065521,
+              1.0
+            ],
+            [
+              321.4447021484375,
+              485.3647766113281,
+              639.9166259765625,
+              592.932373046875,
+              0.4202518165111542,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              205.75674438476562,
+              426.84002685546875,
+              253.98703002929688,
+              471.9140625,
+              0.49878525733947754,
+              1.0
+            ],
+            [
+              321.481689453125,
+              485.3802185058594,
+              639.874267578125,
+              592.9295654296875,
+              0.42034912109375,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 4,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.999852,
+            "max_conf_delta": 1.3709068298339844e-06,
+            "coord_max_abs_diff": 0.385223388671875,
+            "score_max_abs_diff": 0.0007198154926300049,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              -0.370361328125,
+              56.7032470703125,
+              640.02734375,
+              462.634765625,
+              0.7721131443977356,
+              0.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              -0.3424072265625,
+              56.711822509765625,
+              640.0645751953125,
+              462.6244812011719,
+              0.7721145153045654,
+              0.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 5,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 2,
+            "backend_detections": 2,
+            "matched_detections": 2,
+            "min_matched_iou": 0.999623,
+            "max_conf_delta": 0.0001264810562133789,
+            "coord_max_abs_diff": 0.425201416015625,
+            "score_max_abs_diff": 0.0008210092782974243,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              -0.45751953125,
+              54.76918029785156,
+              637.432861328125,
+              478.5052490234375,
+              0.8148042559623718,
+              0.0
+            ],
+            [
+              71.53341674804688,
+              498.103515625,
+              151.96693420410156,
+              581.784912109375,
+              0.7009209394454956,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              -0.39208984375,
+              54.71246337890625,
+              637.38720703125,
+              478.47589111328125,
+              0.8148249387741089,
+              0.0
+            ],
+            [
+              71.54759216308594,
+              498.10540771484375,
+              151.9649200439453,
+              581.7853393554688,
+              0.7007944583892822,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 6,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.999636,
+            "max_conf_delta": 0.0003121495246887207,
+            "coord_max_abs_diff": 0.3798828125,
+            "score_max_abs_diff": 0.0005835890769958496,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              -0.3499755859375,
+              55.330291748046875,
+              639.2310791015625,
+              471.2264099121094,
+              0.680346667766571,
+              0.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              -0.31817626953125,
+              55.37176513671875,
+              639.1248168945312,
+              471.2060546875,
+              0.6806588172912598,
+              0.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 7,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.999753,
+            "max_conf_delta": 2.6166439056396484e-05,
+            "coord_max_abs_diff": 0.621063232421875,
+            "score_max_abs_diff": 0.00026213377714157104,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              -0.096343994140625,
+              505.5061950683594,
+              40.099212646484375,
+              581.2650146484375,
+              0.5395309925079346,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              -0.0964202880859375,
+              505.5229187011719,
+              40.10011291503906,
+              581.26513671875,
+              0.539557158946991,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 8,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 2,
+            "backend_detections": 2,
+            "matched_detections": 2,
+            "min_matched_iou": 0.999603,
+            "max_conf_delta": 0.0001850128173828125,
+            "coord_max_abs_diff": 0.85601806640625,
+            "score_max_abs_diff": 0.00038933753967285156,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              457.5389709472656,
+              455.4058837890625,
+              640.0152587890625,
+              588.3006591796875,
+              0.5792205333709717,
+              1.0
+            ],
+            [
+              259.3928527832031,
+              469.94012451171875,
+              361.0361022949219,
+              583.1010131835938,
+              0.47591137886047363,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              457.5313415527344,
+              455.40179443359375,
+              640.0311279296875,
+              588.2987670898438,
+              0.5794055461883545,
+              1.0
+            ],
+            [
+              259.40087890625,
+              469.95367431640625,
+              361.0201416015625,
+              583.0963745117188,
+              0.47587335109710693,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 9,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 4,
+            "backend_detections": 4,
+            "matched_detections": 4,
+            "min_matched_iou": 0.999555,
+            "max_conf_delta": 0.00017774105072021484,
+            "coord_max_abs_diff": 0.47796630859375,
+            "score_max_abs_diff": 0.0009813010692596436,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              257.67669677734375,
+              499.98681640625,
+              383.47259521484375,
+              584.0360107421875,
+              0.8077512979507446,
+              1.0
+            ],
+            [
+              429.8546142578125,
+              452.0487060546875,
+              639.914794921875,
+              588.719970703125,
+              0.5688439607620239,
+              1.0
+            ],
+            [
+              0.271697998046875,
+              496.4454345703125,
+              42.648651123046875,
+              581.10205078125,
+              0.44524651765823364,
+              1.0
+            ],
+            [
+              -0.189453125,
+              58.8546142578125,
+              636.862060546875,
+              453.8388671875,
+              0.35982364416122437,
+              0.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              257.69390869140625,
+              499.98126220703125,
+              383.46087646484375,
+              584.0344848632812,
+              0.8077214360237122,
+              1.0
+            ],
+            [
+              429.8480224609375,
+              452.0419616699219,
+              639.9183349609375,
+              588.72607421875,
+              0.5688900947570801,
+              1.0
+            ],
+            [
+              0.2791481018066406,
+              496.431884765625,
+              42.64491653442383,
+              581.1038818359375,
+              0.44542425870895386,
+              1.0
+            ],
+            [
+              -0.21978759765625,
+              58.86747741699219,
+              636.9036254882812,
+              453.84637451171875,
+              0.3597981929779053,
+              0.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 10,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 4,
+            "backend_detections": 4,
+            "matched_detections": 4,
+            "min_matched_iou": 0.999634,
+            "max_conf_delta": 0.0004162788391113281,
+            "coord_max_abs_diff": 0.33782958984375,
+            "score_max_abs_diff": 0.0008238404989242554,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              61.48699951171875,
+              475.038330078125,
+              142.22474670410156,
+              582.3857421875,
+              0.5076284408569336,
+              1.0
+            ],
+            [
+              364.8143005371094,
+              502.34857177734375,
+              489.4768371582031,
+              582.3815307617188,
+              0.46575069427490234,
+              1.0
+            ],
+            [
+              366.011474609375,
+              497.4578552246094,
+              639.2501220703125,
+              588.5216064453125,
+              0.4504643678665161,
+              1.0
+            ],
+            [
+              41.214111328125,
+              47.7435302734375,
+              640.2758178710938,
+              445.7783203125,
+              0.3871194124221802,
+              0.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              61.49183654785156,
+              475.02471923828125,
+              142.22666931152344,
+              582.3884887695312,
+              0.5080447196960449,
+              1.0
+            ],
+            [
+              364.7996826171875,
+              502.34613037109375,
+              489.4881591796875,
+              582.3728637695312,
+              0.46549510955810547,
+              1.0
+            ],
+            [
+              366.03314208984375,
+              497.463134765625,
+              639.2243041992188,
+              588.5223388671875,
+              0.4504847526550293,
+              1.0
+            ],
+            [
+              41.3922119140625,
+              47.7548828125,
+              640.2977905273438,
+              445.777099609375,
+              0.3872727155685425,
+              0.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 11,
+          "video": "datasets/test_videos/pos/posVideo1.868.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 3,
+            "backend_detections": 3,
+            "matched_detections": 3,
+            "min_matched_iou": 0.999608,
+            "max_conf_delta": 0.0005457401275634766,
+            "coord_max_abs_diff": 0.38446044921875,
+            "score_max_abs_diff": 0.0014870166778564453,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              100.12381744384766,
+              491.74993896484375,
+              180.45272827148438,
+              582.6290893554688,
+              0.7795326113700867,
+              1.0
+            ],
+            [
+              389.2880859375,
+              467.3403015136719,
+              463.8624267578125,
+              579.4404296875,
+              0.6799299716949463,
+              1.0
+            ],
+            [
+              0.65325927734375,
+              46.33551025390625,
+              640.1442260742188,
+              459.10394287109375,
+              0.5201443433761597,
+              0.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              100.13390350341797,
+              491.75634765625,
+              180.4384765625,
+              582.62744140625,
+              0.779630720615387,
+              1.0
+            ],
+            [
+              389.2939453125,
+              467.3359069824219,
+              463.87335205078125,
+              579.452880859375,
+              0.6800412535667419,
+              1.0
+            ],
+            [
+              0.65606689453125,
+              46.309967041015625,
+              640.0895385742188,
+              459.080810546875,
+              0.5206900835037231,
+              0.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 12,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 3,
+            "backend_detections": 3,
+            "matched_detections": 3,
+            "min_matched_iou": 0.999287,
+            "max_conf_delta": 0.0002881288528442383,
+            "coord_max_abs_diff": 1.15216064453125,
+            "score_max_abs_diff": 0.0002881288528442383,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              183.47686767578125,
+              255.91372680664062,
+              397.15887451171875,
+              384.9682922363281,
+              0.7348905205726624,
+              1.0
+            ],
+            [
+              520.6160888671875,
+              452.2159423828125,
+              610.2650146484375,
+              475.672119140625,
+              0.44047072529792786,
+              1.0
+            ],
+            [
+              168.05076599121094,
+              250.4478759765625,
+              405.6224365234375,
+              426.655517578125,
+              0.3619648814201355,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              183.4890594482422,
+              255.90896606445312,
+              397.14862060546875,
+              384.9700622558594,
+              0.7349563241004944,
+              1.0
+            ],
+            [
+              520.6202392578125,
+              452.2177734375,
+              610.2642822265625,
+              475.67071533203125,
+              0.44048017263412476,
+              1.0
+            ],
+            [
+              168.0771484375,
+              250.47109985351562,
+              405.64471435546875,
+              426.5890808105469,
+              0.36167675256729126,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 13,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 2,
+            "backend_detections": 2,
+            "matched_detections": 2,
+            "min_matched_iou": 0.999759,
+            "max_conf_delta": 4.690885543823242e-05,
+            "coord_max_abs_diff": 0.890411376953125,
+            "score_max_abs_diff": 0.00039145350456237793,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              169.69503784179688,
+              269.2435302734375,
+              398.5806579589844,
+              384.555908203125,
+              0.6668218970298767,
+              1.0
+            ],
+            [
+              519.917724609375,
+              452.88677978515625,
+              609.51806640625,
+              476.02716064453125,
+              0.42053261399269104,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              169.70181274414062,
+              269.2545166015625,
+              398.5972595214844,
+              384.56097412109375,
+              0.6668688058853149,
+              1.0
+            ],
+            [
+              519.9263916015625,
+              452.88818359375,
+              609.5174560546875,
+              476.0277099609375,
+              0.42054563760757446,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 14,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 2,
+            "backend_detections": 2,
+            "matched_detections": 2,
+            "min_matched_iou": 0.999322,
+            "max_conf_delta": 0.00020354986190795898,
+            "coord_max_abs_diff": 0.86663818359375,
+            "score_max_abs_diff": 0.0007038712501525879,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              146.64353942871094,
+              246.29718017578125,
+              413.5126953125,
+              450.9974365234375,
+              0.6474341154098511,
+              1.0
+            ],
+            [
+              147.10983276367188,
+              247.13523864746094,
+              409.6017761230469,
+              390.232177734375,
+              0.5544737577438354,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              146.66461181640625,
+              246.3056182861328,
+              413.55328369140625,
+              450.91436767578125,
+              0.6475085616111755,
+              1.0
+            ],
+            [
+              147.08462524414062,
+              247.1507568359375,
+              409.6388244628906,
+              390.220458984375,
+              0.5546773076057434,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 15,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 3,
+            "backend_detections": 3,
+            "matched_detections": 3,
+            "min_matched_iou": 0.999233,
+            "max_conf_delta": 0.00018411874771118164,
+            "coord_max_abs_diff": 1.66534423828125,
+            "score_max_abs_diff": 0.0003656744956970215,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              143.8651580810547,
+              288.13128662109375,
+              412.60906982421875,
+              404.74468994140625,
+              0.6092550754547119,
+              1.0
+            ],
+            [
+              140.60980224609375,
+              286.468017578125,
+              418.786376953125,
+              476.134521484375,
+              0.5233964323997498,
+              1.0
+            ],
+            [
+              518.8262939453125,
+              452.9835205078125,
+              611.1241455078125,
+              475.773681640625,
+              0.4208601415157318,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              143.86489868164062,
+              288.132080078125,
+              412.6176452636719,
+              404.659912109375,
+              0.6091861724853516,
+              1.0
+            ],
+            [
+              140.62142944335938,
+              286.4651794433594,
+              418.7738342285156,
+              476.1381530761719,
+              0.5232123136520386,
+              1.0
+            ],
+            [
+              518.82861328125,
+              452.9826354980469,
+              611.118896484375,
+              475.7734680175781,
+              0.42086875438690186,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 16,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 2,
+            "backend_detections": 2,
+            "matched_detections": 2,
+            "min_matched_iou": 0.997587,
+            "max_conf_delta": 6.008148193359375e-05,
+            "coord_max_abs_diff": 0.961273193359375,
+            "score_max_abs_diff": 0.0016225576400756836,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              142.12648010253906,
+              277.13818359375,
+              417.5377197265625,
+              435.65228271484375,
+              0.6766770482063293,
+              1.0
+            ],
+            [
+              517.1614990234375,
+              452.1884765625,
+              610.792236328125,
+              475.67608642578125,
+              0.40931105613708496,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              142.1117706298828,
+              277.16265869140625,
+              417.55010986328125,
+              435.30975341796875,
+              0.6766566038131714,
+              1.0
+            ],
+            [
+              517.1688232421875,
+              452.191650390625,
+              610.7930908203125,
+              475.6715087890625,
+              0.40925097465515137,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 17,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 3,
+            "backend_detections": 3,
+            "matched_detections": 3,
+            "min_matched_iou": 0.999753,
+            "max_conf_delta": 0.00018677115440368652,
+            "coord_max_abs_diff": 1.064697265625,
+            "score_max_abs_diff": 0.00030897557735443115,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              127.360107421875,
+              292.36053466796875,
+              418.85955810546875,
+              391.3826904296875,
+              0.6797871589660645,
+              1.0
+            ],
+            [
+              516.225341796875,
+              453.15582275390625,
+              612.326171875,
+              475.77313232421875,
+              0.42128750681877136,
+              1.0
+            ],
+            [
+              142.53146362304688,
+              396.24578857421875,
+              283.7423095703125,
+              472.17218017578125,
+              0.3693660795688629,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              127.35797119140625,
+              292.3626708984375,
+              418.81744384765625,
+              391.387939453125,
+              0.6798551082611084,
+              1.0
+            ],
+            [
+              516.2297973632812,
+              453.15411376953125,
+              612.3314819335938,
+              475.7738037109375,
+              0.42147427797317505,
+              1.0
+            ],
+            [
+              142.52508544921875,
+              396.244873046875,
+              283.73712158203125,
+              472.183837890625,
+              0.369407057762146,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 18,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.999793,
+            "max_conf_delta": 0.0001443624496459961,
+            "coord_max_abs_diff": 1.0618896484375,
+            "score_max_abs_diff": 0.001448124647140503,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              104.545654296875,
+              265.29229736328125,
+              412.02740478515625,
+              391.23333740234375,
+              0.6719393730163574,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              104.5362548828125,
+              265.2839050292969,
+              412.0062255859375,
+              391.2281799316406,
+              0.6720837354660034,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 19,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.99962,
+            "max_conf_delta": 0.0001061558723449707,
+            "coord_max_abs_diff": 1.3460693359375,
+            "score_max_abs_diff": 0.0006875693798065186,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              130.4393768310547,
+              283.1675109863281,
+              414.32305908203125,
+              394.1046447753906,
+              0.6509742736816406,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              130.44386291503906,
+              283.1471862792969,
+              414.3311767578125,
+              394.0876770019531,
+              0.6510804295539856,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 20,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.997719,
+            "max_conf_delta": 2.1219253540039062e-05,
+            "coord_max_abs_diff": 1.18194580078125,
+            "score_max_abs_diff": 0.001316845417022705,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              117.86798095703125,
+              266.0721130371094,
+              425.040283203125,
+              438.5268249511719,
+              0.6554638743400574,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              117.86871337890625,
+              266.046875,
+              425.00762939453125,
+              438.1773681640625,
+              0.6554426550865173,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 21,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.999886,
+            "max_conf_delta": 4.1961669921875e-05,
+            "coord_max_abs_diff": 1.2808837890625,
+            "score_max_abs_diff": 0.0005605816841125488,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              125.12030029296875,
+              251.82400512695312,
+              426.7447509765625,
+              392.6186218261719,
+              0.6442207098007202,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              125.13739013671875,
+              251.8223419189453,
+              426.75506591796875,
+              392.62017822265625,
+              0.6442626714706421,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 22,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 0,
+            "reference_detections": 1,
+            "backend_detections": 2,
+            "matched_detections": 1,
+            "min_matched_iou": 0.997184,
+            "max_conf_delta": 0.00022977590560913086,
+            "coord_max_abs_diff": 1.11993408203125,
+            "score_max_abs_diff": 0.0013878047466278076,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              125.57977294921875,
+              277.8890075683594,
+              429.58673095703125,
+              422.0973205566406,
+              0.6689385175704956,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              125.54888916015625,
+              277.9041748046875,
+              429.61309814453125,
+              421.73345947265625,
+              0.6687087416648865,
+              1.0
+            ],
+            [
+              125.69329833984375,
+              278.02001953125,
+              438.56719970703125,
+              477.4140625,
+              0.3680607080459595,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 23,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.999697,
+            "max_conf_delta": 0.0002989768981933594,
+            "coord_max_abs_diff": 0.79595947265625,
+            "score_max_abs_diff": 0.0006583929061889648,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              121.17051696777344,
+              280.67279052734375,
+              432.01953125,
+              477.42724609375,
+              0.6888467669487,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              121.14828491210938,
+              280.6502685546875,
+              431.9852600097656,
+              477.4285888671875,
+              0.6885477900505066,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 24,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.9119873046875,
+            "score_max_abs_diff": 0.0003009811043739319,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 25,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.795379638671875,
+            "score_max_abs_diff": 1.593981869518757e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 26,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 2.096954345703125,
+            "score_max_abs_diff": 2.1836720407009125e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 27,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.610687255859375,
+            "score_max_abs_diff": 0.0003026500344276428,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 28,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.77044677734375,
+            "score_max_abs_diff": 0.00011948589235544205,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 29,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.999759,
+            "max_conf_delta": 0.0003311634063720703,
+            "coord_max_abs_diff": 0.789581298828125,
+            "score_max_abs_diff": 0.000707477331161499,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              104.21826171875,
+              243.08316040039062,
+              143.51336669921875,
+              295.7357482910156,
+              0.5821369290351868,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              104.2197265625,
+              243.08013916015625,
+              143.5077667236328,
+              295.7359619140625,
+              0.5818057656288147,
+              1.0
+            ]
+          ]
+        },
+        {
+          "fixture_sample_index": 30,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 1.68511962890625,
+            "score_max_abs_diff": 1.1072726920247078e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 31,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.6291961669921875,
+            "score_max_abs_diff": 6.872788071632385e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 32,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.9733123779296875,
+            "score_max_abs_diff": 1.9045080989599228e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 33,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.881011962890625,
+            "score_max_abs_diff": 1.7238780856132507e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 34,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.9521484375,
+            "score_max_abs_diff": 2.6141293346881866e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 35,
+          "video": "datasets/test_videos/neg/negsVideo1.858.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.655731201171875,
+            "score_max_abs_diff": 2.864398993551731e-07,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 36,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.784576416015625,
+            "score_max_abs_diff": 3.133341670036316e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 37,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.99652099609375,
+            "score_max_abs_diff": 0.00010813772678375244,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 38,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.580535888671875,
+            "score_max_abs_diff": 1.7113517969846725e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 39,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.748565673828125,
+            "score_max_abs_diff": 0.00011990964412689209,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 40,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.559326171875,
+            "score_max_abs_diff": 1.934729516506195e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 41,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.547332763671875,
+            "score_max_abs_diff": 1.2628268450498581e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 42,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.6852874755859375,
+            "score_max_abs_diff": 0.0003901049494743347,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 43,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 1.132965087890625,
+            "score_max_abs_diff": 1.551629975438118e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 44,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 1.59588623046875,
+            "score_max_abs_diff": 9.558629244565964e-06,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 45,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.757904052734375,
+            "score_max_abs_diff": 2.256501466035843e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 46,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 1.7725830078125,
+            "score_max_abs_diff": 4.85442578792572e-05,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        },
+        {
+          "fixture_sample_index": 47,
+          "video": "datasets/test_videos/neg/negsVideo10.1072.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 0,
+            "backend_detections": 0,
+            "matched_detections": 0,
+            "min_matched_iou": null,
+            "max_conf_delta": 0.0,
+            "coord_max_abs_diff": 0.802215576171875,
+            "score_max_abs_diff": 0.00010336749255657196,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [],
+          "candidate_nms": []
+        }
+      ]
+    },
+    "batch_4_strict_no_tf32": {
+      "frames_tested": 48,
+      "fully_matched_frames": 48,
+      "reference_detections": 42,
+      "backend_detections": 42,
+      "matched_detections": 42,
+      "min_matched_iou": 0.999998,
+      "max_conf_delta": 1.6093254089355469e-06,
+      "coord_max_abs_diff": 0.010009765625,
+      "score_max_abs_diff": 7.867813110351562e-06,
+      "parity_pass_fp32": false,
+      "onnx_sha256": "b4717b2a4ebfa4b60268cd85b4c50fce7b358f9985cdf722e8ddad389e30eaaf",
+      "provider_options": {
+        "device_id": "0",
+        "has_user_compute_stream": "0",
+        "cudnn_conv1d_pad_to_nc1d": "0",
+        "user_compute_stream": "0",
+        "gpu_external_alloc": "0",
+        "gpu_mem_limit": "18446744073709551615",
+        "enable_cuda_graph": "0",
+        "gpu_external_free": "0",
+        "gpu_external_empty_cache": "0",
+        "arena_extend_strategy": "kNextPowerOfTwo",
+        "cudnn_conv_algo_search": "EXHAUSTIVE",
+        "do_copy_in_default_stream": "1",
+        "cudnn_conv_use_max_workspace": "1",
+        "tunable_op_enable": "0",
+        "tunable_op_tuning_enable": "0",
+        "tunable_op_max_tuning_duration_ms": "0",
+        "enable_skip_layer_norm_strict_mode": "0",
+        "prefer_nhwc": "0",
+        "use_ep_level_unified_stream": "0",
+        "use_tf32": "0",
+        "sdpa_kernel": "0",
+        "fuse_conv_bias": "0"
+      },
+      "native_node_count": 2088,
+      "profile_sha256": "ce39835b5e2ef3323767e47c0074994f542e257632426d93308db9bd0d30ee0f",
+      "failed_frames": [
+        {
+          "fixture_sample_index": 19,
+          "video": "datasets/test_videos/pos/posVideo10.869.avi",
+          "comparison": {
+            "frames_tested": 1,
+            "fully_matched_frames": 1,
+            "reference_detections": 1,
+            "backend_detections": 1,
+            "matched_detections": 1,
+            "min_matched_iou": 0.999999,
+            "max_conf_delta": 6.556510925292969e-07,
+            "coord_max_abs_diff": 0.010009765625,
+            "score_max_abs_diff": 1.0728836059570312e-06,
+            "parity_pass_fp32": false
+          },
+          "reference_nms": [
+            [
+              130.4393768310547,
+              283.1675109863281,
+              414.32305908203125,
+              394.1046447753906,
+              0.6509742736816406,
+              1.0
+            ]
+          ],
+          "candidate_nms": [
+            [
+              130.43936157226562,
+              283.16754150390625,
+              414.3230285644531,
+              394.10467529296875,
+              0.6509736180305481,
+              1.0
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "benchmark_scope": "four local AVI replays, not physical cameras",
+  "benchmarks": []
+}

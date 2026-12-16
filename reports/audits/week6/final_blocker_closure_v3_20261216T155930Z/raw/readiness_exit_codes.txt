@@ -1,0 +1,2 @@
+catalog_exit=0
+dry_run_exit=0

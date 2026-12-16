@@ -1,0 +1,30 @@
+{
+  "status": "VALID_INTEGRITY",
+  "acceptance_status": "BLOCKED",
+  "manifest_path": "runs\\week6_m0_error_catalog_20261206_ebf22804\\human_review_manifest.csv",
+  "manifest_sha256": "f90ff33a6213c18e0bd84b1a457ad19ff38bc3e38331c17eac3ff4d49c66682d",
+  "counts": {
+    "total_candidates": 60,
+    "extracted_existing_on_disk": 60,
+    "human_verified": 0,
+    "pending_human_review": 60,
+    "min_verified_target": 50,
+    "shortfall_to_target": 50,
+    "violations_count": 0
+  },
+  "checkpoint_shas_observed": [
+    "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6"
+  ],
+  "split_distribution": {
+    "test": 19,
+    "train": 40,
+    "val": 1
+  },
+  "prediction_class_distribution": {
+    "FIRE": 30,
+    "SMOKE": 30
+  },
+  "verified_decision_distribution": {},
+  "verified_taxonomy_distribution": {},
+  "violations": []
+}

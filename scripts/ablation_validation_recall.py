@@ -1,20 +1,5 @@
-"""Ablation Grid Search trên tập Validation để cải thiện Event Instance Recall (Task 3).
-
-Thực hiện:
-1. Đánh giá Baseline A trên Validation Set (12 video: POS_01, POS_03, ..., POS_23).
-2. Thử nghiệm các không gian siêu tham số:
-   - K/N (cửa sổ trượt xác nhận thời gian)
-   - Confidence threshold
-   - Feature threshold (ngưỡng biến động động học)
-   - Cooldown (giãn cách cảnh báo)
-   - Cấu hình phân tách độc lập giữa FIRE và SMOKE (Per-Class Separation)
-3. Tính toán: TP, FN, FP, Recall, Precision, F1, Mean Delay.
-4. Đo lường mức suy giảm Recall so với Baseline A: Target delta <= 5.0 điểm %.
-5. Tuyệt đối KHÔNG sử dụng Locked Test Set để chọn cấu hình.
-Xuất tệp:
-- runs/benchmarks/week4_scientific/validation_recall_ablation.json
-- runs/benchmarks/week4_scientific/validation_recall_ablation.csv
-"""
+"""Generate historical Validation diagnostics without selecting or publishing an OP."""
+import argparse
 import csv
 import json
 import logging
@@ -200,7 +185,7 @@ def custom_frame_detections_to_events(
     return baseline, temporal
 
 
-def run_ablation() -> Dict[str, Any]:
+def run_ablation(output_dir: Path) -> Dict[str, Any]:
     LOGGER.info("=== BẮT ĐẦU ABLATION GRID SEARCH TRÊN TẬP VALIDATION (TASK 3) ===")
 
     val_ids = {
@@ -385,17 +370,6 @@ def run_ablation() -> Dict[str, Any]:
             f1_all * 100, delay_all, len(temp_events)
         )
 
-    # Lựa chọn cấu hình tốt nhất trên Validation Set
-    # Ưu tiên: meets_recall_target == True trên all GT, sau đó sắp xếp theo F1 giảm dần
-    valid_candidates = [r for r in ablation_results if r["all_gt_evaluation"]["meets_recall_target"]]
-    if not valid_candidates:
-        # Nếu không có ứng viên nào đạt <= 5 điểm %, chọn ứng viên có độ sụt giảm nhỏ nhất
-        best_candidate = min(ablation_results, key=lambda r: r["all_gt_evaluation"]["recall_drop_points"])
-    else:
-        best_candidate = max(valid_candidates, key=lambda r: (r["all_gt_evaluation"]["f1"], -r["all_gt_evaluation"]["mean_delay_sec"]))
-
-    LOGGER.info("=== CẤU HÌNH TỐI ƯU ĐƯỢC CHỌN TỪ VALIDATION SET: %s ===", best_candidate["id"])
-
     payload = {
         "metadata": {
             "title": "Validation Set Event Instance Recall Ablation Study",
@@ -409,17 +383,18 @@ def run_ablation() -> Dict[str, Any]:
                 "mean_delay_sec": round(base_delay, 3),
             },
         },
-        "best_candidate_selected_on_validation": best_candidate,
+        "selection_status": "BLOCKED_TRUSTED_VAL_RECEIPT_REQUIRED",
+        "best_candidate_selected_on_validation": None,
         "ablation_results": ablation_results,
     }
 
-    out_json = ROOT_DIR / "runs" / "benchmarks" / "week4_scientific" / "validation_recall_ablation.json"
-    out_json.parent.mkdir(parents=True, exist_ok=True)
+    output_dir.mkdir(parents=True, exist_ok=False)
+    out_json = output_dir / "validation_recall_ablation.json"
     out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     LOGGER.info("Đã lưu kết quả Ablation JSON tại: %s", out_json)
 
     # Xuất CSV
-    out_csv = ROOT_DIR / "runs" / "benchmarks" / "week4_scientific" / "validation_recall_ablation.csv"
+    out_csv = output_dir / "validation_recall_ablation.csv"
     with out_csv.open("w", encoding="utf-8", newline="") as f:
         fieldnames = [
             "id", "name", "has_per_class_params",
@@ -460,5 +435,7 @@ def run_ablation() -> Dict[str, Any]:
 
 
 if __name__ == "__main__":
-    run_ablation()
+    parser = argparse.ArgumentParser(description="Historical validation diagnostics without OP selection")
+    parser.add_argument("--output", required=True, type=Path, help="New diagnostics directory")
+    run_ablation(parser.parse_args().output)
 

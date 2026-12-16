@@ -1,0 +1,17 @@
+{
+  "kind": "HISTORICAL_RECEIPT_REFERENCE",
+  "new_gate_run": false,
+  "source_path": "reports/audits/week6/gt_recovery_v1_20261212T025600Z/raw/gate_audit/validation_gate_result.json",
+  "source_sha256": "8d65ed34b24e315ca0bd7665b76c683b5afb3c6f9d9d69febd2571dcf2ecb2de",
+  "recorded_status": "BLOCKED",
+  "phase_3_eligible": false,
+  "summary_metrics": {
+    "positive_events_agreed": 0,
+    "positive_events_target": 5,
+    "negative_videos_verified": 0,
+    "negative_videos_target": 13,
+    "admissible_far_exposure_hours": 0.0,
+    "target_far_exposure_hours": 5.0,
+    "shortfall_exposure_hours": 5.0
+  }
+}

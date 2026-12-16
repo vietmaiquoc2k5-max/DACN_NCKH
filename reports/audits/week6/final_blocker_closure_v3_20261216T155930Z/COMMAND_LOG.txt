@@ -1,0 +1,18 @@
+FireWatch Week 6 blocker closure V3
+Baseline 7299b3cb385d13e2dcef2536f547f210e6da5bce; audited input d31cd09d6c241950742b2a9e9d23910af944ac79
+Branch week6/technical-closure-20261208
+Time zone Asia/Jakarta (execution JSON uses UTC)
+
+Git preflight: status --short --branch; log 7299b3cb..HEAD; merge-base HEAD origin/main; rev-list --left-right --count origin/main...HEAD; ls-remote --heads origin. No newer commit and existing staged user files excluded from delivery scope.
+Phase 1: read-only SQLite URI with immutable=1 after verifying WAL absent, compare modification time before and after. First mode=ro query failed on the host. Retry succeeded. Verify local AVI SHA-256 against Studio source. No approval, export or adjudication written.
+Phase 2: prepare queues from Recovery V1 inventory, technical and provenance CSVs using exact SHA joins and pinned historical Gate cohort.
+M0: compute manifest SHA-256, all candidate source/video and frame hashes. Validate catalog with:
+  python -B -m scripts.week6.validate_failure_catalog --manifest runs/week6_m0_error_catalog_20261206_ebf22804/human_review_manifest.csv --negative-manifest data/negative_videos_manifest.json --expected-checkpoint-sha256 f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6 --output-json <raw>/error_catalog_validator.json
+  python -B -m scripts.week6.inspect_m0_candidate --case ERR_006
+Two dry-runs:
+  python -B scripts/run_week6_ablation.py --dry-run --output-dir <raw>/ablation_dry_run
+  python -B scripts/run_week6_ablation.py --dry-run --output-dir <raw>/ablation_dry_run_final
+Native CPU: commands, flags, UTC bounds and exit codes in raw/native_cpu.execution.json and raw/native_cpu_threads8.execution.json. Both used the existing isolated CPU export vendor dependencies.
+CUDA: commands, UTC bounds and exit codes in raw/native_cuda.execution.json and raw/native_cuda_retry.execution.json. Used the existing isolated ORT CUDA runtime. Initial run exposed incorrect single-output assumption and open profile handle. Retry completed native parity and failed the locked coordinate tolerance.
+Tests: first targeted test run in raw/targeted_initial.log. Final command, source hashes and recorded exit in raw/final_test_source.json, raw/targeted_final.execution.json and raw/full_regression.execution.json.
+No official Phase 3, training, scientific Test or Git mutations in V3. The technical export and benchmark runs only used the approved fixture workload.

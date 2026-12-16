@@ -1,0 +1,23 @@
+{
+  "head": "7299b3cb385d13e2dcef2536f547f210e6da5bce",
+  "diff_sha256": "d6b64725e9b24d0dc61611027dfc82a59bcf9b2c5516208ec8af06c560828d6a",
+  "modified_source_file_sha256": {
+    "scripts/ablation_validation_recall.py": "35b62a17ee696bd89626509a2a96ef100b5ea70f3493529e4c3fb6b021472369",
+    "scripts/evaluate_negative_dataset_unified.py": "1714b0126f77f49f8570d55c5b259881f33dc5a73ebb08d0755e7680decf5d13",
+    "scripts/export_locked_test_evaluation.py": "c3833a0e39a894c36a651f28cd8236411cbcd1ba3bbb5166db5324f93959ffc5",
+    "scripts/reconcile_scientific_operating_point.py": "5be8f6a4156d2a48b1d45c6ac7e1c2d2618ce054ac357a89c5722dc3935bc185",
+    "scripts/register_negative_videos.py": "63f9c7d91352ef5624ccd24ce75c653c1588b648cf82de77c3e10fd948a635f7",
+    "scripts/run_phase3_to_phase8.py": "469f0198b0a2c535795c2871a85aa61159b907c1ec0771373030d0ba7ffe24c0",
+    "scripts/run_week4_complete_validation.py": "31d284216e6244b332fce2b71aa822ce599bc6b687e2f492cce500c62719a18b",
+    "scripts/run_week6_ablation.py": "8a174a6d26049f190c90196086ee576fa1290163305b048097fec3b7a525bc7b",
+    "scripts/sync_week4_metrics.py": "606b42691da246824fcce5c22c8c7d3abb22000ede4403efb9143193e347357a",
+    "scripts/update_negative_manifest_full_sha256.py": "6745a42d43718e4da305d26aca2d1f7b981420cf0830493bb4c8bc51889d9557",
+    "scripts/verify_and_snapshot_gt.py": "645fe1f6748a40a735a0ce20817871b014cbfda7089f937ad14f1c8f9294a9e5",
+    "scripts/week6/inspect_m0_candidate.py": "23cc052cc746e4ee529ff2536ae3c7baaf75086fb682f5c45fe00820b63636d8",
+    "scripts/week6/verify_m0_cuda.py": "5a67215f1571b299437c93f8d242796c0d7f7a0803d55bc09f426c681b0368c9",
+    "src/event_eval.py": "c9c69dc0194cf769900c00c79b6a64433f22783b6bbcf2845199583f71187658",
+    "tests/test_week6_legacy_publication_guards.py": "e445aacc90ef4080830b51a726918ac35c17f38ac5fa1b8392941dcec083657c"
+  },
+  "python": "3.10.11",
+  "os": "Windows"
+}

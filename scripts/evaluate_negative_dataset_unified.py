@@ -82,10 +82,10 @@ def clone_boxes(boxes: List[DetectionBox]) -> List[DetectionBox]:
     ]
 
 
-def calculate_poisson_95_ci(k: int, t_hours: float) -> Tuple[float, float]:
+def calculate_poisson_95_ci(k: int, t_hours: float) -> Tuple[float | None, float | None]:
     """Tính khoảng tin cậy 95% Poisson cho tỷ lệ sự kiện trên giờ."""
     if t_hours <= 0:
-        return 0.0, 0.0
+        return None, None
     if k == 0:
         # Rule of Three (Poisson 95% upper bound khi 0 sự kiện)
         return 0.0, round(3.0 / t_hours, 2)
@@ -104,6 +104,7 @@ def run_unified_negative_evaluation(
     feat_threshold: Optional[float] = None,
     cooldown_sec: Optional[float] = None,
     model_path_str: Optional[str] = None,
+    output_dir: Path | None = None,
 ) -> Dict[str, Any]:
     """Thực thi đánh giá FAR toàn diện chuẩn hóa theo đúng Operating Point được triển khai."""
     LOGGER.info("=== BẮT ĐẦU ĐÁNH GIÁ FAR CHUẨN HÓA PHƯƠNG PHÁP LUẬN (TASK 1, 2, 3, 4) ===")
@@ -134,6 +135,10 @@ def run_unified_negative_evaluation(
     assert abs(eval_cd - canonical_settings.alert_cooldown_sec) < 1e-6, (
         f"Benchmark cooldown_sec ({eval_cd}) != SystemSettings.alert_cooldown_sec ({canonical_settings.alert_cooldown_sec})"
     )
+
+    if output_dir is None:
+        raise ValueError("A new diagnostic output directory is required")
+    output_dir.mkdir(parents=True, exist_ok=False)
 
     LOGGER.info(
         "Operating Point xác thực thành công: conf=%.2f, K=%d, N=%d, feat_threshold=%.4f, cooldown=%.1fs",
@@ -391,10 +396,10 @@ def run_unified_negative_evaluation(
         total_inferred_frames += v_inferred_frames
         total_inferred_duration_sec += v_inferred_dur_sec
 
-        far_a_cd5 = {k: round(v / v_inferred_dur_hours, 2) if v_inferred_dur_hours > 0 else 0.0 for k, v in v_fa_a_cd5.items()}
-        far_a_cd2 = {k: round(v / v_inferred_dur_hours, 2) if v_inferred_dur_hours > 0 else 0.0 for k, v in v_fa_a_cd2.items()}
-        far_b1 = {k: round(v / v_inferred_dur_hours, 2) if v_inferred_dur_hours > 0 else 0.0 for k, v in v_fa_b1.items()}
-        far_b2 = {k: round(v / v_inferred_dur_hours, 2) if v_inferred_dur_hours > 0 else 0.0 for k, v in v_fa_b2.items()}
+        far_a_cd5 = {k: round(v / v_inferred_dur_hours, 2) if v_inferred_dur_hours > 0 else None for k, v in v_fa_a_cd5.items()}
+        far_a_cd2 = {k: round(v / v_inferred_dur_hours, 2) if v_inferred_dur_hours > 0 else None for k, v in v_fa_a_cd2.items()}
+        far_b1 = {k: round(v / v_inferred_dur_hours, 2) if v_inferred_dur_hours > 0 else None for k, v in v_fa_b1.items()}
+        far_b2 = {k: round(v / v_inferred_dur_hours, 2) if v_inferred_dur_hours > 0 else None for k, v in v_fa_b2.items()}
 
         ci_b2_lower, ci_b2_upper = calculate_poisson_95_ci(v_fa_b2["total"], v_inferred_dur_hours)
 
@@ -444,9 +449,9 @@ def run_unified_negative_evaluation(
     agg_far = {}
     for p_key, ev_dict in agg_events.items():
         agg_far[p_key] = {
-            "fire_far": round(ev_dict["fire"] / total_eval_hours, 2) if total_eval_hours > 0 else 0.0,
-            "smoke_far": round(ev_dict["smoke"] / total_eval_hours, 2) if total_eval_hours > 0 else 0.0,
-            "total_far": round(ev_dict["total"] / total_eval_hours, 2) if total_eval_hours > 0 else 0.0,
+            "fire_far": round(ev_dict["fire"] / total_eval_hours, 2) if total_eval_hours > 0 else None,
+            "smoke_far": round(ev_dict["smoke"] / total_eval_hours, 2) if total_eval_hours > 0 else None,
+            "total_far": round(ev_dict["total"] / total_eval_hours, 2) if total_eval_hours > 0 else None,
         }
 
     ci_b2_tot_lower, ci_b2_tot_upper = calculate_poisson_95_ci(
@@ -463,8 +468,8 @@ def run_unified_negative_evaluation(
     b1_far = agg_far["pipeline_b1_bytetrack_no_gate"]["total_far"]
     b2_far = agg_far["pipeline_b2_bytetrack_with_gate"]["total_far"]
 
-    far_reduct_b1 = ((a_ctrl_far - b1_far) / a_ctrl_far * 100.0) if a_ctrl_far > 0 else 0.0
-    far_reduct_b2 = ((a_ctrl_far - b2_far) / a_ctrl_far * 100.0) if a_ctrl_far > 0 else 0.0
+    far_reduct_b1 = ((a_ctrl_far - b1_far) / a_ctrl_far * 100.0) if a_ctrl_far is not None and a_ctrl_far > 0 else None
+    far_reduct_b2 = ((a_ctrl_far - b2_far) / a_ctrl_far * 100.0) if a_ctrl_far is not None and a_ctrl_far > 0 else None
 
     overall_coverage_pct = round((total_inferred_frames / total_physical_frames) * 100.0, 2) if total_physical_frames > 0 else 0.0
 
@@ -502,10 +507,13 @@ def run_unified_negative_evaluation(
             "total_inferred_duration_hours": round(total_eval_hours, 4),
             "total_decode_errors": total_decode_errors,
             "overall_processing_coverage_pct": overall_coverage_pct,
+            "scientific_far_per_hour": None,
+            "admissible_exposure_hours": 0.0,
+            "rate_scope": "DIAGNOSTIC_INFERRED_DURATION",
             "mt1_requirement_hours": 5.0,
-            "deficit_hours_to_reach_5h": round(max(0.0, 5.0 - total_eval_hours), 4),
-            "target_hours_met": bool(total_eval_hours >= 5.0),
-            "status": "PASS" if total_eval_hours >= 5.0 else "BLOCKED_BY_NEGATIVE_DATA",
+            "deficit_hours_to_reach_5h": 5.0,
+            "target_hours_met": False,
+            "status": "BLOCKED_BY_NEGATIVE_DATA",
         },
         "three_metrics_separation": {
             "1_false_positive_detections": {
@@ -536,7 +544,7 @@ def run_unified_negative_evaluation(
                 "name": f"Pipeline B1 (ByteTrack + K={eval_k}/N={eval_n}, Cooldown {eval_cd}s, feat=0.0)",
                 "event_fas": agg_events["pipeline_b1_bytetrack_no_gate"],
                 "far_per_hour": agg_far["pipeline_b1_bytetrack_no_gate"],
-                "far_reduction_vs_a_ctrl_pct": round(far_reduct_b1, 2),
+                "far_reduction_vs_a_ctrl_pct": round(far_reduct_b1, 2) if far_reduct_b1 is not None else None,
             },
             "pipeline_b2_bytetrack_with_gate": {
                 "name": f"Pipeline B2 (ByteTrack + K={eval_k}/N={eval_n} + Temporal Feature Gate, Cooldown {eval_cd}s, feat={eval_feat})",
@@ -547,25 +555,21 @@ def run_unified_negative_evaluation(
                     "fire_ci": [ci_b2_fire_lower, ci_b2_fire_upper],
                     "smoke_ci": [ci_b2_smoke_lower, ci_b2_smoke_upper],
                 },
-                "far_reduction_vs_a_ctrl_pct": round(far_reduct_b2, 2),
-                "statistical_rigor_note": (
-                    f"Trong {total_eval_hours:.4f} giờ đánh giá ({total_inferred_duration_sec:.1f}s), Pipeline B2 ghi nhận 0 sự kiện cảnh báo sai. "
-                    f"Điểm ước lượng là 0.00/h. Giới hạn trên khoảng tin cậy Poisson 95% theo Rule of Three là {ci_b2_tot_upper:.2f}/h. "
-                    "Không tuyên bố FAR = 0 theo nghĩa tuyệt đối khi thời lượng đánh giá là hữu hạn."
-                ),
+                "far_reduction_vs_a_ctrl_pct": round(far_reduct_b2, 2) if far_reduct_b2 is not None else None,
+                "statistical_rigor_note": "Diagnostic rates use inferred duration. Scientific FAR requires eligible coverage.",
             },
-            "mt3_target_met_ge_50pct": bool(far_reduct_b2 >= 50.0),
+            "mt3_target_met_ge_50pct": None,
         },
         "per_video_results": video_results,
     }
 
-    out_json = ROOT_DIR / "runs" / "benchmarks" / "week4_scientific" / "far_methodology_reconciliation.json"
+    out_json = output_dir / "far_methodology_reconciliation.json"
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps(summary_report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     LOGGER.info("Đã lưu kết quả đối soát FAR tại: %s", out_json)
 
     # Xuất CSV
-    out_csv = ROOT_DIR / "runs" / "benchmarks" / "week4_scientific" / "far_methodology_reconciliation.csv"
+    out_csv = output_dir / "far_methodology_reconciliation.csv"
     with out_csv.open("w", encoding="utf-8", newline="") as f:
         fieldnames = [
             "video_id", "file_name", "native_fps", "native_frames", "inferred_frames",
@@ -626,6 +630,7 @@ if __name__ == "__main__":
     parser.add_argument("--n", type=int, default=defaults.window_size_n, help="Window size N (mặc định SystemSettings)")
     parser.add_argument("--feat", type=float, default=defaults.feature_threshold, help="Feature threshold (mặc định SystemSettings)")
     parser.add_argument("--cd", type=float, default=defaults.alert_cooldown_sec, help="Cooldown sec (mặc định SystemSettings)")
+    parser.add_argument("--output", required=True, type=Path, help="New diagnostic output directory")
     args = parser.parse_args()
 
     max_frames_arg = args.max_frames if args.max_frames > 0 else None
@@ -637,4 +642,5 @@ if __name__ == "__main__":
         window_n=args.n,
         feat_threshold=args.feat,
         cooldown_sec=args.cd,
+        output_dir=args.output,
     )

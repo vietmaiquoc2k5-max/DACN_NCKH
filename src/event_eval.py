@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import csv
 import itertools
+import math
 import json
 import logging
 from dataclasses import asdict, dataclass
@@ -715,6 +716,11 @@ def evaluate(
     if early_tol < 0:
         raise ValueError("early_tolerance_sec phải >= 0")
 
+    if negative_video_ids and positive_video_ids.intersection(negative_video_ids):
+        raise ValueError("Positive and negative video scopes overlap")
+    if negative_hours is not None and not math.isfinite(float(negative_hours)):
+        raise ValueError("negative_hours must be finite")
+
     has_valid_negative = (
         negative_video_ids is not None
         and len(negative_video_ids) > 0
@@ -985,11 +991,8 @@ def grid_search(
         recall_drop = baseline_recall - metrics["video_event_recall"]
         delay = metrics["mean_detection_delay_sec"]
 
-        if baseline_far is not None and cand_far is not None:
-            far_reduction: float | None = (
-                (baseline_far - cand_far) / baseline_far
-                if baseline_far > 0 else 0.0
-            )
+        if baseline_far is not None and baseline_far > 0 and cand_far is not None:
+            far_reduction: float | None = (baseline_far - cand_far) / baseline_far
             feasible = (
                 far_reduction >= 0.50
                 and recall_drop <= 0.05
@@ -1000,7 +1003,7 @@ def grid_search(
         else:
             far_reduction = None
             feasible = False
-            status_note = "BLOCKED_BY_NEGATIVE_DATA"
+            status_note = "UNDEFINED_ZERO_BASELINE_FAR" if baseline_far == 0 else "BLOCKED_BY_NEGATIVE_DATA"
 
         results.append({
             "confidence_threshold": confidence,

@@ -1,0 +1,33 @@
+{
+    "args":  [
+                 "--run-id",
+                 "week6-v3-20261216-ov-threads8",
+                 "--work-dir",
+                 "\u003cTEMP\u003e/firewatch-week6-v3-20261216-ov-threads8",
+                 "--export-receipt",
+                 "reports/audits/week6/final_blocker_closure_v3_20261216T155930Z/raw/native_cpu_threads8_export.json",
+                 "--bench-receipt",
+                 "reports/audits/week6/final_blocker_closure_v3_20261216T155930Z/raw/native_cpu_threads8_benchmark.json",
+                 "--duration",
+                 "60",
+                 "--repeats",
+                 "3",
+                 "--include-async-batched",
+                 "--fast-letterbox",
+                 "--include-nms",
+                 "--cv-threads",
+                 "1",
+                 "--torch-threads",
+                 "1",
+                 "--ov-streams",
+                 "1",
+                 "--ov-threads",
+                 "8",
+                 "--backends",
+                 "openvino_b4_async"
+             ],
+    "start_utc":  "2026-12-16T16:09:35.5269840+00:00",
+    "command":  "python -B scripts/week6/run_export_parity_and_bench.py",
+    "end_utc":  "2026-12-16T16:13:17.4301489+00:00",
+    "exit_code":  0
+}

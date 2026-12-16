@@ -1,0 +1,74 @@
+{
+  "run_id": "gt_recovery_v1_20261212T025600Z",
+  "generated_utc": "2026-12-12T03:29:15.547676+00:00",
+  "target_admissible_seconds": 18000.0,
+  "target_admissible_hours": 5.0,
+  "level_A_physical_inventory": {
+    "unique_negative_videos": 104,
+    "total_stream_seconds": 32806.447,
+    "total_stream_hours": 9.1129,
+    "by_group_seconds": {
+      "VN_NEG": 25090.079,
+      "VN_NEG_NEW": 7132.101,
+      "LEGACY_NEGATIVE": 584.267
+    },
+    "by_group_hours": {
+      "VN_NEG": 6.9695,
+      "VN_NEG_NEW": 1.9811,
+      "LEGACY_NEGATIVE": 0.1623
+    },
+    "by_group_file_counts": {
+      "VN_NEG": 63,
+      "VN_NEG_NEW": 25,
+      "LEGACY_NEGATIVE": 16
+    },
+    "validation_cohort13_seconds": 5133.453,
+    "validation_cohort13_hours": 1.426,
+    "note": "Physical video stream duration only (NOT container duration, NOT FAR exposure)."
+  },
+  "level_B_technically_admissible_candidates": {
+    "unique_normal_eof_videos": 102,
+    "total_stream_seconds": 32276.804,
+    "total_stream_hours": 8.9658,
+    "by_group_seconds": {
+      "VN_NEG": 24560.436,
+      "VN_NEG_NEW": 7132.101,
+      "LEGACY_NEGATIVE": 584.267
+    },
+    "by_group_hours": {
+      "VN_NEG": 6.8223,
+      "VN_NEG_NEW": 1.9811,
+      "LEGACY_NEGATIVE": 0.1623
+    },
+    "by_group_file_counts": {
+      "VN_NEG": 61,
+      "VN_NEG_NEW": 25,
+      "LEGACY_NEGATIVE": 16
+    },
+    "validation_cohort13_seconds": 5046.887,
+    "validation_cohort13_hours": 1.4019,
+    "excluded_non_normal_eof_negatives": [
+      {
+        "video_id": "VN_NEG_10",
+        "eof": "DECODE_ERROR",
+        "stream_duration_sec": 443.075967
+      },
+      {
+        "video_id": "VN_NEG_48",
+        "eof": "DECODE_ERROR",
+        "stream_duration_sec": 86.566667
+      }
+    ],
+    "status": "READY_FOR_HUMAN_REVIEW"
+  },
+  "level_C_human_verified_eligible_exposure": {
+    "verified_videos": 0,
+    "eligible_seconds": 0.0,
+    "eligible_hours": 0.0,
+    "missing_seconds_to_5h_target": 18000.0,
+    "missing_hours_to_5h_target": 5.0,
+    "official_far_per_hour": "UNDEFINED",
+    "scientific_gate_status": "BLOCKED",
+    "note": "FAR is strictly UNDEFINED when human-verified eligible exposure is 0."
+  }
+}

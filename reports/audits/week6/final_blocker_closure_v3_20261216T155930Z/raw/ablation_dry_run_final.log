@@ -1,0 +1,27 @@
+python.exe : 2026-12-16 23:12:13,054 [INFO] week6_ablation: Planning ablation run [imgsz_416]: axis=imgsz, value=416,
+cfg={'imgsz': 416, 'conf': 0.35, 'k': 3, 'n': 8}
+At line:4 char:1
++ & '.\.venv\Scripts\python.exe' -B scripts/run_week6_ablation.py --dry ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-16 23:1...'k': 3, 'n': 8}:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+2026-12-16 23:12:13,054 [INFO] week6_ablation: Planning ablation run [imgsz_640]: axis=imgsz, value=640, cfg={'imgsz':
+640, 'conf': 0.35, 'k': 3, 'n': 8}
+2026-12-16 23:12:13,055 [INFO] week6_ablation: Planning ablation run [imgsz_960]: axis=imgsz, value=960, cfg={'imgsz':
+960, 'conf': 0.35, 'k': 3, 'n': 8}
+2026-12-16 23:12:13,055 [INFO] week6_ablation: Planning ablation run [conf_0.25]: axis=conf, value=0.25, cfg={'imgsz':
+640, 'conf': 0.25, 'k': 3, 'n': 8}
+2026-12-16 23:12:13,055 [INFO] week6_ablation: Planning ablation run [conf_0.35]: axis=conf, value=0.35, cfg={'imgsz':
+640, 'conf': 0.35, 'k': 3, 'n': 8}
+2026-12-16 23:12:13,055 [INFO] week6_ablation: Planning ablation run [conf_0.5]: axis=conf, value=0.5, cfg={'imgsz':
+640, 'conf': 0.5, 'k': 3, 'n': 8}
+2026-12-16 23:12:13,056 [INFO] week6_ablation: Planning ablation run [k_n_[2, 8]]: axis=k_n, value=[2, 8],
+cfg={'imgsz': 640, 'conf': 0.35, 'k': 2, 'n': 8}
+2026-12-16 23:12:13,056 [INFO] week6_ablation: Planning ablation run [k_n_[3, 8]]: axis=k_n, value=[3, 8],
+cfg={'imgsz': 640, 'conf': 0.35, 'k': 3, 'n': 8}
+2026-12-16 23:12:13,057 [INFO] week6_ablation: Planning ablation run [k_n_[4, 10]]: axis=k_n, value=[4, 10],
+cfg={'imgsz': 640, 'conf': 0.35, 'k': 4, 'n': 10}
+2026-12-16 23:12:13,067 [INFO] week6_ablation: Ablation sweep completed: 9 runs recorded to
+reports\audits\week6\final_blocker_closure_v3_20261216T155930Z\raw\ablation_dry_run_final\ablation_results.csv and
+reports\audits\week6\final_blocker_closure_v3_20261216T155930Z\raw\ablation_dry_run_final\ablation_results.json
