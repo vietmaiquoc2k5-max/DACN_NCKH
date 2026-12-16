@@ -1,0 +1,6 @@
+case_a,case_b,same_source,same_frame_index,same_pts,pts_delta_seconds,same_evidence_bytes,same_prediction_class,same_archived_event_id,archive_candidate_a,archive_candidate_b,bbox_iou,track_id,classification,independent_event_status,merge_applied
+ERR_028,ERR_030,True,False,False,44/5,False,True,False,3898.00s,3906.80s,UNAVAILABLE,UNAVAILABLE,DISTINCT_ARCHIVE_FRAME,NOT_ADJUDICATED,False
+ERR_034,ERR_007,True,False,False,16/5,False,False,False,4293.40s,4296.60s,UNAVAILABLE,UNAVAILABLE,DISTINCT_ARCHIVE_FRAME,NOT_ADJUDICATED,False
+ERR_010,ERR_012,True,False,False,26/5,False,True,False,3796.60s,3801.80s,UNAVAILABLE,UNAVAILABLE,DISTINCT_ARCHIVE_FRAME,NOT_ADJUDICATED,False
+ERR_001,ERR_003,True,False,False,524/5,False,True,False,1421.80s,1526.60s,UNAVAILABLE,UNAVAILABLE,DISTINCT_ARCHIVE_FRAME,NOT_ADJUDICATED,False
+ERR_020,ERR_022,True,False,False,26/5,False,True,False,3831.40s,3836.60s,UNAVAILABLE,UNAVAILABLE,DISTINCT_ARCHIVE_FRAME,NOT_ADJUDICATED,False

@@ -431,7 +431,7 @@ def main() -> None:
         st.caption(actor["role"])
         pages = ["Overview"]
         if actor["role"].startswith("annotator_"):
-            pages += ["Positive Review", "VN_POS Candidate Review", "Negative Review", "BBox QA", "Single Reviewer Export", "Review Progress"]
+            pages += ["Positive Review", "VN_POS Candidate Review", "Negative Review", "Error Catalog Review", "BBox QA", "Single Reviewer Export", "Review Progress"]
         if actor["role"] == "adjudicator":
             pages += ["Adjudication", "BBox QA"]
         if actor["role"] in {"adjudicator", "admin"}:
@@ -447,6 +447,9 @@ def main() -> None:
     elif page == "BBox QA":
         from ground_truth_studio.bbox_page import bbox_page
         bbox_page(repository, token)
+    elif page == "Error Catalog Review":
+        from ground_truth_studio.m0_page import m0_review_page
+        m0_review_page(repository, token, lambda: media_server(str(settings.repo), str(settings.private)))
     elif page.endswith("Review"):
         review_page(repository, videos, token, "positive_candidate" if page.startswith("VN_POS") else "positive" if page.startswith("Positive") else "negative")
     elif page == "Review Progress":

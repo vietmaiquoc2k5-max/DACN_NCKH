@@ -6,6 +6,8 @@ import json
 import math
 from pathlib import Path
 
+from ground_truth_studio.m0_catalog import protected_test_sources
+
 
 QUEUE_DIR = Path("reports/audits/week6/negative_exposure_review_20261216")
 LIGHTING = ("", "DAY", "NIGHT", "MIXED", "UNKNOWN")
@@ -22,6 +24,10 @@ def candidate_queue(repo: Path, videos: list[dict]) -> dict[str, dict]:
     queue = repo / QUEUE_DIR / "NEGATIVE_EXPOSURE_REVIEW_QUEUE.csv"
     if not queue.is_file():
         return {}
+    try:
+        test_ids, test_hashes = protected_test_sources(repo)
+    except (OSError, ValueError, KeyError):
+        return {}
     catalog = {row["video_id"]: row for row in videos}
     candidates = {}
     with queue.open(encoding="utf-8-sig", newline="") as stream:
@@ -29,6 +35,7 @@ def candidate_queue(repo: Path, videos: list[dict]) -> dict[str, dict]:
             vid = row["video_id"]
             source = catalog.get(vid)
             if (source is None or row["proposal_status"] not in REVIEWABLE
+                    or test_source(row, test_ids, test_hashes)
                     or row["source_sha256"] != source.get("expected_sha256")
                     or row["source_path"] != source["relative_path"]):
                 continue
@@ -36,6 +43,13 @@ def candidate_queue(repo: Path, videos: list[dict]) -> dict[str, dict]:
             if math.isfinite(seconds) and seconds > 0:
                 candidates[vid] = {**row, "seconds": seconds}
     return candidates
+
+
+def test_source(row: dict, test_ids: set[str], test_hashes: set[str]) -> bool:
+    """Keep archived Test identities protected even when their path lacks a split."""
+    return (row["video_id"] in test_ids or row["source_sha256"] in test_hashes
+            or row.get("split_snapshot", "").casefold() == "test"
+            or row["source_path"].casefold().startswith("datasets/test_videos/"))
 
 
 def own_seconds(candidates: dict[str, dict], reviews: list[dict]) -> tuple[float, float]:

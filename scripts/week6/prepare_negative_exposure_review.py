@@ -7,9 +7,16 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import sys
 
 
 ROOT = Path(__file__).resolve().parents[2]
+if __package__ in (None, ""):
+    sys.path.insert(0, str(ROOT))
+
+from ground_truth_studio.m0_catalog import SPLIT_LEDGER, protected_test_sources
+from ground_truth_studio.negative_exposure import test_source
+
 RECOVERY = Path("reports/audits/week6/gt_recovery_v1_20261212T025600Z")
 MANIFEST = Path("data/negative_videos_manifest.json")
 
@@ -33,7 +40,8 @@ def build_queue(root: Path) -> tuple[list[dict], dict]:
     decode_path = recovery / "VIDEO_TECHNICAL_INTEGRITY_SUMMARY.csv"
     source_path = recovery / "VIDEO_SOURCE_PROVENANCE_SUMMARY.csv"
     gate_path = recovery / "raw/gate_audit/validation_gate_result.json"
-    inputs = [inventory_path, decode_path, source_path, gate_path, root / MANIFEST]
+    inputs = [inventory_path, decode_path, source_path, gate_path, root / MANIFEST, root / SPLIT_LEDGER]
+    test_ids, test_hashes = protected_test_sources(root)
     gate = json.loads(gate_path.read_bytes())
     cohort = {row["video_id"] for row in gate["negative_videos_gate"]["records"]}
     catalog = {row["video_id"]: row for row in json.loads((root / MANIFEST).read_bytes())["videos"]}
@@ -80,7 +88,7 @@ def build_queue(root: Path) -> tuple[list[dict], dict]:
         digest = row["source_sha256"]
         if row["recorded_candidate_seconds"] <= 0 or not row["studio_catalog_match"]:
             continue
-        if row["source_path"].lower().startswith("datasets/test_videos/"):
+        if test_source(row, test_ids, test_hashes):
             row["proposal_status"] = "TEST_SOURCE_HOLD"
             continue
         if digest in seen:

@@ -1,0 +1,6 @@
+﻿{
+    "exit_code":  1,
+    "end":  "2026-12-16T17:40:35.7444778Z",
+    "command":  ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests",
+    "start":  "2026-12-16T17:34:35.8772156Z"
+}

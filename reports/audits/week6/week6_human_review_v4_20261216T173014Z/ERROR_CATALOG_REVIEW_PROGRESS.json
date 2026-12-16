@@ -1,0 +1,29 @@
+{
+  "archive_total": 60,
+  "split_counts": {
+    "val": 1,
+    "train": 40,
+    "test": 19
+  },
+  "reported_viewings": 17,
+  "matched_archive_sources_and_images": 60,
+  "unheld_candidates": 22,
+  "holds": 38,
+  "pts_holds_released": 0,
+  "pts_holds_with_archived_timeline": 38,
+  "m0_private_review_database_present": false,
+  "archive_original_boxes": 0,
+  "reproduced_predictions": 0,
+  "verified_review_receipts_in_archive": 0,
+  "confirmed_independent_errors": 0,
+  "required_verified_errors": 50,
+  "shortfall": 50,
+  "technical_pts_corrections_proven": [
+    "ERR_009"
+  ],
+  "technically_unresolved_pts_holds": 37,
+  "operational_holds_after": 38,
+  "native_pts_extractions": 38,
+  "exact_independent_native_jpeg_matches": 1,
+  "pts_hold_release_reason": "Existing pinned ledger preserved; publish and approve the ERR_009 correction separately."
+}

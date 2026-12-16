@@ -1,0 +1,16 @@
+video_id,reviewer_slot,revision,readiness,required_action,optional_metadata,technical_status,independent_peer_pending
+VN_NEG_01,annotator_01,0,NEEDS_HUMAN_REVIEW,save against the pinned source; choose semantic decision; add evidence reference; confirm full-source view,lighting; confounder; notes,NORMAL_EOF,False
+VN_NEG_03,annotator_01,6,SUBMITTED_PENDING_PEER,,,NORMAL_EOF,True
+VN_NEG_04,annotator_01,0,TECHNICAL_HOLD,save against the pinned source; choose semantic decision; add evidence reference; confirm full-source view,lighting; confounder; notes,NORMAL_EOF,False
+VN_NEG_42,annotator_01,4,SUBMITTED_PENDING_PEER,,,NORMAL_EOF,True
+VN_NEG_43,annotator_01,4,SUBMITTED_PENDING_PEER,,,NORMAL_EOF,True
+VN_NEG_44,annotator_01,2,MISSING_METADATA,add matching annotated interval,lighting; confounder,NORMAL_EOF,False
+VN_NEG_45,annotator_01,7,MISSING_METADATA,add matching annotated interval,lighting; confounder,NORMAL_EOF,False
+VN_NEG_46,annotator_01,6,SUBMITTED_PENDING_PEER,,,NORMAL_EOF,True
+VN_NEG_47,annotator_01,12,READY_TO_SUBMIT,,lighting; confounder,NORMAL_EOF,False
+VN_NEG_48,annotator_01,0,TECHNICAL_HOLD,save against the pinned source; choose semantic decision; add evidence reference; confirm full-source view,lighting; confounder; notes,DECODE_ERROR,False
+VN_NEG_49,annotator_01,4,READY_TO_SUBMIT,,lighting; confounder,NORMAL_EOF,False
+VN_NEG_50,annotator_01,7,SUBMITTED_PENDING_PEER,,,NORMAL_EOF,True
+VN_NEG_51,annotator_01,6,SUBMITTED_PENDING_PEER,,,NORMAL_EOF,True
+VN_NEG_52,annotator_01,5,SUBMITTED_PENDING_PEER,,,NORMAL_EOF,True
+VN_NEG_53,annotator_01,7,SUBMITTED_PENDING_PEER,,,NORMAL_EOF,True

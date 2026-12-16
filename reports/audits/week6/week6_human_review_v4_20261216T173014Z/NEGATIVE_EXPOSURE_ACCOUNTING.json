@@ -1,0 +1,242 @@
+{
+  "target_sec": 18000.0,
+  "admissible_sec": 0.0,
+  "remaining_sec": 18000.0,
+  "far_per_hour": null,
+  "existing_cohort": 13,
+  "candidate_count": 60,
+  "amendment_candidate_count": 48,
+  "candidate_seconds": 19044.435984,
+  "technical_candidate_margin_sec": 1044.435984,
+  "excluded_test": [
+    "VN_NEG_04"
+  ],
+  "available_review_candidates_without_session": 47,
+  "prior_technical_only_candidate_count": 61,
+  "source_fingerprint_basis": "V4 rehashed all 60 filtered sources against A3. EOF remains historical and no V4 decoder verdict was issued.",
+  "previous_provisional_seconds": 1197.360001,
+  "technical_holds": [
+    {
+      "video_id": "VN_NEG_04",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "AMENDMENT_REVIEW_ONLY"
+    },
+    {
+      "video_id": "VN_NEG_82",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_78",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_67",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_66",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_88",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_79",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_84",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_80",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "negsVideo1.858",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "TEST_SOURCE_HOLD"
+    },
+    {
+      "video_id": "VN_NEG_73",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_90",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_71",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_81",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_75",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_87",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_89",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "negsVideo8.865",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "TEST_SOURCE_HOLD"
+    },
+    {
+      "video_id": "VN_NEG_76",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_86",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_70",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_69",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_77",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_74",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_68",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "VN_NEG_85",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "negsVideo4.861",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "TEST_SOURCE_HOLD"
+    },
+    {
+      "video_id": "VN_NEG_83",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "negsVideo6.863",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "TEST_SOURCE_HOLD"
+    },
+    {
+      "video_id": "negsVideo12.1074",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "TEST_SOURCE_HOLD"
+    },
+    {
+      "video_id": "negsVideo9.866",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "TEST_SOURCE_HOLD"
+    },
+    {
+      "video_id": "negsVideo7.864",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "TEST_SOURCE_HOLD"
+    },
+    {
+      "video_id": "negsVideo3.860",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "TEST_SOURCE_HOLD"
+    },
+    {
+      "video_id": "VN_NEG_72",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "OUTSIDE_STUDIO_CATALOG"
+    },
+    {
+      "video_id": "negsVideo2.859",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "TEST_SOURCE_HOLD"
+    },
+    {
+      "video_id": "negsVideo5.862",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "TEST_SOURCE_HOLD"
+    },
+    {
+      "video_id": "negsVideo13.1075",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "TEST_SOURCE_HOLD"
+    },
+    {
+      "video_id": "negsVideo16.1077",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "TEST_SOURCE_HOLD"
+    },
+    {
+      "video_id": "negsVideo10.1072",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "TEST_SOURCE_HOLD"
+    },
+    {
+      "video_id": "negsVideo11.1073",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "TEST_SOURCE_HOLD"
+    },
+    {
+      "video_id": "negsVideo15.1078",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "TEST_SOURCE_HOLD"
+    },
+    {
+      "video_id": "negsVideo14.1076",
+      "recovery_decode_status": "NORMAL_EOF",
+      "proposal_status": "TEST_SOURCE_HOLD"
+    },
+    {
+      "video_id": "VN_NEG_10",
+      "recovery_decode_status": "DECODE_ERROR",
+      "proposal_status": "HOLD"
+    },
+    {
+      "video_id": "VN_NEG_48",
+      "recovery_decode_status": "DECODE_ERROR",
+      "proposal_status": "HOLD"
+    }
+  ],
+  "live_source_match_count": 60,
+  "live_source_candidate_seconds": 19044.435984
+}

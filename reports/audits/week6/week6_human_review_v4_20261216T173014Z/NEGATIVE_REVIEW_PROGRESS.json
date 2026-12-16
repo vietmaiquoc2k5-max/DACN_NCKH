@@ -1,0 +1,69 @@
+{
+  "registry_count": 192,
+  "negative_registry_count": 79,
+  "cohort_count": 13,
+  "role_counts": {
+    "annotator_01": 1
+  },
+  "negative_review_session_count": 15,
+  "negative_head_count": 15,
+  "sqlite_snapshot": {
+    "mode": "ro&immutable=1; query_only=ON",
+    "sidecars_present": false,
+    "size_and_mtime_and_sha256_stable": true
+  },
+  "groups": {
+    "draft": {
+      "records": 7,
+      "deduplicated_seconds": 3849.726667
+    },
+    "draft_contains_fire": {
+      "records": 1,
+      "deduplicated_seconds": 322.0
+    },
+    "draft_contains_smoke": {
+      "records": 1,
+      "deduplicated_seconds": 187.8
+    },
+    "draft_saved_with_decision": {
+      "records": 4,
+      "deduplicated_seconds": 3849.726667
+    },
+    "draft_uncertain": {
+      "records": 2,
+      "deduplicated_seconds": 3339.926667
+    },
+    "missing_metadata": {
+      "records": 2,
+      "deduplicated_seconds": 509.8
+    },
+    "needs_human_review": {
+      "records": 1,
+      "deduplicated_seconds": 0
+    },
+    "ready_to_submit": {
+      "records": 2,
+      "deduplicated_seconds": 3339.926667
+    },
+    "recorded_full_view": {
+      "records": 12,
+      "deduplicated_seconds": 5047.086668
+    },
+    "submitted": {
+      "records": 8,
+      "deduplicated_seconds": 1197.360001
+    },
+    "submitted_negative_provisional": {
+      "records": 8,
+      "deduplicated_seconds": 1197.360001
+    },
+    "submitted_pending_peer": {
+      "records": 8,
+      "deduplicated_seconds": 1197.360001
+    },
+    "technical_hold": {
+      "records": 2,
+      "deduplicated_seconds": 0
+    }
+  }
+}

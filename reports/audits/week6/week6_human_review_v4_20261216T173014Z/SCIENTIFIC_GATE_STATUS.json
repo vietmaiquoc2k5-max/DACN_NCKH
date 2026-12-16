@@ -1,0 +1,35 @@
+{
+  "snapshot": "reports/audits/week6/gt_recovery_v1_20261212T025600Z/raw/gate_audit/validation_gate_result.json",
+  "sha256": "8d65ed34b24e315ca0bd7665b76c683b5afb3c6f9d9d69febd2571dcf2ecb2de",
+  "validation_gate_status": "BLOCKED",
+  "phase_3_eligible": false,
+  "summary_metrics": {
+    "positive_events_agreed": 0,
+    "positive_events_target": 5,
+    "negative_videos_verified": 0,
+    "negative_videos_target": 13,
+    "admissible_far_exposure_hours": 0.0,
+    "target_far_exposure_hours": 5.0,
+    "shortfall_exposure_hours": 5.0
+  },
+  "exposure": {
+    "status": "BLOCKED",
+    "required_target_sec": 18000.0,
+    "required_target_hours": 5.0,
+    "admissible_exposure_sec": 0.0,
+    "admissible_exposure_hours": 0.0,
+    "shortfall_sec": 18000.0,
+    "shortfall_hours": 5.0,
+    "meets_5h_criterion": false
+  },
+  "far_per_hour": null,
+  "active_blockers": [
+    "POSITIVE_GROUND_TRUTH_BLOCKED: 0/5 events agreed. (5 pending, 0 disputed, 0 invalid).",
+    "NEGATIVE_VIDEOS_BLOCKED: 0/13 videos verified. (13 pending human review, 13 technical faults).",
+    "FAR_EXPOSURE_SHORTFALL: Current valid exposure is 0.0h (0.0s). Shortfall to 5.0h is 5.0h (18000.0s).",
+    "APPROVED_TRUST_ROOT_AND_REVIEW_SIGNATURE_POLICY_NOT_INTEGRATED",
+    "PHYSICAL_DATASET_SPLIT_AND_CHECKPOINT_LINEAGE_NOT_VERIFIED",
+    "POSITIVE_SIGNED_REVIEW_ATTESTATIONS_NOT_VERIFIED"
+  ],
+  "fresh_gate_run": false
+}

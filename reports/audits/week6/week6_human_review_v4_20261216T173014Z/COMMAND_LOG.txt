@@ -1,0 +1,43 @@
+V4 run 20261216T173014Z. Commands ran on Windows under D:\DACN_NCKH.
+
+Git preflight and final read checks
+  git status --short --branch
+  git log -3 --format='%H %s'
+  git ls-files --stage -- DACN_NCKH.bundle branches.txt commits.txt
+  git rev-parse HEAD
+  git rev-parse origin/main
+  git rev-parse --verify origin/week6/technical-closure-20261208
+  git merge-base HEAD origin/main
+  git rev-list --left-right --count origin/main...HEAD
+  git diff --stat
+  git diff --check
+  git status --porcelain=v1 --untracked-files=all
+  Result: exit 0. Git diff reported CRLF normalization warnings on changed text.
+
+Remote
+  git ls-remote origin refs/heads/week6/technical-closure-20261208
+  Exit 1 within the sandbox because the GitHub proxy was unreachable.
+  git ls-remote origin refs/heads/week6/technical-closure-20261208 refs/heads/main
+  Exit 0 using approved network execution. Week 6 b2af5d2aeabb5cf0bdaf6f243651748c6d00c7ec. Main cdb403f8a04036c33702c6ac0b8f73de0d707e0b.
+
+Studio and archive readbacks
+  .\.venv\Scripts\python.exe -B - (inline SQLite, SHA-256 and evidence inspection)
+  Exit 0. Resolve Settings.load().private / ground_truth_studio.sqlite3. Confirm -wal, -shm and -journal absent. Compare the file SHA-256, size and mtime before and after using mode=ro&immutable=1 with PRAGMA query_only=ON. Select review_sessions, review_heads, users role counts, video metadata, adjudication status, and audit action/digest. Results are anonymized; no auth data or reviewer notes copied.
+  Exit 0. Independently hash the pinned M0 manifest, 17 archive source videos and 60 JPEGs. Cross-check V3 split ledger and the V5 HOLD ledger. Verify the local M0 checkpoint digest and corresponding archived events/run manifest digests. Read archived frame/packet PTS without rewriting the source.
+  Exit 0. Independently hash all 60 filtered A3 source videos against the checked historical inventory. Recorded candidate duration 19044.435984 seconds. No EOF run on the A3 queue.
+  Exit 0. Generate three private contact sheets from verified original JPEGs; no boxes synthesized. Move sheets to the local temp run directory for owner review.
+  Exit 0. OpenCV 5.0.0 ordinal seek and default JPEG re-encode: 76 reads, 38 exact SHA matches, all at the manifest ordinal. Decoder emitted four H.264 reference warnings. See PTS_FRAME_COMPARISON.csv.
+
+Native frame position check
+  ffmpeg -hide_banner -loglevel info -threads 1 -copyts -ss <seek_seconds> -i <source_path> -map 0:v:0 -an -vf "select=eq(pts\,<native_manifest_ordinal_tick>),showinfo" -frames:v 1 -pix_fmt rgb24 -c:v png -threads 1 -f image2pipe pipe:1
+  Batch exit 0. PTS_NATIVE_EXTRACTION.csv contains each command's variable parameters and exit. All 38 FFmpeg invocations exited 0 and confirmed the new PTS. One re-encoding matched the archived JPEG. Decode PNG bytes with cv2 and use its default JPEG encoder for an exact-byte comparison. This procedure performs no inference and leaves source data unchanged.
+
+Tests
+  Original targeted pass on pre-final V4 tree: command, timestamps and exit in targeted_execution.json, output in targeted_pytest.log.
+  Final targeted pass and full attempt: see *_execution.json and *_pytest.log.
+  Smoke test for the AppTest addition: .\.venv\Scripts\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_gt_studio_m0_reviews.py tests/test_gt_studio_negative_exposure.py
+  Result: exit 0, 10 passed in 9.24s.
+
+Graph tooling
+  Get-Command graphify, Test-Path graphify-out/graph.json, Test-Path .venv/Scripts/graphify.exe
+  CLI and graph unavailable; no graph artifact generated.

@@ -1,9 +1,11 @@
 """Negative coverage and lighting metadata stay tied to independent source revisions."""
 import csv
+import hashlib
 import json
 
 import pytest
 
+from ground_truth_studio.m0_catalog import SPLIT_LEDGER
 from ground_truth_studio.negative_exposure import QUEUE_DIR, candidate_queue, own_seconds
 from ground_truth_studio.review_repository import ReviewRepository
 from ground_truth_studio.single_reviewer import export_single_reviewer
@@ -51,7 +53,7 @@ def test_own_coverage_deduplicates_and_respects_newer_decisions():
     assert own_seconds(candidates, [submitted, uncertain]) == (30, 0)
 
 
-def test_candidate_queue_requires_matching_path_hash_and_proposal(tmp_path):
+def test_candidate_queue_requires_matching_path_hash_and_proposal(tmp_path, monkeypatch):
     directory = tmp_path / QUEUE_DIR
     directory.mkdir(parents=True)
     base = {"video_id": "OK", "source_path": "datasets/example.mp4", "source_sha256": "pinned",
@@ -61,11 +63,23 @@ def test_candidate_queue_requires_matching_path_hash_and_proposal(tmp_path):
         dict(base, video_id="STALE_HASH"),
         dict(base, video_id="WRONG_PATH"),
         dict(base, video_id="TEST", proposal_status="TEST_SOURCE_HOLD"),
+        dict(base, video_id="TEST_BY_ID", source_sha256="other"),
+        dict(base, video_id="TEST_ALIAS", source_sha256="test-media"),
     ]
     with (directory / "NEGATIVE_EXPOSURE_REVIEW_QUEUE.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(base))
         writer.writeheader()
         writer.writerows(rows)
+    assert candidate_queue(tmp_path, []) == {}
+    ledger = tmp_path / SPLIT_LEDGER
+    ledger.parent.mkdir(parents=True)
+    with ledger.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["case_id", "video_id", "split", "source_sha256"])
+        writer.writerows((f"ERR_{index:03}", "TEST_BY_ID", "test" if index < 19 else "train", "test-media")
+                         for index in range(60))
+    monkeypatch.setattr("ground_truth_studio.m0_catalog.SPLIT_LEDGER_LF_SHA256",
+                        hashlib.sha256(ledger.read_bytes().replace(b"\r\n", b"\n")).hexdigest())
     catalog = [{"video_id": row["video_id"],
                 "relative_path": "wrong.mp4" if row["video_id"] == "WRONG_PATH" else row["source_path"],
                 "expected_sha256": "stale" if row["video_id"] == "STALE_HASH" else row["source_sha256"]}

@@ -1,0 +1,30 @@
+{
+  "events_path": "runs/benchmarks/week4_full_inference/run_20261111_233035_neg_full/temporal_confirmed_events.json",
+  "events_sha256": "81e325766c05a6fffe207f8afdb6ea6fd69a907e0ce9c75d518833c49495ce5c",
+  "events_pin_matches": true,
+  "frame_event_path": "runs/benchmarks/week4_full_inference/run_20261111_233035_neg_full/frame_level_events.json",
+  "frame_event_sha256": "bd69e72856321336544907c1ca33b7952850ec12363d0f8d9c6a4df845f4aa42",
+  "run_manifest_path": "runs/benchmarks/week4_full_inference/run_20261111_233035_neg_full/run_manifest.json",
+  "run_manifest_sha256": "d6c560cf853d2b7182077f7665ece01932fa54d0311a932c0ec9e267490b7f26",
+  "run_manifest_pin_matches": true,
+  "config_path": "runs/benchmarks/week4_full_inference/run_20261111_233035_neg_full/inference_config.json",
+  "config_sha256": "9cadf550964bf03550214bf9d14a0e2b779f84a53712cc6596fb868c1c7be931",
+  "log_path": "runs/benchmarks/week4_full_inference/run_20261111_233035_neg_full/inference_log.txt",
+  "log_sha256": "70abf7ebdb535c8259db9dc36de857060d53fffc191d08a2bd46c9ab3d9ad0b3",
+  "raw_prediction_keys": [
+    "camera_id",
+    "confidence",
+    "end_sec",
+    "label",
+    "start_sec",
+    "video_id"
+  ],
+  "coordinate_or_tracking_fields": [],
+  "coordinate_markers_in_log": false,
+  "checkpoint_path": "runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt",
+  "checkpoint_local_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+  "archive_source_commit": "ebf228043e1b7049821c0fbbd5acc35f032df123",
+  "inference_run_source_commit": "62785d7b4cdd1b499c99abbd016ecedf6fa1ee35",
+  "m0_run_id": "week6_m0_error_catalog_20261206_ebf22804",
+  "inference_run_id": "run_20261111_233035_neg_full"
+}
