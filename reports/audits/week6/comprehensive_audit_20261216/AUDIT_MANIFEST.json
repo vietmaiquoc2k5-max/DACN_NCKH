@@ -1,0 +1,388 @@
+{
+  "audit_id": "firewatch-week6-comprehensive-audit-20261216",
+  "audit_time": {
+    "date": "2026-12-16",
+    "timezone": "Asia/Jakarta",
+    "precision": "day"
+  },
+  "audited_branch": "week6/technical-closure-20261208",
+  "audited_head_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+  "origin_main_sha": "cdb403f8a04036c33702c6ac0b8f73de0d707e0b",
+  "handoff_commit": {
+    "identification": "The commit that adds this manifest is the publication commit. The audited source is identified by audited_head_sha."
+  },
+  "refs_checked": {
+    "local_and_remote_tracking": [
+      {
+        "ref": "refs/heads/audit/week6-human-review-20261206",
+        "sha": "e1a48f2a4e7cb922f0e37fb5abbabcc825489d2d"
+      },
+      {
+        "ref": "refs/heads/backup/week6-before-large-file-recovery-20261129",
+        "sha": "1589253bf86f789b255983b0ab4a8a6a13eaede2"
+      },
+      {
+        "ref": "refs/heads/fix-4",
+        "sha": "ac2ad282caa8b79a755cd6994070ce93821b2e95"
+      },
+      {
+        "ref": "refs/heads/fix/week6-eof-auditor-closure-20261208",
+        "sha": "639eb06a7e251ec6e1be937b66222d2b7e055e9a"
+      },
+      {
+        "ref": "refs/heads/hardening/week6-p1-fail-closed",
+        "sha": "0275afeb5456428fe88ea9ca71021404f7ad8a67"
+      },
+      {
+        "ref": "refs/heads/main",
+        "sha": "2f768050edb8e5bbd062ff20747df1df2673de51"
+      },
+      {
+        "ref": "refs/heads/publish/week6-hardening",
+        "sha": "7d6cb0ac38006d9028e0ce0fdc85c8297f766916"
+      },
+      {
+        "ref": "refs/heads/recovery/week6-clean-20261129",
+        "sha": "0275afeb5456428fe88ea9ca71021404f7ad8a67"
+      },
+      {
+        "ref": "refs/heads/release/week6-complete-selective",
+        "sha": "0275afeb5456428fe88ea9ca71021404f7ad8a67"
+      },
+      {
+        "ref": "refs/heads/release/week6-engineering-selective",
+        "sha": "dd46fc22fbbcfd810353b4ea7de45abe1afdd769"
+      },
+      {
+        "ref": "refs/heads/swarm-inference-op-139c783e",
+        "sha": "c95907f6b8cf12cc02563dfaab209f304dbc3259"
+      },
+      {
+        "ref": "refs/heads/sync/fix4-all-files-20261207",
+        "sha": "60d6304b13be17b339a5832faee59c09f7e31924"
+      },
+      {
+        "ref": "refs/heads/week6/technical-closure-20261208",
+        "sha": "d31cd09d6c241950742b2a9e9d23910af944ac79"
+      },
+      {
+        "ref": "refs/remotes/origin/HEAD",
+        "sha": "cdb403f8a04036c33702c6ac0b8f73de0d707e0b"
+      },
+      {
+        "ref": "refs/remotes/origin/audit/week6-human-review-20261206",
+        "sha": "e1a48f2a4e7cb922f0e37fb5abbabcc825489d2d"
+      },
+      {
+        "ref": "refs/remotes/origin/fix/week6-eof-auditor-closure-20261208",
+        "sha": "639eb06a7e251ec6e1be937b66222d2b7e055e9a"
+      },
+      {
+        "ref": "refs/remotes/origin/main",
+        "sha": "cdb403f8a04036c33702c6ac0b8f73de0d707e0b"
+      },
+      {
+        "ref": "refs/remotes/origin/optimization/firewatch-v2",
+        "sha": "3a7241d62fda82d15134a04feb5ef69c6f4c62b5"
+      },
+      {
+        "ref": "refs/remotes/origin/publish/week6-hardening",
+        "sha": "7d6cb0ac38006d9028e0ce0fdc85c8297f766916"
+      },
+      {
+        "ref": "refs/remotes/origin/release/week6-engineering-selective",
+        "sha": "dd46fc22fbbcfd810353b4ea7de45abe1afdd769"
+      },
+      {
+        "ref": "refs/remotes/origin/sync/fix4-all-files-20261207",
+        "sha": "60d6304b13be17b339a5832faee59c09f7e31924"
+      },
+      {
+        "ref": "refs/remotes/origin/week6/technical-closure-20261208",
+        "sha": "d31cd09d6c241950742b2a9e9d23910af944ac79"
+      }
+    ],
+    "github_heads": [
+      {
+        "ref": "refs/heads/audit/week6-human-review-20261206",
+        "sha": "e1a48f2a4e7cb922f0e37fb5abbabcc825489d2d"
+      },
+      {
+        "ref": "refs/heads/fix/week6-eof-auditor-closure-20261208",
+        "sha": "639eb06a7e251ec6e1be937b66222d2b7e055e9a"
+      },
+      {
+        "ref": "refs/heads/main",
+        "sha": "cdb403f8a04036c33702c6ac0b8f73de0d707e0b"
+      },
+      {
+        "ref": "refs/heads/optimization/firewatch-v2",
+        "sha": "3a7241d62fda82d15134a04feb5ef69c6f4c62b5"
+      },
+      {
+        "ref": "refs/heads/publish/week6-hardening",
+        "sha": "7d6cb0ac38006d9028e0ce0fdc85c8297f766916"
+      },
+      {
+        "ref": "refs/heads/release/week6-engineering-selective",
+        "sha": "dd46fc22fbbcfd810353b4ea7de45abe1afdd769"
+      },
+      {
+        "ref": "refs/heads/sync/fix4-all-files-20261207",
+        "sha": "60d6304b13be17b339a5832faee59c09f7e31924"
+      },
+      {
+        "ref": "refs/heads/week6/technical-closure-20261208",
+        "sha": "d31cd09d6c241950742b2a9e9d23910af944ac79"
+      }
+    ]
+  },
+  "reports": [
+    {
+      "path": "01_WEEK6_EXECUTIVE_SUMMARY.md",
+      "sha256": "3860cd40204cb001904c973de22d69e4fd6e34bcae474eb36b3f65792d2cc36e",
+      "size_bytes": 1941
+    },
+    {
+      "path": "02_BRANCH_INVENTORY.csv",
+      "sha256": "7574e9ae56eb03dd30d9c29d5b2fde5df0249e6cd906e2451eddfde3b0b90b39",
+      "size_bytes": 6980
+    },
+    {
+      "path": "03_WEEK6_REQUIREMENTS_MATRIX.csv",
+      "sha256": "e02c47bdc49e863f6a23d443e63796375c239b0ff251e472f796f914cf1152fc",
+      "size_bytes": 7131
+    },
+    {
+      "path": "04_SCIENTIFIC_GATE_AUDIT.md",
+      "sha256": "a951d0a1072ea3c6064b7c11532a2e03e455205414fd8815851cb4f1b2a6a868",
+      "size_bytes": 5036
+    },
+    {
+      "path": "05_EXPERIMENT_AND_ABLATION_AUDIT.md",
+      "sha256": "7732e4835bedcba769b767c50535df06fada1e1826b8ab5847133671223383e0",
+      "size_bytes": 3507
+    },
+    {
+      "path": "06_EXPORT_AND_BENCHMARK_AUDIT.md",
+      "sha256": "248fbdd1a404eb4f493148c27df224bd924644b787a1108dbe4f5f3b2ea4ac43",
+      "size_bytes": 4393
+    },
+    {
+      "path": "07_ERROR_ANALYSIS_AUDIT.md",
+      "sha256": "d60e1f261a0335de29bafcfbf4e3acfb13c7c0d4aef654229c258966f4110fae",
+      "size_bytes": 2147
+    },
+    {
+      "path": "08_MAIN_INTEGRATION_GAP.md",
+      "sha256": "d45f27b5a1ba4e4bb742d8cce98da0572e23d26a6a2138620b608ab5c0a9be5f",
+      "size_bytes": 24893
+    },
+    {
+      "path": "09_WEEK6_REMAINING_TASKS.md",
+      "sha256": "b5a7fad654180e062f536ef67a26275274b3de892d2f139c178bcf04bac2cfa8",
+      "size_bytes": 5393
+    },
+    {
+      "path": "10_WEEK6_FINAL_AUDIT_REPORT.md",
+      "sha256": "c0b21516d41623bd1cd520a3940eff63812489af44f1ba9b8f0ced996324cf76",
+      "size_bytes": 20256
+    },
+    {
+      "path": "11_AUDIT_COMMAND_LOG.txt",
+      "sha256": "ac640261719c6d5b48d0446e5300410c36aa9db674b520d90c7081a94c89ff87",
+      "size_bytes": 2585
+    }
+  ],
+  "scope": {
+    "source": "Committed Git evidence",
+    "topics": [
+      "original proposal",
+      "branch and integration inventory",
+      "MT1-MT4 prerequisites",
+      "Scientific Gate",
+      "experiments and ablation",
+      "export, parity and CPU/GPU benchmarks",
+      "error analysis and FAR-delay",
+      "software quality and regression",
+      "remaining tasks"
+    ]
+  },
+  "verification_limits": [
+    "Audit used Git objects and static inspection. No project code, test, benchmark, training or Phase 3 execution.",
+    "Findings use each archived receipt at its recorded source and scope. Live review state, full regression at audit HEAD and physical camera acceptance were not verified.",
+    "Referenced native export binaries, the case-level M0 manifest and some raw run logs were unavailable at inspected Git paths. No LFS payload was exported."
+  ],
+  "publication_redactions": [
+    {
+      "report": "11_AUDIT_COMMAND_LOG.txt",
+      "change": "Removed the absolute local workspace path."
+    }
+  ],
+  "scientific_gate": {
+    "status": "BLOCKED",
+    "phase_3_eligible": false,
+    "receipt_path": "reports/audits/week6/gt_recovery_v1_20261212T025600Z/raw/gate_audit/validation_gate_result.json",
+    "receipt_source_ref": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+    "positive_agreed": 0,
+    "negative_verified": 0,
+    "admissible_exposure_hours": 0.0
+  },
+  "source_artifacts": [
+    {
+      "commit_sha": "5392b3191f769680fb7e15b187122b2c16a8835e",
+      "path": "configs/experiments/week6_protocol.yaml"
+    },
+    {
+      "commit_sha": "559412965dc98e6134c652fa1e514e6e21c15598",
+      "path": "deliverables/week6/mt2_standardized_eval_20261208.json"
+    },
+    {
+      "commit_sha": "559912e1b6403601bd774258ae63ca092e22715a",
+      "path": "DeCuong_NCKH_PhatHienChay_Camera.docx"
+    },
+    {
+      "commit_sha": "7b9f90893ef37464a709bb806a00ade22786ef8a",
+      "path": "runs/benchmarks/week4_final/operating_point.json"
+    },
+    {
+      "commit_sha": "87f8db3033fd8ccacb6863edff3107c82ce554ab",
+      "path": "deliverables/week6/week6_full_regression_receipt_20261208.json"
+    },
+    {
+      "commit_sha": "973970918e97cad6ac91d180fb455959601fae67",
+      "path": "configs/research/week6_experiment_plan.json"
+    },
+    {
+      "commit_sha": "ad1a92f926b9cc3c7a003ab6f33d1b71d73b9a99",
+      "path": "reports/audits/week6/week6_closure_v5_20261211T082124Z/raw/catalog_pts_holds.csv"
+    },
+    {
+      "commit_sha": "b20872ef840af780098cb5658d22fabf24fc4fc2",
+      "path": "reports/audits/week6/week6_closure_v6_20261212T010847Z/raw/catalog.json"
+    },
+    {
+      "commit_sha": "b20872ef840af780098cb5658d22fabf24fc4fc2",
+      "path": "reports/audits/week6/week6_closure_v6_20261212T010847Z/raw/cpu_after_bench_60s.json"
+    },
+    {
+      "commit_sha": "b20872ef840af780098cb5658d22fabf24fc4fc2",
+      "path": "reports/audits/week6/week6_closure_v6_20261212T010847Z/raw/cpu_after_export.json"
+    },
+    {
+      "commit_sha": "b20872ef840af780098cb5658d22fabf24fc4fc2",
+      "path": "reports/audits/week6/week6_closure_v6_20261212T010847Z/raw/mt2_mt4_read_only_check.json"
+    },
+    {
+      "commit_sha": "b20872ef840af780098cb5658d22fabf24fc4fc2",
+      "path": "reports/audits/week6/week6_closure_v6_20261212T010847Z/raw/ort_cuda_parity.json"
+    },
+    {
+      "commit_sha": "b20872ef840af780098cb5658d22fabf24fc4fc2",
+      "path": "reports/audits/week6/week6_closure_v6_20261212T010847Z/raw/rtsp_v6/rtsp_metrics_20261212_084652_5231074c/camera_metrics.json"
+    },
+    {
+      "commit_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+      "path": ".github/workflows/ci.yml"
+    },
+    {
+      "commit_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+      "path": "backend_benchmark.csv"
+    },
+    {
+      "commit_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+      "path": "backend_export_manifest.json"
+    },
+    {
+      "commit_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+      "path": "backend_parity_report.json"
+    },
+    {
+      "commit_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+      "path": "docs/week6/f01_f12_commit_audit.md"
+    },
+    {
+      "commit_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+      "path": "reports/audits/week6/evidence_v3_collection/02_GITHUB_ACTIONS_RUN_123.md"
+    },
+    {
+      "commit_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+      "path": "reports/audits/week6/gt_recovery_v1_20261212T025600Z/raw/gt_studio_and_gate_tests.log"
+    },
+    {
+      "commit_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+      "path": "reports/audits/week6/week6_closure_v5_20261211T082124Z/raw/benchmark.exit.txt"
+    },
+    {
+      "commit_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+      "path": "reports/audits/week6/week6_closure_v5_20261211T082124Z/raw/benchmark.jsonl"
+    },
+    {
+      "commit_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+      "path": "reports/audits/week6/week6_closure_v5_20261211T082124Z/raw/export.exit.txt"
+    },
+    {
+      "commit_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+      "path": "runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt"
+    },
+    {
+      "commit_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+      "path": "scripts/ablation_validation_recall.py"
+    },
+    {
+      "commit_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+      "path": "scripts/run_phase3_to_phase8.py"
+    },
+    {
+      "commit_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+      "path": "scripts/run_week6_ablation.py"
+    },
+    {
+      "commit_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+      "path": "scripts/week6/collect_local_closure_evidence.py"
+    },
+    {
+      "commit_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+      "path": "src/event_eval.py"
+    },
+    {
+      "commit_sha": "d31cd09d6c241950742b2a9e9d23910af944ac79",
+      "path": "src/video_audit_v2.py"
+    },
+    {
+      "commit_sha": "d4b3bdca7c6fce964b06355303fd13f1ea42071c",
+      "path": "runs/benchmarks/week5_domain_adaptation/gpu_training/comparison/comparison.csv"
+    },
+    {
+      "commit_sha": "df4305c2008fd2052dbdad4da67dd97857cfcc9c",
+      "path": "runs/benchmarks/week4_scientific/validation_recall_ablation.json"
+    },
+    {
+      "commit_sha": "e44d85e46a36de2374e3b872f5c54e8142ded856",
+      "path": "reports/audits/week6/WEEK6_ABLATION_REPORT.md"
+    },
+    {
+      "commit_sha": "ee5bcd3f275a07209e9f565219e55e4482a70cd0",
+      "path": "reports/audits/week6/gt_recovery_v1_20261212T025600Z/DUPLICATE_SPLIT_AUDIT.md"
+    },
+    {
+      "commit_sha": "ee5bcd3f275a07209e9f565219e55e4482a70cd0",
+      "path": "reports/audits/week6/gt_recovery_v1_20261212T025600Z/GT_STUDIO_TEST_REPORT.md"
+    },
+    {
+      "commit_sha": "ee5bcd3f275a07209e9f565219e55e4482a70cd0",
+      "path": "reports/audits/week6/gt_recovery_v1_20261212T025600Z/NEGATIVE_EXPOSURE_SUMMARY.json"
+    },
+    {
+      "commit_sha": "ee5bcd3f275a07209e9f565219e55e4482a70cd0",
+      "path": "reports/audits/week6/gt_recovery_v1_20261212T025600Z/POSITIVE_TIMELINE_INVESTIGATION.md"
+    },
+    {
+      "commit_sha": "ee5bcd3f275a07209e9f565219e55e4482a70cd0",
+      "path": "reports/audits/week6/gt_recovery_v1_20261212T025600Z/raw/gate_audit/validation_gate_result.json"
+    }
+  ],
+  "referenced_artifacts_missing_in_inspected_git": [
+    "runs/week6_m0_error_catalog_20261206_ebf22804/human_review_manifest.csv"
+  ]
+}

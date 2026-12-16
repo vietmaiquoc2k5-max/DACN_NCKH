@@ -1,0 +1,16 @@
+# Thực nghiệm, ablation và FAR–Delay
+
+Cấu hình đề cương và source runner có implementation. Full-video measured matrix hiện BLOCKED. Cần chứng minh cùng checkpoint, split fingerprint, sampling, event matching và coverage đã ký giữa baseline/temporal, sau đó khóa OP trên verified Val trước Test. Dry-run không đo mAP/FAR/latency. [run_week6_ablation.py](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/d31cd09d6c241950742b2a9e9d23910af944ac79/scripts/run_week6_ablation.py#L35-L62) · [week6_protocol.yaml](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/5392b3191f769680fb7e15b187122b2c16a8835e/configs/experiments/week6_protocol.yaml) · [week6_experiment_plan.json](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/973970918e97cad6ac91d180fb455959601fae67/configs/research/week6_experiment_plan.json)
+
+| Axis | Cấu hình và bằng chứng | Kết luận |
+|---|---|---|
+| Image size | Kế hoạch 416/640/960, không tìm thấy bảng scientific measured đủ lineage. | BLOCKED |
+| Confidence | Kế hoạch 0.25/0.35/0.50. Có phép đánh giá lịch sử trên Val, thiếu receipt chính thức và config lock. | PARTIAL |
+| k/N | Kế hoạch 2/8, 3/8, 4/10. Val pilot lịch sử 2.266 frame, baseline all-GT recall 0.8235 và delay 0.221 s. K2/N8 giữ recall 0.8235 với delay 0.858 s theo bảng lịch sử. Winner dùng all-GT, nên không dùng làm quyết định chính thức. | PARTIAL |
+| Day/night | Kế hoạch yêu cầu human metadata. Chưa thấy nhãn đã xác minh, số video, exposure, recall, FAR và delay theo từng nhóm. | BLOCKED |
+
+[validation_recall_ablation.json](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/df4305c2008fd2052dbdad4da67dd97857cfcc9c/runs/benchmarks/week4_scientific/validation_recall_ablation.json) · [ablation_validation_recall.py](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/d31cd09d6c241950742b2a9e9d23910af944ac79/scripts/ablation_validation_recall.py#L384-L423)
+
+Kết quả native-frame, replay sampled và full-duration là các phạm vi khác nhau. Không đủ raw artifact để bind toàn bộ raw frame/event prediction, per-video failure, coverage, dropped frame, decode error, environment và exit code vào cùng official run. Các bảng lịch sử nằm ở mức REPORTED_NOT_VERIFIED cho mục tiêu chính thức.
+
+FAR/hour = số false-alarm episode chia cho số giờ âm admissible. Nếu denominator bằng 0, FAR là UNDEFINED. FAR reduction không xác định khi baseline bằng 0. Recall drop dùng điểm phần trăm; Delay phải chỉ rõ quy tắc missed event. Event evaluator có nhánh fail-closed, nhưng một số runner lịch sử trả 0 hoặc trộn frame alarms với events. Chưa có biểu đồ FAR–Delay khoa học được xác minh. Chỉ tạo trade-off sau khi mỗi điểm có config/hash, dataset/checkpoint, exposure, run ID, FAR, Recall và Delay tương ứng. [event_eval.py](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/d31cd09d6c241950742b2a9e9d23910af944ac79/src/event_eval.py#L695-L724) · [run_phase3_to_phase8.py](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/d31cd09d6c241950742b2a9e9d23910af944ac79/scripts/run_phase3_to_phase8.py#L207-L224) · [validation_gate_result.json](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/ee5bcd3f275a07209e9f565219e55e4482a70cd0/reports/audits/week6/gt_recovery_v1_20261212T025600Z/raw/gate_audit/validation_gate_result.json#L286-L295)

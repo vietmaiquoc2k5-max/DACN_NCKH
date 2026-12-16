@@ -1,0 +1,22 @@
+FireWatch Week 6 audit | 16/12/2026 | Asia/Jakarta
+Workspace [local path redacted]
+HEAD d31cd09d6c241950742b2a9e9d23910af944ac79
+origin/main cdb403f8a04036c33702c6ac0b8f73de0d707e0b
+Remote refs read over HTTPS via Git. No fetch, checkout, test, dependency installation, or project code execution.
+
+Exit 0 | git --no-optional-locks status --short --branch --untracked-files=all; git branch -avv; git for-each-ref with objectname and committerdate; git log --all --graph --decorate --oneline -45
+Exit 0 | git ls-remote --heads origin | 8 refs, matched local tracking
+Exit 0 | git ls-tree -r --name-only HEAD; git grep of the proposal mirror
+Exit 1 | capped discovery listing git ls-tree through rg / Select-Object; independent reads below succeeded
+Exit 0 | git show HEAD:docs/week6/final_evidence_inventory.md and committed V3 index
+Exit 1 | first Python stdlib read-only collector. Collected 22 refs / 13 unique tip rows successfully, then regex parsing error in DOCX keyword filter. DOCX read was retried.
+Exit 0 | Python stdlib reader via stdin -I -B. git merge-base, rev-list --left-right --count, log --right-only --cherry-pick, log --cherry-mark --left-right, ls-tree, rev-parse and cat-file data used for branch analysis; graph results retained from first collector. Successful retry of DOCX ZIP/XML and artifact reader with git show/log/cat-file: 32 selected text artifacts.
+Exit 0 | Read-only source/evidence collector via stdin -I -B. git ls-tree/show/log/cat-file/diff --numstat. Selected source OIDs/line numbers and 6 additional receipts/ledgers.
+Exit 0 | git log for proposal/Gate/CI paths; git ls-tree for M0 manifest on 6 refs and checkpoint metadata; git --no-optional-locks status --short --branch.
+Report output uses only the OS temp directory.
+
+Missing from inspected Git paths: receipt-linked M0 human_review_manifest.csv; export binary files at receipt paths; individual raw logs for some historical runs. No media or checkpoint binary was exported. Local untracked DACN_NCKH.bundle, branches.txt and commits.txt were present at both status checks and were excluded from evidence. Refs and tracked evidence were read without mutation.
+
+Exit 0 | Read and parse 41 tracked test modules (592 test definitions) with Git and stdlib AST; independently decoded Recovery V1 UTF-16 log tail. Final git status matched initial status.
+Exit 1 | First report validation invocation hit Windows argument quoting before updating files. Retried with stdin-safe data.
+Exit 0 | Validated 11 numbered reports, UTF-8, 22 CSV ref rows and the exact 14 requirement IDs and field counts.
