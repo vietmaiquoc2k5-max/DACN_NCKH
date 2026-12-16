@@ -22,6 +22,7 @@ from ground_truth_studio.annotation_service import AnnotationService
 from ground_truth_studio.config import Settings
 from ground_truth_studio.export_service import ExportService, summary
 from ground_truth_studio.models import Annotation
+from ground_truth_studio.negative_exposure import LIGHTING, SCENES, candidate_queue, own_seconds, snapshot_progress
 from ground_truth_studio.review_repository import ReviewRepository
 from ground_truth_studio.single_reviewer import export_single_reviewer
 from ground_truth_studio.video_service import MediaServer, VideoService
@@ -94,9 +95,41 @@ def overview(repository: ReviewRepository) -> None:
 
 def review_page(repository: ReviewRepository, videos: VideoService, token: str, kind: str) -> None:
     own = {row["video_id"]: row for row in repository.own_reviews(token)}
+    candidates = {}
     with st.sidebar:
         status = st.selectbox("Lọc trạng thái của tôi", ["ALL", "PENDING", "REVIEWED", "DISPUTED", "VERIFIED"])
         available = repository.working_videos(kind)
+        if kind == "negative":
+            try:
+                candidates = candidate_queue(repository.settings.repo, available)
+                if candidates:
+                    scope = st.radio("Hàng đợi âm tính", ["Ứng viên kỹ thuật", "Draft âm tính của tôi",
+                                                         "Chưa có quyết định của tôi", "Toàn bộ video"],
+                                     key="negative_review_scope")
+                    reviewed, submitted = own_seconds(candidates, repository.own_review_history(token))
+                    admitted, target = snapshot_progress(repository.settings.repo)
+                    st.caption(f"Đã xem và lưu của tôi {reviewed / 3600:.2f} giờ · Đã Submit âm tính {submitted / 3600:.2f} giờ")
+                    st.caption(f"Gate theo receipt Recovery V1: hợp lệ {admitted / 3600:.2f} giờ · còn thiếu {max(0, target - admitted) / 3600:.2f} giờ")
+                    st.caption(f"{len(candidates)} ứng viên · {sum(row['seconds'] for row in candidates.values()) / 3600:.2f} giờ kỹ thuật")
+                    if scope != "Toàn bộ video":
+                        available = [row for row in available if row["video_id"] in candidates]
+                    if scope == "Draft âm tính của tôi":
+                        available = [
+                            row for row in available
+                            if (draft := own.get(row["video_id"]))
+                            and draft["status"] == "DRAFT"
+                            and (draft["source"] or {}).get("source_sha256") == candidates[row["video_id"]]["source_sha256"]
+                            and draft["payload"].get("decision") == "VERIFIED_NEGATIVE"
+                        ]
+                    if scope == "Chưa có quyết định của tôi":
+                        available = [
+                            row for row in available
+                            if not own.get(row["video_id"], {}).get("payload", {}).get("decision")
+                        ]
+                    available.sort(key=lambda row: (-candidates.get(row["video_id"], {}).get("seconds", 0),
+                                                    row["video_id"]))
+            except (OSError, ValueError, KeyError) as error:
+                st.warning(f"Không đọc được hàng đợi exposure: {error}")
         split_hints = {}
         if kind == "positive_candidate":
             from ground_truth_studio.preannotation import split_metadata
@@ -116,7 +149,23 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
         if not filtered:
             st.info("Chưa có bản ghi thuộc trạng thái này. VERIFIED trong Studio chỉ là human adjudicated candidate, chưa phải GT OFFICIAL.")
             return
-        selected = st.selectbox("Video nguồn", [row["video_id"] for row in filtered], format_func=lambda vid: f"{vid} · {label(repository.video(vid))}" + (f" · {split_hints[vid]['proposed_split']}" if vid in split_hints else ""))
+        by_id = {row["video_id"]: row for row in filtered}
+
+        def option_label(vid):
+            text = f"{vid} · {label(by_id[vid])}"
+            if vid in split_hints:
+                text += f" · {split_hints[vid]['proposed_split']}"
+            if vid in candidates:
+                text += f" · {candidates[vid]['seconds'] / 60:.1f} phút"
+                draft = own.get(vid)
+                if draft and draft["status"] == "DRAFT":
+                    if (draft["source"] or {}).get("source_sha256") == candidates[vid]["source_sha256"]:
+                        text += f" · Draft {draft['payload'].get('decision') or 'chưa quyết định'}"
+                    elif draft["source"]:
+                        text += " · Draft khác SHA"
+            return text
+
+        selected = st.selectbox("Video nguồn", list(by_id), format_func=option_label)
         if selected in split_hints:
             hint = split_hints[selected]
             if hint['source_sha256'] != repository.video(selected).get('expected_sha256'):
@@ -284,6 +333,19 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
         decisions = ["", "VERIFIED_NEGATIVE", "CONTAINS_FIRE", "CONTAINS_SMOKE", "UNCERTAIN"]
         if kind == "negative":
             payload["decision"] = st.selectbox("Quyết định semantic", decisions, index=decisions.index(payload.get("decision", "")))
+            for field, title, choices in (
+                ("lighting_label", "Ánh sáng trong video", LIGHTING),
+                ("scene_context", "Tình huống gây nhiễu chính", SCENES),
+            ):
+                previous = payload.get(field, "")
+                value = st.selectbox(
+                    title, choices, index=choices.index(previous) if previous in choices else 0,
+                    format_func=lambda value: value or "Chưa ghi nhận", key=f"{field}_{review['id']}",
+                )
+                if value:
+                    payload[field] = value
+                else:
+                    payload.pop(field, None)
         payload["evidence_ref"] = st.text_input("Evidence reference", value=payload.get("evidence_ref", ""), key="evidence_" + review["id"])
         payload["notes"] = st.text_area("Ghi chú của ngài", value=payload.get("notes", ""), key="notes_" + review["id"])
         payload["attest_full_view"] = st.checkbox("Tôi đã xem toàn bộ nguồn gốc và chịu trách nhiệm cho review này", value=payload.get("attest_full_view", False), key="attest_" + review["id"])

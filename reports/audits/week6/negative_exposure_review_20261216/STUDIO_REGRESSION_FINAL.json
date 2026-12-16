@@ -1,0 +1,82 @@
+{
+  "head": "7299b3cb385d13e2dcef2536f547f210e6da5bce",
+  "source_sha256": {
+    "ground_truth_studio/app.py": "401ac7b2a94d033ea1d8381700c6319d334cc2959cc4e46d299134af9725e1b3",
+    "ground_truth_studio/negative_exposure.py": "e8eb311f671417db0b540c99f8f22ad34e5b9dddc24974516d7ec28cd65a8846",
+    "ground_truth_studio/annotation_service.py": "841c0011ae3a7019d60a7d7e6153b8258ecaed0a959d890961cb4b14bf270438",
+    "ground_truth_studio/export_service.py": "89861f3f8d0ea9a0b87a2c95e4c3ec8ab6455f279136bd4da5311c62e2fd9689",
+    "ground_truth_studio/single_reviewer.py": "46f821c7e0450d0f8383d675373c392acf39c1bc794917c3f3861808855a4da1",
+    "scripts/week6/prepare_negative_exposure_review.py": "5ded273b2c8df3a868e6c7d40b43a29c6043ac8c68d0d7588b79ab67017ba3ba",
+    "tests/test_gt_studio_ui.py": "73cecde016c84f71337e56aebc971bc6aecdba3c05d181f6e24dbb40a53cd02f",
+    "tests/test_gt_studio_negative_exposure.py": "66a1694219e8839863c3f5fa8b0b49893851be81752efa5a04dfa2820fedd296"
+  },
+  "start_utc": "2026-12-16T16:32:11.315579+00:00",
+  "end_utc": "2026-12-16T16:33:49.701269+00:00",
+  "command": [
+    ".venv/Scripts/python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "--noconftest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--tb=short",
+    "tests/test_gt_studio_negative_exposure.py",
+    "tests/test_gt_studio_annotations.py",
+    "tests/test_gt_studio_ui.py",
+    "tests/test_gt_studio_recovery.py",
+    "tests/test_gt_studio_independence.py",
+    "tests/test_gt_studio_independent_rounds.py",
+    "tests/test_gt_studio_integrity.py",
+    "tests/test_gt_studio_adjudication.py"
+  ],
+  "exit_code": 0,
+  "git_publication": {
+    "source_bytes": {
+      "ground_truth_studio/app.py": {
+        "test_worktree_sha256": "401ac7b2a94d033ea1d8381700c6319d334cc2959cc4e46d299134af9725e1b3",
+        "git_blob_sha256": "5ea1331e090cd12b50584830f7c08165fe052b441eab563a66d18affffb2e2ec"
+      },
+      "ground_truth_studio/negative_exposure.py": {
+        "test_worktree_sha256": "e8eb311f671417db0b540c99f8f22ad34e5b9dddc24974516d7ec28cd65a8846",
+        "git_blob_sha256": "e8eb311f671417db0b540c99f8f22ad34e5b9dddc24974516d7ec28cd65a8846"
+      },
+      "ground_truth_studio/annotation_service.py": {
+        "test_worktree_sha256": "841c0011ae3a7019d60a7d7e6153b8258ecaed0a959d890961cb4b14bf270438",
+        "git_blob_sha256": "19edca7edb6d88189daefc0a65bb4df53e2caf60787370a3cd67b50d776698c6"
+      },
+      "ground_truth_studio/export_service.py": {
+        "test_worktree_sha256": "89861f3f8d0ea9a0b87a2c95e4c3ec8ab6455f279136bd4da5311c62e2fd9689",
+        "git_blob_sha256": "ffcaf22a951109b0a18d276f000722a561000c42e4016d4fe3407b3c2d21a836"
+      },
+      "ground_truth_studio/single_reviewer.py": {
+        "test_worktree_sha256": "46f821c7e0450d0f8383d675373c392acf39c1bc794917c3f3861808855a4da1",
+        "git_blob_sha256": "3e30e67dc908539e58dac22d3a4c51a2c4f49a5e4830c24ed8fadcfe899b93a1"
+      },
+      "scripts/week6/prepare_negative_exposure_review.py": {
+        "test_worktree_sha256": "5ded273b2c8df3a868e6c7d40b43a29c6043ac8c68d0d7588b79ab67017ba3ba",
+        "git_blob_sha256": "5ded273b2c8df3a868e6c7d40b43a29c6043ac8c68d0d7588b79ab67017ba3ba"
+      },
+      "tests/test_gt_studio_ui.py": {
+        "test_worktree_sha256": "73cecde016c84f71337e56aebc971bc6aecdba3c05d181f6e24dbb40a53cd02f",
+        "git_blob_sha256": "fe9e4f95c6e9e803467f4ec3182397b72e638b9aee222e3ca37f3f9a3e128e16"
+      },
+      "tests/test_gt_studio_negative_exposure.py": {
+        "test_worktree_sha256": "66a1694219e8839863c3f5fa8b0b49893851be81752efa5a04dfa2820fedd296",
+        "git_blob_sha256": "66a1694219e8839863c3f5fa8b0b49893851be81752efa5a04dfa2820fedd296"
+      }
+    },
+    "normalization": "Git text blobs use LF. Source differences from the tested worktree are line endings only.",
+    "prepublication_evidence_manifest_sha256": "f5a5d06ed967301a10d9719fa6da0297dcd619f80373d37d323dc72c381c932f",
+    "prepublication_evidence_sha256_for_line_ending_changes": {
+      "NEGATIVE_EXPOSURE_REVIEW_QUEUE.csv": "36715db5116b61e25cd665f185025d7133b7cc137e7efe6be495bdaf0357140a",
+      "QUEUE_SUMMARY.json": "79db624fbdb1a5d7d8dfc500a3af68949dca537f26cc844d38383433e5283c9f",
+      "STUDIO_REGRESSION.json": "0b83f7137ebfa61ca5168d26ae9e15df0054e973136103ea35614f890276c9ec",
+      "STUDIO_REGRESSION_FINAL.json": "9c5f65fe517006407ec583bab5cb86e116603cc17172b4190096368d6048bab2",
+      "STUDIO_REGRESSION_FINAL.log": "2f2bce4d4fcd792c50be0aeb665854889bc9da2747f2ed515140c3a503f3f9f6",
+      "WEEK6_GUARD_REGRESSION.json": "ba56e09925e46aa3cd54ead069375f33de7deb091c64f7958feb06dbda94c9ab",
+      "WEEK6_GUARD_REGRESSION.log": "8991862c624537fc2cbf6e87acc03552a648d0fb51f41b00b8291f080d1baa86"
+    }
+  }
+}

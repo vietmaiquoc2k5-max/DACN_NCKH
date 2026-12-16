@@ -8,6 +8,7 @@ from typing import Any
 
 from ground_truth_studio.integrity_service import frozen
 from ground_truth_studio.models import validate_events
+from ground_truth_studio.negative_exposure import LIGHTING, SCENES
 from ground_truth_studio.review_repository import ReviewRepository
 from ground_truth_studio.video_service import VideoService
 
@@ -29,6 +30,8 @@ class AnnotationService:
         validate_events(value.get("uncertain_intervals", []), metadata["duration"], submit=submit, uncertain=True)
         if video["kind"] == "negative":
             decision = value.get("decision")
+            if value.get("lighting_label", "") not in LIGHTING or value.get("scene_context", "") not in SCENES:
+                raise ValueError("Choose supported lighting and scene labels")
             if submit and decision not in {"VERIFIED_NEGATIVE", "CONTAINS_FIRE", "CONTAINS_SMOKE", "UNCERTAIN"}:
                 raise ValueError("Choose an explicit semantic decision")
             labels = {event["label"] for event in value.get("events", [])}
@@ -56,6 +59,10 @@ class AnnotationService:
                     raise ValueError("Event frame outside decoded source")
         # Persist lightweight metadata; the potentially large PTS array lives in the video service.
         source = {key: item for key, item in metadata.items() if key != "source_pts"}
+        pts = metadata.get("source_pts")
+        if video["kind"] == "negative" and pts and metadata.get("timestamp_provenance") == "SOURCE_PTS":
+            source["source_first_pts_seconds"] = pts[0]
+            source["source_last_pts_seconds"] = pts[-1]
         return self.repository.save(token, review_id, revision, value, source, submit=submit)
 
     def import_own_csv_draft(self, token: str, review_id: str, revision: int) -> dict[str, Any]:

@@ -81,6 +81,8 @@ class ExportService:
         Raises:
             ConflictError: A private CSV changed externally, or another human owns its row.
         """
+        from ground_truth_studio.negative_exposure import review_context
+
         actor = self.repository.actor(token, {"adjudicator", "admin"})
         snapshot_hash, historical = frozen(self.repository.settings)
         if self.repository.snapshot_csv():
@@ -95,6 +97,7 @@ class ExportService:
         for name in CSV_FIELDS:
             rows.setdefault(name, [])
         rows["positive_annotator_01.csv"] = []
+        negative_context = []
         for review in reviews:
             if review["status"] != "SUBMITTED":
                 continue
@@ -115,6 +118,12 @@ class ExportService:
                               fire_intervals_json=json.dumps([e for e in payload["events"] if e["label"] == "FIRE"]),
                               smoke_intervals_json=json.dumps([e for e in payload["events"] if e["label"] == "SMOKE"]),
                               uncertain_intervals_json=json.dumps(payload.get("uncertain_intervals", [])))
+                negative_context.append({
+                    "video_id": video["video_id"], "review_id": review["id"],
+                    "reviewer_slot": review["slot"], "revision": review["revision"],
+                    "source_sha256": review["source"]["source_sha256"], "submitted_at_utc": review["submitted_at"],
+                    "duration_seconds": review["source"].get("duration"), **review_context(review),
+                })
             existing = next((row for row in rows[name] if row["video_id"] == video["video_id"]), None)
             if existing and existing.get("reviewer_id") and existing["reviewer_id"] != review["user_id"]:
                 raise ConflictError("External human row belongs to another reviewer; export requires manual reconciliation")
@@ -181,6 +190,7 @@ class ExportService:
         (destination / "verified_gt_candidate.jsonl").write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in candidates), encoding="utf-8")
         (destination / "ground_truth_review_summary.json").write_text(json.dumps(summary(self.repository, captured=(reviews, adjudications)), indent=2), encoding="utf-8")
         (destination / "external_csv_snapshots.json").write_text(json.dumps(snapshots, indent=2, ensure_ascii=False), encoding="utf-8")
+        (destination / "negative_review_context.json").write_text(json.dumps(negative_context, indent=2), encoding="utf-8")
         git = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.repository.settings.repo, capture_output=True, text=True)
         dirty = subprocess.run(["git", "status", "--porcelain"], cwd=self.repository.settings.repo, capture_output=True, text=True)
         with self.repository.connection() as db:

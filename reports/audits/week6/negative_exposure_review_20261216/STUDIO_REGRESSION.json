@@ -1,0 +1,15 @@
+﻿{
+    "flags":  "-B -m pytest --noconftest -p no:cacheprovider -q --tb=short",
+    "python":  ".venv/Scripts/python.exe",
+    "tests":  [
+                  "tests/test_gt_studio_negative_exposure.py",
+                  "tests/test_gt_studio_annotations.py",
+                  "tests/test_gt_studio_ui.py",
+                  "tests/test_gt_studio_recovery.py",
+                  "tests/test_gt_studio_independence.py",
+                  "tests/test_gt_studio_independent_rounds.py",
+                  "tests/test_gt_studio_integrity.py",
+                  "tests/test_gt_studio_adjudication.py"
+              ],
+    "exit_code":  1
+}

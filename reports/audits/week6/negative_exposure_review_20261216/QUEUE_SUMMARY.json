@@ -1,0 +1,27 @@
+{
+  "kind": "TECHNICAL_CANDIDATE_QUEUE_ONLY",
+  "inputs_sha256": {
+    "reports/audits/week6/gt_recovery_v1_20261212T025600Z/VIDEO_INVENTORY_SUMMARY.csv": "5718d1c5a8be0efbcb6e00060be14f4ed6fe8af31513d3e776126386987b3e06",
+    "reports/audits/week6/gt_recovery_v1_20261212T025600Z/VIDEO_TECHNICAL_INTEGRITY_SUMMARY.csv": "9d22498f9deaf044ff005c232a6d3f3674209be3b3f96f3f377516e42170a325",
+    "reports/audits/week6/gt_recovery_v1_20261212T025600Z/VIDEO_SOURCE_PROVENANCE_SUMMARY.csv": "87b6570b2ede12d1a88c488bbb743781a9b02419715605daf255097dcecf83f8",
+    "reports/audits/week6/gt_recovery_v1_20261212T025600Z/raw/gate_audit/validation_gate_result.json": "8d65ed34b24e315ca0bd7665b76c683b5afb3c6f9d9d69febd2571dcf2ecb2de",
+    "data/negative_videos_manifest.json": "5ba1855d624f65339f60fcd741ed2edc874ac5e327529a0d2c99c8460592ef23"
+  },
+  "studio_candidate_count": 61,
+  "studio_candidate_seconds": 24560.435984,
+  "first_tranche_candidate_seconds": 18270.3766,
+  "studio_candidate_seconds_by_source_group": {
+    "VN_NEG": 24560.435984
+  },
+  "gate_snapshot": {
+    "path": "reports/audits/week6/gt_recovery_v1_20261212T025600Z/raw/gate_audit/validation_gate_result.json",
+    "admissible_exposure_seconds": 0.0,
+    "target_seconds": 18000.0,
+    "phase_3_eligible": false
+  },
+  "limitations": [
+    "Checks local media SHA against historical FFmpeg and ffprobe evidence; does not decode again.",
+    "Source groups and archived scene hints are unverified proxies; no claim of verified scenario diversity.",
+    "Rights, split, source overlap, signed native intervals and paired coverage require separate approval."
+  ]
+}
