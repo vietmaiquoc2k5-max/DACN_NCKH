@@ -1,0 +1,5 @@
+# M0 Error Catalog provenance
+
+Reuse V5 evidence for 60 pinned candidates, 38 technical PTS receipts still under HOLD, and the 1,770-pair duplicate inventory. The reviewer-two queue contains the currently submitted NO_HOLD candidates. Public queue excludes prediction, reviewer-one decision, note and boundaries. No candidate is promoted; count independently verified errors remains 0, short of 50.
+
+The V5 [checkpoint and artifact inventory](../final_blocker_closure_v5_20261217T062457Z/13_CHECKPOINT_PROVENANCE.json) identifies the original temporal and frame summaries, which lack coordinates and track identity. The separate Week 4 coordinates refer to unrelated source IDs. M0 SHA matches its pin; script inference size 416 disagrees with provenance reporting 640. The source, NMS/preprocessing and runtime identity needed to label new boxes as a reproducible counterpart are incomplete. No inference was run. The 59 V5 Train proposals remain a distinct queue of leads with no labels promoted; no Test tuning and no physical near-duplicate disposition from similarity alone.

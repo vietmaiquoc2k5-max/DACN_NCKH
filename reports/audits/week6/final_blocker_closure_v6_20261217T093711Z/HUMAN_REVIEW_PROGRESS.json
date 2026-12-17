@@ -1,0 +1,35 @@
+{
+  "negative_review_heads": 15,
+  "negative_drafts": 2,
+  "negative_submitted": 13,
+  "negative_two_distinct": 0,
+  "adjudications": 0,
+  "negative_queue": 13,
+  "private_role_counts": {
+    "annotator_01": 1
+  },
+  "m0_head_statuses": {
+    "SUBMITTED": 22,
+    "DRAFT": 1
+  },
+  "m0_eligible_cases_queued": 22,
+  "pts_holds": 38,
+  "pts_released": 0,
+  "verified_error_count": 0,
+  "target_reviews": [
+    {
+      "video_id": "VN_NEG_44",
+      "status": "SUBMITTED",
+      "revision": 14,
+      "payload_sha256": "228ffcfdd8fc52541176951ad23d20f8ce44770be63ae6a2ddf4efd1f33576fe",
+      "verification": "VERIFIED_SUBMITTED_PAYLOAD"
+    },
+    {
+      "video_id": "VN_NEG_45",
+      "status": "SUBMITTED",
+      "revision": 14,
+      "payload_sha256": "41272dc0b8c722b372b36ec3d770d944d7cc63288e20dae11c5c725d53e67fd4",
+      "verification": "VERIFIED_SUBMITTED_PAYLOAD"
+    }
+  ]
+}

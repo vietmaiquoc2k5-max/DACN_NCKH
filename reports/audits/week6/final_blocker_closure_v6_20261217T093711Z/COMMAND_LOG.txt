@@ -1,0 +1,9 @@
+V6 | D:\DACN_NCKH
+Git preflight: git rev-parse --show-toplevel, git status --short --branch, git log -3 --format='%H %s', git ls-files --stage -- DACN_NCKH.bundle branches.txt commits.txt, git ls-remote --exit-code origin refs/heads/week6/technical-closure-20261208.
+SQLite online backup and validation: inline Python with SQLite mode=ro, query_only, SQLite backup() to private temp; integrity checks and review-hash comparison, exit 0. Read validated backup for live counters and queues.
+Positive staging: first broad ffprobe -show_frames pass timed out on VN_POS_17 after 120 seconds, exit 1. Narrow ffprobe stream metadata retry executed per canonical candidate; commands, statuses and SHA in POSITIVE_SOURCE_RECEIPTS.json.
+Exposure: A3/V4 selection rehash and SQLite audit-attestation reconciliation in inline Python, exit 0.
+Dataset: Python SHA-256 over actual D-Fire split image roots, exit 0; metadata and per-pair overlap in PHYSICAL_SPLIT_AND_RUNTIME_RECEIPT.json. VN split/checkpoint receipt via local hashes, exit 0.
+Gate: stdout/stderr and exact validator args in GATE_VALIDATOR.log and SCIENTIFIC_GATE_RECEIPT.json.
+Regression: original targeted, final targeted, full commands, timestamps and statuses in *_execution.json. See FULL_REGRESSION_REPORT.md. Fixture signatures only; no production keys or scientific runs.
+Graphify: checked graphify-out/graph.json and CLI discovery; graph and command unavailable.

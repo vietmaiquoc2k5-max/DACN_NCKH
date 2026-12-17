@@ -1,0 +1,20 @@
+{
+  "unique_candidate_sources": 60,
+  "candidate_seconds": 19044.435984,
+  "technically_verified_seconds": 19044.435984,
+  "attested_review_seconds": 8921.120001,
+  "independent_review_seconds": 0,
+  "consensus_seconds": 0,
+  "admissible_seconds": 0,
+  "deficit_seconds": 18000,
+  "far_per_hour": null,
+  "source_hash_matches": 60,
+  "day_night_metadata_source_counts": {
+    "DAY": 6,
+    "NIGHT": 0,
+    "MIXED": 7,
+    "UNKNOWN": 0,
+    "": 47
+  },
+  "candidate_scope": "A3 receipt reused, with V4 protected Test video and negative-exposure dedup by physical source hash. Fresh source hashes, no new EOF claims."
+}

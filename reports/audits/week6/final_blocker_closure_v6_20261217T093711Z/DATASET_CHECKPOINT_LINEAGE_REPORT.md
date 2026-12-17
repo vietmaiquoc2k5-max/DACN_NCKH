@@ -1,0 +1,5 @@
+# Dataset and checkpoint lineage
+
+The [V6 byte receipts](CHECKPOINT_AND_VN_SPLIT_RECEIPT.json) identify both files independently: M0 (YOLOv8n historical seed-42 run) and Strategy C (adapted model). Both SHA-256 values match their protocol pins. The M0 training source commit and approved physical split fingerprint remain absent in the checkpoint manifest. SHA match does not complete either training/evaluation lineage.
+
+The Vietnamese split manifest lists 85 Train, 29 Val and 29 Test video IDs, and the same identifier does not appear in two splits. This is a logical ID check. Separately, the [physical D-Fire split audit](PHYSICAL_SPLIT_AND_RUNTIME_RECEIPT.json) records cross-partition exact image matches by hashing the configured directories. It does not establish the supplier’s original manifest or cross-source near-duplicate clearance. Any detected Train/Val/Test physical overlap remains a scientific stop condition; a human-approved split resolution and training provenance are required. No split membership or source file was modified.

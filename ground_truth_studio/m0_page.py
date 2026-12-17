@@ -6,7 +6,7 @@ from collections import Counter
 import streamlit as st
 
 from ground_truth_studio.m0_catalog import evidence_paths, load_catalog
-from ground_truth_studio.m0_reviews import CAUSES, DECISIONS, M0Reviews, M0ReviewLocked, M0RevisionConflict
+from ground_truth_studio.m0_reviews import CAUSES, DECISIONS, ROLES, M0Reviews, M0ReviewLocked, M0RevisionConflict
 
 
 def _file_signature(path):
@@ -16,6 +16,7 @@ def _file_signature(path):
 
 def m0_review_page(repository, token: str, media_server) -> None:
     st.header("Error Catalog Review")
+    blind = repository.actor(token, ROLES)["role"] == "annotator_02"
     reviews = M0Reviews(repository, token)
     own = reviews.own()
     try:
@@ -45,14 +46,15 @@ def m0_review_page(repository, token: str, media_server) -> None:
     st.download_button("Export my provisional reviews", reviews.export,
                        file_name="m0_provisional_reviews.json", mime="application/json", on_click="ignore")
 
-    filters = st.columns(5)
     groups = (
         ("Video", lambda r: r["video_id"]),
         ("Split", lambda r: r["split_at_archive"]),
         ("Review status", lambda r: status(r["case_id"])),
         ("PTS status", lambda r: "HOLD" if r["pts_hold"] else "NO_HOLD"),
-        ("Prediction class", lambda r: r["prediction"].split(" ", 1)[0]),
     )
+    if not blind:
+        groups += (("Prediction class", lambda r: r["prediction"].split(" ", 1)[0]),)
+    filters = st.columns(len(groups))
     selected = [
         (getter, column.selectbox(label, ["All", *sorted({getter(row) for row in cases.values()})],
                                   key=f"m0_filter_{label}"))
@@ -82,13 +84,15 @@ def m0_review_page(repository, token: str, media_server) -> None:
         st.warning("TEST_AUDIT_ONLY_NO_TUNING")
     if case["pts_hold"]:
         st.warning("PTS HOLD. The archived frame and playback position require independent reconciliation.")
-    st.write({
+    evidence = {
         "review_status": status(case_id), "decision": current.get("error_classification"),
         "frame": int(case["frame_index"]), "pts_seconds": case["pts_seconds"],
-        "prediction": case["prediction"], "confidence": case["peak_confidence"],
         "source_sha256": case["source_video_sha256"], "checkpoint_sha256": case["checkpoint_sha256"],
-        "prediction_provenance": "ORIGINAL_ARCHIVED_SUMMARY",
-    })
+    }
+    if not blind:
+        evidence.update(prediction=case["prediction"], confidence=case["peak_confidence"],
+                        prediction_provenance="ORIGINAL_ARCHIVED_SUMMARY")
+    st.write(evidence)
     st.caption("BBOX_UNAVAILABLE · ORIGINAL_BBOX_NOT_AVAILABLE")
     if st.button("Verify and open original evidence", key=f"m0_open_{case_id}"):
         st.session_state.pop("m0_media", None)

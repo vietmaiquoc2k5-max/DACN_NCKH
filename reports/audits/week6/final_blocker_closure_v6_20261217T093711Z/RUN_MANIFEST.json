@@ -1,0 +1,416 @@
+{
+  "run_id": "final_blocker_closure_v6_20261217T093711Z",
+  "generated_utc": "2026-12-17T10:15:35.388357+00:00",
+  "audited_head": "a14273de24f7bb7a268ada5ccd38b229c6115e30",
+  "remote_head_preflight": "a14273de24f7bb7a268ada5ccd38b229c6115e30",
+  "publication_commit": null,
+  "branch": "week6/technical-closure-20261208",
+  "source_fingerprint_sha256": "f3673c81d8cbeddc116b962ed4ec48b0dffd04469f32d62dbb6b7c1baac554d6",
+  "source_files": [
+    {
+      "path": "ground_truth_studio/app.py",
+      "sha256": "6c565e97f5d6f28657dcb50a7dae66d59c7f3c000822416f8adab66b4e64952c",
+      "sha256_lf": "c31c173eae808705b36a183ae3e1d81bfe1c82f05fc2ae66f9b522d473ee154b",
+      "size_bytes": 32689,
+      "git_blob_oid": "5e5400e006d727c8dc382d6351607e38aa813859"
+    },
+    {
+      "path": "ground_truth_studio/m0_page.py",
+      "sha256": "56356489e8ac81423bb1734b477c74df46544d7d416a7e5f7e039433d7584cfc",
+      "sha256_lf": "56356489e8ac81423bb1734b477c74df46544d7d416a7e5f7e039433d7584cfc",
+      "size_bytes": 8763,
+      "git_blob_oid": "b76dcfe89e97cc7eea75dc811e6cec8c15686302"
+    },
+    {
+      "path": "ground_truth_studio/m0_reviews.py",
+      "sha256": "4ebe8b71c5c7b00f58d594eaf8d9b522145636281c56b739e7c4b948f91d85ab",
+      "sha256_lf": "4ebe8b71c5c7b00f58d594eaf8d9b522145636281c56b739e7c4b948f91d85ab",
+      "size_bytes": 6108,
+      "git_blob_oid": "e7f16158d53650cf7ea340509e8f41c1a4be2dc5"
+    },
+    {
+      "path": "ground_truth_studio/v6_review_staging.py",
+      "sha256": "7ebe86d5ef1568df1881be8a9c8d5da893dd35fe830cbceedbbdde594c0d6315",
+      "sha256_lf": "7ebe86d5ef1568df1881be8a9c8d5da893dd35fe830cbceedbbdde594c0d6315",
+      "size_bytes": 8975,
+      "git_blob_oid": "1c7472df9884abfc33ab429b8300768219548e63"
+    },
+    {
+      "path": "scripts/week6/stage_signed_review_pair.py",
+      "sha256": "ba961f47e8b008107205fcdde7dc691135b49331120de6244dcf225884395165",
+      "sha256_lf": "ba961f47e8b008107205fcdde7dc691135b49331120de6244dcf225884395165",
+      "size_bytes": 2024,
+      "git_blob_oid": "1971d6a2e0c78d82eff7fc862b7286f51ebdcf67"
+    },
+    {
+      "path": "tests/test_gt_studio_m0_reviews.py",
+      "sha256": "30fa43fa285cd8159c61e275ef0ad1445900b7c91a01925236c073467e8b5492",
+      "sha256_lf": "30fa43fa285cd8159c61e275ef0ad1445900b7c91a01925236c073467e8b5492",
+      "size_bytes": 6081,
+      "git_blob_oid": "80745b3780c9a767e8cdb33062a83b6054c59ca6"
+    },
+    {
+      "path": "tests/test_week6_review_staging.py",
+      "sha256": "68d98896c8c86a4774efd7bcb73d76fb4d22f3503462ca427fb9bdae20b115d8",
+      "sha256_lf": "68d98896c8c86a4774efd7bcb73d76fb4d22f3503462ca427fb9bdae20b115d8",
+      "size_bytes": 4434,
+      "git_blob_oid": "e6bff8bfb18edf2bd24122bf5b513a57132f297a"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/BACKEND_BENCHMARK_REPORT.md",
+      "sha256": "ce8880577508e10dc749f54413ffc80332a502df84c3a0a433496ed5538d7b0a",
+      "sha256_lf": "ce8880577508e10dc749f54413ffc80332a502df84c3a0a433496ed5538d7b0a",
+      "size_bytes": 1375,
+      "git_blob_oid": "3f1aa32a3d1e2e94d80fabb206c5b5dfaa7bd576"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/BLOCKER_REGISTER.csv",
+      "sha256": "5a5f469bf98dfe29cb0aef2a84a6d7be4ec989a0fea10d22685b2e5aba3c5972",
+      "sha256_lf": "5a5f469bf98dfe29cb0aef2a84a6d7be4ec989a0fea10d22685b2e5aba3c5972",
+      "size_bytes": 2738,
+      "git_blob_oid": "707d8dfe670d4d21d6a3b5cf803089b2b05fb047"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/CHECKPOINT_AND_VN_SPLIT_RECEIPT.json",
+      "sha256": "45af40b1849751384a5e22227d0b8a1d5333a93ed0bbe6077b25a23cfebdd430",
+      "sha256_lf": "45af40b1849751384a5e22227d0b8a1d5333a93ed0bbe6077b25a23cfebdd430",
+      "size_bytes": 1157,
+      "git_blob_oid": "92911367c47d1647f71621be67978fb0c690b23b"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/COHORT_AMENDMENT_PROPOSAL.md",
+      "sha256": "faca4cf998e6afb375a37dd3a346f510d3a2e5e9f3742d75b25d7e404be2c95a",
+      "sha256_lf": "faca4cf998e6afb375a37dd3a346f510d3a2e5e9f3742d75b25d7e404be2c95a",
+      "size_bytes": 1362,
+      "git_blob_oid": "21ebf006956d0d71294678d3bfb706045f58bd7c"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/COMMAND_LOG.txt",
+      "sha256": "ea0c166e11c1076a775e947f3d51f62307ecb4aca8b637a49086034e9c14bfaa",
+      "sha256_lf": "ea0c166e11c1076a775e947f3d51f62307ecb4aca8b637a49086034e9c14bfaa",
+      "size_bytes": 1423,
+      "git_blob_oid": "3a6e6369a602c6c5bf73566c80ad3961b7c336cd"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/COMMIT_PROPOSAL.md",
+      "sha256": "9b138c2cdb738e7d0235a0c8d4b6aa59316460a83ade5206c31c3f7b720f7cca",
+      "sha256_lf": "9b138c2cdb738e7d0235a0c8d4b6aa59316460a83ade5206c31c3f7b720f7cca",
+      "size_bytes": 951,
+      "git_blob_oid": "49c7a6db99f66e5cb98ea7accab2364f54cc9002"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/CONSENSUS_PIPELINE_REPORT.md",
+      "sha256": "cba22e0e0e7e88d0bf416a7a68566a2df1dd8e338a92db8ed7af51bd5f55a681",
+      "sha256_lf": "cba22e0e0e7e88d0bf416a7a68566a2df1dd8e338a92db8ed7af51bd5f55a681",
+      "size_bytes": 973,
+      "git_blob_oid": "f58a6f2222f0488f03f8f76ed13a882445d1bd3f"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/DATASET_CHECKPOINT_LINEAGE_REPORT.md",
+      "sha256": "c81746812e375276c00dcdafc1a0c88a4fd471c75331d6598d9cb35ba8e37c8b",
+      "sha256_lf": "c81746812e375276c00dcdafc1a0c88a4fd471c75331d6598d9cb35ba8e37c8b",
+      "size_bytes": 1053,
+      "git_blob_oid": "702fcc4aea01d674087634601cbca7683393ba16"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/ERROR_CATALOG_PROVENANCE_REPORT.md",
+      "sha256": "e2bcad90975c1a73b05b50189ee0a26694a607ea52609addef7c3354199babed",
+      "sha256_lf": "e2bcad90975c1a73b05b50189ee0a26694a607ea52609addef7c3354199babed",
+      "size_bytes": 1080,
+      "git_blob_oid": "3083ae0f410cd0262a1b7f74fbcab075e92ae694"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/ERROR_CATALOG_QUEUE_BLIND.csv",
+      "sha256": "a3dde6e2403572ca87cf7e34594257aeddbcf4bafb6e9b78057c8b846c3b60e1",
+      "sha256_lf": "a3dde6e2403572ca87cf7e34594257aeddbcf4bafb6e9b78057c8b846c3b60e1",
+      "size_bytes": 3739,
+      "git_blob_oid": "6abf16b80555411ed672af4b01f86a404a2997fb"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/EXPOSURE_SUMMARY.json",
+      "sha256": "6434c7273c4d49d96cd91d8c81aad7c30e18345702cb73f958f63915129f78fe",
+      "sha256_lf": "6434c7273c4d49d96cd91d8c81aad7c30e18345702cb73f958f63915129f78fe",
+      "size_bytes": 618,
+      "git_blob_oid": "b327b7c74ae577bb3f1c48628dfbc691ce663b40"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/full_execution.json",
+      "sha256": "aa38456e9732e8247a71462a82083d544e7c645f8214253c36dee5ea98e49afb",
+      "sha256_lf": "36198b2e5c865ca75d3640c5eccba1330281962bc2021eaba77204dcb55ad4fd",
+      "size_bytes": 242,
+      "git_blob_oid": "6c7db031ce951721592ffd05e846a16e8c5939dc"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/full_pytest.log",
+      "sha256": "d10232324979563662b26f9645f61eb089a26ee784dbc96039434ac3d9fa9e73",
+      "sha256_lf": "d10232324979563662b26f9645f61eb089a26ee784dbc96039434ac3d9fa9e73",
+      "size_bytes": 19434,
+      "git_blob_oid": "3e4bec80879c38e8471e0906d31892468bb6ecf9"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/FULL_REGRESSION_REPORT.md",
+      "sha256": "002d97b86e1d20839e9e802d467c53e113504645c7d861ed10073c2e36f5bd08",
+      "sha256_lf": "002d97b86e1d20839e9e802d467c53e113504645c7d861ed10073c2e36f5bd08",
+      "size_bytes": 1301,
+      "git_blob_oid": "877f165c743f9beb7beb318cbc65639d4a2c5e99"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/GATE_INGESTION_REPORT.md",
+      "sha256": "e3c54fd0952a4b2f5d007abfdcee8d8be70f3d1a91f0657ccda63bc680139f42",
+      "sha256_lf": "e3c54fd0952a4b2f5d007abfdcee8d8be70f3d1a91f0657ccda63bc680139f42",
+      "size_bytes": 2079,
+      "git_blob_oid": "bf8448fe33bb993c0e691e26b7a1da1689b66b45"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/GATE_VALIDATOR.log",
+      "sha256": "eb2409b56a8ecda4cfd12eef50db159d43edc635bd937ecc99842db7d20b52f3",
+      "sha256_lf": "eb2409b56a8ecda4cfd12eef50db159d43edc635bd937ecc99842db7d20b52f3",
+      "size_bytes": 288,
+      "git_blob_oid": "7ecece4a65e3080f2f89dccd47b03e30f6ee5653"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/HUMAN_ACTION_REQUIRED.md",
+      "sha256": "a28c6ab68d84a2003d6bc6d036091ae2ac40abdc95c31c55b4480c7a8da2f02f",
+      "sha256_lf": "a28c6ab68d84a2003d6bc6d036091ae2ac40abdc95c31c55b4480c7a8da2f02f",
+      "size_bytes": 1545,
+      "git_blob_oid": "1800ebe8ad781e9052f28c84e180d9eb1bb4a3a4"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/HUMAN_REVIEW_PROGRESS.json",
+      "sha256": "14ef55de87c27e1ebbb2cb4b715fdfbdb72a80ff665223cce8af2b2bb387ae01",
+      "sha256_lf": "14ef55de87c27e1ebbb2cb4b715fdfbdb72a80ff665223cce8af2b2bb387ae01",
+      "size_bytes": 886,
+      "git_blob_oid": "5cbb627a07cbd2cae76a6530496df5c27ea69d55"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/MT1_MT5_STATUS.md",
+      "sha256": "5f20f004223d39f7c9bb60a01a7308d9e5b429b570d5a14a4604154d338011eb",
+      "sha256_lf": "5f20f004223d39f7c9bb60a01a7308d9e5b429b570d5a14a4604154d338011eb",
+      "size_bytes": 1147,
+      "git_blob_oid": "0a15fb9daaec46aa6d462bc087a1b1ba348ef50c"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/NEGATIVE_EXPOSURE_LEDGER.csv",
+      "sha256": "7d9e37910218e9df1e1a1e3b396aefd8469ea232a790e06748d070c4c7498b5d",
+      "sha256_lf": "7d9e37910218e9df1e1a1e3b396aefd8469ea232a790e06748d070c4c7498b5d",
+      "size_bytes": 15417,
+      "git_blob_oid": "912866b3b9b8c56cce6ce85acb966fa4d96f0c9e"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/PHYSICAL_SPLIT_AND_RUNTIME_RECEIPT.json",
+      "sha256": "fdba886de268294b20980598ed3fd85dd593cb4c4827da025f2fd70386a60988",
+      "sha256_lf": "fdba886de268294b20980598ed3fd85dd593cb4c4827da025f2fd70386a60988",
+      "size_bytes": 3608,
+      "git_blob_oid": "530fcaa4c927ba2f35bffd62c2815eda1286c8d7"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/POSITIVE_GT_RECOVERY_REPORT.md",
+      "sha256": "e93dda99e5cdd4452345f9997870b2bb77b67133e76030937264c6d5a9d1acc4",
+      "sha256_lf": "e93dda99e5cdd4452345f9997870b2bb77b67133e76030937264c6d5a9d1acc4",
+      "size_bytes": 1364,
+      "git_blob_oid": "c83d6ed1b90450bef7a25e6e9735e2d522822ec2"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/POSITIVE_QUEUE_BLIND.csv",
+      "sha256": "1748786c6bb54482e4ff756d3558a1d50a04b5b8cb17e596d85f56aa46e33411",
+      "sha256_lf": "1748786c6bb54482e4ff756d3558a1d50a04b5b8cb17e596d85f56aa46e33411",
+      "size_bytes": 686,
+      "git_blob_oid": "1827594abd6640f7a2011e778e6985013ef70f52"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/POSITIVE_SOURCE_RECEIPTS.json",
+      "sha256": "cd97167999220ed7c851b8a9a15d24ddf0bb308758db6ea0220c15de760d74f5",
+      "sha256_lf": "cd97167999220ed7c851b8a9a15d24ddf0bb308758db6ea0220c15de760d74f5",
+      "size_bytes": 11884,
+      "git_blob_oid": "821afb3ef67e6adc682d2900592b615b0f4d9f90"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/PREFLIGHT_RECEIPT.json",
+      "sha256": "5775a003ffbcdc181d863c83bb18dfe159ff9bb9f9d78ebdb1beb35d23447a55",
+      "sha256_lf": "5775a003ffbcdc181d863c83bb18dfe159ff9bb9f9d78ebdb1beb35d23447a55",
+      "size_bytes": 890,
+      "git_blob_oid": "9b5805e85cd1ea6b16e047d8aff9e80e2937e394"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/PTS_APPROVAL_QUEUE.csv",
+      "sha256": "c7b4003b0f7f23d0edb3381b1a64e9bdee030c339681e8bc7af6b70473981f06",
+      "sha256_lf": "c7b4003b0f7f23d0edb3381b1a64e9bdee030c339681e8bc7af6b70473981f06",
+      "size_bytes": 11396,
+      "git_blob_oid": "4116ade947e4c1921afe99f64b0f75cf0b084998"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/PTS_RECONCILIATION_STATUS.csv",
+      "sha256": "b3f8b5bb25ff73dce1bea547ff813137a54f14cbef875b1f037c5c5a24ca0f94",
+      "sha256_lf": "b3f8b5bb25ff73dce1bea547ff813137a54f14cbef875b1f037c5c5a24ca0f94",
+      "size_bytes": 18396,
+      "git_blob_oid": "78108f6773b4506d969f80e5f2e298c867815050"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/REQUIREMENT_TRACEABILITY_MATRIX.csv",
+      "sha256": "8ddf93ae17f715b2d86b2088f4037b25912c154e0f72dec7e939606ac14f0ece",
+      "sha256_lf": "8ddf93ae17f715b2d86b2088f4037b25912c154e0f72dec7e939606ac14f0ece",
+      "size_bytes": 8828,
+      "git_blob_oid": "c54ae27176b5bda51ee5d834c32e9c6ad4b75b27"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/REVIEW_PRESERVATION_RECEIPT.json",
+      "sha256": "915f4c6429b7506ad54677a42ecedecd72bb432a9e08296e4e5ea587ebd05927",
+      "sha256_lf": "915f4c6429b7506ad54677a42ecedecd72bb432a9e08296e4e5ea587ebd05927",
+      "size_bytes": 1495,
+      "git_blob_oid": "899f214dbd5e243a370c0fc49f66defb56c9059d"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/REVIEWER_2_QUEUE_BLIND.csv",
+      "sha256": "726e0d76ebe9c8980193255e83f21a554aa2b1ee85ac768454c0faa623b8fe6c",
+      "sha256_lf": "726e0d76ebe9c8980193255e83f21a554aa2b1ee85ac768454c0faa623b8fe6c",
+      "size_bytes": 2183,
+      "git_blob_oid": "257134f54a173e08b7c19399f2cec43a5f3feca9"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/REVIEWER_2_QUICKSTART_V6.md",
+      "sha256": "2b43ad5812b41c53ab227d9cff93c471a5d998de89fbf3b9cbeb18927b4a3fba",
+      "sha256_lf": "2b43ad5812b41c53ab227d9cff93c471a5d998de89fbf3b9cbeb18927b4a3fba",
+      "size_bytes": 3463,
+      "git_blob_oid": "5f200ffde0f84c2dacba18f9b309fcab78688d20"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/SCIENTIFIC_GATE_RECEIPT.json",
+      "sha256": "69c453804c1da0a1ec3bf1eee259b2f26de64a90b8404dd16885d5b48436ef3f",
+      "sha256_lf": "69c453804c1da0a1ec3bf1eee259b2f26de64a90b8404dd16885d5b48436ef3f",
+      "size_bytes": 2788,
+      "git_blob_oid": "f29eb52f4113cca25d8d1dfb67dda0f9727fbc2a"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/targeted_execution.json",
+      "sha256": "2c953ecc6a5f2d66f19257c28798b744a7af7f7149374c7d3f9ec2c9deb171e2",
+      "sha256_lf": "23b81f70575e30c37c545804ff817681192a1acd4fffe8ab0e19dc02ae6a7718",
+      "size_bytes": 543,
+      "git_blob_oid": "69924105b15088da34768831cdfa1e033780fe37"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/targeted_final_execution.json",
+      "sha256": "91d673961484954e7a6e3b849b3aadb4dd3224c613838612467b57c64d30a040",
+      "sha256_lf": "725f64374ce720a9456586155843776146e05854edc48f0197a09f6a58f800a0",
+      "size_bytes": 543,
+      "git_blob_oid": "6f01f3d117c7a394c432c32571807a27a7dc4529"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/targeted_final_pytest.log",
+      "sha256": "b61a7c920295b0efafa73b521516edee0d759c895328edb4c9b272a1a60807c4",
+      "sha256_lf": "b61a7c920295b0efafa73b521516edee0d759c895328edb4c9b272a1a60807c4",
+      "size_bytes": 1348,
+      "git_blob_oid": "dbfce1d7b1986d253120485c97b9473800298aa7"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/targeted_pytest.log",
+      "sha256": "be1317b93a0aaa4370a0c1db33d65fe9853e29b3aa3af69e0681269cf79339b3",
+      "sha256_lf": "be1317b93a0aaa4370a0c1db33d65fe9853e29b3aa3af69e0681269cf79339b3",
+      "size_bytes": 2370,
+      "git_blob_oid": "149dfd78a5b2db163b4aabae6bacb4653dae2b4c"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/TRUST_ROOT_VERIFICATION_REPORT.md",
+      "sha256": "562e259ed80539365ed9a9d54a29cd2aa4e52c617d8cfe5c45fefb3d4636c069",
+      "sha256_lf": "562e259ed80539365ed9a9d54a29cd2aa4e52c617d8cfe5c45fefb3d4636c069",
+      "size_bytes": 2368,
+      "git_blob_oid": "828b427d7bdbdb6bb1c939294777d00612871c31"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/V6_EXECUTIVE_REPORT.md",
+      "sha256": "dc59643566ba9556c77826ea2d7c5d8d0be54321b2bed19fadfce7b1820601ef",
+      "sha256_lf": "dc59643566ba9556c77826ea2d7c5d8d0be54321b2bed19fadfce7b1820601ef",
+      "size_bytes": 2370,
+      "git_blob_oid": "ad409125ba2a27917159358929d4ec7398fd9d92"
+    },
+    {
+      "path": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/WEEK6_ACCEPTANCE_MATRIX.csv",
+      "sha256": "e0a01fe23f655bd0060a180db1467847e5357715f3422cd71008b845f78c5a1d",
+      "sha256_lf": "e0a01fe23f655bd0060a180db1467847e5357715f3422cd71008b845f78c5a1d",
+      "size_bytes": 4555,
+      "git_blob_oid": "4827a0d83bf6b7d0d51523dbd236860820813d2c"
+    }
+  ],
+  "environment": {
+    "python": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "pytest": "9.2.0",
+    "streamlit": "1.65.0"
+  },
+  "tests": {
+    "targeted": {
+      "exit_code": 1,
+      "end": "2026-12-17T09:55:11.8984990Z",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_week6_review_staging.py tests/test_gt_studio_m0_reviews.py tests/test_gt_studio_m0_v5.py tests/test_gt_studio_ui.py tests/test_gt_studio_annotations.py tests/test_gt_studio_independent_rounds.py tests/test_gt_studio_adjudication.py tests/test_week6_gate_fail_closed.py tests/test_week6_cohort.py",
+      "start": "2026-12-17T09:53:41.3965028Z",
+      "summary": "1 failed, 88 passed, 1 skipped in 88.47s (0:01:28)",
+      "log": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/targeted_pytest.log"
+    },
+    "targeted_final": {
+      "exit_code": 0,
+      "end": "2026-12-17T09:59:07.8630602Z",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_week6_review_staging.py tests/test_gt_studio_m0_reviews.py tests/test_gt_studio_m0_v5.py tests/test_gt_studio_ui.py tests/test_gt_studio_annotations.py tests/test_gt_studio_independent_rounds.py tests/test_gt_studio_adjudication.py tests/test_week6_gate_fail_closed.py tests/test_week6_cohort.py",
+      "start": "2026-12-17T09:57:01.3242765Z",
+      "summary": "89 passed, 1 skipped in 124.66s (0:02:04)",
+      "log": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/targeted_final_pytest.log"
+    },
+    "full": {
+      "exit_code": 1,
+      "end": "2026-12-17T10:02:56.1005782Z",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests",
+      "start": "2026-12-17T09:56:55.9467258Z",
+      "summary": "5 failed, 1220 passed, 5 skipped, 1 warning, 83 subtests passed in 356.38s (0:05:56)",
+      "log": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/full_pytest.log"
+    }
+  },
+  "scientific_gate": "BLOCKED",
+  "phase_3_eligible": false,
+  "phase_3_run": false,
+  "protection": {
+    "preserved_stage": [
+      "100644 308dc8716f5084306810ce95cb076c889c15223f 0\tDACN_NCKH.bundle",
+      "100644 7560fd7881e6a1f1c75de4d21950c762c8607ae8 0\tbranches.txt",
+      "100644 a8827d52c1b2c834407ce72821dec28c16b1850e 0\tcommits.txt"
+    ],
+    "credential_pattern_hits": 0,
+    "raw_database_artifacts": 0,
+    "live_sqlite_bytes_unchanged": true
+  },
+  "deliverables_expected": 27,
+  "approval_status": "PENDING",
+  "handover_verification": {
+    "utc": "2026-12-17T10:32:42.279876+00:00",
+    "documentation_updates": [
+      "Exact registry operator command, interactive credential entry and reviewer login instructions",
+      "Refresh Workstream C traceability digest"
+    ],
+    "cli_help": {
+      "command": ".venv/Scripts/python.exe -X utf8 -B -m ground_truth_studio.admin create-account --help",
+      "exit_code": 0
+    },
+    "reviewer_isolation_fixture": {
+      "command": ".venv/Scripts/python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_gt_studio_independence.py",
+      "exit_code": 0,
+      "summary": "3 passed in 5.80s"
+    },
+    "live_gt_review_sessions_matching_v6_backup": 19,
+    "live_gt_review_audit_entries_matching_v6_backup": 133,
+    "live_m0_revisions_matching_v6_backup": 64,
+    "target_submissions_verified": {
+      "VN_NEG_44": 14,
+      "VN_NEG_45": 14
+    },
+    "provisioned_reviewer_slots": {
+      "annotator_01": 1
+    },
+    "real_accounts_created": 0,
+    "revalidated_gate_inputs": true,
+    "blind_queue_counts": {
+      "negative": 13,
+      "positive_held": 4,
+      "m0": 22,
+      "pts_held": 38
+    }
+  }
+}

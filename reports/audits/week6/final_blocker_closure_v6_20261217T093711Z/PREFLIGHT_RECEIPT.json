@@ -1,0 +1,21 @@
+{
+  "workspace": "D:/DACN_NCKH",
+  "branch": "week6/technical-closure-20261208",
+  "head": "a14273de24f7bb7a268ada5ccd38b229c6115e30",
+  "live_remote_preflight": "a14273de24f7bb7a268ada5ccd38b229c6115e30",
+  "hotfix_source": "b89a4ac93e36d99b91d96a42746641d7c8d07f43",
+  "initial_unstaged": [],
+  "stage_preserved": [
+    "100644 308dc8716f5084306810ce95cb076c889c15223f 0\tDACN_NCKH.bundle",
+    "100644 7560fd7881e6a1f1c75de4d21950c762c8607ae8 0\tbranches.txt",
+    "100644 a8827d52c1b2c834407ce72821dec28c16b1850e 0\tcommits.txt"
+  ],
+  "historical_publication": "a14273de24f7bb7a268ada5ccd38b229c6115e30",
+  "proposal_path": "DeCuong_NCKH_PhatHienChay_Camera.docx",
+  "proposal_sha256": "768a0d0b6ecd6a4e86fe077296e178303555e226fb80e0e566ab35682b995951",
+  "repository_rules": [
+    ".agents/rules/de_cuong_nckh.md",
+    ".agents/rules/graphify.md"
+  ],
+  "graphify_available": false
+}

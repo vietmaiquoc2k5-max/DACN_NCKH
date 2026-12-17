@@ -1,0 +1,123 @@
+{
+  "method": "Current physical image bytes SHA-256 grouped by configured directory; not a supplier original split or perceptual comparison",
+  "input_counts": {
+    "train": 17221,
+    "val": 4700,
+    "test": 2153
+  },
+  "cross_split": {
+    "train:val": {
+      "matching_hashes": 2547,
+      "matches": [
+        {
+          "sha256": "0032c7705fa70f598ec364bfefa7ed13f9f4a1cc264c8ed4fbd7698673b7e8f9",
+          "train": [
+            "datasets/dfire/train/images/WEB04773.jpg"
+          ],
+          "val": [
+            "datasets/dfire/val/images/WEB04773.jpg"
+          ]
+        },
+        {
+          "sha256": "005fe520404d9473f224e98738574d40b073b6bf2b0252d7bf3e27cba0444f98",
+          "train": [
+            "datasets/dfire/train/images/AoF02382.jpg"
+          ],
+          "val": [
+            "datasets/dfire/val/images/AoF02382.jpg"
+          ]
+        },
+        {
+          "sha256": "007689159dda3c4829db33e10e89d03b85eca483e35b94e00f2fd929fa9b9b92",
+          "train": [
+            "datasets/dfire/train/images/AoF00364.jpg"
+          ],
+          "val": [
+            "datasets/dfire/val/images/AoF00364.jpg"
+          ]
+        },
+        {
+          "sha256": "00811bfbe3a52ea9cea295a03a7c8fc65874a0bdb133687a960fa94d27ac586a",
+          "train": [
+            "datasets/dfire/train/images/WEB04962.jpg"
+          ],
+          "val": [
+            "datasets/dfire/val/images/WEB04962.jpg"
+          ]
+        },
+        {
+          "sha256": "009e4e6760f6f9bc07a102d6e1eba020dde1a4cc8e305ac60a068585a8976961",
+          "train": [
+            "datasets/dfire/train/images/AoF00018.jpg"
+          ],
+          "val": [
+            "datasets/dfire/val/images/AoF00018.jpg"
+          ]
+        },
+        {
+          "sha256": "00aa24692ee4ec5c024ceb09c85cf1a3834c15da56e186e7a1fbb15ddda2bfcd",
+          "train": [
+            "datasets/dfire/train/images/WEB04794.jpg"
+          ],
+          "val": [
+            "datasets/dfire/val/images/WEB04794.jpg"
+          ]
+        },
+        {
+          "sha256": "00acf6b3dad645146dd1c716d1779b18421bdb35b44dd5db9b8807c27ac4b6e1",
+          "train": [
+            "datasets/dfire/train/images/WEB03299.jpg"
+          ],
+          "val": [
+            "datasets/dfire/val/images/WEB03299.jpg"
+          ]
+        },
+        {
+          "sha256": "00b692e49b1f2f9972741e44c95d6686f249e955eaf8a97fcc8cd3fded29c337",
+          "train": [
+            "datasets/dfire/train/images/PublicDataset00050.jpg"
+          ],
+          "val": [
+            "datasets/dfire/val/images/PublicDataset00050.jpg"
+          ]
+        },
+        {
+          "sha256": "00c127a3437cd3fd7020eca591d2e613585f4256723ac9cd83dfb2e099d17b68",
+          "train": [
+            "datasets/dfire/train/images/WEB08334.jpg"
+          ],
+          "val": [
+            "datasets/dfire/val/images/WEB08334.jpg"
+          ]
+        },
+        {
+          "sha256": "00c25a859d36c1f48bd661a8aab4b035235f627dfa9b210a239e63c637226232",
+          "train": [
+            "datasets/dfire/train/images/AoF06639.jpg"
+          ],
+          "val": [
+            "datasets/dfire/val/images/AoF06639.jpg"
+          ]
+        }
+      ]
+    },
+    "train:test": {
+      "matching_hashes": 0,
+      "matches": []
+    },
+    "val:test": {
+      "matching_hashes": 0,
+      "matches": []
+    }
+  },
+  "split_inventory_sha256": "6477c207ffe0e9c0791d2cd3b4c9d309be613128eafd31829ad32d23ab94c6cb",
+  "runtime_importable": {
+    "onnxruntime": false,
+    "openvino": false,
+    "tensorrt": false,
+    "torch": true
+  },
+  "gpu_inventory": [
+    "NVIDIA GeForce RTX 4050 Laptop GPU, 617.42"
+  ]
+}

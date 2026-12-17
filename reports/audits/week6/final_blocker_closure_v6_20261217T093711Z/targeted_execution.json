@@ -1,0 +1,6 @@
+﻿{
+    "exit_code":  1,
+    "end":  "2026-12-17T09:55:11.8984990Z",
+    "command":  ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_week6_review_staging.py tests/test_gt_studio_m0_reviews.py tests/test_gt_studio_m0_v5.py tests/test_gt_studio_ui.py tests/test_gt_studio_annotations.py tests/test_gt_studio_independent_rounds.py tests/test_gt_studio_adjudication.py tests/test_week6_gate_fail_closed.py tests/test_week6_cohort.py",
+    "start":  "2026-12-17T09:53:41.3965028Z"
+}

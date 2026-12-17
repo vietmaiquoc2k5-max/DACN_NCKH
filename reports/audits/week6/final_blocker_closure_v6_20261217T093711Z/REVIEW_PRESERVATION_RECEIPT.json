@@ -1,0 +1,48 @@
+{
+  "method": "SQLite online backup over query-only source; both standalone copies reopened with integrity_check",
+  "private_backup_location": "OS temp/firewatch-v6-private-vt84nhuv",
+  "databases": {
+    "ground_truth_studio.sqlite3": {
+      "backup_sha256": "5ede02a539a0db0eaea321c0d9246c8173608387bb72cb5ff69e8ad8bdd91b67",
+      "integrity_check": "ok",
+      "tables": {
+        "review_sessions": 19,
+        "review_heads": 19,
+        "audit_log": 153,
+        "adjudications": 0
+      },
+      "status_rows": {
+        "DRAFT": 6,
+        "SUBMITTED": 13
+      },
+      "live_sha256": "d1b849e4e4945511a8a07ac1ddb5be7ce55d30e7a0f79877f8aa60839666a57b",
+      "had_wal": false,
+      "live_bytes_stable": true
+    },
+    "m0_error_reviews.sqlite3": {
+      "backup_sha256": "d09f78a9e86637bc9f74e06cd8c14924ae3b8d5e730a1f205894dee50c4a78f0",
+      "integrity_check": "ok",
+      "tables": {
+        "revisions": 64
+      },
+      "status_rows": {
+        "DRAFT": 42,
+        "SUBMITTED": 22
+      },
+      "live_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "had_wal": false,
+      "live_bytes_stable": true
+    }
+  },
+  "post_v5_1_target_payloads_and_actor_audits_verified": [
+    "VN_NEG_44",
+    "VN_NEG_45"
+  ],
+  "v5_submitted_unchanged": 11,
+  "v5_review_audit_unchanged": 120,
+  "v5_m0_rows_retained": 64,
+  "final_live_database_sha_matches_preflight": {
+    "ground_truth_studio.sqlite3": true,
+    "m0_error_reviews.sqlite3": true
+  }
+}

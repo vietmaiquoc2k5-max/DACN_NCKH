@@ -218,6 +218,12 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
             st.session_state.pop("editing_review", None)
             st.rerun()
         st.success("Review đã khóa. Chỉ bản ghi của ngài được hiển thị ở đây; chờ phân xử hoặc yêu cầu review lại.")
+        from ground_truth_studio.v6_review_staging import canonical_bytes, submitted_statement
+        st.download_button(
+            "Tải bản review để ký độc lập",
+            lambda: canonical_bytes(submitted_statement(repository, token, review["id"])),
+            file_name=f"{selected}_review_statement.json", mime="application/json", on_click="ignore",
+        )
         st.json(review["payload"])
         return
     try:

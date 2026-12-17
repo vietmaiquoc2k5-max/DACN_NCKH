@@ -1,0 +1,393 @@
+[
+  {
+    "event_id": "VAL_POS_07_FIRE",
+    "video_id": "POS_07",
+    "worksheet": {
+      "path": "datasets/negative_videos/VN_POS_07.mp4",
+      "sha256": "60d119f204a1da65f641e46d5774c5452711e0d1d0f5977fe41622a6ff5339e7",
+      "args": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_entries",
+        "stream=time_base,start_pts,start_time,duration,avg_frame_rate,nb_frames",
+        "-of",
+        "json",
+        "datasets/negative_videos/VN_POS_07.mp4"
+      ],
+      "status": "STREAM_METADATA_VERIFIED",
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "ffprobe_json_sha256": "6365f88917b3a48042aec9cf2c277ab2e1c515fb23a49cdf531c8ba798855539",
+      "stream": {
+        "avg_frame_rate": "25/1",
+        "time_base": "1/12800",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration": "73.880000",
+        "nb_frames": "1847"
+      }
+    },
+    "studio": {
+      "path": "datasets/test_videos/pos/posVideo5.874.avi",
+      "sha256": "dd0461b4fc585efa27c7dd632b642a93cfbddced1acb25a6c3462618aa188454",
+      "args": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_entries",
+        "stream=time_base,start_pts,start_time,duration,avg_frame_rate,nb_frames",
+        "-of",
+        "json",
+        "datasets/test_videos/pos/posVideo5.874.avi"
+      ],
+      "status": "STREAM_METADATA_VERIFIED",
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "ffprobe_json_sha256": "bfbef54b8cad943526c631099be773a6f54a6d3759d54e07f6d867cc757df2b7",
+      "stream": {
+        "avg_frame_rate": "30000/1001",
+        "time_base": "1001/30000",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration": "80.280200",
+        "nb_frames": "2406"
+      }
+    },
+    "worksheet_pin_matches": true,
+    "studio_pin_matches": false,
+    "canonical_source_aligned": false,
+    "action": "HOLD_FOR_CANONICAL_SOURCE_APPROVAL",
+    "source_pts_reuse": "V3 current-AVI evidence only; no native boundary transfer",
+    "review_heads": [
+      {
+        "slot": "annotator_01",
+        "status": "DRAFT",
+        "revision": 3,
+        "full_view": true,
+        "independence": true,
+        "recorded_source_pts": "SOURCE_PTS",
+        "recorded_source_frames": 2406,
+        "event_count": 0
+      }
+    ]
+  },
+  {
+    "event_id": "VAL_POS_08_FIRE",
+    "video_id": "POS_08",
+    "worksheet": {
+      "path": "datasets/negative_videos/VN_POS_08.mp4",
+      "sha256": "ecdccc494555a09ae60bedfd4fe67100be90446316fe083a914ac4ff4a654870",
+      "args": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_entries",
+        "stream=time_base,start_pts,start_time,duration,avg_frame_rate,nb_frames",
+        "-of",
+        "json",
+        "datasets/negative_videos/VN_POS_08.mp4"
+      ],
+      "status": "STREAM_METADATA_VERIFIED",
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "ffprobe_json_sha256": "2a9c8ab1acc9a45d0f63ea3143b1a2b158a03aceb26b99dbce1cfc22fb82174a",
+      "stream": {
+        "avg_frame_rate": "7222500/240887",
+        "time_base": "1/90000",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration": "10.706089",
+        "nb_frames": "321",
+        "side_data_list": [
+          {}
+        ]
+      }
+    },
+    "studio": {
+      "path": "datasets/test_videos/pos/posVideo6.875.avi",
+      "sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+      "args": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_entries",
+        "stream=time_base,start_pts,start_time,duration,avg_frame_rate,nb_frames",
+        "-of",
+        "json",
+        "datasets/test_videos/pos/posVideo6.875.avi"
+      ],
+      "status": "STREAM_METADATA_VERIFIED",
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "ffprobe_json_sha256": "97eb5665396479c13b42f2a29f6b09e4d4072e0dee1341b71dad80a4d37e8d3c",
+      "stream": {
+        "avg_frame_rate": "10/1",
+        "time_base": "1/10",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration": "25.800000",
+        "nb_frames": "258"
+      }
+    },
+    "worksheet_pin_matches": true,
+    "studio_pin_matches": false,
+    "canonical_source_aligned": false,
+    "action": "HOLD_FOR_CANONICAL_SOURCE_APPROVAL",
+    "source_pts_reuse": "V3 current-AVI evidence only; no native boundary transfer",
+    "review_heads": [
+      {
+        "slot": "annotator_01",
+        "status": "DRAFT",
+        "revision": 3,
+        "full_view": true,
+        "independence": true,
+        "recorded_source_pts": "SOURCE_PTS",
+        "recorded_source_frames": 258,
+        "event_count": 0
+      }
+    ]
+  },
+  {
+    "event_id": "VAL_POS_08_SMOKE",
+    "video_id": "POS_08",
+    "worksheet": {
+      "path": "datasets/negative_videos/VN_POS_08.mp4",
+      "sha256": "ecdccc494555a09ae60bedfd4fe67100be90446316fe083a914ac4ff4a654870",
+      "args": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_entries",
+        "stream=time_base,start_pts,start_time,duration,avg_frame_rate,nb_frames",
+        "-of",
+        "json",
+        "datasets/negative_videos/VN_POS_08.mp4"
+      ],
+      "status": "STREAM_METADATA_VERIFIED",
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "ffprobe_json_sha256": "2a9c8ab1acc9a45d0f63ea3143b1a2b158a03aceb26b99dbce1cfc22fb82174a",
+      "stream": {
+        "avg_frame_rate": "7222500/240887",
+        "time_base": "1/90000",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration": "10.706089",
+        "nb_frames": "321",
+        "side_data_list": [
+          {}
+        ]
+      }
+    },
+    "studio": {
+      "path": "datasets/test_videos/pos/posVideo6.875.avi",
+      "sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+      "args": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_entries",
+        "stream=time_base,start_pts,start_time,duration,avg_frame_rate,nb_frames",
+        "-of",
+        "json",
+        "datasets/test_videos/pos/posVideo6.875.avi"
+      ],
+      "status": "STREAM_METADATA_VERIFIED",
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "ffprobe_json_sha256": "97eb5665396479c13b42f2a29f6b09e4d4072e0dee1341b71dad80a4d37e8d3c",
+      "stream": {
+        "avg_frame_rate": "10/1",
+        "time_base": "1/10",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration": "25.800000",
+        "nb_frames": "258"
+      }
+    },
+    "worksheet_pin_matches": true,
+    "studio_pin_matches": false,
+    "canonical_source_aligned": false,
+    "action": "HOLD_FOR_CANONICAL_SOURCE_APPROVAL",
+    "source_pts_reuse": "V3 current-AVI evidence only; no native boundary transfer",
+    "review_heads": [
+      {
+        "slot": "annotator_01",
+        "status": "DRAFT",
+        "revision": 3,
+        "full_view": true,
+        "independence": true,
+        "recorded_source_pts": "SOURCE_PTS",
+        "recorded_source_frames": 258,
+        "event_count": 0
+      }
+    ]
+  },
+  {
+    "event_id": "VAL_POS_17_SMOKE",
+    "video_id": "POS_17",
+    "worksheet": {
+      "path": "datasets/negative_videos/VN_POS_17.mp4",
+      "sha256": "12b0557237d1f68acf667f8574011b4ff542d3241305fd4efab8d06bf541408e",
+      "args": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_entries",
+        "stream=time_base,start_pts,start_time,duration,avg_frame_rate,nb_frames",
+        "-of",
+        "json",
+        "datasets/negative_videos/VN_POS_17.mp4"
+      ],
+      "status": "STREAM_METADATA_VERIFIED",
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "ffprobe_json_sha256": "08c9cac12c5b1b3f8b29c531e4aee699b4554ba9ace4aea68e5c35281e67194f",
+      "stream": {
+        "avg_frame_rate": "25/1",
+        "time_base": "1/12800",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration": "1500.440000",
+        "nb_frames": "37511"
+      }
+    },
+    "studio": {
+      "path": "datasets/test_videos/pos/testpos06.822.avi",
+      "sha256": "fb28263a6215465aaa617ddc52e4f08d498f37dcbc7a80687282f0722fa4975b",
+      "args": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_entries",
+        "stream=time_base,start_pts,start_time,duration,avg_frame_rate,nb_frames",
+        "-of",
+        "json",
+        "datasets/test_videos/pos/testpos06.822.avi"
+      ],
+      "status": "STREAM_METADATA_VERIFIED",
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "ffprobe_json_sha256": "4c4b8e376b321c383cf5ff59701b815c836f8bd57fb7b5647bd48bd30e2efb09",
+      "stream": {
+        "avg_frame_rate": "10/1",
+        "time_base": "1/10",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration": "20.100000",
+        "nb_frames": "201"
+      }
+    },
+    "worksheet_pin_matches": true,
+    "studio_pin_matches": false,
+    "canonical_source_aligned": false,
+    "action": "HOLD_FOR_CANONICAL_SOURCE_APPROVAL",
+    "source_pts_reuse": "V3 current-AVI evidence only; no native boundary transfer",
+    "review_heads": [
+      {
+        "slot": "annotator_01",
+        "status": "DRAFT",
+        "revision": 4,
+        "full_view": true,
+        "independence": true,
+        "recorded_source_pts": "SOURCE_PTS",
+        "recorded_source_frames": 201,
+        "event_count": 0
+      }
+    ]
+  },
+  {
+    "event_id": "VAL_POS_18_SMOKE",
+    "video_id": "POS_18",
+    "worksheet": {
+      "path": "datasets/negative_videos/VN_POS_18.mp4",
+      "sha256": "beb07e78c7e95e21530f6b64018ef6538935b4d1b9709ed0bb108e558eea303f",
+      "args": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_entries",
+        "stream=time_base,start_pts,start_time,duration,avg_frame_rate,nb_frames",
+        "-of",
+        "json",
+        "datasets/negative_videos/VN_POS_18.mp4"
+      ],
+      "status": "STREAM_METADATA_VERIFIED",
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "ffprobe_json_sha256": "3e2493a22e24e88c1fa89a8f0e5cf5233516008c4545f23cd84d0334898868fd",
+      "stream": {
+        "avg_frame_rate": "30/1",
+        "time_base": "1/15360",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration": "4425.000000",
+        "nb_frames": "132750"
+      }
+    },
+    "studio": {
+      "path": "datasets/test_videos/pos/testpos07.823.avi",
+      "sha256": "f6d26e5c3a9552819590ece4e9acd1c7d160e6ab66ec3985d8999390b7d41c4f",
+      "args": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_entries",
+        "stream=time_base,start_pts,start_time,duration,avg_frame_rate,nb_frames",
+        "-of",
+        "json",
+        "datasets/test_videos/pos/testpos07.823.avi"
+      ],
+      "status": "STREAM_METADATA_VERIFIED",
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "ffprobe_json_sha256": "9ff90522431c91f74abfdf4c572df86dd4eb89c73e310f571c7e8aae48a7f52f",
+      "stream": {
+        "avg_frame_rate": "10/1",
+        "time_base": "1/10",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration": "70.100000",
+        "nb_frames": "701"
+      }
+    },
+    "worksheet_pin_matches": true,
+    "studio_pin_matches": false,
+    "canonical_source_aligned": false,
+    "action": "HOLD_FOR_CANONICAL_SOURCE_APPROVAL",
+    "source_pts_reuse": "V3 current-AVI evidence only; no native boundary transfer",
+    "review_heads": [
+      {
+        "slot": "annotator_01",
+        "status": "DRAFT",
+        "revision": 7,
+        "full_view": true,
+        "independence": true,
+        "recorded_source_pts": "SOURCE_PTS",
+        "recorded_source_frames": 701,
+        "event_count": 0
+      }
+    ]
+  }
+]

@@ -19,6 +19,13 @@ EVIDENCE_FIELDS = (
     "frame_index", "pts_seconds", "evidence_frame_path", "evidence_frame_sha256",
     "checkpoint_name", "checkpoint_sha256", "prediction", "peak_confidence",
 )
+PREDICTION_FIELDS = {"prediction", "peak_confidence", "prediction_provenance"}
+
+
+def _review_view(record: dict, role: str) -> dict:
+    if role == "annotator_02":
+        return {key: value for key, value in record.items() if key not in PREDICTION_FIELDS}
+    return record
 
 
 class M0RevisionConflict(ValueError):
@@ -50,7 +57,7 @@ class M0Reviews:
             for case_id, raw, digest in rows:
                 if hashlib.sha256(raw.encode()).hexdigest() != digest:
                     raise ValueError(f"Stored M0 review checksum mismatch: {case_id}")
-                result[case_id] = {**json.loads(raw), "payload_sha256": digest}
+                result[case_id] = _review_view({**json.loads(raw), "payload_sha256": digest}, actor["role"])
             return result
 
     def save(self, case_id: str, revision: int, decision: str, cause: str,
@@ -104,7 +111,7 @@ class M0Reviews:
                 raise M0RevisionConflict("Review changed. Reload the saved revision before editing.")
             db.execute("INSERT INTO revisions VALUES (?,?,?,?,?,?)",
                        (actor["id"], case_id, record["revision"], record["status"], raw, digest))
-        return {**record, "payload_sha256": digest}
+        return _review_view({**record, "payload_sha256": digest}, actor["role"])
 
     def export(self) -> str:
         return json.dumps({

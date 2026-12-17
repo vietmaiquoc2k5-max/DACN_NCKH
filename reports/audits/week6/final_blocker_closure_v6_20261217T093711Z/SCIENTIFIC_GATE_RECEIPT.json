@@ -1,0 +1,66 @@
+{
+  "validation_gate_status": "BLOCKED",
+  "phase_3_eligible": false,
+  "summary_metrics": {
+    "positive_events_agreed": 0,
+    "positive_events_target": 5,
+    "negative_videos_verified": 0,
+    "negative_videos_target": 13,
+    "admissible_far_exposure_hours": 0.0,
+    "target_far_exposure_hours": 5.0,
+    "shortfall_exposure_hours": 5.0
+  },
+  "exposure_reconciliation_gate": {
+    "status": "BLOCKED",
+    "required_target_sec": 18000.0,
+    "required_target_hours": 5.0,
+    "admissible_exposure_sec": 0.0,
+    "admissible_exposure_hours": 0.0,
+    "shortfall_sec": 18000.0,
+    "shortfall_hours": 5.0,
+    "meets_5h_criterion": false
+  },
+  "active_blockers": [
+    "POSITIVE_GROUND_TRUTH_BLOCKED: 0/5 events agreed. (5 pending, 0 disputed, 0 invalid).",
+    "NEGATIVE_VIDEOS_BLOCKED: 0/13 videos verified. (13 pending human review, 13 technical faults).",
+    "FAR_EXPOSURE_SHORTFALL: Current valid exposure is 0.0h (0.0s). Shortfall to 5.0h is 5.0h (18000.0s).",
+    "APPROVED_TRUST_ROOT_AND_REVIEW_SIGNATURE_POLICY_NOT_INTEGRATED",
+    "PHYSICAL_DATASET_SPLIT_AND_CHECKPOINT_LINEAGE_NOT_VERIFIED",
+    "POSITIVE_SIGNED_REVIEW_ATTESTATIONS_NOT_VERIFIED"
+  ],
+  "exit_code": 0,
+  "started": "2026-12-17T09:57:26.833059+00:00",
+  "ended": "2026-12-17T09:57:30.646518+00:00",
+  "command": [
+    ".venv/Scripts/python.exe",
+    "-B",
+    "-m",
+    "scripts.validate_week6_gate",
+    "--gt-worksheet",
+    "runs/audits/week6/validation_gt_review_worksheet.csv",
+    "--events-jsonl",
+    "data/ground_truth/events.jsonl",
+    "--neg-manifest",
+    "runs/audits/week6/validation_negative_review_manifest.csv",
+    "--split-manifest",
+    "datasets/vn_dataset/split_manifest.csv",
+    "--far-recon",
+    "runs/audits/week6/far_exposure_reconciliation.json",
+    "--output-dir",
+    "<temporary output>"
+  ],
+  "inputs_sha256": {
+    "runs/audits/week6/validation_gt_review_worksheet.csv": "470e6110d784e90bf7a9eb537e9fa9709bf52eb8a673d5ebbf0d27759f8b8c2c",
+    "data/ground_truth/events.jsonl": "8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3",
+    "runs/audits/week6/validation_negative_review_manifest.csv": "1a060fdc6beabfc86ebd36520d9c384ebb92b75a867f82ff0f1a7a6c41773979",
+    "datasets/vn_dataset/split_manifest.csv": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+    "runs/audits/week6/far_exposure_reconciliation.json": "34c4116f5960b8797d308e238a030a7318b38d2e1aa4e03dc6a2232d48db83a1"
+  },
+  "inputs_match_prior": true,
+  "inputs_unchanged": true,
+  "validator_sha256": "6e9173af9c0525d822ea432289866870662809a640b87cbc13c8d2c289f55f5f",
+  "raw_receipt_sha256": "c1c1457978aedc40ab19f2aaeb914e7ef7ec3e03163ee79fc7dca78d2e6e4d1e",
+  "far_per_hour": null,
+  "official_phase_3_run": false,
+  "trusted_signed_ingestion_enabled": false
+}

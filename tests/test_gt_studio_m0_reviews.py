@@ -37,7 +37,8 @@ def setup_reviews(tmp_path, monkeypatch):
 
 
 def test_explicit_submit_optimistic_revision_and_isolated_export(setup_reviews):
-    reviewer, peer, _ = setup_reviews
+    reviewer, peer, case = setup_reviews
+    case["prediction"] = "FIXTURE_DETECTOR_PREDICTION"
     attrs = ("FP", "VEHICLE_LIGHT", "my observation", "test evidence", True)
     assert reviewer.own() == {}
     assert not reviewer.path.exists()
@@ -51,7 +52,12 @@ def test_explicit_submit_optimistic_revision_and_isolated_export(setup_reviews):
     assert reviewer.save("ERR_034", 1, *attrs, submit=True)["status"] == "SUBMITTED"
     with pytest.raises(ValueError, match="locked"):
         reviewer.save("ERR_034", 2, *attrs)
-    assert peer.save("ERR_034", 0, *attrs)["revision"] == 1
+    peer_draft = peer.save("ERR_034", 0, *attrs)
+    assert peer_draft["revision"] == 1
+    assert "prediction" not in peer_draft
+    assert "prediction" not in peer.own()["ERR_034"]
+    assert "FIXTURE_DETECTOR_PREDICTION" not in peer.export()
+    assert reviewer.own()["ERR_034"]["prediction"] == "FIXTURE_DETECTOR_PREDICTION"
     assert reviewer.own()["ERR_034"]["revision"] == 2
     with pytest.raises(PermissionError):
         m0_reviews.M0Reviews(reviewer.repository, "admin").export()

@@ -1,0 +1,25 @@
+{
+  "vn_split_manifest_sha256": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+  "vn_video_counts": {
+    "train": 85,
+    "val": 29,
+    "test": 29
+  },
+  "vn_video_ids_cross_split": [],
+  "dfire_yaml_sha256": "86cf24bac87b11f8250d33214fe19407d17ecd51e9663170ac269721ddcc6bb7",
+  "m0": {
+    "expected": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+    "actual": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+    "path": "runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt",
+    "run_id": "yolov8n_seed42",
+    "training_source_commit": null,
+    "recorded_args_sha256": "b6ba46a20d06325a13e63ea958f7ea2bd1f40c0f71f8addf85a01bed2b1fbbc9",
+    "recorded_dataset_config_sha256": "86cf24bac87b11f8250d33214fe19407d17ecd51e9663170ac269721ddcc6bb7",
+    "approved_split_fingerprint": null
+  },
+  "strategy_c": {
+    "expected": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+    "actual": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+    "path": "runs/benchmarks/week5_domain_adaptation/final_gpu_handoff/checkpoints/strategy_c_best.pt"
+  }
+}
