@@ -187,6 +187,57 @@ class TestStudioUI(StudioCase):
         self.assertEqual(app.session_state["editing_payload"]["notes"], "note saved by editor")
         self.assertTrue(any(button.label == "Nạp lại draft đã lưu" for button in app.button))
 
+    def test_pending_marks_require_add_before_persisting_interval(self):
+        token = self.tokens["second"]
+        draft = self.repository.start_review(token, "NEG_01")
+        app = self.fixture_editor().run()
+        self.open_draft(app)
+
+        def button(label):
+            return next(item for item in app.button if item.label == label)
+
+        def saved():
+            return self.repository.review(token, draft["id"])
+
+        next(item for item in app.selectbox if item.label == "Nhãn").set_value("SMOKE").run()
+        next(item for item in app.selectbox if item.label == "Quyết định semantic").set_value("CONTAINS_SMOKE").run()
+        app.number_input[0].set_value(2).run()
+        button("Mark Start").click().run()
+        self.assertTrue(button("Save Draft").disabled)
+        app.number_input[0].set_value(8).run()
+        button("Mark End").click().run()
+        self.assertTrue(button("Save Draft").disabled)
+        self.assertTrue(button("Submit Review").disabled)
+        self.assertEqual(saved(), draft)
+
+        button("Bỏ mốc chưa thêm").click().run()
+        self.assertFalse(button("Save Draft").disabled)
+        self.assertEqual(saved(), draft)
+        app.number_input[0].set_value(2).run()
+        button("Mark Start").click().run()
+        app.number_input[0].set_value(8).run()
+        button("Mark End").click().run()
+        button("Add Event").click().run()
+        self.assertFalse(button("Save Draft").disabled)
+        self.assertEqual(saved(), draft)
+
+        button("Save Draft").click().run()
+        persisted = saved()
+        self.assertEqual((persisted["status"], persisted["revision"]), ("DRAFT", 1))
+        event, = persisted["payload"]["events"]
+        self.assertEqual((event["label"], event["frame_start"], event["frame_end"]), ("SMOKE", 2, 8))
+
+        app = self.fixture_editor().run()
+        self.open_draft(app)
+        self.assertEqual(app.session_state["editing_payload"]["events"], [event])
+        next(item for item in app.text_input if item.label == "Evidence reference").set_value("SYNTHETIC_ONLY")
+        next(item for item in app.checkbox if item.label.startswith("Tôi đã xem")).check()
+        button("Submit Review").click().run()
+        submitted = saved()
+        self.assertEqual((submitted["status"], submitted["revision"]), ("SUBMITTED", 2))
+        self.assertEqual(submitted["payload"]["events"], [event])
+        self.assertFalse(app.exception)
+
     def test_login_frame_seek_mark_and_save_draft(self):
         config = self.private / "ui_test_settings.json"
         config.write_text(json.dumps({"repo_root": str(self.root), "private_dir": str(self.private)}))

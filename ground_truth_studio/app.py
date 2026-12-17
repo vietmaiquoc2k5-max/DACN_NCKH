@@ -21,7 +21,7 @@ from ground_truth_studio.adjudication_service import AdjudicationService
 from ground_truth_studio.annotation_service import AnnotationService
 from ground_truth_studio.config import Settings
 from ground_truth_studio.export_service import ExportService, summary
-from ground_truth_studio.models import Annotation
+from ground_truth_studio.models import Annotation, validate_events
 from ground_truth_studio.negative_exposure import LIGHTING, SCENES, candidate_queue, own_seconds, snapshot_progress
 from ground_truth_studio.review_repository import ReviewRepository
 from ground_truth_studio.single_reviewer import export_single_reviewer
@@ -294,21 +294,31 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
     with right, st.container(border=True):
         st.markdown("**Gán interval của ngài**")
         choice = st.selectbox("Nhãn", ["FIRE", "SMOKE", "UNCERTAIN"])
+        start_key, end_key = review["id"] + "mark_start", review["id"] + "mark_end"
         marks = st.columns(2)
         if marks[0].button("Mark Start"):
-            st.session_state[review["id"] + "mark_start"] = point
+            st.session_state[start_key] = point
         if marks[1].button("Mark End"):
-            st.session_state[review["id"] + "mark_end"] = point
-        start = st.session_state.get(review["id"] + "mark_start")
-        end = st.session_state.get(review["id"] + "mark_end")
+            st.session_state[end_key] = point
+        start = st.session_state.get(start_key)
+        end = st.session_state.get(end_key)
+        pending_marks = start is not None or end is not None
         st.caption(f"Onset: {start['timestamp_sec'] if start else '—'} · Offset: {end['timestamp_sec'] if end else '—'}")
+        if pending_marks:
+            st.warning("Các mốc chưa vào danh sách interval. Hãy thêm hoặc cập nhật interval, hoặc bỏ các mốc trước khi lưu.")
+            if st.button("Bỏ mốc chưa thêm"):
+                st.session_state.pop(start_key, None)
+                st.session_state.pop(end_key, None)
+                st.rerun()
         if st.button("Add Event"):
             if not start or not end:
                 raise ValueError("Đánh dấu đủ hai frame onset/offset trước")
             event = Annotation.create(choice, start, end).to_dict()
-            from ground_truth_studio.models import validate_events
             validate_events([event], metadata["duration"], uncertain=choice == "UNCERTAIN")
             payload["uncertain_intervals" if choice == "UNCERTAIN" else "events"].append(event)
+            st.session_state.pop(start_key, None)
+            st.session_state.pop(end_key, None)
+            st.rerun()
         all_events = payload["events"] + payload["uncertain_intervals"]
         for event in all_events:
             st.write(f"{event['label']} · {event['start_sec']:.4f} → {event['end_sec']:.4f}s")
@@ -325,11 +335,15 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
             if not start or not end:
                 raise ValueError("Đánh dấu đủ hai frame trước")
             changed = Annotation.create(choice, start, end).to_dict()
+            validate_events([changed], metadata["duration"], uncertain=choice == "UNCERTAIN")
             target = st.session_state.pop("edit_event")
             changed["event_id"] = target
             payload["events"] = [item for item in payload["events"] if item["event_id"] != target]
             payload["uncertain_intervals"] = [item for item in payload["uncertain_intervals"] if item["event_id"] != target]
             payload["uncertain_intervals" if choice == "UNCERTAIN" else "events"].append(changed)
+            st.session_state.pop(start_key, None)
+            st.session_state.pop(end_key, None)
+            st.rerun()
         decisions = ["", "VERIFIED_NEGATIVE", "CONTAINS_FIRE", "CONTAINS_SMOKE", "UNCERTAIN"]
         if kind == "negative":
             payload["decision"] = st.selectbox("Quyết định semantic", decisions, index=decisions.index(payload.get("decision", "")))
@@ -354,13 +368,17 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
             return
         service = AnnotationService(repository, videos)
         save, submit = st.columns(2)
-        if save.button("Save Draft", type="primary"):
+        save_draft = save.button("Save Draft", type="primary", disabled=pending_marks)
+        submit_review = submit.button("Submit Review", disabled=pending_marks)
+        if pending_marks:
+            return
+        if save_draft:
             service.save(token, review["id"], editing_revision, payload)
             # The repository read-back can already see a subsequent writer.
             st.session_state["editing_revision"] = editing_revision + 1
             st.success("Đã lưu bền vững bản nháp")
             st.rerun()
-        if submit.button("Submit Review"):
+        if submit_review:
             service.save(token, review["id"], editing_revision, payload, submit=True)
             st.rerun()
         if st.button("Nạp bản CSV của chính tài khoản này thành draft"):

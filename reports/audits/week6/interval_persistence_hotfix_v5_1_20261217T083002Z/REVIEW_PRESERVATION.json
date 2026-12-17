@@ -1,0 +1,32 @@
+{
+  "sqlite_access_mode": "mode=ro immutable=1; query_only=ON; no WAL/SHM/rollback journal",
+  "integrity_check": "ok for both live and both backup databases",
+  "both_live_database_sha256_unchanged_through_regression": {
+    "ground_truth_studio.sqlite3": true,
+    "m0_error_reviews.sqlite3": true
+  },
+  "prior_gt_sessions_retained": 19,
+  "prior_submissions_unchanged": 11,
+  "prior_gt_review_audit_unchanged": 120,
+  "m0_revisions_unchanged": 64,
+  "target_reviews": [
+    {
+      "video_id": "VN_NEG_44",
+      "status": "DRAFT",
+      "revision": 6,
+      "event_count": 0
+    },
+    {
+      "video_id": "VN_NEG_45",
+      "status": "DRAFT",
+      "revision": 10,
+      "event_count": 0
+    }
+  ],
+  "scientific_gate": {
+    "status": "BLOCKED",
+    "phase_3_eligible": false,
+    "source": "reports/audits/week6/post_v5_human_review_20261217T070232Z/SCIENTIFIC_GATE_RECEIPT.json",
+    "fresh_run": false
+  }
+}

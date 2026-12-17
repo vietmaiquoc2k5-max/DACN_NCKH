@@ -1,0 +1,70 @@
+{
+  "utc": "2026-12-17T08:32:29.404607+00:00",
+  "branch": "week6/technical-closure-20261208",
+  "base": "8d69456a14f462394483365c54363bf150147dd3",
+  "source": [
+    {
+      "path": "ground_truth_studio/app.py",
+      "sha256": "3d6393b672b10e2a5b9bc5ae65682af6b2eb5762648085cd4efd9dec2a8b5d04",
+      "sha256_lf": "444b32121ab6344d50206e9a87d9e19dc86b356517e2a08d8d9bd08b8dfcf4a7",
+      "size_bytes": 32299,
+      "git_blob_oid": "42c7ed7823fe2d9023d0708bcb95944b1f722526"
+    },
+    {
+      "path": "tests/test_gt_studio_ui.py",
+      "sha256": "07e841bbc2a7a114faf00866a4139feed10a4e9feac665a0272ca58153ba982a",
+      "sha256_lf": "c857b5059b1cf938188587550d4132886778f507e58374f4d56eff23f7579623",
+      "size_bytes": 18288,
+      "git_blob_oid": "ea45afdf3281db4582aeef7410cf660223eb0e44"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "reports/audits/week6/interval_persistence_hotfix_v5_1_20261217T083002Z/HOTFIX_REPORT.md",
+      "sha256": "04f0be69a35c5310493faecd4c43c62442da7630822a803f33105697ffa801ac",
+      "sha256_lf": "04f0be69a35c5310493faecd4c43c62442da7630822a803f33105697ffa801ac",
+      "size_bytes": 1620,
+      "git_blob_oid": "3be6780d1c6ebe63e057511db95d91d6924259d2"
+    },
+    {
+      "path": "reports/audits/week6/interval_persistence_hotfix_v5_1_20261217T083002Z/REGRESSION_EXECUTION.json",
+      "sha256": "ee63aa205067fc3fa04a876de96f30d879167f30be3378b81964cd1bb0aa1a4b",
+      "sha256_lf": "2804d7971f3b368f0ad6ac2bf37497bae96a9283a377d446d9c07c9cccf8f84e",
+      "size_bytes": 1104,
+      "git_blob_oid": "da26b5a42e27bb2099964ee587d2d7dafd468cd2"
+    },
+    {
+      "path": "reports/audits/week6/interval_persistence_hotfix_v5_1_20261217T083002Z/REVIEW_PRESERVATION.json",
+      "sha256": "828bdce517d71a71d18c72716b12c4763d51cafc6cfba8e29b53cbccdc2f7026",
+      "sha256_lf": "828bdce517d71a71d18c72716b12c4763d51cafc6cfba8e29b53cbccdc2f7026",
+      "size_bytes": 918,
+      "git_blob_oid": "bc214510c89eb8b62e3ff94e297b27373f79f274"
+    },
+    {
+      "path": "reports/audits/week6/interval_persistence_hotfix_v5_1_20261217T083002Z/USER_QUICKSTART.md",
+      "sha256": "14901717e36840f5473746c81b67324aec3876c8501c1a795e64d90eef14554d",
+      "sha256_lf": "14901717e36840f5473746c81b67324aec3876c8501c1a795e64d90eef14554d",
+      "size_bytes": 1394,
+      "git_blob_oid": "529ef7fe5a066c802de366dba1eb5722ed4b59d3"
+    },
+    {
+      "path": "reports/audits/week6/interval_persistence_hotfix_v5_1_20261217T083002Z/regression.log",
+      "sha256": "88befefef8148f5744a3fe576f7afda9feddd5ac505c0693dca579cba06e1d0c",
+      "sha256_lf": "88befefef8148f5744a3fe576f7afda9feddd5ac505c0693dca579cba06e1d0c",
+      "size_bytes": 226,
+      "git_blob_oid": "6ba859d7acfe88d1aab78efd20975833d2e8b800"
+    }
+  ],
+  "test_result": "53 passed; exit 0",
+  "preserved_staged_entries": [
+    "100644 308dc8716f5084306810ce95cb076c889c15223f 0\tDACN_NCKH.bundle",
+    "100644 7560fd7881e6a1f1c75de4d21950c762c8607ae8 0\tbranches.txt",
+    "100644 a8827d52c1b2c834407ce72821dec28c16b1850e 0\tcommits.txt"
+  ],
+  "scientific_gate": {
+    "status": "BLOCKED",
+    "phase_3_eligible": false,
+    "source": "reports/audits/week6/post_v5_human_review_20261217T070232Z/SCIENTIFIC_GATE_RECEIPT.json",
+    "fresh_run": false
+  }
+}

@@ -1,0 +1,18 @@
+﻿{
+    "source_hashes_after":  [
+                                "3D6393B672B10E2A5B9BC5AE65682AF6B2EB5762648085CD4EFD9DEC2A8B5D04",
+                                "07E841BBC2A7A114FAF00866A4139FEED10A4E9FEAC665A0272CA58153BA982A"
+                            ],
+    "exit_code":  0,
+    "command":  ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_gt_studio_ui.py tests/test_gt_studio_annotations.py tests/test_gt_studio_recovery.py tests/test_gt_studio_independent_rounds.py tests/test_week6_gate_fail_closed.py",
+    "source_paths":  [
+                         "ground_truth_studio/app.py",
+                         "tests/test_gt_studio_ui.py"
+                     ],
+    "start":  "2026-12-17T08:30:16.2793639Z",
+    "end":  "2026-12-17T08:31:43.9503304Z",
+    "source_hashes_before":  [
+                                 "3D6393B672B10E2A5B9BC5AE65682AF6B2EB5762648085CD4EFD9DEC2A8B5D04",
+                                 "07E841BBC2A7A114FAF00866A4139FEED10A4E9FEAC665A0272CA58153BA982A"
+                             ]
+}
