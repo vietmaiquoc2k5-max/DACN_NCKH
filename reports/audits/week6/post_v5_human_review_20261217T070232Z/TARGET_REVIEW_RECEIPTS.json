@@ -1,0 +1,227 @@
+[
+  {
+    "video_id": "VN_NEG_44",
+    "reviewer_slot": "annotator_01",
+    "status": "DRAFT",
+    "revision": 6,
+    "v5_revision": 6,
+    "decision": "CONTAINS_FIRE",
+    "submitted_at": null,
+    "attest_full_view": true,
+    "attest_independent": true,
+    "evidence_reference_present": true,
+    "evidence_reference": "FULL_VIDEO_REVIEW_VN_NEG_44",
+    "evidence_reference_sha256": "d91decbce984b589a832aa4e633c27f99fc1de6346ec09a3a703d0dd2b890a63",
+    "prior_audits_retained": true,
+    "audit_current_revision": {
+      "kind": "SAVE_DRAFT",
+      "hash_matches": true,
+      "audit_row_id": 123,
+      "audit_utc": "2026-12-16T18:12:53.334197+00:00",
+      "payload_sha256": "d6716f5fceb11c5ec40e118b5e28dfb6ae4ae4abd77d0e0323edf14af4212056"
+    },
+    "new_audit_actions": [],
+    "source_bound_to_verified_probe": true,
+    "source_probe": {
+      "status": "VERIFIED_SOURCE_TIMELINE",
+      "source_path": "datasets/negative_videos/VN_NEG_44.mp4",
+      "source_sha256": "f258e18b51540801e26ac2e8053aa92a34db8c8daf66ae16f965db83d53bcc4e",
+      "registry_sha256": "f258e18b51540801e26ac2e8053aa92a34db8c8daf66ae16f965db83d53bcc4e",
+      "verified": true,
+      "ffprobe_exit": 0,
+      "command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_streams",
+        "-show_frames",
+        "-show_entries",
+        "stream=time_base,start_pts,duration_ts,avg_frame_rate,nb_frames:frame=best_effort_timestamp,pts,duration",
+        "-of",
+        "json",
+        "datasets/negative_videos/VN_NEG_44.mp4"
+      ],
+      "frame_count": 8050,
+      "stream": {
+        "avg_frame_rate": "25/1",
+        "time_base": "1/12800",
+        "start_pts": 512,
+        "duration_ts": 4121600,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "ISO Media file produced by Google Inc."
+        }
+      },
+      "first_native_pts": 512,
+      "last_native_pts": 4121600,
+      "duration_seconds": 322.0,
+      "frame_delta_ticks": 512,
+      "ffprobe_json_sha256": "e39c86689d143c125178ec79a737beee6d8ce39765268f9330f5f27a2670a710"
+    },
+    "studio_source": {
+      "source_sha256": "f258e18b51540801e26ac2e8053aa92a34db8c8daf66ae16f965db83d53bcc4e",
+      "frame_count": 8050,
+      "fps": 25.0,
+      "duration": 322.0,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "timestamp_provenance": "SOURCE_PTS",
+      "playback_time_offset_sec": 0.04,
+      "duration_provenance": "LAST_SOURCE_PTS_PLUS_LAST_FRAME_DELTA",
+      "source_first_pts_seconds": 0.04,
+      "source_last_pts_seconds": 322.0
+    },
+    "frame_count_agrees": true,
+    "duration_agrees": true,
+    "events": [],
+    "event_count": 0,
+    "expected_labels_missing": [
+      "FIRE",
+      "SMOKE"
+    ],
+    "annotation_bounds_errors": [],
+    "onset_offset_status": "NO_SAVED_INTERVAL",
+    "requested_smoke_interval_36_to_46": null,
+    "content_verification": "Persisted reviewer metadata audit only; semantic agreement needs an independent reviewer."
+  },
+  {
+    "video_id": "VN_NEG_45",
+    "reviewer_slot": "annotator_01",
+    "status": "DRAFT",
+    "revision": 10,
+    "v5_revision": 9,
+    "decision": "CONTAINS_SMOKE",
+    "submitted_at": null,
+    "attest_full_view": true,
+    "attest_independent": true,
+    "evidence_reference_present": true,
+    "evidence_reference": "FULL_VIDEO_REVIEW_VN_NEG_45",
+    "evidence_reference_sha256": "3310264e07d8b6f1792138bed95da6173374129fc91cc080287954a429c223eb",
+    "prior_audits_retained": true,
+    "audit_current_revision": {
+      "kind": "SAVE_DRAFT",
+      "hash_matches": true,
+      "audit_row_id": 136,
+      "audit_utc": "2026-12-17T06:59:52.086015+00:00",
+      "payload_sha256": "26e3739486aa0a28780ae920a9ca30d1a75b21cab454edcf2ba51378839d5d6f"
+    },
+    "new_audit_actions": [
+      {
+        "action": "SAVE_DRAFT",
+        "revision": 10,
+        "utc": "2026-12-17T06:59:52.086015+00:00"
+      }
+    ],
+    "source_bound_to_verified_probe": true,
+    "source_probe": {
+      "status": "VERIFIED_SOURCE_TIMELINE",
+      "source_path": "datasets/negative_videos/VN_NEG_45.mp4",
+      "source_sha256": "0e6a343c81cea59e54551cee61d30df97d921b9e9c98cf674db91fea57649c28",
+      "registry_sha256": "0e6a343c81cea59e54551cee61d30df97d921b9e9c98cf674db91fea57649c28",
+      "verified": true,
+      "ffprobe_exit": 0,
+      "command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_streams",
+        "-show_frames",
+        "-show_entries",
+        "stream=time_base,start_pts,duration_ts,avg_frame_rate,nb_frames:frame=best_effort_timestamp,pts,duration",
+        "-of",
+        "json",
+        "datasets/negative_videos/VN_NEG_45.mp4"
+      ],
+      "frame_count": 4695,
+      "stream": {
+        "avg_frame_rate": "25/1",
+        "time_base": "1/12800",
+        "start_pts": 512,
+        "duration_ts": 2403840,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "ISO Media file produced by Google Inc."
+        }
+      },
+      "first_native_pts": 512,
+      "last_native_pts": 2403840,
+      "duration_seconds": 187.8,
+      "frame_delta_ticks": 512,
+      "ffprobe_json_sha256": "23580e452a8cd3cf60033bbb7a9f3affdd7dcd4bf9b6b1a309dd2e1a4b0ae1e4"
+    },
+    "studio_source": {
+      "source_sha256": "0e6a343c81cea59e54551cee61d30df97d921b9e9c98cf674db91fea57649c28",
+      "frame_count": 4695,
+      "fps": 25.0,
+      "duration": 187.80000000000004,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "timestamp_provenance": "SOURCE_PTS",
+      "playback_time_offset_sec": 0.04,
+      "duration_provenance": "LAST_SOURCE_PTS_PLUS_LAST_FRAME_DELTA",
+      "source_first_pts_seconds": 0.04,
+      "source_last_pts_seconds": 187.8
+    },
+    "frame_count_agrees": true,
+    "duration_agrees": true,
+    "events": [],
+    "event_count": 0,
+    "expected_labels_missing": [
+      "SMOKE"
+    ],
+    "annotation_bounds_errors": [],
+    "onset_offset_status": "NO_SAVED_INTERVAL",
+    "requested_smoke_interval_36_to_46": "ABSENT",
+    "content_verification": "Persisted reviewer metadata audit only; semantic agreement needs an independent reviewer."
+  }
+]

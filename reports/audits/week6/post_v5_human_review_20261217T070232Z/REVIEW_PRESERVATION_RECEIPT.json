@@ -1,0 +1,34 @@
+{
+  "ground_truth_live_read": {
+    "mode": "mode=ro; query_only=ON; immutable=1; no WAL or journal",
+    "database_bytes_and_sidecar_presence_stable": true
+  },
+  "m0_live_read": {
+    "mode": "mode=ro; query_only=ON; immutable=1; no WAL or journal",
+    "database_bytes_and_sidecar_presence_stable": true
+  },
+  "v5_snapshot_sha256_verified": true,
+  "v5_review_sessions": 19,
+  "current_review_sessions": 19,
+  "lost_v5_sessions": 0,
+  "v5_submitted_rows": 11,
+  "v5_submitted_rows_byte_equal": 11,
+  "v5_audit_rows": 120,
+  "v5_audit_rows_unchanged": 120,
+  "changed_existing_sessions": [
+    {
+      "video_id": "VN_NEG_45",
+      "slot": "annotator_01",
+      "v5_revision": 9,
+      "current_revision": 10,
+      "same_owner": true,
+      "same_review_head": true,
+      "changed_payload_keys": []
+    }
+  ],
+  "new_sessions": 0,
+  "adjudication_rows": 0,
+  "m0_review_rows_current": 64,
+  "m0_matches_v5_rows": true,
+  "gt_history_semantics": "Revision-guarded UPDATE for drafts. Prior draft payload remains available in the verified V5 backup; audit events retain payload digests."
+}

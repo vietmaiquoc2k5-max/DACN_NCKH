@@ -1,0 +1,87 @@
+{
+  "audit_id": "post_v5_human_review_20261217T070232Z",
+  "audit_utc": "2026-12-17T07:07:31.287925+00:00",
+  "branch": "week6/technical-closure-20261208",
+  "audited_head": "08cb34cec09d40c07e3103f6bbca1487f0052252",
+  "publication_commit": null,
+  "snapshot_reference": "V5 private SQLite online backup, stored outside Git; verified backup SHA against committed V5 preservation receipt",
+  "scope": [
+    "SQLite readonly live heads and audit comparison",
+    "source SHA-256 and native PTS inventory for VN_NEG_44 and VN_NEG_45",
+    "fresh Gate validator against published inputs",
+    "blind reviewer 2 queue"
+  ],
+  "validation": {
+    "sqlite_read_exit": 0,
+    "ffprobe_exit_by_video": {
+      "VN_NEG_44": 0,
+      "VN_NEG_45": 0
+    },
+    "gate_validator_exit": 0
+  },
+  "exposure": {
+    "admissible_negative_exposure_sec": 0,
+    "remaining_sec": 18000,
+    "far_per_hour": null,
+    "signed_studio_consensus_count": 0
+  },
+  "limitations": [
+    "Source timeline verified; onset/offset absent from persisted event list",
+    "Stored attestations are reviewer assertions; no independent semantic confirmation",
+    "Gate validator input set does not ingest unexported Studio drafts"
+  ],
+  "scientific_gate": "BLOCKED",
+  "phase_3_eligible": false,
+  "staged_entries_preserved": [
+    "100644 308dc8716f5084306810ce95cb076c889c15223f 0\tDACN_NCKH.bundle",
+    "100644 7560fd7881e6a1f1c75de4d21950c762c8607ae8 0\tbranches.txt",
+    "100644 a8827d52c1b2c834407ce72821dec28c16b1850e 0\tcommits.txt"
+  ],
+  "artifacts": [
+    {
+      "path": "COMMIT_PROPOSAL.md",
+      "sha256": "d2365a5873c151611663b864fc1615463b569bcdc2d9bf71750887cad7a1a183",
+      "size_bytes": 705
+    },
+    {
+      "path": "GATE_VALIDATOR.log",
+      "sha256": "74cda93c0285dab02353023083863f98383656f6008e67623878f595d4c02c82",
+      "size_bytes": 300
+    },
+    {
+      "path": "NEGATIVE_REVIEW_COUNTS.json",
+      "sha256": "3d1f1ab94b6ed6e4499ff7275d09c751d8cc762f1f0da950e463602ab2a3a1cc",
+      "size_bytes": 259
+    },
+    {
+      "path": "NEGATIVE_REVIEW_PROGRESS.csv",
+      "sha256": "2a0bea8747d20bb9a77ae21cea8ca9fab32cc4a0e9e2d08ba78afcaf76eaaebc",
+      "size_bytes": 783
+    },
+    {
+      "path": "POST_V5_HUMAN_REVIEW_REPORT.md",
+      "sha256": "63c89f1352d68af7d08f3989240930e561425db3022130c84006a46404fbe2b8",
+      "size_bytes": 3532
+    },
+    {
+      "path": "REVIEW_PRESERVATION_RECEIPT.json",
+      "sha256": "7b0d8719c3ff8504d6099f8a34d75847cd54486c3bf49139ad5f44c8df003e4a",
+      "size_bytes": 1093
+    },
+    {
+      "path": "REVIEWER_2_QUEUE_BLIND.csv",
+      "sha256": "3d6c6b6daf9f8f8eaa3df1ad9617cf079aafe15d468fa89a58ea8d6510a1f17f",
+      "size_bytes": 1859
+    },
+    {
+      "path": "SCIENTIFIC_GATE_RECEIPT.json",
+      "sha256": "06a9b1f2ae31fc3aa9f4ba73e8b5dea8a29254ee6a1b24254bf62bf4f8d4d8c8",
+      "size_bytes": 2877
+    },
+    {
+      "path": "TARGET_REVIEW_RECEIPTS.json",
+      "sha256": "05f0907f33b8e88a12ced40665ae92bc32fc562bbba884f7df6a5e864baeafe5",
+      "size_bytes": 7271
+    }
+  ]
+}

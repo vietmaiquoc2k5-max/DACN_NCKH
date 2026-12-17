@@ -1,0 +1,16 @@
+video_id,slot,status,revision,audit_hash_matches,in_cohort,distinct_submitted_reviewers
+VN_NEG_01,annotator_01,SUBMITTED,4,True,False,1
+VN_NEG_03,annotator_01,SUBMITTED,6,True,True,1
+VN_NEG_04,annotator_01,DRAFT,0,False,False,0
+VN_NEG_42,annotator_01,SUBMITTED,4,True,True,1
+VN_NEG_43,annotator_01,SUBMITTED,4,True,True,1
+VN_NEG_44,annotator_01,DRAFT,6,True,True,0
+VN_NEG_45,annotator_01,DRAFT,10,True,True,0
+VN_NEG_46,annotator_01,SUBMITTED,6,True,True,1
+VN_NEG_47,annotator_01,SUBMITTED,14,True,True,1
+VN_NEG_48,annotator_01,DRAFT,0,False,True,0
+VN_NEG_49,annotator_01,SUBMITTED,6,True,True,1
+VN_NEG_50,annotator_01,SUBMITTED,7,True,True,1
+VN_NEG_51,annotator_01,SUBMITTED,6,True,True,1
+VN_NEG_52,annotator_01,SUBMITTED,5,True,True,1
+VN_NEG_53,annotator_01,SUBMITTED,7,True,True,1
