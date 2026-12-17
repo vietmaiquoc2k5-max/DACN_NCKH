@@ -1,0 +1,31 @@
+{
+  "started_utc": "2026-12-17T06:25:51.697737+00:00",
+  "ended_utc": "2026-12-17T06:25:56.142652+00:00",
+  "exit_code": 0,
+  "command": [
+    ".venv/Scripts/python.exe",
+    "-B",
+    "-m",
+    "scripts.validate_week6_gate",
+    "--gt-worksheet",
+    "runs/audits/week6/validation_gt_review_worksheet.csv",
+    "--events-jsonl",
+    "data/ground_truth/events.jsonl",
+    "--neg-manifest",
+    "runs/audits/week6/validation_negative_review_manifest.csv",
+    "--split-manifest",
+    "datasets/vn_dataset/split_manifest.csv",
+    "--far-recon",
+    "runs/audits/week6/far_exposure_reconciliation.json",
+    "--output-dir",
+    "<temp>/firewatch-v5-gate"
+  ],
+  "input_sha256": {
+    "runs/audits/week6/validation_gt_review_worksheet.csv": "470e6110d784e90bf7a9eb537e9fa9709bf52eb8a673d5ebbf0d27759f8b8c2c",
+    "data/ground_truth/events.jsonl": "8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3",
+    "runs/audits/week6/validation_negative_review_manifest.csv": "1a060fdc6beabfc86ebd36520d9c384ebb92b75a867f82ff0f1a7a6c41773979",
+    "datasets/vn_dataset/split_manifest.csv": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+    "runs/audits/week6/far_exposure_reconciliation.json": "34c4116f5960b8797d308e238a030a7318b38d2e1aa4e03dc6a2232d48db83a1"
+  },
+  "input_sha256_stable": true
+}

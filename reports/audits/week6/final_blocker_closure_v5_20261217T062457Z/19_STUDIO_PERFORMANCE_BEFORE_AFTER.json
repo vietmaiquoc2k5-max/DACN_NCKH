@@ -1,0 +1,123 @@
+{
+  "baseline": "c9dddf389309c5630775792d7b8017a90170a4d0",
+  "utc": "2026-12-17T06:28:45Z",
+  "environment": {
+    "python": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
+    "streamlit": "1.65.0",
+    "os": "Windows-10-10.0.26300-SP0"
+  },
+  "metrics": {
+    "before_v4": {
+      "initial_apptest_render_ms": 2150.7139,
+      "filter_rerun_ms": {
+        "n": 10,
+        "median": 31.1165,
+        "min": 30.1561,
+        "max": 31.7457
+      },
+      "open_evidence_apptest_ms": 1422.7084,
+      "snapshot_query_ms": {
+        "n": 30,
+        "median": 1.0305,
+        "min": 0.9001,
+        "max": 1.3952
+      },
+      "catalog_load_ms": {
+        "n": 40,
+        "median": 6.2949,
+        "min": 5.4506,
+        "max": 8.4171
+      },
+      "archive_source_and_image_verification_ms": {
+        "n": 3,
+        "median": 1307.832,
+        "min": 1302.4203,
+        "max": 1310.9887
+      },
+      "image_read_ms": {
+        "n": 20,
+        "median": 0.2351,
+        "min": 0.2066,
+        "max": 0.3444
+      },
+      "source_sha256_ms": {
+        "n": 3,
+        "median": 1349.722,
+        "min": 1321.5346,
+        "max": 1504.3129
+      },
+      "initial_render_python_peak_bytes": 1453088,
+      "initial_page_reviewer_read_calls": 2
+    },
+    "after_v5": {
+      "initial_apptest_render_ms": 446.2809,
+      "filter_rerun_ms": {
+        "n": 10,
+        "median": 24.7587,
+        "min": 22.7026,
+        "max": 29.0311
+      },
+      "open_evidence_apptest_ms": 1492.527,
+      "snapshot_query_ms": {
+        "n": 30,
+        "median": 0.954,
+        "min": 0.9021,
+        "max": 1.4737
+      },
+      "catalog_load_ms": {
+        "n": 40,
+        "median": 4.13,
+        "min": 3.7285,
+        "max": 6.3629
+      },
+      "archive_source_and_image_verification_ms": {
+        "n": 3,
+        "median": 1367.9937,
+        "min": 1302.9311,
+        "max": 1388.4234
+      },
+      "image_read_ms": {
+        "n": 20,
+        "median": 0.217,
+        "min": 0.2025,
+        "max": 0.3607
+      },
+      "source_sha256_ms": {
+        "n": 3,
+        "median": 1552.5974,
+        "min": 1441.8068,
+        "max": 1764.7539
+      },
+      "initial_render_python_peak_bytes": 1464979,
+      "initial_page_reviewer_read_calls": 1
+    }
+  },
+  "case": {
+    "case_id": "ERR_034",
+    "source_size_bytes": 952166060,
+    "source_sha256": "eb242b46c30484c60342201d9d1e5c2514af552fc013cd2bba9f605098b423ec"
+  },
+  "method": {
+    "sqlite": "isolated temp SQLite with 22 synthetic heads, three revisions each",
+    "metadata": "pinned real archive manifest and ledgers, read-only",
+    "video": "real archive SHA-256, mocked loopback grant, no browser decoding",
+    "startup": "initial AppTest render with Python imports already loaded; no web server launch",
+    "memory": "tracemalloc Python allocation peak on separate initial page render; excludes browser and native allocation",
+    "sampling": "fixed order V4 then V5, warm file system cache and other activity not controlled; timings descriptive"
+  },
+  "not_measured": [
+    "HTTP first frame / browser playback",
+    "whole Studio server cold startup",
+    "process resident memory"
+  ],
+  "integrity": "hashes still freshly verified before any save or submit; source and frame evidence are uncached across open requests",
+  "final_metadata_cache_key_check": {
+    "utc": "2026-12-17T06:29:22.944923+00:00",
+    "method": "Alternating 40 warm loads per revision; final V5 key includes the checkpoint pin. The previous four-component/AppTest timing batch was captured just before this key addition.",
+    "active_catalog_sha256": "a8ae54fade272eac028c7a06da0762d0f07b3f2586fb002096dfe32f53940619",
+    "median_ms": {
+      "before_v4": 6.7863,
+      "after_v5": 4.7906
+    }
+  }
+}

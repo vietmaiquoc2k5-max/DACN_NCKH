@@ -1,0 +1,132 @@
+{
+  "checkpoint": {
+    "name": "best.pt",
+    "sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+    "identity": "M0",
+    "architecture": "YOLOv8n",
+    "class_mapping_evidence": [
+      "smoke",
+      "fire"
+    ],
+    "checkpoint_loaded": false
+  },
+  "recorded_backend": "cuda:0",
+  "recorded_config": {
+    "sample_fps": 5.0,
+    "conf_thresh": 0.25,
+    "eval_conf_thresh": 0.35,
+    "window_n": 8,
+    "confirm_k": 3,
+    "cooldown_sec": 5.0,
+    "feature_threshold": 0.02,
+    "max_event_gap_sec": 2.0
+  },
+  "historical_source_commit": "62785d7b4cdd1b499c99abbd016ecedf6fa1ee35",
+  "source_code_base_commit": "256065e7e54c35c335e6953d0bc373829ac94997",
+  "historical_source_script": "scripts/run_week4_complete_validation.py",
+  "historical_source_script_blob_sha256": "ca23cadf66ff37cf8c6ba00e8eb2cc58dca489131477ba52aacc4ee8afb6f070",
+  "historical_source_script_explicit_imgsz": 416,
+  "week4_provenance_audit_parse_note": "Leading JSON document only; artifact has trailing non-JSON content",
+  "week4_provenance_audit_reported_imgsz": 640,
+  "preprocessing_and_nms_status": "BLOCKED: conflicting recorded image sizes; exact backend/Ultralytics dependency defaults, NMS details and replay identity of alert-generating frames are not bound by the run receipt.",
+  "recorded_manifest_sha256": "75626b6b563bae499848543732cfb1a172e1475773674b1acbd36a80e8e0c1ed",
+  "current_manifest_sha256": "5ba1855d624f65339f60fcd741ed2edc874ac5e327529a0d2c99c8460592ef23",
+  "run_id": "run_20261111_233035_neg_full",
+  "artifact_hashes": {
+    "run_manifest.json": "d6c560cf853d2b7182077f7665ece01932fa54d0311a932c0ec9e267490b7f26",
+    "inference_config.json": "9cadf550964bf03550214bf9d14a0e2b779f84a53712cc6596fb868c1c7be931",
+    "frame_level_events.json": "bd69e72856321336544907c1ca33b7952850ec12363d0f8d9c6a4df845f4aa42",
+    "temporal_confirmed_events.json": "81e325766c05a6fffe207f8afdb6ea6fd69a907e0ce9c75d518833c49495ce5c",
+    "inference_log.txt": "70abf7ebdb535c8259db9dc36de857060d53fffc191d08a2bd46c9ab3d9ad0b3"
+  },
+  "other_coordinate_exports": {
+    "runs/benchmarks/week4_final/frame_level_detections.jsonl": {
+      "sha256": "230a7dd9dc6da361c11d19cea6b18ad766ef885e7e137020a1448dee722fb0ad",
+      "video_ids": [
+        "POS_01",
+        "POS_02",
+        "POS_03",
+        "POS_04",
+        "POS_05",
+        "POS_06",
+        "POS_07",
+        "POS_08",
+        "POS_09",
+        "POS_10",
+        "POS_11",
+        "POS_12",
+        "POS_13",
+        "POS_14",
+        "POS_15",
+        "POS_16",
+        "POS_17",
+        "POS_18",
+        "POS_19",
+        "POS_20",
+        "POS_21",
+        "POS_22",
+        "POS_23",
+        "POS_24"
+      ],
+      "coordinate_rows": 4034,
+      "matching_M0_video_ids": []
+    },
+    "runs/benchmarks/week4_final/negative_raw_detections.jsonl": {
+      "sha256": "564ab34a6c9eded1277b0628473d1dd95cbc122f10f5c6bacb329c18c42712fe",
+      "video_ids": [
+        "REAL_NEG_01",
+        "REAL_NEG_02",
+        "REAL_NEG_03",
+        "REAL_NEG_04",
+        "REAL_NEG_05"
+      ],
+      "coordinate_rows": 206,
+      "matching_M0_video_ids": []
+    },
+    "runs/benchmarks/week4_final/negative_tracked_detections.jsonl": {
+      "sha256": "f19283b0f835d31aaa734f13ff0531d1376bbe62a25c2882b410ffe59d617e87",
+      "video_ids": [
+        "REAL_NEG_01",
+        "REAL_NEG_02",
+        "REAL_NEG_03",
+        "REAL_NEG_04",
+        "REAL_NEG_05"
+      ],
+      "coordinate_rows": 124,
+      "matching_M0_video_ids": []
+    },
+    "runs/benchmarks/week4_final/tracked_frame_detections.jsonl": {
+      "sha256": "ec7d6f86ef60f986b01b63a1fbadce651ce23bc828709487ff2694f6ba12a8dd",
+      "video_ids": [
+        "POS_01",
+        "POS_02",
+        "POS_03",
+        "POS_04",
+        "POS_05",
+        "POS_06",
+        "POS_07",
+        "POS_08",
+        "POS_09",
+        "POS_10",
+        "POS_11",
+        "POS_12",
+        "POS_13",
+        "POS_14",
+        "POS_15",
+        "POS_16",
+        "POS_17",
+        "POS_18",
+        "POS_19",
+        "POS_20",
+        "POS_21",
+        "POS_22",
+        "POS_23",
+        "POS_24"
+      ],
+      "coordinate_rows": 3676,
+      "matching_M0_video_ids": []
+    }
+  },
+  "inference_status": "NOT_RUN",
+  "m0_manifest_sha256": "f90ff33a6213c18e0bd84b1a457ad19ff38bc3e38331c17eac3ff4d49c66682d"
+}

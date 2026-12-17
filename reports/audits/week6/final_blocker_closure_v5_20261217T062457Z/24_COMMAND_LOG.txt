@@ -1,0 +1,27 @@
+V5 FireWatch | run 20261217T062457Z | D:\DACN_NCKH
+
+Git preflight
+git status --short --branch
+git log -3 --format='%H %s'
+git ls-files --stage -- DACN_NCKH.bundle branches.txt commits.txt
+git diff --stat
+git diff --cached --stat
+git ls-remote --exit-code origin refs/heads/week6/technical-closure-20261208
+Verified remote c9dddf389309c5630775792d7b8017a90170a4d0. No Git index mutation.
+git show <pinned commit>:<evidence path> for V3/A3/V4. Read original DOCX via zipfile and ElementTree, exit 0.
+
+SQLite
+Open source SQLite mode=ro with query_only=ON; SQLite backup API writes only to a new private location.
+Backups verified with integrity_check and isolated restore, see 04_REVIEW_PRESERVATION_REPORT.json.
+
+Gate validation
+.\.venv\Scripts\python.exe -B -m scripts.validate_week6_gate with explicit worksheet, events JSONL, negative and split manifests, legacy FAR input and fresh temporary --output-dir. Exact args and exit in raw/gate_validator_execution.json. Exit 0 is process success; the diagnostic Gate verdict is BLOCKED. All input hashes stable across the run.
+
+Regression
+Exact commands, exit codes and transcript in raw/*execution.json and raw/*pytest.log. No official Phase 3, ablation, or OP parameter selection.
+
+PTS, candidate audit and UI
+Per-case settings and digests in the PTS receipts. Scope and limits of benchmark in 19_STUDIO_PERFORMANCE_BEFORE_AFTER.json.
+Create an empty TEMP/firewatch-v5-provenance; run .venv/Scripts/python.exe -B on raw/reproduce_pts_evidence.py and raw/reproduce_archive_inventory.py from the project root. Both exited 0. PTS receipt captures exact FFmpeg/ffprobe argv and exit per case. Archive inventory runner replays the extractor on archived summaries only; the model was not executed.
+After Studio targeted regression: read both private review databases, compare selected review tables to the verified standalone copies. Exit 0, equivalent persisted review rows.
+Final git diff --check exited 0. CRLF normalization notices only.

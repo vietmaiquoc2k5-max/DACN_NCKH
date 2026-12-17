@@ -21,6 +21,14 @@ EVIDENCE_FIELDS = (
 )
 
 
+class M0RevisionConflict(ValueError):
+    """The author's saved revision advanced after the editor opened."""
+
+
+class M0ReviewLocked(ValueError):
+    """The author's submitted review is immutable."""
+
+
 class M0Reviews:
     def __init__(self, repository, token: str):
         self.repository = repository
@@ -91,9 +99,9 @@ class M0Reviews:
                 (actor["id"], case_id),
             ).fetchone()
             if head and head[1] == "SUBMITTED":
-                raise ValueError("Submitted review is locked")
+                raise M0ReviewLocked("Submitted review is locked")
             if revision != (head[0] if head else 0):
-                raise ValueError("Review changed. Reload the saved revision before editing.")
+                raise M0RevisionConflict("Review changed. Reload the saved revision before editing.")
             db.execute("INSERT INTO revisions VALUES (?,?,?,?,?,?)",
                        (actor["id"], case_id, record["revision"], record["status"], raw, digest))
         return {**record, "payload_sha256": digest}

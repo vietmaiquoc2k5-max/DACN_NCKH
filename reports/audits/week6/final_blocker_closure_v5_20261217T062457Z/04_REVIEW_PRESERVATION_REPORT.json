@@ -1,0 +1,104 @@
+{
+  "backups": {
+    "ground_truth_studio.sqlite3": {
+      "integrity": "ok",
+      "version": 2,
+      "groups": [
+        [
+          "DRAFT",
+          8
+        ],
+        [
+          "SUBMITTED",
+          11
+        ]
+      ],
+      "sha": "463be6069a4f7e54795ba1993a517bb73b8e72a60cc5cfca8657ea780b8bb144"
+    },
+    "m0_error_reviews.sqlite3": {
+      "integrity": "ok",
+      "version": 0,
+      "groups": [
+        [
+          "DRAFT",
+          1
+        ],
+        [
+          "SUBMITTED",
+          22
+        ]
+      ],
+      "sha": "d09f78a9e86637bc9f74e06cd8c14924ae3b8d5e730a1f205894dee50c4a78f0"
+    }
+  },
+  "private_backup_path_hint": "OS temp/firewatch-v5-private-onzfapgi (owner only)",
+  "backup_method": "SQLite online backup from mode=ro and query_only; standalone copy reopened mode=ro&immutable=1 and integrity_check=ok",
+  "published_scope": "No reviewer account ID, personal identity, evidence reference text, private cause/decision rows or raw interval payloads; owner-only classification files are stored with the private backup.",
+  "gt_heads_status_counts": {
+    "DRAFT": 8,
+    "SUBMITTED": 11
+  },
+  "gt_total_review_sessions": 19,
+  "gt_active_role_counts": {
+    "annotator_01": 1
+  },
+  "gt_positive_heads_status_counts": {
+    "DRAFT": 4
+  },
+  "gt_negative_heads_status_counts": {
+    "SUBMITTED": 11,
+    "DRAFT": 4
+  },
+  "m0_candidates_status_counts": {
+    "SUBMITTED": 22,
+    "DRAFT": 1,
+    "HOLD": 37
+  },
+  "m0_total_revision_rows": 64,
+  "m0_submitted_observation_counts": {
+    "AMBIGUOUS": 1,
+    "FP": 21
+  },
+  "m0_verified_error_count": 0,
+  "m0_handoff_ids_exact_match": true,
+  "adjudication_count": 0,
+  "review_rows_modified_by_codex": 0,
+  "existing_review_conflict_observed": false,
+  "live_review_preservation_check": {
+    "ground_truth_studio.sqlite3": {
+      "mode": "mode=ro; PRAGMA query_only=ON; explicit read transaction includes WAL",
+      "tables": [
+        "review_sessions",
+        "review_heads",
+        "adjudications",
+        "blind_review_links",
+        "videos",
+        "exports"
+      ],
+      "result": "LOGICAL_ROWS_MATCH_BACKUP"
+    },
+    "m0_error_reviews.sqlite3": {
+      "mode": "mode=ro&immutable=1; WAL/SHM/journal absent and file byte stable",
+      "tables": [
+        "revisions"
+      ],
+      "result": "LOGICAL_ROWS_MATCH_BACKUP"
+    }
+  },
+  "verification_again_after_studio_targeted": {
+    "tables_equal_backup": true,
+    "row_counts": {
+      "ground_truth_studio.sqlite3": {
+        "review_sessions": 19,
+        "review_heads": 19,
+        "adjudications": 0,
+        "blind_review_links": 0,
+        "videos": 192,
+        "exports": 0
+      },
+      "m0_error_reviews.sqlite3": {
+        "revisions": 64
+      }
+    }
+  }
+}

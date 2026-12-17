@@ -1,10 +1,17 @@
 """Authenticated review page for original M0 Error Catalog evidence."""
 from __future__ import annotations
 
+from collections import Counter
+
 import streamlit as st
 
 from ground_truth_studio.m0_catalog import evidence_paths, load_catalog
-from ground_truth_studio.m0_reviews import CAUSES, DECISIONS, M0Reviews
+from ground_truth_studio.m0_reviews import CAUSES, DECISIONS, M0Reviews, M0ReviewLocked, M0RevisionConflict
+
+
+def _file_signature(path):
+    stat = path.stat()
+    return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
 
 
 def m0_review_page(repository, token: str, media_server) -> None:
@@ -16,14 +23,27 @@ def m0_review_page(repository, token: str, media_server) -> None:
     except FileNotFoundError:
         st.warning("M0 archive unavailable. Restore the pinned local manifest and evidence.")
         return
-    st.caption(f"{len(cases)} cases · {sum(r['status'] == 'DRAFT' for r in own.values())} drafts · "
-               f"{sum(r['status'] == 'SUBMITTED' for r in own.values())} submitted by this account")
-    st.download_button("Export my provisional reviews", reviews.export(),
-                       file_name="m0_provisional_reviews.json", mime="application/json")
-
     def status(case_id: str) -> str:
         review = own.get(case_id, {})
         return review.get("status", "HOLD" if cases[case_id]["pts_hold"] else "PENDING_REVIEW")
+
+    def available(case_id: str) -> bool:
+        return not cases[case_id]["pts_hold"] and status(case_id) != "SUBMITTED"
+
+    counts = Counter(status(case_id) for case_id in cases)
+    hold_count = sum(row["pts_hold"] for row in cases.values())
+    remaining = sum(available(case_id) for case_id in cases)
+    st.caption(f"{len(cases)} cases · {counts['PENDING_REVIEW']} pending · {counts['DRAFT']} drafts · "
+               f"{counts['SUBMITTED']} submitted by this account · {hold_count} PTS HOLD · "
+               f"{remaining} available for review")
+    if not remaining:
+        st.info("No additional cases are available for this account. Submitted reviews await independent "
+                "verification and PTS HOLD cases require reconciliation.")
+    message = st.session_state.pop("m0_notice", None)
+    if message:
+        st.success(message)
+    st.download_button("Export my provisional reviews", reviews.export,
+                       file_name="m0_provisional_reviews.json", mime="application/json", on_click="ignore")
 
     filters = st.columns(5)
     groups = (
@@ -47,11 +67,15 @@ def m0_review_page(repository, token: str, media_server) -> None:
         st.session_state["m0_selected"] = visible[0]
     case_id = st.selectbox("Error ID", visible, key="m0_selected")
     index = visible.index(case_id)
-    previous, following = st.columns(2)
+    previous, following, eligible = st.columns(3)
     previous.button("Previous candidate", disabled=index == 0, on_click=st.session_state.__setitem__,
                     args=("m0_selected", visible[max(0, index - 1)]))
     following.button("Next candidate", disabled=index == len(visible) - 1, on_click=st.session_state.__setitem__,
                      args=("m0_selected", visible[min(index + 1, len(visible) - 1)]))
+    next_available = next((vid for vid in visible[index + 1:] + visible[:index] if available(vid)), None)
+    eligible.button("Next eligible candidate", disabled=next_available is None,
+                    on_click=st.session_state.__setitem__, args=("m0_selected", next_available),
+                    help="Find an unsubmitted NO_HOLD case within the current filters.")
     case = cases[case_id]
     current = own.get(case_id, {})
     if case["split_at_archive"] == "test":
@@ -68,15 +92,22 @@ def m0_review_page(repository, token: str, media_server) -> None:
     st.caption("BBOX_UNAVAILABLE · ORIGINAL_BBOX_NOT_AVAILABLE")
     if st.button("Verify and open original evidence", key=f"m0_open_{case_id}"):
         st.session_state.pop("m0_media", None)
-        source, frame = evidence_paths(repository.settings.repo, case)
-        st.session_state["m0_media"] = (
-            case_id, media_server().grant(token, source), frame.read_bytes(), source, frame,
-            [(p.stat().st_size, p.stat().st_mtime_ns) for p in (source, frame)],
-        )
+        with st.spinner("Verifying archived source and frame SHA-256…"):
+            source, frame = evidence_paths(repository.settings.repo, case)
+            st.session_state["m0_media"] = (
+                case_id, token, media_server().grant(token, source), frame.read_bytes(), source, frame,
+                (_file_signature(source), _file_signature(frame)),
+            )
+        st.session_state["m0_edit_revision"] = current.get("revision", 0)
     media = st.session_state.get("m0_media")
-    if media and media[0] == case_id:
-        _, url, image, source, frame, fingerprint = media
-        if [(p.stat().st_size, p.stat().st_mtime_ns) for p in (source, frame)] != fingerprint:
+    media_open = media is not None and media[:2] == (case_id, token)
+    if media_open:
+        _, _, url, image, source, frame, fingerprint = media
+        try:
+            live_signature = (_file_signature(source), _file_signature(frame))
+        except OSError:
+            live_signature = None
+        if live_signature != fingerprint:
             st.session_state.pop("m0_media", None)
             st.error("Evidence changed. Verify it again before review.")
             return
@@ -85,12 +116,22 @@ def m0_review_page(repository, token: str, media_server) -> None:
         st.video(url, start_time=max(0, int(pts - 5)), end_time=int(pts + 6),
                  alt="Source video near the archived prediction timestamp")
     if current.get("status") == "SUBMITTED":
-        st.info(f"Submitted revision {current['revision']} is locked.")
+        st.info(f"Submitted revision {current['revision']} is locked. This review awaits independent verification.")
         return
-    if not media or media[0] != case_id:
+    if not media_open:
         return
-    revision = current.get("revision", 0)
-    with st.form(f"m0_review_{case_id}_{revision}"):
+    revision = st.session_state["m0_edit_revision"]
+    latest = current.get("revision", 0)
+    if revision != latest:
+        st.warning(f"The editor opened revision {revision}, and revision {latest} is now saved. "
+                   "Reload the saved revision before editing. Reload discards unsaved form values in this tab.")
+        if st.button("Reload saved revision"):
+            st.session_state["m0_edit_revision"] = latest
+            st.rerun()
+        return
+    st.caption("Submit requires an eligible decision, an evidence reference and independent context attestation."
+               if not case["pts_hold"] else "Save Draft is available. Submit is locked while this case is on PTS HOLD.")
+    with st.form(f"m0_review_{case_id}_{revision}", enter_to_submit=False):
         decisions = ["", *DECISIONS]
         decision = st.selectbox("Decision", decisions,
                                 index=decisions.index(current.get("semantic_decision", "")),
@@ -103,5 +144,14 @@ def m0_review_page(repository, token: str, media_server) -> None:
         save = st.form_submit_button("Save Draft")
         submit = st.form_submit_button("Submit Review", disabled=case["pts_hold"])
     if save or submit:
-        reviews.save(case_id, revision, decision, cause, notes, evidence_ref, independently_viewed, submit=submit)
+        try:
+            saved = reviews.save(case_id, revision, decision, cause, notes, evidence_ref,
+                                 independently_viewed, submit=submit)
+        except (M0RevisionConflict, M0ReviewLocked):
+            # A different tab committed after this rerun read the head.
+            st.rerun()
+            return
+        st.session_state["m0_edit_revision"] = saved["revision"]
+        action = "Submitted" if submit else "Draft saved"
+        st.session_state["m0_notice"] = f"{action} · {case_id} · revision {saved['revision']}"
         st.rerun()

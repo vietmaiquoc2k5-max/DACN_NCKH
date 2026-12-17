@@ -1,0 +1,43 @@
+{
+  "candidate_sources": 60,
+  "historically_normal_eof_and_live_hash_sources": 60,
+  "candidate_duration_sec": 19044.435984,
+  "technically_verified_duration_sec": 19044.435984,
+  "technical_qualification": "Historical A3 NORMAL_EOF receipt and V5 live source SHA-256. No fresh EOF claim.",
+  "human_reviewed_duration_sec": 8921.120001,
+  "human_accounting": "Bound full-view attestation and matching audit digest, keyed by unique source SHA; includes provisional drafts and non-negative decisions.",
+  "provisional_single_reviewer_negative_submitted_sec": 5071.393334,
+  "provisional_submitted_negative_scope": "Source-bound negative decisions before cohort and second-review acceptance.",
+  "consensus_approved_duration_sec": 0,
+  "admissible_negative_exposure_sec": 0,
+  "target_sec": 18000,
+  "remaining_sec": 18000,
+  "far_per_hour": null,
+  "amendment_review_only_sources": 48,
+  "current_cohort_ids": [
+    "VN_NEG_03",
+    "VN_NEG_42",
+    "VN_NEG_43",
+    "VN_NEG_44",
+    "VN_NEG_45",
+    "VN_NEG_46",
+    "VN_NEG_47",
+    "VN_NEG_48",
+    "VN_NEG_49",
+    "VN_NEG_50",
+    "VN_NEG_51",
+    "VN_NEG_52",
+    "VN_NEG_53"
+  ],
+  "amendment_proposal": "V4 NEGATIVE_AMENDMENT_CANDIDATES.csv remains a proposal; V5 rehashed the filtered source set.",
+  "changed_negative_ids_since_v4": [
+    "VN_NEG_01",
+    "VN_NEG_44",
+    "VN_NEG_45",
+    "VN_NEG_47",
+    "VN_NEG_49"
+  ],
+  "duplicate_policy": "One entry per source SHA-256; source intervals only count after approval and overlap validation.",
+  "interval_exposure": "No approved signed interval receipts.",
+  "blind_reviewer_queue_count": 11
+}

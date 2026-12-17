@@ -1,0 +1,114 @@
+{
+  "current_gate_receipt": {
+    "validation_gate_status": "BLOCKED",
+    "timestamp": "2026-12-17T06:25:55.926271+00:00",
+    "phase_3_eligible": false,
+    "summary_metrics": {
+      "positive_events_agreed": 0,
+      "positive_events_target": 5,
+      "negative_videos_verified": 0,
+      "negative_videos_target": 13,
+      "admissible_far_exposure_hours": 0.0,
+      "target_far_exposure_hours": 5.0,
+      "shortfall_exposure_hours": 5.0
+    },
+    "exposure_reconciliation_gate": {
+      "status": "BLOCKED",
+      "required_target_sec": 18000.0,
+      "required_target_hours": 5.0,
+      "admissible_exposure_sec": 0.0,
+      "admissible_exposure_hours": 0.0,
+      "shortfall_sec": 18000.0,
+      "shortfall_hours": 5.0,
+      "meets_5h_criterion": false
+    },
+    "active_blockers": [
+      "POSITIVE_GROUND_TRUTH_BLOCKED: 0/5 events agreed. (5 pending, 0 disputed, 0 invalid).",
+      "NEGATIVE_VIDEOS_BLOCKED: 0/13 videos verified. (13 pending human review, 13 technical faults).",
+      "FAR_EXPOSURE_SHORTFALL: Current valid exposure is 0.0h (0.0s). Shortfall to 5.0h is 5.0h (18000.0s).",
+      "APPROVED_TRUST_ROOT_AND_REVIEW_SIGNATURE_POLICY_NOT_INTEGRATED",
+      "PHYSICAL_DATASET_SPLIT_AND_CHECKPOINT_LINEAGE_NOT_VERIFIED",
+      "POSITIVE_SIGNED_REVIEW_ATTESTATIONS_NOT_VERIFIED"
+    ],
+    "positive_events_gate_public_counts": {
+      "status": "BLOCKED",
+      "target_events_count": 5,
+      "agreed_count": 0,
+      "pending_count": 5,
+      "disputed_count": 0,
+      "invalid_count": 0
+    },
+    "negative_videos_gate_public_counts": {
+      "status": "BLOCKED",
+      "expected_count": 13,
+      "audited_count": 13,
+      "verified_count": 0,
+      "pending_count": 13,
+      "hazard_count": 0,
+      "technical_fail_count": 13
+    },
+    "signing_trust": "TRUST_VERIFIER_NOT_PROVISIONED",
+    "far_per_hour": null,
+    "raw_receipt_sha256": "fd84c9448c5a5a93dfdc4f6f02863886668cc7a9bf28057f3f7d4af70b2b167d"
+  },
+  "execution": {
+    "started_utc": "2026-12-17T06:25:51.697737+00:00",
+    "ended_utc": "2026-12-17T06:25:56.142652+00:00",
+    "exit_code": 0,
+    "command": [
+      ".venv/Scripts/python.exe",
+      "-B",
+      "-m",
+      "scripts.validate_week6_gate",
+      "--gt-worksheet",
+      "runs/audits/week6/validation_gt_review_worksheet.csv",
+      "--events-jsonl",
+      "data/ground_truth/events.jsonl",
+      "--neg-manifest",
+      "runs/audits/week6/validation_negative_review_manifest.csv",
+      "--split-manifest",
+      "datasets/vn_dataset/split_manifest.csv",
+      "--far-recon",
+      "runs/audits/week6/far_exposure_reconciliation.json",
+      "--output-dir",
+      "<temp>/firewatch-v5-gate"
+    ],
+    "input_sha256": {
+      "runs/audits/week6/validation_gt_review_worksheet.csv": "470e6110d784e90bf7a9eb537e9fa9709bf52eb8a673d5ebbf0d27759f8b8c2c",
+      "data/ground_truth/events.jsonl": "8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3",
+      "runs/audits/week6/validation_negative_review_manifest.csv": "1a060fdc6beabfc86ebd36520d9c384ebb92b75a867f82ff0f1a7a6c41773979",
+      "datasets/vn_dataset/split_manifest.csv": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+      "runs/audits/week6/far_exposure_reconciliation.json": "34c4116f5960b8797d308e238a030a7318b38d2e1aa4e03dc6a2232d48db83a1"
+    },
+    "input_sha256_stable": true
+  },
+  "policy_evidence": {
+    "validator": "scripts/validate_week6_gate.py",
+    "validator_sha256": "6e9173af9c0525d822ea432289866870662809a640b87cbc13c8d2c289f55f5f",
+    "review_protocol": "configs/experiments/week6_protocol.yaml",
+    "review_protocol_sha256": "25f1a8386505336a8dfe4b18cd1e950f5133e4e6b890c1d79e3d79a855d273ba",
+    "operating_point": "UNLOCKED",
+    "physical_split_and_checkpoint_lineage": "NOT_VERIFIED_BY_GATE"
+  },
+  "allowed_next_actions": [
+    "Independent review, signed consensus and cohort adjudication",
+    "Technical checks and authorized fixture regression"
+  ],
+  "phase_3_run": false,
+  "current_studio_cross_check": {
+    "source": "04_REVIEW_PRESERVATION_REPORT.json",
+    "positive_review_videos": [
+      "POS_07",
+      "POS_08",
+      "POS_17",
+      "POS_18"
+    ],
+    "positive_reviews_draft": 4,
+    "independent_positive_pairs": 0,
+    "negative_submitted": 11,
+    "independent_negative_pairs": 0,
+    "adjudications": 0,
+    "consensus_approved_duration_sec": 0
+  },
+  "raw_receipt_publication": "Public counts derived from isolated diagnostic receipt; private record-level receipt omitted."
+}

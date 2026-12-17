@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+from functools import lru_cache
 import hashlib
 import io
 import math
@@ -31,15 +32,19 @@ def verified_file(repo: Path, relative: str, expected: str) -> Path:
     return path
 
 
-def read_ledger(repo: Path, relative: str, expected: str) -> list[dict[str, str]]:
+def _verified_ledger_bytes(repo: Path, relative: str, expected: str) -> bytes:
     raw = confined(repo, relative).read_bytes().replace(b"\r\n", b"\n")
     if hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError(f"Ledger checksum mismatch: {relative}")
+    return raw
+
+
+def _ledger_rows(raw: bytes) -> list[dict[str, str]]:
     return list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
 
 
 def protected_test_sources(repo: Path) -> tuple[set[str], set[str]]:
-    rows = read_ledger(repo, SPLIT_LEDGER, SPLIT_LEDGER_LF_SHA256)
+    rows = _ledger_rows(_verified_ledger_bytes(repo, SPLIT_LEDGER, SPLIT_LEDGER_LF_SHA256))
     if len(rows) != 60 or len({row["case_id"] for row in rows}) != 60:
         raise ValueError("Incomplete archived split ledger")
     test = [row for row in rows if row["split"] == "test"]
@@ -49,12 +54,21 @@ def protected_test_sources(repo: Path) -> tuple[set[str], set[str]]:
 
 
 def load_catalog(repo: Path) -> dict[str, dict]:
+    """Recheck every metadata pin, then reuse parsing for identical bytes."""
     raw = confined(repo, MANIFEST).read_bytes()
     if hashlib.sha256(raw).hexdigest() != MANIFEST_SHA256:
         raise ValueError("M0 archive manifest checksum mismatch")
+    split_raw = _verified_ledger_bytes(repo, SPLIT_LEDGER, SPLIT_LEDGER_LF_SHA256)
+    hold_raw = _verified_ledger_bytes(repo, HOLD_LEDGER, HOLD_LEDGER_LF_SHA256)
+    parsed = _parse_catalog(raw, split_raw, hold_raw, CHECKPOINT_SHA256)
+    return {key: dict(row) for key, row in parsed.items()}
+
+
+@lru_cache(maxsize=1)
+def _parse_catalog(raw: bytes, split_raw: bytes, hold_raw: bytes, checkpoint_sha: str) -> dict[str, dict]:
     rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline="")))
-    ledger = {row["case_id"]: row for row in read_ledger(repo, SPLIT_LEDGER, SPLIT_LEDGER_LF_SHA256)}
-    holds = {row["case_id"]: row for row in read_ledger(repo, HOLD_LEDGER, HOLD_LEDGER_LF_SHA256)}
+    ledger = {row["case_id"]: row for row in _ledger_rows(split_raw)}
+    holds = {row["case_id"]: row for row in _ledger_rows(hold_raw)}
     if len(rows) != 60 or len(ledger) != 60 or len(holds) != 38 or not holds.keys() <= ledger.keys():
         raise ValueError("M0 archive or HOLD ledger is incomplete")
     cases = {}
@@ -63,7 +77,7 @@ def load_catalog(repo: Path) -> dict[str, dict]:
         archived = ledger.get(case_id)
         pts = float(row["pts_seconds"])
         if (case_id in cases or archived is None or not math.isfinite(pts) or pts < 0
-                or int(row["frame_index"]) < 0 or row["checkpoint_sha256"] != CHECKPOINT_SHA256
+                or int(row["frame_index"]) < 0 or row["checkpoint_sha256"] != checkpoint_sha
                 or archived["source_sha256"] != row["source_video_sha256"]
                 or archived["video_id"] != row["video_id"]
                 or archived["split"] != row["split_at_archive"]

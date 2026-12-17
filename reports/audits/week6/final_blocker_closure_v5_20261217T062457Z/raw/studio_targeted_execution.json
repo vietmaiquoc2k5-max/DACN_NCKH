@@ -1,0 +1,24 @@
+﻿{
+    "source_hashes_after":  [
+                                "A8AE54FADE272EAC028C7A06DA0762D0F07B3F2586FB002096DFE32F53940619",
+                                "B3E81F17842C0AAB0B2E1E6CAEFB46B61393F7EEB52357762C82EA6F3BD614D5",
+                                "A5B17142C76D6A553322FC120F8B592778A1332A5F2DFF0CE29E2E7CAAC4DE54",
+                                "FDDAC5D1A08C18702F8BBD55220EB5DA7356F234CE78615AF8FF801BE1DAF656"
+                            ],
+    "exit_code":  0,
+    "command":  ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_gt_studio_m0_v5.py tests/test_gt_studio_m0_reviews.py tests/test_gt_studio_negative_exposure.py tests/test_gt_studio_ui.py tests/test_gt_studio_annotations.py tests/test_gt_studio_integrity.py tests/test_gt_studio_independence.py tests/test_gt_studio_independent_rounds.py tests/test_gt_studio_adjudication.py tests/test_gt_studio_recovery.py tests/test_gt_studio_video.py tests/test_preannotation_studio.py",
+    "source_paths":  [
+                         "ground_truth_studio/m0_catalog.py",
+                         "ground_truth_studio/m0_page.py",
+                         "ground_truth_studio/m0_reviews.py",
+                         "tests/test_gt_studio_m0_v5.py"
+                     ],
+    "start":  "2026-12-17T06:29:06.7301494Z",
+    "end":  "2026-12-17T06:31:24.7592576Z",
+    "source_hashes_before":  [
+                                 "A8AE54FADE272EAC028C7A06DA0762D0F07B3F2586FB002096DFE32F53940619",
+                                 "B3E81F17842C0AAB0B2E1E6CAEFB46B61393F7EEB52357762C82EA6F3BD614D5",
+                                 "A5B17142C76D6A553322FC120F8B592778A1332A5F2DFF0CE29E2E7CAAC4DE54",
+                                 "FDDAC5D1A08C18702F8BBD55220EB5DA7356F234CE78615AF8FF801BE1DAF656"
+                             ]
+}
