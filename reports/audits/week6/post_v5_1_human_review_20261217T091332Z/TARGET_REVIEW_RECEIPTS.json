@@ -1,0 +1,439 @@
+[
+  {
+    "video_id": "VN_NEG_44",
+    "reviewer_slot": "annotator_01",
+    "reviewer_id_match_checked_with_registry_and_audit": true,
+    "status": "SUBMITTED",
+    "revision": 14,
+    "previous_audit_revision": 6,
+    "submitted_at": "2026-12-17T09:07:29.363556+00:00",
+    "decision": "CONTAINS_FIRE",
+    "full_view_attestation": true,
+    "independent_attestation": true,
+    "evidence_reference": "FULL_VIDEO_REVIEW_VN_NEG_44",
+    "evidence_reference_sha256": "d91decbce984b589a832aa4e633c27f99fc1de6346ec09a3a703d0dd2b890a63",
+    "source": {
+      "source_path": "datasets/negative_videos/VN_NEG_44.mp4",
+      "source_sha256": "f258e18b51540801e26ac2e8053aa92a34db8c8daf66ae16f965db83d53bcc4e",
+      "catalog_sha256_matches": true,
+      "ffprobe_command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_streams",
+        "-show_frames",
+        "-show_entries",
+        "stream=time_base,start_pts,duration_ts,avg_frame_rate,nb_frames:frame=best_effort_timestamp,pts,duration",
+        "-of",
+        "json",
+        "datasets/negative_videos/VN_NEG_44.mp4"
+      ],
+      "ffprobe_exit": 0,
+      "ffprobe_diagnostic_bytes": 0,
+      "ffprobe_json_sha256": "e39c86689d143c125178ec79a737beee6d8ce39765268f9330f5f27a2670a710",
+      "source_sha256_stable": true,
+      "time_base": "1/12800",
+      "native_first_pts": 512,
+      "native_last_pts": 4121600,
+      "duration_seconds": 322.0,
+      "frames": 8050,
+      "stream_avg_frame_rate": "25/1"
+    },
+    "events": [
+      {
+        "label": "FIRE",
+        "start_sec": 143.96,
+        "end_sec": 151.96,
+        "frame_start": 3599,
+        "frame_end": 3799,
+        "timestamp_provenance": "SOURCE_PTS",
+        "source_sha256": "f258e18b51540801e26ac2e8053aa92a34db8c8daf66ae16f965db83d53bcc4e",
+        "pts_matches": true,
+        "native_onset_pts": 1843200,
+        "native_offset_pts": 1945600,
+        "exact_elapsed_seconds": [
+          143.96,
+          151.96
+        ]
+      },
+      {
+        "label": "SMOKE",
+        "start_sec": 173.52,
+        "end_sec": 236.96,
+        "frame_start": 4338,
+        "frame_end": 5924,
+        "timestamp_provenance": "SOURCE_PTS",
+        "source_sha256": "f258e18b51540801e26ac2e8053aa92a34db8c8daf66ae16f965db83d53bcc4e",
+        "pts_matches": true,
+        "native_onset_pts": 2221568,
+        "native_offset_pts": 3033600,
+        "exact_elapsed_seconds": [
+          173.52,
+          236.96
+        ]
+      }
+    ],
+    "expected_intervals": [
+      [
+        "FIRE",
+        143.96,
+        151.96
+      ],
+      [
+        "SMOKE",
+        173.52,
+        236.96
+      ]
+    ],
+    "validation_errors": [],
+    "checks": {
+      "submitted": true,
+      "current_revision_audit_matches": true,
+      "submission_precedes_or_equals_audit": true,
+      "evidence_present": true,
+      "full_view_attested": true,
+      "independent_attested": true,
+      "expected_semantic": true,
+      "expected_intervals": true,
+      "native_pts": true,
+      "source_bound": true,
+      "registry_role_matches_slot": true,
+      "prior_snapshot_digest_in_audit": true
+    },
+    "verification": "VERIFIED_SUBMITTED_PAYLOAD",
+    "audit_history": [
+      {
+        "action": "START_DRAFT",
+        "audit_id": 18,
+        "utc": "2026-12-13T07:53:50.641838+00:00",
+        "revision": null,
+        "payload_sha256": null,
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 19,
+        "utc": "2026-12-13T08:14:35.122667+00:00",
+        "revision": 1,
+        "payload_sha256": "05be632f1aea916fe10c9ce48960ae3b136c86e7037d2b57f529edc70d1f1fbf",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 20,
+        "utc": "2026-12-13T08:14:39.272008+00:00",
+        "revision": 2,
+        "payload_sha256": "05be632f1aea916fe10c9ce48960ae3b136c86e7037d2b57f529edc70d1f1fbf",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 120,
+        "utc": "2026-12-16T18:12:27.861597+00:00",
+        "revision": 3,
+        "payload_sha256": "d6716f5fceb11c5ec40e118b5e28dfb6ae4ae4abd77d0e0323edf14af4212056",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 121,
+        "utc": "2026-12-16T18:12:35.343410+00:00",
+        "revision": 4,
+        "payload_sha256": "d6716f5fceb11c5ec40e118b5e28dfb6ae4ae4abd77d0e0323edf14af4212056",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 122,
+        "utc": "2026-12-16T18:12:43.447838+00:00",
+        "revision": 5,
+        "payload_sha256": "d6716f5fceb11c5ec40e118b5e28dfb6ae4ae4abd77d0e0323edf14af4212056",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 123,
+        "utc": "2026-12-16T18:12:53.334197+00:00",
+        "revision": 6,
+        "payload_sha256": "d6716f5fceb11c5ec40e118b5e28dfb6ae4ae4abd77d0e0323edf14af4212056",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 140,
+        "utc": "2026-12-17T08:55:28.708093+00:00",
+        "revision": 7,
+        "payload_sha256": "a0f46a940944342a08671c5d778336f43bfdd02a8e31e8016b477657648e6836",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 141,
+        "utc": "2026-12-17T08:55:42.347672+00:00",
+        "revision": 8,
+        "payload_sha256": "a0f46a940944342a08671c5d778336f43bfdd02a8e31e8016b477657648e6836",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 142,
+        "utc": "2026-12-17T09:05:04.720199+00:00",
+        "revision": 9,
+        "payload_sha256": "228ffcfdd8fc52541176951ad23d20f8ce44770be63ae6a2ddf4efd1f33576fe",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 143,
+        "utc": "2026-12-17T09:05:30.884705+00:00",
+        "revision": 10,
+        "payload_sha256": "228ffcfdd8fc52541176951ad23d20f8ce44770be63ae6a2ddf4efd1f33576fe",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 145,
+        "utc": "2026-12-17T09:07:12.158968+00:00",
+        "revision": 11,
+        "payload_sha256": "228ffcfdd8fc52541176951ad23d20f8ce44770be63ae6a2ddf4efd1f33576fe",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 146,
+        "utc": "2026-12-17T09:07:17.992079+00:00",
+        "revision": 12,
+        "payload_sha256": "228ffcfdd8fc52541176951ad23d20f8ce44770be63ae6a2ddf4efd1f33576fe",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 147,
+        "utc": "2026-12-17T09:07:20.311514+00:00",
+        "revision": 13,
+        "payload_sha256": "228ffcfdd8fc52541176951ad23d20f8ce44770be63ae6a2ddf4efd1f33576fe",
+        "owner_matches": true
+      },
+      {
+        "action": "SUBMIT_REVIEW",
+        "audit_id": 148,
+        "utc": "2026-12-17T09:07:29.363556+00:00",
+        "revision": 14,
+        "payload_sha256": "228ffcfdd8fc52541176951ad23d20f8ce44770be63ae6a2ddf4efd1f33576fe",
+        "owner_matches": true
+      }
+    ],
+    "payload_sha256": "228ffcfdd8fc52541176951ad23d20f8ce44770be63ae6a2ddf4efd1f33576fe",
+    "reviewer_id_publication": "Slot only. Account identifier under local reviewer registry compared internally."
+  },
+  {
+    "video_id": "VN_NEG_45",
+    "reviewer_slot": "annotator_01",
+    "reviewer_id_match_checked_with_registry_and_audit": true,
+    "status": "SUBMITTED",
+    "revision": 14,
+    "previous_audit_revision": 10,
+    "submitted_at": "2026-12-17T09:11:43.225638+00:00",
+    "decision": "CONTAINS_SMOKE",
+    "full_view_attestation": true,
+    "independent_attestation": true,
+    "evidence_reference": "FULL_VIDEO_REVIEW_VN_NEG_45",
+    "evidence_reference_sha256": "3310264e07d8b6f1792138bed95da6173374129fc91cc080287954a429c223eb",
+    "source": {
+      "source_path": "datasets/negative_videos/VN_NEG_45.mp4",
+      "source_sha256": "0e6a343c81cea59e54551cee61d30df97d921b9e9c98cf674db91fea57649c28",
+      "catalog_sha256_matches": true,
+      "ffprobe_command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_streams",
+        "-show_frames",
+        "-show_entries",
+        "stream=time_base,start_pts,duration_ts,avg_frame_rate,nb_frames:frame=best_effort_timestamp,pts,duration",
+        "-of",
+        "json",
+        "datasets/negative_videos/VN_NEG_45.mp4"
+      ],
+      "ffprobe_exit": 0,
+      "ffprobe_diagnostic_bytes": 0,
+      "ffprobe_json_sha256": "23580e452a8cd3cf60033bbb7a9f3affdd7dcd4bf9b6b1a309dd2e1a4b0ae1e4",
+      "source_sha256_stable": true,
+      "time_base": "1/12800",
+      "native_first_pts": 512,
+      "native_last_pts": 2403840,
+      "duration_seconds": 187.8,
+      "frames": 4695,
+      "stream_avg_frame_rate": "25/1"
+    },
+    "events": [
+      {
+        "label": "SMOKE",
+        "start_sec": 36.0,
+        "end_sec": 45.96,
+        "frame_start": 900,
+        "frame_end": 1149,
+        "timestamp_provenance": "SOURCE_PTS",
+        "source_sha256": "0e6a343c81cea59e54551cee61d30df97d921b9e9c98cf674db91fea57649c28",
+        "pts_matches": true,
+        "native_onset_pts": 461312,
+        "native_offset_pts": 588800,
+        "exact_elapsed_seconds": [
+          36.0,
+          45.96
+        ]
+      }
+    ],
+    "expected_intervals": [
+      [
+        "SMOKE",
+        36.0,
+        45.96
+      ]
+    ],
+    "validation_errors": [],
+    "checks": {
+      "submitted": true,
+      "current_revision_audit_matches": true,
+      "submission_precedes_or_equals_audit": true,
+      "evidence_present": true,
+      "full_view_attested": true,
+      "independent_attested": true,
+      "expected_semantic": true,
+      "expected_intervals": true,
+      "native_pts": true,
+      "source_bound": true,
+      "registry_role_matches_slot": true,
+      "prior_snapshot_digest_in_audit": true
+    },
+    "verification": "VERIFIED_SUBMITTED_PAYLOAD",
+    "audit_history": [
+      {
+        "action": "START_DRAFT",
+        "audit_id": 21,
+        "utc": "2026-12-13T08:17:56.452689+00:00",
+        "revision": null,
+        "payload_sha256": null,
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 22,
+        "utc": "2026-12-13T08:57:10.281667+00:00",
+        "revision": 1,
+        "payload_sha256": "0de410c5b189e04288091094794891e76f588da76df1d8b6061a33153544b275",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 23,
+        "utc": "2026-12-13T08:57:13.144191+00:00",
+        "revision": 2,
+        "payload_sha256": "0de410c5b189e04288091094794891e76f588da76df1d8b6061a33153544b275",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 25,
+        "utc": "2026-12-13T09:05:20.194363+00:00",
+        "revision": 3,
+        "payload_sha256": "0de410c5b189e04288091094794891e76f588da76df1d8b6061a33153544b275",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 26,
+        "utc": "2026-12-13T09:05:23.216838+00:00",
+        "revision": 4,
+        "payload_sha256": "0de410c5b189e04288091094794891e76f588da76df1d8b6061a33153544b275",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 27,
+        "utc": "2026-12-13T09:05:30.714410+00:00",
+        "revision": 5,
+        "payload_sha256": "0de410c5b189e04288091094794891e76f588da76df1d8b6061a33153544b275",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 28,
+        "utc": "2026-12-13T09:06:00.042985+00:00",
+        "revision": 6,
+        "payload_sha256": "0de410c5b189e04288091094794891e76f588da76df1d8b6061a33153544b275",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 29,
+        "utc": "2026-12-13T09:06:46.069431+00:00",
+        "revision": 7,
+        "payload_sha256": "0de410c5b189e04288091094794891e76f588da76df1d8b6061a33153544b275",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 124,
+        "utc": "2026-12-16T18:14:50.667512+00:00",
+        "revision": 8,
+        "payload_sha256": "26e3739486aa0a28780ae920a9ca30d1a75b21cab454edcf2ba51378839d5d6f",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 125,
+        "utc": "2026-12-16T18:14:59.048572+00:00",
+        "revision": 9,
+        "payload_sha256": "26e3739486aa0a28780ae920a9ca30d1a75b21cab454edcf2ba51378839d5d6f",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 136,
+        "utc": "2026-12-17T06:59:52.086015+00:00",
+        "revision": 10,
+        "payload_sha256": "26e3739486aa0a28780ae920a9ca30d1a75b21cab454edcf2ba51378839d5d6f",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 149,
+        "utc": "2026-12-17T09:10:51.517027+00:00",
+        "revision": 11,
+        "payload_sha256": "41272dc0b8c722b372b36ec3d770d944d7cc63288e20dae11c5c725d53e67fd4",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 151,
+        "utc": "2026-12-17T09:11:24.619258+00:00",
+        "revision": 12,
+        "payload_sha256": "41272dc0b8c722b372b36ec3d770d944d7cc63288e20dae11c5c725d53e67fd4",
+        "owner_matches": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "audit_id": 152,
+        "utc": "2026-12-17T09:11:32.708965+00:00",
+        "revision": 13,
+        "payload_sha256": "41272dc0b8c722b372b36ec3d770d944d7cc63288e20dae11c5c725d53e67fd4",
+        "owner_matches": true
+      },
+      {
+        "action": "SUBMIT_REVIEW",
+        "audit_id": 153,
+        "utc": "2026-12-17T09:11:43.225638+00:00",
+        "revision": 14,
+        "payload_sha256": "41272dc0b8c722b372b36ec3d770d944d7cc63288e20dae11c5c725d53e67fd4",
+        "owner_matches": true
+      }
+    ],
+    "payload_sha256": "41272dc0b8c722b372b36ec3d770d944d7cc63288e20dae11c5c725d53e67fd4",
+    "reviewer_id_publication": "Slot only. Account identifier under local reviewer registry compared internally."
+  }
+]

@@ -1,0 +1,45 @@
+{
+  "read_utc": "2026-12-17T09:16:00.939991+00:00",
+  "ground_truth": {
+    "mode": "mode=ro; PRAGMA query_only=ON; immutable=1; no sidecars",
+    "stable_file_bytes": true,
+    "integrity_check": "ok"
+  },
+  "m0": {
+    "mode": "mode=ro; PRAGMA query_only=ON; immutable=1; no sidecars",
+    "stable_file_bytes": true,
+    "integrity_check": "ok"
+  },
+  "verified_v5_backup_sha": true,
+  "v5_review_sessions": 19,
+  "current_review_sessions": 19,
+  "v5_sessions_lost": 0,
+  "v5_submitted_unchanged": 11,
+  "v5_review_audit_unchanged": 120,
+  "v5_m0_revisions_unchanged": 64,
+  "current_m0_revisions": 64,
+  "m0_revision_rows_added": 0,
+  "changed_heads": [
+    {
+      "video_id": "VN_NEG_44",
+      "slot": "annotator_01",
+      "prior_revision": 6,
+      "revision": 14,
+      "prior_status": "DRAFT",
+      "status": "SUBMITTED",
+      "same_owner": true,
+      "same_head": true
+    },
+    {
+      "video_id": "VN_NEG_45",
+      "slot": "annotator_01",
+      "prior_revision": 9,
+      "revision": 14,
+      "prior_status": "DRAFT",
+      "status": "SUBMITTED",
+      "same_owner": true,
+      "same_head": true
+    }
+  ],
+  "draft_history": "V5 backup retains earlier draft payload. Studio live audit entries retain digests of revisions, rather than a full historical payload for each draft save."
+}

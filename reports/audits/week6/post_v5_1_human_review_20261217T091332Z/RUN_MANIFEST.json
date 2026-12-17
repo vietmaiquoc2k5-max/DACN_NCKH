@@ -1,0 +1,97 @@
+{
+  "run_id": "post_v5_1_human_review_20261217T091332Z",
+  "audit_utc": "2026-12-17T09:18:36.381178+00:00",
+  "branch": "week6/technical-closure-20261208",
+  "audited_head": "b89a4ac93e36d99b91d96a42746641d7c8d07f43",
+  "remote_head_preflight": "b89a4ac93e36d99b91d96a42746641d7c8d07f43",
+  "validation": {
+    "sqlite_integrity": "ok",
+    "ffprobe_exits": {
+      "VN_NEG_44": 0,
+      "VN_NEG_45": 0
+    },
+    "gate_validator_exit": 0
+  },
+  "admissible_exposure_sec": 0,
+  "exposure_remaining_sec": 18000,
+  "scientific_gate": "BLOCKED",
+  "phase_3_eligible": false,
+  "far_per_hour": null,
+  "scope": [
+    "Read-only human review check",
+    "V5 comparison",
+    "native PTS and source hashes",
+    "blind reviewer queue",
+    "fresh Gate validator receipt"
+  ],
+  "restrictions": {
+    "human_review_mutated": false,
+    "phase_3_run": false,
+    "raw_owner_identity_published": false,
+    "v6_implemented": false
+  },
+  "python_version": "3.10.11",
+  "preserved_staged_entries": [
+    "100644 308dc8716f5084306810ce95cb076c889c15223f 0\tDACN_NCKH.bundle",
+    "100644 7560fd7881e6a1f1c75de4d21950c762c8607ae8 0\tbranches.txt",
+    "100644 a8827d52c1b2c834407ce72821dec28c16b1850e 0\tcommits.txt"
+  ],
+  "artifacts": [
+    {
+      "path": "reports/audits/week6/post_v5_1_human_review_20261217T091332Z/GATE_VALIDATOR.log",
+      "sha256": "2524840e777d30af25074dc402a51730954844fa8310468a617b353f6995aa28",
+      "sha256_lf": "2524840e777d30af25074dc402a51730954844fa8310468a617b353f6995aa28",
+      "size_bytes": 300,
+      "git_blob_oid": "4a0ff1b3096011f86e44bb544f4221156bd71e01"
+    },
+    {
+      "path": "reports/audits/week6/post_v5_1_human_review_20261217T091332Z/HUMAN_REVIEW_VERIFICATION.md",
+      "sha256": "13f1e9e0434e25ef2eff0280bbca26f0fb36bd1745ae8195e1cb3bfc34693b71",
+      "sha256_lf": "13f1e9e0434e25ef2eff0280bbca26f0fb36bd1745ae8195e1cb3bfc34693b71",
+      "size_bytes": 3418,
+      "git_blob_oid": "25cc02541b818a1f728dd2bc2d86202e5b380ade"
+    },
+    {
+      "path": "reports/audits/week6/post_v5_1_human_review_20261217T091332Z/NEGATIVE_REVIEW_COUNTS.json",
+      "sha256": "6abc81400497fed03e6eca4f807a507595040f54a01e68cb1414d0d463c2e5a7",
+      "sha256_lf": "6abc81400497fed03e6eca4f807a507595040f54a01e68cb1414d0d463c2e5a7",
+      "size_bytes": 346,
+      "git_blob_oid": "e25c10e6280e2ef5bd4f228077a2f4ad30206086"
+    },
+    {
+      "path": "reports/audits/week6/post_v5_1_human_review_20261217T091332Z/REMAINING_BLOCKERS.md",
+      "sha256": "883db2c62d5be01d2f4a03b5a33bf85eead2ebb180d2e91f08101008424ee7cd",
+      "sha256_lf": "883db2c62d5be01d2f4a03b5a33bf85eead2ebb180d2e91f08101008424ee7cd",
+      "size_bytes": 1635,
+      "git_blob_oid": "9e355d793616bdc3a810ae077d282a69f0aba533"
+    },
+    {
+      "path": "reports/audits/week6/post_v5_1_human_review_20261217T091332Z/REVIEW_PRESERVATION_RECEIPT.json",
+      "sha256": "f365cfa2ea81a5003419778742dc4dfb6c31bdb8be6a1f77be31216150612e5c",
+      "sha256_lf": "f365cfa2ea81a5003419778742dc4dfb6c31bdb8be6a1f77be31216150612e5c",
+      "size_bytes": 1305,
+      "git_blob_oid": "9c573bd05fda95bc25fcb271fd495d57c15d1888"
+    },
+    {
+      "path": "reports/audits/week6/post_v5_1_human_review_20261217T091332Z/REVIEWER_2_QUEUE_BLIND.csv",
+      "sha256": "726e0d76ebe9c8980193255e83f21a554aa2b1ee85ac768454c0faa623b8fe6c",
+      "sha256_lf": "726e0d76ebe9c8980193255e83f21a554aa2b1ee85ac768454c0faa623b8fe6c",
+      "size_bytes": 2183,
+      "git_blob_oid": "257134f54a173e08b7c19399f2cec43a5f3feca9"
+    },
+    {
+      "path": "reports/audits/week6/post_v5_1_human_review_20261217T091332Z/SCIENTIFIC_GATE_RECEIPT.json",
+      "sha256": "6750cab78e9643267fd3f26e8e0d7f47446f21c5008f840b0184d8f205aa6656",
+      "sha256_lf": "6750cab78e9643267fd3f26e8e0d7f47446f21c5008f840b0184d8f205aa6656",
+      "size_bytes": 2884,
+      "git_blob_oid": "cef229a14291b7be4426ed4a984b0edde0fed280"
+    },
+    {
+      "path": "reports/audits/week6/post_v5_1_human_review_20261217T091332Z/TARGET_REVIEW_RECEIPTS.json",
+      "sha256": "95692654acfe2722aeb5ca5208df16aa4eab76b3b0f1b31e45bc6c04ac40f1df",
+      "sha256_lf": "95692654acfe2722aeb5ca5208df16aa4eab76b3b0f1b31e45bc6c04ac40f1df",
+      "size_bytes": 14383,
+      "git_blob_oid": "97b3f879fb06e832d5add3cfbced81c0a207f8ea"
+    }
+  ]
+}

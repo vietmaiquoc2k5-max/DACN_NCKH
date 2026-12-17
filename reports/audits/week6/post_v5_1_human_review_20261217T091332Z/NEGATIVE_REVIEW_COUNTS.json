@@ -1,0 +1,11 @@
+{
+  "total_video_heads": 15,
+  "submitted": 13,
+  "draft": 2,
+  "two_independent_submissions": 0,
+  "negative_adjudications": 0,
+  "pending_reviewer_2": 13,
+  "pending_reviewer_2_cohort": 12,
+  "pending_reviewer_2_amendment": 1,
+  "arithmetic": "One review head per video/slot; reviewer 2 queue requires exactly one distinct submitter person."
+}
