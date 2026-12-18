@@ -1,0 +1,10 @@
+Model summary (fused): 73 layers, 3,006,038 parameters, 0 gradients, 8.1 GFLOPs
+.Model summary (fused): 73 layers, 3,006,038 parameters, 0 gradients, 8.1 GFLOPs
+Measured inference FPS for 1 cameras: {'CAM-10': 15.3}
+.Model summary (fused): 73 layers, 3,006,038 parameters, 0 gradients, 8.1 GFLOPs
+Measured inference FPS for 4 cameras: {'CAM-10': 18.02, 'CAM-11': 15.29, 'CAM-12': 15.6, 'CAM-13': 17.53}
+.Model summary (fused): 73 layers, 3,006,038 parameters, 0 gradients, 8.1 GFLOPs
+Measured inference FPS for 9 cameras: {'CAM-10': 15.68, 'CAM-11': 16.08, 'CAM-12': 16.25, 'CAM-13': 15.45, 'CAM-14': 15.22, 'CAM-15': 16.42, 'CAM-16': 16.25, 'CAM-17': 15.37, 'CAM-18': 15.15}
+.
+4 passed in 374.06s (0:06:14)
+Repeated half deprecation warnings: 10287

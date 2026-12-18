@@ -46,7 +46,7 @@ Manifest VN cục bộ SHA-256 `2e7567b16d0aa378bb700a52fbc18e025440bb8131083422
 
 ## Tuần 6 · Kỹ thuật
 
-`EXECUTION_MATRIX.csv` có 60 cấu hình dự kiến, gồm 27 cấu hình ablation (9 hàng gốc × toàn bộ/ngày/đêm). Lệnh lập kế hoạch từ chối ghi đè và tạo thư mục riêng theo SHA-256. Chưa có nhãn ánh sáng độc lập. `scripts/run_week6_ablation.py` chỉ đo detector, chặn K/N khi chạy thật. Còn thiếu kết nối tự động từ dữ liệu sự kiện đã duyệt sang runner ngày/đêm và K/N.
+`EXECUTION_MATRIX.csv` có 60 cấu hình dự kiến, gồm 27 cấu hình ablation (9 hàng gốc × toàn bộ/ngày/đêm). Lệnh lập kế hoạch từ chối ghi đè và tạo thư mục riêng theo SHA-256. Chưa có nhãn ánh sáng độc lập. `scripts/run_week6_ablation.py` chỉ đo detector, chặn K/N khi chạy thật. See EVENT_REPLAY.md for the supplemental gated K/N and lighting replay.
 
 [Catalog V6](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/tree/2d96ab620cf0a417c5ee8ae928328d849b44223a/reports/audits/week6/final_blocker_closure_v6_20261217T093711Z) có 60 ca, 38 HOLD, 22 trong hàng đợi mù, 0 xác minh độc lập. Dùng REVIEWER_2_QUICKSTART_V6.md, ERROR_CATALOG_QUEUE_BLIND.csv và PTS_APPROVAL_QUEUE.csv ở bản này. Tái chạy 14 ca yêu cầu trong `PTS_REPLAY.csv`, khớp 14/14. Tick gốc cộng start_pts bằng tick native. FFprobe và FFmpeg trả đúng hai tick, SHA hai mặt phẳng Y phân biệt khớp biên nhận, OpenCV 5.0.0 tái tạo JPEG tại frame_index đúng SHA ảnh lưu trong V5. Không có bản ảnh gốc rời để mở lại. Giữ HOLD đến khi có phê duyệt độc lập và ledger mới.
 

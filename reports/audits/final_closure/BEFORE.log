@@ -1,0 +1,66 @@
+..........F..F......                                               [100%]
+================================== FAILURES ===================================
+___________ TestStudioUI.test_login_frame_seek_mark_and_save_draft ____________
+
+self = <tests.test_gt_studio_ui.TestStudioUI testMethod=test_login_frame_seek_mark_and_save_draft>
+
+    def test_login_frame_seek_mark_and_save_draft(self):
+        config = self.private / "ui_test_settings.json"
+        config.write_text(json.dumps({"repo_root": str(self.root), "private_dir": str(self.private)}))
+        entry = Path(__file__).resolve().parent.parent / "ground_truth_studio/app.py"
+        with patch.dict("os.environ", {"GT_STUDIO_CONFIG": str(config), "GT_STUDIO_PRIVATE_DIR": str(self.private)}):
+            app = AppTest.from_file(entry, default_timeout=60).run()
+            self.assertFalse(app.exception)
+[redacted]
+[redacted]
+            app.button[0].click().run()
+            self.assertNotIn("Adjudication", app.radio[0].options)
+[redacted]
+            next(button for button in app.button if button.label == "Mở / tiếp tục phiên review").click().run()
+            self.settle(app)
+            try:
+                self.assertFalse(app.exception)
+                self.assertFalse(app.error)
+                # Streamlit 1.50 serializes st.image as an ImageList named "imgs".
+                images = app.get("imgs")
+>               self.assertEqual(len(images), 1)
+E               AssertionError: 0 != 1
+
+tests\test_gt_studio_ui.py:41: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-18 10:42:32.971 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:508 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+___ TestBBoxQA.test_bbox_page_renders_actual_synthetic_pixels_and_controls ____
+
+self = <tests.test_bbox_qa.TestBBoxQA testMethod=test_bbox_page_renders_actual_synthetic_pixels_and_controls>
+
+        def test_bbox_page_renders_actual_synthetic_pixels_and_controls(self):
+            from streamlit.testing.v1 import AppTest
+            script='''from ground_truth_studio.bbox_page import bbox_page
+    from unittest.mock import Mock
+    from types import SimpleNamespace
+    if __name__ == "__main__":
+        repo=Mock(settings=SimpleNamespace(repo=None,private=None))
+        bbox_page(repo,"SYNTHETIC_TOKEN")
+    '''
+            main=sys.modules['__main__'];original_file=getattr(main,'__file__',None)
+            try:
+                with patch('ground_truth_studio.bbox_page.BBoxReviewService',return_value=self.service):
+                    self.row['image_name']='SYNTHETIC_IMAGE';self.service.queue[self.row['image_sha256']]=self.row
+                    app=AppTest.from_string(script,default_timeout=30).run()
+                    self.assertFalse(app.exception)
+                    self.assertTrue(any('Phê duyệt' in button.label for button in app.button))
+                    # Streamlit 1.50 serializes st.image as an ImageList named "imgs".
+                    images = app.get('imgs')
+>                   self.assertEqual(len(images), 1)
+E                   AssertionError: 0 != 1
+
+tests\test_bbox_qa.py:109: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-18 10:42:37.148 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-18 10:42:37.153 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:508 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:508 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2 failed, 18 passed, 6 subtests passed in 13.84s

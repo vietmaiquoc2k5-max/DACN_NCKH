@@ -1,0 +1,13 @@
+docker : 2026-12-18 03:53:36.734 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread':
+missing ScriptRunContext! This warning can be ignored when running in bare mode.
+At line:2 char:851
++ ... ).read())"; docker exec $id python -c "from streamlit.testing.v1 impo ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-18 03:5...g in bare mode.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+Creating new Ultralytics Settings v0.0.8 file ✅
+View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+Model summary (fused): 73 layers, 3,006,038 parameters, 0 gradients, 8.1 GFLOPs
+ok
