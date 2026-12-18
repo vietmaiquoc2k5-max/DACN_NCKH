@@ -1,0 +1,45 @@
+{
+  "branch": "week6/technical-closure-20261208",
+  "head": "2d96ab620cf0a417c5ee8ae928328d849b44223a",
+  "previous_status": [
+    "A DACN_NCKH.bundle",
+    "A branches.txt",
+    "A commits.txt"
+  ],
+  "history": [
+    "2d96ab620cf0a417c5ee8ae928328d849b44223a docs(week6): verify post-v6 reviewer 2 evidence",
+    "0910d614390c509574e794821e906740312eaa1c feat(week6): implement scientific gate recovery and independent review workflow v6",
+    "a14273de24f7bb7a268ada5ccd38b229c6115e30 docs(week6): verify post-v5.1 human review completion",
+    "b89a4ac93e36d99b91d96a42746641d7c8d07f43 fix(week6): resolve ground truth studio interval persistence v5.1",
+    "8d69456a14f462394483365c54363bf150147dd3 docs(week6): record post-v5 negative human review evidence",
+    "08cb34cec09d40c07e3103f6bbca1487f0052252 feat(week6): reconcile PTS evidence and preserve human review catalog v5"
+  ],
+  "referenced_reports": {
+    "v5_1": "reports/audits/week6/interval_persistence_hotfix_v5_1_20261217T083002Z",
+    "v6": "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z",
+    "post_v6": "reports/audits/week6/post_v6_reviewer2_verification_20261218T030252Z"
+  },
+  "private_online_backup": {
+    "ground_truth_studio.sqlite3": {
+      "live_sha256": "c4bf2c22058bf7b6b5a7fd1e02f1efc43fa0e35c30d1b31d7627f151c872bac8",
+      "backup_sha256": "7b1fac9825d9fbb4d0529cdd0995c5ffe24df2876d44730cee9106f206e6f1f4",
+      "sidecars": {
+        "-wal": false,
+        "-shm": false,
+        "-journal": false
+      },
+      "integrity_check": "ok"
+    },
+    "m0_error_reviews.sqlite3": {
+      "live_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "backup_sha256": "d09f78a9e86637bc9f74e06cd8c14924ae3b8d5e730a1f205894dee50c4a78f0",
+      "sidecars": {
+        "-wal": false,
+        "-shm": false,
+        "-journal": false
+      },
+      "integrity_check": "ok"
+    }
+  },
+  "backup_method": "SQLite Backup API using mode=ro&immutable=1 plus query_only, after verifying no WAL/SHM/journal; integrity_check on backup"
+}

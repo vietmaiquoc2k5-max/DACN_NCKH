@@ -1,0 +1,86 @@
+{
+  "branch": "week6/technical-closure-20261208",
+  "head": "2d96ab620cf0a417c5ee8ae928328d849b44223a",
+  "checksums_verified": 24,
+  "databases": {
+    "ground_truth_studio.sqlite3": {
+      "sha256": "f00e718cc4d7ef0a252538ca5e99be46d13c4c22337d77419c891a0e1e775669",
+      "matches_hotfix_handoff": true,
+      "integrity_check": "ok",
+      "tables": {
+        "review_sessions": {
+          "baseline": 39,
+          "current": 39,
+          "retained": 39
+        },
+        "submitted": {
+          "baseline": 25,
+          "current": 25,
+          "retained": 25
+        },
+        "review_heads": {
+          "baseline": 34,
+          "current": 34,
+          "retained": 34
+        },
+        "audit_log": {
+          "baseline": 208,
+          "current": 208,
+          "retained": 208
+        }
+      }
+    },
+    "m0_error_reviews.sqlite3": {
+      "sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "matches_hotfix_handoff": true,
+      "integrity_check": "ok",
+      "tables": {
+        "revisions": {
+          "baseline": 64,
+          "current": 64,
+          "retained": 64
+        }
+      }
+    }
+  },
+  "drafts": [
+    {
+      "video_id": "VN_NEG_49",
+      "revision": 1,
+      "intervals": 1,
+      "saved_at": "2026-12-18T02:31:41.403794+00:00"
+    },
+    {
+      "video_id": "VN_NEG_45",
+      "revision": 1,
+      "intervals": 1,
+      "saved_at": "2026-12-18T02:23:00.841125+00:00"
+    },
+    {
+      "video_id": "VN_NEG_20",
+      "revision": 0,
+      "intervals": 0,
+      "saved_at": null
+    },
+    {
+      "video_id": "VN_NEG_46",
+      "revision": 0,
+      "intervals": 0,
+      "saved_at": null
+    }
+  ],
+  "edge_final_combination": {
+    "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -s --tb=short tests/test_gt_studio_v61_browser.py::TestStudioBrowserV61::test_seek_mark_draft_restart_and_reviewer_isolation",
+    "exit_code": 0,
+    "log": "BROWSER_ACCEPTANCE_REPORT.md"
+  },
+  "previous_results_kept": {
+    "targeted": "42 passed, exit 0 on V6.1 scope",
+    "full": "1223 passed, 6 failed, 7 skipped, exit 1 on the prior full run",
+    "mixed_runtime": "1 passed, exit 0"
+  },
+  "scientific_gate": {
+    "status": "BLOCKED",
+    "phase_3_eligible": false
+  }
+}

@@ -186,6 +186,34 @@ class ReviewRepository:
         with self.connection() as db:
             return [self.decode_review(row) for row in db.execute("SELECT * FROM review_sessions WHERE user_id=? ORDER BY submitted_at,id", (actor["id"],))]
 
+    def own_saved_drafts(self, token: str, kind: str) -> list[dict[str, Any]]:
+        """Summarize the authenticated owner's current drafts without reading other labels."""
+        actor = self.actor(token, {"annotator_01", "annotator_02"})
+        with self.connection() as db:
+            rows = db.execute("""
+                SELECT r.*, v.data AS video,
+                       (SELECT a.created_at FROM audit_log a
+                        WHERE a.ref=r.id AND a.actor=r.user_id AND a.action='SAVE_DRAFT'
+                          AND json_extract(a.data,'$.revision')=r.revision
+                        ORDER BY a.id DESC LIMIT 1) AS saved_at
+                FROM review_heads h JOIN review_sessions r ON h.review_id=r.id
+                JOIN videos v ON v.id=r.video_id
+                WHERE r.user_id=? AND r.slot=? AND r.status='DRAFT'
+                  AND json_extract(v.data,'$.kind')=?
+                ORDER BY saved_at DESC, r.video_id
+            """, (actor["id"], actor["role"], kind)).fetchall()
+        drafts = []
+        for row in rows:
+            payload = json.loads(row["payload"])
+            source = json.loads(row["source"] or "{}")
+            drafts.append({
+                "id": row["id"], "video_id": row["video_id"], "revision": row["revision"],
+                "duration": source.get("duration") or json.loads(row["video"]).get("duration"),
+                "intervals": len(payload.get("events", [])) + len(payload.get("uncertain_intervals", [])),
+                "saved_at": row["saved_at"],
+            })
+        return drafts
+
     @staticmethod
     def decode_review(row: sqlite3.Row) -> dict[str, Any]:
         result = dict(row)

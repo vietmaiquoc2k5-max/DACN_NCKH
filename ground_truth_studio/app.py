@@ -5,7 +5,11 @@ import atexit
 import copy
 import json
 import logging
+import math
+import sqlite3
+import subprocess
 import sys
+import uuid
 from concurrent.futures import TimeoutError as FutureTimeout
 from pathlib import Path
 from typing import Any, Callable
@@ -50,6 +54,12 @@ def prepared(key: tuple[Any, ...], operation: Callable[[], Any]) -> Any:
             st.info("PREPARING_SOURCE · Đang chuẩn bị video ở background; ngài có thể chuyển trang.")
         progress()
         return None
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        st.warning("Không chuẩn bị được nguồn hoặc đã quá thời gian. Phiên và nội dung đang chỉnh sửa vẫn được giữ.")
+        if st.button("Thử chuẩn bị lại", key="retry_" + str(key)):
+            preparation_jobs().forget(key, future)
+            st.rerun()
+        return None
 
 
 @st.cache_resource
@@ -93,34 +103,75 @@ def overview(repository: ReviewRepository) -> None:
         st.caption("Tài khoản được cấp theo người thật và vai trò. Người quản lý chịu trách nhiệm xác nhận danh tính độc lập.")
 
 
+def editor_dirty() -> bool:
+    review_id = st.session_state.get("editing_review")
+    return bool(review_id and (
+        st.session_state.get("editing_payload") != st.session_state.get("saved_editor_payload")
+        or any(st.session_state.get(review_id + mark) is not None for mark in ("mark_start", "mark_end"))
+    ))
+
+
+def activate_review(review_id: str) -> None:
+    if review_id != st.session_state.get("active_review") and editor_dirty():
+        st.warning("Phiên hiện tại có thay đổi chưa lưu. Hãy lưu bản nháp hoặc bỏ thay đổi trước khi chuyển.")
+        return
+    st.session_state["active_review"] = review_id
+
+
+def accept_player_mark(action: Any, bridge: str, seek_nonce: int, previous: tuple[float, int]) -> bool:
+    """Reject abandoned iframe bindings, old seek commands and repeated or reordered marks."""
+    return bool(isinstance(action, dict) and action.get("bridge") == bridge
+                and action.get("seek_nonce") == seek_nonce and type(action.get("sequence")) is int
+                and type(action.get("instance")) in (int, float) and math.isfinite(action["instance"])
+                and (action["instance"], action["sequence"]) > previous
+                and action.get("action") in ("mark_start", "mark_end")
+                and type(action.get("timestamp")) in (int, float) and math.isfinite(action["timestamp"]))
+
+
 def review_page(repository: ReviewRepository, videos: VideoService, token: str, kind: str) -> None:
+    if not callable(getattr(repository, "own_saved_drafts", None)):
+        LOGGER.warning("Studio review page blocked: loaded ReviewRepository lacks own_saved_drafts")
+        st.error("Giao diện và backend Ground Truth Studio đang lệch phiên bản. "
+                 "Tại terminal đang chạy Studio, nhấn Ctrl+C rồi khởi động lại từ D:\\DACN_NCKH "
+                 "bằng Python trong .venv. Các bản nháp đã lưu vẫn nằm trong cơ sở dữ liệu.")
+        st.code(r".\.venv\Scripts\python.exe -B -m streamlit run ground_truth_studio/app.py --server.address 127.0.0.1",
+                language="powershell")
+        return
     own = {row["video_id"]: row for row in repository.own_reviews(token)}
+    if kind == "negative":
+        drafts = repository.own_saved_drafts(token, kind)
+        st.subheader("BẢN NHÁP CỦA TÔI — MY SAVED DRAFTS", anchor="ban-nhap-cua-toi")
+        with st.container(border=True):
+            st.caption(f"{len(drafts)} phiên DRAFT hiện tại · {sum(row['saved_at'] is not None for row in drafts)} đã Save Draft.")
+            search = st.text_input("Tìm bản nháp theo video ID").strip().casefold()
+            st.caption("Danh sách này độc lập với bộ lọc hàng đợi. Phiên đã Submit rời danh sách bản nháp.")
+            for row in drafts:
+                if search not in row["video_id"].casefold():
+                    continue
+                detail, resume = st.columns([4, 1])
+                duration = f"{row['duration']:.2f}s" if isinstance(row["duration"], (int, float)) else "—"
+                detail.write(f"**{row['video_id']}** · {duration} · Revision {row['revision']} · "
+                             f"{row['intervals']} interval · {row['saved_at'] or 'Chưa Save Draft ở revision này'}")
+                if resume.button(f"Tiếp tục {row['video_id']}", key="resume_" + row["id"]):
+                    activate_review(row["id"])
     candidates = {}
     with st.sidebar:
         status = st.selectbox("Lọc trạng thái của tôi", ["ALL", "PENDING", "REVIEWED", "DISPUTED", "VERIFIED"])
         available = repository.working_videos(kind)
         if kind == "negative":
+            scope = st.radio("Hàng đợi âm tính", ["Ứng viên kỹ thuật", "Draft âm tính của tôi",
+                                                 "Chưa có quyết định của tôi", "Toàn bộ video"],
+                             key="negative_review_scope")
             try:
                 candidates = candidate_queue(repository.settings.repo, available)
                 if candidates:
-                    scope = st.radio("Hàng đợi âm tính", ["Ứng viên kỹ thuật", "Draft âm tính của tôi",
-                                                         "Chưa có quyết định của tôi", "Toàn bộ video"],
-                                     key="negative_review_scope")
                     reviewed, submitted = own_seconds(candidates, repository.own_review_history(token))
                     admitted, target = snapshot_progress(repository.settings.repo)
                     st.caption(f"Đã xem và lưu của tôi {reviewed / 3600:.2f} giờ · Đã Submit âm tính {submitted / 3600:.2f} giờ")
                     st.caption(f"Gate theo receipt Recovery V1: hợp lệ {admitted / 3600:.2f} giờ · còn thiếu {max(0, target - admitted) / 3600:.2f} giờ")
                     st.caption(f"{len(candidates)} ứng viên · {sum(row['seconds'] for row in candidates.values()) / 3600:.2f} giờ kỹ thuật")
-                    if scope != "Toàn bộ video":
+                    if scope not in ("Toàn bộ video", "Draft âm tính của tôi"):
                         available = [row for row in available if row["video_id"] in candidates]
-                    if scope == "Draft âm tính của tôi":
-                        available = [
-                            row for row in available
-                            if (draft := own.get(row["video_id"]))
-                            and draft["status"] == "DRAFT"
-                            and (draft["source"] or {}).get("source_sha256") == candidates[row["video_id"]]["source_sha256"]
-                            and draft["payload"].get("decision") == "VERIFIED_NEGATIVE"
-                        ]
                     if scope == "Chưa có quyết định của tôi":
                         available = [
                             row for row in available
@@ -130,6 +181,8 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
                                                     row["video_id"]))
             except (OSError, ValueError, KeyError) as error:
                 st.warning(f"Không đọc được hàng đợi exposure: {error}")
+            if scope == "Draft âm tính của tôi":
+                available = [row for row in available if own.get(row["video_id"], {}).get("status") == "DRAFT"]
         split_hints = {}
         if kind == "positive_candidate":
             from ground_truth_studio.preannotation import split_metadata
@@ -148,7 +201,6 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
         filtered = [row for row in available if status == "ALL" or label(row) == status]
         if not filtered:
             st.info("Chưa có bản ghi thuộc trạng thái này. VERIFIED trong Studio chỉ là human adjudicated candidate, chưa phải GT OFFICIAL.")
-            return
         by_id = {row["video_id"]: row for row in filtered}
 
         def option_label(vid):
@@ -174,11 +226,13 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
             st.caption(f"Nhóm cảnh: {hint['scene_group_id']} · {hint['candidate_readiness']} · {hint['independence_status']}")
             if hint.get('decode_status') != 'NORMAL_EOF':
                 st.warning("Nguồn chưa đạt audit giải mã đầy đủ; không dùng để nghiệm thu test độc lập. Giữ nguyên video gốc.")
-        if st.button("Mở / tiếp tục phiên review", type="primary"):
-            review = own.get(selected)
-            if review is None or review["status"] != "DRAFT":
-                review = repository.start_review(token, selected)
-            st.session_state["active_review"] = review["id"]
+        if st.button("Mở / tiếp tục phiên review", type="primary", disabled=selected is None):
+            current = own.get(selected)
+            if editor_dirty() and (not current or current["id"] != st.session_state.get("active_review")):
+                st.warning("Hãy lưu bản nháp hoặc bỏ thay đổi trước khi mở video khác.")
+            else:
+                review = current if current and current["status"] == "DRAFT" else repository.start_review(token, selected)
+                activate_review(review["id"])
     if "active_review" not in st.session_state:
         st.info("Chọn video và mở phiên review. Nhãn, mốc thời gian của người khác và kết quả AI được ẩn.")
         return
@@ -191,14 +245,15 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
         st.session_state.pop("editing_revision", None)
         st.error(str(error))
         return
-    if review["video_id"] != selected:
-        st.info("Nhấn Mở / tiếp tục để chuyển sang video đã chọn.")
+    video = repository.video(review["video_id"])
+    if video["kind"] != kind:
+        st.info("Chọn video và mở phiên review cho trang này.")
         return
-    video = repository.video(selected)
+    selected = review["video_id"]
     from ground_truth_studio.independent_review import IndependentReview
     with st.expander("Đánh giá độc lập A/B — giữ nguyên nhãn chung cũ"):
         prior_joint = st.checkbox("Bản trước là JOINT_CONSENSUS_PRIOR", key="joint_" + review["id"])
-        if st.button("Mở lượt độc lập trắng A/B"):
+        if st.button("Mở lượt độc lập trắng A/B", disabled=editor_dirty()):
             fresh = IndependentReview(repository).start(token, selected, joint_prior=prior_joint)
             st.session_state["active_review"] = fresh["id"]
             st.session_state.pop("editing_review", None)
@@ -240,57 +295,104 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
     key = "frame_" + review["id"]
     st.session_state.setdefault(key, 0)
     if st.session_state.get("editing_review") != review["id"] or "editing_payload" not in st.session_state:
-        st.session_state["editing_payload"] = copy.deepcopy(review["payload"])
+        initial = copy.deepcopy(review["payload"])
+        initial.setdefault("attest_independent", False)
+        st.session_state["editing_payload"] = initial
+        st.session_state["saved_editor_payload"] = copy.deepcopy(initial)
         st.session_state["editing_review"] = review["id"]
         st.session_state["editing_revision"] = review["revision"]
     payload = st.session_state["editing_payload"]
     editing_revision = st.session_state.get("editing_revision")
     stale_draft = editing_revision != review["revision"]
+    if receipt := st.session_state.get("save_receipt"):
+        if receipt["session_id"] == review["id"] and receipt["revision"] == review["revision"]:
+            st.success("Đã lưu bền vững bản nháp")
+            st.write(receipt)
+            if kind == "negative":
+                st.markdown("[Về BẢN NHÁP CỦA TÔI](#ban-nhap-cua-toi)")
     if stale_draft:
         st.warning("Phiên khác đã lưu draft mới. Hãy sao lưu nội dung đang chỉnh sửa trước khi nạp lại draft đã lưu.")
         if st.button("Nạp lại draft đã lưu"):
-            for prefix in ("evidence_", "notes_", "attest_", "independent_"):
+            for prefix in ("evidence_", "notes_", "attest_", "independent_", "decision_", "lighting_label_", "scene_context_"):
                 st.session_state.pop(prefix + review["id"], None)
             for suffix in ("mark_start", "mark_end"):
                 st.session_state.pop(review["id"] + suffix, None)
             st.session_state.pop("edit_event", None)
             st.session_state.pop("editing_payload", None)
             st.rerun()
+    elif editor_dirty() and st.button("Bỏ thay đổi chưa lưu trong phiên này"):
+        for prefix in ("evidence_", "notes_", "attest_", "independent_", "decision_", "lighting_label_", "scene_context_"):
+            st.session_state.pop(prefix + review["id"], None)
+        for suffix in ("mark_start", "mark_end"):
+            st.session_state.pop(review["id"] + suffix, None)
+        st.session_state.pop("edit_event", None)
+        st.session_state.pop("editing_payload", None)
+        st.rerun()
     left, right = st.columns([1.8, 1])
     with left:
+        accepted_mark = None
         clock_key = "media_" + review["id"]
-        if st.button("Bật trình phát video", help="AVI được tạo proxy MP4 riêng; video gốc không đổi. Không nạp toàn bộ video vào RAM."):
+        media = st.session_state.get(clock_key)
+        if media and media["source_sha256"] != metadata["source_sha256"]:
+            st.session_state.pop(clock_key)
+            media = None
+        if st.button("Bật trình phát video", disabled=bool(media), help="AVI được tạo proxy MP4 riêng; video gốc không đổi."):
             st.session_state["play_requested_" + review["id"]] = True
         if st.session_state.get("play_requested_" + review["id"]):
             path = prepared(("playback", str(repository.settings.private), metadata["source_sha256"]), lambda: videos.playback_path(video, metadata))
-            if path is None:
-                return
-            server = media_server(str(repository.settings.repo), str(repository.settings.private))
-            st.session_state[clock_key] = server.grant(token, path)
-            st.session_state.pop("play_requested_" + review["id"], None)
-        if clock_key in st.session_state:
+            if path is not None:
+                server = media_server(str(repository.settings.repo), str(repository.settings.private))
+                media = {"url": server.grant(token, path), "bridge": uuid.uuid4().hex,
+                         "source_sha256": metadata["source_sha256"], "seek_nonce": 0,
+                         "seek_index": st.session_state[key], "last": (0, 0)}
+                st.session_state[clock_key] = media
+                st.session_state.pop("play_requested_" + review["id"], None)
+        if media:
             pts = metadata["source_pts"]
-            seek_time = pts[st.session_state[key]] - pts[0] if pts else st.session_state[key] / metadata["fps"]
+            index = media["seek_index"]
+            seek_time = pts[index] - pts[0] if pts else index / metadata["fps"]
             seek_time = videos.playback_time_from_source(metadata, seek_time)
-            action = player(url=st.session_state[clock_key], seek_nonce=st.session_state[key], seek_time=seek_time, key="player_" + review["id"], default=None)
-            if action and st.session_state.get("last_player_action") != action["nonce"]:
-                st.session_state["last_player_action"] = action["nonce"]
-                source_time = videos.source_time_from_playback(metadata, float(action["timestamp"]))
-                st.session_state[key] = videos.index_at_time(metadata, source_time)
-                if action["action"] in {"mark_start", "mark_end"}:
-                    _, point = videos.frame(video, st.session_state[key])
-                    st.session_state[review["id"] + action["action"]] = point
-        st.number_input("Frame index thực tế (từ 0)", min_value=0, max_value=metadata["frame_count"] - 1, step=1, key=key)
+            action = player(url=media["url"], bridge=media["bridge"], seek_nonce=media["seek_nonce"],
+                            seek_time=seek_time, key="player_" + review["id"], default=None)
+            if accept_player_mark(action, media["bridge"], media["seek_nonce"], media["last"]):
+                media["last"] = (action["instance"], action["sequence"])
+                try:
+                    st.session_state[key] = videos.presented_index(metadata, action["timestamp"])
+                except ValueError as error:
+                    st.warning(str(error))
+                else:
+                    accepted_mark = action["action"]
+
+        def sync_player():
+            if media:
+                media["seek_index"] = st.session_state[key]
+                media["seek_nonce"] += 1
+
+        st.number_input("Frame index thực tế (từ 0)", min_value=0, max_value=metadata["frame_count"] - 1,
+                        step=1, key=key, on_change=sync_player)
         navigation = st.columns(3)
         def move(delta):
             st.session_state[key] = min(max(st.session_state[key] + delta, 0), metadata["frame_count"] - 1)
+            sync_player()
         navigation[0].button("← Previous Frame", on_click=move, args=(-1,))
         navigation[1].button("Next Frame →", on_click=move, args=(1,))
         seek = navigation[2].number_input("Tua đến giây", min_value=0.0, max_value=float(metadata["duration"]), value=0.0, step=.1)
         if st.button("Định vị timestamp"):
-            st.session_state["seek_pending"] = (key, videos.index_at_time(metadata, seek))
+            index = videos.index_at_time(metadata, seek)
+            st.session_state["seek_pending"] = (key, index)
+            if media:
+                media["seek_index"] = index
+                media["seek_nonce"] += 1
             st.rerun()
-        image, point = videos.frame(video, int(st.session_state[key]))
+        frame_key = (review["id"], metadata["source_sha256"], int(st.session_state[key]))
+        frame = st.session_state.get("displayed_source_frame")
+        if frame is None or frame[0] != frame_key:
+            image, point = videos.frame(video, frame_key[2])
+            st.session_state["displayed_source_frame"] = (frame_key, image, point)
+        else:
+            _, image, point = frame
+        if accepted_mark:
+            st.session_state[review["id"] + accepted_mark] = point
         st.image(image, channels="BGR", width="stretch")
         st.caption(f"Frame {point['frame_index']} / {metadata['frame_count']-1} · {point['timestamp_sec']:.6f}s · FPS metadata {metadata['fps']:.4f} · Duration {metadata['duration']:.4f}s")
         if metadata["timestamp_provenance"] != "SOURCE_PTS":
@@ -319,9 +421,16 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
         if st.button("Add Event"):
             if not start or not end:
                 raise ValueError("Đánh dấu đủ hai frame onset/offset trước")
-            event = Annotation.create(choice, start, end).to_dict()
-            validate_events([event], metadata["duration"], uncertain=choice == "UNCERTAIN")
-            payload["uncertain_intervals" if choice == "UNCERTAIN" else "events"].append(event)
+            field = "uncertain_intervals" if choice == "UNCERTAIN" else "events"
+            try:
+                event = Annotation.create(choice, start, end).to_dict()
+                validate_events([*payload[field], event], metadata["duration"], uncertain=choice == "UNCERTAIN")
+                if event["source_sha256"] != metadata["source_sha256"]:
+                    raise ValueError("Nguồn của mốc đã thay đổi.")
+            except ValueError as error:
+                st.error(f"Không thêm interval. Kiểm tra onset < offset, thời lượng nguồn và interval trùng. {error}")
+                return
+            payload[field].append(event)
             st.session_state.pop(start_key, None)
             st.session_state.pop(end_key, None)
             st.rerun()
@@ -340,19 +449,29 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
         if st.session_state.get("edit_event") and st.button("Cập nhật interval"):
             if not start or not end:
                 raise ValueError("Đánh dấu đủ hai frame trước")
-            changed = Annotation.create(choice, start, end).to_dict()
-            validate_events([changed], metadata["duration"], uncertain=choice == "UNCERTAIN")
-            target = st.session_state.pop("edit_event")
-            changed["event_id"] = target
-            payload["events"] = [item for item in payload["events"] if item["event_id"] != target]
-            payload["uncertain_intervals"] = [item for item in payload["uncertain_intervals"] if item["event_id"] != target]
-            payload["uncertain_intervals" if choice == "UNCERTAIN" else "events"].append(changed)
+            target = st.session_state["edit_event"]
+            updated = {field: [item for item in payload[field] if item["event_id"] != target]
+                       for field in ("events", "uncertain_intervals")}
+            field = "uncertain_intervals" if choice == "UNCERTAIN" else "events"
+            try:
+                changed = Annotation.create(choice, start, end).to_dict()
+                changed["event_id"] = target
+                validate_events([*updated[field], changed], metadata["duration"], uncertain=choice == "UNCERTAIN")
+                if changed["source_sha256"] != metadata["source_sha256"]:
+                    raise ValueError("Nguồn của mốc đã thay đổi.")
+            except ValueError as error:
+                st.error(f"Không cập nhật interval. Kiểm tra onset < offset, thời lượng nguồn và interval trùng. {error}")
+                return
+            updated[field].append(changed)
+            payload.update(updated)
+            st.session_state.pop("edit_event", None)
             st.session_state.pop(start_key, None)
             st.session_state.pop(end_key, None)
             st.rerun()
         decisions = ["", "VERIFIED_NEGATIVE", "CONTAINS_FIRE", "CONTAINS_SMOKE", "UNCERTAIN"]
         if kind == "negative":
-            payload["decision"] = st.selectbox("Quyết định semantic", decisions, index=decisions.index(payload.get("decision", "")))
+            payload["decision"] = st.selectbox("Quyết định semantic", decisions, index=decisions.index(payload.get("decision", "")),
+                                               key="decision_" + review["id"])
             for field, title, choices in (
                 ("lighting_label", "Ánh sáng trong video", LIGHTING),
                 ("scene_context", "Tình huống gây nhiễu chính", SCENES),
@@ -379,15 +498,27 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
         if pending_marks:
             return
         if save_draft:
-            service.save(token, review["id"], editing_revision, payload)
+            try:
+                service.save(token, review["id"], editing_revision, payload)
+                receipt = next((row for row in repository.own_saved_drafts(token, kind)
+                                if row["id"] == review["id"] and row["revision"] == editing_revision + 1
+                                and row["saved_at"]), None)
+            except (sqlite3.Error, OSError, ValueError) as error:
+                st.error(f"Không xác nhận được lần lưu. Nội dung trên màn hình được giữ. {error}")
+                return
             # The repository read-back can already see a subsequent writer.
             st.session_state["editing_revision"] = editing_revision + 1
-            st.success("Đã lưu bền vững bản nháp")
+            st.session_state["saved_editor_payload"] = copy.deepcopy(payload)
+            st.session_state["save_receipt"] = {
+                "video_id": selected, "session_id": review["id"], "revision": receipt["revision"],
+                "saved_intervals": receipt["intervals"], "saved_at_utc": receipt["saved_at"],
+            } if receipt else None
             st.rerun()
         if submit_review:
             service.save(token, review["id"], editing_revision, payload, submit=True)
+            st.session_state["saved_editor_payload"] = copy.deepcopy(payload)
             st.rerun()
-        if st.button("Nạp bản CSV của chính tài khoản này thành draft"):
+        if st.button("Nạp bản CSV của chính tài khoản này thành draft", disabled=editor_dirty()):
             service.import_own_csv_draft(token, review["id"], editing_revision)
             st.session_state.pop("editing_review", None)
             st.rerun()
@@ -425,7 +556,6 @@ def adjudication_page(repository: ReviewRepository, videos: VideoService, token:
 
 def main() -> None:
     st.set_page_config(page_title="Ground Truth Review Studio", page_icon="◉", layout="wide", initial_sidebar_state="expanded")
-    st.markdown("""<style>.stApp{background:#0b121a;color:#dbe7ef}section[data-testid=stSidebar]{background:#111f2a}h1,h2,h3,p,label{color:inherit!important}input,textarea,[data-baseweb=select]>div{background:#182a35!important;color:#e5f1ee!important}div[data-testid=stMetric]{border:1px solid #26423d;border-radius:12px;padding:16px;background:#10231f}button[kind=primary]{background:#207a5b}header[data-testid=stHeader]{background:#0b121a}div[data-testid=stForm]{border-color:#284039}</style>""", unsafe_allow_html=True)
     st.caption("DACN / WEEK 4 / HUMAN ANNOTATION")
     st.title("Ground Truth Review Studio")
     st.caption("Nguồn gốc rõ ràng. Phiên review độc lập. Quyết định thuộc về con người.")
@@ -461,11 +591,16 @@ def main() -> None:
         if actor["role"] in {"adjudicator", "admin"}:
             pages += ["Export Report"]
         page = st.radio("Điều hướng", pages)
-        if st.button("Đăng xuất"):
+        if st.button("Đăng xuất", disabled=editor_dirty()):
             repository.logout(token)
             videos.close()
             st.session_state.clear()
             st.rerun()
+    last_page = st.session_state.get("active_editor_page")
+    if page != last_page and last_page in pages and editor_dirty():
+        st.warning("Hãy lưu bản nháp hoặc bỏ thay đổi trong phiên hiện tại trước khi chuyển trang hoặc đăng xuất.")
+        page = last_page
+    st.session_state["active_editor_page"] = page
     if page == "Overview":
         overview(repository)
     elif page == "BBox QA":

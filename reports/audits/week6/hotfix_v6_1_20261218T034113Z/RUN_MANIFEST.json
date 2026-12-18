@@ -1,0 +1,61 @@
+{
+  "baseline": "2d96ab620cf0a417c5ee8ae928328d849b44223a",
+  "branch": "week6/technical-closure-20261208",
+  "publication_commit": null,
+  "source_sha256": {
+    "ground_truth_studio/app.py": "fa8a811e63716e7c39914f95a28c892ee12af9947ca973f694ef7a99ea075cc5",
+    "ground_truth_studio/background_jobs.py": "e62578c1d8fba306f09610e7a4fc094e0206815516c74479ab83e8772d27be37",
+    "ground_truth_studio/player/index.html": "80fdc414b55a5a7f2ca1cf095b6f662cd7266fe56a3565cbee4f482900d531e9",
+    "ground_truth_studio/review_repository.py": "d5d90fa514d95dc96715742871d010b41ff13b31f9c817ec6d074a66d9c320e7",
+    "ground_truth_studio/video_service.py": "0e9d51cf052e41c4d0a4b0375d9e55d1a9031af59576508595d057d91b53e990",
+    "tests/test_gt_studio_v61.py": "49de4d4096705e232dcad4784d1276a5a79ea4d26559abaf1c290d47c010f540",
+    "tests/test_gt_studio_v61_browser.py": "d06245757a158c9e28921473e20d5ba20975f42c3c08398255cd9db1bad10d2f"
+  },
+  "evidence_sha256": {
+    "BROWSER_ACCEPTANCE_REPORT.md": "c219f9de885ab10bf86b8d4d48efd8c162ab653f052a58f9e144f8a34d36d87f",
+    "COMMAND_LOG.txt": "967c7ff9e97654af09101b526a2afd08c2203001091c2d680281f5808b091613",
+    "COMMIT_PROPOSAL.md": "1027cae696dff0891b91cd3922b8064b4500d2ffdbc48431c1b95261bb62c0de",
+    "DRAFT_ACCESS_STATUS.csv": "09e2d281e9d4e7b4fdb279c3a5d76a2f5f8c5992585502219d8eeecb37303cc8",
+    "DRAFT_RECOVERY_REPORT.md": "b247cf05867a56fd35ac9ba7b1418ae64c7965e835d7b93e9b59b01b750c4a90",
+    "FINAL_HANDOFF_RECEIPT.json": "8829fc3ea0ca9f5b58f2e7c8eeb9d41d5f46fa775736789d690681083a118900",
+    "fixture_dark_draft.png": "a00eee6e9b07a0d2ddf6064ba79c627eda822ceea2c779952d561ebbb81838c9",
+    "fixture_light_resume.png": "01ce0cffd5d8b3a8257ae20576500eab55f907709de4631818833c988277ea90",
+    "FULL_REGRESSION_REPORT.md": "a52867351b128ca6f7796c750ff7f704840e9a7e2bc8346b14c3204ad532b2cd",
+    "HOTFIX_V6_1_EXECUTIVE_REPORT.md": "ce905d08e0ddb051b1e1488ef40c2955df26197b867b582629434ff412e84aa7",
+    "PREFLIGHT_RECEIPT.json": "422291b0b1938c0cbae06991408e3a934eacfba4ad429ece3ec7bedb8cb9e84e",
+    "REVIEW_PRESERVATION_RECEIPT.json": "364f6ce157048a6a81b17190f4d9413e4bb87e8e33ba16b5c13a67a6a1b9082b",
+    "REVIEWER02_QUICKSTART_V6_1.md": "1b41eff68930b2102527dc272df36eeed47f739bf3aa4b119230732e7705230c",
+    "ROOT_CAUSE_ANALYSIS.md": "e6635fa8890c9158f847363f5baaaa3fa93d37f7e4a018213ec7ccddb57dc913",
+    "SCIENTIFIC_GATE_RECEIPT.json": "4995d56dfc1dc9b5b39da4f9b566187b46dfbd83f9d29b35155a4e1bb55305fc",
+    "TARGETED_REGRESSION.log": "3669d072f3bbb7dc96982eda552b6a8c792619aa75d6d954f9190bc064224fb4",
+    "TIMESTAMP_FIX_REPORT.md": "80bcfcde7f89421a442dc0add3bbdb2d2fdd6ae1dd34b8590a4fa5b84b301be9",
+    "UI_PERFORMANCE_REPORT.md": "efadf8055d9b236af0215043eaee359ceb50336fe61f142fa3315c555f729943"
+  },
+  "regression_exit_codes": {
+    "targeted": 0,
+    "full": 1,
+    "full_first_sandbox": 1,
+    "browser": 0,
+    "browser_runtime_sync": 0,
+    "browser_final_combined": 0
+  },
+  "scientific_gate": "BLOCKED",
+  "phase_3_eligible": false,
+  "runtime_sync_followup": {
+    "case": "tests/test_gt_studio_v61_browser.py::TestStudioBrowserV61::test_legacy_repository_prompts_restart_then_recovers_same_draft",
+    "exit_code": 0,
+    "production_database_sha256_before_and_after": {
+      "ground_truth_studio.sqlite3": "f00e718cc4d7ef0a252538ca5e99be46d13c4c22337d77419c891a0e1e775669",
+      "m0_error_reviews.sqlite3": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57"
+    }
+  },
+  "source_lf_sha256": {
+    "ground_truth_studio/app.py": "c2bc871a48845381a439c16fc68ce5a0d820ff24e72f6b69b6ae7a68f6b1d13f",
+    "ground_truth_studio/background_jobs.py": "216140f991d723d0f1c0ca39485af0cda9af0dddc5f9987ef640c99d6a68c411",
+    "ground_truth_studio/player/index.html": "ca1edacb1d651657b2b6f76245412cfd499266e42e5ef809b889b60cdbc82963",
+    "ground_truth_studio/review_repository.py": "e0a24e7557e3a4aacafb8384b334a0fd58d1e4a909986a495af9ac0e0a4535d6",
+    "ground_truth_studio/video_service.py": "8a801861df00db4e8293bddca2dfbb9541c7a919870a523f0d33b021aa9eaf0d",
+    "tests/test_gt_studio_v61.py": "49de4d4096705e232dcad4784d1276a5a79ea4d26559abaf1c290d47c010f540",
+    "tests/test_gt_studio_v61_browser.py": "d06245757a158c9e28921473e20d5ba20975f42c3c08398255cd9db1bad10d2f"
+  }
+}

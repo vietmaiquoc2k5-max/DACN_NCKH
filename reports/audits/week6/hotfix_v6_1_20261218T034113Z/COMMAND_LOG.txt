@@ -1,0 +1,20 @@
+git status --short --branch; git rev-parse HEAD; git log -6; git diff --cached --raw: preflight exit 0.
+SQLite read-only backup, integrity_check, production SQL and pin comparison: exit 0.
+.\.venv\Scripts\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_gt_studio_v61.py tests/test_gt_studio_ui.py tests/test_gt_studio_independent_rounds.py tests/test_gt_studio_video.py tests/test_gt_studio_annotations.py tests/test_gt_studio_negative_exposure.py tests/test_gt_studio_recovery.py
+Exit 0.
+.\.venv\Scripts\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -s --tb=short tests/test_gt_studio_v61_browser.py
+Playwright 1.66 and Edge executable selected by GT_STUDIO_BROWSER. Exit 0.
+.\.venv\Scripts\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests
+Exit 1.
+git diff --check: exit 0.
+First sandbox full run exit 1; full retry outside sandbox exit 1.
+.\.venv\Scripts\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_15_preserve_state_of_unchanged_cameras_and_disconnected_info
+Camera test rerun exit 0.
+Graphify CLI unavailable in this workspace; no generated graph changes.
+
+.\.venv\Scripts\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -s --tb=short tests/test_gt_studio_v61_browser.py::TestStudioBrowserV61::test_legacy_repository_prompts_restart_then_recovers_same_draft
+Initial Edge test exit 1 (textarea selector). Follow-up Edge exit 0; production SQLite hashes unchanged before and after.
+
+.\.venv\Scripts\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -s --tb=short tests/test_gt_studio_v61_browser.py::TestStudioBrowserV61::test_seek_mark_draft_restart_and_reviewer_isolation
+Final combined source Edge exit 0. Playwright 1.66 and local Microsoft Edge.
+Read-only integrity checks, owner draft query and exact row comparisons against the follow-up snapshot exit 0.

@@ -1,0 +1,119 @@
+{
+  "databases": {
+    "ground_truth_studio.sqlite3": {
+      "live_preflight_sha256": "c4bf2c22058bf7b6b5a7fd1e02f1efc43fa0e35c30d1b31d7627f151c872bac8",
+      "live_final_sha256": "f00e718cc4d7ef0a252538ca5e99be46d13c4c22337d77419c891a0e1e775669",
+      "live_sha_unchanged": false,
+      "final_snapshot_sha256": "f77c0ab9c6fa8bb76f696eefddb362c17e08907d50fdfef8a762dfe71e73a43e",
+      "integrity_check": "ok",
+      "tables": {
+        "review_sessions": {
+          "before": 38,
+          "after": 39,
+          "exactly_retained": 34
+        },
+        "submitted": {
+          "before": 21,
+          "after": 25,
+          "exactly_retained": 21
+        },
+        "review_heads": {
+          "before": 34,
+          "after": 34,
+          "exactly_retained": 33
+        },
+        "audit_log": {
+          "before": 202,
+          "after": 208,
+          "exactly_retained": 202
+        }
+      }
+    },
+    "m0_error_reviews.sqlite3": {
+      "live_preflight_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "live_final_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "live_sha_unchanged": true,
+      "final_snapshot_sha256": "d09f78a9e86637bc9f74e06cd8c14924ae3b8d5e730a1f205894dee50c4a78f0",
+      "integrity_check": "ok",
+      "tables": {
+        "revisions": {
+          "before": 64,
+          "after": 64,
+          "exactly_retained": 64
+        }
+      }
+    }
+  },
+  "method": "Exact SQL row sets from verified preflight and final online snapshots outside Git. No in-place database writes or migrations.",
+  "concurrent_production_activity": {
+    "source": "New production audit rows in the final snapshot. Development and test processes used separate fixtures.",
+    "new_session_changes": [
+      {
+        "video_id": "VN_NEG_47",
+        "after_status": "SUBMITTED",
+        "after_revision": 2,
+        "audit_action": "SUBMIT_REVIEW",
+        "audit_timestamp_utc": "2026-12-18T03:17:30.390683+00:00",
+        "actor_matches_owner": true,
+        "before_status": "DRAFT",
+        "before_revision": 1,
+        "payload_audit_hash_matches": true,
+        "source_sha_unchanged": true,
+        "intervals_unchanged": true
+      },
+      {
+        "video_id": "VN_NEG_43",
+        "after_status": "SUBMITTED",
+        "after_revision": 2,
+        "audit_action": "SUBMIT_REVIEW",
+        "audit_timestamp_utc": "2026-12-18T03:16:51.607899+00:00",
+        "actor_matches_owner": true,
+        "before_status": "DRAFT",
+        "before_revision": 1,
+        "payload_audit_hash_matches": true,
+        "source_sha_unchanged": true,
+        "intervals_unchanged": true
+      },
+      {
+        "video_id": "VN_NEG_46",
+        "after_status": "SUBMITTED",
+        "after_revision": 2,
+        "audit_action": "SUBMIT_REVIEW",
+        "audit_timestamp_utc": "2026-12-18T03:17:17.391888+00:00",
+        "actor_matches_owner": true,
+        "before_status": "DRAFT",
+        "before_revision": 1,
+        "payload_audit_hash_matches": true,
+        "source_sha_unchanged": true,
+        "intervals_unchanged": true
+      },
+      {
+        "video_id": "VN_NEG_50",
+        "after_status": "SUBMITTED",
+        "after_revision": 2,
+        "audit_action": "SUBMIT_REVIEW",
+        "audit_timestamp_utc": "2026-12-18T03:18:32.839254+00:00",
+        "actor_matches_owner": true,
+        "before_status": "DRAFT",
+        "before_revision": 1,
+        "payload_audit_hash_matches": true,
+        "source_sha_unchanged": true,
+        "intervals_unchanged": true
+      },
+      {
+        "video_id": "VN_NEG_46",
+        "after_status": "DRAFT",
+        "after_revision": 0,
+        "audit_action": "INDEPENDENT_REVIEW_ROUND_B",
+        "audit_timestamp_utc": "2026-12-18T03:17:59.035814+00:00",
+        "actor_matches_owner": true,
+        "before_status": "NO_NEW_ROUND",
+        "prior_submitted_retained": true
+      }
+    ],
+    "other_new_audit_actions": [
+      "LOGIN"
+    ],
+    "preflight_sessions_all_still_present": true
+  }
+}

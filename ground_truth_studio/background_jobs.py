@@ -20,3 +20,9 @@ class BackgroundJobs:
             if key not in self.futures:
                 self.futures[key] = self.executor.submit(operation)
             return self.futures[key]
+
+    def forget(self, key: tuple[Any, ...], future: Future) -> None:
+        """Allow explicit retry of a failed job without replacing a newer job."""
+        with self.lock:
+            if self.futures.get(key) is future and future.done():
+                self.futures.pop(key)

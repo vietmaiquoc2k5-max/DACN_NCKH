@@ -1,0 +1,18 @@
+{
+  "status": "BLOCKED",
+  "phase_3_eligible": false,
+  "phase_3_run": false,
+  "source_commit": "2d96ab620cf0a417c5ee8ae928328d849b44223a",
+  "source_path": "reports/audits/week6/post_v6_reviewer2_verification_20261218T030252Z/SCIENTIFIC_GATE_RECEIPT.json",
+  "source_sha256": "816835966ccb94fe942d3e1a3fcf3fcecf96cdc2d3b30c043e19fd50082c21d2",
+  "gate_rerun": false,
+  "summary_metrics": {
+    "positive_events_agreed": 0,
+    "positive_events_target": 5,
+    "negative_videos_verified": 0,
+    "negative_videos_target": 13,
+    "admissible_far_exposure_hours": 0.0,
+    "target_far_exposure_hours": 5.0,
+    "shortfall_exposure_hours": 5.0
+  }
+}
