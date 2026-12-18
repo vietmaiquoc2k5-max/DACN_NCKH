@@ -1,0 +1,51 @@
+requirement,status,evidence
+T01,VERIFIED,exact cross split fixture
+T02,VERIFIED,within vs cross split fixture
+T03,VERIFIED,file-pair multiplicity fixture
+T04,VERIFIED,compressed PNG raw vs pixels fixture
+T05,VERIFIED,pHash encoding candidate fixture
+T06,VERIFIED,candidate-only assertion
+T07,VERIFIED,label conflict fixture
+T08,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T09,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T10,VERIFIED,before/after fixture hashes
+T11,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T12,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T13,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T14,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T15,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T16,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T17,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T18,VERIFIED,read-only source mapping diagnostics
+T19,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T20,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T21,VERIFIED,preservation receipt V7 byte identity
+T22,VERIFIED,POS08 historical pin
+T23,VERIFIED,POS08 current pin
+T24,VERIFIED,distinct sessions preserved
+T25,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T26,VERIFIED,read-only DB byte identity
+T27,VERIFIED,checkpoint hash check
+T28,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T29,VERIFIED,M0 lineage report
+T30,VERIFIED,historical fingerprint not inferred
+T31,VERIFIED,distinct physical pins
+T32,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T33,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T34,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T35,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T36,VERIFIED,V7 blocked candidate test
+T37,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T38,VERIFIED,strict V7 EOF receipt same bytes
+T39,VERIFIED,fresh Gate
+T40,VERIFIED,existing V7 mandatory trust hold
+T41,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T42,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T43,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T44,VERIFIED,V7 deterministic candidate test
+T45,VERIFIED,V7 no-replace test
+T46,VERIFIED,current leakage plus Gate remains blocked
+T47,VERIFIED,fresh Gate/zero exposure
+T48,VERIFIED,Phase 3 prohibition verified in receipt
+T49,PARTIAL,No dedicated V8 fixture verification; retained fail-closed policy or human evidence pending
+T50,VERIFIED,isolated tests and production byte identity

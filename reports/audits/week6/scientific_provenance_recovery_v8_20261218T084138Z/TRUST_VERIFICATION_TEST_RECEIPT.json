@@ -1,0 +1,9 @@
+{
+  "production": "BLOCKED",
+  "prior_verified_fixture_scope": "V7 quarantine regression",
+  "current_full_regression": {
+    "exit_code": 1,
+    "summary": "5 failed, 1232 passed, 9 skipped, 1 warning, 83 subtests passed in 453.44s (0:07:33)"
+  },
+  "signed_policy_provisioned": false
+}

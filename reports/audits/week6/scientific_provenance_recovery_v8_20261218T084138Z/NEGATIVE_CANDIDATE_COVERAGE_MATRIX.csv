@@ -1,0 +1,8 @@
+target,approved_sources,status
+headlights/reflection/LED,0,SOURCE_ACQUISITION_REQUIRED
+sunrise/sunset,0,SOURCE_ACQUISITION_REQUIRED
+dust/haze/steam,0,SOURCE_ACQUISITION_REQUIRED
+cloud/fog/rain,0,SOURCE_ACQUISITION_REQUIRED
+camera artifacts,0,SOURCE_ACQUISITION_REQUIRED
+day/night,0,SOURCE_ACQUISITION_REQUIRED
+indoor/outdoor,0,SOURCE_ACQUISITION_REQUIRED

@@ -1,0 +1,15 @@
+{
+  "v7_candidate_sha256": "13bd41133c81cb430df1fbf993d8cba19a1d62c4a7435bf0493461794dace0be",
+  "v7_candidate_rows": 15,
+  "candidate_scope": "negative review snapshot plus V8 provenance diagnostic",
+  "candidate_manifest": "SCIENTIFIC_PROVENANCE_V8.candidate.json",
+  "candidate_manifest_sha256": "b6fdf29d5add1fcc44eb5504cadfec9e424260b4069a35fc0bbd8c407583695e",
+  "input_hashes": {
+    "runs/audits/week6/validation_gt_review_worksheet.csv": "470e6110d784e90bf7a9eb537e9fa9709bf52eb8a673d5ebbf0d27759f8b8c2c",
+    "data/ground_truth/events.jsonl": "8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3",
+    "runs/audits/week6/validation_negative_review_manifest.csv": "1a060fdc6beabfc86ebd36520d9c384ebb92b75a867f82ff0f1a7a6c41773979",
+    "datasets/vn_dataset/split_manifest.csv": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+    "runs/audits/week6/far_exposure_reconciliation.json": "34c4116f5960b8797d308e238a030a7318b38d2e1aa4e03dc6a2232d48db83a1"
+  },
+  "source_head": "33ae455cdd40bb250c60197660ef4820a9de541c"
+}

@@ -1,0 +1,38 @@
+{
+  "branch": "week6/technical-closure-20261208",
+  "head": "33ae455cdd40bb250c60197660ef4820a9de541c",
+  "remote_week6": "33ae455cdd40bb250c60197660ef4820a9de541c",
+  "remote_main": "cdb403f8a04036c33702c6ac0b8f73de0d707e0b",
+  "merge_base": "3f9ee7d8858c18059e56915224c8f3715382bdb3",
+  "main_week6_counts": "21\t102",
+  "preexisting_stage": [
+    ":000000 100644 00000000 308dc871 A\tDACN_NCKH.bundle",
+    ":000000 100644 00000000 7560fd78 A\tbranches.txt",
+    ":000000 100644 00000000 a8827d52 A\tcommits.txt"
+  ],
+  "backup": {
+    "ground_truth_studio.sqlite3": {
+      "live": "18c7cdc8662be6a382866403d6670cb90c161712ca04568ca6a4ea088865d16d",
+      "snapshot": "d4fa3807a29ada1c5e914509dcc0f8c1f66e72d83af3a2c7134bdddfcba67d42",
+      "counts": {
+        "review_sessions": 44,
+        "audit_log": 227,
+        "review_heads": 38,
+        "adjudications": 0
+      },
+      "user_version": 2,
+      "integrity": "ok"
+    },
+    "m0_error_reviews.sqlite3": {
+      "live": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "snapshot": "d09f78a9e86637bc9f74e06cd8c14924ae3b8d5e730a1f205894dee50c4a78f0",
+      "counts": {
+        "revisions": 64
+      },
+      "user_version": 0,
+      "integrity": "ok"
+    }
+  },
+  "dataset_config_sha256": "86cf24bac87b11f8250d33214fe19407d17ecd51e9663170ac269721ddcc6bb7",
+  "v7_manifest_sha256": "19779528ef466a8186528642dbe48ed0fd5f5eb3ac05fed331cccc53c3684d09"
+}

@@ -1,0 +1,11 @@
+id,status,evidence
+DFIRE,BLOCKED,Exact Train/Val overlap; supplier root not established
+VN,PARTIAL,No current exact split overlap among resolved sources; same-scene groups incomplete
+POS,BLOCKED,Five AVI locks retained; canonical approval and rights missing
+M0,BLOCKED,Bytes match; historical lineage missing
+NEG,BLOCKED,"No held-out Val additions, 18000 s deficit"
+EOF,PARTIAL,Same SHA receipts reused; VN_NEG_48 invalid
+AB,BLOCKED,No independent A/B eligibility
+TRUST,BLOCKED,Production approval missing
+GATE,BLOCKED,"Fresh official run BLOCKED, phase_3_eligible=false"
+QA,PARTIAL,Targeted exit 0; full exit 1

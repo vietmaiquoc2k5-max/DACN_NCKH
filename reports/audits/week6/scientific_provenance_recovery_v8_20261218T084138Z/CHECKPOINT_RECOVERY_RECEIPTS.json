@@ -1,0 +1,135 @@
+{
+  "candidate_sha256": "13bd41133c81cb430df1fbf993d8cba19a1d62c4a7435bf0493461794dace0be",
+  "candidate_count": 15,
+  "candidate_exit": 0,
+  "checkpoint": {
+    "vn_split_manifest_sha256": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+    "vn_video_counts": {
+      "train": 85,
+      "val": 29,
+      "test": 29
+    },
+    "vn_video_ids_cross_split": [],
+    "dfire_yaml_sha256": "86cf24bac87b11f8250d33214fe19407d17ecd51e9663170ac269721ddcc6bb7",
+    "m0": {
+      "expected": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+      "actual": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+      "path": "runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt",
+      "run_id": "yolov8n_seed42",
+      "training_source_commit": null,
+      "recorded_args_sha256": "b6ba46a20d06325a13e63ea958f7ea2bd1f40c0f71f8addf85a01bed2b1fbbc9",
+      "recorded_dataset_config_sha256": "86cf24bac87b11f8250d33214fe19407d17ecd51e9663170ac269721ddcc6bb7",
+      "approved_split_fingerprint": null,
+      "current_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6"
+    },
+    "strategy_c": {
+      "expected": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+      "actual": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+      "path": "runs/benchmarks/week5_domain_adaptation/final_gpu_handoff/checkpoints/strategy_c_best.pt",
+      "current_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df"
+    },
+    "current_m0_args_sha": "b6ba46a20d06325a13e63ea958f7ea2bd1f40c0f71f8addf85a01bed2b1fbbc9",
+    "current_config_sha": "86cf24bac87b11f8250d33214fe19407d17ecd51e9663170ac269721ddcc6bb7",
+    "current_m0_results_sha": "c8ef85aeea619aa35a586d8a22e44f0d87696b8e94fbfd0522dfc68999d46993"
+  },
+  "repo_run_inventory": [
+    {
+      "run": "yolo11n_seed123",
+      "architecture": "yolo11n.pt",
+      "seed": "123",
+      "config": {
+        "model": "yolo11n.pt",
+        "data": "data_dfire.yaml",
+        "epochs": "50",
+        "batch": "8",
+        "imgsz": "640",
+        "name": "yolo11n_seed123",
+        "pretrained": "true",
+        "optimizer": "auto",
+        "seed": "123"
+      },
+      "args_sha256": "f3f3b18ec0a6f807f087979668d5389ec7efa732dd9a91c9a094fd6817ea84d2",
+      "checkpoint_sha256": "f3381f9b42a550f5238826d912913b633a2d7c5a78efbead1b42c69c5f468c49",
+      "status": "TRAINING_LINEAGE_UNVERIFIED"
+    },
+    {
+      "run": "yolo11n_seed456",
+      "architecture": "yolo11n.pt",
+      "seed": "456",
+      "config": {
+        "model": "yolo11n.pt",
+        "data": "data_dfire.yaml",
+        "epochs": "50",
+        "batch": "8",
+        "imgsz": "640",
+        "name": "yolo11n_seed456",
+        "pretrained": "true",
+        "optimizer": "auto",
+        "seed": "456"
+      },
+      "args_sha256": "c7b080409d3c316eb69a7b62358049fe530466d7fbee5e4c4790fcb5aa2c6b62",
+      "checkpoint_sha256": "0b96d6fc7aaad682644c72a09b57b8f83bbc7cca274d54559487241f24e2413a",
+      "status": "TRAINING_LINEAGE_UNVERIFIED"
+    },
+    {
+      "run": "yolov8n_seed123",
+      "architecture": "yolov8n.pt",
+      "seed": "123",
+      "config": {
+        "model": "yolov8n.pt",
+        "data": "data_dfire.yaml",
+        "epochs": "50",
+        "batch": "8",
+        "imgsz": "640",
+        "name": "yolov8n_seed123",
+        "pretrained": "true",
+        "optimizer": "auto",
+        "seed": "123"
+      },
+      "args_sha256": "91bcb8d44304c64c6e3eaf2d35e95fe148bac34af8d0a6ee98ab7b1ad24e6f91",
+      "checkpoint_sha256": "620061ff1be61e550bb19430873b007efa2c863e4003cb3781b7b11003ca68cb",
+      "status": "TRAINING_LINEAGE_UNVERIFIED"
+    },
+    {
+      "run": "yolov8n_seed42",
+      "architecture": "yolov8n.pt",
+      "seed": "42",
+      "config": {
+        "model": "yolov8n.pt",
+        "data": "data_dfire.yaml",
+        "epochs": "50",
+        "batch": "8",
+        "imgsz": "640",
+        "name": "yolov8n_seed42",
+        "pretrained": "true",
+        "optimizer": "auto",
+        "seed": "42"
+      },
+      "args_sha256": "b6ba46a20d06325a13e63ea958f7ea2bd1f40c0f71f8addf85a01bed2b1fbbc9",
+      "checkpoint_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+      "status": "TRAINING_LINEAGE_UNVERIFIED"
+    },
+    {
+      "run": "yolov8n_seed456",
+      "architecture": "yolov8n.pt",
+      "seed": "456",
+      "config": {
+        "model": "yolov8n.pt",
+        "data": "data_dfire.yaml",
+        "epochs": "50",
+        "batch": "8",
+        "imgsz": "640",
+        "name": "yolov8n_seed456",
+        "pretrained": "true",
+        "optimizer": "auto",
+        "seed": "456"
+      },
+      "args_sha256": "bef795391ccc19f5a42b3ac4b7dba95bec2d6efc817a255732a640a4a34e5b51",
+      "checkpoint_sha256": "4b01af752a09f96404c07a147824a34a965820f0ebe202d4513042059ba18208",
+      "status": "TRAINING_LINEAGE_UNVERIFIED"
+    }
+  ],
+  "proposal_docx_sha256": "768a0d0b6ecd6a4e86fe077296e178303555e226fb80e0e566ab35682b995951",
+  "proposal_word_xml_sha256": "994c72f86d980894864c2f80fa4a5e8a4090c111f7052713f6e92f797f562ac3",
+  "windows_symlink": "BLOCKED_ENVIRONMENT WinError 1314"
+}

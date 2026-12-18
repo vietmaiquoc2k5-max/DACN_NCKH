@@ -1,0 +1,19 @@
+{
+  "m0": {
+    "expected": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+    "actual": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+    "path": "runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt",
+    "run_id": "yolov8n_seed42",
+    "training_source_commit": null,
+    "recorded_args_sha256": "b6ba46a20d06325a13e63ea958f7ea2bd1f40c0f71f8addf85a01bed2b1fbbc9",
+    "recorded_dataset_config_sha256": "86cf24bac87b11f8250d33214fe19407d17ecd51e9663170ac269721ddcc6bb7",
+    "approved_split_fingerprint": null,
+    "current_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6"
+  },
+  "strategy_c": {
+    "expected": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+    "actual": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+    "path": "runs/benchmarks/week5_domain_adaptation/final_gpu_handoff/checkpoints/strategy_c_best.pt",
+    "current_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df"
+  }
+}

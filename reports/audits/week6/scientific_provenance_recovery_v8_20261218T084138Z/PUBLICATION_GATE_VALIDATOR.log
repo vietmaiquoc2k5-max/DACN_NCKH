@@ -1,0 +1,5 @@
+.\.venv\Scripts\python.exe -B -m scripts.validate_week6_gate --gt-worksheet runs/audits/week6/validation_gt_review_worksheet.csv --events-jsonl data/ground_truth/events.jsonl --neg-manifest runs/audits/week6/validation_negative_review_manifest.csv --split-manifest datasets/vn_dataset/split_manifest.csv --far-recon runs/audits/week6/far_exposure_reconciliation.json --output-dir <private-temp>/publication-gate
+2026-12-18 15:45:32,633 [INFO] validation_gate_auditor: Running full Validation Gate certification...
+2026-12-18 15:45:34,448 [INFO] validation_gate_auditor: Validation Gate evaluation completed. Verdict: BLOCKED (Phase 3 Eligible: False). Saved to <private-temp>/publication-gate
+Validation Gate status: BLOCKED
+Process exit code 0.

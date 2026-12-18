@@ -1,0 +1,149 @@
+{
+  "run_id": "scientific_provenance_recovery_v8_20261218T084138Z",
+  "generated_utc": "2026-12-18T08:41:45.912370+00:00",
+  "branch": "week6/technical-closure-20261208",
+  "source_head": "33ae455cdd40bb250c60197660ef4820a9de541c",
+  "previous_publication_commit": "33ae455cdd40bb250c60197660ef4820a9de541c",
+  "python": "3.10.11",
+  "dependency_versions": {
+    "numpy": "2.2.6",
+    "opencv-python": "5.0.0.93",
+    "pytest": "9.2.0"
+  },
+  "tool_versions": {
+    "ffmpeg": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+  },
+  "source_sha256": {
+    "scripts/week6/audit_v8_dataset_integrity.py": "e24f62c178699c612a49cccd0a3ad08f5442e319ca9efc300851671ac1ef6a1a",
+    "tests/test_week6_v8_dataset_integrity.py": "bf671a7e842f1ee669e9bb28cdf19b2b1fc44290952f0762e6db38fcf3eb9280"
+  },
+  "artifacts": {
+    "AB_EVIDENCE_RECOVERY_DELTA.md": "3c8f0bc351dc64d7f62a53297a4ab0d3431ec83078dcf9968c31603ef6ad9b4b",
+    "ADJUDICATION_READINESS_DELTA.md": "03f6afcee1ae4da4f5a4ebba6d9f25d89c5da9a688fa368df794d14a5690f2bc",
+    "BASELINE_RECONCILIATION_REPORT.md": "d30f6c116060d5f211de6b6f2ac36acc21b06bead580bea31ad589cc1cc2aa67",
+    "BLOCKER_REGISTER.csv": "998f1addb74366276df145a71981442a5952aa221c470e276cf55b8ce49e2595",
+    "CANDIDATE_MANIFEST_RECEIPT.json": "087065549743856c7d8397c902d8a621260353a6f0b780d06ddfce440efe64c1",
+    "CHECKPOINT_LINEAGE_MATRIX.csv": "609d3ec98334ccae2b2c244c97efdb6c398d9db679252c3fad9094956bcb73bb",
+    "CHECKPOINT_PRESERVATION_RECEIPT.json": "89d70742384bb65dccda4477504ea76ff0ad4f984ddfbcb218154f4ecc3331f8",
+    "CHECKPOINT_RECOVERY_RECEIPTS.json": "839feeff819efbe8638f903f20727270c1f2bda2e073dae1ecdd6911ce15ed65",
+    "COHORT_AMENDMENT_V8.candidate.json": "c1474108f99b2d5540458ef80c9e4bb18cfbd2f66168d42b2ab2d3314b78e93f",
+    "COMMAND_LOG.txt": "343b1307862ed0e1f3059c00c8a15eccb7039371462c717aca826ca5e069d886",
+    "COMMIT_PROPOSAL.md": "82b8340f6b2e76d89e2272525f76f9eba18205097f23497de51f40ac3ecf25ce",
+    "DATASET_CHANGE_APPROVAL_REQUIRED.md": "d695917de5d0bbdd8101da2b9b149544b682be78cbaadf37b0571ffb1fd8e3c3",
+    "DATASET_CHANGE_IMPACT_REPORT.md": "743d989072e9c70a93b661b252798c790e58fa4f669961f365f9243d98e92521",
+    "DATASET_PRESERVATION_RECEIPT.json": "f077dd2bd4c6b235dbf96072be14d7f83c2f11127d00bd792f6ab718ddcd388e",
+    "DFIRE_CORRECTION_OPTIONS.md": "a2ebc5be9b6285cbe8ca92300add8a7a1938145850e7bf00ccef257610e4aabc",
+    "DFIRE_CROSS_SPLIT_OVERLAP.csv": "ab101c11d23bf6a35643ffd56f974ef9ee28d16b17b64f3384cd11b1c109126c",
+    "DFIRE_EXACT_LEAKAGE_REPORT.md": "ac3f1b95e1b1d4969452e882a1dec8592f4ea94b7eff10b8a597842f101ee6ec",
+    "DFIRE_LABEL_CONFLICTS.csv": "674ce762859aa493fd9702fcf5aeab67a3532ac76e62d923f825909d9ce21144",
+    "DFIRE_LOCAL_INVENTORY_RECEIPT.json": "4d6af04fa5f9a774c5c2485af60b05a72b070e7889f976ed80883fc7c6067ba0",
+    "DFIRE_NEAR_DUPLICATE_REVIEW_QUEUE.csv": "9b524f10cfdedbb909220c47ba85866193812b228858419a10fb75ec7b924036",
+    "DFIRE_PHYSICAL_ISOLATION_REPORT.md": "c243f3a6dec3e9ead435d86b9a123a6d030b231903743c3a676afcdc46d2e716",
+    "DFIRE_SOURCE_GROUPS.csv": "6fcf5dc45a2ec779e384a2e45eb44b307b46c1f80cf10d92f4336ecacc955a76",
+    "DFIRE_SUPPLIER_LINEAGE_REPORT.md": "a8681331601caf22226f3fb3641c83e45eb767a9baa340a2cd109d4bd0721991",
+    "EOF_RECOVERY_REPORT.md": "09c38c66066efa119f6a81eb17e23b4c4016d2d4031d6445de048ca5ead52ccf",
+    "EXPERIMENT_DATASET_DEPENDENCY_GRAPH.md": "c32d6f39b9f1aac8b3360c89ccfaecc2725c8b1cdfa1ff8f7e9e92bab429e100",
+    "EXPERIMENT_LEAKAGE_IMPACT_MATRIX.csv": "066e45aabd2a01262bb0810c6669af6d0cd3fe49d6ccb95219409e3378206f49",
+    "EXPOSURE_SHORTFALL_REPORT.md": "ee6f6a9a6829f7887b0b4a806b14b85facb1ebc935a6a582d0c9bd1860b985c3",
+    "FULL_REGRESSION_REPORT.md": "a0e11fddbe6f60e0d0faa4eceb766e289b0cfaba9052a3dcc5b5eccc33ee5a33",
+    "GATE_PROVENANCE_INTEGRATION_REPORT.md": "d66b4d61bf6df8e8589ffeff2345ac609567e6143a1873d0b3ddd9402dd3f3a7",
+    "GATE_VALIDATOR.log": "deee4d8f26b9727917dbc61bced54bf3381951227e713758e52191ed9409b2b7",
+    "HELD_OUT_VALIDATION_CANDIDATE_REGISTRY.csv": "92b89c8719a1023282adaf2fc33f7020f6555dd825bc48f17d06b4bab8067e3e",
+    "HUMAN_ACTION_QUEUE.csv": "20d4e978dd755753a0b5eebdcbb7cee009839d478c46e36526729db18fa9e14b",
+    "HUMAN_ACTION_REQUIRED.md": "cc35782a8fc192ac18591fa8c5093872e91df3979f275475131036f506d12788",
+    "M0_TRAINING_PROVENANCE_REPORT.md": "7f20f7e9cff31698a8a218a4d6ed6d91a90536c5c1d2dd3f2731ec68132f8c6f",
+    "MANIFEST_PUBLICATION_STATUS.json": "7a763a9ddf39b6a525e0f4de4f36720b1aa643266da331ab11238e9e2b12f6ff",
+    "MT1_MT5_STATUS.md": "ed29e259c62e0f221e1e1aa2a69f6deff1105a4c0d389ebeb0627c9fa3b0c0e1",
+    "NEGATIVE_CANDIDATE_COVERAGE_MATRIX.csv": "560b77146427ae3f4d5db476a58090ff25b009f8cc15f942898fa63b18bb4768",
+    "NEGATIVE_EXPOSURE_LEDGER.csv": "2dda082239f5b1182e46d0a47f3011b4520afdab1d4457fcea5bb4c4c2b9af9e",
+    "NEGATIVE_REVIEW_WORKLOAD_ESTIMATE.md": "b444b76ab29ebe7e74cec93550abd3a2ef432ed1f85f541bfce5b1d2df7f60e5",
+    "NEGATIVE_SOURCE_ACQUISITION_PLAN.md": "a74605b0b8957b86b5874b2576e31f99b3d477dd417ba825837750af182d5fb0",
+    "NEGATIVE_SOURCE_RIGHTS_CHECKLIST.md": "088303e37f5da022efb228822dc4ebea5a12dfe496e1803b26258c3c7e114cfb",
+    "POS08_REVISION_RECOVERY_REPORT.md": "76b3b341c2f6d3d914665ace023a751f2058ad89f6fc64c5eec2e730d61601f2",
+    "POSITIVE_AVI_MP4_MAPPING_REPORT.md": "93c2d6bbe9e53bf3d207ed038936a1992ed63de2bb80e2cbda2c043a7e4af060",
+    "POSITIVE_CANONICAL_SOURCE_MATRIX.csv": "dbb5992ac3c50ecbae0d452656436a606a3c54e602460cba89c1f9589e90dbc7",
+    "POSITIVE_CONTENT_SCREEN_RECEIPT.json": "4831cc770dfeff04ef1b557267121ce31b34121475ebaac861494b0b9106ddde",
+    "POSITIVE_REVIEW_BLIND_QUEUE.csv": "8f2cc7407c2a22c3d1ccec0f2c259492f9ff48995a2fc45bbd4deaa824e96f2e",
+    "POSITIVE_SOURCE_DECISION_REQUIRED.md": "d5346fe6bc5e479e4f2d7049c22216be35d5be2b8a80111d0abf701f57de194c",
+    "POSITIVE_SOURCE_RIGHTS_LEDGER.csv": "8a7eb5bc600d9277b7b9aaf18bdecce99ac33d1a365d7ba93daf32588609783d",
+    "POSITIVE_SUBMISSION_PRESERVATION.csv": "33e032a69a1ddd1672bd17c0864fbe41627b6d70b4e10d2cd66ae163ae84d2a2",
+    "PREFLIGHT_RECEIPT.json": "a6bbec97b20799ca06d8435fa77b49842986435346b4d61d1bd356df315ce454",
+    "PRODUCTION_TRUST_ROOT_READINESS.md": "a67709cb78ae9179fc1856cf22f6d1cd79eeab147c306f1027590b08fa78cbfb",
+    "PROJECT_OWNER_APPROVAL_CHECKLIST.md": "41bc1072c3283e21af97edb7ba24c48fbe53e4f7d386609ee7381affc14ffd77",
+    "PROJECT_OWNER_QUICKSTART_V8.md": "c54441eb5fdfc289a557556571aecbb1ed1c56b061cfd2ed1d93f5bfe50cd330",
+    "PROPOSED_RETRAINING_PLAN.md": "29b1fe7c9d1b203d684806b31571b74114b57639460fc79f602cc3539db7665a",
+    "PROPOSED_SPLIT_MANIFEST.candidate.json": "9b7456073da5ccf80db5af296672b332145d84450637710835ffcfcb66c73fdb",
+    "PUBLICATION_GATE_RECEIPT.json": "7c98ebe41fcac8bb467f6381e8915867ec3b9d4ad821476ed3a9b19f8036ec4e",
+    "PUBLICATION_GATE_VALIDATOR.log": "ace2f37c2939ef3ab3b321e7ba6bc6ac0861be6e0a72a42402b4e59148cf2b65",
+    "PUBLICATION_VERIFICATION_RECEIPT.json": "3678269b2177fac83c61a67fcddbd189cf125e1298f4069a1e04a424630a3649",
+    "REQUIREMENT_TRACEABILITY_MATRIX.csv": "324c1008197e4d62eeca0970437573bf6b737b13e7d19596495bcb06d868772a",
+    "RETRAINING_DECISION_REQUIRED.md": "10a3ee8b05745c8cc1efa6d8041b9e9b391d1ae3b54c076ab05cb584c2c32bd6",
+    "REVIEW_PRESERVATION_RECEIPT.json": "7dff40f2a7d6f74bd9a84bb39edcd1591595b645f3320d4de85a83dee585a8c0",
+    "REVIEWER_INDEPENDENCE_STATUS.csv": "2d2535b0c31490f64dfb8a85ea79fe3a00aa68f75bb325a552a9c7b4f5e2fd7a",
+    "REVIEWER_QUICKSTART_V8.md": "c0ec40d95fcde2cd904e8b089703e1d74049f9efaa17316b8341e59570d685e2",
+    "SCIENTIFIC_GATE_RECEIPT.json": "627f46d3b4bf6b9f4634cb7652f6399a76ccd998a467ad345ba706d748dc7a77",
+    "SCIENTIFIC_PROVENANCE_V8.candidate.json": "b6fdf29d5add1fcc44eb5504cadfec9e424260b4069a35fc0bbd8c407583695e",
+    "TARGETED_REGRESSION.log": "77072e74a516f893b7cb4c70d34ae4db3e29182627003ec69dc476fc1fe7db42",
+    "TEST_EVIDENCE_MANIFEST.json": "138a7e40633016039d8b6750914c4ea520a85d57ee85f5b835598e8653c08938",
+    "TRUST_OPERATOR_QUICKSTART_V8.md": "fb4a8a6ea3e8d832b6624d4069c970fa002cbbffab7e32fc3401bf39fcf77ccd",
+    "TRUST_PROVISIONING_APPROVAL_REQUIRED.md": "1c58931933952e35bcca37b4988128a8f5c231c2d020ac0aaacaf39df9883d26",
+    "TRUST_VERIFICATION_TEST_RECEIPT.json": "94e90450b8ea0a5cef5871d94ccc56dfec77dfd449d027cd3b02f4d38c347dd2",
+    "V8_EXECUTIVE_REPORT.md": "90df773118dc37281f5ad2612614c4eceb0d580ee7d551ad78c343da784f4b5c",
+    "VN_PHYSICAL_SPLIT_RECEIPT.json": "b7152e37618b5d8088a22de296ebc5fc20d1d2227d3b7714acaf701c34b4fd58",
+    "VN_PHYSICAL_SPLIT_REPORT.md": "3a40db97ad3712795e4961119d1158d296fcc32e4b37e3a7d2b398d2d572103d",
+    "WEEK6_ACCEPTANCE_MATRIX.csv": "ae969c40cf72ed2a5e0b7d5b139978fd05c9797b0d2261bc466f67983a9f486c"
+  },
+  "local_inventory": {
+    "DFIRE_CROSS_SPLIT_OVERLAP.csv": {
+      "sha256": "ab101c11d23bf6a35643ffd56f974ef9ee28d16b17b64f3384cd11b1c109126c",
+      "bytes": 121
+    },
+    "DFIRE_EXACT_DUPLICATE_GROUPS.csv": {
+      "sha256": "89ba0d18e2796454ad2b672e95edf78dbb06b2990d8a9a6d680251b0da818ac4",
+      "bytes": 337585
+    },
+    "DFIRE_LABEL_CONFLICTS.csv": {
+      "sha256": "674ce762859aa493fd9702fcf5aeab67a3532ac76e62d923f825909d9ce21144",
+      "bytes": 88
+    },
+    "DFIRE_NEAR_DUPLICATE_CANDIDATES.csv": {
+      "sha256": "6fd03f8ca5431caeccdbb7c8ed472c84706cc89812f2b5a0f79ab34e7ebb1e39",
+      "bytes": 7915284
+    },
+    "DFIRE_PHYSICAL_INVENTORY.csv": {
+      "sha256": "5d99e575f11237de1b46c9d015a43c5c8f901cfa3d0814f3651785336d55a292",
+      "bytes": 10207614
+    },
+    "inventory_receipt.json": {
+      "sha256": "d07fdf70f93c0464001a5cf40b067e37773942fdfc27183a8bc39e20b72f96bc",
+      "bytes": 1631
+    }
+  },
+  "input_hashes": {
+    "runs/audits/week6/validation_gt_review_worksheet.csv": "470e6110d784e90bf7a9eb537e9fa9709bf52eb8a673d5ebbf0d27759f8b8c2c",
+    "data/ground_truth/events.jsonl": "8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3",
+    "runs/audits/week6/validation_negative_review_manifest.csv": "1a060fdc6beabfc86ebd36520d9c384ebb92b75a867f82ff0f1a7a6c41773979",
+    "datasets/vn_dataset/split_manifest.csv": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+    "runs/audits/week6/far_exposure_reconciliation.json": "34c4116f5960b8797d308e238a030a7318b38d2e1aa4e03dc6a2232d48db83a1"
+  },
+  "dataset_roots": [
+    "datasets/dfire",
+    "datasets/vn_dataset"
+  ],
+  "dataset_fingerprint_sha256": "71c1a1082653b2df58648eef30a4f2bb8f0b47a3b310b2b729c833a99c532f96",
+  "supplier_reference": "https://github.com/gaia-solutions-on-demand/DFireDataset#-download-links",
+  "gate_status": "BLOCKED",
+  "phase_3_eligible": false,
+  "required_approvals": "PROJECT_OWNER_APPROVAL_CHECKLIST.md",
+  "commands": "COMMAND_LOG.txt",
+  "publication": {
+    "audited_parent": "33ae455cdd40bb250c60197660ef4820a9de541c",
+    "scope": "This report directory and the two existing V8 source/test files only.",
+    "final_verification": "PUBLICATION_VERIFICATION_RECEIPT.json",
+    "gate_receipt": "PUBLICATION_GATE_RECEIPT.json",
+    "gate_log": "PUBLICATION_GATE_VALIDATOR.log",
+    "checksum_representation": "SHA-256 of committed UTF-8 bytes after Git text normalization. This manifest is the checksum index and does not hash itself.",
+    "test_provenance": "Same two source/test SHA-256 and same audited Git parent as the recorded run. Evidence-only publication edits. Full regression remains failed."
+  }
+}

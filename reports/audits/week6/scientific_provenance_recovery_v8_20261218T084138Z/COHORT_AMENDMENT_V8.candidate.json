@@ -1,0 +1,9 @@
+{
+  "official": false,
+  "status": "BLOCKED",
+  "candidate_status": "SOURCE_ACQUISITION_REQUIRED",
+  "proposed_additions": [],
+  "current_scientific_seconds": 0,
+  "deficit_seconds": 18000,
+  "excluded_current_train_or_test_sources": 48
+}

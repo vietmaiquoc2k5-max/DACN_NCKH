@@ -1,0 +1,12 @@
+{
+  "dfire_image_and_annotation_rehash_rows": 24074,
+  "dfire_all_match": true,
+  "dfire_same_name_train_val_groups": 2547,
+  "vn_replay_train_list_sha256": "077293e4928a96fd8fe89e1b665fd804e203e6ff8539e891655c4e89956fc111",
+  "replay_entries": 5312,
+  "replay_paths_resolved_to_dfire": 3444,
+  "replay_dfire_sources_current_val_or_test_hash_matches": 501,
+  "replay_explicit_vn_val_or_test_paths": 0,
+  "vn_unlisted_physical_images": 0,
+  "vn_sources_rehashed": 142
+}

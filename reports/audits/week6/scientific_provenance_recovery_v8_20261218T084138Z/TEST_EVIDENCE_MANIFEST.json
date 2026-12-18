@@ -1,0 +1,12 @@
+{
+  "targeted": {
+    "exit_code": 0,
+    "summary": "37 passed in 35.52s"
+  },
+  "full": {
+    "exit_code": 1,
+    "summary": "5 failed, 1232 passed, 9 skipped, 1 warning, 83 subtests passed in 453.44s (0:07:33)"
+  },
+  "windows_symlink": "BLOCKED_ENVIRONMENT WinError 1314",
+  "browser": "NOT_RUN; no browser-visible behavior changed"
+}

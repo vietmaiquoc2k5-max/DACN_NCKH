@@ -1,0 +1,14 @@
+{
+  "official": false,
+  "status": "BLOCKED",
+  "dataset_fingerprint_sha256": "71c1a1082653b2df58648eef30a4f2bb8f0b47a3b310b2b729c833a99c532f96",
+  "proposed_strategy": "B_PENDING_APPROVAL",
+  "membership_changes": [],
+  "test_preserved": true,
+  "required": [
+    "source group review",
+    "supplier archive identification",
+    "source rights",
+    "owner approval"
+  ]
+}

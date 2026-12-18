@@ -1,0 +1,4 @@
+split_a,split_b,hash_groups,files_a,files_b,file_pairs
+train,val,2547,2547,2547,2547
+train,test,0,0,0,0
+val,test,0,0,0,0

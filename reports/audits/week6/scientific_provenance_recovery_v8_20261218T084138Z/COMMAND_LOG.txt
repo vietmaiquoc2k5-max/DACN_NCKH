@@ -1,0 +1,12 @@
+git status --short --branch; git log -3; git merge-base HEAD origin/main; git rev-list --left-right --count origin/main...HEAD; git ls-remote origin refs/heads/week6/technical-closure-20261208 refs/heads/main :: exit 0
+SQLite Backup API read-only immutable + query_only sources, integrity_check and pre/post SHA :: exit 0
+python -B -m scripts.week6.audit_v8_dataset_integrity --dataset datasets/dfire --output <private-temp>/dfire :: exit 0
+FFprobe evidence pinned by V7 source receipts; fresh OpenCV positional/sequential content screening, source/frame SHA and replay path overlap, D-Fire image and label rehash :: exit 0
+V7 candidate CLI with read-only snapshot pin and V7 cohort SHA, additional VN_NEG_01 and VN_NEG_21, output <private-temp>/v8-v7-gate.candidate.json :: exit 0
+.venv/Scripts/python.exe -B -m scripts.validate_week6_gate --gt-worksheet runs/audits/week6/validation_gt_review_worksheet.csv --events-jsonl data/ground_truth/events.jsonl --neg-manifest runs/audits/week6/validation_negative_review_manifest.csv --split-manifest datasets/vn_dataset/split_manifest.csv --far-recon runs/audits/week6/far_exposure_reconciliation.json --output-dir <private-temp>/gate :: exit 0 (scientific verdict BLOCKED)
+python -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_week6_v8_dataset_integrity.py tests/test_week6_v7_candidate.py tests/test_gt_studio_independent_rounds.py tests/test_week6_gate_fail_closed.py :: exit 0
+python -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests :: exit 1
+
+Publication: git ls-remote origin refs/heads/week6/technical-closure-20261208 :: exit 0, audited source SHA matched.
+Publication: independently recount raw/pixel groups from the pinned physical inventory; verify local inventory SHA, production DB/checkpoint/source hashes, and five Gate input SHA :: exit 0.
+Publication: .\.venv\Scripts\python.exe -B -m scripts.validate_week6_gate --gt-worksheet runs/audits/week6/validation_gt_review_worksheet.csv --events-jsonl data/ground_truth/events.jsonl --neg-manifest runs/audits/week6/validation_negative_review_manifest.csv --split-manifest datasets/vn_dataset/split_manifest.csv --far-recon runs/audits/week6/far_exposure_reconciliation.json --output-dir <private-temp>/publication-gate :: exit 0, scientific verdict BLOCKED.

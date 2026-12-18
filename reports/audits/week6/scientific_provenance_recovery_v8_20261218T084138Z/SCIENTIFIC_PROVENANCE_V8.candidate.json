@@ -1,0 +1,20 @@
+{
+  "official": false,
+  "status": "BLOCKED",
+  "phase_3_eligible": false,
+  "dataset_fingerprint_sha256": "71c1a1082653b2df58648eef30a4f2bb8f0b47a3b310b2b729c833a99c532f96",
+  "source_commit": "33ae455cdd40bb250c60197660ef4820a9de541c",
+  "policy_version": "firewatch-v8-provenance-audit-v1",
+  "negative_review_candidate_sha256": "13bd41133c81cb430df1fbf993d8cba19a1d62c4a7435bf0493461794dace0be",
+  "canonical_source_approved": false,
+  "eligible_seconds": 0,
+  "far_per_hour": null,
+  "reasons": [
+    "EXACT_TRAIN_VAL_OVERLAP",
+    "CANONICAL_SOURCE_APPROVAL_MISSING",
+    "M0_LINEAGE_UNKNOWN",
+    "TRUST_NOT_APPROVED",
+    "PHYSICAL_SOURCE_GROUP_ISOLATION_NOT_PROVEN",
+    "EXPOSURE_SHORTFALL"
+  ]
+}

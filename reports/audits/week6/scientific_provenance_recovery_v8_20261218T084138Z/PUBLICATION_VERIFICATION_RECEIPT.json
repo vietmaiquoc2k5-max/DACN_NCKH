@@ -1,0 +1,43 @@
+{
+  "method": "Recomputed split intersections from the saved full physical inventory, validated checksums, and rehashed live SQLite main files, checkpoint and positive source bytes. No SQLite connection or mutation in this publication check.",
+  "split_counts": {
+    "train": 17221,
+    "val": 4700,
+    "test": 2153
+  },
+  "raw_sha256_intersections": {
+    "train_val": 2547,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "decoded_pixel_intersections": {
+    "train_val": 2547,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "cross_split_device_inode_aliases": 0,
+  "phash_candidates": 93537,
+  "root_cause": "NOT_ESTABLISHED",
+  "live_review_db_sha256": {
+    "ground_truth_studio.sqlite3": "18c7cdc8662be6a382866403d6670cb90c161712ca04568ca6a4ea088865d16d",
+    "m0_error_reviews.sqlite3": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57"
+  },
+  "checkpoint_hashes": {
+    "m0": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+    "strategy_c": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df"
+  },
+  "positive_sources_rehashed": 8,
+  "positive_submissions_preserved": 5,
+  "gate_input_hashes": {
+    "runs/audits/week6/validation_gt_review_worksheet.csv": "470e6110d784e90bf7a9eb537e9fa9709bf52eb8a673d5ebbf0d27759f8b8c2c",
+    "data/ground_truth/events.jsonl": "8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3",
+    "runs/audits/week6/validation_negative_review_manifest.csv": "1a060fdc6beabfc86ebd36520d9c384ebb92b75a867f82ff0f1a7a6c41773979",
+    "datasets/vn_dataset/split_manifest.csv": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+    "runs/audits/week6/far_exposure_reconciliation.json": "34c4116f5960b8797d308e238a030a7318b38d2e1aa4e03dc6a2232d48db83a1"
+  },
+  "validator_exit_code": 0,
+  "gate_verdict": "BLOCKED",
+  "phase_3_eligible": false,
+  "negative_shortfall_sec": 18000,
+  "limits": "The full dataset inventory was reconciled from the checksum-bound V8 run. No dataset traversal, training, decoder workstream or full test suite was repeated. The tested source hashes equal the publication source hashes. Five Windows failures remain visible."
+}

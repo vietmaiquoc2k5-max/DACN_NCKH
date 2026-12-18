@@ -1,0 +1,111 @@
+{
+  "local_location": "<V8 OS temporary directory>/dfire",
+  "files": {
+    "DFIRE_CROSS_SPLIT_OVERLAP.csv": {
+      "sha256": "ab101c11d23bf6a35643ffd56f974ef9ee28d16b17b64f3384cd11b1c109126c",
+      "bytes": 121
+    },
+    "DFIRE_EXACT_DUPLICATE_GROUPS.csv": {
+      "sha256": "89ba0d18e2796454ad2b672e95edf78dbb06b2990d8a9a6d680251b0da818ac4",
+      "bytes": 337585
+    },
+    "DFIRE_LABEL_CONFLICTS.csv": {
+      "sha256": "674ce762859aa493fd9702fcf5aeab67a3532ac76e62d923f825909d9ce21144",
+      "bytes": 88
+    },
+    "DFIRE_NEAR_DUPLICATE_CANDIDATES.csv": {
+      "sha256": "6fd03f8ca5431caeccdbb7c8ed472c84706cc89812f2b5a0f79ab34e7ebb1e39",
+      "bytes": 7915284
+    },
+    "DFIRE_PHYSICAL_INVENTORY.csv": {
+      "sha256": "5d99e575f11237de1b46c9d015a43c5c8f901cfa3d0814f3651785336d55a292",
+      "bytes": 10207614
+    },
+    "inventory_receipt.json": {
+      "sha256": "d07fdf70f93c0464001a5cf40b067e37773942fdfc27183a8bc39e20b72f96bc",
+      "bytes": 1631
+    }
+  },
+  "dataset_root": "datasets/dfire",
+  "dataset_summary": {
+    "opencv": "5.0.0",
+    "counts": {
+      "train": 17221,
+      "val": 4700,
+      "test": 2153
+    },
+    "unique_raw_hashes": {
+      "train": 17221,
+      "val": 4700,
+      "test": 2153
+    },
+    "within_split_duplicate_groups": {
+      "train": 0,
+      "val": 0,
+      "test": 0
+    },
+    "decode_failures": 0,
+    "raw_overlap": [
+      {
+        "split_a": "train",
+        "split_b": "val",
+        "hash_groups": 2547,
+        "files_a": 2547,
+        "files_b": 2547,
+        "file_pairs": 2547
+      },
+      {
+        "split_a": "train",
+        "split_b": "test",
+        "hash_groups": 0,
+        "files_a": 0,
+        "files_b": 0,
+        "file_pairs": 0
+      },
+      {
+        "split_a": "val",
+        "split_b": "test",
+        "hash_groups": 0,
+        "files_a": 0,
+        "files_b": 0,
+        "file_pairs": 0
+      }
+    ],
+    "pixel_overlap": [
+      {
+        "split_a": "train",
+        "split_b": "val",
+        "hash_groups": 2547,
+        "files_a": 2547,
+        "files_b": 2547,
+        "file_pairs": 2547
+      },
+      {
+        "split_a": "train",
+        "split_b": "test",
+        "hash_groups": 0,
+        "files_a": 0,
+        "files_b": 0,
+        "file_pairs": 0
+      },
+      {
+        "split_a": "val",
+        "split_b": "test",
+        "hash_groups": 0,
+        "files_a": 0,
+        "files_b": 0,
+        "file_pairs": 0
+      }
+    ],
+    "cross_split_path_alias_groups": 0,
+    "cross_split_label_conflicts": 0,
+    "near_duplicate_distance_counts": {
+      "0": 11082,
+      "1": 687,
+      "2": 27887,
+      "3": 3251,
+      "4": 50630
+    },
+    "dataset_fingerprint_sha256": "71c1a1082653b2df58648eef30a4f2bb8f0b47a3b310b2b729c833a99c532f96"
+  }
+}

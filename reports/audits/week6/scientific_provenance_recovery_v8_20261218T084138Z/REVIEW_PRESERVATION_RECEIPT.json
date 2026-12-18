@@ -1,0 +1,93 @@
+{
+  "byte_identity": {
+    "ground_truth_studio.sqlite3": {
+      "start_sha256": "18c7cdc8662be6a382866403d6670cb90c161712ca04568ca6a4ea088865d16d",
+      "end_sha256": "18c7cdc8662be6a382866403d6670cb90c161712ca04568ca6a4ea088865d16d",
+      "v7_final_sha256": "18c7cdc8662be6a382866403d6670cb90c161712ca04568ca6a4ea088865d16d",
+      "integrity_check": "ok",
+      "snapshot_sha256": "d4fa3807a29ada1c5e914509dcc0f8c1f66e72d83af3a2c7134bdddfcba67d42",
+      "review_counts": {
+        "review_sessions": 44,
+        "audit_log": 227,
+        "review_heads": 38,
+        "adjudications": 0
+      }
+    },
+    "m0_error_reviews.sqlite3": {
+      "start_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "end_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "v7_final_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "integrity_check": "ok",
+      "snapshot_sha256": "d09f78a9e86637bc9f74e06cd8c14924ae3b8d5e730a1f205894dee50c4a78f0",
+      "review_counts": {
+        "revisions": 64
+      }
+    },
+    "studio_submitted": 32
+  },
+  "positive_heads": {
+    "POS_07": [
+      {
+        "slot": "annotator_01",
+        "status": "DRAFT",
+        "revision": 3,
+        "head": true
+      },
+      {
+        "slot": "annotator_02",
+        "status": "SUBMITTED",
+        "revision": 2,
+        "head": true
+      }
+    ],
+    "POS_08": [
+      {
+        "slot": "annotator_01",
+        "status": "DRAFT",
+        "revision": 3,
+        "head": true
+      },
+      {
+        "slot": "annotator_02",
+        "status": "SUBMITTED",
+        "revision": 2,
+        "head": false
+      },
+      {
+        "slot": "annotator_02",
+        "status": "SUBMITTED",
+        "revision": 2,
+        "head": true
+      }
+    ],
+    "POS_17": [
+      {
+        "slot": "annotator_01",
+        "status": "DRAFT",
+        "revision": 4,
+        "head": true
+      },
+      {
+        "slot": "annotator_02",
+        "status": "SUBMITTED",
+        "revision": 2,
+        "head": true
+      }
+    ],
+    "POS_18": [
+      {
+        "slot": "annotator_01",
+        "status": "DRAFT",
+        "revision": 7,
+        "head": true
+      },
+      {
+        "slot": "annotator_02",
+        "status": "SUBMITTED",
+        "revision": 2,
+        "head": true
+      }
+    ]
+  },
+  "method": "Read-only SQLite Backup API, integrity_check, equal fingerprints with final V7 receipt. No production annotation or schema write."
+}
