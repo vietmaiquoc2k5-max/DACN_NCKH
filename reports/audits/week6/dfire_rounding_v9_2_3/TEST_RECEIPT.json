@@ -1,0 +1,48 @@
+{
+  "environment": "Windows, Python 3.10.11, pytest 9.2.0, Streamlit 1.65.0; Edge via Playwright 1.59.0",
+  "browser_scope": "Edge, loopback Studio, synthetic images and SQLite fixture",
+  "full_scope": "Native elevated Windows for symlink fixtures, browser and hardware opt-ins disabled",
+  "runs": [
+    {
+      "run": "targeted",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py tests/test_gt_studio_ui.py tests/test_gt_studio_annotations.py",
+      "exit_code": 0,
+      "log": "TARGETED.log",
+      "summary": "31 passed, 4 skipped in 77.22s (0:01:17)"
+    },
+    {
+      "run": "browser",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "exit_code": 0,
+      "log": "BROWSER.log",
+      "summary": "4 passed, 14 deselected in 152.63s (0:02:32)"
+    },
+    {
+      "run": "full",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests --basetemp <AUDIT_TEMP>/full-fixtures",
+      "exit_code": 0,
+      "log": "FULL.log",
+      "summary": "1272 passed, 12 skipped, 1 warning, 83 subtests passed in 315.98s (0:05:15)",
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "f237f1ef8808d723fe6ad428a57c47017f013012f03af1f2b4ba35c327d5e213",
+        "ground_truth_studio/dfire_review.py": "a66071830f4e6fca02848f8a78a4d71f49dcf961d08f248eed659dffb6628e93",
+        "ground_truth_studio/dfire_rounding.py": "2d62800216068d5488f24f835fe0f05aa91e04f728740bb8004a5addb6a8db0e",
+        "tests/test_dfire_v9_2_review.py": "bafcb5e0dd6cb71cd0534ae7b6f9997ba169b0e05c3b7545a77aab8459e5f72e"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "f237f1ef8808d723fe6ad428a57c47017f013012f03af1f2b4ba35c327d5e213",
+        "ground_truth_studio/dfire_review.py": "a66071830f4e6fca02848f8a78a4d71f49dcf961d08f248eed659dffb6628e93",
+        "ground_truth_studio/dfire_rounding.py": "2d62800216068d5488f24f835fe0f05aa91e04f728740bb8004a5addb6a8db0e",
+        "tests/test_dfire_v9_2_review.py": "bafcb5e0dd6cb71cd0534ae7b6f9997ba169b0e05c3b7545a77aab8459e5f72e"
+      },
+      "matches_final_source_and_tests": true
+    },
+    {
+      "run": "scope",
+      "command": ".\\.venv\\Scripts\\python.exe -B - <isolated AppTest script via stdin>",
+      "exit_code": 0,
+      "log": "SCOPE.log",
+      "summary": "PASS: removing one image invalidated the prior preview; explicit reconfirmation saved only the selected image; decided image excluded from Select all."
+    }
+  ]
+}

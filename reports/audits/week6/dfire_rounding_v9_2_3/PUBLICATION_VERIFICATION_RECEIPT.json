@@ -1,0 +1,12 @@
+{
+  "scope": "V9.2.3 prepublication",
+  "branch": "week6/technical-closure-20261208",
+  "baseline_local_sha": "cddf22cf3f1e7eba398b1d9328d5e66068295e07",
+  "verified_preflight_remote_sha": "cddf22cf3f1e7eba398b1d9328d5e66068295e07",
+  "baseline_evidence": "reports/audits/week6/dfire_rounding_v9_2_2/",
+  "publication_status": "OWNER_APPROVED_FOR_COMMIT_AND_PUSH",
+  "publication_sha": null,
+  "publication_remote_sha": null,
+  "archive_sha256": null,
+  "postpublication_record": "Separate handoff receipt after authorized commit and push"
+}

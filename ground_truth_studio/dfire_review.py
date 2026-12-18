@@ -16,7 +16,7 @@ import numpy as np
 
 from ground_truth_studio.bbox_service import validate_boxes
 from ground_truth_studio.config import confined
-from ground_truth_studio.dfire_rounding import analyze_rounding
+from ground_truth_studio.dfire_rounding import EQUIVALENT, analyze_rounding, compare_draft
 from ground_truth_studio.models import utc_now
 from ground_truth_studio.review_repository import ConflictError
 from scripts.week6.controlled_remediation_v9 import label_counts
@@ -41,6 +41,14 @@ SCHEMA = ("CREATE TABLE IF NOT EXISTS decisions(case_id TEXT, reviewer TEXT, rev
           "decision TEXT, payload TEXT, created_at TEXT, PRIMARY KEY (case_id,reviewer,revision))")
 
 
+def draft_equivalence(draft, evidence):
+    return compare_draft(
+        draft.get("boxes"), evidence["boxes"], legacy=evidence.get("legacy_boxes"),
+        dimensions=(evidence["width"], evidence["height"]), shifts=evidence["edge_shifts_px"],
+        source_matches=draft.get("source_matches", True),
+    )
+
+
 def rounding_queue(evidence, history):
     """Apply the current reviewer's latest revision to the source-only analysis."""
     cases = {}
@@ -49,10 +57,15 @@ def rounding_queue(evidence, history):
         latest = visits[-1] if visits else {}
         state = latest.get("decision", "PENDING")
         classification = result["classification"]
-        if classification == TECHNICAL and state == "DRAFT" and latest["boxes"] != result["boxes"]:
-            classification = CONFLICT
+        equivalence = None
+        if not latest.get("source_matches", True):
+            classification, equivalence = BLOCKED, "SOURCE_MISMATCH"
+        elif classification == TECHNICAL and state == "DRAFT":
+            equivalence = draft_equivalence(latest, result)
+            if equivalence not in EQUIVALENT:
+                classification = CONFLICT
         cases[case] = {**result, "classification": classification, "state": state,
-                       "revision": latest.get("revision", 0)}
+                       "revision": latest.get("revision", 0), "equivalence": equivalence}
     return cases
 
 
@@ -156,6 +169,7 @@ class DFireReview:
             _, pixels, raw = self._read_source(case)
             h, w = pixels.shape[:2]
             reason, candidate, shifts = analyze_rounding(raw, w, h)
+            _, _, legacy = box_plan(raw, w, h, row["split"]) if candidate else (None, None, None)
         except (OSError, ValueError, cv2.error):
             return {"classification": BLOCKED, "reason": "SOURCE_OR_PROVENANCE_UNVERIFIED"}
         classification = TECHNICAL if candidate else VISUAL
@@ -165,6 +179,7 @@ class DFireReview:
                   "width": w, "height": h, "edge_shifts_px": shifts}
         if candidate:
             result.update(boxes=parse_boxes(candidate), label=candidate.decode("ascii"),
+                          legacy_boxes=parse_boxes(legacy) if legacy else None,
                           proposal_sha256=hashlib.sha256(candidate).hexdigest())
         return result
 
@@ -199,11 +214,13 @@ class DFireReview:
                 ).fetchone()
                 if type(revision) is not int or revision != (head[0] if head else 0):
                     raise ConflictError(f"Revision đã thay đổi: {case}")
+                equivalence = None
                 if head:
                     draft = json.loads(head[2])
-                    if (head[1] != "DRAFT" or draft["boxes"] != result["boxes"]
-                            or draft["source_image_sha256"] != row["raw_sha256"]
-                            or draft["source_label_sha256"] != row["annotation_sha256"]):
+                    draft["source_matches"] = (draft.get("source_image_sha256") == row["raw_sha256"]
+                                               and draft.get("source_label_sha256") == row["annotation_sha256"])
+                    equivalence = draft_equivalence(draft, result)
+                    if head[1] != "DRAFT" or equivalence not in EQUIVALENT:
                         raise ConflictError(f"Ảnh đã quyết định hoặc bản nháp khác đề xuất: {case}")
                 payload = {"boxes": result["boxes"], "note": "Reviewer xác nhận sửa tọa độ kỹ thuật.",
                            "attested": True, "source_image_sha256": row["raw_sha256"],
@@ -211,6 +228,8 @@ class DFireReview:
                            "rounding_batch": {"id": batch_id, "size": confirmation_count,
                                               "scope": "TECHNICAL_COORDINATES_ONLY",
                                               "reason": result["reason"],
+                                              "reviewed_revision": revision,
+                                              "draft_equivalence": equivalence,
                                               "proposal_sha256": result["proposal_sha256"],
                                               "proposal_label": result["label"]}}
                 entries.append((case, actor["id"], revision + 1, "CONFIRM",
@@ -218,7 +237,7 @@ class DFireReview:
             db.executemany("INSERT INTO decisions VALUES (?,?,?,?,?,?)", entries)
         return batch_id
 
-    def history(self, token):
+    def history(self, token, *, include_rounding_mismatches=False):
         reviewer = self.repository.actor(token, ROLES)["id"]
         if not self.storage.exists():
             return {}
@@ -232,9 +251,14 @@ class DFireReview:
             ):
                 item = json.loads(payload)
                 row = self.cases.get(case)
-                if row and item["source_image_sha256"] == row["raw_sha256"] and item["source_label_sha256"] == row["annotation_sha256"]:
+                if not row:
+                    continue
+                matches = (item.get("source_image_sha256") == row["raw_sha256"]
+                           and item.get("source_label_sha256") == row["annotation_sha256"])
+                if matches or (include_rounding_mismatches and row["bucket"] == ROUNDING):
                     groups.setdefault(case, []).append(
-                        {**item, "revision": revision, "decision": decision, "created_at": created_at},
+                        {**item, "revision": revision, "decision": decision, "created_at": created_at,
+                         "source_matches": matches},
                     )
         return groups
 

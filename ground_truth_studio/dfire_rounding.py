@@ -1,12 +1,136 @@
 """Propose boundary corrections consistent with the precision of the YOLO source."""
+import math
 import re
+from collections import Counter
 from decimal import Decimal, InvalidOperation, localcontext
 from fractions import Fraction
+from graphlib import CycleError, TopologicalSorter
 
 from scripts.week6.controlled_remediation_v9 import label_counts
 
 
 DECIMAL_COORDINATE = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+COORDINATES = ("x", "y", "w", "h")
+EQUIVALENT = {"EXACT_MATCH", "NUMERIC_REPRESENTATION_ONLY", "ORDER_ONLY", "TECHNICALLY_EQUIVALENT_GEOMETRY"}
+# V9.1 box_plan snaps the clipped edges inward on a 10**8 grid.
+LEGACY_EDGE_GRID = Fraction(1, 10**8)
+
+
+def _edges(box):
+    x, y, w, h = (Fraction(box[key]) for key in COORDINATES)
+    return x - w / 2, y - h / 2, x + w / 2, y + h / 2
+
+
+def _edge_error(box):
+    x, y, w, h = (Fraction(math.ulp(box[k])) for k in COORDINATES)
+    return x + w / 2, y + h / 2
+
+
+def _valid_boxes(boxes):
+    if not isinstance(boxes, list) or not 0 < len(boxes) <= 500:
+        return False
+    for box in boxes:
+        if (not isinstance(box, dict) or set(box) != {"class_id", *COORDINATES}
+                or type(box["class_id"]) is not int or box["class_id"] not in (0, 1)
+                or any(type(box[key]) not in (int, float) or not 0 <= box[key] <= 1 for key in COORDINATES)
+                or not box["w"] or not box["h"]):
+            return False
+        left, top, right, bottom = _edges(box)
+        ex, ey = _edge_error(box)
+        if not (left >= -ex and top >= -ey and right <= 1 + ex and bottom <= 1 + ey):
+            return False
+    return True
+
+
+def _same_number(a, b):
+    # The distance between two roundings of the same value is bounded
+    # by one neighboring binary64 value. This cannot bridge a decimal-grid move.
+    return a == b or math.nextafter(a, b) == b
+
+
+def _numeric_match(left, right):
+    return left["class_id"] == right["class_id"] and _same_geometry(left, right)
+
+
+def _same_geometry(left, right):
+    return all(_same_number(left[k], right[k]) for k in COORDINATES)
+
+
+def _legacy_match(current, legacy, dimensions, shift):
+    if current["class_id"] != legacy["class_id"]:
+        return False
+    new_edges, old_edges = _edges(current), _edges(legacy)
+    ex, ey = (a + b for a, b in zip(_edge_error(current), _edge_error(legacy)))
+    for i, (new, old) in enumerate(zip(new_edges, old_edges)):
+        axis = i % 2
+        scale = dimensions[axis]
+        # The current edge can move by shift from source. Clipping to the
+        # boundary moves at most that far, then V9.1 adds one inward grid step.
+        budget = LEGACY_EDGE_GRID + 2 * Fraction(shift[axis]) / scale + (ex, ey)[axis]
+        if abs(new - old) > budget or round(new * scale) != round(old * scale):
+            return False
+    return True
+
+
+def _unique_matching(edges):
+    owners = {}
+
+    def augment(left, seen):
+        for right in edges[left]:
+            if right in seen:
+                continue
+            seen.add(right)
+            if right not in owners or augment(owners[right], seen):
+                owners[right] = left
+                return True
+        return False
+
+    if not all(augment(left, set()) for left in range(len(edges))):
+        return "MATERIAL_GEOMETRY_CHANGE", {}
+    # An alternating cycle exists exactly when a second perfect matching
+    # exists. Reject it, even when all the boxes have the same class.
+    graph = {left: set() for left in range(len(edges))}
+    for left, targets in enumerate(edges):
+        graph[left].update(owners[right] for right in targets if owners[right] != left)
+    try:
+        tuple(TopologicalSorter(graph).static_order())
+    except CycleError:
+        return "AMBIGUOUS_MATCH", {}
+    return None, {left: right for right, left in owners.items()}
+
+
+def compare_draft(draft, proposal, *, legacy=None, dimensions=None, shifts=(), source_matches=True):
+    """Classify a draft without treating overlap or a guessed pixel tolerance as equivalence."""
+    if not source_matches:
+        return "SOURCE_MISMATCH"
+    if not _valid_boxes(draft) or not _valid_boxes(proposal):
+        return "INVALID_DRAFT"
+    if len(draft) != len(proposal):
+        return "BOX_COUNT_CHANGE"
+    if Counter(b["class_id"] for b in draft) != Counter(b["class_id"] for b in proposal):
+        return "CLASS_CHANGE"
+    if draft == proposal:
+        return "EXACT_MATCH"
+    edges = [[j for j, box in enumerate(proposal) if _numeric_match(old, box)] for old in draft]
+    reason, pairs = _unique_matching(edges)
+    if not reason:
+        return "NUMERIC_REPRESENTATION_ONLY" if all(i == j for i, j in pairs.items()) else "ORDER_ONLY"
+    if reason == "AMBIGUOUS_MATCH":
+        return reason
+    for j, (new, old, shift) in enumerate(zip(proposal, legacy or (), shifts)):
+        if _legacy_match(new, old, dimensions, shift):
+            for i, box in enumerate(draft):
+                if j not in edges[i] and _numeric_match(box, old):
+                    edges[i].append(j)
+    reason, _ = _unique_matching(edges)
+    if not reason:
+        return "TECHNICALLY_EQUIVALENT_GEOMETRY"
+    if reason == "MATERIAL_GEOMETRY_CHANGE":
+        geometry = [[j for j, box in enumerate(proposal) if _same_geometry(old, box)] for old in draft]
+        geometry_reason, _ = _unique_matching(geometry)
+        if not geometry_reason:
+            return "CLASS_CHANGE"
+    return reason
 
 
 def _coordinate(token):
@@ -78,7 +202,12 @@ def analyze_rounding(raw, width, height):
             return "OUTSIDE_ROUNDING_BOUND", None, []
         cx, bw, dx = horizontal
         cy, bh, dy = vertical
-        proposed.append(" ".join([tokens[0], *map(_decimal_text, (cx, cy, bw, bh))]))
+        serialized = list(map(_decimal_text, (cx, cy, bw, bh)))
+        # Validate the values as serialized, before they ever reach the UI.
+        if any(abs(Fraction(value) - source) > error
+               for value, (source, error) in zip(serialized, (x, y, w, h))):
+            return "OUTSIDE_ROUNDING_BOUND", None, []
+        proposed.append(" ".join([tokens[0], *serialized]))
         shifts.append((float(dx), float(dy)))
     if not any(dx or dy for dx, dy in shifts):
         return "NO_OUT_OF_BOUNDS_CORRECTION", None, shifts

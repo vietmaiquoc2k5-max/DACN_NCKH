@@ -1,0 +1,9 @@
+python.exe : 2026-12-18 23:19:35.375 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread
+'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+At line:47 char:6
++ '@ | & '.\.venv\Scripts\python.exe' -B - *> "$t/scope.log"
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-18 23:1...g in bare mode.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+PASS: removing one image invalidated the prior preview; explicit reconfirmation saved only the selected image; decided image excluded from Select all.

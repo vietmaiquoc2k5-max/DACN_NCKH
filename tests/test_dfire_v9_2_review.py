@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 import os
 import socket
 import sqlite3
@@ -17,11 +18,14 @@ import cv2
 import numpy as np
 import pytest
 
-from ground_truth_studio.dfire_review import CONFLICT, DFireReview, EVIDENCE, pending_queue_csv, review_queue, rounding_queue
-from ground_truth_studio.dfire_rounding import analyze_rounding
+from ground_truth_studio.dfire_review import (
+    CONFLICT, DFireReview, EVIDENCE, parse_boxes, pending_queue_csv, review_queue, rounding_queue,
+)
+from ground_truth_studio.dfire_rounding import analyze_rounding, compare_draft
 from ground_truth_studio.review_repository import ConflictError
 from gt_studio_fixtures import StudioCase
 from scripts.week6.analyze_dfire_v9_2 import transitive_leads
+from scripts.week6.prepare_remediation_v9_1 import box_plan
 
 
 def test_restoration_leads_exclude_direct_overlap_and_test_groups():
@@ -58,6 +62,35 @@ def test_rounding_candidate_preserves_class_count_and_is_idempotent():
     assert max(max(pair) for pair in shifts) < 0.5
     assert analyze_rounding(raw, 640, 480) == (reason, proposal, shifts)
     assert analyze_rounding(proposal, 640, 480)[1] is None
+
+
+def test_bbox_equivalence_rejects_class_geometry_and_ambiguous_matches():
+    a, b, c = parse_boxes(b"1 .25 .4 .2 .3\n1 .75 .4 .2 .3\n0 .5 .8 .2 .3\n")
+    assert compare_draft([a, b], [a, b]) == "EXACT_MATCH"
+    assert compare_draft([{**a, "x": math.nextafter(a["x"], 1)}, b], [a, b]) == "NUMERIC_REPRESENTATION_ONLY"
+    assert compare_draft([b, a], [a, b]) == "ORDER_ONLY"
+    assert compare_draft([b, a, a], [a, a, b]) == "AMBIGUOUS_MATCH"
+    assert compare_draft([c, a], [a, b]) == "CLASS_CHANGE"
+    assert compare_draft([{**a, "class_id": 0}, {**c, "class_id": 1}], [a, c]) == "CLASS_CHANGE"
+    assert compare_draft([a], [a, b]) == "BOX_COUNT_CHANGE"
+    assert compare_draft([{**a, "x": .250001}, b], [a, b]) == "MATERIAL_GEOMETRY_CHANGE"
+    assert compare_draft([{**a, "x": .01}], [a]) == "INVALID_DRAFT"
+    assert compare_draft([{**a, "h": 0}], [a]) == "INVALID_DRAFT"
+    assert compare_draft([{**a, "x": math.nan}], [a]) == "INVALID_DRAFT"
+    assert compare_draft([{**a, "w": math.inf}], [a]) == "INVALID_DRAFT"
+    assert compare_draft([a], [a], source_matches=False) == "SOURCE_MISMATCH"
+
+
+def test_legacy_equivalence_requires_exact_source_reconstruction():
+    raw = b"1 0.97421875 0.5347222222222222 0.051562500000000004 0.08055555555555556\n"
+    _, source, shifts = analyze_rounding(raw, 640, 480)
+    _, _, old = box_plan(raw, 640, 480, "val")
+    original, candidate = parse_boxes(old), parse_boxes(source)
+    assert original != candidate
+    evidence = {"legacy": original, "dimensions": (640, 480), "shifts": shifts}
+    assert compare_draft(original, candidate, **evidence) == "TECHNICALLY_EQUIVALENT_GEOMETRY"
+    edited = [{**original[0], "y": original[0]["y"] - 1e-8}]
+    assert compare_draft(edited, candidate, **evidence) == "MATERIAL_GEOMETRY_CHANGE"
 
 
 class TestDFireReview(StudioCase):
@@ -196,6 +229,10 @@ class TestDFireReview(StudioCase):
         assert self.sha(service.root / "train/labels/fixture.txt") == service.cases[one]["annotation_sha256"]
         with pytest.raises(ConflictError):
             restarted.approve_rounding_batch(second, requests, 2, True)
+        (service.root / "train/labels/other.txt").write_bytes(b"1 .6 .6 .2 .2\n")
+        with pytest.raises(ValueError, match="không còn hợp lệ"):
+            restarted.approve_rounding_batch(first, {two: (0, pin)}, 1, True)
+        assert restarted.history(first) == initial
 
     @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
     def test_browser_rounding_batch_requires_confirmation(self):
@@ -218,19 +255,10 @@ class TestDFireReview(StudioCase):
             page.get_by_text("Kiểm định bbox D-Fire", exact=True).first.click()
             page.get_by_text("Phân tích làm tròn và duyệt theo lô", exact=True).click()
             preview_button = page.get_by_role("button", name="Kiểm tra phạm vi lô")
+            page.get_by_role("button", name="Chọn tất cả ảnh đủ điều kiện").click()
+            expect(page.get_by_text("Đã chọn 2 ảnh.", exact=True)).to_be_visible()
             for case in ("train/images/fixture.png", "train/images/other.png"):
-                choices = page.get_by_role("combobox", name="Chọn ảnh để duyệt tọa độ")
-                choices.click()
-                choices.fill(case)
-                choices.press("ArrowDown")
-                expect(page.get_by_test_id("stMultiSelectDropdown").get_by_text(case, exact=True)).to_be_visible()
-                choices.press("Enter")
                 expect(page.get_by_test_id("stMultiSelectTagsContainer").get_by_text(case, exact=True)).to_be_visible()
-                choices.press("Tab")
-                try:
-                    expect(preview_button).to_be_visible(timeout=10000)
-                except AssertionError as error:
-                    raise AssertionError(page.locator("body").inner_text()) from error
             preview_button.click()
             expect(page.get_by_text("Lô sẽ lưu quyết định tọa độ cho 2 ảnh đã chọn.")).to_be_visible()
             page.get_by_role("button", name="Lưu quyết định cho cả lô").click()
@@ -248,6 +276,46 @@ class TestDFireReview(StudioCase):
             page.get_by_text("Bản nháp của tôi", exact=True).click()
             page.get_by_role("button", name="Tiếp tục bản nháp").click()
             expect(page.get_by_role("textbox", name="Ghi chú kiểm định")).to_have_value("keep this draft")
+
+    @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
+    def test_browser_manual_confirm_next_and_restore_position(self):
+        from playwright.sync_api import expect, sync_playwright
+
+        self.add_rounding_cases("other")
+        service = DFireReview(self.repository)
+        token = self.tokens["first"]
+        cases = ("train/images/fixture.png", "train/images/other.png")
+        proof = service.rounding_evidence(token)
+        for case in cases:
+            draft = [{**proof[case]["boxes"][0], "y": .55}]
+            service.save(token, case, 0, "DRAFT", draft, "original draft", False)
+
+        with self.app_server() as url, sync_playwright() as pw, pw.chromium.launch(
+            executable_path=os.environ["GT_DFIRE_BROWSER"]
+        ) as browser:
+            page = browser.new_page()
+
+            def login():
+                page.get_by_role("textbox", name="Reviewer ID").fill("first")
+                page.get_by_label("Mật khẩu").fill("synthetic-password-123")
+                page.get_by_role("button", name="Đăng nhập").click()
+                page.get_by_text("Kiểm định bbox D-Fire", exact=True).first.click()
+
+            page.goto(url)
+            login()
+            page.get_by_text("Phân tích làm tròn và duyệt theo lô", exact=True).click()
+            page.locator(".st-key-dfire_rounding_view").get_by_role("combobox").press("ArrowDown")
+            page.get_by_role("option", name="Xung đột với bản nháp", exact=True).click()
+            expect(page.get_by_text(f"Ảnh đang kiểm định: {cases[0]}", exact=True)).to_be_visible()
+            page.get_by_text("Giữ bản nháp", exact=True).click()
+            page.get_by_text("Tôi đã kiểm tra ảnh và các box", exact=True).click()
+            page.get_by_role("button", name="Xác nhận và chuyển ảnh tiếp theo", exact=True).click()
+            expect(page.get_by_text(f"Ảnh đang kiểm định: {cases[1]}", exact=True)).to_be_visible()
+            assert [r["decision"] for r in service.history(token)[cases[0]]] == ["DRAFT", "CONFIRM"]
+            page.reload()
+            login()
+            expect(page.get_by_text(f"Ảnh đang kiểm định: {cases[1]}", exact=True)).to_be_visible()
+            expect(page.get_by_role("textbox", name="Ghi chú kiểm định")).to_have_value("original draft")
 
     def test_private_history_source_locks_and_concurrent_edit(self):
         first, second = self.tokens["first"], self.tokens["second"]

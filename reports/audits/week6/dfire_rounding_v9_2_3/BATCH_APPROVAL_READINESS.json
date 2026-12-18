@@ -1,0 +1,103 @@
+{
+  "total": 95,
+  "source_classification": {
+    "TECHNICAL_ROUNDING_ONLY": 54,
+    "HUMAN_VISUAL_REVIEW_REQUIRED": 41
+  },
+  "classification_with_account_drafts": {
+    "TECHNICAL_ROUNDING_ONLY": 54,
+    "HUMAN_VISUAL_REVIEW_REQUIRED": 41
+  },
+  "latest_state": {
+    "PENDING": 13,
+    "DRAFT": 80,
+    "CONFIRM": 2,
+    "REJECT": 0,
+    "UNCERTAIN": 0
+  },
+  "manual_queue": {
+    "HUMAN_VISUAL_REVIEW_REQUIRED": 40
+  },
+  "manual_total": 40,
+  "eligible_for_human_batch": 53,
+  "eligible_paths": [
+    "datasets/dfire/train/images/AoF04870.jpg",
+    "datasets/dfire/train/images/AoF04874.jpg",
+    "datasets/dfire/train/images/PublicDataset00838.jpg",
+    "datasets/dfire/train/images/WEB03766.jpg",
+    "datasets/dfire/train/images/WEB03823.jpg",
+    "datasets/dfire/train/images/WEB03855.jpg",
+    "datasets/dfire/train/images/WEB04772.jpg",
+    "datasets/dfire/train/images/WEB04981.jpg",
+    "datasets/dfire/train/images/WEB04984.jpg",
+    "datasets/dfire/train/images/WEB04995.jpg",
+    "datasets/dfire/train/images/WEB05007.jpg",
+    "datasets/dfire/train/images/WEB05022.jpg",
+    "datasets/dfire/train/images/WEB05030.jpg",
+    "datasets/dfire/train/images/WEB05034.jpg",
+    "datasets/dfire/train/images/WEB05056.jpg",
+    "datasets/dfire/train/images/WEB05082.jpg",
+    "datasets/dfire/train/images/WEB05083.jpg",
+    "datasets/dfire/train/images/WEB05121.jpg",
+    "datasets/dfire/train/images/WEB05147.jpg",
+    "datasets/dfire/train/images/WEB05189.jpg",
+    "datasets/dfire/train/images/WEB05202.jpg",
+    "datasets/dfire/train/images/WEB05306.jpg",
+    "datasets/dfire/train/images/WEB05364.jpg",
+    "datasets/dfire/train/images/WEB05414.jpg",
+    "datasets/dfire/train/images/WEB05622.jpg",
+    "datasets/dfire/train/images/WEB05749.jpg",
+    "datasets/dfire/train/images/WEB05884.jpg",
+    "datasets/dfire/train/images/WEB05973.jpg",
+    "datasets/dfire/train/images/WEB06266.jpg",
+    "datasets/dfire/train/images/WEB06358.jpg",
+    "datasets/dfire/train/images/WEB06377.jpg",
+    "datasets/dfire/train/images/WEB06391.jpg",
+    "datasets/dfire/train/images/WEB06519.jpg",
+    "datasets/dfire/train/images/WEB07145.jpg",
+    "datasets/dfire/train/images/WEB08017.jpg",
+    "datasets/dfire/train/images/WEB08586.jpg",
+    "datasets/dfire/train/images/WEB08600.jpg",
+    "datasets/dfire/train/images/WEB08634.jpg",
+    "datasets/dfire/train/images/WEB08644.jpg",
+    "datasets/dfire/train/images/WEB09187.jpg",
+    "datasets/dfire/val/images/AoF04561.jpg",
+    "datasets/dfire/val/images/WEB04126.jpg",
+    "datasets/dfire/val/images/WEB04217.jpg",
+    "datasets/dfire/val/images/WEB04795.jpg",
+    "datasets/dfire/val/images/WEB04998.jpg",
+    "datasets/dfire/val/images/WEB05048.jpg",
+    "datasets/dfire/val/images/WEB05116.jpg",
+    "datasets/dfire/val/images/WEB05725.jpg",
+    "datasets/dfire/val/images/WEB06587.jpg",
+    "datasets/dfire/val/images/WEB07598.jpg",
+    "datasets/dfire/val/images/WEB07661.jpg",
+    "datasets/dfire/val/images/WEB08591.jpg",
+    "datasets/dfire/val/images/WEB08592.jpg"
+  ],
+  "already_decided": 2,
+  "blocked": 0,
+  "web08592": {
+    "path": "datasets/dfire/val/images/WEB08592.jpg",
+    "ever_saved_draft": false,
+    "latest_state": "PENDING",
+    "review_queue_ready": true
+  },
+  "max_technical_edge_shift_px": 1.28e-13,
+  "confirmed_by_automation": 0,
+  "active_reviewer_counts": {
+    "annotator_01": {},
+    "annotator_02": {
+      "CONFIRM": 2,
+      "DRAFT": 80
+    }
+  },
+  "legacy_conflicts_equivalent": 45,
+  "visual_reason_counts": {
+    "AT_LEAST_HALF_PIXEL;DECIMAL_CENTER_SIZE_CELLS_INCOMPATIBLE": 26,
+    "DECIMAL_CENTER_SIZE_CELLS_INCOMPATIBLE;MAGNITUDE_COMPATIBLE_WITH_BINARY64_ROUNDING": 12,
+    "AT_LEAST_HALF_PIXEL": 3
+  },
+  "reused_drafts_in_batch": 45,
+  "reused_drafts_in_visual_queue": 35
+}

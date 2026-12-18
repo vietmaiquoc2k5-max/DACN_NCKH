@@ -1,0 +1,10 @@
+# Căn cứ xác định tương đương bbox
+
+1. Xác minh SHA-256 ảnh, nhãn và revision trước khi sử dụng bản nháp. Kiểm tra số lượng, lớp, hình học hữu hạn và miền hợp lệ của box. So sánh theo thứ tự trước khi tìm ghép một-một; một chu trình luân phiên trong đồ thị ghép nghĩa là tồn tại nhiều cách ghép, nên trường hợp đó cần người kiểm định. Một thay đổi lớp hoặc số lượng loại ảnh khỏi lô.
+2. Với biểu diễn binary64, so sánh chính xác trước. Chênh lệch chỉ được coi là biểu diễn số nếu mỗi tọa độ bằng giá trị kia hoặc là số binary64 kề ngay bên cạnh theo `nextafter`. Việc này giới hạn phần so sánh số học đến một bước biểu diễn.
+3. Với nhánh tái sử dụng V9.1, tái tạo đề xuất cũ từ nhãn nguồn đã pin. Bản nháp phải khớp đề xuất này theo lớp và có ghép duy nhất. `box_plan` cắt cạnh ra ngoài khung rồi làm tròn hướng vào trong trên lưới chuẩn hóa bước 1e-8. Với mỗi trục, nếu đề xuất hiện hành đã dịch biên một khoảng d từ nguồn, phần cắt về biên không thể lớn hơn d. Do đó chênh lệch giữa hai đề xuất tối đa là 2d cộng một bước lưới và sai số biểu diễn của các phép tâm ± nửa kích thước. Hai cạnh còn phải rơi vào cùng chỉ số pixel khi làm tròn. IoU và diện tích được lưu để kiểm toán, còn tiêu chí dùng cho quyết định nằm ở phép ghép, nguồn và giới hạn cạnh.
+4. Đề xuất nhận vào lô vẫn là nhãn V9.2.3 đã kiểm tra. Việc serialize được kiểm lại bằng Fraction đối với từng miền thập phân của tâm và kích thước, sau đó kiểm biên bằng trình xác thực nhãn YOLO. Ứng viên phải giữ nguyên giới hạn nửa pixel.
+
+Trong 41 trường hợp trực quan lịch sử, 29 ảnh có ít nhất một cạnh vượt từ nửa pixel. 12 ảnh có độ lớn tương thích với sai số binary64 nhưng không chứng minh được phép toán gốc của nhà cung cấp; các tọa độ vượt ngoài miền tâm/kích thước tính từ chữ số thập phân đã ghi. Giữ nguyên các trường hợp này cho kiểm định trực quan. Một trong 41 ảnh đã có quyết định.
+
+Ở bước ghi, reviewer xác nhận đúng tập ảnh và các revision/hash đang hiển thị. Dịch vụ kiểm tra lại các bằng chứng ngay trong giao dịch SQLite. Bản nháp cũ giữ nguyên, revision mới lưu mã lô, timestamp, reviewer, hash đề xuất, revision đã xem và loại tương đương. Một ảnh lỗi khiến cả lô rollback.

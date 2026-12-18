@@ -1,0 +1,28 @@
+{
+  "baseline_sha": "cddf22cf3f1e7eba398b1d9328d5e66068295e07",
+  "reference_manifest_directory": "reports/audits/week6/controlled_remediation_v9_20261218T085833Z",
+  "manifest_sha256": {
+    "DFIRE_CANDIDATE_RETAINED_MANIFEST.csv": "3004896b949ec3a5414dfed5a1454e0e3b7df50308ef0c3c61c658d1922496b7",
+    "DFIRE_CANDIDATE_EXCLUDED_MANIFEST.csv": "a86ef07bb5ec10267aebf2da52d8019c9bcd3396553e9ca88de94b7f600cbc1b"
+  },
+  "method": "SHA-256 of existing source image and label bytes, and exact image/label path membership; no decoding or review outside the rounding cohort",
+  "source_images": 24074,
+  "source_labels": 24074,
+  "split_counts": {
+    "test": 2153,
+    "train": 17221,
+    "val": 4700
+  },
+  "bbox_groups": {
+    "ROUNDING_PROPOSAL_REVIEW_REQUIRED": 95,
+    "MANUAL_GEOMETRY": 149,
+    "LOCKED_TEST_REQUIRES_POLICY": 27
+  },
+  "pair_pin_errors": [],
+  "extra_image_paths": [],
+  "extra_label_paths": [],
+  "missing_image_paths": [],
+  "missing_label_paths": [],
+  "seconds": 80.24,
+  "gate_verification": "Protected Git paths have no changed source or data. Historical Gate verdict referenced; Gate was not executed."
+}
