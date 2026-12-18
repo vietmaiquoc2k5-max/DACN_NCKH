@@ -1,0 +1,50 @@
+[
+  {
+    "run": "v7gate",
+    "private_sha256": "51e5cc360acc89f33ed4580b7bbd5aba42c6d491ceeb24d2f089e7ab6ba7fdc5",
+    "provenance": "INVALID",
+    "inputs": {
+      "events.jsonl": "8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3",
+      "split_manifest.csv": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+      "validation_gt_review_worksheet.csv": "NOT_FOUND",
+      "validation_negative_review_manifest.csv": "NOT_FOUND",
+      "far_exposure_reconciliation.json": "NOT_FOUND"
+    },
+    "timestamp": "2026-12-18T03:51:14.157365+00:00",
+    "phase_3_eligible": false,
+    "validation_gate_status": "BLOCKED",
+    "summary_metrics": {
+      "positive_events_agreed": 0,
+      "positive_events_target": 5,
+      "negative_videos_verified": 0,
+      "negative_videos_target": 13,
+      "admissible_far_exposure_hours": 0.0,
+      "target_far_exposure_hours": 5.0,
+      "shortfall_exposure_hours": 5.0
+    }
+  },
+  {
+    "run": "v7localgate",
+    "private_sha256": "1b774c2800e69521504cb5965ee4b9f5c28516b5eb1f4158ceffd48240464f83",
+    "provenance": "VALID",
+    "inputs": {
+      "events.jsonl": "8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3",
+      "split_manifest.csv": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+      "validation_gt_review_worksheet.csv": "470e6110d784e90bf7a9eb537e9fa9709bf52eb8a673d5ebbf0d27759f8b8c2c",
+      "validation_negative_review_manifest.csv": "38c96a29a05bfab7eda1d53488fc496e628e406ef1dc7da44598949fd77a7875",
+      "far_exposure_reconciliation.json": "aa590e57ec08eb60eab9419a23c344867c38a0f8131d966a276145837ec7c5e5"
+    },
+    "timestamp": "2026-12-18T03:52:13.744591+00:00",
+    "phase_3_eligible": false,
+    "validation_gate_status": "BLOCKED",
+    "summary_metrics": {
+      "positive_events_agreed": 0,
+      "positive_events_target": 5,
+      "negative_videos_verified": 0,
+      "negative_videos_target": 13,
+      "admissible_far_exposure_hours": 0.0,
+      "target_far_exposure_hours": 5.0,
+      "shortfall_exposure_hours": 5.0
+    }
+  }
+]
