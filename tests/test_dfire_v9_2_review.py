@@ -1,0 +1,170 @@
+"""Private D-Fire review tests on synthetic images and the real Studio browser."""
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from contextlib import contextmanager
+
+import cv2
+import numpy as np
+import pytest
+
+from ground_truth_studio.dfire_review import DFireReview, EVIDENCE
+from ground_truth_studio.review_repository import ConflictError
+from gt_studio_fixtures import StudioCase
+from scripts.week6.analyze_dfire_v9_2 import transitive_leads
+
+
+def test_restoration_leads_exclude_direct_overlap_and_test_groups():
+    rows = [{"path": p, "split": s, "pixel_sha256": p} for p, s in (
+        ("a","train"),("b","train"),("c","val"),("d","train"),("locked","test"),
+    )]
+    groups = [{"pixel_sha256":p,"group_id":g} for p,g in zip("abcd", "xxxy")]
+    groups.append({"pixel_sha256":"locked","group_id":"y"})
+    queue = [{"group_id":"x","retained_split":"val"},{"group_id":"y","retained_split":"test"}]
+    edges = [{"path_a":"a","path_b":"b"},{"path_a":"b","path_b":"c"}]
+    result = transitive_leads(rows,{"c","locked"},groups,queue,edges)
+    assert [r["path"] for r in result] == ["a"]
+
+
+class TestDFireReview(StudioCase):
+    @contextmanager
+    def app_server(self):
+        config = self.private / "fixture_config.json"
+        config.write_text(json.dumps({"repo_root": str(self.root), "private_dir": str(self.private)}), encoding="utf-8")
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
+        url = f"http://127.0.0.1:{port}"
+        app = subprocess.Popen([
+            sys.executable, "-B", "-m", "streamlit", "run", "ground_truth_studio/app.py",
+            "--server.address", "127.0.0.1", "--server.port", str(port), "--server.headless", "true",
+            "--browser.gatherUsageStats", "false", "--theme.base", "dark",
+        ], env={**os.environ, "GT_STUDIO_CONFIG": str(config), "GT_STUDIO_PRIVATE_DIR": str(self.private)},
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            deadline = time.monotonic() + 35
+            while True:
+                try:
+                    urllib.request.urlopen(url + "/_stcore/health", timeout=1).close()
+                    break
+                except OSError:
+                    if app.poll() is not None or time.monotonic() > deadline:
+                        self.fail("Fixture Studio did not start")
+                    time.sleep(.2)
+            yield url
+        finally:
+            app.terminate()
+            app.wait(timeout=15)
+
+    def setUp(self):
+        super().setUp()
+        evidence = self.root / EVIDENCE
+        evidence.mkdir(parents=True)
+        images, geometry = [], []
+        for split, status, cx in (
+            ("train", "ROUNDING_PROPOSAL_REVIEW_REQUIRED", ".199999"),
+            ("val", "MANUAL_GEOMETRY", ".1"),
+            ("test", "LOCKED_TEST_REQUIRES_POLICY", ".1"),
+        ):
+            source = self.root / "datasets/dfire" / split
+            (source / "images").mkdir(parents=True)
+            (source / "labels").mkdir()
+            image = source / "images" / "fixture.png"
+            annotation = source / "labels" / "fixture.txt"
+            assert cv2.imwrite(str(image), np.full((480, 640, 3), 180, dtype=np.uint8))
+            annotation.write_bytes(f"1 {cx} .5 .4 .3\n".encode())
+            case = f"{split}/images/fixture.png"
+            images.append({"path": case, "split": split, "raw_sha256": self.sha(image),
+                           "annotation_sha256": self.sha(annotation)})
+            geometry.append({"path": case,"split": split,"state": status,"max_overrun_px": .00064 if split == "train" else 64})
+        for filename, rows in (("GEOMETRY_PROPOSALS.csv",geometry),("STRICT_CANDIDATE_MANIFEST.csv",images)):
+            with (evidence/filename).open("w", encoding="utf-8", newline="") as stream:
+                writer=csv.DictWriter(stream, fieldnames=list(rows[0]))
+                writer.writeheader()
+                writer.writerows(rows)
+        (evidence/"RUN_MANIFEST.json").write_text(json.dumps({"artifact_sha256": {
+            p.name:self.sha(p) for p in evidence.iterdir()}}),encoding="utf-8")
+
+    @staticmethod
+    def sha(p):
+        return hashlib.sha256(p.read_bytes()).hexdigest()
+
+    def test_private_history_source_locks_and_concurrent_edit(self):
+        first, second = self.tokens["first"], self.tokens["second"]
+        service = DFireReview(self.repository)
+        key = "train/images/fixture.png"
+        _, _, original, proposal = service.inspect(first,key)
+        assert original != proposal and proposal[0]["class_id"] == 1
+        with pytest.raises(PermissionError):
+            service.inspect(self.tokens["owner"],key)
+        service.save(first,key,0,"DRAFT",proposal,"fixture",False)
+        service.save(first,key,1,"CONFIRM",proposal,"fixture",True)
+        assert [r["decision"] for r in service.history(first)[key]] == ["DRAFT","CONFIRM"]
+        assert not service.history(second)
+        with pytest.raises(ConflictError):
+            service.save(first,key,1,"UNCERTAIN",proposal,"fixture",True)
+        with pytest.raises(PermissionError):
+            service.save(first,"test/images/fixture.png",0,"DRAFT",proposal,"fixture",False)
+        assert self.sha(service.root/"train/labels/fixture.txt") == service.cases[key]["annotation_sha256"]
+        (service.root/"train/labels/fixture.txt").write_bytes(b"")
+        with pytest.raises(ValueError,match="manifest"):
+            service.inspect(first,key)
+
+    @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
+    def test_browser_reopen_draft_decide_and_preserve_test(self):
+        from playwright.sync_api import expect, sync_playwright
+        with self.app_server() as url, sync_playwright() as pw, pw.chromium.launch(
+            executable_path=os.environ["GT_DFIRE_BROWSER"]
+        ) as browser:
+            context = browser.new_context(color_scheme="dark")
+            page = context.new_page()
+
+            def open_queue():
+                page.goto(url)
+                page.get_by_role("textbox", name="Reviewer ID").fill("first")
+                page.get_by_label("Mật khẩu").fill("synthetic-password-123")
+                page.get_by_role("button", name="Đăng nhập").click()
+                page.get_by_text("Kiểm định bbox D-Fire", exact=True).first.click()
+                expect(page.get_by_role("heading", name="Kiểm định bbox D-Fire")).to_be_visible(timeout=20000)
+
+            open_queue()
+            frame = page.frame_locator('iframe[title*="human_bbox_canvas"]')
+            expect(frame.locator("#zoom")).to_be_visible(timeout=20000)
+            frame.locator("#zoom").focus()
+            frame.locator("#zoom").press("ArrowRight")
+            expect(frame.locator("#zoom-value")).to_have_text("110%")
+            canvas = frame.locator("#c")
+            canvas.hover(position={"x": 30, "y": 30})
+            area = canvas.bounding_box()
+            assert area is not None
+            page.mouse.down()
+            page.mouse.move(area["x"] + 90, area["y"] + 100, steps=5)
+            page.mouse.up()
+            expect(page.get_by_text("Số box đang xem: 2", exact=True)).to_be_visible(timeout=20000)
+            page.get_by_role("textbox", name="Ghi chú kiểm định").fill("fixture draft")
+            page.get_by_role("button", name="Lưu nháp").click()
+            expect(page.get_by_text("Bản nháp 1", exact=False)).to_be_visible()
+            history = DFireReview(self.repository).history(self.tokens["first"])
+            assert len(history["train/images/fixture.png"][-1]["boxes"]) == 2
+            page.close()
+            page = context.new_page()
+            open_queue()
+            expect(page.get_by_role("textbox", name="Ghi chú kiểm định")).to_have_value("fixture draft")
+            page.get_by_text("Tôi đã kiểm tra ảnh và các box", exact=True).click()
+            page.get_by_role("button", name="Xác nhận", exact=True).click()
+            expect(page.get_by_text("Đã quyết định 1/1", exact=False)).to_be_visible()
+            bucket = page.get_by_role("combobox").first
+            bucket.click()
+            page.get_by_text("Test · chờ chính sách", exact=True).click()
+            expect(page.get_by_text("Ảnh Test chỉ để xem.", exact=False)).to_be_visible()
+            expect(page.get_by_role("button", name="Lưu nháp")).to_have_count(0)
+            page.wait_for_function("""() => Array.from(document.querySelectorAll('iframe[title*="human_bbox_canvas"]'))
+                .some(frame => frame.contentDocument?.getElementById('clear')?.hidden === true)""", timeout=20000)

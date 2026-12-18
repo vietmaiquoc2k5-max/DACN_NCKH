@@ -1,0 +1,11 @@
+python.exe : 2026-12-18 20:30:02,237 [INFO] validation_gate_auditor: Running full Validation Gate certification...
+At line:3 char:1
++ & .\.venv\Scripts\python.exe -B -m scripts.validate_week6_gate --gt-w ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-18 20:3...ertification...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+2026-12-18 20:30:04,760 [INFO] validation_gate_auditor: Validation Gate evaluation completed. Verdict: BLOCKED (Phase
+3 Eligible: False). Saved to <test-temp>\gate
+Validation Gate status: BLOCKED
+Process exit code 0.

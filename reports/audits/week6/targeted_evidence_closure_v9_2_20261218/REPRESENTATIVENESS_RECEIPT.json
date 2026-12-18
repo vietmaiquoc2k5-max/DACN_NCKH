@@ -1,0 +1,18 @@
+{
+  "candidate_counts": {
+    "test": 2153,
+    "train": 9037,
+    "val": 1793
+  },
+  "original_counts": {
+    "test": 2153,
+    "train": 17221,
+    "val": 4700
+  },
+  "provisional_transitive_groups": 76,
+  "provisional_transitive_leads": 82,
+  "restoration": "No automatic promotion; require source cluster evidence and archive holdout checks.",
+  "scene_and_day_night_metadata": "NOT_AVAILABLE",
+  "source_prefixes_are_hints": true,
+  "test_usage": "aggregate comparison and duplicate-group exclusion only"
+}

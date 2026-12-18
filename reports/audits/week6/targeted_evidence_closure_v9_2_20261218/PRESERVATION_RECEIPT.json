@@ -1,0 +1,39 @@
+{
+  "base": "6be02cc69cdd96e7e27d06b229049caa041a82b1",
+  "studio_delta": {
+    "previous_snapshot_sha256": "d4fa3807a29ada1c5e914509dcc0f8c1f66e72d83af3a2c7134bdddfcba67d42",
+    "current_main_sha256": "7e1b65a7bf6293896b3003d368c064303d839c74a97a408fd067970cd98d7d10",
+    "preserved_rows": {
+      "review_sessions": 44,
+      "review_heads": 38,
+      "adjudications": 0,
+      "blind_review_links": 0,
+      "csv_snapshots": 0,
+      "videos": 192
+    },
+    "submitted_rows": 32,
+    "preserved_audit_rows": 227,
+    "additional_action_types": [
+      "LOGIN"
+    ]
+  },
+  "m0_error_catalog_byte_identical": true,
+  "checkpoint_sha256": {
+    "m0": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+    "strategy_c": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df"
+  },
+  "official_input_sha256": {
+    "data/ground_truth/events.jsonl": "8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3",
+    "datasets/vn_dataset/split_manifest.csv": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+    "runs/audits/week6/far_exposure_reconciliation.json": "34c4116f5960b8797d308e238a030a7318b38d2e1aa4e03dc6a2232d48db83a1",
+    "runs/audits/week6/validation_gt_review_worksheet.csv": "470e6110d784e90bf7a9eb537e9fa9709bf52eb8a673d5ebbf0d27759f8b8c2c",
+    "runs/audits/week6/validation_negative_review_manifest.csv": "1a060fdc6beabfc86ebd36520d9c384ebb92b75a867f82ff0f1a7a6c41773979"
+  },
+  "physical_test_image_and_label_pairs_rehashed": 2153,
+  "candidate_materialized": false,
+  "production_bbox_review_observed": {
+    "sha256": "fbfa5a7dea5e181791ce60169e1b189d67c4c9d1c53a287fd25c0b2749ea91fa",
+    "private_revision_rows": 22,
+    "method": "Observed via immutable read-only SQLite; not counted as approved Test, Gate or adoption evidence."
+  }
+}

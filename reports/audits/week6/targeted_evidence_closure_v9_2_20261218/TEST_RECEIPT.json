@@ -1,0 +1,21 @@
+{
+  "targeted": {
+    "exit_code": 0,
+    "summary": "64 passed, 1 skipped, 6 subtests passed in 81.64s (0:01:21)"
+  },
+  "full_native_uac": {
+    "exit_code": 0,
+    "summary": "1260 passed, 9 skipped, 1 warning, 83 subtests passed in 354.43s (0:05:54)",
+    "start": "2026-12-18T20:45:43.6306168+07:00",
+    "end": "2026-12-18T20:51:42.2007754+07:00"
+  },
+  "browser_edge_isolated": {
+    "exit_code": 0,
+    "summary": "1 passed, 2 deselected in 43.05s"
+  },
+  "gate_exit_code": 0,
+  "full_browser_scope": "Browser acceptance is opt-in and was run separately. Browser locator adjustments after the full-run launch do not change the application source or non-browser test bodies.",
+  "earlier_attempts": "Initial Playwright missing; installed in temporary target. Earlier browser fixture attempts exposed Windows cleanup and stale/mismatched UI locators. Superseded attempts do not count as passes.",
+  "security_settings_changed": false,
+  "admin_intake_receipts_fixture_exit": 0
+}

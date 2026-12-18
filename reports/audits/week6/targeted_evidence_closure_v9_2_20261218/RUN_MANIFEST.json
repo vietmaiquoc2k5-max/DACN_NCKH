@@ -1,0 +1,78 @@
+{
+  "run_id": "targeted_evidence_closure_v9_2_20261218",
+  "baseline": "6be02cc69cdd96e7e27d06b229049caa041a82b1",
+  "branch": "week6/technical-closure-20261208",
+  "finalized_utc": "2026-12-18T13:59:22.105245+00:00",
+  "fingerprints": {
+    "production_and_analysis_worktree_bytes": {
+      "ground_truth_studio/app.py": "2fdca17503b1905e7741d8307a4284a63f16085e7a850d21e5a86e52ec51d097",
+      "ground_truth_studio/bbox_canvas/index.html": "5fb467dd2d01779ffd19f0e49e2e2cdb094acca1066bc2a2cae8269b43509ba4",
+      "ground_truth_studio/dfire_page.py": "57a6b1d66dcde07cd2748d318d41f0df15d8f9bc921609c8afb6abbc870e671b",
+      "ground_truth_studio/dfire_review.py": "1c17e36f274dde1db4ec888f810a28f6dbb5193924df9d3c2c5dddd2a142178c",
+      "ground_truth_studio/remediation_workflows.py": "5365cd1bed4b8755fad9156ee760d6a5983fcc614cf2f37bf971c33b2815b3a1",
+      "scripts/week6/analyze_dfire_v9_2.py": "1e5d1a4f301fef2d0943de0e929fe4a15dd7ade6ac60944853018bfd17fe4a43"
+    },
+    "final_browser_test_worktree_bytes": {
+      "tests/test_dfire_v9_2_review.py": "738175348db49c5a3a41d4948e5fa77538982d9bb1e69acba34c7c64151883c4"
+    },
+    "publication_source_sha256": {
+      "ground_truth_studio/app.py": "7be5dedf3d8f39027d44e6ed0ddf92d37bcd967dfef8c8a4cea0df639977e92d",
+      "ground_truth_studio/bbox_canvas/index.html": "f320d1ff871c7ced8940a38b793cd1ebd8fd3ba510f503ca757394c3c3cf5509",
+      "ground_truth_studio/dfire_page.py": "57a6b1d66dcde07cd2748d318d41f0df15d8f9bc921609c8afb6abbc870e671b",
+      "ground_truth_studio/dfire_review.py": "1c17e36f274dde1db4ec888f810a28f6dbb5193924df9d3c2c5dddd2a142178c",
+      "ground_truth_studio/remediation_workflows.py": "5365cd1bed4b8755fad9156ee760d6a5983fcc614cf2f37bf971c33b2815b3a1",
+      "scripts/week6/analyze_dfire_v9_2.py": "1e5d1a4f301fef2d0943de0e929fe4a15dd7ade6ac60944853018bfd17fe4a43",
+      "tests/test_dfire_v9_2_review.py": "738175348db49c5a3a41d4948e5fa77538982d9bb1e69acba34c7c64151883c4"
+    },
+    "normalization": "Fields with worktree bytes are raw SHA-256. Publication field is Git clean text bytes."
+  },
+  "data_and_provenance": "PRESERVATION_RECEIPT.json",
+  "tests": {
+    "targeted": {
+      "exit_code": 0,
+      "summary": "64 passed, 1 skipped, 6 subtests passed in 81.64s (0:01:21)"
+    },
+    "full_native_uac": {
+      "exit_code": 0,
+      "summary": "1260 passed, 9 skipped, 1 warning, 83 subtests passed in 354.43s (0:05:54)",
+      "start": "2026-12-18T20:45:43.6306168+07:00",
+      "end": "2026-12-18T20:51:42.2007754+07:00"
+    },
+    "browser_edge_isolated": {
+      "exit_code": 0,
+      "summary": "1 passed, 2 deselected in 43.05s"
+    },
+    "gate_exit_code": 0,
+    "full_browser_scope": "Browser acceptance is opt-in and was run separately. Browser locator adjustments after the full-run launch do not change the application source or non-browser test bodies.",
+    "earlier_attempts": "Initial Playwright missing; installed in temporary target. Earlier browser fixture attempts exposed Windows cleanup and stale/mismatched UI locators. Superseded attempts do not count as passes.",
+    "security_settings_changed": false,
+    "admin_intake_receipts_fixture_exit": 0
+  },
+  "gate": {
+    "verdict": "BLOCKED",
+    "phase_3_eligible": false,
+    "remaining_sec": 18000
+  },
+  "artifact_sha256": {
+    "BASELINE_SOURCE_INTEGRITY.json": "173f9b3cc462db7389c5e84cd372b594f49853be3be3818be43bb58ca9b0637d",
+    "BROWSER_FINAL.log": "188de2cc599ab2cc1b7f98685f59de85e2f571d85ffd20abf2dff5278e956d39",
+    "COMMAND_LOG.md": "d7ac2a64f1f4bdb0c25f0de550e41c399b998e9ca78ed8e0e7d5fb5bce4d8c15",
+    "COMMIT_PROPOSAL.md": "6c33ea3eb224f4767f11e0374498f408ff7c7647f08243b689e7f20633df57e6",
+    "DFIRE_COVERAGE_COMPARISON.csv": "9391f7119355604355087827d17699606416590e336e32f09392b62e62139818",
+    "FINAL_SOURCE_FINGERPRINTS.json": "9e41bcb231b825cc9db9e6bad7f852bc9c90310aa66be5a8d379c03266d6f4e3",
+    "FULL_V92.log": "0de5d7b488920be70ddfbc0b5d56e00ba83e4b2640ee0cd2f2599781aadde64b",
+    "GATE_VALIDATOR.log": "00e8646c369740308ecab0ff54befc6f230ac421065cf8a166c7e3d35c567658",
+    "INTAKE_RECEIPTS.log": "0540ebf20212b5b38ad582cf84f7d162b5af96079ad2076b6d78241d1ecac13c",
+    "NEAR_RESTORATION_LEADS.csv": "1972da1ac6b37d19e789190c0969423b495c87bdb88ac69908e7fdfaf32dcf98",
+    "PRESERVATION_RECEIPT.json": "f817e92e2b0f34f8621b4760532d9d24c20790ff670d1b3a525772be767663a6",
+    "REPRESENTATIVENESS_RECEIPT.json": "4686b6995c95aa09fa7248d23659ba27400d52307135041ceac41db7cd26cdd1",
+    "REPRESENTATIVENESS_REPORT.md": "b9f5c79c72a2da942efb6e48809f8d9d49600e7b1010102e999afb37a00efe73",
+    "SCIENTIFIC_GATE_RECEIPT.json": "42d7d63b12f7dfe2742f16e081d09a8770be4082a93700095b579336ac645d15",
+    "SOURCE_INTEGRITY.md": "881e65c5357fe537c92ba2e3f6eca3013476a0c070f7abcd8c13a0de49c18fa5",
+    "STUDIO_QUICKSTART_VI.md": "2c133735c0c366e740f3f81ee936ab0a97369de74e0d18c0a4663162830bc79a",
+    "TARGETED_FINAL.log": "d7d40721229cd86d9ad7734576b231136c627957d2b183952f63b5c4d334c1a8",
+    "TEST_RECEIPT.json": "150249da32cb21191a10c8b3a00e3851363b1826faa91ca64d20cbc3d4f74797",
+    "V9_2_EXECUTIVE_REPORT.md": "d1a33ba5a85510b5b7878f76535fe1479b57aabd1938f4c87df82477f8b2f06f"
+  },
+  "approval": "V9.2 evidence commit, push and Git archive approved. Official split, materialization, human decisions and Gate remain separately governed."
+}

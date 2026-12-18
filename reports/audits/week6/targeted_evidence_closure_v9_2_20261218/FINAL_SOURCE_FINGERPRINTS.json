@@ -1,0 +1,23 @@
+{
+  "production_and_analysis_worktree_bytes": {
+    "ground_truth_studio/app.py": "2fdca17503b1905e7741d8307a4284a63f16085e7a850d21e5a86e52ec51d097",
+    "ground_truth_studio/bbox_canvas/index.html": "5fb467dd2d01779ffd19f0e49e2e2cdb094acca1066bc2a2cae8269b43509ba4",
+    "ground_truth_studio/dfire_page.py": "57a6b1d66dcde07cd2748d318d41f0df15d8f9bc921609c8afb6abbc870e671b",
+    "ground_truth_studio/dfire_review.py": "1c17e36f274dde1db4ec888f810a28f6dbb5193924df9d3c2c5dddd2a142178c",
+    "ground_truth_studio/remediation_workflows.py": "5365cd1bed4b8755fad9156ee760d6a5983fcc614cf2f37bf971c33b2815b3a1",
+    "scripts/week6/analyze_dfire_v9_2.py": "1e5d1a4f301fef2d0943de0e929fe4a15dd7ade6ac60944853018bfd17fe4a43"
+  },
+  "final_browser_test_worktree_bytes": {
+    "tests/test_dfire_v9_2_review.py": "738175348db49c5a3a41d4948e5fa77538982d9bb1e69acba34c7c64151883c4"
+  },
+  "publication_source_sha256": {
+    "ground_truth_studio/app.py": "7be5dedf3d8f39027d44e6ed0ddf92d37bcd967dfef8c8a4cea0df639977e92d",
+    "ground_truth_studio/bbox_canvas/index.html": "f320d1ff871c7ced8940a38b793cd1ebd8fd3ba510f503ca757394c3c3cf5509",
+    "ground_truth_studio/dfire_page.py": "57a6b1d66dcde07cd2748d318d41f0df15d8f9bc921609c8afb6abbc870e671b",
+    "ground_truth_studio/dfire_review.py": "1c17e36f274dde1db4ec888f810a28f6dbb5193924df9d3c2c5dddd2a142178c",
+    "ground_truth_studio/remediation_workflows.py": "5365cd1bed4b8755fad9156ee760d6a5983fcc614cf2f37bf971c33b2815b3a1",
+    "scripts/week6/analyze_dfire_v9_2.py": "1e5d1a4f301fef2d0943de0e929fe4a15dd7ade6ac60944853018bfd17fe4a43",
+    "tests/test_dfire_v9_2_review.py": "738175348db49c5a3a41d4948e5fa77538982d9bb1e69acba34c7c64151883c4"
+  },
+  "normalization": "Fields with worktree bytes are raw SHA-256. Publication field is Git clean text bytes."
+}

@@ -1,0 +1,51 @@
+{
+  "baseline": "6be02cc69cdd96e7e27d06b229049caa041a82b1",
+  "root_cause": "Git converts CRLF working copies to LF blobs; source_sha256 records tested working bytes and publication_source_sha256 records committed bytes",
+  "files": {
+    "ground_truth_studio/app.py": {
+      "working_sha256": "5618bfd6392a2b3113512f389cf9ddf6210d7bb1402c005e32035e0d781d9451",
+      "tested_sha256": "5618bfd6392a2b3113512f389cf9ddf6210d7bb1402c005e32035e0d781d9451",
+      "index_sha256": "74f362b09cb05fd5e4bd0a3d4a461a50a4382394af5409b9742bd22f2c19ed19",
+      "publication_sha256": "74f362b09cb05fd5e4bd0a3d4a461a50a4382394af5409b9742bd22f2c19ed19",
+      "working_CRLF_count": 696,
+      "publication_CRLF_count": 0,
+      "exact_after_CRLF_normalization": true
+    },
+    "scripts/run_week5_domain_adaptation.py": {
+      "working_sha256": "523bf017ba845e79b5e40ee818e3f74b9814208fa2080b949dc354a065c5aa25",
+      "tested_sha256": "523bf017ba845e79b5e40ee818e3f74b9814208fa2080b949dc354a065c5aa25",
+      "index_sha256": "68073bbdea470ca76442c3703a5dca591b2e646174c3cf4f08b3db53ef0912a8",
+      "publication_sha256": "68073bbdea470ca76442c3703a5dca591b2e646174c3cf4f08b3db53ef0912a8",
+      "working_CRLF_count": 335,
+      "publication_CRLF_count": 0,
+      "exact_after_CRLF_normalization": true
+    },
+    "scripts/run_week5_fresh_baseline.py": {
+      "working_sha256": "c3fcbbb3446dd83e9144125741c17d210ded861c7a538bc352c3033cc08e3132",
+      "tested_sha256": "c3fcbbb3446dd83e9144125741c17d210ded861c7a538bc352c3033cc08e3132",
+      "index_sha256": "dd20e30070b8bba2217a7b21b75bb60d8c7d01bcfa44851aa318fdad006b9c2d",
+      "publication_sha256": "dd20e30070b8bba2217a7b21b75bb60d8c7d01bcfa44851aa318fdad006b9c2d",
+      "working_CRLF_count": 163,
+      "publication_CRLF_count": 0,
+      "exact_after_CRLF_normalization": true
+    },
+    "scripts/train_benchmarks.py": {
+      "working_sha256": "1b222a0abd88004634a031fc5369511e09cf247e253d58b017918a23d18ec7b5",
+      "tested_sha256": "1b222a0abd88004634a031fc5369511e09cf247e253d58b017918a23d18ec7b5",
+      "index_sha256": "652822d470f8eb846bb0cd83f3541cfe64e5e94ab12c4d7b1cd1f5abc1120814",
+      "publication_sha256": "652822d470f8eb846bb0cd83f3541cfe64e5e94ab12c4d7b1cd1f5abc1120814",
+      "working_CRLF_count": 276,
+      "publication_CRLF_count": 0,
+      "exact_after_CRLF_normalization": true
+    },
+    "src/domain_adaptation/train_da.py": {
+      "working_sha256": "adac64dc954df49cff5ffac427098600d6ae84bfcb6e03045829c4a05ac510d2",
+      "tested_sha256": "adac64dc954df49cff5ffac427098600d6ae84bfcb6e03045829c4a05ac510d2",
+      "index_sha256": "354070f6c84a1a132e250828bcfda0e5a893dc9177f5b515b701ef023343b6e3",
+      "publication_sha256": "354070f6c84a1a132e250828bcfda0e5a893dc9177f5b515b701ef023343b6e3",
+      "working_CRLF_count": 331,
+      "publication_CRLF_count": 0,
+      "exact_after_CRLF_normalization": true
+    }
+  }
+}

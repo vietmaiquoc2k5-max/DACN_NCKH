@@ -11,6 +11,10 @@ from scripts.week6.controlled_remediation_v9 import confined_file, digest
 from scripts.week6.intake_negative_candidate_v9 import classify_candidate, intake
 
 
+class IntakeDuplicate(ValueError):
+    """A source or claimed group is already recorded in Studio."""
+
+
 def request_pos08_amendment(repository, token, reason):
     """Append a request against the owner's two locked submissions, without creating a draft."""
     actor = repository.actor(token, {"annotator_02"})
@@ -80,10 +84,10 @@ def intake_candidate(repository, token, filename, metadata):
                          "source_group": data.get("claimed_source_group")})
     early = classify_candidate(metadata, sha, registry, "NOT_RUN")
     if {"DUPLICATE_SOURCE", "TRAIN_TEST_OVERLAP"} & set(early["blockers"]):
-        raise ValueError("Nguồn trùng SHA-256 hoặc nhóm nguồn đã có.")
+        raise IntakeDuplicate("Nguồn trùng SHA-256 hoặc nhóm nguồn đã có.")
     output = receipts / sha
     if output.exists():
-        raise ValueError("Nguồn đã có hồ sơ tiếp nhận.")
+        raise IntakeDuplicate("Nguồn đã có hồ sơ tiếp nhận.")
     ffmpeg, ffprobe = settings.ffmpeg, settings.ffprobe
     if not ffmpeg or not ffprobe:
         raise ValueError("Thiếu FFmpeg hoặc FFprobe.")
@@ -97,3 +101,15 @@ def pending_pos08_amendments(repository, token):
         return [{"created_at": row["created_at"], **json.loads(row["data"])} for row in db.execute(
             "SELECT created_at,data FROM audit_log WHERE action='POS08_AMENDMENT_REQUESTED' ORDER BY id DESC"
         )]
+
+
+def intake_receipts(repository, token):
+    repository.actor(token, {"admin"})
+    folder = repository.settings.private / "heldout_intake_receipts"
+    receipts = []
+    for path in sorted(folder.glob("*/intake_receipt.json")):
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        if receipt["source_sha256"] != path.parent.name:
+            raise ValueError("Receipt tiếp nhận không khớp thư mục SHA-256.")
+        receipts.append(receipt)
+    return receipts

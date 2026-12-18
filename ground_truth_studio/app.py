@@ -588,6 +588,8 @@ def main() -> None:
             pages += ["Positive Review", "VN_POS Candidate Review", "Negative Review", "Error Catalog Review", "BBox QA", "Single Reviewer Export", "Review Progress"]
         if actor["role"] == "adjudicator":
             pages += ["Adjudication", "BBox QA"]
+        if actor["role"].startswith("annotator_") or actor["role"] == "adjudicator":
+            pages += ["Kiểm định bbox D-Fire"]
         if actor["role"] == "annotator_02":
             pages += ["Đề nghị chỉnh lý POS_08"]
         if actor["role"] == "admin":
@@ -610,6 +612,9 @@ def main() -> None:
     elif page == "BBox QA":
         from ground_truth_studio.bbox_page import bbox_page
         bbox_page(repository, token)
+    elif page == "Kiểm định bbox D-Fire":
+        from ground_truth_studio.dfire_page import dfire_bbox_page
+        dfire_bbox_page(repository, token)
     elif page == "Error Catalog Review":
         from ground_truth_studio.m0_page import m0_review_page
         m0_review_page(repository, token, lambda: media_server(str(settings.repo), str(settings.private)))
@@ -656,10 +661,11 @@ def main() -> None:
         else:
             st.info("Chưa có yêu cầu chỉnh lý.")
     elif page == "Tiếp nhận video âm tính":
-        from ground_truth_studio.remediation_workflows import intake_candidate
+        from ground_truth_studio.remediation_workflows import IntakeDuplicate, intake_candidate, intake_receipts
 
         st.subheader(page)
-        st.caption("Đặt video trong thư mục heldout_validation_incoming của Studio. Hồ sơ tiếp nhận chưa tính vào Gate.")
+        st.caption("Đặt video tại đường dẫn bên dưới. Hồ sơ tiếp nhận chưa tính vào Gate.")
+        st.code(str(settings.private / "heldout_validation_incoming"))
         with st.form("negative_intake"):
             filename = st.text_input("Tên tệp video")
             metadata = {"acquisition_reference": st.text_input("Tham chiếu nguồn"),
@@ -670,12 +676,30 @@ def main() -> None:
                 st.session_state["negative_intake_job"] = (uuid.uuid4().hex, filename, metadata)
         if job := st.session_state.get("negative_intake_job"):
             key, filename, metadata = job
-            result = prepared(("negative_intake", actor["id"], key),
-                              lambda: intake_candidate(repository, token, filename, metadata))
-            if result:
+            def check_intake():
+                try:
+                    return intake_candidate(repository, token, filename, metadata)
+                except IntakeDuplicate as error:
+                    return {"duplicate": str(error)}
+
+            result = prepared(("negative_intake", actor["id"], key), check_intake)
+            if result and "duplicate" in result:
+                st.warning(result["duplicate"] + " Mở receipt đã lưu để đối chiếu.")
+            elif result:
                 st.write("Hồ sơ chờ duyệt" if result["status"] == "PENDING_SOURCE_APPROVAL" else "Hồ sơ đang cách ly")
                 st.write({"Mã nguồn": result["candidate_id"], "Kiểm tra EOF": result["decode_status"],
                           "Điều kiện còn thiếu": result["blockers"]})
+        if st.checkbox("Xem receipt đã lưu", key="show_intake_receipts"):
+            try:
+                receipts = intake_receipts(repository, token)
+            except (ValueError, KeyError, OSError) as error:
+                st.error(f"Không đọc được receipt: {error}")
+            else:
+                if receipts:
+                    receipt = st.selectbox("Receipt theo SHA-256", receipts, format_func=lambda item: item["source_sha256"])
+                    st.json(receipt, expanded=False)
+                else:
+                    st.info("Chưa có receipt tiếp nhận.")
     else:
         st.subheader("Candidate export & provenance")
         st.write(summary(repository))
