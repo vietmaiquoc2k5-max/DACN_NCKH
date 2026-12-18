@@ -1,0 +1,13 @@
+{
+  "schema": "firewatch-week6-v7-candidate-audit-v1",
+  "candidate_sha256": "f4ed2f4e96546ab7008c3a9b315ad181b5f0ae668369f420ca8f1c4733ac9495",
+  "snapshot_sha256": "5ba9ea3b0062ed98cceb2faaeb6d71da00ddf5cd23c53caec32bb85e25ae9d36",
+  "cohort_pin": "1a060fdc6beabfc86ebd36520d9c384ebb92b75a867f82ff0f1a7a6c41773979",
+  "records": 15,
+  "admitted_records": 0,
+  "idempotent_cli_exits": [
+    0,
+    0
+  ],
+  "artifact": "NEGATIVE_SCIENCE_AUDIT.candidate.json"
+}

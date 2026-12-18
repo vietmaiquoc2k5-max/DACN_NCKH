@@ -1,0 +1,124 @@
+{
+  "run_id": "scientific_gate_recovery_v7_20261218T044336Z",
+  "generated_utc": "2026-12-18T04:43:36.541053+00:00",
+  "source_head": "a8dd30e98adc67cb60cdb8e94d10e380a82cc685",
+  "branch": "week6/technical-closure-20261208",
+  "previous_commits": [
+    "a8dd30e98adc67cb60cdb8e94d10e380a82cc685",
+    "2b8a650f235b835fd72087611acb54126bb11bc9"
+  ],
+  "python": "3.10.11",
+  "dependency_versions": {
+    "pytest": "9.2.0",
+    "streamlit": "1.65.0",
+    "opencv-python": "5.0.0.93"
+  },
+  "tool_versions": {
+    "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+  },
+  "gate_status": "BLOCKED",
+  "phase_3_eligible": false,
+  "source_sha256": {
+    "tests/test_week6_v7_browser.py": "975e1796e7b22682c7f8365dfaab95e247f9c395765f0d6a2197dffdb8e120d6",
+    "scripts/week6/prepare_v7_scientific_candidate.py": "567f679fe585e23771778a9258624b8d680e3d03bccff2f33295bf4c3d93ed64",
+    "ground_truth_studio/independent_review.py": "f002c73f0cff8ca262f9f51a6ae1aca414a24f6830f8bfbfa808500ed3098296",
+    "tests/test_week6_v7_candidate.py": "203a1f940c81308e4c36572ff6c88aedd0f2da064ca9884bfdd17cd6111e5634",
+    "tests/test_gt_studio_independent_rounds.py": "c514c2b3ba4459431408cb953b4ad4b10a2990fdd354aa6d835e65bfd68868be"
+  },
+  "artifact_sha256": {
+    "AB_EVIDENCE_RECOVERY_REPORT.md": "52d6a7b0c164f68a4dd0fc924bcfadd8b1ba33424dd9e93b9e6bc4c2c0b73d04",
+    "AB_PAIR_ELIGIBILITY.csv": "5ffd87cb8cadf52a51a4d670e5ec2368d60fdea1b0c19852771a2c647704da90",
+    "AB_SESSION_AUDIT_TRACE.json": "f06b9a7bb94b098a857cc58925c0789509cbcde72d625c565a43f5c1dcaf8cef",
+    "ADJUDICATION_QUEUE_RESTRICTED_REFERENCE.csv": "c2b62d5f40370d9d35b89c1741e308253589a64e7a33ae62e1713fbe22d93a15",
+    "ADJUDICATION_READINESS_REPORT.md": "c1f2fb4eed6eecdb689e6eda7f22580a3e2db0fd9903b7a0266fd15fb68b3c14",
+    "ADJUDICATOR_QUICKSTART_V7.md": "0792c0b0badd99c33d4d4b26608d07cb65047b194cc2c55173f399e6431650e2",
+    "BASELINE_RECONCILIATION_REPORT.md": "53a8bff0bdbff314dac08d51cb45c0bb63a2e0727cb96708a507a65f1d50ce7c",
+    "BLOCKER_REGISTER.csv": "42831dc713c2f415e9347584901e5fa6d8b64715dd947585b9c4fff54dc2f665",
+    "BROWSER_ACCEPTANCE_REPORT.md": "e8f017609987fa27fa2d005f65f6b1fe9d2ce25165c7f6b7d06c7c050584b189",
+    "CANDIDATE_MANIFEST_RECEIPT.json": "e3919ed07bb32ae9e56d9f50be3e2463c8caf5e2253abe2e88c64df3a3461af0",
+    "CHECKPOINT_LINEAGE_REPORT.md": "994a22969eda25d21409f2f587a8c5bd715e5fab6d81fc4dd416d5b0e634ba04",
+    "COHORT_AMENDMENT_PROPOSAL.md": "bd807d292377b83c3afb957456f785dae7ceca5fe8a6ab1ff0bfaf667d9ca6f9",
+    "COMMAND_LOG.txt": "7ad5bf6b4fa8faab2dfbb4f9a8ffa116a20a1a501ef5c35215af165d83163f5f",
+    "COMMIT_PROPOSAL.md": "1906e8707aaa08a4d5eff622ebaf499059a75bee5a179fad02c2560488ce3c2c",
+    "CROSS_REVIEW_COMPARISON_REPORT.md": "3dfff5c6c4b5e5eaecd69f0c1424b6bb9fcd4717813bbe17ff16968b0355ded3",
+    "CURRENT_HEAD_RECOVERY_REPORT.md": "2b9a61509c20c7a6d4c718216ac2942fafab40e51553468e3382ab02096e277c",
+    "DATASET_SPLIT_LINEAGE_REPORT.md": "f74201ace8b9b1faf388bf2c799ef260f6c529dc9fe4fb23d361c2da322fbc91",
+    "EOF_VERIFICATION_REPORT.md": "5515488c0a810514a45bb2bfa490e57121dc440bce151b46cf36bd54bff1ce14",
+    "EXPOSURE_SHORTFALL_REPORT.md": "e1824e8285c02f26e46c47820061b809d662e41f12a7745ac349ecb7db3f175a",
+    "FINAL_PUBLICATION_VERIFICATION.json": "e83e50d635f17768a045ffe9d9912a33149c18d16a75ef86b5b1aa2faed5cfe8",
+    "FULL_REGRESSION_REPORT.md": "91146c7c9ecf56bfd3f2a2e131d5ed7c380c9db2aa5bfc7ea1f151ed6fd69971",
+    "GATE_INGESTION_ARCHITECTURE.md": "b122688a4b0eb8475303e75baa6f3a4169b71610e7f47b13a5c911f5593e8e70",
+    "GATE_INGESTION_REPORT.md": "c1185ffb3e940293f23b3c6fd92488a2c1d5808b49f8e60b998dc443c442a67e",
+    "GATE_VALIDATOR.log": "98546ee7a61f16250ac25e2f59fb0f3a7dadc7ec993acbf051fe42d341da7be1",
+    "HUMAN_ACTION_QUEUE.csv": "9acf781802c9d33165193df0034afcfbd176ee1b627eab2b461982b5e5e644e1",
+    "HUMAN_ACTION_REQUIRED.md": "2b9fe7777aeb56c849a498b02493697c614ea7eded5dbf8213092b7bc2aacaba",
+    "MANIFEST_PUBLICATION_STATUS.json": "ec81c9f66a1195a37f2431fbd21ad57438acd4bfff540b41b843b63bff6cf962",
+    "MT1_MT5_STATUS.md": "cd76f93e0c1972e9bb5053b88c5bce3b7b1096d3b68de117ca3b3ce521b93b37",
+    "NEGATIVE_EXPOSURE_LEDGER.csv": "2dda082239f5b1182e46d0a47f3011b4520afdab1d4457fcea5bb4c4c2b9af9e",
+    "NEGATIVE_REVIEW_BLIND_QUEUE.csv": "150f6f36217e3c99f53560c259a43ba2a43637a456a967c76a5b50c0c03d58dc",
+    "NEGATIVE_REVIEW_QUICKSTART_V7.md": "a72acdd6eefe0e14bc160d6d8c5add85dba9041b4765a0b9b9609037520d1dcd",
+    "NEGATIVE_SCIENCE_AUDIT.candidate.json": "f4ed2f4e96546ab7008c3a9b315ad181b5f0ae668369f420ca8f1c4733ac9495",
+    "POSITIVE_GT_BLIND_QUEUE.csv": "9195f667707bba686c4b5c383d47eaf018422ed47987b478db1fddf23c71a1ab",
+    "POSITIVE_GT_RECOVERY_REPORT.md": "e6fe53ac3be226a265de3c303a5cd04712ae818a1a067c19500c730af263b028",
+    "POSITIVE_REVIEW_QUICKSTART_V7.md": "a5de7f245f3b0a4f24575df9383cfc0c9a1ad9c5e2468d7b09d4a60c352b55c8",
+    "POSITIVE_SOURCE_IDENTITY_LEDGER.csv": "1c96463840d2282b2f10f82f5acf0b297c2356e153768bf71fe60d15cf6a986c",
+    "PREFLIGHT_RECEIPT.json": "89e68a79a56e633b7fa261bb9d35431bd7bd7b55a2ca62b930d21d50873d3ef9",
+    "PROJECT_OWNER_QUICKSTART_V7.md": "387282ef3df79208afa7f96b356c8ef5f56a385cd4512a939205849e41e29677",
+    "REQUIREMENT_TRACEABILITY_MATRIX.csv": "2ec4f5eef571e75c61e4c7c1e8fe689a17ef1e36356708e3cca985c196b4244b",
+    "REVIEW_PRESERVATION_RECEIPT.json": "0ae461ed61a168efc6d9b0d29295b745272c6b91988a24cfaaf62f7299894e65",
+    "REVIEWER_BLIND_QUEUE.csv": "b7b488c839342afb529ddc4bd545c779d29a2a16f0d3f19df392b64cd72fa7ac",
+    "REVIEWER_INDEPENDENCE_REPORT.md": "4199bd9661afe36c70837b0b4a26ee6ecbf6bf60c069b95be8040e4dc692912e",
+    "REVIEWER_OWNER_VERIFICATION_TEMPLATE.md": "1a6591d24d766887e56c24e7d3ac9bc0ac1b66423b323d25830bac5c82745ffc",
+    "SCIENTIFIC_GATE_RECEIPT.json": "6a6d166097b965c90c8ca390a768624fd5f97727edee5d93ae939622db9bf361",
+    "SIGNED_RECEIPT_VALIDATION_REPORT.md": "c63a2710d9a715651e538399b2a4c1bec45c4332d2b99d1cb7f326a02d1e8ac7",
+    "SOURCE_INTEGRITY_RECEIPTS.json": "afc4c173f9d6a0b0ab6711948bb42796a02c9102fcda2fe64c03de2165a97139",
+    "TARGETED_INTERVAL_VERIFICATION_QUEUE.csv": "b922bbbaf17384a471a62913779be34f715b6ae9b2494471bfc8b319d0d0e092",
+    "TARGETED_REGRESSION.log": "15d8de55a8802f053cd282dd4eb0260c845dcba28c14613a4d1af76dff2e5b48",
+    "TEST_EVIDENCE_MANIFEST.json": "2810528aebc4b3b2d17181546991184fa8c09f6e4ba76d72136575164f5357a4",
+    "TRUST_ROOT_VERIFICATION_REPORT.md": "64a44d5ca5813d85f89aa5fcf0b8e6f80c6e7d2b760d403ca6448f23005eba3f",
+    "V7_EXECUTIVE_REPORT.md": "79bb85d70dceb926f6b2966d9f4fb22bf98a77c26b419c0963a849560e2a78d7",
+    "WEEK6_ACCEPTANCE_MATRIX.csv": "0264a058ad3b036e3de662cdbe931816b21b9f770d28235549e327c27cbe815d"
+  },
+  "git_baseline_blobs": {
+    "ground_truth_studio/independent_review.py": "e81215c400a7d5d81e89eb6edb19975360186c96",
+    "tests/test_gt_studio_independent_rounds.py": "92f953468526fc917e4dc5a55bd9331c6cc8d888"
+  },
+  "test_evidence": {
+    "targeted-final": {
+      "exit_code": 0,
+      "summary": "103 passed, 1 skipped in 90.33s (0:01:30)"
+    },
+    "scoped-final": {
+      "exit_code": 0,
+      "summary": "9 passed in 27.82s"
+    },
+    "full-final": {
+      "exit_code": 1,
+      "summary": "5 failed, 1230 passed, 8 skipped, 1 warning, 83 subtests passed in 382.52s (0:06:22)"
+    },
+    "browser-v7-final": {
+      "exit_code": 0,
+      "summary": "1 passed in 22.65s"
+    }
+  },
+  "configuration_input_sha256": {
+    "runs/audits/week6/validation_gt_review_worksheet.csv": "470e6110d784e90bf7a9eb537e9fa9709bf52eb8a673d5ebbf0d27759f8b8c2c",
+    "data/ground_truth/events.jsonl": "8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3",
+    "runs/audits/week6/validation_negative_review_manifest.csv": "1a060fdc6beabfc86ebd36520d9c384ebb92b75a867f82ff0f1a7a6c41773979",
+    "datasets/vn_dataset/split_manifest.csv": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+    "runs/audits/week6/far_exposure_reconciliation.json": "34c4116f5960b8797d308e238a030a7318b38d2e1aa4e03dc6a2232d48db83a1"
+  },
+  "commands": "COMMAND_LOG.txt",
+  "graphify": "CLI not installed; no graph artifact generated",
+  "human_conditions": "HUMAN_ACTION_REQUIRED.md",
+  "source_lf_sha256": {
+    "tests/test_week6_v7_browser.py": "975e1796e7b22682c7f8365dfaab95e247f9c395765f0d6a2197dffdb8e120d6",
+    "scripts/week6/prepare_v7_scientific_candidate.py": "567f679fe585e23771778a9258624b8d680e3d03bccff2f33295bf4c3d93ed64",
+    "ground_truth_studio/independent_review.py": "450813bc3b189845167b4dd10ca717bdc536ba42c87a11ef7edd2515c7ccd4a8",
+    "tests/test_week6_v7_candidate.py": "203a1f940c81308e4c36572ff6c88aedd0f2da064ca9884bfdd17cd6111e5634",
+    "tests/test_gt_studio_independent_rounds.py": "389041e4d056310914aaf54630b84699c0136d2569821fb539df137999385f3b"
+  },
+  "final_publication_verification": "FINAL_PUBLICATION_VERIFICATION.json",
+  "final_gate_timestamp": "2026-12-18T07:48:55.332609+00:00"
+}

@@ -1,0 +1,10 @@
+item,status,evidence,owner
+P0-A/B,BLOCKED,No verified blind/identity proof,Owner/reviewers
+P0-C/D,PARTIAL,"VN_NEG_46 draft, VN_NEG_47/50 visual confirmation",Original reviewer/owner
+P0-E,BLOCKED,Canonical AVI/MP4 mismatch,Owner and reviewers
+P0-F/G,BLOCKED,"18,000 s deficit and technical holds",Data owner
+P0-H,BLOCKED,D-Fire physical overlap and missing lineage,Data/model owners
+P0-I,BLOCKED,Approved production policy not verified,Trust operator
+P0-J,PARTIAL,Non-official candidate only,Owner/engineering
+P0-K,PARTIAL,Gate remains BLOCKED; see actual regression,QA/CI
+P0-L,VERIFIED,Queues and separate role guides,Owner

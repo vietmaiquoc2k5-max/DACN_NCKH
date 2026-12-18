@@ -1,0 +1,23 @@
+targeted exit 1
+.F.................................................s.................... [ 69%]
+................................                                         [100%]
+================================== FAILURES ===================================
+_______ TestV7Candidate.test_detects_tampered_payload_and_missing_round _______
+tests\test_week6_v7_candidate.py:70: in test_detects_tampered_payload_and_missing_round
+    db.execute("UPDATE review_sessions SET payload=json_set(payload,'$.notes','changed fixture') WHERE id=?", (row["id"],))
+E   sqlite3.IntegrityError: Submitted review is locked
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_week6_cohort.py:222: Symlink fixture unavailable: [WinError 1314] A required privilege is not held by the client: '<temp>\\pytest-of-<user>\\pytest-62\\test_top_level_manifest_and_sy0\\manifest.json' -> '<temp>\\pytest-of-<user>\\pytest-62\\test_top_level_manifest_and_sy0\\restricted\\manifest.json'
+FAILED tests/test_week6_v7_candidate.py::TestV7Candidate::test_detects_tampered_payload_and_missing_round
+1 failed, 102 passed, 1 skipped in 154.60s (0:02:34)
+
+targeted-final exit 0
+...................................................s.................... [ 69%]
+................................                                         [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_week6_cohort.py:222: Symlink fixture unavailable: [WinError 1314] A required privilege is not held by the client: '<temp>\\pytest-of-<user>\\pytest-65\\test_top_level_manifest_and_sy0\\manifest.json' -> '<temp>\\pytest-of-<user>\\pytest-65\\test_top_level_manifest_and_sy0\\restricted\\manifest.json'
+103 passed, 1 skipped in 90.33s (0:01:30)
+
+scoped-final exit 0
+.........                                                                [100%]
+9 passed in 27.82s

@@ -1,0 +1,51 @@
+requirement,status,evidence
+T01,TESTED,V7 candidate and IndependentReview isolated fixtures
+T02,TESTED,V7 candidate and IndependentReview isolated fixtures
+T03,TESTED,V7 candidate and IndependentReview isolated fixtures
+T04,TESTED,V7 candidate and IndependentReview isolated fixtures
+T05,TESTED,V7 candidate and IndependentReview isolated fixtures
+T06,TESTED,V7 candidate and IndependentReview isolated fixtures
+T07,TESTED,V7 candidate and IndependentReview isolated fixtures
+T08,BLOCKED,No approved evidence for recovery
+T09,TESTED,Read-only candidate and role/adjudication fixtures
+T10,TESTED,Read-only candidate and role/adjudication fixtures
+T11,TESTED,Read-only candidate and role/adjudication fixtures
+T12,TESTED,Read-only candidate and role/adjudication fixtures
+T13,TESTED,Read-only candidate and role/adjudication fixtures
+T14,TESTED,Read-only candidate and role/adjudication fixtures
+T15,PARTIAL,Candidate admission blocked; legacy adjudication provisional
+T16,TESTED,"Source pins, strict decoder suite/audits"
+T17,TESTED,"Source pins, strict decoder suite/audits"
+T18,TESTED,"Source pins, strict decoder suite/audits"
+T19,TESTED,"Source pins, strict decoder suite/audits"
+T20,PARTIAL,"Cohort fixtures, overlap receipts, exposure ledger"
+T21,PARTIAL,"Cohort fixtures, overlap receipts, exposure ledger"
+T22,PARTIAL,"Cohort fixtures, overlap receipts, exposure ledger"
+T23,PARTIAL,"Cohort fixtures, overlap receipts, exposure ledger"
+T24,PARTIAL,"Cohort fixtures, overlap receipts, exposure ledger"
+T25,PARTIAL,"Cohort fixtures, overlap receipts, exposure ledger"
+T26,PARTIAL,"Cohort fixtures, overlap receipts, exposure ledger"
+T27,TESTED,V6 signed quarantine fixtures
+T28,TESTED,V6 signed quarantine fixtures
+T29,TESTED,V6 signed quarantine fixtures
+T30,TESTED,V6 signed quarantine fixtures
+T31,TESTED,V7 deterministic/no-replace and candidate flag fixtures
+T32,TESTED,V7 deterministic/no-replace and candidate flag fixtures
+T33,TESTED,V7 deterministic/no-replace and candidate flag fixtures
+T34,TESTED,V7 deterministic/no-replace and candidate flag fixtures
+T35,PARTIAL,"Before/after snapshot pin checks, concurrent mutation injection absent"
+T36,BLOCKED,Trusted production ingestion absent
+T37,TESTED,Explicit exclusions and fail-closed Gate tests
+T38,TESTED,Explicit exclusions and fail-closed Gate tests
+T39,TESTED,Explicit exclusions and fail-closed Gate tests
+T40,TESTED,Explicit exclusions and fail-closed Gate tests
+T41,TESTED,Explicit exclusions and fail-closed Gate tests
+T42,BLOCKED,No official verified positive fixture for approved production adapter
+T43,PARTIAL,"No production writes, FAR null, Phase 3 not executed"
+T44,PARTIAL,"No production writes, FAR null, Phase 3 not executed"
+T45,PARTIAL,"No production writes, FAR null, Phase 3 not executed"
+T46,TESTED,Existing Studio/annotation regression coverage; see actual logs
+T47,TESTED,Existing Studio/annotation regression coverage; see actual logs
+T48,TESTED,Existing Studio/annotation regression coverage; see actual logs
+T49,VERIFIED,DB fingerprints and integrity receipts
+T50,FAIL,Full pytest output

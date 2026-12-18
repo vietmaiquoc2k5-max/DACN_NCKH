@@ -1,0 +1,51 @@
+{
+  "branch": "week6/technical-closure-20261208",
+  "head": "a8dd30e98adc67cb60cdb8e94d10e380a82cc685",
+  "remote_week6": "a8dd30e98adc67cb60cdb8e94d10e380a82cc685",
+  "remote_main": "cdb403f8a04036c33702c6ac0b8f73de0d707e0b",
+  "merge_base": "3f9ee7d8858c18059e56915224c8f3715382bdb3",
+  "main_only": 21,
+  "week6_only": 101,
+  "preexisting_stage": [
+    ":000000 100644 00000000 308dc871 A\tDACN_NCKH.bundle",
+    ":000000 100644 00000000 7560fd78 A\tbranches.txt",
+    ":000000 100644 00000000 a8827d52 A\tcommits.txt"
+  ],
+  "databases": {
+    "ground_truth_studio.sqlite3": {
+      "source_sha256": "794b6046278b1a3837c206353e845f33d07b8aea1e28d9e9ebf1e2a691cae5d0",
+      "backup_sha256": "5ba9ea3b0062ed98cceb2faaeb6d71da00ddf5cd23c53caec32bb85e25ae9d36",
+      "sidecars": {
+        "-wal": false,
+        "-shm": false,
+        "-journal": false
+      },
+      "integrity_check": "ok",
+      "schema": {
+        "user_version": 2,
+        "schema_version": 1
+      },
+      "schema_sha256": "14c12f10c1b3177f93e0ea72c07f4234542d0f198b3023dbffd4cdba2a5ca471",
+      "postflight_live_sha256": "e9658739f847c65bbf1bc19bc15350c6cb148d354a6d4d20b78d52f5f94076d1",
+      "postflight_snapshot_utc": "2026-12-18T04:43:13.854337+00:00"
+    },
+    "m0_error_reviews.sqlite3": {
+      "source_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "backup_sha256": "d09f78a9e86637bc9f74e06cd8c14924ae3b8d5e730a1f205894dee50c4a78f0",
+      "sidecars": {
+        "-wal": false,
+        "-shm": false,
+        "-journal": false
+      },
+      "integrity_check": "ok",
+      "schema": {
+        "user_version": 0,
+        "schema_version": 1
+      },
+      "schema_sha256": "e96333921128e9c6efc025a44867c116c8040859084d216adbe938ecbebdcff2",
+      "postflight_live_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "postflight_snapshot_utc": "2026-12-18T04:43:13.879828+00:00"
+    }
+  },
+  "backup_method": "SQLite Backup API from read-only immutable source with no sidecars; integrity_check on copies"
+}

@@ -1,0 +1,13 @@
+git status, git log, git diff --cached --raw, git merge-base, git rev-list and git ls-remote :: exit 0
+SQLite Backup API, mode=ro&immutable=1 plus query_only, integrity_check, file SHA :: exit 0. Postflight read-only differential reconciles three owner Submit events without changing original records.
+python -B -m scripts.week6.prepare_v7_scientific_candidate --snapshot <private-temp>/ground_truth_studio.sqlite3 --snapshot-sha256 5ba9ea3b0062ed98cceb2faaeb6d71da00ddf5cd23c53caec32bb85e25ae9d36 --cohort runs/audits/week6/validation_negative_review_manifest.csv --cohort-sha256 1a060fdc6beabfc86ebd36520d9c384ebb92b75a867f82ff0f1a7a6c41773979 --candidate-output <private-temp>/review.candidate.json --additional-video VN_NEG_01 --additional-video VN_NEG_21 :: exit 0 twice
+.venv/Scripts/python.exe -B -m scripts.validate_week6_gate --gt-worksheet runs/audits/week6/validation_gt_review_worksheet.csv --events-jsonl data/ground_truth/events.jsonl --neg-manifest runs/audits/week6/validation_negative_review_manifest.csv --split-manifest datasets/vn_dataset/split_manifest.csv --far-recon runs/audits/week6/far_exposure_reconciliation.json --output-dir <private-temp>/gate :: exit 0
+src/video_audit_v2.audit_video :: pinned official negative inputs, strict FFmpeg/FFprobe/OpenCV receipt per source, per-tool timeout 300 s
+Positive physical hashes with ffprobe stream and native-frame probes; D-Fire physical SHA intersections; checkpoint SHA and VN split :: exit 0
+python -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_week6_v7_candidate.py tests/test_gt_studio_independent_rounds.py tests/test_gt_studio_adjudication.py tests/test_gt_studio_annotations.py tests/test_gt_studio_independence.py tests/test_week6_review_staging.py tests/test_week6_cohort.py tests/test_video_audit_v2.py tests/test_week6_gate_fail_closed.py :: exit 0
+python -B -m pytest --noconftest -p no:cacheprovider -q --tb=short tests/test_week6_v7_candidate.py tests/test_gt_studio_independent_rounds.py :: exit 0
+python -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests :: exit 1
+GT_STUDIO_BROWSER=<Edge> python -B -m pytest --noconftest -p no:cacheprovider -q --tb=short tests/test_week6_v7_browser.py :: exit 0
+No production writes, official publication, merge, training, tuning or Phase 3.
+
+Final publication: SHA-256 comparison of V7 worktree source and evidence; read-only SQLite snapshot, exact preserved rows and native frame probes; four negative + two checkpoint bytes rechecked. Official Gate CLI re-run on matching pinned inputs; exit 0, scientific verdict BLOCKED. Reused recorded tests.

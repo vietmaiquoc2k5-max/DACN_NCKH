@@ -18,8 +18,8 @@ class TestIndependentRounds(StudioCase):
 
     def test_prior_pair_cannot_be_exported_as_independent(self):
         self.submit("first"); self.submit("second")
-        with self.assertRaises(PermissionError):
-            IndependentReview(self.repository).comparison(self.tokens["first"],"POS_01")
+        with self.assertRaisesRegex(PermissionError, "not an independent round"):
+            IndependentReview(self.repository).comparison(self.tokens["judge"],"POS_01")
 
     def test_two_rounds_attestation_export_pending_adjudication(self):
         service=IndependentReview(self.repository)
@@ -32,8 +32,12 @@ class TestIndependentRounds(StudioCase):
             payload["attest_independent"]=True
             self.annotations.save(token,row["id"],0,payload,submit=True)
             if who=="first":
-                with self.assertRaises(PermissionError): service.comparison(token,"POS_01")
-        folder=service.export(self.tokens["first"],"POS_01")
+                with self.assertRaisesRegex(PermissionError, "Two submitted rounds"):
+                    service.comparison(self.tokens["judge"],"POS_01")
+        for unauthorized in ("first", "second", "owner"):
+            with self.assertRaises(PermissionError):
+                service.export(self.tokens[unauthorized], "POS_01")
+        folder=service.export(self.tokens["judge"],"POS_01")
         result=json.loads((folder/"dual_review.json").read_text())
         self.assertFalse(result["official"])
         self.assertEqual(result["status"],"INDEPENDENT_DUAL_REVIEW_PENDING_ADJUDICATION")

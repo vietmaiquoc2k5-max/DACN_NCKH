@@ -1,0 +1,18 @@
+{
+  "targeted-final": {
+    "exit_code": 0,
+    "summary": "103 passed, 1 skipped in 90.33s (0:01:30)"
+  },
+  "scoped-final": {
+    "exit_code": 0,
+    "summary": "9 passed in 27.82s"
+  },
+  "full-final": {
+    "exit_code": 1,
+    "summary": "5 failed, 1230 passed, 8 skipped, 1 warning, 83 subtests passed in 382.52s (0:06:22)"
+  },
+  "browser-v7-final": {
+    "exit_code": 0,
+    "summary": "1 passed in 22.65s"
+  }
+}

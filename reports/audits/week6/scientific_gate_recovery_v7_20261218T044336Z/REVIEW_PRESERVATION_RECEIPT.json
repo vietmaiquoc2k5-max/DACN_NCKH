@@ -1,0 +1,139 @@
+{
+  "databases": {
+    "ground_truth_studio.sqlite3": {
+      "source_sha256": "794b6046278b1a3837c206353e845f33d07b8aea1e28d9e9ebf1e2a691cae5d0",
+      "backup_sha256": "5ba9ea3b0062ed98cceb2faaeb6d71da00ddf5cd23c53caec32bb85e25ae9d36",
+      "sidecars": {
+        "-wal": false,
+        "-shm": false,
+        "-journal": false
+      },
+      "integrity_check": "ok",
+      "schema": {
+        "user_version": 2,
+        "schema_version": 1
+      },
+      "schema_sha256": "14c12f10c1b3177f93e0ea72c07f4234542d0f198b3023dbffd4cdba2a5ca471",
+      "postflight_live_sha256": "e9658739f847c65bbf1bc19bc15350c6cb148d354a6d4d20b78d52f5f94076d1",
+      "postflight_snapshot_utc": "2026-12-18T04:43:13.854337+00:00"
+    },
+    "m0_error_reviews.sqlite3": {
+      "source_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "backup_sha256": "d09f78a9e86637bc9f74e06cd8c14924ae3b8d5e730a1f205894dee50c4a78f0",
+      "sidecars": {
+        "-wal": false,
+        "-shm": false,
+        "-journal": false
+      },
+      "integrity_check": "ok",
+      "schema": {
+        "user_version": 0,
+        "schema_version": 1
+      },
+      "schema_sha256": "e96333921128e9c6efc025a44867c116c8040859084d216adbe938ecbebdcff2",
+      "postflight_live_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "postflight_snapshot_utc": "2026-12-18T04:43:13.879828+00:00"
+    }
+  },
+  "row_counts": {
+    "review_sessions": 39,
+    "review_heads": 34,
+    "audit_log": 211,
+    "adjudications": 0,
+    "submitted": 27,
+    "m0_revisions": 64
+  },
+  "prior_receipt_matched_by_database_byte_identity": true,
+  "concurrent_human_activity": {
+    "ground_truth_studio.sqlite3": {
+      "utc": "2026-12-18T04:43:13.854337+00:00",
+      "live_sha256_during_snapshot": "e9658739f847c65bbf1bc19bc15350c6cb148d354a6d4d20b78d52f5f94076d1",
+      "backup_sha256": "23d7f70120b8a0e8b9ed4508dc5a902ff814c2e8711b146a38bf66c09c9256bc",
+      "tables": {
+        "sessions": {
+          "before": 39,
+          "after": 43,
+          "retained": 39
+        },
+        "submitted": {
+          "before": 27,
+          "after": 30,
+          "retained": 27
+        },
+        "heads": {
+          "before": 34,
+          "after": 37,
+          "retained": 34
+        },
+        "audit": {
+          "before": 211,
+          "after": 222,
+          "retained": 211
+        },
+        "adjudications": {
+          "before": 0,
+          "after": 0,
+          "retained": 0
+        }
+      },
+      "additional_sessions": [
+        {
+          "video_id": "POS_07",
+          "slot": "annotator_02",
+          "status": "SUBMITTED",
+          "revision": 2,
+          "current_head": true,
+          "audit_matches": true,
+          "source_matches_studio_avi": true,
+          "source_matches_worksheet": false
+        },
+        {
+          "video_id": "POS_08",
+          "slot": "annotator_02",
+          "status": "SUBMITTED",
+          "revision": 2,
+          "current_head": false,
+          "audit_matches": true,
+          "source_matches_studio_avi": true,
+          "source_matches_worksheet": false
+        },
+        {
+          "video_id": "POS_08",
+          "slot": "annotator_02",
+          "status": "SUBMITTED",
+          "revision": 2,
+          "current_head": true,
+          "audit_matches": true,
+          "source_matches_studio_avi": true,
+          "source_matches_worksheet": false
+        },
+        {
+          "video_id": "POS_17",
+          "slot": "annotator_02",
+          "status": "DRAFT",
+          "revision": 0,
+          "current_head": true,
+          "audit_matches": false,
+          "source_matches_studio_avi": false,
+          "source_matches_worksheet": false
+        }
+      ],
+      "negative_rows_unchanged": true
+    },
+    "m0_error_reviews.sqlite3": {
+      "utc": "2026-12-18T04:43:13.879828+00:00",
+      "live_sha256_during_snapshot": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "backup_sha256": "d09f78a9e86637bc9f74e06cd8c14924ae3b8d5e730a1f205894dee50c4a78f0",
+      "tables": {
+        "m0": {
+          "before": 64,
+          "after": 64,
+          "retained": 64
+        }
+      },
+      "additional_sessions": []
+    }
+  },
+  "test_data": "synthetic fixtures only",
+  "new_schema_migration": false
+}

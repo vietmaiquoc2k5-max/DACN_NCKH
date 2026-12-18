@@ -1,0 +1,3 @@
+video_id,access,task,reference,completion
+VN_NEG_47,ORIGINAL_REVIEWER_OR_AUTHORIZED_OWNER,Confirm whether an additional smoke interval is missing,Two existing locked intervals 50–62 s and 447–470 s; estimated provenance retained,Human source verification; no automatic insert
+VN_NEG_50,ORIGINAL_REVIEWER_OR_AUTHORIZED_OWNER,Confirm visual onset and shared boundary,Frame 174 at 6.960 s and frame 499 at 19.960 s verified as stored PTS,Human confirmation or authorized new round; no interval edits

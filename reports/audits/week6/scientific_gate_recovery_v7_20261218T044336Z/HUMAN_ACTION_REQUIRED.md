@@ -1,0 +1,8 @@
+# Thứ tự bàn giao V7
+
+1. **Chủ dự án:** chốt nguồn chuẩn, quyền sử dụng và split cho POS_07/08/17/18. Xác minh độc lập và blind theo từng cặp. Bốn head Reviewer 2 có POS_07 FIRE, POS_08 SMOKE, POS_17 SMOKE và POS_18 SMOKE đã Submit. POS_08 FIRE đã Submit ở phiên lịch sử riêng. Cả năm khớp nguồn AVI và native PTS. Giữ các lượt này nếu giao thức cho phép tái sử dụng trên nguồn chuẩn.
+2. **Reviewer 1 (annotator_01):** sau khi chốt nguồn, dùng **Positive Review → Mở / tiếp tục phiên review** để tiếp tục DRAFT riêng cho POS_07, POS_08, POS_17 và POS_18. Chủ dự án và adjudicator quyết định cách tiếp nhận phiên FIRE lịch sử của POS_08. Giữ riêng phiên FIRE và SMOKE.
+3. **Reviewer 2 (annotator_02) hoặc reviewer gốc:** chỉ tiếp tục VN_NEG_46 qua **Negative Review → BẢN NHÁP CỦA TÔI** khi được giao lượt B. Dùng **Negative Review → Toàn bộ video → REVIEWED** cho VN_NEG_47 và VN_NEG_50 để xác nhận nghi vấn thiếu interval và onset/ranh giới. Giữ các bản đã khóa.
+4. **Adjudicator được cấp quyền:** sau khi đủ điều kiện A/B, mở **Adjudication** cho các mã trong hàng đợi. VN_NEG_21 thiếu Reviewer 1 nhưng thuộc Train và ngoài cohort, nên chưa giao review phục vụ Gate.
+5. **Chủ dữ liệu:** xử lý lỗi EOF VN_NEG_48, chỉ thay thế bằng nguồn định danh riêng nếu được duyệt. Toàn bộ nguồn ngoài cohort trong ledger hiện tại thuộc Train hoặc Test, gồm VN_NEG_01 và VN_NEG_21 thuộc Train. Chưa có mã đủ điều kiện thêm vào Val. Cần tìm nguồn held-out Val mới theo quy trình được duyệt để bù **18.000 giây exposure hợp lệ**.
+6. **Chủ dữ liệu, chủ mô hình và trust operator:** giải quyết rò rỉ split, M0 lineage và trust/signature production trước khi công bố manifest. Scientific Gate đang BLOCKED, phase_3_eligible=false.

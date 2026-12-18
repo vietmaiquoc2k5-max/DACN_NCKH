@@ -1,0 +1,11 @@
+{
+  "official_publication": "BLOCKED",
+  "official_manifests_unchanged": true,
+  "phase_3_eligible": false,
+  "blockers": [
+    "missing blind evidence",
+    "missing approved trust/signatures",
+    "unresolved technical/split provenance",
+    "authority publication pending"
+  ]
+}

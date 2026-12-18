@@ -1,0 +1,3 @@
+# Positive GT recovery
+
+Five events: VAL_POS_07_FIRE, VAL_POS_08_FIRE, VAL_POS_08_SMOKE, VAL_POS_17_SMOKE, VAL_POS_18_SMOKE. Fresh physical hashes and stream/PTS evidence in SOURCE_INTEGRITY_RECEIPTS.json. Postflight: one locked POS_07 and two locked POS_08 records, with one superseded POS_08. All three match owner audit and Studio AVI bytes. POS_17 has a new draft, still outside submitted adjudication. None matches the worksheet MP4 sha. AVI and worksheet encodings have independent identities. Timeouts are unresolved; no approved source mapping or rights clearance was inferred. Gate accepts 0/5.
