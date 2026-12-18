@@ -1,0 +1,14 @@
+git status --short --branch; git log -1 --format='%H %s' :: exit 0
+git ls-remote --exit-code origin refs/heads/week6/technical-closure-20261208 :: sandbox exit 1 (network proxy unavailable); authorized retry exit 0 (0910d614390c509574e794821e906740312eaa1c)
+git rev-parse HEAD; git branch --show-current; git diff --cached --raw :: exit 0
+git ls-tree -r --name-only 0910d614390c509574e794821e906740312eaa1c reports/audits/week6/final_blocker_closure_v6_20261217T093711Z; git show 0910d614390c509574e794821e906740312eaa1c:<path> :: exit 0 for committed source/manifest and report blobs
+Python SQLite online backup via .venv/Scripts/python.exe -B -, mode=ro&immutable=1 + query_only; no sidecars; live SHA before/after; backup integrity_check :: exit 0
+Initial analysis attempt stopped on UTF-16 V6 artifact with utf-8 decoder :: exit 1. Read retried with BOM-aware decoding :: exit 0.
+Python snapshot SELECTs and SHA-256 comparisons :: exit 0; separate exact matching read of both original VN_NEG_44 / VN_NEG_45 submitted revision 14 rows :: exit 0
+Git diff --check :: exit 0
+First full-frame probe pass reached its 240 s timeout on the long source; initial Git-blob check of a local-only Gate input stopped the pass before Gate ran :: exit 1. Targeted interval probes and V6 SHA-pinned local Gate inputs used for the final pass :: exit 0.
+Native frame probe and source hash matrix (each targeted command, result, frame count and raw hash in RUN_MANIFEST.json). Probes start from the stream opening and stop after the last annotated boundary, with no new EOF verdict.
+Gate command :: .venv/Scripts/python.exe -B -m scripts.validate_week6_gate --gt-worksheet runs/audits/week6/validation_gt_review_worksheet.csv --events-jsonl data/ground_truth/events.jsonl --neg-manifest runs/audits/week6/validation_negative_review_manifest.csv --split-manifest datasets/vn_dataset/split_manifest.csv --far-recon runs/audits/week6/far_exposure_reconciliation.json --output-dir <private-temp>/gate-output
+Gate process exit :: 0
+Node vm with committed player script, fake currentTime and frame callback :: seek target 42, immediate mark 8, post-frame mark 42 :: exit 0
+No test suite, Streamlit production run, SQLite write, benchmark, or Phase 3.

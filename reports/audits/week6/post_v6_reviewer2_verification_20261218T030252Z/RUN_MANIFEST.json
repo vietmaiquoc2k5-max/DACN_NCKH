@@ -1,0 +1,738 @@
+{
+  "audit_id": "post_v6_reviewer2_verification_20261218T030252Z",
+  "generated_utc": "2026-12-18T03:02:33.799188+00:00",
+  "branch": "week6/technical-closure-20261208",
+  "audited_source_head": "0910d614390c509574e794821e906740312eaa1c",
+  "remote_head_preflight": "0910d614390c509574e794821e906740312eaa1c",
+  "publication_commit": null,
+  "scope": "14 slot B reviews; physical source hash and targeted frame PTS; historical review preservation; diagnostic rerun of pinned Gate",
+  "v6_blob_sha256": {
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/BACKEND_BENCHMARK_REPORT.md": "ce8880577508e10dc749f54413ffc80332a502df84c3a0a433496ed5538d7b0a",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/BLOCKER_REGISTER.csv": "5a5f469bf98dfe29cb0aef2a84a6d7be4ec989a0fea10d22685b2e5aba3c5972",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/CHECKPOINT_AND_VN_SPLIT_RECEIPT.json": "45af40b1849751384a5e22227d0b8a1d5333a93ed0bbe6077b25a23cfebdd430",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/COHORT_AMENDMENT_PROPOSAL.md": "faca4cf998e6afb375a37dd3a346f510d3a2e5e9f3742d75b25d7e404be2c95a",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/COMMAND_LOG.txt": "ea0c166e11c1076a775e947f3d51f62307ecb4aca8b637a49086034e9c14bfaa",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/COMMIT_PROPOSAL.md": "9b138c2cdb738e7d0235a0c8d4b6aa59316460a83ade5206c31c3f7b720f7cca",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/CONSENSUS_PIPELINE_REPORT.md": "cba22e0e0e7e88d0bf416a7a68566a2df1dd8e338a92db8ed7af51bd5f55a681",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/DATASET_CHECKPOINT_LINEAGE_REPORT.md": "c81746812e375276c00dcdafc1a0c88a4fd471c75331d6598d9cb35ba8e37c8b",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/ERROR_CATALOG_PROVENANCE_REPORT.md": "e2bcad90975c1a73b05b50189ee0a26694a607ea52609addef7c3354199babed",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/ERROR_CATALOG_QUEUE_BLIND.csv": "a3dde6e2403572ca87cf7e34594257aeddbcf4bafb6e9b78057c8b846c3b60e1",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/EXPOSURE_SUMMARY.json": "6434c7273c4d49d96cd91d8c81aad7c30e18345702cb73f958f63915129f78fe",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/FULL_REGRESSION_REPORT.md": "002d97b86e1d20839e9e802d467c53e113504645c7d861ed10073c2e36f5bd08",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/GATE_INGESTION_REPORT.md": "e3c54fd0952a4b2f5d007abfdcee8d8be70f3d1a91f0657ccda63bc680139f42",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/GATE_VALIDATOR.log": "eb2409b56a8ecda4cfd12eef50db159d43edc635bd937ecc99842db7d20b52f3",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/HUMAN_ACTION_REQUIRED.md": "a28c6ab68d84a2003d6bc6d036091ae2ac40abdc95c31c55b4480c7a8da2f02f",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/HUMAN_REVIEW_PROGRESS.json": "14ef55de87c27e1ebbb2cb4b715fdfbdb72a80ff665223cce8af2b2bb387ae01",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/MT1_MT5_STATUS.md": "5f20f004223d39f7c9bb60a01a7308d9e5b429b570d5a14a4604154d338011eb",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/NEGATIVE_EXPOSURE_LEDGER.csv": "7d9e37910218e9df1e1a1e3b396aefd8469ea232a790e06748d070c4c7498b5d",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/PHYSICAL_SPLIT_AND_RUNTIME_RECEIPT.json": "fdba886de268294b20980598ed3fd85dd593cb4c4827da025f2fd70386a60988",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/POSITIVE_GT_RECOVERY_REPORT.md": "e93dda99e5cdd4452345f9997870b2bb77b67133e76030937264c6d5a9d1acc4",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/POSITIVE_QUEUE_BLIND.csv": "1748786c6bb54482e4ff756d3558a1d50a04b5b8cb17e596d85f56aa46e33411",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/POSITIVE_SOURCE_RECEIPTS.json": "cd97167999220ed7c851b8a9a15d24ddf0bb308758db6ea0220c15de760d74f5",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/PREFLIGHT_RECEIPT.json": "5775a003ffbcdc181d863c83bb18dfe159ff9bb9f9d78ebdb1beb35d23447a55",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/PTS_APPROVAL_QUEUE.csv": "c7b4003b0f7f23d0edb3381b1a64e9bdee030c339681e8bc7af6b70473981f06",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/PTS_RECONCILIATION_STATUS.csv": "b3f8b5bb25ff73dce1bea547ff813137a54f14cbef875b1f037c5c5a24ca0f94",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/REQUIREMENT_TRACEABILITY_MATRIX.csv": "8ddf93ae17f715b2d86b2088f4037b25912c154e0f72dec7e939606ac14f0ece",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/REVIEWER_2_QUEUE_BLIND.csv": "726e0d76ebe9c8980193255e83f21a554aa2b1ee85ac768454c0faa623b8fe6c",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/REVIEWER_2_QUICKSTART_V6.md": "2b43ad5812b41c53ab227d9cff93c471a5d998de89fbf3b9cbeb18927b4a3fba",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/REVIEW_PRESERVATION_RECEIPT.json": "915f4c6429b7506ad54677a42ecedecd72bb432a9e08296e4e5ea587ebd05927",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/RUN_MANIFEST.json": "547bd23c0b4dca3a30e205d4d808167c146914d21f3c4950e4d061cc19097749",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/SCIENTIFIC_GATE_RECEIPT.json": "69c453804c1da0a1ec3bf1eee259b2f26de64a90b8404dd16885d5b48436ef3f",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/TRUST_ROOT_VERIFICATION_REPORT.md": "562e259ed80539365ed9a9d54a29cd2aa4e52c617d8cfe5c45fefb3d4636c069",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/V6_EXECUTIVE_REPORT.md": "dc59643566ba9556c77826ea2d7c5d8d0be54321b2bed19fadfce7b1820601ef",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/WEEK6_ACCEPTANCE_MATRIX.csv": "e0a01fe23f655bd0060a180db1467847e5357715f3422cd71008b845f78c5a1d",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/full_execution.json": "36198b2e5c865ca75d3640c5eccba1330281962bc2021eaba77204dcb55ad4fd",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/full_pytest.log": "d10232324979563662b26f9645f61eb089a26ee784dbc96039434ac3d9fa9e73",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/targeted_execution.json": "23b81f70575e30c37c545804ff817681192a1acd4fffe8ab0e19dc02ae6a7718",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/targeted_final_execution.json": "725f64374ce720a9456586155843776146e05854edc48f0197a09f6a58f800a0",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/targeted_final_pytest.log": "b61a7c920295b0efafa73b521516edee0d759c895328edb4c9b272a1a60807c4",
+    "reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/targeted_pytest.log": "be1317b93a0aaa4370a0c1db33d65fe9853e29b3aa3af69e0681269cf79339b3"
+  },
+  "v6_hash_mismatches": [],
+  "source_and_probe": {
+    "VN_NEG_01": {
+      "sha": "2a149fd6839b87956025e11d30743f8bb324f2b6dc8b43162d59bf5e207c874a",
+      "decoded_frame_rows": 0
+    },
+    "VN_NEG_03": {
+      "sha": "25fda9ea2b1ca96ca51b74fa34b6b75e67ffb06daa0fc0cb4f7eeb1f840e6b94",
+      "decoded_frame_rows": 0
+    },
+    "VN_NEG_21": {
+      "sha": "3255ecb137bcf31295a12829db28616b1b1968e0d0f2edd031c0b2e85a93a72f",
+      "command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-read_intervals",
+        "%+134.0",
+        "-show_frames",
+        "-show_streams",
+        "-show_entries",
+        "stream=time_base,start_pts,duration_ts,nb_frames:frame=best_effort_timestamp",
+        "-of",
+        "json",
+        "datasets\\negative_videos\\VN_NEG_21.mp4"
+      ],
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stream": {
+        "time_base": "1/15360",
+        "start_pts": 512,
+        "duration_ts": 15357440,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "ISO Media file produced by Google Inc."
+        }
+      },
+      "raw_sha256": "a1ce7abf670aa88e18ec211ca79f8d95abd0c6ab08ca60428016d335206e1d57",
+      "decoded_frame_rows": 4019
+    },
+    "VN_NEG_42": {
+      "sha": "0ee3d9e16ed5eaedbdbc47afb5f2f3d954e1c154a31ee8f96ffd7c5995655bb6",
+      "command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-read_intervals",
+        "%+181.96",
+        "-show_frames",
+        "-show_streams",
+        "-show_entries",
+        "stream=time_base,start_pts,duration_ts,nb_frames:frame=best_effort_timestamp",
+        "-of",
+        "json",
+        "datasets\\negative_videos\\VN_NEG_42.mp4"
+      ],
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stream": {
+        "time_base": "1/12800",
+        "start_pts": 512,
+        "duration_ts": 4115456,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "ISO Media file produced by Google Inc."
+        }
+      },
+      "raw_sha256": "d5d9575d86bbe1153b9744abd1bfe08544081e750d7008118a371466ff4563a3",
+      "decoded_frame_rows": 4548
+    },
+    "VN_NEG_43": {
+      "sha": "b2eb931d53b51f412a7eb40714d193715399fe486fc4343c6dc3603265607ad4",
+      "command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-read_intervals",
+        "%+45.966667",
+        "-show_frames",
+        "-show_streams",
+        "-show_entries",
+        "stream=time_base,start_pts,duration_ts,nb_frames:frame=best_effort_timestamp",
+        "-of",
+        "json",
+        "datasets\\negative_videos\\VN_NEG_43.mp4"
+      ],
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stream": {
+        "time_base": "1/15360",
+        "start_pts": 512,
+        "duration_ts": 748032,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "ISO Media file produced by Google Inc."
+        }
+      },
+      "raw_sha256": "586bcd6772e7ccefa5df34fb825b197c4def9631e1bec3e49de31887970de4d5",
+      "decoded_frame_rows": 1379
+    },
+    "VN_NEG_44": {
+      "sha": "f258e18b51540801e26ac2e8053aa92a34db8c8daf66ae16f965db83d53bcc4e",
+      "command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-read_intervals",
+        "%+238.96",
+        "-show_frames",
+        "-show_streams",
+        "-show_entries",
+        "stream=time_base,start_pts,duration_ts,nb_frames:frame=best_effort_timestamp",
+        "-of",
+        "json",
+        "datasets\\negative_videos\\VN_NEG_44.mp4"
+      ],
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stream": {
+        "time_base": "1/12800",
+        "start_pts": 512,
+        "duration_ts": 4121600,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "ISO Media file produced by Google Inc."
+        }
+      },
+      "raw_sha256": "6d513379be11c9b724ab00d92aee3e8bdb1dbcb31167fbd1d4d43e961fba1db7",
+      "decoded_frame_rows": 5973
+    },
+    "VN_NEG_45": {
+      "sha": "0e6a343c81cea59e54551cee61d30df97d921b9e9c98cf674db91fea57649c28",
+      "command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-read_intervals",
+        "%+51.96",
+        "-show_frames",
+        "-show_streams",
+        "-show_entries",
+        "stream=time_base,start_pts,duration_ts,nb_frames:frame=best_effort_timestamp",
+        "-of",
+        "json",
+        "datasets\\negative_videos\\VN_NEG_45.mp4"
+      ],
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stream": {
+        "time_base": "1/12800",
+        "start_pts": 512,
+        "duration_ts": 2403840,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "ISO Media file produced by Google Inc."
+        }
+      },
+      "raw_sha256": "f1f1ebb39b4aecf728ba478e29f25f30b3db29718424cc01b69ec24d6e935580",
+      "decoded_frame_rows": 1297
+    },
+    "VN_NEG_46": {
+      "sha": "346db12914a5f2d51b8681bd33fb494f6f54e84543f071ac281e674d91f65b22",
+      "command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-read_intervals",
+        "%+168.96",
+        "-show_frames",
+        "-show_streams",
+        "-show_entries",
+        "stream=time_base,start_pts,duration_ts,nb_frames:frame=best_effort_timestamp",
+        "-of",
+        "json",
+        "datasets\\negative_videos\\VN_NEG_46.mp4"
+      ],
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stream": {
+        "time_base": "1/12800",
+        "start_pts": 512,
+        "duration_ts": 5534208,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "ISO Media file produced by Google Inc."
+        }
+      },
+      "raw_sha256": "ad3613a8fe585167d433efba3dae85810d62070b2e6585ddad76cf245b05e7a9",
+      "decoded_frame_rows": 4224
+    },
+    "VN_NEG_47": {
+      "sha": "3b6f4e6cda8b6662072408828e020dc9818f76f394a613e5f810b54f120e9bad",
+      "command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-read_intervals",
+        "%+471",
+        "-show_frames",
+        "-show_streams",
+        "-show_entries",
+        "stream=time_base,start_pts,duration_ts,nb_frames:frame=best_effort_timestamp",
+        "-of",
+        "json",
+        "datasets/negative_videos/VN_NEG_47.mp4"
+      ],
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stream": {
+        "time_base": "1/15360",
+        "start_pts": 512,
+        "duration_ts": 50484736,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "ISO Media file produced by Google Inc."
+        }
+      },
+      "raw_sha256": "91846bea26fa93ce192992a1e3e5a846f6b35f9f4060e3c5ed50228e054a4054",
+      "decoded_frame_rows": 14130,
+      "targeted_probe": {
+        "argv": [
+          "ffprobe",
+          "-v",
+          "error",
+          "-select_streams",
+          "v:0",
+          "-read_intervals",
+          "%+471",
+          "-show_frames",
+          "-show_streams",
+          "-show_entries",
+          "stream=time_base,start_pts,duration_ts,nb_frames:frame=best_effort_timestamp",
+          "-of",
+          "json",
+          "datasets/negative_videos/VN_NEG_47.mp4"
+        ],
+        "exit": 0,
+        "stderr_bytes": 0,
+        "raw_sha256": "91846bea26fa93ce192992a1e3e5a846f6b35f9f4060e3c5ed50228e054a4054"
+      }
+    },
+    "VN_NEG_49": {
+      "sha": "e0a2599f06c7a9774a1ff391b38828e09d36464d58fe8131eb35a27cfaf75b74",
+      "command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-read_intervals",
+        "%+26.96",
+        "-show_frames",
+        "-show_streams",
+        "-show_entries",
+        "stream=time_base,start_pts,duration_ts,nb_frames:frame=best_effort_timestamp",
+        "-of",
+        "json",
+        "datasets\\negative_videos\\VN_NEG_49.mp4"
+      ],
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stream": {
+        "time_base": "1/12800",
+        "start_pts": 512,
+        "duration_ts": 677888,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "ISO Media file produced by Google Inc."
+        }
+      },
+      "raw_sha256": "7c0111ae805de8c16b78931ce5b2435e1aa77c9942e1fcc4c145f75fb835d389",
+      "decoded_frame_rows": 674
+    },
+    "VN_NEG_50": {
+      "sha": "712ab0b474690b047bca2bfc83c30d405f76374dd0add83259ec45145bc9f361",
+      "command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-read_intervals",
+        "%+130.0",
+        "-show_frames",
+        "-show_streams",
+        "-show_entries",
+        "stream=time_base,start_pts,duration_ts,nb_frames:frame=best_effort_timestamp",
+        "-of",
+        "json",
+        "datasets\\negative_videos\\VN_NEG_50.mp4"
+      ],
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stream": {
+        "time_base": "1/12800",
+        "start_pts": 512,
+        "duration_ts": 1692160,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "ISO Media file produced by Google Inc."
+        }
+      },
+      "raw_sha256": "db8e7c42896a03be5010d5a47066d1a626a6801ce51895a48e6495a48654c874",
+      "decoded_frame_rows": 3249
+    },
+    "VN_NEG_51": {
+      "sha": "90c0a880490c9c7219c366355ef46603c219db3c8479d070975d5029d8297339",
+      "decoded_frame_rows": 0
+    },
+    "VN_NEG_52": {
+      "sha": "273294e4a2c3e2c8ec5902b4c5848e45b7b2a74d3f0079516ac3b68ca44fc160",
+      "command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-read_intervals",
+        "%+73.96",
+        "-show_frames",
+        "-show_streams",
+        "-show_entries",
+        "stream=time_base,start_pts,duration_ts,nb_frames:frame=best_effort_timestamp",
+        "-of",
+        "json",
+        "datasets\\negative_videos\\VN_NEG_52.mp4"
+      ],
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stream": {
+        "time_base": "1/12800",
+        "start_pts": 512,
+        "duration_ts": 1086976,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "ISO Media file produced by Google Inc."
+        }
+      },
+      "raw_sha256": "f2bb9628c23853b38f1d0ddd3c0ae3b93b3f18733a00fb5d3cebba7c27143939",
+      "decoded_frame_rows": 1847
+    },
+    "VN_NEG_53": {
+      "sha": "2c1a0dababe5a006d657d40b28ddc526f0d8e21da28027f4fd944594241ffadb",
+      "command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-read_intervals",
+        "%+68.96",
+        "-show_frames",
+        "-show_streams",
+        "-show_entries",
+        "stream=time_base,start_pts,duration_ts,nb_frames:frame=best_effort_timestamp",
+        "-of",
+        "json",
+        "datasets\\negative_videos\\VN_NEG_53.mp4"
+      ],
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stream": {
+        "time_base": "1/12800",
+        "start_pts": 512,
+        "duration_ts": 961024,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "ISO Media file produced by Google Inc."
+        }
+      },
+      "raw_sha256": "8a775db3eb7cb6be64b2b0eca118b9ced695603ea587922a4ba958aa44b3e403",
+      "decoded_frame_rows": 1721
+    }
+  },
+  "scientific_gate": "BLOCKED",
+  "phase_3_eligible": false,
+  "artifacts": {
+    "COMMAND_LOG.txt": {
+      "sha256": "176559849f33cb0ea1dbb481a1f8430b327b0f405046b3262d075a0b656c760d",
+      "bytes": 2229
+    },
+    "COMMIT_PROPOSAL.md": {
+      "sha256": "56c3ab956d65e08bb70ab63beb486462ba7c00c37bf1fc9a2b315516a8dae83c",
+      "bytes": 979
+    },
+    "CONSENSUS_AND_DISAGREEMENT.csv": {
+      "sha256": "3613a8ce47cf342890ee65ec3e2acdfd6a587a13d5fd7300bf96ae7c234a13d7",
+      "bytes": 1752
+    },
+    "EXECUTIVE_REPORT.md": {
+      "sha256": "0c8bdb9964c75d6770192220aa6431024ca177d2f0eb2651a35faa305e5fc378",
+      "bytes": 2923
+    },
+    "GATE_VALIDATOR.log": {
+      "sha256": "172548efee873d90badc6d5d15717fd463728041a73b922acae9ba1f866bcb82",
+      "bytes": 310
+    },
+    "HUMAN_ACTION_REQUIRED.md": {
+      "sha256": "c068b9a93e0505445a819eaa9b8f696eb9d675a707d5b6b17f3e1c5071101edf",
+      "bytes": 1779
+    },
+    "INTERVAL_VALIDATION_REPORT.csv": {
+      "sha256": "20cb81797bd4b5a228c5ffe3acf27e8b0b69b79fedf6116d1305ada9b9f3986b",
+      "bytes": 3296
+    },
+    "NEGATIVE_EXPOSURE_LEDGER.csv": {
+      "sha256": "46d8a9f576a54cf9639f4dc0544d2cbdb80cf2e19b1d0e62e8af2eb3210dcf67",
+      "bytes": 11740
+    },
+    "REVIEW_PRESERVATION_RECEIPT.json": {
+      "sha256": "71b64dd4f30e81403e6960d2d9b83a2626928b4a6854d818c0fb2efa122de2ec",
+      "bytes": 1940
+    },
+    "REVIEWER_2_STATUS.csv": {
+      "sha256": "24af0f1267388e6d2da1a925eb17f9e5e8dffb486dd8f04dbe4d1b737dcac1b4",
+      "bytes": 5435
+    },
+    "REVIEWER_INDEPENDENCE_REPORT.md": {
+      "sha256": "879b73a86dacfc2f356cffaab272003c0f8939227f57299ce854b24257fc88f2",
+      "bytes": 1775
+    },
+    "SCIENTIFIC_GATE_RECEIPT.json": {
+      "sha256": "816835966ccb94fe942d3e1a3fcf3fcecf96cdc2d3b30c043e19fd50082c21d2",
+      "bytes": 3074
+    },
+    "STUDIO_BUG_REPORT.md": {
+      "sha256": "0d907ed93cac78c36c1ed1814079e233ab0caa89f65a4af342dd2d01c9b40a42",
+      "bytes": 2022
+    },
+    "WEEK6_ACCEPTANCE_MATRIX.csv": {
+      "sha256": "761caebd41f0b960b032811125ee1354e32d67c4dcfda2d962a6472e9914324f",
+      "bytes": 1707
+    }
+  },
+  "self_hash": "RUN_MANIFEST.json excluded from self-referential hashing",
+  "environment": {
+    "python": "3.10.11",
+    "ffprobe": "9.1-full_build-www.gyan.dev",
+    "node": "26.13.1",
+    "os": "Windows"
+  },
+  "review_privacy": "Use only with authorized owner or adjudicator. No personal IDs, raw notes, registry evidence or browser sessions."
+}

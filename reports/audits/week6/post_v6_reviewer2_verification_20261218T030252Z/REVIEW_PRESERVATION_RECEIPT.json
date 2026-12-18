@@ -1,0 +1,55 @@
+{
+  "method": "Read-only immutable SQLite source with query_only, no WAL, SHM or rollback journal. Online backup to OS temp first, integrity_check on standalone snapshots, SQL against copies only.",
+  "databases": {
+    "ground_truth_studio.sqlite3": {
+      "baseline_sha256": "5ede02a539a0db0eaea321c0d9246c8173608387bb72cb5ff69e8ad8bdd91b67",
+      "snapshot_sha256": "f548d5317c7c1b3b4d4d12dd6882426c40fec58468c27c03ea7225b479f154dc",
+      "live_sha256": "1d63696ef7130fc18deb2fccdc08b02110b474b3efd08457df0469078deb37d2",
+      "integrity_check": "ok",
+      "live_bytes_unchanged": true,
+      "review_sessions": {
+        "before": 19,
+        "after": 38,
+        "exactly_retained": 19
+      },
+      "submitted": {
+        "before": 13,
+        "after": 20,
+        "exactly_retained": 13
+      },
+      "audit_log": {
+        "before": 153,
+        "after": 200,
+        "exactly_retained": 153
+      },
+      "review_heads": {
+        "before": 19,
+        "after": 34,
+        "exactly_retained": 19
+      },
+      "adjudications": {
+        "before": 0,
+        "after": 0,
+        "exactly_retained": 0
+      }
+    },
+    "m0_error_reviews.sqlite3": {
+      "baseline_sha256": "d09f78a9e86637bc9f74e06cd8c14924ae3b8d5e730a1f205894dee50c4a78f0",
+      "snapshot_sha256": "d09f78a9e86637bc9f74e06cd8c14924ae3b8d5e730a1f205894dee50c4a78f0",
+      "live_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "integrity_check": "ok",
+      "live_bytes_unchanged": true,
+      "revisions": {
+        "before": 64,
+        "after": 64,
+        "exactly_retained": 64
+      }
+    }
+  },
+  "post_v5_1_targets": [
+    "VN_NEG_44",
+    "VN_NEG_45"
+  ],
+  "v5_1_targets_in_unchanged_baseline_submissions": true,
+  "limit": "Draft revision audit stores hashes; snapshots do not establish content never saved between snapshots. All baseline submitted rows are compared including pinned source and payload."
+}

@@ -1,0 +1,10 @@
+item,status,evidence,blocker
+MT1,BLOCKED,reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/MT1_MT5_STATUS.md,"No admissible negative exposure, positive source/signature holds and unresolved D-Fire overlap in V6."
+MT2,BLOCKED,reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/MT1_MT5_STATUS.md,"Checkpoint identities recorded in V6, physical split and lineage unresolved."
+MT3,BLOCKED,reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/MT1_MT5_STATUS.md,Scientific Gate blocked. Official Recall/FAR/delay run not executed.
+MT4,NOT_VERIFIED,reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/MT1_MT5_STATUS.md,"Strategy C identity recorded in V6. Seed, replay and scientific lineage acceptance still missing."
+MT5,PARTIAL,reports/audits/week6/final_blocker_closure_v6_20261217T093711Z/MT1_MT5_STATUS.md,"Prior backend evidence. Native four-stream acceptance, CUDA parity and CPU replay blockers remain."
+Reviewer 2,PARTIAL,REVIEWER_2_STATUS.csv,7 current drafts; independent round proof incomplete
+Scientific Gate,BLOCKED,SCIENTIFIC_GATE_RECEIPT.json,"POSITIVE_GROUND_TRUTH_BLOCKED: 0/5 events agreed. (5 pending, 0 disputed, 0 invalid).; NEGATIVE_VIDEOS_BLOCKED: 0/13 videos verified. (13 pending human review, 13 technical faults).; FAR_EXPOSURE_SHORTFALL: Current valid exposure is 0.0h (0.0s). Shortfall to 5.0h is 5.0h (18000.0s).; APPROVED_TRUST_ROOT_AND_REVIEW_SIGNATURE_POLICY_NOT_INTEGRATED; PHYSICAL_DATASET_SPLIT_AND_CHECKPOINT_LINEAGE_NOT_VERIFIED; POSITIVE_SIGNED_REVIEW_ATTESTATIONS_NOT_VERIFIED"
+Phase 3,NOT_RUN,SCIENTIFIC_GATE_RECEIPT.json,phase_3_eligible=false
+Week 6,BLOCKED,EXECUTIVE_REPORT.md,Scientific Gate and remaining V6 workstreams
