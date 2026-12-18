@@ -33,6 +33,7 @@ from src.domain_adaptation import (backbone_prefixes, configure_parameters, extr
                                    validate_resume, verify_file_hash)
 from src.video_audit_v2 import write_json
 from ground_truth_studio.bbox_export_adapter import validate_lineage
+from src.training_guard import require_training_permit
 
 LOG=logging.getLogger(__name__)
 
@@ -133,6 +134,10 @@ def execute(args: argparse.Namespace) -> int:
     output=args.output_dir.resolve()
     if not output.is_relative_to(ROOT/'runs/benchmarks/week5_domain_adaptation'):
         raise ValueError('Unsafe output directory')
+    require_training_permit("week5_domain_adaptation", output,
+                            {"dataset": args.dataset_manifest, "protocol": args.protocol, "budget": args.budget_receipt},
+                            {"seed": args.seed, "strategy": args.strategy}, resume=args.resume,
+                            require_replay=args.strategy == "replay_20_percent")
     protocol=json.loads(args.protocol.read_text(encoding='utf-8'))
     if args.strategy=='replay_20_percent' and protocol.get('protocol_version')!='week5_domain_adaptation_v2_freeze_replay':
         raise ValueError('FREEZE_REPLAY_REQUIRES_VERSIONED_V2_PROTOCOL; legacy replay runs cannot resume with changed parameter policy')

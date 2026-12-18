@@ -588,8 +588,12 @@ def main() -> None:
             pages += ["Positive Review", "VN_POS Candidate Review", "Negative Review", "Error Catalog Review", "BBox QA", "Single Reviewer Export", "Review Progress"]
         if actor["role"] == "adjudicator":
             pages += ["Adjudication", "BBox QA"]
+        if actor["role"] == "annotator_02":
+            pages += ["Đề nghị chỉnh lý POS_08"]
+        if actor["role"] == "admin":
+            pages += ["Tiếp nhận video âm tính"]
         if actor["role"] in {"adjudicator", "admin"}:
-            pages += ["Export Report"]
+            pages += ["Export Report", "Theo dõi chỉnh lý POS_08"]
         page = st.radio("Điều hướng", pages)
         if st.button("Đăng xuất", disabled=editor_dirty()):
             repository.logout(token)
@@ -628,6 +632,50 @@ def main() -> None:
             st.success(f"Đã tạo bundle riêng, không sửa CSV hay GT frozen: {destination}")
     elif page == "Adjudication":
         adjudication_page(repository, videos, token)
+    elif page == "Đề nghị chỉnh lý POS_08":
+        from ground_truth_studio.remediation_workflows import request_pos08_amendment
+
+        st.subheader(page)
+        st.caption("Ghi yêu cầu xem xét hai bản đã khóa. Việc gửi yêu cầu không tạo nhãn hoặc bản Submit mới.")
+        with st.form("pos08_amendment"):
+            reason = st.text_area("Lý do đề nghị", max_chars=1000)
+            if st.form_submit_button("Gửi yêu cầu"):
+                try:
+                    request_pos08_amendment(repository, token, reason)
+                except (PermissionError, ValueError) as error:
+                    st.error(str(error))
+                else:
+                    st.success("Đã lưu yêu cầu. Chờ phê duyệt nguồn và người có thẩm quyền xác nhận.")
+    elif page == "Theo dõi chỉnh lý POS_08":
+        from ground_truth_studio.remediation_workflows import pending_pos08_amendments
+
+        st.subheader(page)
+        requests = pending_pos08_amendments(repository, token)
+        if requests:
+            st.json(requests, expanded=False)
+        else:
+            st.info("Chưa có yêu cầu chỉnh lý.")
+    elif page == "Tiếp nhận video âm tính":
+        from ground_truth_studio.remediation_workflows import intake_candidate
+
+        st.subheader(page)
+        st.caption("Đặt video trong thư mục heldout_validation_incoming của Studio. Hồ sơ tiếp nhận chưa tính vào Gate.")
+        with st.form("negative_intake"):
+            filename = st.text_input("Tên tệp video")
+            metadata = {"acquisition_reference": st.text_input("Tham chiếu nguồn"),
+                        "rights_reference": st.text_input("Tham chiếu quyền sử dụng"),
+                        "source_group": st.text_input("Nhóm camera hoặc nguồn"),
+                        "acquired_on": st.date_input("Ngày thu thập").isoformat()}
+            if st.form_submit_button("Kiểm tra nguồn"):
+                st.session_state["negative_intake_job"] = (uuid.uuid4().hex, filename, metadata)
+        if job := st.session_state.get("negative_intake_job"):
+            key, filename, metadata = job
+            result = prepared(("negative_intake", actor["id"], key),
+                              lambda: intake_candidate(repository, token, filename, metadata))
+            if result:
+                st.write("Hồ sơ chờ duyệt" if result["status"] == "PENDING_SOURCE_APPROVAL" else "Hồ sơ đang cách ly")
+                st.write({"Mã nguồn": result["candidate_id"], "Kiểm tra EOF": result["decode_status"],
+                          "Điều kiện còn thiếu": result["blockers"]})
     else:
         st.subheader("Candidate export & provenance")
         st.write(summary(repository))

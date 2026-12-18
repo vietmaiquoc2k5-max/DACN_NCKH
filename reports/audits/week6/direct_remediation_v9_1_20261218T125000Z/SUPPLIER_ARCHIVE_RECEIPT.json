@@ -1,0 +1,15 @@
+{
+  "publisher": "Gaia Solutions on Demand",
+  "publisher_reference": "https://github.com/gaia-solutions-on-demand/DFireDataset#-download-links",
+  "mirror": "https://www.kaggle.com/datasets/sayedgamal99/smoke-fire-detection-yolo",
+  "mirror_version": 1,
+  "archive_basename": "author_linked_kaggle_v1.zip",
+  "relative_path": "datasets/dfire_supplier_reference_v9_1/author_linked_kaggle_v1.zip",
+  "bytes": 3049605157,
+  "sha256": "65d81b602991261b47ddc71281e99108362a30336a448e1f8d21352c825c6d83",
+  "historical_sha256_source": "docs/WEEK5_DATA_RECOVERY_AND_BBOX_QA.md",
+  "historical_pin_match": true,
+  "original_onedrive": "HTTP 403 via current environment",
+  "publisher_signed_digest": "UNAVAILABLE",
+  "read_method": "ZIP indexed and member hashes computed in place; no extraction into the official dataset."
+}

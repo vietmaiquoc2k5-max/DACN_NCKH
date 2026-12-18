@@ -31,6 +31,7 @@ os.environ.setdefault("MPLCONFIGDIR", tempfile.gettempdir())
 import yaml
 import torch
 from ultralytics import YOLO
+from src.training_guard import require_training_permit
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -112,6 +113,12 @@ def train_single_strategy(
 
     cfg = STRATEGIES_CONFIG[strategy_key]
     data_yaml_path = PROJECT_ROOT / cfg["data_yaml"]
+    if not dry_run:
+        require_training_permit("legacy_domain_adaptation", output_dir / f"da_{strategy_key}_seed{seed}",
+                                {"dataset_config": data_yaml_path, "checkpoint": base_weights},
+                                {"strategy": strategy_key, "epochs": epochs, "batch": batch_size,
+                                 "imgsz": imgsz, "seed": seed, "device": device},
+                                require_replay=strategy_key == "replay")
     if not data_yaml_path.exists():
         raise FileNotFoundError(f"Không tìm thấy file cấu hình dữ liệu: {data_yaml_path}")
 
@@ -229,6 +236,15 @@ def run_domain_adaptation_pipeline(
     dry_run: bool = False
 ) -> Dict[str, Any]:
     """Thực thi pipeline huấn luyện các chiến lược Thích nghi miền."""
+    if not dry_run and (len(strategies) != 1 or output_dir.exists()):
+        raise PermissionError("Training requires one permitted strategy and a new output directory")
+    if not dry_run:
+        require_training_permit("legacy_domain_adaptation", output_dir / f"da_{strategies[0]}_seed{seed}",
+                                {"dataset_config": PROJECT_ROOT / STRATEGIES_CONFIG[strategies[0]]["data_yaml"],
+                                 "checkpoint": base_weights},
+                                {"strategy": strategies[0], "epochs": epochs, "batch": batch_size,
+                                 "imgsz": imgsz, "seed": seed, "device": device},
+                                require_replay=strategies[0] == "replay")
     output_dir.mkdir(parents=True, exist_ok=True)
     summary_path = output_dir / "training_summary.json"
 

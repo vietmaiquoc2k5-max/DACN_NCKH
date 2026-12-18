@@ -1,0 +1,13 @@
+# FireWatch V9.1 · Remediation trực tiếp
+
+Baseline 179646a17a547624937a459d20b59e46686f1a4d, nhánh week6/technical-closure-20261208. Chủ dự án đã phê duyệt xuất bản bằng chứng. Materialization và các quyết định khoa học chờ phê duyệt riêng.
+
+- Archive Kaggle v1 do Gaia liên kết đã tải vào thư mục riêng. Dung lượng 3.049.605.157 byte, SHA khớp biên nhận Week 5. OneDrive 403. Bản mirror cho thấy 2.542 nhóm trùng khớp thành viên Val bằng cả SHA ảnh và nhãn; 5 nhóm chưa đủ bằng chứng. Chưa xác định được thao tác lịch sử tạo bản sao vào Train.
+- 512 nhóm near-duplicate giao nhau ở plan V9. Sau khi đối chiếu archive và ưu tiên membership có bằng chứng, phương án mới có 653 nhóm giao split. Quy tắc cách ly chỉ giữ một split trên mỗi nhóm và giữ nguyên Test, đưa 7.181 hàng vào HOLD. Không suy ra các cảnh trong một nhóm pHash có cùng nguồn.
+- Bảng đối chiếu archive phát hiện thêm 100 ảnh Train khớp archive Val và 1.263 ảnh Val khớp archive Test. Đề xuất nghiêm ngặt cách ly thêm các hàng này. Dry-run cuối: 9.037 Train, 1.793 Val, 2.153 Test. Không có ảnh bị xóa hoặc di chuyển.
+- Trong 427 ảnh V9, tạo 163 đề xuất làm tròn cho Train/Val, 237 ảnh Train/Val cần kiểm định hình học và 27 ảnh Test cần quyết định chính sách. Sau lọc nghiêm ngặt còn 95 đề xuất làm tròn, 149 ảnh cần kiểm định và 27 ảnh Test giữ nguyên. Giá trị đề xuất nhãn nằm trong scratch, không đưa nhãn thô vào Git.
+- Data loader Ultralytics đã trả đủ 2312 lượt, gồm 1849 Vietnam và 463 D-Fire, tỷ lệ 20.025952%. Chọn seed 42, đếm trên im_file, imgsz 64, không train. Loại 19 dòng VN trùng byte khỏi preview; Train chính thức không đổi.
+- Studio có yêu cầu POS_08 ghi riêng audit reference của FIRE lịch sử và SMOKE hiện hành. Admin/adjudicator xem được tình trạng yêu cầu. Hồ sơ chưa thực thi chỉnh lý và chưa tạo annotation. Intake cho admin chạy strict EOF, phát hiện trùng, ghi receipt cách ly và giữ exposure chính thức 0. AppTest kiểm quyền ba trang tiếng Việt; fixture end-to-end xác nhận EOF và chặn lần nạp trùng.
+- Training guard ở các entry point MT2, legacy domain adaptation, Week 5 fresh baseline và Week 5 domain adaptation. Chưa cấp permit production hoặc chạy huấn luyện.
+- Targeted: 89 passed, 40 subtests passed in 79.63s (0:01:19), exit 0. Full Windows nâng quyền: 1258 passed, 8 skipped, 1 warning, 83 subtests passed in 334.40s (0:05:34), exit 0. Năm test symlink vượt qua thật, giữ nguyên assertions và thiết lập OS. Full trên token thường lưu kết quả riêng.
+- Gate exit 0, verdict BLOCKED, phase_3_eligible=false, 0/5 positive, 0/13 negative, thiếu 18.000 giây exposure. SQLite, hash checkpoint, manifest chính thức và staged blobs giữ nguyên.

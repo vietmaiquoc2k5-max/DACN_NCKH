@@ -1,0 +1,21 @@
+python.exe : 2026-12-18 20:00:15.181 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when
+running in bare mode.
+At line:31 char:6
++ '@ | & .\.venv\Scripts\python.exe -B - *> "$t/studio-apptest.log"
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-18 20:0...g in bare mode.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+2026-12-18 20:00:16.840 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in
+bare mode.
+2026-12-18 20:00:16.840 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in
+bare mode.
+2026-12-18 20:00:19.133 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in
+bare mode.
+2026-12-18 20:00:19.133 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in
+bare mode.
+2026-12-18 20:00:19.626 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in
+bare mode.
+2026-12-18 20:00:19.626 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in
+bare mode.
+Studio AppTest: 3 Vietnamese workspaces reached with authenticated role isolation.

@@ -1,0 +1,34 @@
+{
+  "exit_codes": {
+    "final-targeted": 0,
+    "final-full": 1,
+    "elevated-symlink": 0,
+    "elevated-full": 0,
+    "studio-apptest": 0,
+    "studio-intake-e2e": 0,
+    "replay-loader": 0,
+    "replay-loader-strict": 0,
+    "gate": 0
+  },
+  "targeted": "89 passed, 40 subtests passed in 79.63s (0:01:19)",
+  "ordinary_full": "5 failed, 1252 passed, 9 skipped, 1 warning, 83 subtests passed in 344.79s (0:05:44)",
+  "uac_symlinks": "5 passed, 215 deselected in 1.20s",
+  "uac_full": "1258 passed, 8 skipped, 1 warning, 83 subtests passed in 334.40s (0:05:34)",
+  "uac_full_start": "2026-12-18T20:02:15.0458084+07:00",
+  "uac_full_end": "2026-12-18T20:07:53.2530428+07:00",
+  "security_configuration_changed": false,
+  "head": "179646a17a547624937a459d20b59e46686f1a4d",
+  "source_sha256": {
+    "ground_truth_studio/app.py": "5618bfd6392a2b3113512f389cf9ddf6210d7bb1402c005e32035e0d781d9451",
+    "ground_truth_studio/remediation_workflows.py": "3c4db8be2986964dd339e9ec07667a6de4c7ead6c772da7bf1cdd130b0fe55fb",
+    "scripts/run_week5_domain_adaptation.py": "523bf017ba845e79b5e40ee818e3f74b9814208fa2080b949dc354a065c5aa25",
+    "scripts/run_week5_fresh_baseline.py": "c3fcbbb3446dd83e9144125741c17d210ded861c7a538bc352c3033cc08e3132",
+    "scripts/train_benchmarks.py": "1b222a0abd88004634a031fc5369511e09cf247e253d58b017918a23d18ec7b5",
+    "scripts/week6/intake_negative_candidate_v9.py": "fc17b10382ea0d4ebbabc089369293ab0019a46fed012fb374d79a151e29eb3d",
+    "scripts/week6/prepare_remediation_v9_1.py": "8b5bccbdf42be208aea13c9a18f331c51e51f265707183bb523a1ca23875b3fd",
+    "scripts/week6/verify_replay_loader_v9_1.py": "5b4b91c731a085dce110110b88564772986e19daea7fbff7528d976f04a6a609",
+    "src/domain_adaptation/train_da.py": "adac64dc954df49cff5ffac427098600d6ae84bfcb6e03045829c4a05ac510d2",
+    "src/training_guard.py": "ac30a04cf6c0dd23fc60910430f1be9b3cee1dab3ac7ec8bc36509663a459a1f",
+    "tests/test_week6_remediation_v9_1.py": "aed55d0bdaaf75a3d0fc28a9b386a6a890e10a0e693fab6f1e9afd591702ec5c"
+  }
+}

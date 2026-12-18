@@ -25,6 +25,14 @@ if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8")
 
 from ultralytics import YOLO, RTDETR
+from src.training_guard import require_training_permit
+
+
+def require_benchmark_permit(model, weights, data, epochs, imgsz, batch, seed, device, output):
+    require_training_permit("mt2_benchmark", output,
+                            {"dataset_config": Path(data), "initial_weights": Path(weights)},
+                            {"model": model, "epochs": epochs, "imgsz": imgsz, "batch": batch,
+                             "seed": seed, "device": device})
 
 # Danh mục các mô hình được khảo sát theo đề cương
 SUPPORTED_MODELS = {
@@ -66,6 +74,8 @@ def train_single_run(
     """Thực thi một phiên huấn luyện với seed cụ thể."""
     run_name = f"{model_key}_seed{seed}"
     run_save_dir = project_dir / run_name
+    if not dry_run:
+        require_benchmark_permit(model_key, weights_path, data_yaml, epochs, imgsz, batch_size, seed, device, run_save_dir)
 
     print("\n" + "=" * 65)
     print(f"🚀 HUẤN LUYỆN: {model_key.upper()} | SEED: {seed} | EPOCHS: {epochs}")
@@ -107,7 +117,7 @@ def train_single_run(
         workers=2 if sys.platform != "win32" else 0,
         project=str(project_dir),
         name=run_name,
-        exist_ok=True,
+        exist_ok=False,
         save=True,
         save_period=10,
         plots=True,
@@ -165,6 +175,13 @@ def run_benchmarks(
 
     if device == "auto":
         device = "0" if torch.cuda.is_available() else "cpu"
+
+    if not dry_run:
+        if project_dir is None or project_dir.exists() or len(models_to_train) != 1 or len(seeds) != 1:
+            raise PermissionError("Training requires one permitted model and seed in a new project directory")
+        model, seed = models_to_train[0], seeds[0]
+        require_benchmark_permit(model, SUPPORTED_MODELS[model]["weights"], data_yaml, epochs, imgsz,
+                                 batch_size, seed, device, project_dir / f"{model}_seed{seed}")
 
     print("=" * 70)
     print("🔥 PIPELINE HUẤN LUYỆN ĐỐI SÁNH CÁC MÔ HÌNH PHÁT HIỆN (MT2) 🔥")

@@ -1,0 +1,23 @@
+{
+  "current": {
+    "test->UNMAPPED": 5,
+    "test->test": 2148,
+    "train->UNMAPPED": 26,
+    "train->train": 14101,
+    "train->val": 3094,
+    "val->UNMAPPED": 11,
+    "val->test": 2147,
+    "val->val": 2542
+  },
+  "candidate": {
+    "test->UNMAPPED": 5,
+    "test->test": 2148,
+    "train->UNMAPPED": 26,
+    "train->train": 9011,
+    "train->val": 100,
+    "val->UNMAPPED": 6,
+    "val->test": 1263,
+    "val->val": 1787
+  },
+  "meaning": "Matched by exact image hash to the author-linked reference. This is an acquisition/split lineage diagnostic, not proof of who copied samples or a replacement for frozen project Test."
+}

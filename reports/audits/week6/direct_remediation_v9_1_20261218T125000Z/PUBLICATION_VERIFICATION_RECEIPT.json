@@ -1,0 +1,36 @@
+{
+  "parent": "179646a17a547624937a459d20b59e46686f1a4d",
+  "remote_before": "179646a17a547624937a459d20b59e46686f1a4d",
+  "verified_before_update": {
+    "artifacts": 31,
+    "source_and_tests": 11,
+    "supplier_archive_sha256": "65d81b602991261b47ddc71281e99108362a30336a448e1f8d21352c825c6d83"
+  },
+  "dataset_candidate_state": "DRY_RUN",
+  "materialized": false,
+  "review_checkpoint_hashes_match": true,
+  "scientific_gate": "BLOCKED",
+  "phase_3_eligible": false,
+  "official_inputs_match_gate_receipt": true,
+  "tests": {
+    "final-targeted": 0,
+    "final-full": 1,
+    "elevated-symlink": 0,
+    "elevated-full": 0,
+    "studio-apptest": 0,
+    "studio-intake-e2e": 0,
+    "replay-loader": 0,
+    "replay-loader-strict": 0,
+    "gate": 0
+  },
+  "strict_candidate_counts": {
+    "test": 2153,
+    "train": 9037,
+    "val": 1793
+  },
+  "strict_loader_presentations": {
+    "vn": 1849,
+    "dfire": 463,
+    "observed": 2312
+  }
+}

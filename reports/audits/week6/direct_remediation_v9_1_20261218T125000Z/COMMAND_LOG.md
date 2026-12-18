@@ -1,0 +1,12 @@
+# Lệnh kiểm chứng chính
+
+- Tải archive bằng curl.exe với HTTPS, follow redirect và retry vào tệp .partial trong datasets/dfire_supplier_reference_v9_1. Chỉ đổi sang tên .zip sau khi đúng 3.049.605.157 byte và SHA lịch sử. Endpoint OneDrive trả HTTP 403; GET giới hạn byte ở mirror do Gaia liên kết trả HTTP 206, sau đó tải đầy đủ thành công.
+- python -B -m scripts.week6.prepare_remediation_v9_1 --source datasets/dfire --plan <v9-private-plan> --archive datasets/dfire_supplier_reference_v9_1/author_linked_kaggle_v1.zip --archive-sha 65d81b602991261b47ddc71281e99108362a30336a448e1f8d21352c825c6d83 --output <v91-plan>
+- python -B -m scripts.week6.controlled_remediation_v9 --source datasets/dfire --destination datasets/dfire_clean_v1 --plan <v91-plan> (dry-run, 0 files written)
+- python -B -m scripts.week6.verify_replay_loader_v9_1 --repo . --legacy data/vn_replay_20_train.txt --replay reports/audits/week6/controlled_remediation_v9_20261218T085833Z/CLEAN_REPLAY_MANIFEST.candidate.csv --retained <v91-plan>/FINAL_CANDIDATE_MANIFEST.csv --output <loader-scratch>
+- python -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_week6_remediation_v9_1.py tests/test_week6_controlled_remediation_v9.py tests/test_gt_studio_independent_rounds.py tests/test_gt_studio_ui.py tests/test_domain_adaptation.py tests/test_week6_gate_fail_closed.py
+- Native Windows UAC symlink run: python -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_validation_gate.py -k 'test_symlink_resolution_is_checked_against_approved_root or test_symlink_loop_is_invalid_path or test_symlink_swap_to_outside_between_resolve_and_open_fails_closed or test_relative_symlink_escape_is_invalid_path' --basetemp <symlink-test-temp>
+- Full regression: python -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests --basetemp <test-temp>
+- python -B -m scripts.validate_week6_gate --gt-worksheet runs/audits/week6/validation_gt_review_worksheet.csv --events-jsonl data/ground_truth/events.jsonl --neg-manifest runs/audits/week6/validation_negative_review_manifest.csv --split-manifest datasets/vn_dataset/split_manifest.csv --far-recon runs/audits/week6/far_exposure_reconciliation.json --output-dir <private-gate-output>
+- AppTest chạy 3 trang Studio với DB và tài khoản fixture cô lập. Kiểm quyền reviewer/admin/adjudicator.
+- Đối chiếu SHA SQLite, checkpoint, official Gate inputs, Test manifest và staged blob OID sau thực thi.

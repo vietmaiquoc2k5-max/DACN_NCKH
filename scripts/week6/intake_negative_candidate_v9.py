@@ -44,18 +44,21 @@ def classify_candidate(metadata, source_sha256, known, decode_status):
     }
 
 
-def intake(root, relative, metadata, registry, output, ffmpeg, ffprobe, timeout):
+def intake(root, relative, metadata, registry, output, ffmpeg, ffprobe, timeout, *, expected_sha=None):
     root = root.resolve(strict=True)
     source = confined_file(root, relative)
     if output.is_symlink() or output.resolve().is_relative_to(root):
         raise ValueError("Evidence output must be outside the staged sources")
     output = output.resolve()
     sha = digest(source)
+    if expected_sha is not None and sha != expected_sha:
+        raise ValueError("Source changed after duplicate checks")
     output.mkdir(parents=False, exist_ok=False)
     record = audit_video({"video_id": f"HELDOUT_{sha}", "relative_path": relative, "sha256":sha},
                          root, output / "decode", ffmpeg, ffprobe, timeout)
     receipt = classify_candidate(metadata, sha, registry, record["decode_status"])
     receipt.update({"source_bytes":record["file_size_bytes"], "decode_status":record["decode_status"],
+                    "claimed_source_group":metadata.get("source_group"),
                     "decode_record_sha256":digest(output / "decode" / "record.json")})
     json_file(output / "intake_receipt.json", receipt)
     return receipt
