@@ -1,0 +1,4 @@
+video_id,slot_scope,navigation,status,completion
+VN_NEG_46,annotator_02 if assigned,Negative Review / saved draft or owner review,HOLD_COORDINATOR_APPROVAL,confirm appointed head and resume appropriate draft
+VN_NEG_47,original reviewer only,Negative Review / saved draft or owner review,HOLD_COORDINATOR_APPROVAL,verify suspected missing interval on native source
+VN_NEG_50,original reviewer only,Negative Review / saved draft or owner review,HOLD_COORDINATOR_APPROVAL,verify disputed onset on native source

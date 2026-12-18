@@ -1,0 +1,17 @@
+id,blocker,status,dependency,role,evidence
+D01,D-Fire archive and origin,PARTIALLY_RECOVERED,Publisher-authenticated original archive absent,Data owner,DFIRE_SUPPLIER_REFERENCE_RECEIPT.json
+D02,Exact cross-split duplicates,CANDIDATE_PREPARED,A02/A03/A04; source grouping and labels,Data owner,DFIRE_EXACT_REMEDIATION_PLAN.csv
+D03,Near duplicate association,REMEDIATION_IMPLEMENTED,Independent source verification,Data owner,DFIRE_GEOMETRY_AND_NEAR_RECEIPT.json
+D04,Materialization,REMEDIATION_IMPLEMENTED,427 geometry holds and A02,Data owner,DFIRE_CLEAN_V1_BUILD_RECEIPT.json
+R01,Replay contamination,CANDIDATE_PREPARED,Approved Vietnam Train and cleaned D-Fire source; A05,Model owner,REPLAY_CONTAMINATION_RECONCILIATION.csv
+VN01,Vietnam physical source,STILL_BLOCKED,Physical acquisition identity and group isolation,Data owner,VN_PHYSICAL_SOURCE_REGISTRY.candidate.csv
+P01,Positive source,APPROVAL_REQUIRED,"A06 rights, acquisition and historical split",Owner,NATIVE_DECODE_RECEIPTS.json
+P02,POS_08 historical/current,HUMAN_ACTION_REQUIRED,A07 and canonical approval,Authorized reviewer,POS08_AUTHORIZED_AMENDMENT_READINESS.md
+M01,Checkpoint lineage,STILL_BLOCKED,Historical training commit and split pins,Model owner,CHECKPOINT_LINEAGE_CLOSURE_REPORT.md
+N01,New footage,REMEDIATION_IMPLEMENTED,A08/A09 and trusted source metadata,Data owner,NEGATIVE_SOURCE_INTAKE_RECEIPTS.json
+N02,EOF holes,STILL_BLOCKED,Original bytes or approved replacement; four other HOLD,Data owner,EOF_BLOCKER_CLOSURE_REPORT.md
+T01,Trust,HUMAN_ACTION_REQUIRED,A12 production authority,Trust operator,TRUST_VERIFICATION_TEST_RECEIPT.json
+A01,Independent review and disputes,HUMAN_ACTION_REQUIRED,A10/A11 and verified blindness,Coordinator,AB_ELIGIBILITY_DELTA.csv
+G01,Scientific Gate,STILL_BLOCKED,"0/5 positives, 0/13 negatives, 18000 s missing",Owner,SCIENTIFIC_GATE_RECEIPT.json
+Q01,Windows native regression,BLOCKED_ENVIRONMENT,Windows runner with symlink capability,CI owner,FULL_REGRESSION_REPORT.md
+Q02,Vietnamese report encoding,CLOSED_VERIFIED,Third-party viewer rendering not independently inspected,Auditor,V8_REPORT_ENCODING_ERRATUM.md

@@ -1,0 +1,2 @@
+video_id,logical_membership,physical_source_status,replay_disposition
+VN_POS_51,train,UNRESOLVED_PHYSICAL_SOURCE_AND_REUSE,LEGACY_FRAMES_PRESENT_NEW_ADOPTION_BLOCKED

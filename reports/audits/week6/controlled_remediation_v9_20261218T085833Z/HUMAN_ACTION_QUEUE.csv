@@ -1,0 +1,11 @@
+task_id,role,approval,scope,navigation_action,completion_evidence,dependency
+FOLLOW-01,project owner,A01/A03,D-Fire supplier and exact leakage,Open supplier report and approve bounded archive or validation scope,Author-traceable archive receipt and versioned plan,Archive availability and source rights
+FIXTURES-01,data owner,A02/A04,dfire_clean_v1,Review strict bbox reports and 512 retained-cross components; hold before materialization,Approved source groups and resolution of 427 geometry holds,"Rights, grouped isolation and Test immutability"
+REPLAY-01,model owner,A05,strategy C candidate,Review replay protocol and source pins then select new candidate with approved counts,Signed sandboxed candidate replay manifest,Approved source-group isolated Train
+POS-01,project owner,A06/A07,POS_07/08/17/18,"Review each SHA, source rights and Test history; POS_08 historical/current stay separate",Four canonical decisions and amendment disposition,Provenance and held-out membership
+ACQ-01,data owner,A08/A09,New held-out negative,"Run intake CLI on sanctioned footage, assign A/B only after approval","Rights, EOF, source groups, approved cohort",No approved fresh source yet
+AB-01,review coordinator,A10/A11,Five positive events and 13 paired reviews,Verify independence privately. Use Studio blind queues after canonical approval,Evidence for independent people and blind access,A06 and source policy
+TRUST-01,trust operator,A12,Production pin,Follow the trust quickstart and distribute pin via authorized channel,"Policy scope, approval, revocation procedure",Owner trust authority
+WINDOWS-01,CI owner,A13,Symlinks,Run unchanged regression on approved Windows runner with symlink capability,Full exit code and native test logs,WinError 1314
+TRAIN-01,model owner,A14,M0/Strategy C,"Recover loader, split and commit before requesting any run",Verified lineage or bounded reevaluation authorization,Dataset/replay approvals
+GIT-01,project owner,A15,Official scientific manifest publication,A16 approved for V9 evidence. Preserve official manifests until scientific prerequisites and A15 approval.,Discrete authorization receipts,Gate remains blocked

@@ -1,0 +1,25 @@
+{
+  "annotation_mismatches_by_split": {},
+  "archive_bytes": null,
+  "archive_exists": false,
+  "archive_sha256": null,
+  "counts": {
+    "test": 2153,
+    "train": 17221,
+    "val": 4700
+  },
+  "image_byte_mismatches_by_split": {},
+  "image_bytes_match_by_split": {
+    "test": 2153,
+    "train": 17221,
+    "val": 4700
+  },
+  "inventory_sha256": "06854076d76bdb4a132d34d3f912949cf0d943ccf301de6826628f0f804d3fb5",
+  "mirror_intersections": {
+    "train_test": 0,
+    "train_val": 2547,
+    "val_test": 0
+  },
+  "only_local_by_split": {},
+  "only_mirror_by_split": {}
+}

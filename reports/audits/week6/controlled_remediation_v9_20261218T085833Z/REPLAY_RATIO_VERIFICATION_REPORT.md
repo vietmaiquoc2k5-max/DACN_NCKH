@@ -1,0 +1,2 @@
+# Replay ratio
+The committed Week 5 protocol specifies 20% of combined epoch image presentations, rounded using ceil(VN_train/4). For the historical list's 1,868 Vietnam presentations the preview contains 467 D-Fire rows at seed 42. The existing list has 3,444 D-Fire rows out of 5,312, or about 64.83% by list count. This does not establish which list, sampling or loader schedule the historical checkpoint used. The approved VN physical Train inventory and adoption of the preview are separate decisions.

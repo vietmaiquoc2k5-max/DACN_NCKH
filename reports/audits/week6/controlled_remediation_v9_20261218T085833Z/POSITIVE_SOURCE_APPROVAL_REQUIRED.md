@@ -1,0 +1,2 @@
+# A06 · Four separate decisions
+Confirm documented rights and acquisition provenance for posVideo5.874.avi, posVideo6.875.avi, testpos06.822.avi and testpos07.823.avi. Check source group and split throughout model development. If historical Test use is established, use the governing protocol or seek a separate eligible Val source. No timestamp transfer without a verified native mapping. Use the matrix for each SHA-bound decision.

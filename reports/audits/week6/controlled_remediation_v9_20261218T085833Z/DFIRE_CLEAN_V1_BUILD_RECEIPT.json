@@ -1,0 +1,56 @@
+{
+  "artifact_sha256": {
+    "CLEAN_REPLAY_MANIFEST.candidate.csv": "dd71160783aaf60d2dbb766d46ac73505d965acff931fc6dda2712a376492f88",
+    "DFIRE_CANDIDATE_EXCLUDED_MANIFEST.csv": "d55f709209f0051d1024ce0030d157b69b7e9536ad71435028da00b7fe4f75af",
+    "DFIRE_CANDIDATE_RETAINED_MANIFEST.csv": "7dee4104978f5e8bd889d383eaf2966bae3df8c5a7d31ec901f16d96775a963e",
+    "DFIRE_CLASS_DISTRIBUTION_COMPARISON.csv": "0802c65facff562edbcff91003b7e2ea858b21c3901ec9782770e4a789c2ed51",
+    "DFIRE_EXACT_REMEDIATION_PLAN.csv": "4aa24819efdc334344d29bd4cbd445a11f73d45eea4b2c19efe941382573b858",
+    "DFIRE_LABEL_VALIDATION_HOLDS.csv": "c3d2ab258c279bfaa14affba8626aeced71f7aba08a192822dbad63696bd4bb5",
+    "DFIRE_NEAR_DUPLICATE_GROUPS.csv": "a8e525f2ada3e8a47fddae956572a2de5c124bf9446d480de9eb494612ad98f9",
+    "DFIRE_UNRESOLVED_SOURCE_GROUPS.csv": "202b4dd89cd868fd6e1a89be45b2715d4c471676938a88629c9d63b28e086a5a",
+    "REPLAY_CONTAMINATION_RECONCILIATION.csv": "79616b5ed93b3f693729297bdf0021b931b38046890302f872cd9dd7b6b1e66b"
+  },
+  "candidate_counts": {
+    "test": 2153,
+    "train": 17221,
+    "val": 2153
+  },
+  "combined_epoch_ratio_target": "ceil(VN_train / 4) D-Fire images",
+  "exact_cross_split_groups": 2547,
+  "label_holds": {
+    "candidate": 427,
+    "original": 442
+  },
+  "largest_near_component": 1181,
+  "legacy_replay_dispositions": {
+    "HOLDOUT_EXACT_MATCH": 501,
+    "NON_DFIRE_BASE_INPUT": 1868,
+    "NOT_RETAINED_TRAIN": 69,
+    "TRAIN_ONLY_PROVISIONAL": 1671,
+    "UNRESOLVED_SOURCE_GROUP": 1203
+  },
+  "legacy_replay_sha256": "077293e4928a96fd8fe89e1b665fd804e203e6ff8539e891655c4e89956fc111",
+  "materialized": false,
+  "mirror_inventory_sha256": "06854076d76bdb4a132d34d3f912949cf0d943ccf301de6826628f0f804d3fb5",
+  "near_components": 665,
+  "near_source_isolation": "NOT_VERIFIED",
+  "near_unique_edges": 90235,
+  "official_train_approval": "NOT_VERIFIED",
+  "original_counts": {
+    "test": 2153,
+    "train": 17221,
+    "val": 4700
+  },
+  "original_inventory_rehashed": 24074,
+  "partition_decisions": {
+    "LOCAL_REFERENCE_RULE_UNVERIFIED_PROVENANCE": 2547
+  },
+  "replay_seed": 42,
+  "replay_selected_preview": 467,
+  "replay_target": 467,
+  "status": "DRY_RUN_CANDIDATE_NOT_APPROVED",
+  "supplier_lineage": "AUTHOR_LINKED_MIRROR_NOT_AUTHENTICATED_ARCHIVE",
+  "test_membership_and_hashes_preserved": true,
+  "v8_inventory_sha256": "5d99e575f11237de1b46c9d015a43c5c8f901cfa3d0814f3651785336d55a292",
+  "vn_train_count_unapproved": 1868
+}

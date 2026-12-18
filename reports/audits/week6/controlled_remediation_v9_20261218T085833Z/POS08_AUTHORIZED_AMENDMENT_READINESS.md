@@ -1,0 +1,2 @@
+# A07 · POS_08 amendment
+Retain historical FIRE and current SMOKE as separate immutable Revision 2 submissions. Use existing authorized review and adjudication navigation only when source authority and blindness are resolved. A consolidated amendment remains blocked: the checked path does not expose a dedicated authorization flow that binds both original locks and an approved canonical SHA. The original reviewer or designated human must confirm the amendment and reason in a new revision with a durable audit reference. No head rewrites or copy into the independent draft.

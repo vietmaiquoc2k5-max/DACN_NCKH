@@ -1,0 +1,60 @@
+{
+  "targeted_final": {
+    "exit_code": 0,
+    "summary": "98 passed in 35.27s",
+    "counts": {
+      "passed": 98,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "errors": 0
+    }
+  },
+  "full_native_final": {
+    "exit_code": 1,
+    "summary": "5 failed, 1246 passed, 9 skipped, 1 warning, 83 subtests passed in 322.67s (0:05:22)",
+    "counts": {
+      "passed": 1246,
+      "failed": 5,
+      "skipped": 9,
+      "deselected": 0,
+      "errors": 0
+    },
+    "start_utc": "2026-12-18T09:10:32.9228604Z",
+    "end_utc": "2026-12-18T09:15:59.2210705Z"
+  },
+  "full_sandbox_first": {
+    "exit_code": 1,
+    "summary": "5 failed, 1216 passed, 10 skipped, 1 warning, 30 errors, 81 subtests passed in 354.69s (0:05:54)",
+    "counts": {
+      "passed": 1216,
+      "failed": 5,
+      "skipped": 10,
+      "deselected": 0,
+      "errors": 30
+    }
+  },
+  "trust_fixture_native": {
+    "exit_code": 0,
+    "summary": "29 passed, 1 skipped in 10.06s",
+    "counts": {
+      "passed": 29,
+      "failed": 0,
+      "skipped": 1,
+      "deselected": 0,
+      "errors": 0
+    }
+  },
+  "graphify": "CLI and graph unavailable",
+  "native_symlink_probe": {
+    "capability": "BLOCKED_ENVIRONMENT",
+    "winerror": 1314,
+    "errno": 22
+  },
+  "tested_working_copy_sha256": {
+    "scripts/week6/controlled_remediation_v9.py": "3a3da4f1d51e56a596bfd37f2263e91d12a0a54767fd64853d210af7bdf2ea22",
+    "scripts/week6/prepare_controlled_remediation_v9.py": "1b8a4ccb13b8e6a0e0adc59a0dac420b28999306fc7648297b7a26d78a30e263",
+    "scripts/week6/intake_negative_candidate_v9.py": "3abcf05f07cda803e95ef1d316321fc6dc9896f76c394f7bd362a97be84308d8",
+    "tests/test_week6_controlled_remediation_v9.py": "e9f3ac146790fa462727b2d339049b4a0af7e1a6d931e5fef38f10f95bff5b95"
+  }
+}

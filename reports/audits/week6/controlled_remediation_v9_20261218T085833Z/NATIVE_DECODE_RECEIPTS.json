@@ -1,0 +1,177 @@
+[
+  {
+    "artifact_sha256": {
+      "counts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "counts.stdout": "7a7f4218005764203db0ea9dac2f27aefab0de06c5cd1d693c855901e126ad76",
+      "ffmpeg.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ffmpeg.stdout": "c337d220d60924562f98fc736ac9aef41fb092bd39ccd370a6eff12062083db0",
+      "ffmpeg_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ffmpeg_version.stdout": "711056f2bc922237113d5defe7da4dbd97beaab41098e5f8d425753dbfea99ff",
+      "ffprobe_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ffprobe_version.stdout": "cdf14762268a124121d6064293aef8cd2a2473d6ec65a56e016249962337f717",
+      "timeline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timeline.stdout": "d71cd4d71206d86a1599858e9a517733169014cca0c12a758630b96564573478"
+    },
+    "decode_status": "NORMAL_EOF",
+    "duration_exact_rational": "401401/5000",
+    "duration_seconds": 80.2802,
+    "ffprobe_nb_read_frames": 2406,
+    "ffprobe_nb_read_packets": 2406,
+    "opencv_actual_decoded_frames": 2406,
+    "reason_code": "INDEPENDENT_DECODE_AND_TIMELINE_VERIFIED",
+    "source_sha256": "dd0461b4fc585efa27c7dd632b642a93cfbddced1acb25a6c3462618aa188454",
+    "source_sha256_after_decode": "dd0461b4fc585efa27c7dd632b642a93cfbddced1acb25a6c3462618aa188454",
+    "stream_start_pts": 0,
+    "time_base": "1001/30000",
+    "tool_exit_codes": {
+      "counts": 0,
+      "ffmpeg": 0,
+      "timeline": 0
+    },
+    "tool_versions": {
+      "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+      "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+    },
+    "video_id": "POS_07"
+  },
+  {
+    "artifact_sha256": {
+      "counts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "counts.stdout": "c20b7bea67b7f3eac8e5674c8599ff419e3619e9bc6ee58dbf58613b52e97402",
+      "ffmpeg.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ffmpeg.stdout": "31ee9453d0468a706509d741c822005e697d5cba166647f3dfbb120a0444ca9c",
+      "ffmpeg_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ffmpeg_version.stdout": "711056f2bc922237113d5defe7da4dbd97beaab41098e5f8d425753dbfea99ff",
+      "ffprobe_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ffprobe_version.stdout": "cdf14762268a124121d6064293aef8cd2a2473d6ec65a56e016249962337f717",
+      "timeline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timeline.stdout": "b4dfa444743754da40a144abd31bd55b982cfa01f3407e1e464b09bb6772a1f3"
+    },
+    "decode_status": "NORMAL_EOF",
+    "duration_exact_rational": "129/5",
+    "duration_seconds": 25.8,
+    "ffprobe_nb_read_frames": 258,
+    "ffprobe_nb_read_packets": 258,
+    "opencv_actual_decoded_frames": 258,
+    "reason_code": "INDEPENDENT_DECODE_AND_TIMELINE_VERIFIED",
+    "source_sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+    "source_sha256_after_decode": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+    "stream_start_pts": 0,
+    "time_base": "1/10",
+    "tool_exit_codes": {
+      "counts": 0,
+      "ffmpeg": 0,
+      "timeline": 0
+    },
+    "tool_versions": {
+      "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+      "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+    },
+    "video_id": "POS_08"
+  },
+  {
+    "artifact_sha256": {
+      "counts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "counts.stdout": "758b4a88c32fcc2abb26c12c9fe3e4c70b99a40940c06309583c8d1f7c504b24",
+      "ffmpeg.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ffmpeg.stdout": "eae6d1bba5b7b5bdc8ff94aa14894cfec333ed1d9dc93b5a796a4cab365a3131",
+      "ffmpeg_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ffmpeg_version.stdout": "711056f2bc922237113d5defe7da4dbd97beaab41098e5f8d425753dbfea99ff",
+      "ffprobe_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ffprobe_version.stdout": "cdf14762268a124121d6064293aef8cd2a2473d6ec65a56e016249962337f717",
+      "timeline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timeline.stdout": "c4c4de0ded4264944b1f097150b9556f55aa5af9f52dec82551020eb019d1761"
+    },
+    "decode_status": "NORMAL_EOF",
+    "duration_exact_rational": "201/10",
+    "duration_seconds": 20.1,
+    "ffprobe_nb_read_frames": 201,
+    "ffprobe_nb_read_packets": 201,
+    "opencv_actual_decoded_frames": 201,
+    "reason_code": "INDEPENDENT_DECODE_AND_TIMELINE_VERIFIED",
+    "source_sha256": "fb28263a6215465aaa617ddc52e4f08d498f37dcbc7a80687282f0722fa4975b",
+    "source_sha256_after_decode": "fb28263a6215465aaa617ddc52e4f08d498f37dcbc7a80687282f0722fa4975b",
+    "stream_start_pts": 0,
+    "time_base": "1/10",
+    "tool_exit_codes": {
+      "counts": 0,
+      "ffmpeg": 0,
+      "timeline": 0
+    },
+    "tool_versions": {
+      "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+      "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+    },
+    "video_id": "POS_17"
+  },
+  {
+    "artifact_sha256": {
+      "counts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "counts.stdout": "36dbd6c998f30ea49d2b5e4de9b57d6d1b552cfe54a9aa87d582e84234733d2f",
+      "ffmpeg.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ffmpeg.stdout": "e3b72e9a7f564ac83045d75831e3e88415ed0c11907984d55dbfae07a6ddca9d",
+      "ffmpeg_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ffmpeg_version.stdout": "711056f2bc922237113d5defe7da4dbd97beaab41098e5f8d425753dbfea99ff",
+      "ffprobe_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ffprobe_version.stdout": "cdf14762268a124121d6064293aef8cd2a2473d6ec65a56e016249962337f717",
+      "timeline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timeline.stdout": "e7c56fddfcae8af8700ffea06ebab65e3d77b74f3efbdc662f69d47e2c8e84c2"
+    },
+    "decode_status": "NORMAL_EOF",
+    "duration_exact_rational": "701/10",
+    "duration_seconds": 70.1,
+    "ffprobe_nb_read_frames": 701,
+    "ffprobe_nb_read_packets": 701,
+    "opencv_actual_decoded_frames": 701,
+    "reason_code": "INDEPENDENT_DECODE_AND_TIMELINE_VERIFIED",
+    "source_sha256": "f6d26e5c3a9552819590ece4e9acd1c7d160e6ab66ec3985d8999390b7d41c4f",
+    "source_sha256_after_decode": "f6d26e5c3a9552819590ece4e9acd1c7d160e6ab66ec3985d8999390b7d41c4f",
+    "stream_start_pts": 0,
+    "time_base": "1/10",
+    "tool_exit_codes": {
+      "counts": 0,
+      "ffmpeg": 0,
+      "timeline": 0
+    },
+    "tool_versions": {
+      "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+      "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+    },
+    "video_id": "POS_18"
+  },
+  {
+    "artifact_sha256": {
+      "counts.stderr": "380c620fc1822da73d837927e54d086d1e7a60f30221fc9381f5bfa0cb0894dd",
+      "counts.stdout": "e09637dfccf9521642d4700694f01bd450d47b86eb4214a33d3fa48167a85cf4",
+      "ffmpeg.stderr": "5f2d3166860715a3a6aa47bb63027e3860f0e979f3224ac27ff52ca1ec3fe5eb",
+      "ffmpeg.stdout": "a5054cad4f9b43b551773827ab98efc1b177dc852e73dad2228f95a6c6db4367",
+      "ffmpeg_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ffmpeg_version.stdout": "711056f2bc922237113d5defe7da4dbd97beaab41098e5f8d425753dbfea99ff",
+      "ffprobe_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ffprobe_version.stdout": "cdf14762268a124121d6064293aef8cd2a2473d6ec65a56e016249962337f717",
+      "timeline.stderr": "ef0aff09d24d085bcf640190d45cc2c340cf23507c9de86a284459810064e659",
+      "timeline.stdout": "8bafc0b965532dcebfe27c7a62b6088c200a78d32110a9f42f351c17fe3793b8"
+    },
+    "decode_status": "DECODE_ERROR",
+    "duration_exact_rational": null,
+    "duration_seconds": null,
+    "ffprobe_nb_read_frames": 2533,
+    "ffprobe_nb_read_packets": 2597,
+    "opencv_actual_decoded_frames": 2533,
+    "reason_code": "COUNTS_DECODER_OR_PROBE_ERRORS",
+    "source_sha256": "d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942",
+    "source_sha256_after_decode": "d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942",
+    "stream_start_pts": 512,
+    "time_base": "1/15360",
+    "tool_exit_codes": {
+      "counts": 0,
+      "ffmpeg": 3199971767,
+      "timeline": 0
+    },
+    "tool_versions": {
+      "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+      "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+    },
+    "video_id": "VN_NEG_48"
+  }
+]

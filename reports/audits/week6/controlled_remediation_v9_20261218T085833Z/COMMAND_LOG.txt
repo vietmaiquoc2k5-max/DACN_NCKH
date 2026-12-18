@@ -1,0 +1,18 @@
+git status --short --branch; git rev-parse HEAD; git ls-remote origin refs/heads/week6/technical-closure-20261208 refs/heads/main; git merge-base HEAD origin/main and git rev-list --left-right --count origin/main...HEAD :: exit 0
+Read-only immutable SQLite Backup API, verify integrity and hash before/after :: exit 0
+Rehash local mirror and compare physical V8 inventory names, split, images and labels :: exit 0
+.venv/Scripts/python.exe -B -m scripts.week6.prepare_controlled_remediation_v9 --source datasets/dfire --v8-inventory <private-v8>/dfire --v8-manifest reports/audits/week6/scientific_provenance_recovery_v8_20261218T084138Z/RUN_MANIFEST.json --mirror-csv <private-temp>/supplier-inventory.csv --replay data/vn_replay_20_train.txt --vn-train-count 1868 --seed 42 --output <private-temp>/plan-verify :: exit 0; manifest hashes identical
+.venv/Scripts/python.exe -B -m scripts.week6.controlled_remediation_v9 --source datasets/dfire --destination datasets/dfire_clean_v1 --plan <private-temp>/plan :: dry-run; no output written to dataset
+src.video_audit_v2.audit_video: probe frame/packet counts, full timeline, FFmpeg null decode, independent OpenCV count for POS_07/08/17/18 AVI and VN_NEG_48; strict receipts in NATIVE_DECODE_RECEIPTS.json
+Read-only verify five locked positive records and SUBMIT_REVIEW audit payload hashes against fresh AVI timelines :: exit 0
+.venv/Scripts/python.exe -B -m scripts.week6.intake_negative_candidate_v9 --incoming <synthetic> --video synthetic.mp4 --metadata <fixture-meta> --registry <fixture-registry> --registry-sha256 <fixture-SHA> --output <private-temp>/intake-result :: exit 0
+.venv/Scripts/python.exe -B -m scripts.week6.prepare_v7_scientific_candidate --snapshot <private-snapshot> --snapshot-sha256 d4fa3807a29ada1c5e914509dcc0f8c1f66e72d83af3a2c7134bdddfcba67d42 --cohort runs/audits/week6/validation_negative_review_manifest.csv --cohort-sha256 1a060fdc6beabfc86ebd36520d9c384ebb92b75a867f82ff0f1a7a6c41773979 --candidate-output <private-temp>/negative.candidate.json --additional-video VN_NEG_01 --additional-video VN_NEG_21 :: exit 0, BLOCKED
+.venv/Scripts/python.exe -B -m scripts.validate_week6_gate --gt-worksheet runs/audits/week6/validation_gt_review_worksheet.csv --events-jsonl data/ground_truth/events.jsonl --neg-manifest runs/audits/week6/validation_negative_review_manifest.csv --split-manifest datasets/vn_dataset/split_manifest.csv --far-recon runs/audits/week6/far_exposure_reconciliation.json --output-dir <private-temp>/gate-final :: exit 0, BLOCKED
+.\.venv\Scripts\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_week6_controlled_remediation_v9.py tests/test_week6_v8_dataset_integrity.py tests/test_negative_video_ingestion_pipeline.py tests/test_week6_v7_candidate.py tests/test_gt_studio_independent_rounds.py tests/test_week6_gate_fail_closed.py tests/test_video_audit_v2.py :: exit 0
+.\.venv\Scripts\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_week6_cohort.py tests/test_week6_review_staging.py :: native fixture exit 0
+.\.venv\Scripts\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests :: sandbox exit 1; final native exit 1
+Read-only symlink fixture probe :: WinError 1314
+git diff --check :: exit 0
+
+Publication verification: official Gate command above repeated on same five pinned input hashes, exit 0 and BLOCKED; see PUBLICATION_GATE_RECEIPT.json.
+Publication verification: checked artifact/source hashes, rehashed production SQLite files and checkpoint pins, parsed candidate manifests, verified no dataset candidate directory.

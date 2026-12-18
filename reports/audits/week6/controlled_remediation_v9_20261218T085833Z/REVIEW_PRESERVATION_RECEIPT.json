@@ -1,0 +1,30 @@
+{
+  "databases": {
+    "ground_truth_studio.sqlite3": {
+      "backup_sha256": "d4fa3807a29ada1c5e914509dcc0f8c1f66e72d83af3a2c7134bdddfcba67d42",
+      "counts": {
+        "adjudications": 0,
+        "audit_log": 227,
+        "review_heads": 38,
+        "review_sessions": 44,
+        "submitted": 32
+      },
+      "integrity": "ok",
+      "live_after_sha256": "18c7cdc8662be6a382866403d6670cb90c161712ca04568ca6a4ea088865d16d",
+      "live_sha256": "18c7cdc8662be6a382866403d6670cb90c161712ca04568ca6a4ea088865d16d",
+      "matches_v8": true
+    },
+    "m0_error_reviews.sqlite3": {
+      "backup_sha256": "d09f78a9e86637bc9f74e06cd8c14924ae3b8d5e730a1f205894dee50c4a78f0",
+      "counts": {
+        "revisions": 64
+      },
+      "integrity": "ok",
+      "live_after_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "live_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "matches_v8": true
+    }
+  },
+  "five_submissions": "SAME_DATABASE_BYTES_AS_V8",
+  "slot_scope": "annotator_01 and annotator_02; no personal identifiers exported"
+}

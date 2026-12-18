@@ -1,0 +1,2 @@
+# Scientific exposure ledger
+Archived candidates 19,044.435984 s, historical frozen-cohort technical duration 5,046.886667 s, same-source strict ceiling 1,197.36 s, official-cohort observational agreement 102.58 s. Newly acquired footage 0 s, verified rights supply not established, accepted A/B 0 and adjudicated 0. Current Gate accepts 0 s; remaining deficit 18000 s. Source-group/temporal deduplication needed for future approvals. Candidate tests and observational agreements contribute zero official exposure.

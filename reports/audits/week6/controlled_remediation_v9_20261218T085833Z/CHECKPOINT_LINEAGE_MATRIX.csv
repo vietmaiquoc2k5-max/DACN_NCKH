@@ -1,0 +1,3 @@
+artifact,sha256,bytes_verified,training_source_commit,approved_split_fingerprint,status
+m0,f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6,True,,,PARTIALLY_RECOVERED
+strategy_c,356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df,True,,,PARTIALLY_RECOVERED

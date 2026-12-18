@@ -1,0 +1,17 @@
+{
+  "native_fixture": {
+    "exit_code": 0,
+    "passed": 29,
+    "skipped": 1,
+    "scope": [
+      "tests/test_week6_cohort.py",
+      "tests/test_week6_review_staging.py"
+    ],
+    "detail": "Fixture signatures only. Sandbox setup failed; native runner supported fixture key creation and signatures."
+  },
+  "sandbox_fixture_diagnostic": {
+    "exit_code": 255,
+    "ssh_keygen_error": "Unable to save public key: Bad file descriptor"
+  },
+  "production_trust": "BLOCKED"
+}

@@ -1,0 +1,7 @@
+phase,split,images,smoke,fire,background,invalid_or_missing_labels
+original,train,17221,9159,10883,7833,355
+original,val,4700,2614,3238,2074,60
+original,test,2153,1127,1387,1002,27
+candidate,train,17221,9159,10883,7833,355
+candidate,val,2153,1116,1322,1003,45
+candidate,test,2153,1127,1387,1002,27

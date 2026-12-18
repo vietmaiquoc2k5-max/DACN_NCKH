@@ -1,0 +1,14 @@
+{
+  "unresolved_components_touching_retained_splits": {
+    "2": 355,
+    "3": 157,
+    "1": 153
+  },
+  "retained_cross_split_components": 512,
+  "label_boundary_strata": {
+    "at_most_1px": 174,
+    "over_1px": 253
+  },
+  "max_overrun_pixels": 54.99999999999999,
+  "notes": "Every held label failed strict normalized boundary validation. Pixel margin is diagnostic; it is not an approved tolerance or annotation repair."
+}

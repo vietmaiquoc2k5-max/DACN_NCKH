@@ -1,0 +1,71 @@
+{
+  "snapshot_sha256": "d4fa3807a29ada1c5e914509dcc0f8c1f66e72d83af3a2c7134bdddfcba67d42",
+  "verified": [
+    {
+      "event_id": "VAL_POS_07_FIRE",
+      "slot": "annotator_02",
+      "status": "SUBMITTED",
+      "revision": 2,
+      "head_relation": "CURRENT",
+      "session_id_sha256": "865c2d1e6a009e9d18a4d4a223774af2c4e7f81ebf241846268ebd78acb11377",
+      "locked_payload_sha256": "c9efba20ca06c856cf3c75e9f6db03bfbe21400c14d96b0563a11d95a0b28878",
+      "frame_ordinal_in_bounds": true,
+      "native_pts_matches_stored_markers": true,
+      "source_sha256": "dd0461b4fc585efa27c7dd632b642a93cfbddced1acb25a6c3462618aa188454",
+      "submit_audit_matches": true
+    },
+    {
+      "event_id": "VAL_POS_08_FIRE",
+      "slot": "annotator_02",
+      "status": "SUBMITTED",
+      "revision": 2,
+      "head_relation": "HISTORICAL",
+      "session_id_sha256": "d863305c952bbc27b392ba0e5c6f81eb877d18f04c0dbf1fe789eff2c8bdd67a",
+      "locked_payload_sha256": "ffedd95554a5974d885e459031f3514d834f8147640774f044d8bb1f5986108d",
+      "frame_ordinal_in_bounds": true,
+      "native_pts_matches_stored_markers": true,
+      "source_sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+      "submit_audit_matches": true
+    },
+    {
+      "event_id": "VAL_POS_08_SMOKE",
+      "slot": "annotator_02",
+      "status": "SUBMITTED",
+      "revision": 2,
+      "head_relation": "CURRENT",
+      "session_id_sha256": "4ea84045fd38a652e8b8250a7c26663ac903927cc6abc51565e2b78b90d3bd52",
+      "locked_payload_sha256": "0f35031ce144bec28077fd88385cb41384332162826230d6f09dbb1f2f3cb568",
+      "frame_ordinal_in_bounds": true,
+      "native_pts_matches_stored_markers": true,
+      "source_sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+      "submit_audit_matches": true
+    },
+    {
+      "event_id": "VAL_POS_17_SMOKE",
+      "slot": "annotator_02",
+      "status": "SUBMITTED",
+      "revision": 2,
+      "head_relation": "CURRENT",
+      "session_id_sha256": "ba2ec573843c7609c2a32a15f15a19bf723166d538053d528f33a704351ef3df",
+      "locked_payload_sha256": "d3771aad0501ed948b009d0c812bbfeea0316d08dc1dd50777badbfc10cf2997",
+      "frame_ordinal_in_bounds": true,
+      "native_pts_matches_stored_markers": true,
+      "source_sha256": "fb28263a6215465aaa617ddc52e4f08d498f37dcbc7a80687282f0722fa4975b",
+      "submit_audit_matches": true
+    },
+    {
+      "event_id": "VAL_POS_18_SMOKE",
+      "slot": "annotator_02",
+      "status": "SUBMITTED",
+      "revision": 2,
+      "head_relation": "CURRENT",
+      "session_id_sha256": "1b5f55b8f6a6f9256df88d3a5da948d3995c77f3314ccb05b8f8b50b3c2c043e",
+      "locked_payload_sha256": "705cd73144b5a4fc1841141a2d8a013d73324393992029b930fac5a74f9b0e3e",
+      "frame_ordinal_in_bounds": true,
+      "native_pts_matches_stored_markers": true,
+      "source_sha256": "f6d26e5c3a9552819590ece4e9acd1c7d160e6ab66ec3985d8999390b7d41c4f",
+      "submit_audit_matches": true
+    }
+  ],
+  "method": "Checked owner audit hash and both frame ordinal/PTS markers against freshly decoded AVI with 1 microsecond precision for stored decimal comparison only. No private identifiers or interval values exported."
+}

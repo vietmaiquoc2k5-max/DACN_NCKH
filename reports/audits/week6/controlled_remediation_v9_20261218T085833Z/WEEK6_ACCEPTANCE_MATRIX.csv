@@ -1,0 +1,7 @@
+item,status,evidence,dependency
+dataset,PARTIAL,DFIRE_CLEAN_V1_BUILD_RECEIPT.json,"427 label holds; source groups and supplier provenance"
+replay,PARTIAL,REPLAY_CONTAMINATION_RECONCILIATION.csv,"approved Train inventory and ratio adoption"
+positive,PARTIAL,POSITIVE_SUBMISSION_PRESERVATION.csv,"source approval, A/B and POS_08 historical reference"
+negative,BLOCKED,EXPOSURE_SHORTFALL_REPORT.md,"18000 admissible seconds missing"
+trust,BLOCKED,PRODUCTION_TRUST_ROOT_READINESS.md,"authorized production policy and pin"
+Gate,BLOCKED,SCIENTIFIC_GATE_RECEIPT.json,"scientific prerequisites"

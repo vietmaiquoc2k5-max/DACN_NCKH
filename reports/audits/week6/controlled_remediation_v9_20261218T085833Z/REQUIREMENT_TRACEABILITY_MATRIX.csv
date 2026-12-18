@@ -1,0 +1,9 @@
+test_id_range,requirement,evidence,limits
+T01-T15,"Dataset materialization, duplicate and geometry",V8/V9 integrity suites and full plan receipts,T14/T15 partly covered by mutation refusal and manifest equality; interrupted production build not run
+T16-T20,Near grouping and human verification,V9 edge/chain fixtures and 665 component receipts,Human group verification pending
+T21-T27,"Replay eligibility, ratio and isolation",V9 replay fixture and 5312-row reconciliation,Approved replay and physical Train adoption blocked
+T28-T36,Canonical rights and amendment,"Source fingerprints, V7 blind access tests and V9 preservation",Partly covered; dedicated POS08 authorized consolidation workflow not built
+T37-T45,Held-out intake and exposure,V9 intake fixtures and signed cohort suite,Registry cannot establish unknown encodes; A/B and candidate exposure held
+T46-T52,Trust and blind reviews,Native cohort and review staging fixture suites,Production provisioning pending; no fixture authority
+T53-T60,Scientific Gate and execution guards,Fresh Gate and existing fail-closed suites,Legacy training entry point approval guard not added
+T61-T65,"UTF-8, immutable bytes and regression","V9 UTF-8 fixture, preservation and native regression output",Windows privilege blocks full pass

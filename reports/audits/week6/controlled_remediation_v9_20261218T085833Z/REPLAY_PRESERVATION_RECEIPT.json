@@ -1,0 +1,8 @@
+{
+  "candidate_only": true,
+  "history_unchanged": true,
+  "legacy_manifest_sha256": "8250616ad7b32a90dec46a8bca063ccec392dced25ad200ec6e5968bf9d8018c",
+  "legacy_train_list_sha256": "077293e4928a96fd8fe89e1b665fd804e203e6ff8539e891655c4e89956fc111",
+  "legacy_yaml_sha256": "40273b1121706bdd5111f804d48aeaf960f486773d9647271555dd71f8f0480c",
+  "strategy_c_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df"
+}

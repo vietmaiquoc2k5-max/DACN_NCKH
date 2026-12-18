@@ -1,0 +1,18 @@
+{
+  "actual_new_candidate_seconds": 0,
+  "official_integration": "NOT_AUTHORIZED",
+  "real_candidates_intaken": 0,
+  "synthetic_case": {
+    "blockers": [],
+    "candidate_id": "HELDOUT_4c1a37b631b018d3769d9bade3bb5ee4251e43a3995c703c27568412ee4949d9",
+    "decode_record_sha256": "31e3d9c770d47c124520ba0393ba5fb0af6095b5e6972f1209651d726832f9c6",
+    "decode_status": "NORMAL_EOF",
+    "independent_review_status": "NOT_AUTHORIZED",
+    "official_admissible_seconds": 0,
+    "proposed_split": "val",
+    "rights_status": "OWNER_VERIFICATION_REQUIRED",
+    "source_bytes": 1259,
+    "source_sha256": "4c1a37b631b018d3769d9bade3bb5ee4251e43a3995c703c27568412ee4949d9",
+    "status": "PENDING_SOURCE_APPROVAL"
+  }
+}

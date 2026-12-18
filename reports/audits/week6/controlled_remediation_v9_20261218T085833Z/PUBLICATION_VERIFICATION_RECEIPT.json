@@ -1,0 +1,48 @@
+{
+  "baseline": "96ee19434da344484dea632539fc2ad38b1be549",
+  "remote_before": "96ee19434da344484dea632539fc2ad38b1be549",
+  "source_sha256": {
+    "scripts/week6/controlled_remediation_v9.py": "3a3da4f1d51e56a596bfd37f2263e91d12a0a54767fd64853d210af7bdf2ea22",
+    "scripts/week6/prepare_controlled_remediation_v9.py": "1b8a4ccb13b8e6a0e0adc59a0dac420b28999306fc7648297b7a26d78a30e263",
+    "scripts/week6/intake_negative_candidate_v9.py": "3abcf05f07cda803e95ef1d316321fc6dc9896f76c394f7bd362a97be84308d8",
+    "tests/test_week6_controlled_remediation_v9.py": "e9f3ac146790fa462727b2d339049b4a0af7e1a6d931e5fef38f10f95bff5b95"
+  },
+  "gate_official_inputs": {
+    "data/ground_truth/events.jsonl": "8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3",
+    "datasets/vn_dataset/split_manifest.csv": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+    "runs/audits/week6/far_exposure_reconciliation.json": "34c4116f5960b8797d308e238a030a7318b38d2e1aa4e03dc6a2232d48db83a1",
+    "runs/audits/week6/validation_gt_review_worksheet.csv": "470e6110d784e90bf7a9eb537e9fa9709bf52eb8a673d5ebbf0d27759f8b8c2c",
+    "runs/audits/week6/validation_negative_review_manifest.csv": "1a060fdc6beabfc86ebd36520d9c384ebb92b75a867f82ff0f1a7a6c41773979"
+  },
+  "gate_exit_code": 0,
+  "verdict": "BLOCKED",
+  "phase_3_eligible": false,
+  "dataset_status": "DRY_RUN",
+  "dataset_directory_created": false,
+  "preserved_review_and_checkpoint_fingerprints": true,
+  "native_regression": {
+    "exit_code": 1,
+    "summary": "5 failed, 1246 passed, 9 skipped, 1 warning, 83 subtests passed in 322.67s (0:05:22)",
+    "counts": {
+      "passed": 1246,
+      "failed": 5,
+      "skipped": 9,
+      "deselected": 0,
+      "errors": 0
+    },
+    "start_utc": "2026-12-18T09:10:32.9228604Z",
+    "end_utc": "2026-12-18T09:15:59.2210705Z"
+  },
+  "targeted_regression": {
+    "exit_code": 0,
+    "summary": "98 passed in 35.27s",
+    "counts": {
+      "passed": 98,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "errors": 0
+    }
+  },
+  "notes": "Reports updated only. Production data verification and existing source/test bytes preserved."
+}

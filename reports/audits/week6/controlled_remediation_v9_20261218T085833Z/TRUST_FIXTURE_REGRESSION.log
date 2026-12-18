@@ -1,0 +1,4 @@
+...................s..........                                           [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_week6_cohort.py:222: Symlink fixture unavailable: [WinError 1314] A required privilege is not held by the client: '<profile>\\AppData\\Local\\Temp\\pytest-of-Admin\\pytest-71\\test_top_level_manifest_and_sy0\\manifest.json' -> '<profile>\\AppData\\Local\\Temp\\pytest-of-Admin\\pytest-71\\test_top_level_manifest_and_sy0\\restricted\\manifest.json'
+29 passed, 1 skipped in 10.06s

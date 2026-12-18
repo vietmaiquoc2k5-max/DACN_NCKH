@@ -1,0 +1,18 @@
+{
+  "candidate_exact_and_pixel_isolation": true,
+  "images_rehashed_by_v9": 24074,
+  "labels_rehashed_by_v9": 24074,
+  "locked_test_rows": 2153,
+  "official_manifests": {
+    "data/ground_truth/events.jsonl": "8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3",
+    "datasets/vn_dataset/split_manifest.csv": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+    "runs/audits/week6/far_exposure_reconciliation.json": "34c4116f5960b8797d308e238a030a7318b38d2e1aa4e03dc6a2232d48db83a1",
+    "runs/audits/week6/validation_gt_review_worksheet.csv": "470e6110d784e90bf7a9eb537e9fa9709bf52eb8a673d5ebbf0d27759f8b8c2c",
+    "runs/audits/week6/validation_negative_review_manifest.csv": "1a060fdc6beabfc86ebd36520d9c384ebb92b75a867f82ff0f1a7a6c41773979"
+  },
+  "original_inventory_sha256": "5d99e575f11237de1b46c9d015a43c5c8f901cfa3d0814f3651785336d55a292",
+  "source_copy_writes": 0,
+  "test_manifest_only": true,
+  "final_plan_reproduced": true,
+  "final_plan_receipt_sha256": "6e9fbf47140fee5aef4112a47c4a49673d91d25ed8dfe5b47e79057544d5553a"
+}

@@ -1,0 +1,10 @@
+{
+  "exposure": 0,
+  "far": null,
+  "official": false,
+  "phase_3_eligible": false,
+  "rows": 15,
+  "schema": "firewatch-week6-v7-candidate-audit-v1",
+  "sha256": "13bd41133c81cb430df1fbf993d8cba19a1d62c4a7435bf0493461794dace0be",
+  "status": "BLOCKED"
+}

@@ -1,0 +1,14 @@
+{
+  "candidate_scope": "non-official dry-run dataset/replay and review receipts",
+  "official_changed": false,
+  "owner_approval_required": [
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A09",
+    "A12",
+    "A15",
+    "A16"
+  ]
+}

@@ -1,0 +1,2 @@
+# Gate candidate ingestion
+The existing V7 adapter on the new checksum-pinned SQLite snapshot produced 15 excluded candidate records. The new dataset and replay previews, strict AVI EOF receipts and synthetic intake fixture were kept out of official inputs. Eligibility still requires held-out provenance, approval, A/B, authorized revision and adjudication, trusted signatures and sufficient exposure. The official validator exited 0 with BLOCKED; FAR remains undefined.

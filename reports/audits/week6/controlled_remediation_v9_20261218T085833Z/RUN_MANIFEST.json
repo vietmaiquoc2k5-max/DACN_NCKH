@@ -1,0 +1,242 @@
+{
+  "run_id": "controlled_remediation_v9_20261218T085833Z",
+  "finalized_utc": "2026-12-18T09:18:37.368778+00:00",
+  "branch": "week6/technical-closure-20261208",
+  "source_head": "96ee19434da344484dea632539fc2ad38b1be549",
+  "previous_publication_commit": "96ee19434da344484dea632539fc2ad38b1be549",
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "cpu_count": 12,
+    "python": "3.10.11",
+    "disk_free_bytes": 101776748544
+  },
+  "dependency_versions": {
+    "pytest": "9.2.0",
+    "opencv-python": "5.0.0.93",
+    "numpy": "2.2.6",
+    "streamlit": "1.65.0",
+    "cryptography": "51.0.1"
+  },
+  "ffmpeg_ffprobe": {
+    "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+  },
+  "sources_sha256": {
+    "scripts/week6/controlled_remediation_v9.py": "3a3da4f1d51e56a596bfd37f2263e91d12a0a54767fd64853d210af7bdf2ea22",
+    "scripts/week6/prepare_controlled_remediation_v9.py": "1b8a4ccb13b8e6a0e0adc59a0dac420b28999306fc7648297b7a26d78a30e263",
+    "scripts/week6/intake_negative_candidate_v9.py": "3abcf05f07cda803e95ef1d316321fc6dc9896f76c394f7bd362a97be84308d8",
+    "tests/test_week6_controlled_remediation_v9.py": "e9f3ac146790fa462727b2d339049b4a0af7e1a6d931e5fef38f10f95bff5b95"
+  },
+  "artifact_sha256": {
+    "AB_ELIGIBILITY_DELTA.csv": "5ffd87cb8cadf52a51a4d670e5ec2368d60fdea1b0c19852771a2c647704da90",
+    "ADJUDICATION_READINESS_REPORT.md": "5323e9622fbe555dff2fa147c051e0f40b4eeaa5af1833aca7231a46252f4c43",
+    "BLOCKER_CLOSURE_DELTA.csv": "ed291fa1eeeb7cc56773c8b6035c0401dd6d41e1c219e72e7daa08e0b8fa99be",
+    "BLOCKER_REGISTER.csv": "c7c1613551e3ff1528f092bc1d2a61fe71aa8dfa46ea3863b708cd0079f125f1",
+    "CANDIDATE_MANIFEST_RECEIPT.json": "9a7908efa0e8160d6eaecc275d8afaf83b2266c652dd72b04da94738b152d8f5",
+    "CHECKPOINT_LINEAGE_CLOSURE_REPORT.md": "72b8481b402634b249896455bfffa82e419df8a95ea3de8047cc2e234db9f657",
+    "CHECKPOINT_LINEAGE_MATRIX.csv": "609d3ec98334ccae2b2c244c97efdb6c398d9db679252c3fad9094956bcb73bb",
+    "CHECKPOINT_PRESERVATION_RECEIPT.json": "ae901ef685215aff95e80e7609709fdf9837153f12c2d3b48c674e2f42212774",
+    "CLEAN_REPLAY_ISOLATION_REPORT.md": "a08ce64d4758523ff88c50e1d5bed07b0c20e5021a808d09439ea5f0dccd7970",
+    "CLEAN_REPLAY_MANIFEST.candidate.csv": "dd71160783aaf60d2dbb766d46ac73505d965acff931fc6dda2712a376492f88",
+    "COHORT_AMENDMENT_V9.candidate.json": "c1d004f5ce5d231a9e6c37c47c776a369a37f837cc74baf4855a35b859c6332b",
+    "COMMAND_LOG.txt": "902b0ac9de2e51a37537d1d844cb2b85596f6f7d8b99d211a767021fd5167a75",
+    "COMMIT_PROPOSAL.md": "332636e57eff61d6f69bd1898e54dab8744bdc850cdf3d1b9d6ab8fe835a9d8d",
+    "CONTROLLED_RETRAINING_PLAN.md": "d961211a33d3bf130e2126d75a52f92910e68a5194f65957a9d0649c3ff411d2",
+    "DATASET_PRESERVATION_RECEIPT.json": "08712539e1a0e65be4899dc86a3d19e0c0451b7bb9205bd0a8faad36691b4435",
+    "DFIRE_ACQUISITION_APPROVAL_REQUIRED.md": "feab5e449e65d52f27ef63c9001519ed3e3ddfe347118e718862c325e57fead1",
+    "DFIRE_CANDIDATE_EXCLUDED_MANIFEST.csv": "a86ef07bb5ec10267aebf2da52d8019c9bcd3396553e9ca88de94b7f600cbc1b",
+    "DFIRE_CANDIDATE_EXCLUDED_MANIFEST.csv.receipt.json": "d5e6ce5c176db0d15a1b6018b02773bd4278a22052ef31404a12659ae182684f",
+    "DFIRE_CANDIDATE_RETAINED_MANIFEST.csv": "3004896b949ec3a5414dfed5a1454e0e3b7df50308ef0c3c61c658d1922496b7",
+    "DFIRE_CANDIDATE_RETAINED_MANIFEST.csv.receipt.json": "b5a470bd899437f660bcfff55ff8ea134d93f6db8c10d27f4395917218f05a0b",
+    "DFIRE_CLASS_DISTRIBUTION_COMPARISON.csv": "0802c65facff562edbcff91003b7e2ea858b21c3901ec9782770e4a789c2ed51",
+    "DFIRE_CLEAN_V1_BUILD_PLAN.md": "4e7337e140347a0a41b9b56e0b6cad512825666f29ad78c53887bfb339ad1b95",
+    "DFIRE_CLEAN_V1_BUILD_RECEIPT.json": "6e9fbf47140fee5aef4112a47c4a49673d91d25ed8dfe5b47e79057544d5553a",
+    "DFIRE_CLEAN_V1_ISOLATION_REPORT.md": "07eeca7e59d29d892d4032eed930e569d16f7a56bc11ff622c1c8fd14e354339",
+    "DFIRE_EXACT_REMEDIATION_PLAN.csv": "4aa24819efdc334344d29bd4cbd445a11f73d45eea4b2c19efe941382573b858",
+    "DFIRE_GEOMETRY_AND_NEAR_RECEIPT.json": "4d14a094b0dffca7d92536f7b1961b88bb12421b7e2de000ab42de9bd7389e47",
+    "DFIRE_LABEL_VALIDATION_HOLDS.csv": "c3d2ab258c279bfaa14affba8626aeced71f7aba08a192822dbad63696bd4bb5",
+    "DFIRE_NEAR_DUPLICATE_GROUPS.csv": "a8e525f2ada3e8a47fddae956572a2de5c124bf9446d480de9eb494612ad98f9",
+    "DFIRE_SUPPLIER_RECOVERY_REPORT.md": "3c30df1b9001f034be19a23e6e1ba9e32a8bfe1f69a4d6425e0c1389e2b1ab61",
+    "DFIRE_SUPPLIER_REFERENCE_RECEIPT.json": "6f7e645699b28ff9672da821cc2cbd6339e81b087088a70b5c7beb78a157d82e",
+    "DFIRE_UNRESOLVED_SOURCE_GROUPS.csv": "202b4dd89cd868fd6e1a89be45b2715d4c471676938a88629c9d63b28e086a5a",
+    "DFIRE_UNRESOLVED_SOURCE_GROUPS.csv.receipt.json": "96b058ac22f9781a57ddc637eedecb20d7390d93102cea263cf67d37855207e1",
+    "EOF_BLOCKER_CLOSURE_REPORT.md": "66a34a8643eab8d19f8c569cd3922240b3efada0ba50bfd8ff3ac3af55d308e1",
+    "EXPOSURE_SHORTFALL_REPORT.md": "ec119ef022c1993cd755680d13e1f6a01fed96a9e18b17173226003045777ce9",
+    "FULL_REGRESSION.log": "e399da7117e6c9865fa09693c7ee2e5b11e5f738669ea28926c64da6295f7298",
+    "FULL_REGRESSION_REPORT.md": "9940867fce631001b048cd16e8d4fc2d3726c113778512ac7834ff792bd8efc5",
+    "FULL_REGRESSION_SANDBOX.log": "73b1e6c6fd4455a087803eef401fa038c80b4514d731a4640ca5d7d3240ca2c6",
+    "GATE_REMEDIATION_INTEGRATION_REPORT.md": "abd6b7c9ddb313b2576cba272c34457de3427af7dc1a6739f6ece40d3ca7fc40",
+    "GATE_VALIDATOR.log": "6a62cd8445efdaa6184663506305d5e4a6225fa675b710b5666146af36b0d175",
+    "HELD_OUT_ACQUISITION_PLAN.md": "fa7cb8c79e215b06980acf686fe28c07fdc85977d7787aa02c42c71ca2111fd0",
+    "HELD_OUT_CANDIDATE_REGISTRY.csv": "92b89c8719a1023282adaf2fc33f7020f6555dd825bc48f17d06b4bab8067e3e",
+    "HUMAN_ACTION_QUEUE.csv": "f274a86b9bdc2875911633e340ad3d03fff1d8748605db45bb9c9d86bc0b91c1",
+    "HUMAN_ACTION_REQUIRED.md": "bd4a96847061c749ee9b3f3323a0123e81e4df2ed2da5a0495ee74109fd95077",
+    "MANIFEST_PUBLICATION_STATUS.json": "5c4901e1b4a33285db860834e69a9cc65f2d0751d4b2a902a1609ee19d27f028",
+    "MT1_MT5_STATUS.md": "ed29e259c62e0f221e1e1aa2a69f6deff1105a4c0d389ebeb0627c9fa3b0c0e1",
+    "NATIVE_DECODE_RECEIPTS.json": "fa26cb3372ed8e3697b92abe610553cc657c4d2a5bd25ebab6ec1ec172c0ae57",
+    "NEGATIVE_EXPOSURE_LEDGER.csv": "2dda082239f5b1182e46d0a47f3011b4520afdab1d4457fcea5bb4c4c2b9af9e",
+    "NEGATIVE_SOURCE_INTAKE_QUICKSTART.md": "aa49a6315dcddff7c02f61de5beb4d77ed154cb646d1a46bf056462d0cb7a911",
+    "NEGATIVE_SOURCE_INTAKE_RECEIPTS.json": "fc482d378c53b0302179271c361164ae308d2334da2b2624df9c01f4960ea4d9",
+    "POS08_AUTHORIZED_AMENDMENT_READINESS.md": "e03af3ba04dd979b97716cc095b454688f49cab9e742b516263463f57598acac",
+    "POSITIVE_AVI_PROVENANCE_REPORT.md": "6a03743a9225e30428dc9614c2aa3da98a0fbb7bf211c22d4c99a8c35fe1cbd5",
+    "POSITIVE_BLIND_REVIEW_QUEUE.csv": "a8d167fab4cab1f5faf14e7a5da71d4cf0b8c04474a20d6246a3cfca5b36c44a",
+    "POSITIVE_CANONICAL_SOURCE_DECISION_MATRIX.csv": "ea7abadfe44343dd8125470c6c9ca1cbca768ac0b7d7edb10929ecd1f5176c42",
+    "POSITIVE_LOCK_VERIFICATION_RECEIPT.json": "6f64781b5d592823c1ddd93c8ef67cc85351dbedb0f9e1ccb089838fe1fa9a5f",
+    "POSITIVE_SOURCE_APPROVAL_REQUIRED.md": "0f0304a74d4a679a2d66676918515919c625b34f118e5aaff23159139dfb062d",
+    "POSITIVE_SOURCE_RIGHTS_LEDGER.csv": "8a7eb5bc600d9277b7b9aaf18bdecce99ac33d1a365d7ba93daf32588609783d",
+    "POSITIVE_SUBMISSION_PRESERVATION.csv": "33e032a69a1ddd1672bd17c0864fbe41627b6d70b4e10d2cd66ae163ae84d2a2",
+    "PREFLIGHT_RECEIPT.json": "488af8de824aafa9738ae4a1d0ebf2376da3bf194c6a8ca917f7ae5bf867a6bc",
+    "PRODUCTION_TRUST_ROOT_READINESS.md": "a67709cb78ae9179fc1856cf22f6d1cd79eeab147c306f1027590b08fa78cbfb",
+    "PROJECT_OWNER_APPROVAL_CHECKLIST.md": "8cfcbd44c1fa59e6bffb919842e40bfd7429b7c880c68e9d1bad2a9f79ba060a",
+    "PROJECT_OWNER_QUICKSTART_V9.md": "55e1e172734c32611de3912ca43189a000b52b240e040cdd5d92a88cd08957c4",
+    "PUBLICATION_GATE_RECEIPT.json": "2c789796c743c80e5a4164334fe23b9030855d431e3c3061587e59c243bc882f",
+    "PUBLICATION_GATE_VALIDATOR.log": "e0332690c0e33a7435619417197a6a9b9a578015ba23818f20a2295cd64ad449",
+    "PUBLICATION_VERIFICATION_RECEIPT.json": "6639cb3635310e601801c52b0f1d87e6eced256581b38ffe932f624c21328c46",
+    "PUBLISHED_CANDIDATE_MANIFESTS_RECEIPT.json": "327efff180d13e89ee0bb5851204ff73d6c4e7e4fe5eee76be50d8410050ee7f",
+    "REPLAY_CONTAMINATION_RECONCILIATION.csv": "79616b5ed93b3f693729297bdf0021b931b38046890302f872cd9dd7b6b1e66b",
+    "REPLAY_PRESERVATION_RECEIPT.json": "d3a9e667d5026f3fabddc45bc6f1d3daa1c6171d41c328ba8cfbde22e3dcc222",
+    "REPLAY_RATIO_VERIFICATION_REPORT.md": "5f309f157074abb3d28f2fc8e093a0eb4cb7b241442f9ffb0ef59dff76a61d67",
+    "REQUIREMENT_TRACEABILITY_MATRIX.csv": "020fb22f1bf756c953c7eb37dc8160beb0b60fecacdb9382036bae206b0067c6",
+    "RETRAINING_DECISION_REQUIRED.md": "10a3ee8b05745c8cc1efa6d8041b9e9b391d1ae3b54c076ab05cb584c2c32bd6",
+    "REVIEW_PRESERVATION_RECEIPT.json": "0573b2d614c4e10ac36f1def18112d8046bf456f106c4392b74888869c5c11d2",
+    "SCIENTIFIC_GATE_RECEIPT.json": "5a3823c2f325954452c50f8ba095b3e04cfa426f91a7c16878588a841d015d24",
+    "TARGETED_REGRESSION.log": "1c3715434676e99031a0267ceac70b7e7c1aae08246708fec92afed7abda2f62",
+    "TARGETED_REVIEW_QUEUE.csv": "c0576ed61f186cc8cee3b651d4a9d82e89fc93d0e5b54f8161ad22bf5bf99d91",
+    "TEST_EVIDENCE_MANIFEST.json": "85084e62822dbaccc01b35c6422e14d26f9028219dd2177ebb85cc8ccd747f81",
+    "TRUST_FIXTURE_REGRESSION.log": "09eab562ae72c19db74f471fc27777d0058e8c21b56c642cc5e2bbbc3f7094b0",
+    "TRUST_OPERATOR_QUICKSTART_V9.md": "e4a57873255aa9ccba65cee8a64ee1ff3b6d35b5023272e64cc40506923116a8",
+    "TRUST_VERIFICATION_TEST_RECEIPT.json": "9d4067de8ff6dba1d412b8870bf6b6347158583fd5fd961713118a2003d1b6ef",
+    "UTF8_ROOT_CAUSE_REPORT.md": "c68bff5eba40192a81346dd06ac316ede0dc5710ce16c3b9199c4546dc2b4259",
+    "UTF8_VALIDATION_RECEIPT.json": "65f511128a6c08b2cdc070c9a4feba73dd63f1ce195e908e06ee6d6b7935bbe7",
+    "V8_REPORT_ENCODING_ERRATUM.md": "18f1a1ff13adcff7a34ffbe0bf20e884987da488d718b91955cfb429aef4cd3f",
+    "V9_EXECUTIVE_REPORT.md": "653c4f436603efa0f7878cda2ca930cf74c6615e092e741d5f63ef1b325bbb39",
+    "VN_PHYSICAL_SOURCE_REGISTRY.candidate.csv": "bcca0d92b365161bc552858d7747128c3fa062772e39eac0e66271d36a8f956a",
+    "WEEK6_ACCEPTANCE_MATRIX.csv": "bdf54ae2d447351d24db304bb44a57caaac24f6ba01d3e2c7c79a7ba3967e2c7"
+  },
+  "source_receipts": [
+    "NATIVE_DECODE_RECEIPTS.json",
+    "POSITIVE_LOCK_VERIFICATION_RECEIPT.json"
+  ],
+  "official_input_hashes": {
+    "data/ground_truth/events.jsonl": "8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3",
+    "datasets/vn_dataset/split_manifest.csv": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+    "runs/audits/week6/far_exposure_reconciliation.json": "34c4116f5960b8797d308e238a030a7318b38d2e1aa4e03dc6a2232d48db83a1",
+    "runs/audits/week6/validation_gt_review_worksheet.csv": "470e6110d784e90bf7a9eb537e9fa9709bf52eb8a673d5ebbf0d27759f8b8c2c",
+    "runs/audits/week6/validation_negative_review_manifest.csv": "1a060fdc6beabfc86ebd36520d9c384ebb92b75a867f82ff0f1a7a6c41773979"
+  },
+  "dataset_fingerprint": "5d99e575f11237de1b46c9d015a43c5c8f901cfa3d0814f3651785336d55a292",
+  "checkpoint_fingerprints": {
+    "m0": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+    "strategy_c": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df"
+  },
+  "gate": {
+    "exit_code": 0,
+    "verdict": "BLOCKED",
+    "phase_3_eligible": false,
+    "exposure_shortfall_sec": 18000
+  },
+  "tests": {
+    "targeted": {
+      "exit_code": 0,
+      "summary": "98 passed in 35.27s",
+      "counts": {
+        "passed": 98,
+        "failed": 0,
+        "skipped": 0,
+        "deselected": 0,
+        "errors": 0
+      }
+    },
+    "native_full": {
+      "exit_code": 1,
+      "summary": "5 failed, 1246 passed, 9 skipped, 1 warning, 83 subtests passed in 322.67s (0:05:22)",
+      "counts": {
+        "passed": 1246,
+        "failed": 5,
+        "skipped": 9,
+        "deselected": 0,
+        "errors": 0
+      },
+      "start_utc": "2026-12-18T09:10:32.9228604Z",
+      "end_utc": "2026-12-18T09:15:59.2210705Z"
+    },
+    "sandbox_initial": {
+      "exit_code": 1,
+      "summary": "5 failed, 1216 passed, 10 skipped, 1 warning, 30 errors, 81 subtests passed in 354.69s (0:05:54)",
+      "counts": {
+        "passed": 1216,
+        "failed": 5,
+        "skipped": 10,
+        "deselected": 0,
+        "errors": 30
+      }
+    },
+    "fixture_trust": {
+      "exit_code": 0,
+      "summary": "29 passed, 1 skipped in 10.06s",
+      "counts": {
+        "passed": 29,
+        "failed": 0,
+        "skipped": 1,
+        "deselected": 0,
+        "errors": 0
+      }
+    }
+  },
+  "authorizations": "A16 approved for commit/push and evidence archive; no scientific action authorized.",
+  "blocked_status": "BLOCKER_CLOSURE_DELTA.csv",
+  "commands": "COMMAND_LOG.txt",
+  "publication": {
+    "audited_parent": "96ee19434da344484dea632539fc2ad38b1be549",
+    "receipt": "PUBLICATION_VERIFICATION_RECEIPT.json",
+    "gate_receipt": "PUBLICATION_GATE_RECEIPT.json",
+    "sanitized_candidate_manifests": {
+      "DFIRE_CANDIDATE_RETAINED_MANIFEST.csv": {
+        "rows": 21527,
+        "publication_sha256": "3004896b949ec3a5414dfed5a1454e0e3b7df50308ef0c3c61c658d1922496b7",
+        "local_full_sha256": "7dee4104978f5e8bd889d383eaf2966bae3df8c5a7d31ec901f16d96775a963e",
+        "columns": [
+          "sample_id",
+          "path",
+          "split",
+          "raw_sha256",
+          "pixel_sha256",
+          "annotation",
+          "annotation_sha256",
+          "reason",
+          "approval"
+        ],
+        "scope": "sanitized candidate metadata; not an official dataset or materializer authorization receipt"
+      },
+      "DFIRE_CANDIDATE_EXCLUDED_MANIFEST.csv": {
+        "rows": 2547,
+        "publication_sha256": "a86ef07bb5ec10267aebf2da52d8019c9bcd3396553e9ca88de94b7f600cbc1b",
+        "local_full_sha256": "d55f709209f0051d1024ce0030d157b69b7e9536ad71435028da00b7fe4f75af",
+        "columns": [
+          "sample_id",
+          "path",
+          "split",
+          "raw_sha256",
+          "pixel_sha256",
+          "annotation",
+          "annotation_sha256",
+          "reason",
+          "approval"
+        ],
+        "scope": "sanitized candidate metadata; not an official dataset or materializer authorization receipt"
+      },
+      "DFIRE_UNRESOLVED_SOURCE_GROUPS.csv": {
+        "rows": 9060,
+        "publication_sha256": "202b4dd89cd868fd6e1a89be45b2715d4c471676938a88629c9d63b28e086a5a",
+        "local_full_sha256": "202b4dd89cd868fd6e1a89be45b2715d4c471676938a88629c9d63b28e086a5a",
+        "columns": [
+          "pixel_sha256",
+          "group_id",
+          "status"
+        ],
+        "scope": "sanitized candidate metadata; not an official dataset or materializer authorization receipt"
+      }
+    },
+    "archive_scope": "V9 evidence directory plus four sources listed in sources_sha256"
+  }
+}

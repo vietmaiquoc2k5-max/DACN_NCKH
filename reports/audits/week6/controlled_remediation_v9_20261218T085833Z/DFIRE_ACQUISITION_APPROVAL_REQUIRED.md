@@ -1,0 +1,2 @@
+# A01 · Acquire reference archive
+Obtain the author-linked original split archive or independently authenticated inventory. Record publication reference, license/third-party terms, file size, download time, checksum source and local SHA. The historical Kaggle archive was about 3.05 GB; sizes of the OneDrive archive and expanded tree are unverified. Reserve storage for archive and extraction, then use a new reference directory. Local hashing can verify repeatability but cannot authenticate supplier origin without a trusted publication receipt. No large download occurred.

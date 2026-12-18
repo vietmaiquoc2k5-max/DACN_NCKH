@@ -1,0 +1,20 @@
+{
+  "mode": "UTF-8 strict and V9 report round-trip",
+  "observed": {
+    "classic_mojibake_sequences": 0,
+    "intentional_or_ambiguous_question_marks": 79,
+    "replacement_character": 0
+  },
+  "original_git_blob": "7764d0644a2d86ee891194945f092fc4a64519cb",
+  "original_sha256": "90df773118dc37281f5ad2612614c4eceb0d580ee7d551ad78c343da784f4b5c",
+  "confirmed_lossy_lines": [
+    15,
+    17,
+    19
+  ],
+  "pipeline_probe": {
+    "powershell_default_encoding": "us-ascii",
+    "default_hex": "3f3f6920736f3f742074723f3f632078753f7420623f6e0d0a",
+    "explicit_utf8_hex": "c490e1bb916920736fc3a174207472c6b0e1bb9b63207875e1baa5742062e1baa36e0d0a"
+  }
+}

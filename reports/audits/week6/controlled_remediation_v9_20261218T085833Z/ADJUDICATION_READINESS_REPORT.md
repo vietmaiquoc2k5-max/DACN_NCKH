@@ -1,0 +1,2 @@
+# Readiness
+V7 recorded 13 paired locks (one historical) and 10 disagreements; Studio DB bytes match. No binding evidence of two distinct independent people or authorized adjudications was recovered. An adjudicator can inspect approved pairs via Studio's Adjudication page after A10/A11. Use the restricted V7 references held by the coordinator, not the blind reviewer view. Leave VN_NEG_46 historical/current heads untouched. Only original reviewers may confirm VN_NEG_47/50 details.

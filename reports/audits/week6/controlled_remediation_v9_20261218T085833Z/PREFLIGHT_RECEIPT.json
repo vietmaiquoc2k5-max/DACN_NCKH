@@ -1,0 +1,42 @@
+{
+  "branch": "week6/technical-closure-20261208",
+  "cpu_count": 12,
+  "databases": {
+    "ground_truth_studio.sqlite3": {
+      "backup_sha256": "d4fa3807a29ada1c5e914509dcc0f8c1f66e72d83af3a2c7134bdddfcba67d42",
+      "counts": {
+        "adjudications": 0,
+        "audit_log": 227,
+        "review_heads": 38,
+        "review_sessions": 44,
+        "submitted": 32
+      },
+      "integrity": "ok",
+      "live_sha256": "18c7cdc8662be6a382866403d6670cb90c161712ca04568ca6a4ea088865d16d"
+    },
+    "m0_error_reviews.sqlite3": {
+      "backup_sha256": "d09f78a9e86637bc9f74e06cd8c14924ae3b8d5e730a1f205894dee50c4a78f0",
+      "counts": {
+        "revisions": 64
+      },
+      "integrity": "ok",
+      "live_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57"
+    }
+  },
+  "disk_free_bytes": 101776748544,
+  "git_preflight_commands": "git status --short --branch; git rev-parse HEAD; git ls-remote origin refs/heads/week6/technical-closure-20261208 refs/heads/main; git merge-base HEAD origin/main; git rev-list --left-right --count origin/main...HEAD",
+  "head": "96ee19434da344484dea632539fc2ad38b1be549",
+  "main_only": 21,
+  "merge_base": "3f9ee7d8858c18059e56915224c8f3715382bdb3",
+  "os": "Windows-10-10.0.26300-SP0",
+  "python": "3.10.11",
+  "remote_head": "96ee19434da344484dea632539fc2ad38b1be549",
+  "remote_main": "cdb403f8a04036c33702c6ac0b8f73de0d707e0b",
+  "staged_preserved": [
+    "100644 308dc8716f5084306810ce95cb076c889c15223f 0\tDACN_NCKH.bundle",
+    "100644 7560fd7881e6a1f1c75de4d21950c762c8607ae8 0\tbranches.txt",
+    "100644 a8827d52c1b2c834407ce72821dec28c16b1850e 0\tcommits.txt"
+  ],
+  "utc": "2026-12-18T08:58:33.716948+00:00",
+  "week6_only": 103
+}

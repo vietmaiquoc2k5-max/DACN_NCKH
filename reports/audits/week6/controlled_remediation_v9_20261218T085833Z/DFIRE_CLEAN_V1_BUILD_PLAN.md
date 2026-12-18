@@ -1,0 +1,4 @@
+# Candidate build
+The implemented CLI defaults to dry-run. The plan receipt SHA-256 is 6e9fbf47140fee5aef4112a47c4a49673d91d25ed8dfe5b47e79057544d5553a.
+The full source inventory has 24,074 image/label pairs. The proposed copied candidate contains 21,527 rows before label and provenance holds. Measured payload for retained photos is 3,125,783,486 bytes before labels, output overhead and reserve. Free space at preflight was 101,776,748,544 bytes.
+A02 must authorize materialization of a specific validated receipt. The current plan flags 427 candidate label geometry holds. Materialization verifies every label and therefore cannot publish this exact candidate without an approved resolution. Resolve rounding versus true boundary defects, Test immutability and appropriate validation policy first. Never clamp labels in this plan. Independent copies are staged and published atomically without replacing an existing directory. The program only emits CANDIDATE_NOT_APPROVED.

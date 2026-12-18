@@ -1,0 +1,47 @@
+{
+  "DFIRE_CANDIDATE_RETAINED_MANIFEST.csv": {
+    "rows": 21527,
+    "publication_sha256": "3004896b949ec3a5414dfed5a1454e0e3b7df50308ef0c3c61c658d1922496b7",
+    "local_full_sha256": "7dee4104978f5e8bd889d383eaf2966bae3df8c5a7d31ec901f16d96775a963e",
+    "columns": [
+      "sample_id",
+      "path",
+      "split",
+      "raw_sha256",
+      "pixel_sha256",
+      "annotation",
+      "annotation_sha256",
+      "reason",
+      "approval"
+    ],
+    "scope": "sanitized candidate metadata; not an official dataset or materializer authorization receipt"
+  },
+  "DFIRE_CANDIDATE_EXCLUDED_MANIFEST.csv": {
+    "rows": 2547,
+    "publication_sha256": "a86ef07bb5ec10267aebf2da52d8019c9bcd3396553e9ca88de94b7f600cbc1b",
+    "local_full_sha256": "d55f709209f0051d1024ce0030d157b69b7e9536ad71435028da00b7fe4f75af",
+    "columns": [
+      "sample_id",
+      "path",
+      "split",
+      "raw_sha256",
+      "pixel_sha256",
+      "annotation",
+      "annotation_sha256",
+      "reason",
+      "approval"
+    ],
+    "scope": "sanitized candidate metadata; not an official dataset or materializer authorization receipt"
+  },
+  "DFIRE_UNRESOLVED_SOURCE_GROUPS.csv": {
+    "rows": 9060,
+    "publication_sha256": "202b4dd89cd868fd6e1a89be45b2715d4c471676938a88629c9d63b28e086a5a",
+    "local_full_sha256": "202b4dd89cd868fd6e1a89be45b2715d4c471676938a88629c9d63b28e086a5a",
+    "columns": [
+      "pixel_sha256",
+      "group_id",
+      "status"
+    ],
+    "scope": "sanitized candidate metadata; not an official dataset or materializer authorization receipt"
+  }
+}
