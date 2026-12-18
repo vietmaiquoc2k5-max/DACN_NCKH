@@ -1,0 +1,10 @@
+{
+  "branch": "week6/technical-closure-20261208",
+  "audited_head": "2b8a650f235b835fd72087611acb54126bb11bc9",
+  "remote_head": "2b8a650f235b835fd72087611acb54126bb11bc9",
+  "latest_commit_subject": "fix(studio): resolve stale timestamps and restore saved draft navigation",
+  "status_before_evidence": "## week6/technical-closure-20261208...origin/week6/technical-closure-20261208\nA  DACN_NCKH.bundle\nA  branches.txt\nA  commits.txt\n",
+  "staged_baseline": ":000000 100644 00000000 308dc871 A\tDACN_NCKH.bundle\n:000000 100644 00000000 7560fd78 A\tbranches.txt\n:000000 100644 00000000 a8827d52 A\tcommits.txt\n",
+  "source_and_evidence_checksum_count": 25,
+  "method": "SQLite online Backup API into new private temporary directory, source mode=ro&immutable=1 with query_only, rollback journal and WAL/SHM absent."
+}

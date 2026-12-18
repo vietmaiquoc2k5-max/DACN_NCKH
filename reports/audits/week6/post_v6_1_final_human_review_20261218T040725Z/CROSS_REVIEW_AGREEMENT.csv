@@ -1,0 +1,15 @@
+video_id,official_cohort,reviewer_1_locked_revision,reviewer_2_locked_revision,both_locked_are_current,reviewer_1_semantic,reviewer_2_semantic,distinct_registered_person_ids,identity_references_present,both_attested_full_view_and_independence,explicit_round_a,explicit_round_b,comparison,technical_independent_pair,official_consensus
+VN_NEG_01,False,4,3,True,VERIFIED_NEGATIVE,VERIFIED_NEGATIVE,True,True,True,False,True,OBSERVED_AGREEMENT_ONLY,False,False
+VN_NEG_03,True,6,2,True,VERIFIED_NEGATIVE,VERIFIED_NEGATIVE,True,True,True,False,False,OBSERVED_AGREEMENT_ONLY,False,False
+VN_NEG_21,False,,1,False,,CONTAINS_SMOKE,False,False,False,False,True,MISSING_REVIEWER_1,False,False
+VN_NEG_42,True,4,1,True,VERIFIED_NEGATIVE,UNCERTAIN,True,True,True,False,True,DISAGREEMENT,False,False
+VN_NEG_43,True,4,2,True,VERIFIED_NEGATIVE,CONTAINS_SMOKE,True,True,True,False,False,DISAGREEMENT,False,False
+VN_NEG_44,True,14,1,True,CONTAINS_FIRE,CONTAINS_FIRE,True,True,True,False,False,DISAGREEMENT,False,False
+VN_NEG_45,True,14,2,True,CONTAINS_SMOKE,CONTAINS_SMOKE,True,True,True,False,False,DISAGREEMENT,False,False
+VN_NEG_46,True,6,2,False,VERIFIED_NEGATIVE,CONTAINS_SMOKE,True,True,True,False,False,HISTORICAL_LOCKED_DISAGREEMENT,False,False
+VN_NEG_47,True,14,2,True,UNCERTAIN,CONTAINS_SMOKE,True,True,True,False,True,DISAGREEMENT,False,False
+VN_NEG_49,True,6,2,True,UNCERTAIN,UNCERTAIN,True,True,True,False,False,DISAGREEMENT,False,False
+VN_NEG_50,True,7,2,True,VERIFIED_NEGATIVE,CONTAINS_SMOKE,True,True,True,False,False,DISAGREEMENT,False,False
+VN_NEG_51,True,6,2,True,VERIFIED_NEGATIVE,VERIFIED_NEGATIVE,True,True,True,False,False,OBSERVED_AGREEMENT_ONLY,False,False
+VN_NEG_52,True,5,1,True,VERIFIED_NEGATIVE,UNCERTAIN,True,True,True,False,False,DISAGREEMENT,False,False
+VN_NEG_53,True,7,1,True,VERIFIED_NEGATIVE,UNCERTAIN,True,True,True,False,False,DISAGREEMENT,False,False

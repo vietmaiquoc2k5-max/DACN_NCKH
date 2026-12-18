@@ -1,0 +1,142 @@
+{
+  "databases": {
+    "ground_truth_studio.sqlite3": {
+      "live_and_snapshot": {
+        "live_sha256": "794b6046278b1a3837c206353e845f33d07b8aea1e28d9e9ebf1e2a691cae5d0",
+        "snapshot_sha256": "5ba9ea3b0062ed98cceb2faaeb6d71da00ddf5cd23c53caec32bb85e25ae9d36",
+        "integrity": "ok",
+        "sidecars": {
+          "-wal": false,
+          "-shm": false,
+          "-journal": false
+        }
+      },
+      "hotfix_baseline_sha256": "f77c0ab9c6fa8bb76f696eefddb362c17e08907d50fdfef8a762dfe71e73a43e",
+      "post_v6_baseline_sha256": "f548d5317c7c1b3b4d4d12dd6882426c40fec58468c27c03ea7225b479f154dc",
+      "tables": {
+        "sessions": {
+          "hotfix_before": 39,
+          "post_v6_before": 38,
+          "current": 39,
+          "hotfix_exactly_retained": 37,
+          "post_v6_exactly_retained": 31
+        },
+        "submitted": {
+          "hotfix_before": 25,
+          "post_v6_before": 20,
+          "current": 27,
+          "hotfix_exactly_retained": 25,
+          "post_v6_exactly_retained": 20
+        },
+        "audit_log": {
+          "hotfix_before": 208,
+          "post_v6_before": 200,
+          "current": 211,
+          "hotfix_exactly_retained": 208,
+          "post_v6_exactly_retained": 200
+        },
+        "heads": {
+          "hotfix_before": 34,
+          "post_v6_before": 34,
+          "current": 34,
+          "hotfix_exactly_retained": 34,
+          "post_v6_exactly_retained": 33
+        },
+        "adjudications": {
+          "hotfix_before": 0,
+          "post_v6_before": 0,
+          "current": 0,
+          "hotfix_exactly_retained": 0,
+          "post_v6_exactly_retained": 0
+        }
+      },
+      "all_prior_session_ids_retained": true,
+      "new_audit_actions": [
+        {
+          "action": "LOGIN",
+          "count": 1
+        },
+        {
+          "action": "SUBMIT_REVIEW",
+          "count": 2
+        }
+      ]
+    },
+    "m0_error_reviews.sqlite3": {
+      "live_and_snapshot": {
+        "live_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+        "snapshot_sha256": "d09f78a9e86637bc9f74e06cd8c14924ae3b8d5e730a1f205894dee50c4a78f0",
+        "integrity": "ok",
+        "sidecars": {
+          "-wal": false,
+          "-shm": false,
+          "-journal": false
+        }
+      },
+      "hotfix_baseline_sha256": "d09f78a9e86637bc9f74e06cd8c14924ae3b8d5e730a1f205894dee50c4a78f0",
+      "post_v6_baseline_sha256": "d09f78a9e86637bc9f74e06cd8c14924ae3b8d5e730a1f205894dee50c4a78f0",
+      "tables": {
+        "revisions": {
+          "hotfix_before": 64,
+          "post_v6_before": 64,
+          "current": 64,
+          "hotfix_exactly_retained": 64,
+          "post_v6_exactly_retained": 64
+        }
+      }
+    }
+  },
+  "changes_since_hotfix": [
+    {
+      "video_id": "VN_NEG_45",
+      "slot": "annotator_02",
+      "before_revision": 1,
+      "after_revision": 2,
+      "before_status": "DRAFT",
+      "after_status": "SUBMITTED",
+      "new_actions": [
+        "SUBMIT_REVIEW"
+      ],
+      "current_audit_matches": true,
+      "prior_events_retained": true
+    },
+    {
+      "video_id": "VN_NEG_49",
+      "slot": "annotator_02",
+      "before_revision": 1,
+      "after_revision": 2,
+      "before_status": "DRAFT",
+      "after_status": "SUBMITTED",
+      "new_actions": [
+        "SUBMIT_REVIEW"
+      ],
+      "current_audit_matches": true,
+      "prior_events_retained": true
+    }
+  ],
+  "postflight_live_sha256": {
+    "ground_truth_studio.sqlite3": "794b6046278b1a3837c206353e845f33d07b8aea1e28d9e9ebf1e2a691cae5d0",
+    "m0_error_reviews.sqlite3": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57"
+  },
+  "changed_during_audit": [],
+  "reported_issue_history": {
+    "VN_NEG_47": {
+      "intervals_match_previous_receipt": true,
+      "submitted_interval_count": 2,
+      "current_pts_results": [
+        "PTS_MATCH_ESTIMATED_STORED",
+        "PTS_MATCH_ESTIMATED_STORED"
+      ]
+    },
+    "VN_NEG_50": {
+      "intervals_match_previous_receipt": true,
+      "submitted_interval_count": 3,
+      "current_pts_results": [
+        "SOURCE_PTS_MATCH",
+        "SOURCE_PTS_MATCH",
+        "SOURCE_PTS_MATCH"
+      ]
+    }
+  },
+  "limits": "A draft promoted by its owner changes its row status/revision. Submitted baseline rows and earlier audit events are compared exactly; missing unsaved draft content cannot be inferred."
+}

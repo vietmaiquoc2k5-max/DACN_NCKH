@@ -1,0 +1,9 @@
+item,status,evidence,blocker
+Reviewer 2 completion,VERIFIED,REVIEWER02_COMPLETION_STATUS.csv,"14 locked records, 13 current; VN_NEG_46 has a new draft head"
+Scientific independent cross-review,BLOCKED,REVIEWER_INDEPENDENCE_REPORT.md,"Missing explicit paired A/B evidence, unresolved disagreements and signed approval"
+MT1,BLOCKED,SCIENTIFIC_GATE_RECEIPT.json,No admissible exposure and unresolved positive receipts and split
+MT2,BLOCKED,V6 DATASET_CHECKPOINT_LINEAGE_REPORT.md,Split and checkpoint lineage remain unresolved
+MT3,BLOCKED,SCIENTIFIC_GATE_RECEIPT.json,"Phase 3 locked; scientific FAR, Recall and Delay not run"
+MT4,NOT_VERIFIED,V6 MT1_MT5_STATUS.md,Seed/replay and training lineage acceptance remain open
+MT5,PARTIAL,V6 BACKEND_BENCHMARK_REPORT.md,Physical deployment acceptance remains open
+Week 6 scientific completion,BLOCKED,SCIENTIFIC_GATE_RECEIPT.json,phase_3_eligible=false
