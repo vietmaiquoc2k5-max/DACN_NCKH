@@ -1,0 +1,14 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______ TestDFireReview.test_browser_rounding_batch_requires_confirmation ______
+tests\test_dfire_v9_2_review.py:230: in test_browser_rounding_batch_requires_confirmation
+    expect(preview_button.or_(exceptions)).to_be_visible(timeout=10000)
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found
+E   Call log:
+E     - Expect "to_be_visible" with timeout 10000ms
+E     - waiting for get_by_role("button", name="Ki\u1ec3m tra ph\u1ea1m vi l\xf4").or_(get_by_test_id("stException"))
+=========================== short test summary info ===========================
+FAILED tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_rounding_batch_requires_confirmation
+1 failed, 14 deselected in 36.07s

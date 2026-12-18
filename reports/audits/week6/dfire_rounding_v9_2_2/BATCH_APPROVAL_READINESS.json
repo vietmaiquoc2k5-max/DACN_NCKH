@@ -1,0 +1,45 @@
+{
+  "total": 95,
+  "source_classification": {
+    "TECHNICAL_ROUNDING_ONLY": 54,
+    "HUMAN_VISUAL_REVIEW_REQUIRED": 41
+  },
+  "classification_with_account_drafts": {
+    "TECHNICAL_ROUNDING_ONLY": 9,
+    "HUMAN_VISUAL_REVIEW_REQUIRED": 41,
+    "DRAFT_CONFLICT": 45
+  },
+  "latest_state": {
+    "PENDING": 13,
+    "DRAFT": 80,
+    "CONFIRM": 2,
+    "REJECT": 0,
+    "UNCERTAIN": 0
+  },
+  "manual_queue": {
+    "HUMAN_VISUAL_REVIEW_REQUIRED": 40,
+    "DRAFT_CONFLICT": 45
+  },
+  "manual_total": 85,
+  "eligible_for_human_batch": 8,
+  "eligible_paths": [
+    "datasets/dfire/train/images/WEB05622.jpg",
+    "datasets/dfire/train/images/WEB05749.jpg",
+    "datasets/dfire/train/images/WEB05884.jpg",
+    "datasets/dfire/train/images/WEB05973.jpg",
+    "datasets/dfire/train/images/WEB06266.jpg",
+    "datasets/dfire/train/images/WEB06358.jpg",
+    "datasets/dfire/train/images/WEB07145.jpg",
+    "datasets/dfire/val/images/WEB08592.jpg"
+  ],
+  "already_decided": 2,
+  "blocked": 0,
+  "web08592": {
+    "path": "datasets/dfire/val/images/WEB08592.jpg",
+    "ever_saved_draft": false,
+    "latest_state": "PENDING",
+    "review_queue_ready": true
+  },
+  "max_technical_edge_shift_px": 1.28e-13,
+  "confirmed_by_automation": 0
+}

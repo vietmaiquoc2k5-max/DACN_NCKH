@@ -1,0 +1,139 @@
+{
+  "environment": "Windows; Python 3.10.11; pytest 9.2.0; Streamlit 1.65.0; Edge via Playwright 1.59.0",
+  "full_fixture_privilege": "Native Windows administrator execution to satisfy symlink tests; Windows security settings unchanged.",
+  "browser_fixture": "Loopback Streamlit, temporary synthetic dataset, isolated SQLite and browser context.",
+  "receipts": [
+    {
+      "run": "targeted",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py tests/test_gt_studio_ui.py tests/test_gt_studio_annotations.py",
+      "log": "TARGETED.log",
+      "scope": "Initial scoped regression",
+      "exit_code": 0,
+      "summary": "29 passed, 3 skipped in 78.56s (0:01:18)"
+    },
+    {
+      "run": "targeted-final",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py tests/test_gt_studio_ui.py tests/test_gt_studio_annotations.py",
+      "log": "TARGETED_FINAL.log",
+      "scope": "Final production implementation; later edits only in opt-in browser tests",
+      "exit_code": 0,
+      "summary": "29 passed, 3 skipped in 66.65s (0:01:06)"
+    },
+    {
+      "run": "browser-initial",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "log": "BROWSER_INITIAL.log",
+      "scope": "Initial browser test and locator failures",
+      "exit_code": 1,
+      "summary": "2 failed, 1 passed, 12 deselected in 168.89s (0:02:48)"
+    },
+    {
+      "run": "browser",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "log": "BROWSER.log",
+      "scope": "Browser retry and locator failures",
+      "exit_code": 1,
+      "summary": "2 failed, 1 passed, 12 deselected in 144.67s (0:02:24)"
+    },
+    {
+      "run": "browser-final",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "log": "BROWSER_FINAL.log",
+      "scope": "Both legacy workflow tests passed on Edge; initial batch option locator failed",
+      "exit_code": 1,
+      "summary": "1 failed, 2 passed, 12 deselected in 144.18s (0:02:24)"
+    },
+    {
+      "run": "browser-batch",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser_rounding_batch",
+      "log": "BROWSER_BATCH.log",
+      "scope": "Batch-only retry using an option locator",
+      "exit_code": 1,
+      "summary": "1 failed, 14 deselected in 57.82s"
+    },
+    {
+      "run": "browser-keyboard",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser_rounding_batch",
+      "log": "BROWSER_KEYBOARD.log",
+      "scope": "Batch-only Edge retry using keyboard selection",
+      "exit_code": 1,
+      "summary": "1 failed, 14 deselected in 56.46s"
+    },
+    {
+      "run": "browser-diagnostic",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser_rounding_batch",
+      "log": "BROWSER_DIAGNOSTIC.log",
+      "scope": "Browser retry waiting for the batch scope control",
+      "exit_code": 1,
+      "summary": "1 failed, 14 deselected in 36.07s"
+    },
+    {
+      "run": "browser-confirm",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser_rounding_batch",
+      "log": "BROWSER_CONFIRM.log",
+      "scope": "Browser acceptance waiting for the Studio rerun after each selection",
+      "exit_code": 0,
+      "summary": "1 passed, 14 deselected in 28.90s"
+    },
+    {
+      "run": "browser-release",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "log": "BROWSER_RELEASE.log",
+      "scope": "Final combined Edge acceptance on all three browser tests",
+      "exit_code": 0,
+      "summary": "3 passed, 12 deselected in 108.11s (0:01:48)"
+    },
+    {
+      "run": "apptest",
+      "command": ".\\.venv\\Scripts\\python.exe -B -",
+      "log": "APPTEST.log",
+      "scope": "Streamlit AppTest fixture selects both cases, verifies explicit authorization and resumes the original conflicting draft",
+      "exit_code": 0,
+      "summary": "PASS: AppTest selected two cases, blocked unconfirmed submission, saved confirmed batch, preserved and reopened conflicting draft."
+    },
+    {
+      "run": "full",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests --basetemp <AUDIT_TEMP>/full-fixtures",
+      "log": "FULL.log",
+      "scope": "Earlier native Windows run; source changed during execution",
+      "exit_code": 0,
+      "summary": "1270 passed, 11 skipped, 1 warning, 83 subtests passed in 334.27s (0:05:34)",
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "5ac390fdbfe2fc734591907d184c3c6af4da83326b05c8f161592cff901e6c23",
+        "ground_truth_studio/dfire_review.py": "f8224e51118eea42b9430ef0d8e26448c7dfa7251a0b2faa23f3a9c08ec59c45",
+        "ground_truth_studio/dfire_rounding.py": "d09bdf36d6b9cd138169d4bb92c01cc9576190518abf3bc508391b9a07edfbe0",
+        "tests/test_dfire_v9_2_review.py": "320bf1c2b00a661dc57501ba80e43696a4eb03d81729ad2dd702fead6b5cd1d9"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "a5956184e21bca9dd8dbe6b9899ab10e603bbe19d602550527a005c9b728dc93",
+        "ground_truth_studio/dfire_review.py": "f8224e51118eea42b9430ef0d8e26448c7dfa7251a0b2faa23f3a9c08ec59c45",
+        "ground_truth_studio/dfire_rounding.py": "a8957f801bed647d9f3340cbc6c0df3e7fd030b7c942f3e44e02b1eb0dded2d5",
+        "tests/test_dfire_v9_2_review.py": "ab16e092bb430ea006ef364e9d025e9e9900d9c66a36cd5aff35e2388d75e842"
+      },
+      "matches_final_source": false,
+      "matches_final_production_source": false
+    },
+    {
+      "run": "release-full",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests --basetemp <AUDIT_TEMP>/release-full-fixtures",
+      "log": "RELEASE_FULL.log",
+      "scope": "Full native Windows run on final production source; opt-in browser selectors were validated separately",
+      "exit_code": 0,
+      "summary": "1270 passed, 11 skipped, 1 warning, 83 subtests passed in 327.58s (0:05:27)",
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "a5956184e21bca9dd8dbe6b9899ab10e603bbe19d602550527a005c9b728dc93",
+        "ground_truth_studio/dfire_review.py": "f8224e51118eea42b9430ef0d8e26448c7dfa7251a0b2faa23f3a9c08ec59c45",
+        "ground_truth_studio/dfire_rounding.py": "a8957f801bed647d9f3340cbc6c0df3e7fd030b7c942f3e44e02b1eb0dded2d5",
+        "tests/test_dfire_v9_2_review.py": "ab16e092bb430ea006ef364e9d025e9e9900d9c66a36cd5aff35e2388d75e842"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "a5956184e21bca9dd8dbe6b9899ab10e603bbe19d602550527a005c9b728dc93",
+        "ground_truth_studio/dfire_review.py": "f8224e51118eea42b9430ef0d8e26448c7dfa7251a0b2faa23f3a9c08ec59c45",
+        "ground_truth_studio/dfire_rounding.py": "a8957f801bed647d9f3340cbc6c0df3e7fd030b7c942f3e44e02b1eb0dded2d5",
+        "tests/test_dfire_v9_2_review.py": "a1c03dc75f65e267d4996cee4d12fc370c0fa335fa691b087a7a7b46211b791c"
+      },
+      "matches_final_source": false,
+      "matches_final_production_source": true
+    }
+  ]
+}

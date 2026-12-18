@@ -2,13 +2,110 @@
 from __future__ import annotations
 
 import base64
+import hashlib
+import sqlite3
 
 import cv2
 import streamlit as st
 
 from ground_truth_studio.bbox_page import canvas
-from ground_truth_studio.dfire_review import BUCKETS, QUEUE_STATUSES, DFireReview, pending_queue_csv, review_queue
+from ground_truth_studio.dfire_review import (
+    BLOCKED, BUCKETS, CONFLICT, QUEUE_STATUSES, ROUNDING, TECHNICAL, VISUAL,
+    DFireReview, pending_queue_csv, review_queue, rounding_queue,
+)
 from ground_truth_studio.review_repository import ConflictError
+
+
+ROUNDING_VIEWS = {
+    TECHNICAL: "Đề xuất kỹ thuật chờ xác nhận",
+    VISUAL: "Cần kiểm định trực quan",
+    CONFLICT: "Xung đột với bản nháp",
+    "DECIDED": "Đã quyết định",
+    BLOCKED: "Đang bị chặn",
+}
+
+
+def _rounding_workspace(service, token, history):
+    snapshot = st.session_state.get("dfire_rounding_scan")
+    if st.button("Phân tích lại nguồn") or not snapshot or snapshot[0] != token:
+        with st.spinner("Đối chiếu SHA-256 và phân tích tọa độ nguồn…"):
+            snapshot = (token, service.rounding_evidence(token))
+        st.session_state["dfire_rounding_scan"] = snapshot
+        st.session_state.pop("dfire_batch_preview", None)
+    rows = rounding_queue(snapshot[1], history)
+    groups = {key: [] for key in ROUNDING_VIEWS}
+    for case, row in rows.items():
+        group = "DECIDED" if row["state"] in ("CONFIRM", "REJECT") else row["classification"]
+        if row["state"] == "UNCERTAIN" and group != BLOCKED:
+            group = VISUAL
+        groups[group].append(case)
+    st.caption(f"Tổng {len(rows)} ảnh · {sum(row['classification'] == TECHNICAL for row in snapshot[1].values())} "
+               "đề xuất kỹ thuật theo nguồn")
+    st.dataframe([{"Trạng thái": label, "Số ảnh": len(groups[key])}
+                  for key, label in ROUNDING_VIEWS.items()], hide_index=True)
+    if saved := st.session_state.pop("dfire_batch_saved", None):
+        st.success(f"Đã lưu {saved[0]} quyết định kỹ thuật. Mã lô {saved[1]}.")
+    view = st.selectbox("Kết quả phân tích", list(ROUNDING_VIEWS), format_func=ROUNDING_VIEWS.get)
+    cases = groups[view]
+    if not cases:
+        st.info("Nhóm này không còn ảnh.")
+        return None
+    if view in (VISUAL, CONFLICT):
+        st.dataframe([{"Ảnh": case, "Lý do kỹ thuật": rows[case]["reason"],
+                       "Quyết định": rows[case]["state"]} for case in cases], hide_index=True)
+        return cases
+    if view in ("DECIDED", BLOCKED):
+        st.dataframe([{"Ảnh": case, "Lý do kỹ thuật": rows[case]["reason"],
+                       "Quyết định": rows[case]["state"]} for case in cases], hide_index=True)
+        return None
+
+    selected = st.multiselect("Chọn ảnh để duyệt tọa độ", cases)
+    if not selected:
+        return None
+    case = st.selectbox("Xem trước ảnh đã chọn", selected)
+    row = rows[case]
+    try:
+        _, pixels, original, _ = service.inspect(token, case)
+    except (ValueError, OSError) as error:
+        st.error(f"Không mở được nguồn đã pin. Hãy phân tích lại. {error}")
+        return None
+    _, encoded = cv2.imencode(".png", pixels)
+    identity = f"rounding:{case}:{row['proposal_sha256']}"
+    canvas(image="data:image/png;base64," + base64.b64encode(encoded).decode(),
+           identity=identity, boxes=row["boxes"], original=original, readonly=True,
+           remediation=True, key="dfire_rounding_" + identity, default=None)
+    st.caption("Nét đứt là box gốc. Nét liền là đề xuất nằm trong giới hạn độ chính xác của nhãn và nửa pixel.")
+    st.dataframe([
+        {"Lớp": "Khói" if new["class_id"] == 0 else "Lửa",
+         "Gốc (x, y, w, h)": str(tuple(old[k] for k in ("x", "y", "w", "h"))),
+         "Đề xuất (x, y, w, h)": str(tuple(new[k] for k in ("x", "y", "w", "h"))),
+         "Dịch biên X (px)": shift[0], "Dịch biên Y (px)": shift[1]}
+        for old, new, shift in zip(original, row["boxes"], row["edge_shifts_px"])
+    ], hide_index=True)
+    if st.button("Kiểm tra phạm vi lô"):
+        st.session_state["dfire_batch_preview"] = {
+            name: (rows[name]["revision"], rows[name]["proposal_sha256"]) for name in sorted(selected)
+        }
+    requests = st.session_state.get("dfire_batch_preview", {})
+    if set(requests) != set(selected):
+        return None
+    count = len(requests)
+    st.caption(f"Lô sẽ lưu quyết định tọa độ cho {count} ảnh đã chọn.")
+    st.code("\n".join(requests), language=None)
+    fingerprint = hashlib.sha256(repr(requests).encode()).hexdigest()
+    with st.form("dfire_batch_" + fingerprint, clear_on_submit=True):
+        attested = st.checkbox(f"Tôi xác nhận sửa tọa độ kỹ thuật cho đúng {count} ảnh trong danh sách này.")
+        confirmed = st.form_submit_button("Lưu quyết định cho cả lô")
+    if confirmed:
+        try:
+            batch_id = service.approve_rounding_batch(token, requests, count, attested)
+        except (PermissionError, ConflictError, ValueError, OSError, sqlite3.Error) as error:
+            st.error(f"Không lưu lô. {error}")
+        else:
+            st.session_state.pop("dfire_batch_preview", None)
+            st.session_state["dfire_batch_saved"] = (count, batch_id)
+            st.rerun()
+    return None
 
 
 def dfire_bbox_page(repository, token):
@@ -30,6 +127,10 @@ def dfire_bbox_page(repository, token):
     def navigate(bucket, status, case=None, after=None):
         st.session_state["dfire_navigation"] = (bucket, status, case, after)
 
+    def resume_draft(case):
+        st.session_state["dfire_rounding_workspace"] = False
+        navigate(service.cases[case]["bucket"], "DRAFT", case)
+
     if request := st.session_state.pop("dfire_navigation", None):
         bucket, status, case, after = request
         eligible = queue[bucket][status]
@@ -43,14 +144,21 @@ def dfire_bbox_page(repository, token):
         drafts = [case for group in queue.values() for case in group["DRAFT"]]
         if drafts:
             draft = st.selectbox("Chọn bản nháp", drafts, key="dfire_own_draft")
-            st.button("Tiếp tục bản nháp", on_click=navigate,
-                      args=(service.cases[draft]["bucket"], "DRAFT", draft))
+            st.button("Tiếp tục bản nháp", on_click=resume_draft, args=(draft,))
         else:
             st.caption("Tài khoản này chưa có bản nháp.")
 
     bucket = st.selectbox("Nhóm kiểm định", list(BUCKETS), format_func=BUCKETS.get, key="dfire_bucket")
-    status = st.selectbox("Trạng thái ảnh", list(QUEUE_STATUSES), format_func=QUEUE_STATUSES.get, key="dfire_filter")
-    cases = queue[bucket][status]
+    manual_workspace = bucket == ROUNDING and st.toggle("Phân tích làm tròn và duyệt theo lô",
+                                                       key="dfire_rounding_workspace")
+    if manual_workspace:
+        cases = _rounding_workspace(service, token, history)
+        if cases is None:
+            return
+        status = "ROUNDING_MANUAL"
+    else:
+        status = st.selectbox("Trạng thái ảnh", list(QUEUE_STATUSES), format_func=QUEUE_STATUSES.get, key="dfire_filter")
+        cases = queue[bucket][status]
     group = queue[bucket]
     total = len(group["ALL"])
     if total:
@@ -66,12 +174,16 @@ def dfire_bbox_page(repository, token):
             st.button("Về nhóm đầu tiên", on_click=navigate, args=(buckets[0], status))
         return
     case_key = f"dfire_case_{bucket}_{status}"
+    if manual_workspace and (after := st.session_state.pop("dfire_manual_after", None)):
+        st.session_state[case_key] = next((name for name in cases if name > after), cases[0])
     if st.session_state.get(case_key) not in cases:
         st.session_state[case_key] = cases[0]
     case = st.selectbox("Ảnh cần kiểm định", cases, key=case_key)
+    if manual_workspace:
+        st.button("Ảnh tiếp theo", on_click=st.session_state.__setitem__, args=("dfire_manual_after", case))
     try:
         row, pixels, original, proposal = service.inspect(token, case)
-    except (ValueError, OSError) as error:
+    except (ValueError, OSError, ArithmeticError) as error:
         st.error(f"Không đọc được ảnh hoặc nhãn đã pin: {error}")
         return
     revisions = history.get(case, [])
@@ -111,15 +223,20 @@ def dfire_bbox_page(repository, token):
             except (PermissionError, ConflictError, ValueError, OSError) as error:
                 st.error(str(error))
             else:
-                if action == "DRAFT_NEXT":
+                if manual_workspace and action == "DRAFT_NEXT":
+                    st.session_state["dfire_manual_after"] = case
+                elif action == "DRAFT_NEXT":
                     navigate(bucket, "PENDING", after=case)
-                elif action == "DRAFT" and status not in ("DRAFT", "ALL"):
+                elif action == "DRAFT" and not manual_workspace and status not in ("DRAFT", "ALL"):
                     navigate(bucket, "DRAFT", case)
                 elif action != "DRAFT" and status == "DRAFT":
                     navigate(bucket, "DECIDED", case)
                 st.rerun()
     with st.expander("Lịch sử kiểm định của tài khoản"):
         if revisions:
-            st.dataframe([{k: r[k] for k in ("revision", "decision", "created_at", "note")} for r in reversed(revisions)])
+            st.dataframe([{**{k: r[k] for k in ("revision", "decision", "created_at", "note")},
+                           "Mã lô": r.get("rounding_batch", {}).get("id"),
+                           "SHA-256 đề xuất": r.get("rounding_batch", {}).get("proposal_sha256")}
+                          for r in reversed(revisions)])
         else:
             st.caption("Chưa có lịch sử.")

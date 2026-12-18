@@ -6,17 +6,19 @@ import hashlib
 import json
 import os
 import socket
+import sqlite3
 import subprocess
 import sys
 import time
 import urllib.request
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 
 import cv2
 import numpy as np
 import pytest
 
-from ground_truth_studio.dfire_review import DFireReview, EVIDENCE, pending_queue_csv, review_queue
+from ground_truth_studio.dfire_review import CONFLICT, DFireReview, EVIDENCE, pending_queue_csv, review_queue, rounding_queue
+from ground_truth_studio.dfire_rounding import analyze_rounding
 from ground_truth_studio.review_repository import ConflictError
 from gt_studio_fixtures import StudioCase
 from scripts.week6.analyze_dfire_v9_2 import transitive_leads
@@ -32,6 +34,30 @@ def test_restoration_leads_exclude_direct_overlap_and_test_groups():
     edges = [{"path_a":"a","path_b":"b"},{"path_a":"b","path_b":"c"}]
     result = transitive_leads(rows,{"c","locked"},groups,queue,edges)
     assert [r["path"] for r in result] == ["a"]
+
+
+@pytest.mark.parametrize(("raw", "reason"), [
+    (b"1 .199999 .5 .400000 .300000\n", "OUTSIDE_ROUNDING_BOUND"),
+    (b"1 .199999 .5 -.4 .3\n", "INVALID_CENTER_OR_SIZE"),
+    (b"1 .199999 .5 0 .3\n", "INVALID_CENTER_OR_SIZE"),
+    (b"2 .199999 .5 .4 .3\n", "INVALID_CLASS_OR_ROW"),
+    (b"0 NaN .5 .4 .3\n", "INVALID_COORDINATE"),
+    (b"0 Inf .5 .4 .3\n", "INVALID_COORDINATE"),
+    (b"1 .2 .5 .4 .3\n", "NO_OUT_OF_BOUNDS_CORRECTION"),
+    (b"1 .199 .5 .4 .3\n", "OUTSIDE_ROUNDING_BOUND"),
+])
+def test_rounding_rejects_insufficient_evidence(raw, reason):
+    assert analyze_rounding(raw, 640, 480)[:2] == (reason, None)
+
+
+def test_rounding_candidate_preserves_class_count_and_is_idempotent():
+    raw = b"1 .199999 .5 .4 .3\n0 .5 .6 .2 .4\n"
+    reason, proposal, shifts = analyze_rounding(raw, 640, 480)
+    assert reason == "WITHIN_DECIMAL_AND_PIXEL_BOUNDS"
+    assert proposal == b"1 0.1999995 0.5 0.399999 0.3\n0 0.5 0.6 0.2 0.4\n"
+    assert max(max(pair) for pair in shifts) < 0.5
+    assert analyze_rounding(raw, 640, 480) == (reason, proposal, shifts)
+    assert analyze_rounding(proposal, 640, 480)[1] is None
 
 
 class TestDFireReview(StudioCase):
@@ -96,6 +122,132 @@ class TestDFireReview(StudioCase):
     @staticmethod
     def sha(p):
         return hashlib.sha256(p.read_bytes()).hexdigest()
+
+    def add_rounding_cases(self, *names):
+        evidence = self.root / EVIDENCE
+        for path in evidence.glob("*.csv"):
+            with path.open(encoding="utf-8", newline="") as stream:
+                rows = list(csv.DictReader(stream))
+            train = next(row for row in rows if row["split"] == "train")
+            rows.extend({**train, "path": f"train/images/{name}.png"} for name in names)
+            with path.open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.DictWriter(stream, fieldnames=list(train))
+                writer.writeheader()
+                writer.writerows(rows)
+        (evidence / "RUN_MANIFEST.json").write_text(json.dumps({"artifact_sha256": {
+            p.name: self.sha(p) for p in evidence.glob("*.csv")}}), encoding="utf-8")
+        dataset = self.root / "datasets/dfire/train"
+        for directory, suffix in (("images", ".png"), ("labels", ".txt")):
+            original = dataset / directory / f"fixture{suffix}"
+            for name in names:
+                original.with_name(f"{name}{suffix}").write_bytes(original.read_bytes())
+
+    def test_atomic_batch_preserves_drafts_and_rolls_back(self):
+        self.add_rounding_cases("other")
+        first, second = self.tokens["first"], self.tokens["second"]
+        service = DFireReview(self.repository)
+        evidence = service.rounding_evidence(first)
+        one, two = evidence
+        pin = evidence[one]["proposal_sha256"]
+        requests = {one: (0, pin), two: (0, pin)}
+        with pytest.raises(ValueError, match="số lượng"):
+            service.approve_rounding_batch(first, requests, 1, True)
+        with pytest.raises(ValueError, match="phạm vi"):
+            service.approve_rounding_batch(first, requests, 2, False)
+        with pytest.raises(PermissionError):
+            service.approve_rounding_batch(self.tokens["owner"], requests, 2, True)
+        for split in ("val", "test"):
+            with pytest.raises(PermissionError):
+                service.approve_rounding_batch(first, {f"{split}/images/fixture.png": (0, pin)}, 1, True)
+        assert service.history(first) == {}
+
+        wrong = [{**evidence[one]["boxes"][0], "y": 0.55}]
+        service.save(first, one, 0, "DRAFT", wrong, "keep this draft", False)
+        initial = service.history(first)
+        assert rounding_queue(evidence, initial)[one]["classification"] == CONFLICT
+        with pytest.raises(ConflictError, match="Revision"):
+            service.approve_rounding_batch(first, requests, 2, True)
+        with pytest.raises(ConflictError, match="bản nháp"):
+            service.approve_rounding_batch(first, {**requests, one: (1, pin)}, 2, True)
+        with pytest.raises(ValueError, match="không còn hợp lệ"):
+            service.approve_rounding_batch(second, {**requests, two: (0, "stale proposal hash")}, 2, True)
+        with closing(sqlite3.connect(service.storage)) as db, db:
+            db.execute("CREATE TRIGGER fixture_abort BEFORE INSERT ON decisions "
+                       "WHEN NEW.case_id='train/images/other.png' "
+                       "BEGIN SELECT RAISE(ABORT, 'fixture rollback'); END")
+        with pytest.raises(sqlite3.IntegrityError, match="fixture rollback"):
+            service.approve_rounding_batch(second, requests, 2, True)
+        assert service.history(second) == {}
+        assert service.history(first) == initial
+        with closing(sqlite3.connect(service.storage)) as db, db:
+            db.execute("DROP TRIGGER fixture_abort")
+
+        service.save(second, one, 0, "DRAFT", evidence[one]["boxes"], "matching draft", False)
+        batch_id = service.approve_rounding_batch(second, {**requests, one: (1, pin)}, 2, True)
+        restarted = DFireReview(self.repository)
+        assert restarted.history(first) == initial
+        saved = restarted.history(second)
+        assert [item["decision"] for item in saved[one]] == ["DRAFT", "CONFIRM"]
+        assert saved[one][0]["note"] == "matching draft"
+        for case in requests:
+            audit = saved[case][-1]["rounding_batch"]
+            assert (audit["id"], audit["size"], audit["scope"]) == (batch_id, 2, "TECHNICAL_COORDINATES_ONLY")
+            assert hashlib.sha256(audit["proposal_label"].encode()).hexdigest() == pin
+        assert self.sha(service.root / "train/labels/fixture.txt") == service.cases[one]["annotation_sha256"]
+        with pytest.raises(ConflictError):
+            restarted.approve_rounding_batch(second, requests, 2, True)
+
+    @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
+    def test_browser_rounding_batch_requires_confirmation(self):
+        from playwright.sync_api import expect, sync_playwright
+
+        self.add_rounding_cases("other", "saved")
+        owner = self.tokens["first"]
+        service = DFireReview(self.repository)
+        saved_case = "train/images/saved.png"
+        proposal = service.rounding_evidence(owner)[saved_case]["boxes"]
+        service.save(owner, saved_case, 0, "DRAFT", [{**proposal[0], "y": 0.55}], "keep this draft", False)
+        with self.app_server() as url, sync_playwright() as pw, pw.chromium.launch(
+            executable_path=os.environ["GT_DFIRE_BROWSER"]
+        ) as browser:
+            page = browser.new_page()
+            page.goto(url)
+            page.get_by_role("textbox", name="Reviewer ID").fill("first")
+            page.get_by_label("Mật khẩu").fill("synthetic-password-123")
+            page.get_by_role("button", name="Đăng nhập").click()
+            page.get_by_text("Kiểm định bbox D-Fire", exact=True).first.click()
+            page.get_by_text("Phân tích làm tròn và duyệt theo lô", exact=True).click()
+            preview_button = page.get_by_role("button", name="Kiểm tra phạm vi lô")
+            for case in ("train/images/fixture.png", "train/images/other.png"):
+                choices = page.get_by_role("combobox", name="Chọn ảnh để duyệt tọa độ")
+                choices.click()
+                choices.fill(case)
+                choices.press("ArrowDown")
+                expect(page.get_by_test_id("stMultiSelectDropdown").get_by_text(case, exact=True)).to_be_visible()
+                choices.press("Enter")
+                expect(page.get_by_test_id("stMultiSelectTagsContainer").get_by_text(case, exact=True)).to_be_visible()
+                choices.press("Tab")
+                try:
+                    expect(preview_button).to_be_visible(timeout=10000)
+                except AssertionError as error:
+                    raise AssertionError(page.locator("body").inner_text()) from error
+            preview_button.click()
+            expect(page.get_by_text("Lô sẽ lưu quyết định tọa độ cho 2 ảnh đã chọn.")).to_be_visible()
+            page.get_by_role("button", name="Lưu quyết định cho cả lô").click()
+            expect(page.get_by_text("Không lưu lô.", exact=False)).to_be_visible()
+            assert list(service.history(owner)) == [saved_case]
+            page.get_by_text("Tôi xác nhận sửa tọa độ kỹ thuật cho đúng 2 ảnh trong danh sách này.", exact=True).click()
+            page.get_by_role("button", name="Lưu quyết định cho cả lô").click()
+            expect(page.get_by_text("Đã lưu 2 quyết định kỹ thuật.", exact=False)).to_be_visible()
+            saved = DFireReview(self.repository).history(owner)
+            approvals = [head[-1] for head in saved.values() if head[-1]["decision"] == "CONFIRM"]
+            assert len(approvals) == 2
+            assert len({head["rounding_batch"]["id"] for head in approvals}) == 1
+            assert saved[saved_case][-1]["note"] == "keep this draft"
+            assert not service.history(self.tokens["second"])
+            page.get_by_text("Bản nháp của tôi", exact=True).click()
+            page.get_by_role("button", name="Tiếp tục bản nháp").click()
+            expect(page.get_by_role("textbox", name="Ghi chú kiểm định")).to_have_value("keep this draft")
 
     def test_private_history_source_locks_and_concurrent_edit(self):
         first, second = self.tokens["first"], self.tokens["second"]
@@ -171,12 +323,12 @@ class TestDFireReview(StudioCase):
             page.get_by_text("Tôi đã kiểm tra ảnh và các box", exact=True).click()
             page.get_by_role("button", name="Xác nhận", exact=True).click()
             expect(page.get_by_text("Đã quyết định 1/1", exact=False)).to_be_visible()
-            status = page.locator(".st-key-dfire_filter").get_by_role("combobox")
-            status.click()
-            page.get_by_test_id("stSelectboxVirtualDropdown").get_by_text("Tất cả", exact=True).click()
+            page.close()
+            page = context.new_page()
+            open_queue()
             bucket = page.locator(".st-key-dfire_bucket").get_by_role("combobox")
-            bucket.click()
-            page.get_by_test_id("stSelectboxVirtualDropdown").get_by_text("Test · chờ chính sách", exact=True).click()
+            bucket.press("ArrowDown")
+            page.get_by_role("option", name="Test · chờ chính sách", exact=True).click()
             expect(page.get_by_text("Ảnh Test chỉ để xem.", exact=False)).to_be_visible()
             expect(page.get_by_role("button", name="Lưu nháp")).to_have_count(0)
             page.wait_for_function("""() => Array.from(document.querySelectorAll('iframe[title*="human_bbox_canvas"]'))

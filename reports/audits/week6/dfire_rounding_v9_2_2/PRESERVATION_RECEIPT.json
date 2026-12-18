@@ -1,0 +1,16 @@
+{
+  "source_sha256": "246c8a27fef1e6fb304d11f10f09db4dbbc0c31e861580233b8d9a86d7abebb3",
+  "backup_sha256": "63ac9b1c368f20e0b5538bc766cee462b9fec7013310fffca9d6c781ed8968dc",
+  "integrity_check": "ok",
+  "rows_at_start": 85,
+  "v921_rows_preserved": 85,
+  "verified_utc": "2026-12-18T16:00:53.437592+00:00",
+  "source_sha256_after": "246c8a27fef1e6fb304d11f10f09db4dbbc0c31e861580233b8d9a86d7abebb3",
+  "backup_revisions_unchanged": 85,
+  "current_revisions": 85,
+  "new_revisions": 0,
+  "read_mode": "mode=ro&immutable=1; no SQLite sidecars present",
+  "source_pin_unchanged": true,
+  "production_batch_writes": 0,
+  "rounding_image_and_label_pins_verified_twice": 95
+}

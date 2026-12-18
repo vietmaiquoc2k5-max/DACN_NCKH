@@ -1,0 +1,176 @@
+{
+  "audit_id": "DFIRE_ROUNDING_V9_2_2",
+  "utc": "2026-12-18T16:00:54.579953+00:00",
+  "branch": "week6/technical-closure-20261208",
+  "baseline_sha": "40ab7a2c254cfa6a941ab41b10e01bba2f14f36d",
+  "preflight_remote_sha": "40ab7a2c254cfa6a941ab41b10e01bba2f14f36d",
+  "publication_sha": null,
+  "scope": "95 D-Fire rounding cases, geometric proposals and explicitly authorized batch workflow",
+  "source_files": [
+    {
+      "path": "ground_truth_studio/dfire_page.py",
+      "working_sha256": "a5956184e21bca9dd8dbe6b9899ab10e603bbe19d602550527a005c9b728dc93",
+      "expected_git_blob_sha256": "a5956184e21bca9dd8dbe6b9899ab10e603bbe19d602550527a005c9b728dc93",
+      "expected_git_blob_oid": "c84e6af33ecf5a747a9693519f1f8427175328dd"
+    },
+    {
+      "path": "ground_truth_studio/dfire_review.py",
+      "working_sha256": "f8224e51118eea42b9430ef0d8e26448c7dfa7251a0b2faa23f3a9c08ec59c45",
+      "expected_git_blob_sha256": "f8224e51118eea42b9430ef0d8e26448c7dfa7251a0b2faa23f3a9c08ec59c45",
+      "expected_git_blob_oid": "982c31d95c37037fca26e8e13eef2c2864213b9f"
+    },
+    {
+      "path": "ground_truth_studio/dfire_rounding.py",
+      "working_sha256": "a8957f801bed647d9f3340cbc6c0df3e7fd030b7c942f3e44e02b1eb0dded2d5",
+      "expected_git_blob_sha256": "a8957f801bed647d9f3340cbc6c0df3e7fd030b7c942f3e44e02b1eb0dded2d5",
+      "expected_git_blob_oid": "f1f3e33d38704592a5449d9ea751d9dc987da923"
+    },
+    {
+      "path": "tests/test_dfire_v9_2_review.py",
+      "working_sha256": "a97555755df08f2e3d7d4805851693678ca846207ae0589a5eae76f48c4b63cb",
+      "expected_git_blob_sha256": "a97555755df08f2e3d7d4805851693678ca846207ae0589a5eae76f48c4b63cb",
+      "expected_git_blob_oid": "102970d9682083fff29e540c3e84e56942771cb8"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/APPTEST.log",
+      "working_sha256": "34c00cd9b9c5d04da4b9915d9422c58130a95e7a3a4ef7eb7e82b93a351726e7",
+      "expected_git_blob_sha256": "34c00cd9b9c5d04da4b9915d9422c58130a95e7a3a4ef7eb7e82b93a351726e7",
+      "expected_git_blob_oid": "d859c71f7b951fc571f45405d6e3efd1fca38cfb"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/BATCH_APPROVAL_READINESS.json",
+      "working_sha256": "c5dbbd72f9c89dad38b0502fe70666e4f74ae2197982b23824957d7785b1c138",
+      "expected_git_blob_sha256": "c5dbbd72f9c89dad38b0502fe70666e4f74ae2197982b23824957d7785b1c138",
+      "expected_git_blob_oid": "f02e56325972ef70dfb440a1561a1a3738ffe4e5"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/BROWSER.log",
+      "working_sha256": "1fa9be09d94b61383a4f7da72536e4d738f14b3cc126d30d4c06d88abd38dd54",
+      "expected_git_blob_sha256": "1fa9be09d94b61383a4f7da72536e4d738f14b3cc126d30d4c06d88abd38dd54",
+      "expected_git_blob_oid": "0d01703d4fbf41f466983623c0d7e2cffd82498c"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/BROWSER_BATCH.log",
+      "working_sha256": "4b6d895157c0d251b8cbb4ae011ab3f6d42238dfa000486cd81c8ead42b05163",
+      "expected_git_blob_sha256": "4b6d895157c0d251b8cbb4ae011ab3f6d42238dfa000486cd81c8ead42b05163",
+      "expected_git_blob_oid": "1778c0d2f64fda1e5c89496e4e222cd525bf4f4e"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/BROWSER_CONFIRM.log",
+      "working_sha256": "10eb21a54a8d06f728639a99ca03956cfe02f7100405efbf9b12642cb1a1a8c8",
+      "expected_git_blob_sha256": "10eb21a54a8d06f728639a99ca03956cfe02f7100405efbf9b12642cb1a1a8c8",
+      "expected_git_blob_oid": "c86cf5117d89abe60ebde9e97e9caf34d6e76327"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/BROWSER_DIAGNOSTIC.log",
+      "working_sha256": "036dd73cad2516507e66beae4d6773dbf596bd6a5c0cbe888e4ff2061c63580a",
+      "expected_git_blob_sha256": "036dd73cad2516507e66beae4d6773dbf596bd6a5c0cbe888e4ff2061c63580a",
+      "expected_git_blob_oid": "963bfcbe158c2e0b3ea31b3fb08a0feb553adcd8"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/BROWSER_FINAL.log",
+      "working_sha256": "94fcc3390166c84cf246a6a0bba75ca3ce5f7545b69be85130e3a1d6753f2a2d",
+      "expected_git_blob_sha256": "94fcc3390166c84cf246a6a0bba75ca3ce5f7545b69be85130e3a1d6753f2a2d",
+      "expected_git_blob_oid": "3326c8008d9b7a7c67e328fe00e0f4ca0355e591"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/BROWSER_INITIAL.log",
+      "working_sha256": "a22eb8c1aaa4c5125e82e9fbddb5b2a4bb0470eef2b71d3e23f596a856db09d1",
+      "expected_git_blob_sha256": "a22eb8c1aaa4c5125e82e9fbddb5b2a4bb0470eef2b71d3e23f596a856db09d1",
+      "expected_git_blob_oid": "d3458abf9d6fb0d4e0eda4041f4617b1a75aed65"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/BROWSER_KEYBOARD.log",
+      "working_sha256": "f524a3a546226189ce38baa1f2c4590350a557c4b99b949a785bdd1b9d99d0e8",
+      "expected_git_blob_sha256": "f524a3a546226189ce38baa1f2c4590350a557c4b99b949a785bdd1b9d99d0e8",
+      "expected_git_blob_oid": "d4f2cd9455830b7851c3e84e165b117390126b3b"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/BROWSER_RELEASE.log",
+      "working_sha256": "84847b27192436b2e38f85ad05e93d99502a46317135832cccf6df32f5696ae5",
+      "expected_git_blob_sha256": "84847b27192436b2e38f85ad05e93d99502a46317135832cccf6df32f5696ae5",
+      "expected_git_blob_oid": "8f7914d183044f2fbce546344a3dc15f483bba63"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/COMMIT_PROPOSAL.md",
+      "working_sha256": "7a63d41622585d95d439a74154561fe323fa39800580a981c3204b9be48d5fdb",
+      "expected_git_blob_sha256": "7a63d41622585d95d439a74154561fe323fa39800580a981c3204b9be48d5fdb",
+      "expected_git_blob_oid": "684673817b542d963208e21bdb33aef38579b48d"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/FULL.log",
+      "working_sha256": "9927ea6dc61c89fb808a1e78c3de94dda6adb40ae9bb1d7383cbfd98e0f0476a",
+      "expected_git_blob_sha256": "9927ea6dc61c89fb808a1e78c3de94dda6adb40ae9bb1d7383cbfd98e0f0476a",
+      "expected_git_blob_oid": "57f4ebb3dcbfe6eb2c6b6747568dc4c4b4c0fbd9"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/HUMAN_REVIEW_REQUIRED.csv",
+      "working_sha256": "c88bc0cc5aa0695eea53963eba63b54e4c0d01d9ebc62061464fdbca33cbfbb9",
+      "expected_git_blob_sha256": "c88bc0cc5aa0695eea53963eba63b54e4c0d01d9ebc62061464fdbca33cbfbb9",
+      "expected_git_blob_oid": "073746db9c23276467e764945b7eb5dfd5fda6c8"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/PRESERVATION_RECEIPT.json",
+      "working_sha256": "76fd65260ccb87ec2aa88e396284319420a03096f056cce6d348c5ee14d371ca",
+      "expected_git_blob_sha256": "76fd65260ccb87ec2aa88e396284319420a03096f056cce6d348c5ee14d371ca",
+      "expected_git_blob_oid": "f16cb03e9f953cb90ac351f6132009c151056961"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/QUICKSTART_VI.md",
+      "working_sha256": "4e8749ef4284132ef159a4e208dc086ce91e79dc0c573b68417210b23608dbd7",
+      "expected_git_blob_sha256": "4e8749ef4284132ef159a4e208dc086ce91e79dc0c573b68417210b23608dbd7",
+      "expected_git_blob_oid": "2df9d84109c9db2da6d93b1665380ee20277819d"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/RELEASE_FULL.log",
+      "working_sha256": "c5b48330fa1f8c0da92b72a461e9709130a27ffe626925ef869549c4793a1fac",
+      "expected_git_blob_sha256": "c5b48330fa1f8c0da92b72a461e9709130a27ffe626925ef869549c4793a1fac",
+      "expected_git_blob_oid": "75d139ea2bbb8560e12e31da672da9ca8b78a6ae"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/ROUNDING_ANALYSIS_REPORT.md",
+      "working_sha256": "602d9bf2e652a33014a9fece646d7cbb78609770f8c2da3b23c33811efc82e5a",
+      "expected_git_blob_sha256": "602d9bf2e652a33014a9fece646d7cbb78609770f8c2da3b23c33811efc82e5a",
+      "expected_git_blob_oid": "7b72fd0d60b88aa9cf8b2f1a68d9204832fd20da"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/ROUNDING_CASE_CLASSIFICATION.csv",
+      "working_sha256": "a6bb08a5259a7896097f3cf9f65ed630779c1e10909b5c2da95720bf35d93b56",
+      "expected_git_blob_sha256": "a6bb08a5259a7896097f3cf9f65ed630779c1e10909b5c2da95720bf35d93b56",
+      "expected_git_blob_oid": "72e2b0c0a301e926ab15fb238b2daf748393e8a5"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/TARGETED.log",
+      "working_sha256": "52affca3595f32dd341390b27c138b79a093c401b45ee71106c6ec5da30a1fc9",
+      "expected_git_blob_sha256": "52affca3595f32dd341390b27c138b79a093c401b45ee71106c6ec5da30a1fc9",
+      "expected_git_blob_oid": "846f071d95d0277c9dbe997c3240e13007efeefc"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/TARGETED_FINAL.log",
+      "working_sha256": "f9244de97d1ded2b153edcab1f0c966b0ffe22647543f5805ebf3b926b67d363",
+      "expected_git_blob_sha256": "f9244de97d1ded2b153edcab1f0c966b0ffe22647543f5805ebf3b926b67d363",
+      "expected_git_blob_oid": "9ebd7b93742e45e036143d34a9b9dbe94f09f79c"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/TEST_RECEIPT.json",
+      "working_sha256": "660792287cb6a1841408ae63fc1c7b099b09a2d34b37ce4ec6a1655de15860ac",
+      "expected_git_blob_sha256": "660792287cb6a1841408ae63fc1c7b099b09a2d34b37ce4ec6a1655de15860ac",
+      "expected_git_blob_oid": "c04d3018eb38e1a4eedc4262bf0f2f24e1e87b4a"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_2/V9_2_2_EXECUTIVE_REPORT.md",
+      "working_sha256": "dda602916909fc80bc5179b98994d2dd9d296cda64f0cb27824a578a66c60aed",
+      "expected_git_blob_sha256": "dda602916909fc80bc5179b98994d2dd9d296cda64f0cb27824a578a66c60aed",
+      "expected_git_blob_oid": "f8f86579a446b658d3f226a0afe02b72981baa09"
+    }
+  ],
+  "excluded": [
+    "SQLite files and sidecars",
+    "reviewer identifiers and notes",
+    "source images and labels",
+    "checkpoints and model binaries",
+    "independent Gate execution"
+  ]
+}

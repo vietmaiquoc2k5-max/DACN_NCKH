@@ -9,12 +9,14 @@ import math
 import sqlite3
 from contextlib import closing
 from pathlib import Path
+from uuid import uuid4
 
 import cv2
 import numpy as np
 
 from ground_truth_studio.bbox_service import validate_boxes
 from ground_truth_studio.config import confined
+from ground_truth_studio.dfire_rounding import analyze_rounding
 from ground_truth_studio.models import utc_now
 from ground_truth_studio.review_repository import ConflictError
 from scripts.week6.controlled_remediation_v9 import label_counts
@@ -22,14 +24,36 @@ from scripts.week6.prepare_remediation_v9_1 import box_plan
 
 EVIDENCE = Path("reports/audits/week6/direct_remediation_v9_1_20261218T125000Z")
 ROLES = {"annotator_01", "annotator_02", "adjudicator"}
+ROUNDING = "ROUNDING_PROPOSAL_REVIEW_REQUIRED"
 BUCKETS = {
-    "ROUNDING_PROPOSAL_REVIEW_REQUIRED": "Đề xuất làm tròn",
+    ROUNDING: "Đề xuất làm tròn",
     "MANUAL_GEOMETRY": "Kiểm định hình học",
     "LOCKED_TEST_REQUIRES_POLICY": "Test · chờ chính sách",
 }
 DECISIONS = {"DRAFT", "CONFIRM", "REJECT", "UNCERTAIN"}
 QUEUE_STATUSES = {"PENDING": "Chưa kiểm định", "DRAFT": "Đã lưu bản nháp",
                   "DECIDED": "Đã quyết định", "ALL": "Tất cả"}
+TECHNICAL = "TECHNICAL_ROUNDING_ONLY"
+VISUAL = "HUMAN_VISUAL_REVIEW_REQUIRED"
+CONFLICT = "DRAFT_CONFLICT"
+BLOCKED = "BLOCKED"
+SCHEMA = ("CREATE TABLE IF NOT EXISTS decisions(case_id TEXT, reviewer TEXT, revision INTEGER, "
+          "decision TEXT, payload TEXT, created_at TEXT, PRIMARY KEY (case_id,reviewer,revision))")
+
+
+def rounding_queue(evidence, history):
+    """Apply the current reviewer's latest revision to the source-only analysis."""
+    cases = {}
+    for case, result in evidence.items():
+        visits = history.get(case, ())
+        latest = visits[-1] if visits else {}
+        state = latest.get("decision", "PENDING")
+        classification = result["classification"]
+        if classification == TECHNICAL and state == "DRAFT" and latest["boxes"] != result["boxes"]:
+            classification = CONFLICT
+        cases[case] = {**result, "classification": classification, "state": state,
+                       "revision": latest.get("revision", 0)}
+    return cases
 
 
 def review_queue(cases, history):
@@ -101,6 +125,14 @@ class DFireReview:
 
     def inspect(self, token, case):
         self.repository.actor(token, ROLES)
+        row, pixels, raw_label = self._read_source(case)
+        h, w = pixels.shape[:2]
+        proposal = None
+        if row["bucket"] == ROUNDING:
+            _, _, proposal = box_plan(raw_label, w, h, row["split"])
+        return row, pixels, parse_boxes(raw_label), parse_boxes(proposal) if proposal else None
+
+    def _read_source(self, case):
         row = self.cases[case]
         image = confined(self.root, row["path"])
         split, _, *relative = Path(row["path"]).parts
@@ -114,11 +146,77 @@ class DFireReview:
                               cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)
         if pixels is None:
             raise ValueError("Ảnh không giải mã được.")
-        h, w = pixels.shape[:2]
-        proposal = None
-        if row["bucket"] == "ROUNDING_PROPOSAL_REVIEW_REQUIRED":
-            _, _, proposal = box_plan(raw_label, w, h, split)
-        return row, pixels, parse_boxes(raw_label), parse_boxes(proposal) if proposal else None
+        return row, pixels, raw_label
+
+    def _rounding_evidence(self, case):
+        row = self.cases[case]
+        if row["bucket"] != ROUNDING or row["split"] not in ("train", "val"):
+            raise PermissionError("Chỉ áp dụng cho nhóm làm tròn Train/Validation.")
+        try:
+            _, pixels, raw = self._read_source(case)
+            h, w = pixels.shape[:2]
+            reason, candidate, shifts = analyze_rounding(raw, w, h)
+        except (OSError, ValueError, cv2.error):
+            return {"classification": BLOCKED, "reason": "SOURCE_OR_PROVENANCE_UNVERIFIED"}
+        classification = TECHNICAL if candidate else VISUAL
+        if reason in {"INVALID_COORDINATE", "INVALID_CLASS_OR_ROW", "INVALID_BOX_COUNT"}:
+            classification = BLOCKED
+        result = {"classification": classification, "reason": reason,
+                  "width": w, "height": h, "edge_shifts_px": shifts}
+        if candidate:
+            result.update(boxes=parse_boxes(candidate), label=candidate.decode("ascii"),
+                          proposal_sha256=hashlib.sha256(candidate).hexdigest())
+        return result
+
+    def rounding_evidence(self, token):
+        self.repository.actor(token, ROLES)
+        return {case: self._rounding_evidence(case) for case, row in sorted(self.cases.items())
+                if row["bucket"] == ROUNDING}
+
+    def approve_rounding_batch(self, token, requests, confirmation_count, attested):
+        """Atomically append geometry-only approvals for the explicitly previewed revisions."""
+        actor = self.repository.actor(token, ROLES)
+        if (attested is not True or not requests or type(confirmation_count) is not int
+                or confirmation_count != len(requests)):
+            raise ValueError("Xác nhận số lượng ảnh và phạm vi duyệt kỹ thuật trước khi lưu.")
+        if any(case not in self.cases or self.cases[case]["bucket"] != ROUNDING
+               or self.cases[case]["split"] not in ("train", "val") for case in requests):
+            raise PermissionError("Chỉ áp dụng cho nhóm làm tròn Train/Validation.")
+        entries = []
+        batch_id = str(uuid4())
+        stamp = utc_now()
+        with closing(sqlite3.connect(self.storage, timeout=10)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute(SCHEMA)
+            for case, (revision, expected_hash) in sorted(requests.items()):
+                row = self.cases[case]
+                result = self._rounding_evidence(case)
+                if result["classification"] != TECHNICAL or result["proposal_sha256"] != expected_hash:
+                    raise ValueError(f"Đề xuất kỹ thuật không còn hợp lệ: {case}")
+                head = db.execute(
+                    "SELECT revision,decision,payload FROM decisions WHERE case_id=? AND reviewer=? "
+                    "ORDER BY revision DESC LIMIT 1", (case, actor["id"]),
+                ).fetchone()
+                if type(revision) is not int or revision != (head[0] if head else 0):
+                    raise ConflictError(f"Revision đã thay đổi: {case}")
+                if head:
+                    draft = json.loads(head[2])
+                    if (head[1] != "DRAFT" or draft["boxes"] != result["boxes"]
+                            or draft["source_image_sha256"] != row["raw_sha256"]
+                            or draft["source_label_sha256"] != row["annotation_sha256"]):
+                        raise ConflictError(f"Ảnh đã quyết định hoặc bản nháp khác đề xuất: {case}")
+                payload = {"boxes": result["boxes"], "note": "Reviewer xác nhận sửa tọa độ kỹ thuật.",
+                           "attested": True, "source_image_sha256": row["raw_sha256"],
+                           "source_label_sha256": row["annotation_sha256"],
+                           "rounding_batch": {"id": batch_id, "size": confirmation_count,
+                                              "scope": "TECHNICAL_COORDINATES_ONLY",
+                                              "reason": result["reason"],
+                                              "proposal_sha256": result["proposal_sha256"],
+                                              "proposal_label": result["label"]}}
+                entries.append((case, actor["id"], revision + 1, "CONFIRM",
+                                json.dumps(payload, ensure_ascii=False, allow_nan=False), stamp))
+            db.executemany("INSERT INTO decisions VALUES (?,?,?,?,?,?)", entries)
+        return batch_id
 
     def history(self, token):
         reviewer = self.repository.actor(token, ROLES)["id"]
@@ -167,8 +265,7 @@ class DFireReview:
                    "source_image_sha256": row["raw_sha256"], "source_label_sha256": row["annotation_sha256"]}
         with closing(sqlite3.connect(self.storage, timeout=10)) as db, db:
             db.execute("BEGIN IMMEDIATE")
-            db.execute("CREATE TABLE IF NOT EXISTS decisions(case_id TEXT, reviewer TEXT, revision INTEGER, "
-                       "decision TEXT, payload TEXT, created_at TEXT, PRIMARY KEY (case_id,reviewer,revision))")
+            db.execute(SCHEMA)
             current = db.execute("SELECT max(revision) FROM decisions WHERE case_id=? AND reviewer=?",
                                  (case, actor["id"])).fetchone()[0] or 0
             if current != revision:
