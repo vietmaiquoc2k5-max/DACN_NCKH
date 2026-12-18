@@ -1,0 +1,251 @@
+{
+  "branch": "integration/firewatch-final-closure-20261218",
+  "base": "cdb403f8a04036c33702c6ac0b8f73de0d707e0b",
+  "code": "14036aa2c0a1bfc1ccf71c179aa52814bdaaadea",
+  "runtime": "c3bc813cb7979af326df898c1e525b0bcf0c00af",
+  "scope": "Pre-summary commits plus branch links to co-published summaries. Hashes are Git blob bytes.",
+  "commits": [
+    {
+      "sha": "29b99fe556304d62e49a6ec0dd48cac9f95ea872",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/commit/29b99fe556304d62e49a6ec0dd48cac9f95ea872",
+      "ci": [
+        "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/actions/runs/50219378370"
+      ]
+    },
+    {
+      "sha": "a00a076d3c22ca0daa89fac58f839aab7fc3a24b",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/commit/a00a076d3c22ca0daa89fac58f839aab7fc3a24b",
+      "ci": []
+    },
+    {
+      "sha": "a58d468eec2d3b67b151bd47e602e68c1cc60a7d",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/commit/a58d468eec2d3b67b151bd47e602e68c1cc60a7d",
+      "ci": [
+        "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/actions/runs/50219766117"
+      ]
+    },
+    {
+      "sha": "c3bc813cb7979af326df898c1e525b0bcf0c00af",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/commit/c3bc813cb7979af326df898c1e525b0bcf0c00af",
+      "ci": [
+        "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/actions/runs/50219855187"
+      ]
+    },
+    {
+      "sha": "14036aa2c0a1bfc1ccf71c179aa52814bdaaadea",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/commit/14036aa2c0a1bfc1ccf71c179aa52814bdaaadea",
+      "ci": [
+        "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/actions/runs/50220642791"
+      ]
+    },
+    {
+      "sha": "40506bbcad3f21fd3e07bc0fb2e499835d19c054",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/commit/40506bbcad3f21fd3e07bc0fb2e499835d19c054",
+      "ci": [
+        "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/actions/runs/50221342799"
+      ]
+    },
+    {
+      "sha": "75535acaf628afc554adf2c22bca7a04bdd9dcc9",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/commit/75535acaf628afc554adf2c22bca7a04bdd9dcc9",
+      "ci": [
+        "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/actions/runs/50235376588"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "reports/audits/final_closure/BEFORE.log",
+      "commit": "40506bbcad3f21fd3e07bc0fb2e499835d19c054",
+      "sha256": "5fa5d7e5725807301d6da7d83ffda5bc302a692b686c21108be436ac23e96450",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/40506bbcad3f21fd3e07bc0fb2e499835d19c054/reports/audits/final_closure/BEFORE.log"
+    },
+    {
+      "path": "reports/audits/final_closure/BRANCH_RECONCILIATION.md",
+      "commit": "a00a076d3c22ca0daa89fac58f839aab7fc3a24b",
+      "sha256": "5a4aada1c0397f37d3206df8e2038da7d409d73ae85e51218f120e12a1fd0060",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/a00a076d3c22ca0daa89fac58f839aab7fc3a24b/reports/audits/final_closure/BRANCH_RECONCILIATION.md"
+    },
+    {
+      "path": "reports/audits/final_closure/COMMANDS_AND_EXIT_CODES.md",
+      "commit": "40506bbcad3f21fd3e07bc0fb2e499835d19c054",
+      "sha256": "6e2f4f9214f51fde237753e037e2638b253205aebe4491fa02bc84523030dd55",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/40506bbcad3f21fd3e07bc0fb2e499835d19c054/reports/audits/final_closure/COMMANDS_AND_EXIT_CODES.md"
+    },
+    {
+      "path": "reports/audits/final_closure/COMMIT_INTEGRATION_MATRIX.csv",
+      "commit": "a00a076d3c22ca0daa89fac58f839aab7fc3a24b",
+      "sha256": "9c6d7a674dd49c287e340a09b398942dd1c95e0a83ac501bad73eae794332bc2",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/a00a076d3c22ca0daa89fac58f839aab7fc3a24b/reports/audits/final_closure/COMMIT_INTEGRATION_MATRIX.csv"
+    },
+    {
+      "path": "reports/audits/final_closure/CPU.json",
+      "commit": "40506bbcad3f21fd3e07bc0fb2e499835d19c054",
+      "sha256": "ec6538b8f1f9fa5adccbf186b37e1054a83f10e4fa91b90af695da6831f7db62",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/40506bbcad3f21fd3e07bc0fb2e499835d19c054/reports/audits/final_closure/CPU.json"
+    },
+    {
+      "path": "reports/audits/final_closure/CPU.jsonl",
+      "commit": "40506bbcad3f21fd3e07bc0fb2e499835d19c054",
+      "sha256": "7cfcdc39e21bfd83ef21579690451ea9ab0e24e87c12708a203b61250607367d",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/40506bbcad3f21fd3e07bc0fb2e499835d19c054/reports/audits/final_closure/CPU.jsonl"
+    },
+    {
+      "path": "reports/audits/final_closure/CPU_SAMPLES.csv",
+      "commit": "75535acaf628afc554adf2c22bca7a04bdd9dcc9",
+      "sha256": "f2e09da9ef1f37ee14dc473b1f3c6bc4cae16c9f4ad13edfc4a0db65c6a0b25e",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/75535acaf628afc554adf2c22bca7a04bdd9dcc9/reports/audits/final_closure/CPU_SAMPLES.csv"
+    },
+    {
+      "path": "reports/audits/final_closure/DOCKER.log",
+      "commit": "40506bbcad3f21fd3e07bc0fb2e499835d19c054",
+      "sha256": "b8e5237e07f2020429b728781f7dffbf3920002a510d0f5799a7bde431f166a9",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/40506bbcad3f21fd3e07bc0fb2e499835d19c054/reports/audits/final_closure/DOCKER.log"
+    },
+    {
+      "path": "reports/audits/final_closure/EVENT_REPLAY.md",
+      "commit": "14036aa2c0a1bfc1ccf71c179aa52814bdaaadea",
+      "sha256": "84feedcf9cd72119fe5dd9fa013d4e5468d8187b2f6a88a489c65763d2af7e58",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/14036aa2c0a1bfc1ccf71c179aa52814bdaaadea/reports/audits/final_closure/EVENT_REPLAY.md"
+    },
+    {
+      "path": "reports/audits/final_closure/EVENTS.log",
+      "commit": "14036aa2c0a1bfc1ccf71c179aa52814bdaaadea",
+      "sha256": "87bff580ec80e4359ea17b94a369857c0f5f190aee4d62c520b16cdb0f3ba7dd",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/14036aa2c0a1bfc1ccf71c179aa52814bdaaadea/reports/audits/final_closure/EVENTS.log"
+    },
+    {
+      "path": "reports/audits/final_closure/EXECUTION_MATRIX.csv",
+      "commit": "c3bc813cb7979af326df898c1e525b0bcf0c00af",
+      "sha256": "0c0b3544116c4517f6f77aba47740b034b4f4bf39619e3059cf239d4194816c0",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/c3bc813cb7979af326df898c1e525b0bcf0c00af/reports/audits/final_closure/EXECUTION_MATRIX.csv"
+    },
+    {
+      "path": "reports/audits/final_closure/EXTERNAL_ARTIFACTS.csv",
+      "commit": "a00a076d3c22ca0daa89fac58f839aab7fc3a24b",
+      "sha256": "2037a0fbcece814ff0f0bc4df5ded5809052b8f5d9f7d412a6bc69257fa367ab",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/a00a076d3c22ca0daa89fac58f839aab7fc3a24b/reports/audits/final_closure/EXTERNAL_ARTIFACTS.csv"
+    },
+    {
+      "path": "reports/audits/final_closure/FINAL_ACCEPTANCE_MATRIX.csv",
+      "commit": null,
+      "sha256": "c5dafb25c8d7e1fb02848ece5924a06f820cd64481238fcd8a769a203fc46a39",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/integration/firewatch-final-closure-20261218/reports/audits/final_closure/FINAL_ACCEPTANCE_MATRIX.csv"
+    },
+    {
+      "path": "reports/audits/final_closure/FINAL_CLOSURE_REPORT.md",
+      "commit": null,
+      "sha256": "8fae3d5a87d1b54fcf9124c12b25857e6189fb59cba6b00e23714145a35991f6",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/integration/firewatch-final-closure-20261218/reports/audits/final_closure/FINAL_CLOSURE_REPORT.md"
+    },
+    {
+      "path": "reports/audits/final_closure/GATE.json",
+      "commit": "14036aa2c0a1bfc1ccf71c179aa52814bdaaadea",
+      "sha256": "2feb0ce39c14cd949b9de0b947e7ea9c93e2f198513718e1f25057681afc3a32",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/14036aa2c0a1bfc1ccf71c179aa52814bdaaadea/reports/audits/final_closure/GATE.json"
+    },
+    {
+      "path": "reports/audits/final_closure/HUMAN_ACTION_REQUIRED.md",
+      "commit": "40506bbcad3f21fd3e07bc0fb2e499835d19c054",
+      "sha256": "957509be8017de288834de720147dee829e38131954e75430021af1eed6e82dd",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/40506bbcad3f21fd3e07bc0fb2e499835d19c054/reports/audits/final_closure/HUMAN_ACTION_REQUIRED.md"
+    },
+    {
+      "path": "reports/audits/final_closure/LIVE.log",
+      "commit": "40506bbcad3f21fd3e07bc0fb2e499835d19c054",
+      "sha256": "bf8e2db392b62b8e393955ad53f0c8822a96fa459bbbc29643d1ff4577ca5bfe",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/40506bbcad3f21fd3e07bc0fb2e499835d19c054/reports/audits/final_closure/LIVE.log"
+    },
+    {
+      "path": "reports/audits/final_closure/PTS_REPLAY.csv",
+      "commit": "c3bc813cb7979af326df898c1e525b0bcf0c00af",
+      "sha256": "1972c63efe69d221946c9e95112c128c988b637b7428a7354f2daf94f51c237a",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/c3bc813cb7979af326df898c1e525b0bcf0c00af/reports/audits/final_closure/PTS_REPLAY.csv"
+    },
+    {
+      "path": "reports/audits/final_closure/PYTEST.log",
+      "commit": "40506bbcad3f21fd3e07bc0fb2e499835d19c054",
+      "sha256": "60e574fca67d8d5b5a7427ad2415c6845f4ed07f98e97b66ae6e442e53cb2f14",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/40506bbcad3f21fd3e07bc0fb2e499835d19c054/reports/audits/final_closure/PYTEST.log"
+    },
+    {
+      "path": "reports/audits/final_closure/PYTEST_C3.log",
+      "commit": "40506bbcad3f21fd3e07bc0fb2e499835d19c054",
+      "sha256": "4004768ccc10223e07d5f2aecf0bd0c21b15d66655db0a2f6251893e715c8ea7",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/40506bbcad3f21fd3e07bc0fb2e499835d19c054/reports/audits/final_closure/PYTEST_C3.log"
+    },
+    {
+      "path": "reports/audits/final_closure/REGRESSION_REPORT.md",
+      "commit": "40506bbcad3f21fd3e07bc0fb2e499835d19c054",
+      "sha256": "5e1722ac84d15492869ba350c0c6381b39c78ba5d115e5f88f743cb43b6b02a4",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/40506bbcad3f21fd3e07bc0fb2e499835d19c054/reports/audits/final_closure/REGRESSION_REPORT.md"
+    },
+    {
+      "path": "reports/audits/final_closure/RUNTIME.md",
+      "commit": "75535acaf628afc554adf2c22bca7a04bdd9dcc9",
+      "sha256": "6ed083b38a66a67e79a9b5e526f9da3b35f2a2a40bf738a76a93b22b6c467cbe",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/75535acaf628afc554adf2c22bca7a04bdd9dcc9/reports/audits/final_closure/RUNTIME.md"
+    },
+    {
+      "path": "reports/audits/final_closure/SCIENCE_PYTEST.log",
+      "commit": "a58d468eec2d3b67b151bd47e602e68c1cc60a7d",
+      "sha256": "9560d6fcac9616346a08012651707124d949ac2487b8c3eb96874c8922260144",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/a58d468eec2d3b67b151bd47e602e68c1cc60a7d/reports/audits/final_closure/SCIENCE_PYTEST.log"
+    },
+    {
+      "path": "reports/audits/final_closure/SCIENTIFIC_INTEGRITY_REPORT.md",
+      "commit": "a58d468eec2d3b67b151bd47e602e68c1cc60a7d",
+      "sha256": "9a2e2e9ebff036c4b219913c0179faab25217ef5c0115c0eefed7d6460871939",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/a58d468eec2d3b67b151bd47e602e68c1cc60a7d/reports/audits/final_closure/SCIENTIFIC_INTEGRITY_REPORT.md"
+    },
+    {
+      "path": "reports/audits/final_closure/SOAK.json",
+      "commit": "75535acaf628afc554adf2c22bca7a04bdd9dcc9",
+      "sha256": "bd78865bbd08e5b517c7de1959421727fe3071c204b1a1dd3facb3d070670538",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/75535acaf628afc554adf2c22bca7a04bdd9dcc9/reports/audits/final_closure/SOAK.json"
+    },
+    {
+      "path": "reports/audits/final_closure/SOAK.jsonl",
+      "commit": "75535acaf628afc554adf2c22bca7a04bdd9dcc9",
+      "sha256": "4371a9d2f8e685d2fecf8214d0b8f930e64bbd4d07e75ff18cfb437100bebc7e",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/75535acaf628afc554adf2c22bca7a04bdd9dcc9/reports/audits/final_closure/SOAK.jsonl"
+    },
+    {
+      "path": "reports/audits/final_closure/TARGET.log",
+      "commit": "40506bbcad3f21fd3e07bc0fb2e499835d19c054",
+      "sha256": "4dd2b091538c6ed7fc1d3faf0cb0fa46955c1c1ed904c618e17c2ac1bd25437c",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/40506bbcad3f21fd3e07bc0fb2e499835d19c054/reports/audits/final_closure/TARGET.log"
+    },
+    {
+      "path": "reports/audits/final_closure/UNIT.log",
+      "commit": "40506bbcad3f21fd3e07bc0fb2e499835d19c054",
+      "sha256": "a80238be88ead2965bf75db8328a6bf36596566966c15c70ab161ba2300e1a0e",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/40506bbcad3f21fd3e07bc0fb2e499835d19c054/reports/audits/final_closure/UNIT.log"
+    },
+    {
+      "path": "reports/audits/final_closure/UNIT_C3.log",
+      "commit": "40506bbcad3f21fd3e07bc0fb2e499835d19c054",
+      "sha256": "84ae62f3309ca53ff238b2597becb22da10ce0e3ddae497b063b8093a6daf041",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/40506bbcad3f21fd3e07bc0fb2e499835d19c054/reports/audits/final_closure/UNIT_C3.log"
+    },
+    {
+      "path": "reports/audits/final_closure/WEEK_READINESS.md",
+      "commit": "40506bbcad3f21fd3e07bc0fb2e499835d19c054",
+      "sha256": "812fd3700907e64609553d5a6722ea36295214f24b81d58b67758054fef89648",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/40506bbcad3f21fd3e07bc0fb2e499835d19c054/reports/audits/final_closure/WEEK_READINESS.md"
+    },
+    {
+      "path": "reports/audits/final_closure/WEEK_TESTS.log",
+      "commit": "c3bc813cb7979af326df898c1e525b0bcf0c00af",
+      "sha256": "be16b710b5132a68708f4699441508f9620aa404de5e272c976203b2b30a4390",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/c3bc813cb7979af326df898c1e525b0bcf0c00af/reports/audits/final_closure/WEEK_TESTS.log"
+    },
+    {
+      "path": "reports/audits/final_closure/WORKSPACE_INVENTORY.csv",
+      "commit": "a00a076d3c22ca0daa89fac58f839aab7fc3a24b",
+      "sha256": "9684b974ee0c6bfad3c615dfa2a71aa5d4a292cd2cb1df0a529861c935d9cfb6",
+      "url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/a00a076d3c22ca0daa89fac58f839aab7fc3a24b/reports/audits/final_closure/WORKSPACE_INVENTORY.csv"
+    }
+  ],
+  "ci_query": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/actions?query=branch%3Aintegration%2Ffirewatch-final-closure-20261218"
+}
