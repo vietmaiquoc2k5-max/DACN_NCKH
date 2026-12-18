@@ -104,8 +104,8 @@ if __name__ == "__main__":
                 app=AppTest.from_string(script,default_timeout=30).run()
                 self.assertFalse(app.exception)
                 self.assertTrue(any('Phê duyệt' in button.label for button in app.button))
-                # Streamlit 1.50 serializes st.image as an ImageList named "imgs".
-                images = app.get('imgs')
+                # AppTest exposes ImageList as imgs in 1.50 and image in 1.66.
+                images = app.get("image") + app.get("imgs")
                 self.assertEqual(len(images), 1)
                 self.assertTrue(images[0].proto.imgs[0].url)
                 app.text_input(key='bbox_search').set_value('NO_SUCH_SYNTHETIC_IMAGE').run()

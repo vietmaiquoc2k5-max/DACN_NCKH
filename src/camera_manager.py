@@ -209,6 +209,10 @@ def create_status_placeholder_rgb(
     return img
 
 
+def _windows_capture_platform() -> bool:
+    return os.name == "nt"
+
+
 def _opencv_major_version() -> int:
     try:
         return int(str(cv2.__version__).split(".", 1)[0])
@@ -226,14 +230,14 @@ def list_system_cameras(max_check: int = 4) -> List[Dict[str, Any]]:
         3: "Webcam #3 - Iriun / Virtual Camera",
     }
     opencv_major = _opencv_major_version()
-    if os.name == "nt" and opencv_major >= 5:
+    if _windows_capture_platform() and opencv_major >= 5:
         # OpenCV 5's DirectShow probe can raise a native divide-by-zero when
         # the requested index is absent. CAP_ANY can fall through to DirectShow,
         # so automatic discovery probes Media Foundation only on this version.
         backends = [
             ("CAP_MSMF", getattr(cv2, "CAP_MSMF", None)),
         ]
-    elif os.name == "nt":
+    elif _windows_capture_platform():
         backends = [("CAP_DSHOW", getattr(cv2, "CAP_DSHOW", None))]
         if max_check > 0:
             backends.append(("CAP_MSMF", getattr(cv2, "CAP_MSMF", None)))
@@ -319,13 +323,15 @@ def open_opencv_capture(
         try:
             cap = None
             # Match hardware discovery on Windows and keep the other APIs as fallbacks.
-            if os.name == "nt" and _opencv_major_version() >= 5:
+            if _windows_capture_platform() and _opencv_major_version() >= 5:
                 backend_names = ("CAP_MSMF",)
-            elif os.name == "nt":
+            elif _windows_capture_platform():
                 backend_names = ("CAP_DSHOW", "CAP_MSMF", "CAP_ANY")
             else:
-                backend_names = ("CAP_ANY", "CAP_MSMF", "CAP_DSHOW")
-            if preferred_backend:
+                backend_names = ("CAP_ANY",)
+            if preferred_backend and (
+                _windows_capture_platform() or preferred_backend not in ("CAP_DSHOW", "CAP_MSMF")
+            ):
                 backend_names = (preferred_backend,) + tuple(
                     name for name in backend_names if name != preferred_backend
                 )
@@ -338,37 +344,35 @@ def open_opencv_capture(
             last_err = ""
             black_backend = None
             for b in backend_candidates:
+                candidate = None
+                keep = False
                 try:
-                    cap = cv2.VideoCapture(idx, b)
-                    if cap is not None and cap.isOpened():
-                        if capture_width > 0:
-                            cap.set(cv2.CAP_PROP_FRAME_WIDTH, float(capture_width))
-                            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, float(int(capture_width * 9 / 16)))
-                        got_frame = False
-                        has_image = False
-                        for _ in range(4):
-                            ret, test_f = cap.read()
-                            if not ret or test_f is None:
-                                break
-                            got_frame = True
-                            if np.any(test_f):
-                                has_image = True
-                                break
-                        if has_image:
+                    candidate = cv2.VideoCapture(idx, b)
+                    if candidate is None or not candidate.isOpened():
+                        continue
+                    if capture_width > 0:
+                        candidate.set(cv2.CAP_PROP_FRAME_WIDTH, float(capture_width))
+                        candidate.set(cv2.CAP_PROP_FRAME_HEIGHT, float(int(capture_width * 9 / 16)))
+                    for _ in range(4):
+                        ret, frame = candidate.read()
+                        if not ret or frame is None:
                             break
-                        if got_frame and black_backend is None:
+                        if np.any(frame):
+                            cap = candidate
+                            keep = True
+                            break
+                        if black_backend is None:
                             black_backend = b
-                        if cap is not None:
-                            cap.release()
-                        cap = None
+                    if keep:
+                        break
                 except Exception as ex:
                     last_err = str(ex)
-                    if cap:
+                finally:
+                    if candidate is not None and not keep:
                         try:
-                            cap.release()
+                            candidate.release()
                         except Exception:
                             pass
-                    cap = None
 
             # If every usable backend returned only all-zero frames, retain the
             # first such backend instead of treating a genuinely dark scene as
@@ -1191,6 +1195,8 @@ class CameraStreamWorker:
 
             # 1. ByteTrack Association (gán track_id ổn định 2 giai đoạn)
             tracked_boxes = self.tracker.update(raw_boxes, frame=infer_input)
+            for track_id in self.tracker.take_retired_track_ids():
+                self.features_extractor.reset_track(track_id)
             with self.lock:
                 self.pipeline_counters["tracker_calls"] += 1
                 self.pipeline_counters["tracker_input_detections"] += len(raw_boxes)

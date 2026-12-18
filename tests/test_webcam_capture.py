@@ -24,6 +24,7 @@ class _FakeCapture:
 
 
 def test_webcam_skips_backend_that_only_returns_black_frames(monkeypatch):
+    monkeypatch.setattr("src.camera_manager._windows_capture_platform", lambda: True)
     black = np.zeros((8, 8, 3), dtype=np.uint8)
     visible = np.full((8, 8, 3), 80, dtype=np.uint8)
     directshow = _FakeCapture(black)
@@ -55,6 +56,7 @@ def test_webcam_skips_backend_that_only_returns_black_frames(monkeypatch):
 
 
 def test_camera_scan_avoids_native_dshow_probe_on_opencv5(monkeypatch):
+    monkeypatch.setattr("src.camera_manager._windows_capture_platform", lambda: True)
     calls = []
 
     class _ClosedCapture:
@@ -79,6 +81,7 @@ def test_camera_scan_avoids_native_dshow_probe_on_opencv5(monkeypatch):
 
 
 def test_default_webcam_open_uses_msmf_only_on_opencv5(monkeypatch):
+    monkeypatch.setattr("src.camera_manager._windows_capture_platform", lambda: True)
     calls = []
 
     class _ClosedCapture:
@@ -126,6 +129,8 @@ def test_droidcam_source_opens_its_http_video_endpoint_with_ffmpeg(monkeypatch):
 
 
 def test_unavailable_webcam_releases_every_attempt(monkeypatch):
+    monkeypatch.setattr("src.camera_manager._windows_capture_platform", lambda: True)
+    monkeypatch.setattr(cv2, "__version__", "4.13.0")
     captures = []
 
     def unavailable_capture(index, _backend):
@@ -141,7 +146,7 @@ def test_unavailable_webcam_releases_every_attempt(monkeypatch):
     assert cap is None
     assert not is_file
     assert "#5" in error
-    assert captures
+    assert len(captures) == 3
     for capture in captures:
         capture.release.assert_called_once_with()
         capture.read.assert_not_called()
@@ -175,3 +180,20 @@ def test_droidcam_busy_response_is_reported_clearly(monkeypatch):
     assert not is_file
     assert "DroidCam is Busy" in error
     assert "DroidCam Video" in error
+
+
+def test_non_windows_uses_generic_capture_for_scan_and_open(monkeypatch):
+    monkeypatch.setattr("src.camera_manager._windows_capture_platform", lambda: False)
+    monkeypatch.setattr(cv2, "__version__", "5.0.0")
+    backends = []
+
+    def unavailable(index, backend):
+        backends.append((index, backend))
+        closed = Mock()
+        closed.isOpened.return_value = False
+        return closed
+
+    monkeypatch.setattr(cv2, "VideoCapture", unavailable)
+    assert list_system_cameras(max_check=1)[0]["backend"] == "CAP_ANY"
+    assert open_opencv_capture("0", source_type="WEBCAM", preferred_backend="CAP_MSMF")[0] is None
+    assert backends == [(0, cv2.CAP_ANY), (0, cv2.CAP_ANY)]
