@@ -36,6 +36,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from src.scientific_diagnostics import diagnostic_directory, require_exposure
 from src.bytetrack_adapter import ByteTrackAdapter
 from src.config import ByteTrackSettings
 from src.detector import DetectionBox, SharedFireSmokeDetector
@@ -258,14 +259,14 @@ def run_negative_evaluation_final(
 
         v_processed_frames = frame_idx
         v_dur_sec = v_processed_frames / native_fps if native_fps > 0 else 0.0
-        v_dur_hours = v_dur_sec / 3600.0
+        v_dur_hours = require_exposure(v_dur_sec / 3600.0)
 
         total_processed_frames += v_processed_frames
         total_processed_duration_sec += v_dur_sec
 
-        far_a = v_event_fas_a / v_dur_hours if v_dur_hours > 0 else 0.0
-        far_b1 = v_event_fas_b1 / v_dur_hours if v_dur_hours > 0 else 0.0
-        far_b2 = v_event_fas_b2 / v_dur_hours if v_dur_hours > 0 else 0.0
+        far_a = v_event_fas_a / v_dur_hours
+        far_b1 = v_event_fas_b1 / v_dur_hours
+        far_b2 = v_event_fas_b2 / v_dur_hours
 
         v_rec = {
             "video_id": vid,
@@ -312,15 +313,15 @@ def run_negative_evaluation_final(
         )
 
     t_elapsed = time.time() - t0_all
-    total_eval_hours = total_processed_duration_sec / 3600.0
+    total_eval_hours = require_exposure(total_processed_duration_sec / 3600.0)
 
-    total_far_a = agg["pipeline_a"]["event_fas"] / total_eval_hours if total_eval_hours > 0 else 0.0
-    total_far_b1 = agg["pipeline_b1"]["event_fas"] / total_eval_hours if total_eval_hours > 0 else 0.0
-    total_far_b2 = agg["pipeline_b2"]["event_fas"] / total_eval_hours if total_eval_hours > 0 else 0.0
+    total_far_a = agg["pipeline_a"]["event_fas"] / total_eval_hours
+    total_far_b1 = agg["pipeline_b1"]["event_fas"] / total_eval_hours
+    total_far_b2 = agg["pipeline_b2"]["event_fas"] / total_eval_hours
 
     reduction_pct = ((total_far_a - total_far_b2) / total_far_a * 100.0) if total_far_a > 0 else 0.0
     # Rule of Three cho phân phối Poisson khi FAs = 0: upper 95% bound = 3.0 / T
-    poisson_upper_95 = 3.0 / total_eval_hours if total_eval_hours > 0 else 0.0
+    poisson_upper_95 = 3.0 / total_eval_hours
 
     summary = {
         "metadata": {
@@ -374,13 +375,13 @@ def run_negative_evaluation_final(
         "per_video_results": video_results,
     }
 
-    out_json = ROOT_DIR / "runs" / "benchmarks" / "week4_scientific" / "far_evaluation_final.json"
+    out_json = diagnostic_directory(ROOT_DIR) / "far_evaluation_final.json"
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     LOGGER.info("Đã lưu kết quả FAR cuối cùng tại: %s", out_json)
 
     # Xuất CSV
-    out_csv = ROOT_DIR / "runs" / "benchmarks" / "week4_scientific" / "far_evaluation_final.csv"
+    out_csv = out_json.parent / "far_evaluation_final.csv"
     with out_csv.open("w", encoding="utf-8", newline="") as f:
         fieldnames = [
             "video_id", "file_name", "native_fps", "native_frames_total",

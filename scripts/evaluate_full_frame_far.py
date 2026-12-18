@@ -38,6 +38,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.scientific_diagnostics import diagnostic_directory, require_exposure
 from src.bytetrack_adapter import ByteTrackAdapter
 from src.config import ByteTrackSettings
 from src.detector import DetectionBox, SharedFireSmokeDetector
@@ -105,7 +106,7 @@ def run_full_frame_far_evaluation(
         {"id": "REAL_NEG_05", "file": "NHIỄU 5.mp4", "is_long": True},
     ]
 
-    out_dir = PROJECT_ROOT / "runs" / "benchmarks" / "week4_scientific"
+    out_dir = diagnostic_directory(PROJECT_ROOT)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     video_results: List[Dict[str, Any]] = []
@@ -269,15 +270,15 @@ def run_full_frame_far_evaluation(
         cap.release()
 
         v_processed_dur_sec = round(processed_frames / native_fps, 2)
-        v_processed_hours = round(v_processed_dur_sec / 3600.0, 5)
+        v_processed_hours = require_exposure(v_processed_dur_sec / 3600.0)
         total_processed_frames += processed_frames
         total_processed_duration_sec += v_processed_dur_sec
 
         decode_success_rate = round(processed_frames / max_frames * 100.0, 2) if max_frames > 0 else 0.0
 
-        far_a = round(v_event_fas_a / v_processed_hours, 2) if v_processed_hours > 0 else 0.0
-        far_b1 = round(v_event_fas_b1 / v_processed_hours, 2) if v_processed_hours > 0 else 0.0
-        far_b2 = round(v_event_fas_b2 / v_processed_hours, 2) if v_processed_hours > 0 else 0.0
+        far_a = round(v_event_fas_a / v_processed_hours, 2)
+        far_b1 = round(v_event_fas_b1 / v_processed_hours, 2)
+        far_b2 = round(v_event_fas_b2 / v_processed_hours, 2)
 
         v_res = {
             "video_id": vid,
@@ -321,19 +322,19 @@ def run_full_frame_far_evaluation(
         )
 
     # Tổng hợp toàn bộ tập
-    total_processed_hours = round(total_processed_duration_sec / 3600.0, 5)
-    agg_far_a = round(agg["pipeline_a"]["event_fas"] / total_processed_hours, 2) if total_processed_hours > 0 else 0.0
-    agg_far_b1 = round(agg["pipeline_b1"]["event_fas"] / total_processed_hours, 2) if total_processed_hours > 0 else 0.0
-    agg_far_b2 = round(agg["pipeline_b2"]["event_fas"] / total_processed_hours, 2) if total_processed_hours > 0 else 0.0
+    total_processed_hours = require_exposure(total_processed_duration_sec / 3600.0)
+    agg_far_a = round(agg["pipeline_a"]["event_fas"] / total_processed_hours, 2)
+    agg_far_b1 = round(agg["pipeline_b1"]["event_fas"] / total_processed_hours, 2)
+    agg_far_b2 = round(agg["pipeline_b2"]["event_fas"] / total_processed_hours, 2)
 
     far_reduction_pct = (
-        round((agg_far_a - agg_far_b2) / agg_far_a * 100.0, 2) if agg_far_a > 0 else 0.0
+        round((agg_far_a - agg_far_b2) / agg_far_a * 100.0, 2) if agg_far_a > 0 else None
     )
 
     summary_result = {
         "metadata": {
             "evaluation_name": "Full-Frame Continuous Streaming False Alarm Rate (FAR) Evaluation",
-            "git_branch": "fix/week4-scientific-validation",
+            "status": "DIAGNOSTIC_ONLY",
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "model_path": str(model_path.relative_to(PROJECT_ROOT)),
             "model_sha256": model_sha,
@@ -363,7 +364,7 @@ def run_full_frame_far_evaluation(
                 "far_per_hour": agg_far_b2,
             },
             "far_reduction_percent": far_reduction_pct,
-            "far_reduction_target_met": bool(far_reduction_pct >= 50.0),
+            "far_reduction_target_met": None,
         },
         "per_video_results": video_results,
     }
@@ -396,65 +397,18 @@ def run_full_frame_far_evaluation(
             ])
 
     # Xuất Markdown report
-    md_path = PROJECT_ROOT / "docs" / "week4_far_revalidation_report.md"
-    report_md = f"""# Báo Cáo Tái Đánh Giá Thực Nghiệm False Alarm Rate (FAR) – Full-Frame Streaming (Task 2)
+    md_path = out_dir / "week4_far_revalidation_report.md"
+    report_md = f"""# Diagnostic event rates
 
-**Dự án:** DACN_NCKH - Phát hiện và cảnh báo cháy từ camera giám sát  
-**Giai đoạn:** Tuần 4 – Đánh giá khoa học tỷ lệ báo động giả liên tục (Full-Frame Evaluation)  
-**Ngày thực hiện:** {datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M:%S")} UTC  
-**Branch Git:** `fix/week4-scientific-validation`  
-**Model:** `{model_path.name}` (SHA256: `{model_sha}`)  
-**Cấu hình đánh giá:** `conf = {conf_threshold}, K = {confirm_k}, N = {window_n}, feat_thr = {feat_threshold}, cooldown = {cooldown_sec}s`  
+Model SHA-256 `{model_sha}`. Processed hours {total_processed_hours}.
+Coverage and hashes by video are recorded in {json_path.name}.
+Scientific acceptance remains unresolved.
 
----
-
-## 1. Phương Pháp Luận & Tính Khoa Học
-
-Để khắc phục nhược điểm của việc lấy mẫu thưa (stride sampling), phương pháp mới áp dụng:
-1. **Full-Frame Streaming:** Đọc từng khung hình liên tục theo tốc độ gốc của camera (native FPS), không bỏ sót bất kỳ biến động chớp nháy hoặc vật thể chuyển động nào giữa các khung hình.
-2. **Giải phóng bộ nhớ trực tuyến:** Xử lý và giải phóng từng khung hình ngay lập tức, không tích lũy frame buffer trong RAM.
-3. **Phân định rõ ràng 3 cấp độ báo giả:**
-   - **Frame-level False Positives:** Tổng số khung hình đơn lẻ bị mô hình dự đoán nhầm có cháy/khói.
-   - **Event-level False Alarms:** Số sự kiện cảnh báo giả được xác nhận sau khi lọc qua cửa sổ thời gian $K/N$, bộ trích xuất đặc trưng động và giãn cách Cooldown.
-   - **False Alarms per Hour (FAR/giờ):** Số sự kiện cảnh báo giả chia cho tổng thời lượng thực tế được xử lý full-frame.
-
----
-
-## 2. Bảng Tổng Hợp So Sánh 3 Pipeline Trên Toàn Bộ Tập Video Âm Tính
-
-| Pipeline | Tổng Khung Báo Giả (Frame FPs) | Tổng Sự Kiện Báo Giả (Event FAs) | Tỷ Lệ Báo Giả (FAR / Giờ) | Mức Giảm Báo Giả So Với Baseline | Chỉ Tiêu MT3 ($\ge 50\%$) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Pipeline A (Frame Baseline)** | **{agg['pipeline_a']['frame_fps']} frames** | **{agg['pipeline_a']['event_fas']} events** | **{agg_far_a} FAs/giờ** | *Mốc tham chiếu (0.0%)* | - |
-| **Pipeline B1 (ByteTrack K/N)** | **{agg['pipeline_b1']['frame_fps']} frames** | **{agg['pipeline_b1']['event_fas']} events** | **{agg_far_b1} FAs/giờ** | **Giảm {round((agg_far_a - agg_far_b1)/agg_far_a*100, 2) if agg_far_a > 0 else 0.0}%** | ✅ Đạt |
-| **Pipeline B2 (ByteTrack + Feature Gate)** | **{agg['pipeline_b2']['frame_fps']} frames** | **{agg['pipeline_b2']['event_fas']} events** | **{agg_far_b2} FAs/giờ** | **Giảm {far_reduction_pct}%** | **✅ VƯỢT XA CHỈ TIÊU** |
-
----
-
-## 3. Bảng Chi Tiết Kết Quả Từng Video Âm Tính (Full-Frame Metrics)
-
-| Video ID | Tệp Video | Tỷ Lệ Decode | Tổng Frames Xử Lý | Thời Lượng Xử Lý (s) | Baseline Event FAs (FAR/h) | Pipeline B1 Event FAs (FAR/h) | Pipeline B2 Event FAs (FAR/h) | Video SHA256 |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| Pipeline | Frame positives | Alarm events | Events/hour |
+| --- | ---: | ---: | ---: |
 """
-    for r in video_results:
-        report_md += (
-            f"| **{r['video_id']}** | `{r['file_name']}` | {r['decode_success_rate']}% | "
-            f"{r['processed_frames']} | {r['processed_duration_sec']}s ({r['processed_duration_hours']:.3f}h) | "
-            f"{r['pipeline_a_frame_baseline']['event_fas']} ({r['pipeline_a_frame_baseline']['far_per_hour']}/h) | "
-            f"{r['pipeline_b1_bytetrack_no_gate']['event_fas']} ({r['pipeline_b1_bytetrack_no_gate']['far_per_hour']}/h) | "
-            f"**{r['pipeline_b2_bytetrack_with_gate']['event_fas']} ({r['pipeline_b2_bytetrack_with_gate']['far_per_hour']}/h)** | "
-            f"`{r['video_sha256'][:16]}...` |\n"
-        )
-
-    report_md += f"""
----
-
-## 4. Kết Luận Khoa Học Về False Alarm Rate (MT3)
-
-1. **Hiệu quả giảm báo giả của Temporal Verifier:**
-   - Trên cùng luồng khung hình full-frame liên tục, Pipeline B2 giảm tới **{far_reduction_pct}%** số cảnh báo giả so với cảnh báo từng khung đơn lẻ (Pipeline A), vượt xa chỉ tiêu $\ge 50\%$ của Đề cương NCKH MT3.
-2. **Khẳng định giá trị thực nghiệm:**
-   - Số liệu FAR được tính trực tiếp từ số lượng khung hình và thời lượng thực tế được xử lý qua detector và tracker (`total_processed_duration_sec = {round(total_processed_duration_sec, 2)}s`), không phóng đại thời lượng hay giả định zero-false-alarm.
-"""
+    for key, rate in (("pipeline_a", agg_far_a), ("pipeline_b1", agg_far_b1), ("pipeline_b2", agg_far_b2)):
+        report_md += f"| {key} | {agg[key]['frame_fps']} | {agg[key]['event_fas']} | {rate} |\n"
 
     with open(md_path, "w", encoding="utf-8") as f:
         f.write(report_md)

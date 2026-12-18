@@ -39,6 +39,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from src.scientific_diagnostics import diagnostic_directory, require_exposure
 from src.bytetrack_adapter import ByteTrackAdapter
 from src.config import ByteTrackSettings, SystemSettings
 from src.detector import DetectionBox, SharedFireSmokeDetector
@@ -84,8 +85,7 @@ def clone_boxes(boxes: List[DetectionBox]) -> List[DetectionBox]:
 
 def calculate_poisson_95_ci(k: int, t_hours: float) -> Tuple[float, float]:
     """Tính khoảng tin cậy 95% Poisson cho tỷ lệ sự kiện trên giờ."""
-    if t_hours <= 0:
-        return 0.0, 0.0
+    require_exposure(t_hours)
     if k == 0:
         # Rule of Three (Poisson 95% upper bound khi 0 sự kiện)
         return 0.0, round(3.0 / t_hours, 2)
@@ -386,15 +386,15 @@ def run_unified_negative_evaluation(
 
         v_inferred_frames = frame_idx
         v_inferred_dur_sec = v_inferred_frames / native_fps if native_fps > 0 else 0.0
-        v_inferred_dur_hours = v_inferred_dur_sec / 3600.0
+        v_inferred_dur_hours = require_exposure(v_inferred_dur_sec / 3600.0)
 
         total_inferred_frames += v_inferred_frames
         total_inferred_duration_sec += v_inferred_dur_sec
 
-        far_a_cd5 = {k: round(v / v_inferred_dur_hours, 2) if v_inferred_dur_hours > 0 else 0.0 for k, v in v_fa_a_cd5.items()}
-        far_a_cd2 = {k: round(v / v_inferred_dur_hours, 2) if v_inferred_dur_hours > 0 else 0.0 for k, v in v_fa_a_cd2.items()}
-        far_b1 = {k: round(v / v_inferred_dur_hours, 2) if v_inferred_dur_hours > 0 else 0.0 for k, v in v_fa_b1.items()}
-        far_b2 = {k: round(v / v_inferred_dur_hours, 2) if v_inferred_dur_hours > 0 else 0.0 for k, v in v_fa_b2.items()}
+        far_a_cd5 = {k: round(v / v_inferred_dur_hours, 2) for k, v in v_fa_a_cd5.items()}
+        far_a_cd2 = {k: round(v / v_inferred_dur_hours, 2) for k, v in v_fa_a_cd2.items()}
+        far_b1 = {k: round(v / v_inferred_dur_hours, 2) for k, v in v_fa_b1.items()}
+        far_b2 = {k: round(v / v_inferred_dur_hours, 2) for k, v in v_fa_b2.items()}
 
         ci_b2_lower, ci_b2_upper = calculate_poisson_95_ci(v_fa_b2["total"], v_inferred_dur_hours)
 
@@ -439,14 +439,14 @@ def run_unified_negative_evaluation(
         agg_frames["smoke"] += v_frame_fp["smoke"]
         agg_frames["any"] += v_frame_fp["any"]
 
-    total_eval_hours = total_inferred_duration_sec / 3600.0 if total_inferred_duration_sec > 0 else 0.0
+    total_eval_hours = require_exposure(total_inferred_duration_sec / 3600.0)
 
     agg_far = {}
     for p_key, ev_dict in agg_events.items():
         agg_far[p_key] = {
-            "fire_far": round(ev_dict["fire"] / total_eval_hours, 2) if total_eval_hours > 0 else 0.0,
-            "smoke_far": round(ev_dict["smoke"] / total_eval_hours, 2) if total_eval_hours > 0 else 0.0,
-            "total_far": round(ev_dict["total"] / total_eval_hours, 2) if total_eval_hours > 0 else 0.0,
+            "fire_far": round(ev_dict["fire"] / total_eval_hours, 2),
+            "smoke_far": round(ev_dict["smoke"] / total_eval_hours, 2),
+            "total_far": round(ev_dict["total"] / total_eval_hours, 2),
         }
 
     ci_b2_tot_lower, ci_b2_tot_upper = calculate_poisson_95_ci(
@@ -559,13 +559,13 @@ def run_unified_negative_evaluation(
         "per_video_results": video_results,
     }
 
-    out_json = ROOT_DIR / "runs" / "benchmarks" / "week4_scientific" / "far_methodology_reconciliation.json"
+    out_json = diagnostic_directory(ROOT_DIR) / "far_methodology_reconciliation.json"
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps(summary_report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     LOGGER.info("Đã lưu kết quả đối soát FAR tại: %s", out_json)
 
     # Xuất CSV
-    out_csv = ROOT_DIR / "runs" / "benchmarks" / "week4_scientific" / "far_methodology_reconciliation.csv"
+    out_csv = out_json.parent / "far_methodology_reconciliation.csv"
     with out_csv.open("w", encoding="utf-8", newline="") as f:
         fieldnames = [
             "video_id", "file_name", "native_fps", "native_frames", "inferred_frames",

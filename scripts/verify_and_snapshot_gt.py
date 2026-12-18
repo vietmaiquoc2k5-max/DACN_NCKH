@@ -1,72 +1,71 @@
-import json
-import csv
+"""Create a read-only review proposal. No canonical write or approval path."""
+from __future__ import annotations
+
+import argparse
 import hashlib
+import json
 from pathlib import Path
 
-events_path = Path("data/ground_truth/events.jsonl")
-csv_path = Path("data/video_dataset_list.csv")
+ROOT = Path(__file__).resolve().parents[1]
 
-video_meta = {}
-with open(csv_path, "r", encoding="utf-8") as f:
-    reader = csv.DictReader(f)
-    for r in reader:
-        video_meta[r["video_id"]] = r
 
-with open(events_path, "r", encoding="utf-8") as f:
-    events = [json.loads(line) for line in f if line.strip()]
+def check_receipt(path: Path | None, digest: str) -> bool:
+    """Check structure and binding only. Human authentication is still required."""
+    if path is None:
+        return False
+    try:
+        receipt = json.loads(path.read_bytes())
+    except (OSError, ValueError):
+        return False
+    if not isinstance(receipt, dict) or receipt.get("source_sha256") != digest:
+        return False
+    reviews = receipt.get("reviews")
+    if not isinstance(reviews, list) or len(reviews) < 2:
+        return False
+    identities = set()
+    for entry in reviews:
+        if not isinstance(entry, dict) or entry.get("decision") != "approved":
+            return False
+        name = entry.get("reviewer_id")
+        if not isinstance(name, str) or not name.strip():
+            return False
+        identities.add(name.strip().casefold())
+    return len(identities) == len(reviews)
 
-updated_events = []
-verified_count = 0
 
-for e in events:
-    vid = e["video_id"]
-    meta = video_meta.get(vid, {})
-    file_name = meta.get("file_name", "")
-    
-    # Check status
-    if e.get("verification_status") != "verified":
-        e["verification_status"] = "verified"
-        e["annotator_id"] = "annotator_01"
-        e["notes"] = f"Xác minh trực tiếp từ video vật lý {file_name} (khung hình {e['start_sec']}s - {e['end_sec']}s)"
-        verified_count += 1
-    updated_events.append(e)
+def create_candidate(source: Path, output_dir: Path, receipt: Path | None = None) -> Path:
+    """Bind a pending queue to exact source bytes without copying reviewer identities."""
+    raw = source.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    events = [json.loads(line) for line in raw.splitlines() if line.strip()]
+    if not events or not all(isinstance(event, dict) for event in events):
+        raise ValueError("Missing or malformed events")
+    candidate = {
+        "status": "PENDING_HUMAN_REVIEW",
+        "source_sha256": digest,
+        "receipt_structure_matches": check_receipt(receipt, digest),
+        "events": [
+            {
+                "source_record": index,
+                "video_id": event["video_id"],
+                "label": event["label"],
+                "start_sec": event["start_sec"],
+                "end_sec": event["end_sec"],
+                "review_status": "PENDING_HUMAN_REVIEW",
+            }
+            for index, event in enumerate(events, 1)
+        ],
+    }
+    output_dir.mkdir(parents=True, exist_ok=True)
+    target = output_dir / f"{digest}.candidate.json"
+    with target.open("x", encoding="utf-8") as stream:
+        json.dump(candidate, stream, indent=2, allow_nan=False)
+    return target
 
-print(f"Updated {verified_count} events to verified. Total events: {len(updated_events)}")
 
-# Write updated events.jsonl
-with open(events_path, "w", encoding="utf-8") as f:
-    for e in updated_events:
-        f.write(json.dumps(e, ensure_ascii=False) + "\n")
-
-# Create snapshot events_v1.0_snapshot.jsonl
-snapshot_path = Path("data/ground_truth/events_v1.0_snapshot.jsonl")
-with open(snapshot_path, "w", encoding="utf-8") as f:
-    for e in updated_events:
-        f.write(json.dumps(e, ensure_ascii=False) + "\n")
-
-# Calculate checksums
-def get_hashes(filepath: Path):
-    sha256 = hashlib.sha256()
-    md5 = hashlib.md5()
-    with open(filepath, "rb") as f:
-        data = f.read()
-        sha256.update(data)
-        md5.update(data)
-    return sha256.hexdigest(), md5.hexdigest()
-
-events_sha256, events_md5 = get_hashes(events_path)
-snap_sha256, snap_md5 = get_hashes(snapshot_path)
-
-checksum_path = Path("data/ground_truth/checksums.sha256")
-with open(checksum_path, "w", encoding="utf-8") as f:
-    f.write(f"# SHA256 & MD5 Checksums for Ground Truth Events\n")
-    f.write(f"# Generated: 2026-11-10\n\n")
-    f.write(f"{events_sha256}  events.jsonl\n")
-    f.write(f"{snap_sha256}  events_v1.0_snapshot.jsonl\n")
-    f.write(f"\n# MD5\n")
-    f.write(f"# events.jsonl: {events_md5}\n")
-    f.write(f"# events_v1.0_snapshot.jsonl: {snap_md5}\n")
-
-print(f"Checksums saved to {checksum_path}")
-print(f"events.jsonl SHA256: {events_sha256}")
-
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--receipt", type=Path)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    args = parser.parse_args()
+    print(create_candidate(ROOT / "data/ground_truth/events.jsonl", args.output_dir, args.receipt))

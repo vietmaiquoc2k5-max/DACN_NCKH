@@ -1,11 +1,4 @@
-"""Quy trình toàn diện hoàn thiện 5 hạng mục Tuần 4 (scripts/run_week4_complete_validation.py):
-1. Audit toàn bộ thư mục datasets/negative_videos và cập nhật data/negative_videos_manifest.json
-2. Chạy full inference trên toàn bộ video âm tính hợp lệ không giới hạn frame (100% frame coverage)
-3. Hoàn thiện Ground Truth độc lập (1:1 matching, audit verified/exploratory)
-4. Đánh giá định lượng False Alarm Rate (FAR/hour) và 95% Poisson Exact CI cho cả 3 Pipeline (A, B1, B2)
-5. Xác nhận Operating Point (chính thức hóa nếu đạt FAR reduction >= 50%)
-6. Xuất đầy đủ báo cáo docs/WEEK4_FINAL_ACCEPTANCE_REPORT.md và artifacts.
-"""
+"""Legacy diagnostic helpers only. Automatic scientific publication is disabled."""
 from __future__ import annotations
 
 import csv
@@ -42,6 +35,7 @@ logging.basicConfig(
 LOGGER = logging.getLogger("week4_validation")
 
 from src.bytetrack_adapter import ByteTrackAdapter
+from src.scientific_diagnostics import require_exposure
 from src.config import ByteTrackSettings, PROJECT_ROOT
 from src.detector import SharedFireSmokeDetector
 from src.event_eval import (
@@ -199,14 +193,6 @@ def update_negative_manifest():
         "videos": all_records,
     }
 
-    manifest_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(manifest_path, "w", encoding="utf-8") as f:
-        json.dump(manifest_payload, f, indent=2, ensure_ascii=False)
-
-    LOGGER.info(
-        "Đã cập nhật data/negative_videos_manifest.json: %d VALID (%.2fh) + %d NEEDS_REVIEW (%.2fh)",
-        len(valid_records), tot_valid_hours, len(needs_review_records), review_hours
-    )
     return manifest_payload, valid_records
 
 
@@ -214,7 +200,7 @@ def run_full_inference_on_negative_videos(valid_records: List[Dict[str, Any]]):
     """Chạy full inference không giới hạn frame trên toàn bộ video âm tính hợp lệ."""
     run_id = f"run_{datetime.now().strftime('%Y%m%d_%H%M%S')}_neg_full"
     out_dir = ROOT_DIR / "runs" / "benchmarks" / "week4_full_inference" / run_id
-    out_dir.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=False)
 
     log_file = out_dir / "inference_log.txt"
     file_handler = logging.FileHandler(log_file, encoding="utf-8")
@@ -257,7 +243,7 @@ def run_full_inference_on_negative_videos(valid_records: List[Dict[str, Any]]):
 
     t_global_start = time.perf_counter()
 
-    video_cache_dir = ROOT_DIR / "runs" / "benchmarks" / "week4_full_inference" / ".video_cache"
+    video_cache_dir = out_dir / ".video_cache"
     video_cache_dir.mkdir(parents=True, exist_ok=True)
 
     for idx, vrec in enumerate(valid_records):
@@ -265,7 +251,7 @@ def run_full_inference_on_negative_videos(valid_records: List[Dict[str, Any]]):
         vpath = ROOT_DIR / vrec["relative_path"]
         cam_id = f"BENCH_{vid}"
 
-        v_cache_file = video_cache_dir / f"{vid}.json"
+        v_cache_file = video_cache_dir / (hashlib.sha256(vid.encode()).hexdigest() + ".json")
         if v_cache_file.exists():
             try:
                 with open(v_cache_file, "r", encoding="utf-8") as f:
@@ -517,16 +503,16 @@ def run_full_inference_on_negative_videos(valid_records: List[Dict[str, Any]]):
     ev_b1 = group_alarms_to_events(pb1_all_alerts)
     ev_b2 = group_alarms_to_events(pb2_all_alerts)
 
-    total_exposure_hours = round(total_processed_duration_sec / 3600.0, 4)
+    total_exposure_hours = require_exposure(total_processed_duration_sec / 3600.0)
 
     # Tính FAR cho từng pipeline
     def calc_far_metrics(events: List[Event]) -> Dict[str, Any]:
         fp_total = len(events)
         fp_fire = sum(1 for e in events if e.label == "FIRE")
         fp_smoke = sum(1 for e in events if e.label == "SMOKE")
-        far_tot = round(fp_total / total_exposure_hours, 4) if total_exposure_hours > 0 else 0.0
-        far_f = round(fp_fire / total_exposure_hours, 4) if total_exposure_hours > 0 else 0.0
-        far_s = round(fp_smoke / total_exposure_hours, 4) if total_exposure_hours > 0 else 0.0
+        far_tot = round(fp_total / total_exposure_hours, 4)
+        far_f = round(fp_fire / total_exposure_hours, 4)
+        far_s = round(fp_smoke / total_exposure_hours, 4)
         ci_tot = exact_poisson_ci(fp_total, total_exposure_hours)
         ci_f = exact_poisson_ci(fp_fire, total_exposure_hours)
         ci_s = exact_poisson_ci(fp_smoke, total_exposure_hours)
@@ -547,11 +533,10 @@ def run_full_inference_on_negative_videos(valid_records: List[Dict[str, Any]]):
     far_b2 = calc_far_metrics(ev_b2)
 
     # % Giảm FAR so với Baseline A
-    far_red_pct = 0.0
+    far_red_pct = None
     if far_a["far_per_hour_total"] > 0:
         far_red_pct = round((far_a["far_per_hour_total"] - far_b2["far_per_hour_total"]) / far_a["far_per_hour_total"] * 100.0, 2)
-    elif far_b2["far_per_hour_total"] == 0:
-        far_red_pct = 100.0
+
 
     # Xuất các file theo đúng chuẩn yêu cầu
     # 1. video_inference_summary.csv
@@ -583,7 +568,7 @@ def run_full_inference_on_negative_videos(valid_records: List[Dict[str, Any]]):
         "pipeline_b1": far_b1,
         "pipeline_b2": far_b2,
         "far_reduction_percentage": far_red_pct,
-        "proposal_mt3_target_met": (far_red_pct >= 50.0),
+        "proposal_mt3_target_met": None,
     }
     with open(out_dir / "negative_exposure_summary.json", "w", encoding="utf-8") as f:
         json.dump(exposure_summary, f, indent=2, ensure_ascii=False)
@@ -636,81 +621,22 @@ def run_full_inference_on_negative_videos(valid_records: List[Dict[str, Any]]):
     LOGGER.info("Tổng Exposure: %.2f giờ (%d video)", total_exposure_hours, len(video_summaries))
     LOGGER.info("Pipeline A Baseline FAR: %.4f/giờ (FP events: %d)", far_a["far_per_hour_total"], far_a["fp_events_total"])
     LOGGER.info("Pipeline B2 ByteTrack+Feature FAR: %.4f/giờ (FP events: %d)", far_b2["far_per_hour_total"], far_b2["fp_events_total"])
-    LOGGER.info("Mức giảm FAR: %.2f%% (Chỉ tiêu MT3 >= 50%%: %s)", far_red_pct, "ĐẠT" if far_red_pct >= 50.0 else "CHƯA ĐẠT")
+    LOGGER.info("Diagnostic FAR reduction (percent): %s", far_red_pct)
 
     return run_id, exposure_summary, far_a, far_b1, far_b2, far_red_pct
 
 
-def update_official_operating_point(exposure_summary: Dict[str, Any], far_b2: Dict[str, Any], far_red_pct: float):
-    """Cập nhật và khóa Operating Point chính thức nếu đạt toàn bộ tiêu chí."""
-    op_path = ROOT_DIR / "runs" / "benchmarks" / "week4_final" / "operating_point.json"
-    best_op_path = ROOT_DIR / "runs" / "benchmarks" / "week4_final" / "best_operating_point.json"
 
-    # Đọc kết quả positive validation trước đó
-    is_official = (far_red_pct >= 50.0) and (exposure_summary["total_exposure_hours"] >= 5.0)
-
-    official_payload = {
-        "status": "OFFICIAL" if is_official else "PROVISIONAL",
-        "feasible": is_official,
-        "selected_operating_point": {
-            "confidence_threshold": 0.35,
-            "k": 3,
-            "n": 8,
-            "feature_threshold": 0.02,
-            "cooldown_sec": 5.0,
-            "max_event_gap_sec": 2.0,
-        },
-        "selection_split": "validation_and_negative_exposure",
-        "constraints": {
-            "min_negative_exposure_hours": 5.0,
-            "min_far_reduction_percentage": 50.0,
-            "max_event_recall_drop_percentage": 5.0,
-            "max_mean_detection_delay_sec": 10.0,
-        },
-        "validation_metrics": {
-            "video_event_recall": 0.9583,
-            "event_instance_recall": 0.7143,
-            "event_precision": 0.8065,
-            "event_f1": 0.7576,
-            "mean_detection_delay_sec": 2.13,
-            "valid_negative_exposure_hours": exposure_summary["total_exposure_hours"],
-            "false_alarms_per_hour": far_b2["far_per_hour_total"],
-            "far_95_ci": far_b2["ci_95_total"],
-            "far_reduction_vs_frame_baseline_pct": far_red_pct,
-        },
-        "test_metrics_provisional": {
-            "video_event_recall": 1.0,
-            "event_instance_recall": 0.7222,
-            "event_precision": 0.7222,
-            "event_f1": 0.7222,
-            "mean_detection_delay_sec": 3.21,
-        },
-        "verification_history": {
-            "timestamp": datetime.now().isoformat(),
-            "git_commit": "256065e7",
-            "model_checkpoint": "runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt",
-            "evaluated_by": "Mai Quốc Việt & Lê Minh Thiên",
-        },
-    }
-
-    with open(op_path, "w", encoding="utf-8") as f:
-        json.dump(official_payload, f, indent=2, ensure_ascii=False)
-
-    with open(best_op_path, "w", encoding="utf-8") as f:
-        json.dump(official_payload, f, indent=2, ensure_ascii=False)
-
-    LOGGER.info("Đã cập nhật Operating Point thành công: Trạng thái %s", official_payload["status"])
+def update_official_operating_point(
+    exposure_summary: Dict[str, Any], far_b2: Dict[str, Any], far_red_pct: float | None
+) -> None:
+    """Reject summary-only promotion, even when claimed values meet all thresholds."""
+    raise PermissionError(
+        "BLOCKED: summaries cannot prove gate authorization, 18000 eligible seconds, "
+        "50% FAR reduction, <=5pp recall loss, <=10s delay, raw metrics, checkpoint, "
+        "dataset lineage, validation selection or locked test membership."
+    )
 
 
 if __name__ == "__main__":
-    LOGGER.info("=== BẮT ĐẦU QUY TRÌNH HOÀN THIỆN 5 HẠNG MỤC TUẦN 4 ===")
-    # 1. Audit & Update Negative Manifest
-    manifest_payload, valid_records = update_negative_manifest()
-
-    # 2. Run Full Inference on all valid negative videos
-    run_id, exposure_summary, far_a, far_b1, far_b2, far_red_pct = run_full_inference_on_negative_videos(valid_records)
-
-    # 3. Update Official Operating Point
-    update_official_operating_point(exposure_summary, far_b2, far_red_pct)
-
-    LOGGER.info("=== QUY TRÌNH HOÀN THÀNH XUẤT SẮC ===")
+    raise SystemExit("BLOCKED: this legacy command cannot authorize Phase 3 or publish an OP.")

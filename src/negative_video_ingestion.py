@@ -21,6 +21,7 @@ import datetime
 import hashlib
 import json
 import logging
+import math
 import os
 import shutil
 from dataclasses import asdict, dataclass, field
@@ -178,7 +179,7 @@ class NegativeVideoIngestionPipeline:
         self.audit_out_dir.mkdir(parents=True, exist_ok=True)
 
         self.allowed_extensions = set(self.config["validation"]["allowed_extensions"])
-        self.target_exposure_sec = float(self.config["validation"]["target_exposure_seconds"])
+        self.target_exposure_sec = max(18000.0, float(self.config["validation"]["target_exposure_seconds"]))
 
         # Load existing inventory hashes and split memberships for leakage check
         self.existing_inventory_hashes = self._load_existing_hashes()
@@ -627,7 +628,9 @@ class NegativeVideoIngestionPipeline:
         seen_shas: set[str] = set()
 
         for r in records:
-            dur = r.declared_duration_sec
+            if not all(math.isfinite(t) and t > 0 for t in (r.declared_duration_sec, r.calculated_duration_sec)):
+                continue
+            dur = min(r.declared_duration_sec, r.calculated_duration_sec)
             sp = r.current_split
             split_breakdown[sp] = round(split_breakdown.get(sp, 0.0) + dur, 2)
 
@@ -676,8 +679,11 @@ class NegativeVideoIngestionPipeline:
                 if (
                     r.full_view_attestation
                     and r.reviewer_id
-                    and r.reviewer_id.lower() not in DISALLOWED_REVIEWERS
+                    and r.reviewer_id.strip()
+                    and r.reviewer_id.strip().lower() not in DISALLOWED_REVIEWERS
+                    and sp == "val"
                     and r.review_timestamp
+                    and parse_iso_timestamp(r.review_timestamp)
                     and r.split_eligibility == SplitEligibility.ELIGIBLE_FOR_VALIDATION.value
                 ):
                     human_neg_sec += dur

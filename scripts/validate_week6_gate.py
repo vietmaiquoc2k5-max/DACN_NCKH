@@ -24,6 +24,7 @@ import csv
 import datetime
 import hashlib
 import json
+import math
 import logging
 import os
 import re
@@ -178,7 +179,7 @@ class ValidationGateAuditor:
                 lbl = (item.get("label") or "").upper()
                 s1 = float(item.get("start_sec_annotator_01") if item.get("start_sec_annotator_01") is not None else item.get("start_sec", 0.0))
                 e1 = float(item.get("end_sec_annotator_01") if item.get("end_sec_annotator_01") is not None else item.get("end_sec", 0.0))
-                ann1 = item.get("annotator_01") or item.get("annotator_id", "annotator_01")
+                ann1 = item.get("annotator_01") or item.get("annotator_id") or ""
 
                 mapping[(vid, lbl)] = {
                     "line_no": line_no,
@@ -245,6 +246,11 @@ class ValidationGateAuditor:
                 errors.append(f"UNRECOGNIZED_EVENT_ID: {eid} does not belong to target validation positive events")
                 continue
 
+            expected = TARGET_POSITIVE_EVENTS[eid]
+            if (vid, lbl) != (expected["video_id"], expected["label"]):
+                errors.append(f"EVENT_IDENTITY_MISMATCH: {eid}")
+                continue
+
             ann1_info = ann1_map.get((vid, lbl))
             if not ann1_info:
                 errors.append(f"MISSING_GROUND_TRUTH_LINE: No Annotator 1 ground truth found for ({vid}, {lbl})")
@@ -279,6 +285,9 @@ class ValidationGateAuditor:
             case_errors: list[str] = []
 
             # Reviewer independence & validity
+            source_ann1 = str(ann1_info["annotator_01"]).strip().casefold()
+            if not source_ann1 or source_ann1 != ann1_id.casefold():
+                case_errors.append("Annotator 1 missing or inconsistent with source")
             if not ann2_id or ann2_id.lower() in DISALLOWED_REVIEWERS:
                 case_errors.append(f"Invalid Annotator 2 identity: '{ann2_id}'")
             if ann2_id.lower() == ann1_id.lower():
@@ -307,6 +316,8 @@ class ValidationGateAuditor:
                 case_errors.append(f"Invalid numeric timestamps: start='{s2_raw}', end='{e2_raw}'")
 
             if s2 is not None and e2 is not None:
+                if not all(math.isfinite(t) for t in (s1, e1, s2, e2)):
+                    case_errors.append("Non-finite reviewer timing")
                 if s2 < 0.0:
                     case_errors.append(f"Start timestamp negative: {s2}s")
                 if s2 >= e2:
@@ -427,7 +438,9 @@ class ValidationGateAuditor:
             sha_actual = row.get("sha256_actual", "").strip().lower()
             sha_expected = row.get("sha256_expected", "").strip().lower()
 
+            row_error_start = len(errors)
             sha_match = True
+            disk_verified = False
             if not sha_actual:
                 sha_match = False
                 errors.append(f"MISSING_ACTUAL_SHA256: Video {vid} lacks sha256_actual (MISSING_ACTUAL_HASH)")
@@ -472,9 +485,7 @@ class ValidationGateAuditor:
                             sha_match = False
                             errors.append(f"ON_DISK_SHA256_MISMATCH: Video {vid} on-disk hash ({disk_sha[:12]}) != manifest expected ({sha_expected[:12]}) (SHA256_DISK_MISMATCH)")
                         else:
-                            sha_match = True
-                    else:
-                        sha_match = True
+                            disk_verified = True
 
             # Check duplicate hash within cohort
             if sha_actual and is_valid_sha256_hex(sha_actual):
@@ -498,8 +509,17 @@ class ValidationGateAuditor:
             review_ts = row.get("review_timestamp", "").strip()
             attest_raw = (row.get("attest_full_video_viewed") or row.get("full_view_attestation") or "").strip().upper()
             attest_full = attest_raw in ("TRUE", "1", "YES")
-            dur = float(row.get("duration_seconds", 0.0) or 0.0)
+            try:
+                dur = float(row.get("duration_seconds", 0.0) or 0.0)
+            except ValueError:
+                dur = 0.0
+            if not math.isfinite(dur) or dur <= 0:
+                errors.append(f"INVALID_DURATION: {vid}")
+                dur = 0.0
             split_provenance = row.get("split_provenance", "").strip()
+
+            if split_provenance.split("::")[-1].lower() != "val":
+                errors.append(f"SPLIT_CONTAMINATION: {vid} lacks validation provenance")
 
             total_exposure_sec += dur
 
@@ -517,7 +537,7 @@ class ValidationGateAuditor:
             decode_status = row.get("decode_status", "").strip().upper()
             tech_verdict_upper = tech_verdict.upper()
 
-            is_valid_normal_eof = decode_status in ("NORMAL_EOF", "PASS_NORMAL_EOF", "PROBED_OPENCV_OK_UNVERIFIED_EOF")
+            is_valid_normal_eof = decode_status in ("NORMAL_EOF", "PASS_NORMAL_EOF")
             has_corrupt_status = (
                 decode_status in ("TRUNCATED_STREAM", "DECODE_ERROR", "UNKNOWN_EOF")
                 or any(k in decode_status for k in ("TRUNCAT", "DECODE_ERROR"))
@@ -562,6 +582,8 @@ class ValidationGateAuditor:
                 notes = f"Flagged as {decision}; inadmissible as negative exposure"
             elif decision in ("VERIFIED_NEGATIVE", "VERIFIED_NO_FIRE_SMOKE"):
                 case_errors: list[str] = []
+                if len(errors) > row_error_start:
+                    case_errors.append("Invalid manifest row")
                 if not reviewer or reviewer.lower() in DISALLOWED_REVIEWERS:
                     case_errors.append(f"Invalid reviewer name '{reviewer}'")
                 if not parse_iso_timestamp(review_ts):
@@ -578,7 +600,10 @@ class ValidationGateAuditor:
                 else:
                     verified_count += 1
                     admissible = True
-                    verified_exposure_sec += dur
+                    if disk_verified:
+                        verified_exposure_sec += dur
+                    else:
+                        errors.append(f"MISSING_SOURCE_VIDEO: {vid} excluded from gate exposure")
                     notes = "Human certified negative and technically intact"
             else:
                 errors.append(f"{vid}: Unrecognized decision '{decision}'")
@@ -592,6 +617,7 @@ class ValidationGateAuditor:
                 "technical_verdict": tech_verdict,
                 "content_decision": decision,
                 "admissible_far": admissible,
+                "counted_for_gate": admissible and disk_verified,
                 "notes": notes
             })
 
@@ -612,7 +638,7 @@ class ValidationGateAuditor:
             "hazard_count": hazard_count,
             "technical_fail_count": technical_fail_count,
             "total_exposure_sec": round(total_exposure_sec, 2),
-            "verified_exposure_sec": round(verified_exposure_sec, 2),
+            "verified_exposure_sec": verified_exposure_sec,
             "total_exposure_hours": round(total_exposure_sec / 3600.0, 4),
             "verified_exposure_hours": round(verified_exposure_sec / 3600.0, 4),
             "errors": errors,
@@ -622,6 +648,8 @@ class ValidationGateAuditor:
     def audit_exposure_and_shortfall(self, val_neg_report: dict[str, Any]) -> dict[str, Any]:
         """Audit total FAR exposure against the 5.0h (18,000s) research standard."""
         admissible_sec = val_neg_report.get("verified_exposure_sec", 0.0)
+        if not math.isfinite(admissible_sec) or admissible_sec < 0:
+            admissible_sec = 0.0
         shortfall_sec = max(0.0, TARGET_FAR_EXPOSURE_SEC - admissible_sec)
         status = "PASSED" if (admissible_sec >= TARGET_FAR_EXPOSURE_SEC) else "BLOCKED"
 

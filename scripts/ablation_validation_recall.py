@@ -27,6 +27,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from src.scientific_diagnostics import diagnostic_directory
 from src.event_eval import (
     Event,
     FrameDetection,
@@ -200,6 +201,19 @@ def custom_frame_detections_to_events(
     return baseline, temporal
 
 
+def validation_candidate(rows: List[Dict[str, Any]]) -> Dict[str, Any] | None:
+    """Rank only cross-verified validation evidence. FAR remains unresolved."""
+    eligible = [row for row in rows if row["verified_recall_delay_ok"]]
+    return max(
+        eligible,
+        key=lambda row: (
+            row["verified_gt_evaluation"]["f1"],
+            -row["verified_gt_evaluation"]["mean_delay_sec"],
+        ),
+        default=None,
+    )
+
+
 def run_ablation() -> Dict[str, Any]:
     LOGGER.info("=== BẮT ĐẦU ABLATION GRID SEARCH TRÊN TẬP VALIDATION (TASK 3) ===")
 
@@ -215,6 +229,8 @@ def run_ablation() -> Dict[str, Any]:
 
     gt_all = load_ground_truth_events(video_ids=val_ids, only_verified=False, strict=False)
     gt_ver = load_ground_truth_events(video_ids=val_ids, only_verified=True, strict=True)
+    if not gt_ver or len(gt_ver) != len(gt_all):
+        raise PermissionError("Incomplete cross-review: no validation selection allowed")
     LOGGER.info("Validation Ground Truth: %d all events, %d cross_verified events", len(gt_all), len(gt_ver))
 
     # 1. Đánh giá Mốc Chuẩn Baseline A (Per-frame baseline)
@@ -336,7 +352,6 @@ def run_ablation() -> Dict[str, Any]:
         delta_rec_all_pts = (base_recall_all - rec_all) * 100.0
         delta_rec_ver_pts = (base_recall_ver - rec_ver) * 100.0
 
-        meets_mt3_all = bool(delta_rec_all_pts <= 5.0 and delay_all <= 10.0)
         meets_mt3_ver = bool(delta_rec_ver_pts <= 5.0 and delay_ver <= 10.0)
 
         entry = {
@@ -375,7 +390,8 @@ def run_ablation() -> Dict[str, Any]:
                 "recall_drop_points": round(delta_rec_ver_pts, 2),
                 "meets_recall_target": bool(delta_rec_ver_pts <= 5.0),
             },
-            "meets_mt3_overall": meets_mt3_all,
+            "verified_recall_delay_ok": meets_mt3_ver and rep_ver["counts"]["matched_events"] > 0,
+            "meets_mt3_overall": None,
         }
         ablation_results.append(entry)
 
@@ -385,21 +401,12 @@ def run_ablation() -> Dict[str, Any]:
             f1_all * 100, delay_all, len(temp_events)
         )
 
-    # Lựa chọn cấu hình tốt nhất trên Validation Set
-    # Ưu tiên: meets_recall_target == True trên all GT, sau đó sắp xếp theo F1 giảm dần
-    valid_candidates = [r for r in ablation_results if r["all_gt_evaluation"]["meets_recall_target"]]
-    if not valid_candidates:
-        # Nếu không có ứng viên nào đạt <= 5 điểm %, chọn ứng viên có độ sụt giảm nhỏ nhất
-        best_candidate = min(ablation_results, key=lambda r: r["all_gt_evaluation"]["recall_drop_points"])
-    else:
-        best_candidate = max(valid_candidates, key=lambda r: (r["all_gt_evaluation"]["f1"], -r["all_gt_evaluation"]["mean_delay_sec"]))
-
-    LOGGER.info("=== CẤU HÌNH TỐI ƯU ĐƯỢC CHỌN TỪ VALIDATION SET: %s ===", best_candidate["id"])
+    best_candidate = validation_candidate(ablation_results)
 
     payload = {
         "metadata": {
             "title": "Validation Set Event Instance Recall Ablation Study",
-            "git_branch": "fix/week4-scientific-validation",
+            "status": "PROVISIONAL",
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "validation_videos": sorted(list(val_ids)),
             "validation_frames_count": len(val_frames),
@@ -413,13 +420,13 @@ def run_ablation() -> Dict[str, Any]:
         "ablation_results": ablation_results,
     }
 
-    out_json = ROOT_DIR / "runs" / "benchmarks" / "week4_scientific" / "validation_recall_ablation.json"
+    out_json = diagnostic_directory(ROOT_DIR) / "validation_recall_ablation.json"
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     LOGGER.info("Đã lưu kết quả Ablation JSON tại: %s", out_json)
 
     # Xuất CSV
-    out_csv = ROOT_DIR / "runs" / "benchmarks" / "week4_scientific" / "validation_recall_ablation.csv"
+    out_csv = out_json.parent / "validation_recall_ablation.csv"
     with out_csv.open("w", encoding="utf-8", newline="") as f:
         fieldnames = [
             "id", "name", "has_per_class_params",

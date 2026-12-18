@@ -791,3 +791,63 @@ class TestValidationGateAuditor:
         )
         report = auditor.audit_negative_videos()
         assert report["records"][0]["admissible_far"] is True
+
+@pytest.mark.parametrize("duration,decode,split,missing", [
+    ("inf", "NORMAL_EOF", "val", False),
+    ("17999.999", "NORMAL_EOF", "val", False),
+    ("18000", "PROBED_OPENCV_OK_UNVERIFIED_EOF", "val", False),
+    ("18000", "NORMAL_EOF", "test", False),
+    ("18000", "NORMAL_EOF", "val", True),
+])
+def test_gate_excludes_ineligible_seconds(gate_env, duration, decode, split, missing):
+    source = gate_env["neg_manifest"].parent / "fixture.bin"
+    if not missing:
+        source.write_bytes(b"fixture")
+    digest = hashlib.sha256(b"fixture").hexdigest()
+    with gate_env["neg_manifest"].open(encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    rows[0].update(
+        filename=source.name, file_path=str(source), sha256_actual=digest, sha256_expected=digest,
+        decode_status=decode, split_provenance=f"split.csv::{split}", duration_seconds=duration,
+        content_decision="VERIFIED_NEGATIVE", reviewer_name="person",
+        review_timestamp="2026-11-17T18:00:00Z", attest_full_video_viewed="TRUE",
+    )
+    with gate_env["neg_manifest"].open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    auditor = ValidationGateAuditor(
+        gate_env["gt_worksheet"], gate_env["events_jsonl"], gate_env["neg_manifest"],
+        gate_env["split_manifest"], gate_env["far_recon"], gate_env["output_dir"],
+    )
+    report = auditor.audit_negative_videos()
+    assert report["verified_exposure_sec"] < 18000
+    assert not auditor.audit_exposure_and_shortfall(report)["meets_5h_criterion"]
+
+
+@pytest.mark.parametrize("change,reason", [
+    ({"annotator_01_id": "other"}, "inconsistent with source"),
+    ({"video_id": "POS_08"}, "EVENT_IDENTITY_MISMATCH"),
+    ({"annotator_02_end_sec": "nan"}, "Non-finite"),
+])
+def test_gate_rejects_unbound_reviews(gate_env, change, reason):
+    worksheet = gate_env["gt_worksheet"]
+    with worksheet.open(encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    rows[0].update(
+        annotator_02_id="person", annotator_02_start_sec="0.1", annotator_02_end_sec="70",
+        annotator_02_decision="CONFIRM_EVENT", attest_full_view="TRUE",
+        attest_independent="TRUE", review_timestamp="2026-11-17T18:00:00Z",
+    )
+    rows[0].update(change)
+    with worksheet.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    auditor = ValidationGateAuditor(
+        worksheet, gate_env["events_jsonl"], gate_env["neg_manifest"],
+        gate_env["split_manifest"], gate_env["far_recon"], gate_env["output_dir"],
+    )
+    report = auditor.audit_positive_events()
+    assert any(reason in error for error in report["errors"])
+    assert report["agreed_count"] == 0
