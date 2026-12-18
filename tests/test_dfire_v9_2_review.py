@@ -16,7 +16,7 @@ import cv2
 import numpy as np
 import pytest
 
-from ground_truth_studio.dfire_review import DFireReview, EVIDENCE
+from ground_truth_studio.dfire_review import DFireReview, EVIDENCE, pending_queue_csv, review_queue
 from ground_truth_studio.review_repository import ConflictError
 from gt_studio_fixtures import StudioCase
 from scripts.week6.analyze_dfire_v9_2 import transitive_leads
@@ -106,9 +106,16 @@ class TestDFireReview(StudioCase):
         with pytest.raises(PermissionError):
             service.inspect(self.tokens["owner"],key)
         service.save(first,key,0,"DRAFT",proposal,"fixture",False)
+        bucket = service.cases[key]["bucket"]
+        first_queue = review_queue(service.cases, service.history(first))
+        assert first_queue[bucket]["DRAFT"] == [key]
+        assert first_queue[bucket]["PENDING"] == []
+        assert f"datasets/dfire/{key}" not in pending_queue_csv(first_queue).decode("utf-8-sig")
         service.save(first,key,1,"CONFIRM",proposal,"fixture",True)
         assert [r["decision"] for r in service.history(first)[key]] == ["DRAFT","CONFIRM"]
+        assert review_queue(service.cases, service.history(first))[bucket]["DECIDED"] == [key]
         assert not service.history(second)
+        assert review_queue(service.cases, service.history(second))[bucket]["PENDING"] == [key]
         with pytest.raises(ConflictError):
             service.save(first,key,1,"UNCERTAIN",proposal,"fixture",True)
         with pytest.raises(PermissionError):
@@ -150,21 +157,93 @@ class TestDFireReview(StudioCase):
             page.mouse.up()
             expect(page.get_by_text("Số box đang xem: 2", exact=True)).to_be_visible(timeout=20000)
             page.get_by_role("textbox", name="Ghi chú kiểm định").fill("fixture draft")
-            page.get_by_role("button", name="Lưu nháp").click()
+            page.get_by_role("button", name="Lưu nháp", exact=True).click()
             expect(page.get_by_text("Bản nháp 1", exact=False)).to_be_visible()
             history = DFireReview(self.repository).history(self.tokens["first"])
             assert len(history["train/images/fixture.png"][-1]["boxes"]) == 2
             page.close()
             page = context.new_page()
             open_queue()
+            expect(page.get_by_text("Không còn ảnh ở trạng thái «Chưa kiểm định»", exact=False)).to_be_visible()
+            page.get_by_text("Bản nháp của tôi", exact=True).click()
+            page.get_by_role("button", name="Tiếp tục bản nháp").click()
             expect(page.get_by_role("textbox", name="Ghi chú kiểm định")).to_have_value("fixture draft")
             page.get_by_text("Tôi đã kiểm tra ảnh và các box", exact=True).click()
             page.get_by_role("button", name="Xác nhận", exact=True).click()
             expect(page.get_by_text("Đã quyết định 1/1", exact=False)).to_be_visible()
-            bucket = page.get_by_role("combobox").first
+            status = page.locator(".st-key-dfire_filter").get_by_role("combobox")
+            status.click()
+            page.get_by_test_id("stSelectboxVirtualDropdown").get_by_text("Tất cả", exact=True).click()
+            bucket = page.locator(".st-key-dfire_bucket").get_by_role("combobox")
             bucket.click()
-            page.get_by_text("Test · chờ chính sách", exact=True).click()
+            page.get_by_test_id("stSelectboxVirtualDropdown").get_by_text("Test · chờ chính sách", exact=True).click()
             expect(page.get_by_text("Ảnh Test chỉ để xem.", exact=False)).to_be_visible()
             expect(page.get_by_role("button", name="Lưu nháp")).to_have_count(0)
             page.wait_for_function("""() => Array.from(document.querySelectorAll('iframe[title*="human_bbox_canvas"]'))
                 .some(frame => frame.contentDocument?.getElementById('clear')?.hidden === true)""", timeout=20000)
+
+    @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
+    def test_browser_save_next_skips_previous_draft_and_survives_restart(self):
+        from playwright.sync_api import expect, sync_playwright
+
+        evidence = self.root / EVIDENCE
+        for filename in ("GEOMETRY_PROPOSALS.csv", "STRICT_CANDIDATE_MANIFEST.csv"):
+            path = evidence / filename
+            with path.open(encoding="utf-8", newline="") as stream:
+                rows = list(csv.DictReader(stream))
+            train = next(row for row in rows if row["split"] == "train")
+            for name in ("next", "other"):
+                rows.append({**train, "path": f"train/images/{name}.png"})
+            with path.open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.DictWriter(stream, fieldnames=list(train))
+                writer.writeheader()
+                writer.writerows(rows)
+        (evidence / "RUN_MANIFEST.json").write_text(json.dumps({"artifact_sha256": {
+            p.name: self.sha(p) for p in evidence.glob("*.csv")}}), encoding="utf-8")
+        dataset = self.root / "datasets/dfire/train"
+        for directory, suffix in (("images", ".png"), ("labels", ".txt")):
+            source = dataset / directory / f"fixture{suffix}"
+            for name in ("next", "other"):
+                (source.parent / f"{name}{suffix}").write_bytes(source.read_bytes())
+        service = DFireReview(self.repository)
+        first = self.tokens["first"]
+        _, _, _, proposal = service.inspect(first, "train/images/next.png")
+        service.save(first, "train/images/next.png", 0, "DRAFT", proposal, "old draft", False)
+
+        def open_page(page, url, account):
+            page.goto(url)
+            page.get_by_role("textbox", name="Reviewer ID").fill(account)
+            page.get_by_label("Mật khẩu").fill("synthetic-password-123")
+            page.get_by_role("button", name="Đăng nhập").click()
+            page.get_by_text("Kiểm định bbox D-Fire", exact=True).first.click()
+            expect(page.get_by_role("heading", name="Kiểm định bbox D-Fire")).to_be_visible(timeout=20000)
+
+        def save_next(page, expected_case):
+            expect(page.get_by_text(f"Ảnh đang kiểm định: {expected_case}", exact=True)).to_be_visible(timeout=20000)
+            page.get_by_role("button", name="Lưu nháp và chuyển ảnh tiếp theo", exact=True).click()
+
+        with sync_playwright() as pw, pw.chromium.launch(executable_path=os.environ["GT_DFIRE_BROWSER"]) as browser:
+            with self.app_server() as url:
+                page = browser.new_page()
+                open_page(page, url, "first")
+                save_next(page, "train/images/fixture.png")
+                save_next(page, "train/images/other.png")
+                expect(page.get_by_text("Không còn ảnh ở trạng thái «Chưa kiểm định»", exact=False)).to_be_visible()
+                page.get_by_role("button", name="Chuyển sang nhóm tiếp theo").click()
+                expect(page.get_by_text("Ảnh đang kiểm định: val/images/fixture.png", exact=True)).to_be_visible()
+                page.close()
+            with self.app_server() as url:
+                page = browser.new_page()
+                open_page(page, url, "first")
+                expect(page.get_by_text("Không còn ảnh ở trạng thái «Chưa kiểm định»", exact=False)).to_be_visible()
+                expect(page.get_by_text("Bản nháp 3", exact=False)).to_be_visible()
+                page.get_by_text("Bản nháp của tôi", exact=True).click()
+                page.get_by_role("button", name="Tiếp tục bản nháp").click()
+                expect(page.get_by_role("textbox", name="Ghi chú kiểm định")).to_be_visible()
+                page.close()
+                other = browser.new_page()
+                open_page(other, url, "second")
+                expect(other.get_by_text("Ảnh đang kiểm định: train/images/fixture.png", exact=True)).to_be_visible()
+                expect(other.get_by_text("Bản nháp 0", exact=False)).to_be_visible()
+        assert service.history(first)["train/images/next.png"][-1]["note"] == "old draft"
+        assert not service.history(self.tokens["second"])

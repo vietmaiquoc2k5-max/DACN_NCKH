@@ -1,0 +1,122 @@
+{
+  "audit_id": "DFIRE_QUEUE_USABILITY_V9_2_1_20261218",
+  "recorded_utc": "2026-12-18T15:07:07.865111+00:00",
+  "branch": "week6/technical-closure-20261208",
+  "baseline_sha": "2c4a3f50fc57a3ee34da22cb993c330a1d627a23",
+  "publication_sha": null,
+  "test_provenance": "Final source on top of baseline, with ordinary line-ending normalization recorded separately.",
+  "scope": "Per-account bbox review queue usability, regression and sanitized evidence.",
+  "limitations": "Private SQLite backups, payloads and per-account inventory are excluded. See TEST_RECEIPT.json for individual outcomes.",
+  "source_files": [
+    {
+      "path": "ground_truth_studio/dfire_page.py",
+      "working_sha256": "7ac87f1d1d7b46f49f8efc94fb0bf91c4355aae6d995139a76ecd8a8ed5fccf7",
+      "expected_git_blob_sha256": "7ac87f1d1d7b46f49f8efc94fb0bf91c4355aae6d995139a76ecd8a8ed5fccf7",
+      "expected_git_blob_oid": "28e42521db114ac3d3908730babf83955e0593df"
+    },
+    {
+      "path": "ground_truth_studio/dfire_review.py",
+      "working_sha256": "af7b77336d4021b99dcb896bd4681bc6fa378ccea2c4f3727881504694215768",
+      "expected_git_blob_sha256": "af7b77336d4021b99dcb896bd4681bc6fa378ccea2c4f3727881504694215768",
+      "expected_git_blob_oid": "43201e4da21beed062bc11807ea96dcfb0102476"
+    },
+    {
+      "path": "tests/test_dfire_v9_2_review.py",
+      "working_sha256": "1f40564ed1a8a98c92dd2ff2532cae744cd93ff3690b8609cd884221028da33f",
+      "expected_git_blob_sha256": "1f40564ed1a8a98c92dd2ff2532cae744cd93ff3690b8609cd884221028da33f",
+      "expected_git_blob_oid": "83cc123aeff2e592a357c5abaa64f84538812520"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "reports/audits/week6/dfire_queue_usability_v9_2_1_20261218/BACKUP_RECEIPT.json",
+      "working_sha256": "33eec3dd7b7ffa0a95e6339ca3be5a7d3ea2eaa350fa2243ad703e9dcbc6849a",
+      "expected_git_blob_sha256": "88fe06719800eeb4b77cd96bb6faedc0e0ca1624ad1b746fe0a78803331192cc",
+      "expected_git_blob_oid": "297c544c51b8ca5c5f99817cf3ae708849d0688a"
+    },
+    {
+      "path": "reports/audits/week6/dfire_queue_usability_v9_2_1_20261218/BROWSER.log",
+      "working_sha256": "88051e1cf1f26867edcd34d9d1bb00c21b931a98f7015a1f69b127d9fc9f7ef5",
+      "expected_git_blob_sha256": "88051e1cf1f26867edcd34d9d1bb00c21b931a98f7015a1f69b127d9fc9f7ef5",
+      "expected_git_blob_oid": "168e1781076017dad0628172e23f405ae72cc1ac"
+    },
+    {
+      "path": "reports/audits/week6/dfire_queue_usability_v9_2_1_20261218/BROWSER_ACCEPTANCE.log",
+      "working_sha256": "b018a588257f7186b316b0c6b4b10e07c16cdb2b5a030afd84d3cc3431d76813",
+      "expected_git_blob_sha256": "b018a588257f7186b316b0c6b4b10e07c16cdb2b5a030afd84d3cc3431d76813",
+      "expected_git_blob_oid": "96979c98bda5b0342d4a45a050f7be6621ef9029"
+    },
+    {
+      "path": "reports/audits/week6/dfire_queue_usability_v9_2_1_20261218/BROWSER_FINAL.log",
+      "working_sha256": "b5f2d422137f24602646e2811aa8dd2fff110372d8bafe3332af1f7c42b03154",
+      "expected_git_blob_sha256": "b5f2d422137f24602646e2811aa8dd2fff110372d8bafe3332af1f7c42b03154",
+      "expected_git_blob_oid": "aa544157e03b4740f63049b98fde8d5932205155"
+    },
+    {
+      "path": "reports/audits/week6/dfire_queue_usability_v9_2_1_20261218/BROWSER_VERIFIED.log",
+      "working_sha256": "154844f2ee9799a4339fc811ff7bd846b3569f15d808e507cbbe9a98cf9feef8",
+      "expected_git_blob_sha256": "154844f2ee9799a4339fc811ff7bd846b3569f15d808e507cbbe9a98cf9feef8",
+      "expected_git_blob_oid": "033e5c3a6d72a0f155e652ee600ee0c5334c1cdb"
+    },
+    {
+      "path": "reports/audits/week6/dfire_queue_usability_v9_2_1_20261218/CAMERA_RETRY.log",
+      "working_sha256": "a7c5f99dd5c75251718e575db2adc4278e5fba0d322b1f500d26c0e2dfcf03e0",
+      "expected_git_blob_sha256": "a7c5f99dd5c75251718e575db2adc4278e5fba0d322b1f500d26c0e2dfcf03e0",
+      "expected_git_blob_oid": "c91e1cdd6c79824399b572b3e9132572382bbac2"
+    },
+    {
+      "path": "reports/audits/week6/dfire_queue_usability_v9_2_1_20261218/COMMIT_PROPOSAL.md",
+      "working_sha256": "f9f7c3776e068cadafa0ebd206a02756ac3da655d5f6d115899e65729af41604",
+      "expected_git_blob_sha256": "f9f7c3776e068cadafa0ebd206a02756ac3da655d5f6d115899e65729af41604",
+      "expected_git_blob_oid": "a5c5ab3314bff453b500ec60a68b9e050285c5b2"
+    },
+    {
+      "path": "reports/audits/week6/dfire_queue_usability_v9_2_1_20261218/FULL.log",
+      "working_sha256": "496cd3bdd9e04badaec412898ce4f70f3b41653cd241c0b7e91fa1482d2348e7",
+      "expected_git_blob_sha256": "496cd3bdd9e04badaec412898ce4f70f3b41653cd241c0b7e91fa1482d2348e7",
+      "expected_git_blob_oid": "0ae19e7d61c70f0e3aec0661537d460c60362bbb"
+    },
+    {
+      "path": "reports/audits/week6/dfire_queue_usability_v9_2_1_20261218/FULL_FINAL.log",
+      "working_sha256": "b8054b4ae23d83e315519768435f408d03930c8f409fbc5ea6dc4eeb1d3f4516",
+      "expected_git_blob_sha256": "b8054b4ae23d83e315519768435f408d03930c8f409fbc5ea6dc4eeb1d3f4516",
+      "expected_git_blob_oid": "d372b991664ee0aeb6f27362ce1277d9202cfeca"
+    },
+    {
+      "path": "reports/audits/week6/dfire_queue_usability_v9_2_1_20261218/PRESERVATION_RECEIPT.json",
+      "working_sha256": "41d20d86597a7ee7a3147c34aa5dbc14df2b062de8c80fa6108b917a50a73a3c",
+      "expected_git_blob_sha256": "41d20d86597a7ee7a3147c34aa5dbc14df2b062de8c80fa6108b917a50a73a3c",
+      "expected_git_blob_oid": "f2eec6528ec5292296a05ed24d93c9fbaa9e53d4"
+    },
+    {
+      "path": "reports/audits/week6/dfire_queue_usability_v9_2_1_20261218/QUICKSTART_VI.md",
+      "working_sha256": "cf956d3bc37f57996f42530204c9f72b253150628394a09e643ef782f6469d7b",
+      "expected_git_blob_sha256": "cf956d3bc37f57996f42530204c9f72b253150628394a09e643ef782f6469d7b",
+      "expected_git_blob_oid": "ea2c79241f2b76ee5a3d15e5c231df45baf4f822"
+    },
+    {
+      "path": "reports/audits/week6/dfire_queue_usability_v9_2_1_20261218/TARGETED_RELEASE.log",
+      "working_sha256": "7c921f306544e10e6e44a659604b0f843aeb6529da27ab97e59965bbc1e22513",
+      "expected_git_blob_sha256": "7c921f306544e10e6e44a659604b0f843aeb6529da27ab97e59965bbc1e22513",
+      "expected_git_blob_oid": "3737bcf522cceaae005298735b6b727f4ef34533"
+    },
+    {
+      "path": "reports/audits/week6/dfire_queue_usability_v9_2_1_20261218/TARGETED_VERIFIED.log",
+      "working_sha256": "4bcf61679be800706cf8d46bdf3edce0a1e58200de5367e7780afd52c5cf8bb5",
+      "expected_git_blob_sha256": "4bcf61679be800706cf8d46bdf3edce0a1e58200de5367e7780afd52c5cf8bb5",
+      "expected_git_blob_oid": "31a076683b16dcf754edea39aaf37fb1306c14f3"
+    },
+    {
+      "path": "reports/audits/week6/dfire_queue_usability_v9_2_1_20261218/TEST_RECEIPT.json",
+      "working_sha256": "2f1ba0c18c31eae520c40cb2875bcf7919ebe338becab94f82f0aa2ae95d7fe8",
+      "expected_git_blob_sha256": "2f1ba0c18c31eae520c40cb2875bcf7919ebe338becab94f82f0aa2ae95d7fe8",
+      "expected_git_blob_oid": "720927733874333a1fa96fb2336bb07f5677e635"
+    },
+    {
+      "path": "reports/audits/week6/dfire_queue_usability_v9_2_1_20261218/V9_2_1_EXECUTIVE_REPORT.md",
+      "working_sha256": "af31c914bb3ed760ab59b7dfbccc85bd9204a52b804f38fa061914c6258161e4",
+      "expected_git_blob_sha256": "af31c914bb3ed760ab59b7dfbccc85bd9204a52b804f38fa061914c6258161e4",
+      "expected_git_blob_oid": "20bccbbe9aebaeaabe94f957d0c900f831bf4747"
+    }
+  ]
+}

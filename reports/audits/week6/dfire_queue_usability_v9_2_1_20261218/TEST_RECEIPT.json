@@ -1,0 +1,70 @@
+{
+  "environment": "Windows; Python 3.10.11; pytest 9.2.0; Streamlit 1.65.0; Edge with Playwright 1.59.0",
+  "browser_scope": "GT_DFIRE_BROWSER set to Microsoft Edge and Playwright placed on PYTHONPATH for browser acceptance",
+  "full_scope": "Native Windows runner with symlink privilege. Browser and explicit hardware opt-ins unset.",
+  "runs": [
+    {
+      "run": "targeted-verified",
+      "command_or_context": "Earlier scoped regression; 38 passed, browser opt-ins reported separately",
+      "exit_code": 0,
+      "log": "TARGETED_VERIFIED.log",
+      "summary": "38 passed, 2 skipped, 6 subtests passed in 65.77s (0:01:05)"
+    },
+    {
+      "run": "browser",
+      "command_or_context": "Initial browser attempt; unscoped locators",
+      "exit_code": 1,
+      "log": "BROWSER.log",
+      "summary": "2 failed, 2 deselected in 79.31s (0:01:19)"
+    },
+    {
+      "run": "browser-final",
+      "command_or_context": "Browser retry; ambiguous Test group locator",
+      "exit_code": 1,
+      "log": "BROWSER_FINAL.log",
+      "summary": "1 failed, 1 passed, 2 deselected in 102.17s (0:01:42)"
+    },
+    {
+      "run": "browser-verified",
+      "command_or_context": "Browser retry; Test was opened with an incompatible active filter",
+      "exit_code": 1,
+      "log": "BROWSER_VERIFIED.log",
+      "summary": "1 failed, 1 passed, 2 deselected in 109.89s (0:01:49)"
+    },
+    {
+      "run": "browser-acceptance",
+      "command_or_context": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "exit_code": 0,
+      "log": "BROWSER_ACCEPTANCE.log",
+      "summary": "2 passed, 2 deselected in 110.74s (0:01:50)"
+    },
+    {
+      "run": "full",
+      "command_or_context": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests --basetemp <AUDIT_TEMP>/full-fixtures (earlier snapshot)",
+      "exit_code": 0,
+      "log": "FULL.log",
+      "summary": "1260 passed, 10 skipped, 1 warning, 83 subtests passed in 392.22s (0:06:32)"
+    },
+    {
+      "run": "full-final",
+      "command_or_context": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests --basetemp <AUDIT_TEMP>/full-fixtures-final",
+      "exit_code": 1,
+      "log": "FULL_FINAL.log",
+      "summary": "1 failed, 1259 passed, 10 skipped, 1 warning, 83 subtests passed in 373.35s (0:06:13)"
+    },
+    {
+      "run": "camera-retry",
+      "command_or_context": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dynamic_camera_selection.py::TestDynamicCameraAndDashboard::test_15_preserve_state_of_unchanged_cameras_and_disconnected_info",
+      "exit_code": 0,
+      "log": "CAMERA_RETRY.log",
+      "summary": "1 passed in 14.38s"
+    },
+    {
+      "run": "targeted-release",
+      "command_or_context": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py",
+      "exit_code": 0,
+      "log": "TARGETED_RELEASE.log",
+      "summary": "2 passed, 2 skipped in 7.55s"
+    }
+  ]
+}

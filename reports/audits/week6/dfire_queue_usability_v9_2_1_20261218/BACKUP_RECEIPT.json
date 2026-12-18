@@ -1,0 +1,12 @@
+{
+  "utc": "2026-12-18T14:50:45.066108+00:00",
+  "source_sha256": "246c8a27fef1e6fb304d11f10f09db4dbbc0c31e861580233b8d9a86d7abebb3",
+  "backup_sha256": "63ac9b1c368f20e0b5538bc766cee462b9fec7013310fffca9d6c781ed8968dc",
+  "integrity_check": "ok",
+  "rows_verbatim_in_backup": 85,
+  "sidecars_at_backup": {
+    "-wal": false,
+    "-shm": false,
+    "-journal": false
+  }
+}

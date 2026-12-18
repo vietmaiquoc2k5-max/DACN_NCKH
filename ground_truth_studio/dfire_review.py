@@ -28,6 +28,30 @@ BUCKETS = {
     "LOCKED_TEST_REQUIRES_POLICY": "Test · chờ chính sách",
 }
 DECISIONS = {"DRAFT", "CONFIRM", "REJECT", "UNCERTAIN"}
+QUEUE_STATUSES = {"PENDING": "Chưa kiểm định", "DRAFT": "Đã lưu bản nháp",
+                  "DECIDED": "Đã quyết định", "ALL": "Tất cả"}
+
+
+def review_queue(cases, history):
+    """Group the current reviewer's cases by their latest source-bound revision."""
+    queue = {bucket: {status: [] for status in QUEUE_STATUSES} for bucket in BUCKETS}
+    for case, row in sorted(cases.items()):
+        revisions = history.get(case)
+        status = "PENDING" if not revisions else "DRAFT" if revisions[-1]["decision"] == "DRAFT" else "DECIDED"
+        group = queue[row["bucket"]]
+        group[status].append(case)
+        group["ALL"].append(case)
+    return queue
+
+
+def pending_queue_csv(queue):
+    output = io.StringIO(newline="")
+    writer = csv.writer(output)
+    writer.writerow(("nhom", "duong_dan", "chi_doc"))
+    for bucket, group in queue.items():
+        for case in group["PENDING"]:
+            writer.writerow((BUCKETS[bucket], f"datasets/dfire/{case}", "Có" if case.startswith("test/") else "Không"))
+    return output.getvalue().encode("utf-8-sig")
 
 
 def read_pinned_csv(path, expected):
