@@ -23,7 +23,13 @@ os.environ.setdefault("YOLO_CONFIG_DIR", tempfile.gettempdir())
 from baselines.baseline_b1 import RuleBasedFireSmokeDetector
 from baselines.baseline_b2_mobilenet import FireSmokeClassifierB2, MobileNetV3FireClassifier
 from scripts.train_benchmarks import DEFAULT_SEEDS, SUPPORTED_MODELS
-from src.domain_adaptation.train_da import STRATEGIES_CONFIG, verify_freeze_layers
+from src.domain_adaptation.train_da import (
+    STRATEGIES_CONFIG,
+    apply_backbone_freeze,
+    build_trainable_optimizer,
+    resolve_backbone_freeze_count,
+    verify_freeze_layers,
+)
 
 
 def test_b1_combines_color_and_motion_on_synthetic_frames() -> None:
@@ -96,22 +102,42 @@ def test_architecture_backbone_boundary_and_freeze_mask(
     assert len(model.model.model) == backbone_layers + head_neck_layers
     assert type(model.model.model[-1]).__name__ == expected_head_type
 
-    # Exact backbone freeze must account for every backbone parameter while keeping neck/head trainable
-    exact_info = verify_freeze_layers(model, backbone_layers)
-    assert exact_info["frozen_param_count"] > 0
-    assert exact_info["trainable_param_count"] > 0
-    assert exact_info["frozen_param_count"] + exact_info["trainable_param_count"] == exact_info["total_param_count"]
+    # Dynamic resolution MUST match architecture backbone length (10 for YOLOv8/RT-DETR, 11 for YOLO11)
+    assert resolve_backbone_freeze_count(model, "auto_backbone") == expected_bb_layers
+    assert resolve_backbone_freeze_count(model, None) is None
+
+    # Applying dynamic freeze MUST set actual requires_grad=False on backbone and True on neck/head
+    applied_info = apply_backbone_freeze(model, "auto_backbone")
+    assert applied_info["freeze_count"] == expected_bb_layers
+    assert applied_info["frozen_param_count"] > 0
+    assert applied_info["trainable_param_count"] > 0
+    assert applied_info["frozen_param_count"] + applied_info["trainable_param_count"] == applied_info["total_param_count"]
+
+    freeze_prefixes = tuple(f"model.{i}." for i in range(backbone_layers))
+    for name, param in model.model.named_parameters():
+        if name.startswith(freeze_prefixes):
+            assert param.requires_grad is False, f"Backbone param {name} remained trainable"
+        else:
+            assert param.requires_grad is True, f"Neck/head param {name} was unexpectedly frozen"
 
     # Explicitly verify freeze=10 vs actual backbone length
     freeze10_info = verify_freeze_layers(model, 10)
     if expected_bb_layers == 10:
-        assert freeze10_info["frozen_param_count"] == exact_info["frozen_param_count"]
+        assert freeze10_info["frozen_param_count"] == applied_info["frozen_param_count"]
     else:
         # YOLO11n/s have layer 10 (C2PSA) inside backbone; freeze=10 under-freezes the backbone!
-        assert freeze10_info["frozen_param_count"] < exact_info["frozen_param_count"]
+        assert freeze10_info["frozen_param_count"] < applied_info["frozen_param_count"]
+
+    # Optimizer built after freeze MUST exclude every backbone parameter
+    optimizer = build_trainable_optimizer(model, lr=1e-2)
+    opt_param_ids = {id(p) for group in optimizer.param_groups for p in group["params"]}
+    for name, param in model.model.named_parameters():
+        if name.startswith(freeze_prefixes):
+            assert id(param) not in opt_param_ids, f"Frozen backbone param {name} leaked into optimizer"
+        else:
+            assert id(param) in opt_param_ids, f"Trainable neck/head param {name} missing from optimizer"
 
     # Verify head parameters remain trainable when applying exact backbone freeze mask
-    freeze_prefixes = tuple(f"model.{i}." for i in range(backbone_layers))
     head_idx = len(model.model.model) - 1
     head_params = [
         name for name, _ in model.model.named_parameters() if name.startswith(f"model.{head_idx}.")
@@ -120,9 +146,76 @@ def test_architecture_backbone_boundary_and_freeze_mask(
     assert all(not name.startswith(freeze_prefixes) for name in head_params)
 
 
-def test_mt4_strategies_config_matches_protocol() -> None:
+@pytest.mark.parametrize("yaml_name,expected_bb", [("yolov8n.yaml", 10), ("yolo11n.yaml", 11)])
+def test_optimizer_step_does_not_update_frozen_backbone_weights(yaml_name: str, expected_bb: int) -> None:
+    from ultralytics import YOLO
+
+    model = YOLO(yaml_name)
+    info = apply_backbone_freeze(model, "auto_backbone")
+    assert info["freeze_count"] == expected_bb
+
+    freeze_prefixes = tuple(f"model.{i}." for i in range(expected_bb))
+    bb_before = {
+        name: param.detach().clone()
+        for name, param in model.model.named_parameters()
+        if name.startswith(freeze_prefixes)
+    }
+    head_before = {
+        name: param.detach().clone()
+        for name, param in model.model.named_parameters()
+        if not name.startswith(freeze_prefixes)
+    }
+
+    optimizer = build_trainable_optimizer(model, lr=0.1)
+    x = torch.randn(1, 3, 64, 64)
+    model.model.train()
+    # Re-freeze backbone BN eval mode after .train()
+    apply_backbone_freeze(model, "auto_backbone")
+    out = model.model(x)
+    # Sum all differentiable tensor outputs for a synthetic loss
+    tensors = []
+    def _collect(obj):
+        if isinstance(obj, torch.Tensor) and obj.requires_grad:
+            tensors.append(obj.float().mean())
+        elif isinstance(obj, (list, tuple)):
+            for item in obj:
+                _collect(item)
+        elif isinstance(obj, dict):
+            for val in obj.values():
+                _collect(val)
+    _collect(out)
+    assert tensors, "Expected differentiable head outputs"
+    loss = sum(tensors)
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()
+
+    for name, param in model.model.named_parameters():
+        if name.startswith(freeze_prefixes):
+            assert param.grad is None, f"Frozen backbone param {name} received gradient"
+            assert torch.equal(param.detach(), bb_before[name]), (
+                f"Frozen backbone param {name} changed after optimizer.step()"
+            )
+
+    changed_head = sum(
+        1
+        for name, param in model.model.named_parameters()
+        if (not name.startswith(freeze_prefixes)) and (not torch.equal(param.detach(), head_before[name]))
+    )
+    assert changed_head > 0, "Expected trainable neck/head parameters to update after optimizer.step()"
+
+
+def test_resolve_backbone_freeze_rejects_missing_yaml_no_silent_fallback() -> None:
+    class DummyModel(torch.nn.Module):
+        pass
+
+    with pytest.raises(ValueError, match="yaml"):
+        resolve_backbone_freeze_count(DummyModel(), "auto_backbone")
+
+
+def test_mt4_strategies_config_uses_dynamic_backbone_freeze() -> None:
     assert set(STRATEGIES_CONFIG.keys()) == {"full", "freeze", "replay"}
     assert STRATEGIES_CONFIG["full"]["freeze"] is None
-    assert STRATEGIES_CONFIG["freeze"]["freeze"] == 10
-    assert STRATEGIES_CONFIG["replay"]["freeze"] == 10
+    assert STRATEGIES_CONFIG["freeze"]["freeze"] == "auto_backbone"
+    assert STRATEGIES_CONFIG["replay"]["freeze"] == "auto_backbone"
     assert STRATEGIES_CONFIG["replay"]["data_yaml"] == "vn_replay_20.yaml"

@@ -320,14 +320,19 @@ class TestDomainAdaptation(unittest.TestCase):
     # --- Tests cho train_da.py ---
 
     def test_strategies_config_completeness(self):
-        """Đảm bảo 3 chiến lược đề cương đều được định nghĩa đủ."""
+        """Đảm bảo 3 chiến lược đề cương đều được định nghĩa đủ theo dynamic backbone freeze."""
+        from src.domain_adaptation.train_da import resolve_backbone_freeze_count
+
         self.assertIn("full", STRATEGIES_CONFIG)
         self.assertIn("freeze", STRATEGIES_CONFIG)
         self.assertIn("replay", STRATEGIES_CONFIG)
 
         self.assertIsNone(STRATEGIES_CONFIG["full"]["freeze"])
-        self.assertEqual(STRATEGIES_CONFIG["freeze"]["freeze"], 10)
-        self.assertEqual(STRATEGIES_CONFIG["replay"]["freeze"], 10)
+        self.assertEqual(STRATEGIES_CONFIG["freeze"]["freeze"], "auto_backbone")
+        self.assertEqual(STRATEGIES_CONFIG["replay"]["freeze"], "auto_backbone")
+        # Kiểm tra xác định động số layer backbone từ model.yaml
+        tiny = TinyModel()
+        self.assertEqual(resolve_backbone_freeze_count(tiny, STRATEGIES_CONFIG["freeze"]["freeze"]), 1)
 
     def test_train_da_dry_run(self):
         """Kiểm tra chức năng dry-run trên tất cả 3 chiến lược."""

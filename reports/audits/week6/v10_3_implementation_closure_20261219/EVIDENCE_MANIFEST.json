@@ -1,0 +1,70 @@
+{
+  "generated_utc": "2026-12-19T07:22:09.006189+00:00",
+  "branch": "week6/technical-closure-20261208",
+  "baseline_head_sha": "4d3687fab8de6fe2ca73b7f3b6cc816b4a826b9a",
+  "scientific_gate": "BLOCKED",
+  "phase_3_eligible": false,
+  "file_count": 12,
+  "files": [
+    {
+      "path": "INTEGRATION_ACCEPTANCE_CRITERIA_V10_3.md",
+      "size_bytes": 4102,
+      "sha256": "7036594d2cfe0f3bd3fa0c8f7aa1e2ae84ab0c5ffcd95d56eb966f30ec1f2c3c"
+    },
+    {
+      "path": "raw/TASK1_SYMLINK_CHECK.log",
+      "size_bytes": 180,
+      "sha256": "0510ce6c900cb899305ec5aca4530081e0f2d1667594a5a0e30e8907f0a8246c"
+    },
+    {
+      "path": "raw/TASK2_AND_TASK4_ALL_TESTS.exit",
+      "size_bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "raw/TASK2_AND_TASK4_ALL_TESTS.log",
+      "size_bytes": 16080,
+      "sha256": "3058b479fb61b3df45e85197862ebc8e76d4e3b65057fb0fa2a3916db1aa7760"
+    },
+    {
+      "path": "raw/TASK2_DYNAMIC_FREEZE_TESTS.exit",
+      "size_bytes": 3,
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+    },
+    {
+      "path": "raw/TASK2_DYNAMIC_FREEZE_TESTS.log",
+      "size_bytes": 15532,
+      "sha256": "ba7e5ee6bebe2b745a8d14b97ca42e9df933bc4fa77e238332ec38cd6e5701eb"
+    },
+    {
+      "path": "WEEK6_V10_3_EXECUTION_REPORT.md",
+      "size_bytes": 4993,
+      "sha256": "b664c2a788f1607fb9758751863262b3078bd9a8b23297ca233496b4cd228548"
+    },
+    {
+      "path": "src/detector_backends.py",
+      "size_bytes": 32007,
+      "sha256": "fc05a7e2b479c6e3f5efa3843e3a9ab9afce6c46d55c1f55ef9020b1b3d7b3ee"
+    },
+    {
+      "path": "src/domain_adaptation/train_da.py",
+      "size_bytes": 17287,
+      "sha256": "8454a099ccf0cf7796d6cc74361353ea449a6757c26c777f7cfb90e4bdcebeb0"
+    },
+    {
+      "path": "tests/test_domain_adaptation.py",
+      "size_bytes": 22994,
+      "sha256": "585bf3dbbf474b65701d1ca7f142e13b1cd790b49e5f975dfae4f77c4670cfb9"
+    },
+    {
+      "path": "tests/test_week6_training_matrix_and_freeze.py",
+      "size_bytes": 9425,
+      "sha256": "47568e8fd498a12ed600ee545ffd744cccb0a0c69b57d045053a453f5bc194d6"
+    },
+    {
+      "path": "tests/test_week6_detector_backends.py",
+      "size_bytes": 17090,
+      "sha256": "0ce9390ad726cb9c20e62dd4427ad7f5152891d2479600878b1b64f5a21cff5d"
+    }
+  ]
+}
