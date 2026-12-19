@@ -821,6 +821,7 @@ async def camera_updates(websocket: WebSocket):
         return
     await websocket.accept()
     client_id = secrets.token_urlsafe(12)
+    subscribed = False
     try:
         while True:
             snapshots = manager.get_all_snapshots()
@@ -838,6 +839,13 @@ async def camera_updates(websocket: WebSocket):
                 message = await asyncio.wait_for(websocket.receive_json(), timeout=1.0)
             except asyncio.TimeoutError:
                 continue
+            # A visible camera may have no JPEG yet. Acks alone cannot bootstrap its encoder.
+            visible = message.get("visible") if isinstance(message, dict) else None
+            if isinstance(visible, list) and len(visible) <= len(manager.workers) and all(
+                isinstance(cid, str) and cid in manager.workers for cid in visible
+            ):
+                manager.set_displayed_cameras(set(visible), client_id=client_id)
+                subscribed = True
             displayed = message.get("displayed", {}) if isinstance(message, dict) else {}
             if isinstance(displayed, dict):
                 for camera_id, frame_id in displayed.items():
@@ -852,6 +860,8 @@ async def camera_updates(websocket: WebSocket):
     except WebSocketDisconnect:
         pass
     finally:
-        for worker in manager.workers.values():
+        if subscribed:
+            manager.clear_display_client(client_id)
+        for worker in list(manager.workers.values()):
             worker.remove_display_client(client_id)
 
