@@ -1,0 +1,66 @@
+﻿[
+    {
+        "package":  "tensorrt-cu12",
+        "latest":  "11.5.0.63",
+        "win_distribution_versions":  [
+
+                                      ],
+        "latest_windows":  [
+
+                           ]
+    },
+    {
+        "package":  "tensorrt-cu12-bindings",
+        "latest":  "11.5.0.63",
+        "win_distribution_versions":  [
+                                          "10.8.0.43",
+                                          "10.9.0.34",
+                                          "11.0.0.114",
+                                          "11.1.0.106",
+                                          "11.2.1.2",
+                                          "11.3.0.99",
+                                          "11.4.0.106",
+                                          "11.5.0.63"
+                                      ],
+        "latest_windows":  [
+                               {
+                                   "filename":  "tensorrt_cu12_bindings-11.5.0.63-cp310-none-win_amd64.whl",
+                                   "size":  900241
+                               },
+                               {
+                                   "filename":  "tensorrt_cu12_bindings-11.5.0.63-cp311-none-win_amd64.whl",
+                                   "size":  901388
+                               },
+                               {
+                                   "filename":  "tensorrt_cu12_bindings-11.5.0.63-cp312-none-win_amd64.whl",
+                                   "size":  900520
+                               },
+                               {
+                                   "filename":  "tensorrt_cu12_bindings-11.5.0.63-cp313-none-win_amd64.whl",
+                                   "size":  900636
+                               },
+                               {
+                                   "filename":  "tensorrt_cu12_bindings-11.5.0.63-cp314-none-win_amd64.whl",
+                                   "size":  901372
+                               },
+                               {
+                                   "filename":  "tensorrt_cu12_bindings-11.5.0.63-cp38-none-win_amd64.whl",
+                                   "size":  900135
+                               },
+                               {
+                                   "filename":  "tensorrt_cu12_bindings-11.5.0.63-cp39-none-win_amd64.whl",
+                                   "size":  842779
+                               }
+                           ]
+    },
+    {
+        "package":  "tensorrt-cu12-libs",
+        "latest":  "11.5.0.63",
+        "win_distribution_versions":  [
+
+                                      ],
+        "latest_windows":  [
+
+                           ]
+    }
+]

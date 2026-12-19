@@ -1,0 +1,287 @@
+{
+  "backend": "TensorRT native CUDA Python API",
+  "version": "11.2.1.2",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "isolation_notice": "Installed in %TEMP% scratch target only; .venv and repository dependencies were not modified.",
+  "trt11_api_note": "TensorRT 11.2.1.2 removed legacy weak-typed BuilderFlag.FP16; FP16 engine built via NetworkDefinitionCreationFlag.STRONGLY_TYPED from validated FP16 ONNX opset 17.",
+  "checkpoint_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+  "onnx_fp32_sha256": "7866f0f6ea2c5c91c642f509604737a84df64eab218c8fe800952d95d88c8faf",
+  "onnx_fp16_sha256": "f120fe33282b9ae5ef3e58d31c2d0634c5072b3ea378d42536bd6300ab6ce3d4",
+  "fixture_sha256": "98f18289128c4c427fd76567e305406db90f0b438ad3e15d2247ad867cf96fcc",
+  "reference_nms": [
+    [
+      [
+        109.52595520019531,
+        80.6685791015625,
+        146.5926055908203,
+        99.28462219238281,
+        0.41895443201065063,
+        1.0
+      ]
+    ],
+    [
+      [
+        267.310791015625,
+        87.41705322265625,
+        627.4297485351562,
+        458.85296630859375,
+        0.5144338607788086,
+        1.0
+      ]
+    ]
+  ],
+  "fp32_no_tf32": {
+    "precision": "FP32, TF32 disabled",
+    "onnx_sha256": "7866f0f6ea2c5c91c642f509604737a84df64eab218c8fe800952d95d88c8faf",
+    "onnx_bytes": 12246943,
+    "engine_sha256": "867606f36400c804ab9d19c9794bf0dd06855e90f732e23a57d6e21ce5089078",
+    "engine_bytes": 69830564,
+    "input_tensor": "images",
+    "input_dtype": "DataType.FLOAT",
+    "detection_output_tensor": "output0",
+    "detection_output_dtype": "DataType.FLOAT",
+    "all_output_tensors": {
+      "output0": [
+        1,
+        6,
+        8400
+      ],
+      "onnx::Reshape_733": [
+        1,
+        64,
+        8400
+      ],
+      "onnx::Sigmoid_785": [
+        1,
+        2,
+        8400
+      ],
+      "onnx::Conv_606": [
+        1,
+        64,
+        80,
+        80
+      ],
+      "onnx::Conv_642": [
+        1,
+        128,
+        40,
+        40
+      ],
+      "onnx::Conv_678": [
+        1,
+        256,
+        20,
+        20
+      ]
+    },
+    "input_shape": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "output_shape": [
+      1,
+      6,
+      8400
+    ],
+    "parity": {
+      "frames_tested": 2,
+      "fully_matched_frames": 2,
+      "reference_detections": 2,
+      "backend_detections": 2,
+      "matched_detections": 2,
+      "min_matched_iou": 0.999999,
+      "max_conf_delta": 6.258487701416016e-07,
+      "coord_max_abs_diff": 0.00079345703125,
+      "score_max_abs_diff": 7.003545761108398e-07,
+      "parity_pass_fp32": true,
+      "detection_parity_pass_iou_0_99": true,
+      "nms": [
+        [
+          [
+            109.52595520019531,
+            80.66856384277344,
+            146.5926055908203,
+            99.28462219238281,
+            0.4189550578594208,
+            1.0
+          ]
+        ],
+        [
+          [
+            267.310791015625,
+            87.41708374023438,
+            627.4296875,
+            458.8530578613281,
+            0.5144334435462952,
+            1.0
+          ]
+        ]
+      ]
+    },
+    "model_only_ms": [
+      7.325900020077825,
+      9.456100000534207,
+      4.984599974704906,
+      3.3739999926183373,
+      3.167199989547953,
+      3.362199990078807,
+      3.1300999980885535,
+      3.45660001039505,
+      3.3113000099547207,
+      3.057599999010563,
+      4.287300020223483,
+      4.1006999963428825,
+      4.192300024442375,
+      6.627299997489899,
+      4.6657000202685595,
+      3.613500011852011,
+      3.709200012963265,
+      3.4293000062461942,
+      3.5257999843452126,
+      3.337200003443286,
+      3.125299990642816,
+      4.036400001496077,
+      4.208800004562363,
+      3.7431000091601163,
+      3.343399992445484,
+      3.4881000174209476,
+      3.09510002261959,
+      3.6162000033073127,
+      4.4510000152513385,
+      4.48480001068674
+    ],
+    "model_only_p50_ms": 3.614850007579662,
+    "model_only_p95_ms": 7.0115300099132565,
+    "benchmark_scope": "single-stream model-only on independent fixture; not RTSP"
+  },
+  "fp16_strongly_typed": {
+    "precision": "FP16 (STRONGLY_TYPED TensorRT 11, IO FP16)",
+    "onnx_sha256": "f120fe33282b9ae5ef3e58d31c2d0634c5072b3ea378d42536bd6300ab6ce3d4",
+    "onnx_bytes": 6088689,
+    "engine_sha256": "af877ee0b6b46b38d9a06c80b179078c311ff591c436d67dd6710b9cd09617a2",
+    "engine_bytes": 42422620,
+    "input_tensor": "images",
+    "input_dtype": "DataType.HALF",
+    "detection_output_tensor": "output0",
+    "detection_output_dtype": "DataType.HALF",
+    "all_output_tensors": {
+      "output0": [
+        1,
+        6,
+        8400
+      ],
+      "onnx::Reshape_733": [
+        1,
+        64,
+        8400
+      ],
+      "onnx::Sigmoid_785": [
+        1,
+        2,
+        8400
+      ],
+      "onnx::Conv_606": [
+        1,
+        64,
+        80,
+        80
+      ],
+      "onnx::Conv_642": [
+        1,
+        128,
+        40,
+        40
+      ],
+      "onnx::Conv_678": [
+        1,
+        256,
+        20,
+        20
+      ]
+    },
+    "input_shape": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "output_shape": [
+      1,
+      6,
+      8400
+    ],
+    "parity": {
+      "frames_tested": 2,
+      "fully_matched_frames": 2,
+      "reference_detections": 2,
+      "backend_detections": 2,
+      "matched_detections": 2,
+      "min_matched_iou": 0.992657,
+      "max_conf_delta": 0.0022063851356506348,
+      "coord_max_abs_diff": 6.1534423828125,
+      "score_max_abs_diff": 0.0036541521549224854,
+      "parity_pass_fp32": false,
+      "detection_parity_pass_iou_0_99": true,
+      "nms": [
+        [
+          [
+            109.59375,
+            80.65625,
+            146.65625,
+            99.34375,
+            0.416748046875,
+            1.0
+          ]
+        ],
+        [
+          [
+            267.5,
+            87.5,
+            627.5,
+            459.0,
+            0.513671875,
+            1.0
+          ]
+        ]
+      ]
+    },
+    "model_only_ms": [
+      6.028300005709752,
+      4.8146000190172344,
+      4.351100011263043,
+      4.060699982801452,
+      4.477999988012016,
+      4.575300001306459,
+      3.717799991136417,
+      4.033899982459843,
+      4.535699990810826,
+      4.297200008295476,
+      3.861700010020286,
+      4.481300013139844,
+      4.24179999390617,
+      4.214899992803112,
+      4.316499980632216,
+      5.103999981656671,
+      4.089099995326251,
+      3.3032000064849854,
+      4.1942999814637005,
+      4.462399985641241,
+      3.541299985954538,
+      5.109899997478351,
+      4.549100005533546,
+      4.743199999211356,
+      4.530900012468919,
+      3.871699998853728,
+      4.664599982788786,
+      4.424299986567348,
+      4.500500013818964,
+      4.4679999991785735
+    ],
+    "model_only_p50_ms": 4.443349986104295,
+    "model_only_p95_ms": 5.107244990358595,
+    "benchmark_scope": "single-stream model-only on independent fixture; not RTSP"
+  }
+}

@@ -1,0 +1,16 @@
+﻿{
+    "url":  "https://pypi.nvidia.com/tensorrt-cu12-libs/",
+    "windows_candidates":  [
+                               "tensorrt_cu12_libs-10.7.0.post1-py2.py3-none-win_amd64.whl",
+                               "tensorrt_cu12_libs-10.7.0-py2.py3-none-win_amd64.whl",
+                               "tensorrt_cu12_libs-10.8.0.43-py2.py3-none-win_amd64.whl",
+                               "tensorrt_cu12_libs-10.9.0.34-py2.py3-none-win_amd64.whl",
+                               "tensorrt_cu12_libs-11.0.0.114-py3-none-win_amd64.whl",
+                               "tensorrt_cu12_libs-11.1.0.106-py3-none-win_amd64.whl",
+                               "tensorrt_cu12_libs-11.2.1.2-py3-none-win_amd64.whl",
+                               "tensorrt_cu12_libs-11.3.0.99-py3-none-win_amd64.whl",
+                               "tensorrt_cu12_libs-11.4.0.106-py3-none-win_amd64.whl",
+                               "tensorrt_cu12_libs-11.5.0.63-py3-none-win_amd64.whl"
+                           ],
+    "curl_exit":  0
+}

@@ -1,0 +1,242 @@
+{
+  "fixture": "Justin Smith / Wikimedia Commons, CC BY-SA 3.0 (original and horizontal flip)",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Flames,_closeup.jpg",
+  "fixture_sha256": "98f18289128c4c427fd76567e305406db90f0b438ad3e15d2247ad867cf96fcc",
+  "inputs_sha256": "55595918da2c863153cba0bef7fba1141cd5347b488b63408ad9a26ed0e5e528",
+  "checkpoint_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+  "onnx_sha256": "7866f0f6ea2c5c91c642f509604737a84df64eab218c8fe800952d95d88c8faf",
+  "openvino_xml_sha256": "b8de997a4538bd547d3393ce12595421398d08163c9cdaf9174cf8f946e5300b",
+  "openvino_bin_sha256": "dda613148fbaa704a9d85a6c22bafe04d0b2aea0d94341f9365e2d1b685ea04f",
+  "shapes": {
+    "input": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "detection": [
+      1,
+      6,
+      8400
+    ]
+  },
+  "class_mapping": {
+    "0": "smoke",
+    "1": "fire"
+  },
+  "reference_provider": "PyTorch CPU FP32",
+  "coordinate_bound": 0.01,
+  "score_bound": 0.001,
+  "nms_iou_match_floor": 0.99,
+  "nms_confidence": 0.35,
+  "nms_suppression_iou": 0.7,
+  "versions": {
+    "torch": "2.5.1+cu121",
+    "ort": "1.20.1",
+    "ov": "2024.6.0-17404-4c0f47d2335-releases/2024/6"
+  },
+  "reference_nms": [
+    [
+      [
+        109.52595520019531,
+        80.6685791015625,
+        146.5926055908203,
+        99.28462219238281,
+        0.41895443201065063,
+        1.0
+      ]
+    ],
+    [
+      [
+        267.310791015625,
+        87.41705322265625,
+        627.4297485351562,
+        458.85296630859375,
+        0.5144338607788086,
+        1.0
+      ]
+    ]
+  ],
+  "ort_cpu": {
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "frames_tested": 2,
+    "fully_matched_frames": 2,
+    "reference_detections": 2,
+    "backend_detections": 2,
+    "matched_detections": 2,
+    "min_matched_iou": 0.999999,
+    "max_conf_delta": 5.364418029785156e-07,
+    "coord_max_abs_diff": 0.00079345703125,
+    "score_max_abs_diff": 9.238719940185547e-07,
+    "parity_pass_fp32": true,
+    "worst_coordinate": {
+      "fixture_index": 0,
+      "axis": 2,
+      "anchor": 8332,
+      "reference": 317.97479248046875,
+      "candidate": 317.9739990234375,
+      "abs_delta": 0.00079345703125
+    },
+    "nms": [
+      [
+        [
+          109.52595520019531,
+          80.66856384277344,
+          146.5926055908203,
+          99.28462219238281,
+          0.4189549386501312,
+          1.0
+        ]
+      ],
+      [
+        [
+          267.310791015625,
+          87.41705322265625,
+          627.4296875,
+          458.85302734375,
+          0.5144333243370056,
+          1.0
+        ]
+      ]
+    ]
+  },
+  "openvino_cpu": {
+    "providers": [
+      "CPU"
+    ],
+    "frames_tested": 2,
+    "fully_matched_frames": 2,
+    "reference_detections": 2,
+    "backend_detections": 2,
+    "matched_detections": 2,
+    "min_matched_iou": 0.999999,
+    "max_conf_delta": 3.5762786865234375e-07,
+    "coord_max_abs_diff": 0.001007080078125,
+    "score_max_abs_diff": 1.087784767150879e-06,
+    "parity_pass_fp32": true,
+    "worst_coordinate": {
+      "fixture_index": 0,
+      "axis": 2,
+      "anchor": 8072,
+      "reference": 489.5381164550781,
+      "candidate": 489.537109375,
+      "abs_delta": 0.001007080078125
+    },
+    "nms": [
+      [
+        [
+          109.52595520019531,
+          80.66857147216797,
+          146.5926055908203,
+          99.28461456298828,
+          0.4189544916152954,
+          1.0
+        ]
+      ],
+      [
+        [
+          267.310791015625,
+          87.41708374023438,
+          627.4297485351562,
+          458.8530578613281,
+          0.5144335031509399,
+          1.0
+        ]
+      ]
+    ]
+  },
+  "ort_available_providers": [
+    "AzureExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "pytorch_cuda_tf32_True": {
+    "provider": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "tf32": true,
+    "frames_tested": 2,
+    "fully_matched_frames": 2,
+    "reference_detections": 2,
+    "backend_detections": 2,
+    "matched_detections": 2,
+    "min_matched_iou": 0.999621,
+    "max_conf_delta": 9.185075759887695e-05,
+    "coord_max_abs_diff": 0.6513671875,
+    "score_max_abs_diff": 0.00025135278701782227,
+    "parity_pass_fp32": false,
+    "worst_coordinate": {
+      "fixture_index": 0,
+      "axis": 2,
+      "anchor": 8113,
+      "reference": 321.24560546875,
+      "candidate": 320.59423828125,
+      "abs_delta": 0.6513671875
+    },
+    "nms": [
+      [
+        [
+          109.53359985351562,
+          80.66670227050781,
+          146.59487915039062,
+          99.28482055664062,
+          0.418954461812973,
+          1.0
+        ]
+      ],
+      [
+        [
+          267.304931640625,
+          87.40440368652344,
+          627.3585205078125,
+          458.8194580078125,
+          0.5143420100212097,
+          1.0
+        ]
+      ]
+    ]
+  },
+  "pytorch_cuda_tf32_False": {
+    "provider": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "tf32": false,
+    "frames_tested": 2,
+    "fully_matched_frames": 2,
+    "reference_detections": 2,
+    "backend_detections": 2,
+    "matched_detections": 2,
+    "min_matched_iou": 0.999999,
+    "max_conf_delta": 7.748603820800781e-07,
+    "coord_max_abs_diff": 0.001068115234375,
+    "score_max_abs_diff": 1.4007091522216797e-06,
+    "parity_pass_fp32": true,
+    "worst_coordinate": {
+      "fixture_index": 1,
+      "axis": 3,
+      "anchor": 8311,
+      "reference": 370.3868103027344,
+      "candidate": 370.3857421875,
+      "abs_delta": 0.001068115234375
+    },
+    "nms": [
+      [
+        [
+          109.52595520019531,
+          80.6685791015625,
+          146.5926055908203,
+          99.28460693359375,
+          0.4189547896385193,
+          1.0
+        ]
+      ],
+      [
+        [
+          267.310791015625,
+          87.41708374023438,
+          627.4297485351562,
+          458.8529968261719,
+          0.5144330859184265,
+          1.0
+        ]
+      ]
+    ]
+  }
+}
