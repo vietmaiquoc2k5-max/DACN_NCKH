@@ -4,7 +4,7 @@
 - Ưu tiên sử dụng `best.pt` đã huấn luyện trong dự án.
 - Không tự ý sử dụng model pretrained COCO (`yolov8n.pt`) để giả lập kết quả phát hiện cháy thật.
 - Kiểm tra chính xác tên lớp (`0: smoke` -> `SMOKE`, `1: fire` -> `FIRE`).
-- Tự động kích hoạt GPU CUDA + FP16 (`half=True`) nếu có GPU NVIDIA, hoặc tối ưu luồng CPU.
+- Tự động kích hoạt GPU CUDA + FP16 nếu có GPU NVIDIA, hoặc tối ưu luồng CPU.
 - Hỗ trợ cơ chế suy luận không chặn (`non_blocking`) giúp luồng đọc video luôn mượt (20-30 FPS)
   ngay cả khi chạy đồng thời nhiều camera.
 """
@@ -30,6 +30,15 @@ from src.temporal_verifier import DetectionBox
 
 if TYPE_CHECKING:
     from src.onnx_cpu_model import OnnxCpuModel
+
+
+def _fp16_options() -> dict[str, object]:
+    """Use the precision key supported by the installed Ultralytics release."""
+    try:
+        from ultralytics.utils import DEFAULT_CFG_DICT
+    except ImportError:
+        return {"half": True}
+    return {"quantize": 16} if "quantize" in DEFAULT_CFG_DICT else {"half": True}
 
 
 class InferenceStatus(str, Enum):
@@ -571,12 +580,13 @@ class SharedFireSmokeDetector:
                     if self.iou_threshold is not None:
                         predict_kwargs["iou"] = self.iou_threshold
                     if self.use_half:
-                        predict_kwargs["half"] = True
+                        predict_kwargs.update(_fp16_options())
                     loaded_model.predict(dummy, **predict_kwargs)
                 except Exception as warmup_error:
                     if self.use_half:
                         retry_kwargs = dict(predict_kwargs)
                         retry_kwargs.pop("half", None)
+                        retry_kwargs.pop("quantize", None)
                         try:
                             loaded_model.predict(dummy, **retry_kwargs)
                         except Exception as retry_error:
@@ -891,7 +901,7 @@ class SharedFireSmokeDetector:
             if iou_threshold is not None:
                 predict_kwargs["iou"] = iou_threshold
             if self.use_half:
-                predict_kwargs["half"] = True
+                predict_kwargs.update(_fp16_options())
             with torch.inference_mode():
                 results = self.model.predict(frame, **predict_kwargs)
             infer_ms = (time.perf_counter() - t0) * 1000.0
@@ -1013,7 +1023,7 @@ class SharedFireSmokeDetector:
             if self.iou_threshold is not None:
                 predict_kwargs["iou"] = self.iou_threshold
             if self.use_half:
-                predict_kwargs["half"] = True
+                predict_kwargs.update(_fp16_options())
             with torch.inference_mode():
                 results = self.model.predict([frames[i] for i in indices], **predict_kwargs)
             per_frame_ms = (time.perf_counter() - t0) * 1000.0 / len(indices)
