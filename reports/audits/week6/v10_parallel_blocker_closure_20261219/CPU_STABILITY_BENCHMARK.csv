@@ -1,0 +1,10 @@
+profile,run_id,backend,ov_share_batch_tensors,ov_threads,ov_streams,repeat,elapsed_sec,total_fps,slowest_stream_fps,p50_ms,p95_ms,queue_depth,dropped_frames,decode_errors,timed_out_streams,infer_stage_ms,pack_stage_ms,nms_stage_ms,sys_cpu_pct,rss_mib,meets_5fps_per_stream
+before_no_share,geometry149-before,openvino_cpu_fp32_b4_throughput_async,False,11,1,1,60.1409,17.426,4.356,223.312,287.573,8,8,0,0,58133.8,1405.1,592.2,94.2,1899.5,False
+before_no_share,geometry149-before,openvino_cpu_fp32_b4_throughput_async,False,11,1,2,60.0568,19.115,4.779,195.16,298.26,8,8,0,0,58273.0,1282.7,492.9,95.2,1900.2,False
+before_no_share,geometry149-before,openvino_cpu_fp32_b4_throughput_async,False,11,1,3,60.0352,19.322,4.831,201.056,254.261,8,8,0,0,58192.9,1362.6,472.8,95.0,1899.5,False
+after_share_v9,geometry149-after,openvino_cpu_fp32_b4_throughput_async,True,11,1,1,60.1996,19.668,4.917,195.9,248.814,8,8,0,0,58074.5,1473.9,642.5,97.5,1971.1,False
+after_share_v9,geometry149-after,openvino_cpu_fp32_b4_throughput_async,True,11,1,2,60.1299,20.023,5.006,186.779,255.382,8,8,0,0,58128.9,1394.4,598.3,97.4,1971.9,True
+after_share_v9,geometry149-after,openvino_cpu_fp32_b4_throughput_async,True,11,1,3,60.1276,21.022,5.255,179.449,260.161,8,8,0,0,58255.0,1326.3,539.0,97.5,1973.1,True
+stability_share_v10,v10-cpu-stability,openvino_cpu_fp32_b4_throughput_async,True,11,1,1,60.0877,27.427,6.857,141.503,178.192,8,8,0,0,57984.1,1476.1,619.7,93.1,1952.1,True
+stability_share_v10,v10-cpu-stability,openvino_cpu_fp32_b4_throughput_async,True,11,1,2,60.0022,27.199,6.8,142.897,166.987,8,8,0,0,57914.9,1474.4,605.5,92.5,1955.4,True
+stability_share_v10,v10-cpu-stability,openvino_cpu_fp32_b4_throughput_async,True,11,1,3,60.0143,27.127,6.782,143.607,169.892,8,8,0,0,57957.7,1444.3,605.1,93.2,1954.4,True
