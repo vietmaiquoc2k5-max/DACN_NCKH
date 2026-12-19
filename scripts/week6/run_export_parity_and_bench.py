@@ -762,6 +762,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--torch-threads", type=int, default=None, help="Optional torch.set_num_threads limit for CPU runtime phase.")
     parser.add_argument("--ov-streams", type=int, default=None, help="Optional OpenVINO CPU NUM_STREAMS setting.")
     parser.add_argument("--ov-threads", type=int, default=None, help="Optional OpenVINO CPU INFERENCE_NUM_THREADS setting.")
+    parser.add_argument("--ov-share-batch-tensors", action="store_true",
+                        help="Share the contiguous B4 input and consume the output synchronously in the replay benchmark.")
     parser.add_argument("--ort-threads", type=int, default=None, help="Optional ORT CPU intra_op_num_threads setting.")
     parser.add_argument("--backends", default="all", help="Comma-separated backends to benchmark (default: all).")
     args = parser.parse_args(argv)
@@ -1195,8 +1197,17 @@ def main(argv: list[str] | None = None) -> int:
                         duration_s=args.duration, repeats=args.repeats, warmup_iters=3, fast_blob=args.fast_letterbox,
                     ))
             if args.include_async_batched:
+                def run_openvino_batch(inp: np.ndarray) -> np.ndarray:
+                    if args.ov_share_batch_tensors:
+                        # The scheduler owns a writable contiguous buffer and completes NMS
+                        # before it makes the next call on this infer request.
+                        result = ov_b4_req.infer({0: inp}, share_inputs=True, share_outputs=True)
+                    else:
+                        result = ov_b4_req.infer({0: inp})
+                    return np.asarray(next(iter(result.values())))
+
                 bench_rows.extend(_bench_batched_async(
-                    lambda inp: np.asarray(next(iter(ov_b4_req.infer({0: inp}).values()))),
+                    run_openvino_batch,
                     backend="openvino_cpu_fp32_b4_throughput_async", precision="FP32",
                     mode="file_end_to_end_async", source_type="LOCAL_AVI_FILE_PLAYBACK",
                     streams=4, videos=bench_paths, imgsz=args.imgsz,
@@ -1215,6 +1226,7 @@ def main(argv: list[str] | None = None) -> int:
             "include_nms": bool(args.include_nms),
             "ov_streams": args.ov_streams,
             "ov_threads": args.ov_threads,
+            "ov_share_batch_tensors": args.ov_share_batch_tensors,
             "ort_threads": args.ort_threads,
             "thread_limits_applied": thread_limits,
             "backends_filter": sorted(selected_backends),
