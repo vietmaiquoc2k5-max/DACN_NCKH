@@ -16,6 +16,12 @@ Tích hợp permit từ Tuần 6, bổ sung dấu vân tay cặp ảnh và nhãn
 
 ## Task 8
 
+[Đợt đối chiếu sau soak](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/tree/dc45de4fe175e600ce25c613f561df0e184d0e76/reports/audits/week6/scientific_technical_closure/) bổ sung bb707205 và dc45de4f vào ma trận theo thứ tự thời gian. Các commit trước giữ HEAD tại lần đọc đầu. Nhóm D-Fire đạt 95/95 CONFIRM tại snapshot mới. Đã loại toàn bộ 40 mục từng chờ tại 67769c2f khỏi hàng đợi. Nhóm hình học 149 chỉ mở sau quyết định riêng, 27 Test vẫn khóa.
+
+[Hàng đợi](HUMAN_REVIEW_QUEUE.csv) có 270 dòng điều phối. Năm bản khóa trên AVI cần xác định nguồn chuẩn, không tự quy đổi thời gian sang MP4. Trong 13 video âm có 8 NORMAL_EOF với 1.197,36 giây kỹ thuật, 4 NEEDS_REVIEW và một lỗi giải mã. Chưa có giây đủ điều kiện. Dùng BLIND_VIDEO_ROUTING.csv cho reviewer sau phê duyệt nguồn. Chỉ điều phối viên xem bất đồng và đối chiếu revision trước khi giao phần thiếu. Không dùng Test để điều chỉnh mô hình.
+
+### Lịch sử trước lần đối chiếu cuối
+
 Các đường dẫn Tuần 6 trong HUMAN_REVIEW_QUEUE.csv đọc tại [2b206a7d](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/tree/2b206a7d8145fe1b71c72969aede12382bc1f75d/reports/audits/week6). Không xem bảng điều phối là phiếu mù vì chứa trạng thái và lớp. Chỉ điều phối viên đối chiếu revision mới nhất trong Studio trước khi cấp phiếu mù riêng. Không phân công lại phần đã có receipt hợp lệ.
 
 - Receipt targeted_evidence_closure_v9_2_20261218/SCIENTIFIC_GATE_RECEIPT.json có 0/5 sự kiện đồng thuận, 0/13 video âm được chấp nhận, 0 giờ hợp lệ. Năm sự kiện thuộc bốn video. Đối chiếu POSITIVE_BLIND_REVIEW_QUEUE.csv và TARGETED_REVIEW_QUEUE.csv trong controlled_remediation_v9_20261218T085833Z. Tạm giữ phân công dương tới khi xác minh A06 và tính độc lập. Âm tính giữ revision đã khóa, xử lý bất đồng qua người phân xử, riêng VN_NEG_48 vẫn bị loại.
