@@ -14,13 +14,14 @@ import torch.nn as nn
 from torch.utils.data import DataLoader
 from torchvision import transforms
 
-if sys.platform == "win32":
+if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from src.training_guard import require_training_permit, split_fingerprint
 from baselines.baseline_b2_mobilenet import (
     MobileNetV3FireClassifier,
     DFireClassificationDataset
@@ -40,6 +41,16 @@ def train_baseline_b2(
     print("🔥 HUẤN LUYỆN BASELINE B2: MOBILENETV3-SMALL TRÊN D-FIRE (MT2) 🔥")
     print("=" * 65)
 
+    from torchvision.models import MobileNet_V3_Small_Weights
+
+    filename = MobileNet_V3_Small_Weights.DEFAULT.url.rsplit("/", 1)[-1]
+    parent = Path(torch.hub.get_dir()) / "checkpoints" / filename
+    fingerprint = split_fingerprint(Path(dfire_dir))
+    require_training_permit(
+        "mobilenetv3_b2", output_model, {"parent": parent},
+        {"epochs": epochs, "batch": batch_size, "lr": lr, "device": device_str, "seed": seed},
+        dataset_fingerprint=fingerprint,
+    )
     torch.manual_seed(seed)
     if torch.cuda.is_available() and device_str.startswith("cuda"):
         torch.cuda.manual_seed_all(seed)
@@ -52,8 +63,8 @@ def train_baseline_b2(
     dfire_path = Path(dfire_dir)
     train_img_dir = dfire_path / "train" / "images"
     train_lbl_dir = dfire_path / "train" / "labels"
-    val_img_dir = dfire_path / "test" / "images"
-    val_lbl_dir = dfire_path / "test" / "labels"
+    val_img_dir = dfire_path / "val" / "images"
+    val_lbl_dir = dfire_path / "val" / "labels"
 
     if not train_img_dir.exists() or not val_img_dir.exists():
         print(f"❌ Không tìm thấy dữ liệu D-Fire tại {dfire_dir}")
@@ -79,7 +90,7 @@ def train_baseline_b2(
     val_dataset = DFireClassificationDataset(val_img_dir, val_lbl_dir, transform=val_transform)
 
     print(f"  • Số lượng ảnh Train: {len(train_dataset):,} ảnh")
-    print(f"  • Số lượng ảnh Validation/Test: {len(val_dataset):,} ảnh")
+    print(f"  • Số lượng ảnh Validation: {len(val_dataset):,} ảnh")
 
     train_loader = DataLoader(
         train_dataset,
@@ -105,7 +116,7 @@ def train_baseline_b2(
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
 
-    best_val_f1 = 0.0
+    best_val_f1 = -1.0
     out_path = Path(output_model)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -183,7 +194,7 @@ def train_baseline_b2(
         if macro_f1 > best_val_f1:
             best_val_f1 = macro_f1
             torch.save({
-                "epoch": epoch,
+                "epoch": epoch, "seed": seed, "dataset_fingerprint": fingerprint,
                 "model_state_dict": model.state_dict(),
                 "best_macro_f1": best_val_f1,
                 "smoke_metrics": {"prec": prec_s, "rec": rec_s, "f1": f1_s},

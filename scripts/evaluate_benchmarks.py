@@ -23,10 +23,14 @@ import numpy as np
 import torch
 import cv2
 
-if sys.platform == "win32":
+if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 from ultralytics import YOLO, RTDETR
+import yaml
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.training_guard import sha256, split_fingerprint
+from scripts.train_benchmarks import verify_dataset_yaml
 
 DOCS_DIR = Path("docs")
 REPORT_PATH = DOCS_DIR / "benchmark_detectors_dfire.md"
@@ -43,10 +47,17 @@ def benchmark_single_model(
 ) -> Dict[str, Any]:
     """Chạy validation đo mAP, Params, FLOPs và Latency cho một mô hình."""
     print(f"\n🔍 Đang đánh giá mô hình: {model_path} trên tập {split.upper()} (Thiết bị: {device.upper()})...")
+    if split != "val":
+        raise PermissionError("Locked Test cannot be used for candidate selection")
     p = Path(model_path)
+    if not p.is_file():
+        raise FileNotFoundError(p)
+    if not verify_dataset_yaml(data_yaml):
+        raise ValueError("Invalid D-Fire train/val configuration")
+    fingerprint = split_fingerprint(Path(yaml.safe_load(Path(data_yaml).read_bytes())["path"]))
     model_name = model_label if model_label else p.stem
 
-    is_rtdetr = "rtdetr" in model_path.lower()
+    is_rtdetr = "rtdetr" in str(model_path).lower()
     model = RTDETR(model_path) if is_rtdetr else YOLO(model_path)
 
     # Đọc số tham số và GFLOPs
@@ -71,33 +82,24 @@ def benchmark_single_model(
 
     # Trích xuất metrics tổng thể và chi tiết từng lớp (smoke: 0, fire: 1)
     res_dict = val_results.results_dict
-    map50 = res_dict.get("metrics/mAP50(B)", 0.0)
-    map50_95 = res_dict.get("metrics/mAP50-95(B)", 0.0)
-    precision = res_dict.get("metrics/precision(B)", 0.0)
-    recall = res_dict.get("metrics/recall(B)", 0.0)
-
-    # Trích xuất per-class metrics chính xác từ val_results.class_result
-    p_smoke, r_smoke, map50_smoke, map50_95_smoke = 0.0, 0.0, 0.0, 0.0
-    p_fire, r_fire, map50_fire, map50_95_fire = 0.0, 0.0, 0.0, 0.0
-
-    try:
-        if hasattr(val_results, "class_result"):
-            p_smoke, r_smoke, map50_smoke, map50_95_smoke = val_results.class_result(0)
-            p_fire, r_fire, map50_fire, map50_95_fire = val_results.class_result(1)
-        elif hasattr(val_results, "box") and hasattr(val_results.box, "class_result"):
-            p_smoke, r_smoke, map50_smoke, map50_95_smoke = val_results.box.class_result(0)
-            p_fire, r_fire, map50_fire, map50_95_fire = val_results.box.class_result(1)
-    except Exception as e:
-        print(f"⚠️ Không trích xuất được per-class chi tiết: {e}")
-
-    # Đo latency suy luận thuần túy (Inference latency ms)
-    speed = val_results.speed
-    infer_ms = speed.get("inference", 0.0)
-    fps = 1000.0 / infer_ms if infer_ms > 0 else 0.0
+    map50 = res_dict["metrics/mAP50(B)"]
+    map50_95 = res_dict["metrics/mAP50-95(B)"]
+    precision = res_dict["metrics/precision(B)"]
+    recall = res_dict["metrics/recall(B)"]
+    if list(val_results.box.ap_class_index) != [0, 1]:
+        raise ValueError("Both smoke and fire must be represented")
+    p_smoke, r_smoke, map50_smoke, map50_95_smoke = val_results.box.class_result(0)
+    p_fire, r_fire, map50_fire, map50_95_fire = val_results.box.class_result(1)
+    infer_ms = val_results.speed["inference"]
+    if not np.isfinite(infer_ms) or infer_ms <= 0:
+        raise ValueError("No reliable latency")
+    fps = 1000.0 / infer_ms
 
     metrics = {
         "model_name": model_name,
-        "weights_path": str(p),
+        "checkpoint_sha256": sha256(p),
+        "dataset_fingerprint": fingerprint,
+        "imgsz": imgsz,
         "weights_mtime": round(p.stat().st_mtime, 2),
         "split": split,
         "params_m": round(params, 2),
@@ -160,7 +162,8 @@ def generate_benchmark_markdown_report(
 
     summary_rows = ""
     for (arch, sp), items in grouped.items():
-        if len(items) >= 2:
+        if ({m["model_name"] for m in items} == {f"{arch}_seed{x}" for x in (42, 123, 456)}
+                and len(items) == 3 and len({m["checkpoint_sha256"] for m in items}) == 3):
             def ms(key):
                 vals = [x[key] * 100.0 for x in items]
                 return f"{np.mean(vals):.2f}% ± {np.std(vals, ddof=1):.2f}%"
@@ -186,60 +189,17 @@ def generate_benchmark_markdown_report(
 {summary_rows}
 """
 
-    content = f"""# Báo Cáo Đối Sánh Thực Nghiệm Các Bộ Phát Hiện & Baseline (MT2)
+    content = f"""# Validation measurements
 
-**Đề tài:** Nghiên cứu ứng dụng computer vision để phát hiện và cảnh báo cháy từ hình ảnh camera giám sát  
-**Giai đoạn:** Tuần 3 – Mốc kiểm tra 1 (Giảng viên hướng dẫn: ThS. Nguyễn Hữu Trung)  
-**Tập dữ liệu chuẩn hóa:** D-Fire Dataset (21.527 ảnh: 17.221 Train / 2.153 Val / 2.153 Test - Chia phân tầng Stratified 50/50)  
-**Kích thước đầu vào:** $640 \\times 640$ pixels  
-**Chỉ tiêu đề cương (MT2):** $\\ge 4$ mô hình phát hiện + 2 Baseline; $mAP@0.5 \\ge 0,75$ trên D-Fire (báo cáo trung bình $\\pm$ độ lệch chuẩn qua 3 seed).  
+Frame detection only. Scientific acceptance requires independent provenance checks.
 
----
-
-## 1. BẢNG TỔNG HỢP ĐỐI SÁNH HIỆU NĂNG CÁC BỘ PHÁT HIỆN TRÊN D-FIRE (ĐO THỰC TẾ)
-
-### 1.1. Kết Quả Chi Tiết Từng Lượt Huấn Luyện (Per-Seed Runs)
-
-| Mô hình (Tập đánh giá) | Params | mAP@0.5 (Chung) | mAP@0.5:0.95 | P / R (Chung) | Khói: P / R (mAP50) | Lửa: P / R (mAP50) | Tốc độ suy luận | Chỉ tiêu MT2 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-{rows}{summary_section}
-> **Ghi chú minh bạch tiến độ:** Bảng trên ghi nhận số liệu **đo thực tế** từ các mô hình đã hoàn tất 50 epochs (trọn bộ 3 seeds `42`, `123`, `456` của `YOLOv8n` và 2 seeds `123`, `456` của `YOLO11n`). Các lượt huấn luyện còn lại (`yolo11n_seed42`, `yolov8s`, `yolo11s`, `rtdetr-l`) đang tiếp tục huấn luyện và sẽ tự động tổng hợp vào bảng trên sau khi hoàn tất.
-
----
-
-## 2. BẢNG ĐỐI SÁNH TOÀN DIỆN VỚI 2 BASELINE (B1 & B2)
-
-Dưới đây là bức tranh toàn cảnh so sánh giữa 3 trường phái công nghệ:
-1. **Baseline B1:** Thị giác máy tính truyền thống (Luật màu HSV/YCbCr + Trừ nền MOG2).
-2. **Baseline B2:** Học sâu phân loại khung hình (MobileNetV3-Small).
-3. **Bộ phát hiện đối tượng (MT2):** YOLOv8, YOLO11, RT-DETR.
-
-| Đặc tính kỹ thuật | Baseline B1 (Luật màu + MOG2) | Baseline B2 (MobileNetV3) | Bộ phát hiện YOLOv8 / YOLO11 |
-| :--- | :---: | :---: | :---: |
-| **Loại hình bài toán** | Heuristic Motion & Color Rule | Image Classification | **Object Detection & Localization** |
-| **Độ chính xác mAP@0.5** | ~0.02 – 0.05 (Do box thô) | N/A (Không có bounding box) | **> 0.76 (Đạt chỉ tiêu MT2 trên Val/Test)** |
-| **Định vị ngọn lửa/khói** | Rất thô (Bounding box đốm màu) | **Không định vị được** | **Chuẩn xác từng vị trí và tỷ lệ** |
-| **Tích hợp ByteTrack** | Báo giả nhiều đốm nhỏ rời rạc | **Không thể tích hợp** | **Cực kỳ mượt mà, gán ID theo dõi** |
-| **Phân tích biến động $k/N$** | Nhiễu động diện tích thất thường | **Không áp dụng được** | **Lọc chính xác đèn xe, bóng nắng** |
-| **Tốc độ suy luận CPU** | ~60 - 80 FPS | ~72.8 FPS (13.7 ms) | ~20 - 40 FPS (ONNX/OpenVINO) |
-| **Tốc độ suy luận GPU** | Không tận dụng GPU | > 200 FPS | **> 80 FPS (GPU FP16)** |
-
----
-
-## 3. PHÂN TÍCH CHUYÊN MÔN KHOA HỌC
-
-1. **Độ ổn định qua 3 hạt giống ngẫu nhiên (3 Random Seeds: 42, 123, 456):**
-   - Kiến trúc `YOLOv8n` thể hiện độ hội tụ cực kỳ ổn định qua cả 3 seed độc lập với độ lệch chuẩn rất thấp ($< 0.5\\%$), vượt chỉ tiêu đề cương ($mAP@0.5 \\ge 0,75$) trên cả hai tập `Val` và `Test`.
-2. **Đánh giá riêng theo từng lớp (Khói vs Lửa):**
-   - Lớp **Khói (Smoke - class 0)** đạt độ chính xác cao ($mAP@0.5 > 82\\%$) nhờ diện tích vùng khói thường lớn và rõ trên nền trời/cảnh rừng.
-   - Lớp **Lửa (Fire - class 1)** đạt $mAP@0.5 \\approx 70 - 71\\%$ do đặc thù nhiều đám cháy nhỏ từ xa có kích thước bounding box rất bé ($< 16 \\times 16$ pixels).
-3. **Vai trò then chốt của Bounding Box trong hệ thống giảm báo giả (MT3):**
-   - Phân tích đối sánh chỉ ra rõ ràng: Baseline B2 tuy đạt tốc độ phân loại nhanh nhưng không cung cấp thông tin không gian để phục vụ thuật toán xác nhận theo thời gian (`temporal_verifier.py`).
-   - Việc chọn các mô hình Object Detection (YOLOv8/11) là hoàn toàn đúng đắn và có luận cứ khoa học vững chắc.
+| Model | Params | AP50 | AP50?95 | Precision / recall | Smoke | Fire | Inference | AP50 threshold |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+{rows}
+{summary_section}
 """
-
-    output_path.write_text(content, encoding="utf-8")
-    print(f"📄 Đã tạo báo cáo khoa học Markdown thành công tại: {output_path}")
+    with output_path.open("x", encoding="utf-8") as stream:
+        stream.write(content)
 
 
 def main():
@@ -260,45 +220,25 @@ def main():
     parser.add_argument("--data", default="data_dfire.yaml", help="File yaml dataset")
     parser.add_argument("--imgsz", type=int, default=640, help="Kích thước ảnh")
     parser.add_argument("--device", default="0" if torch.cuda.is_available() else "cpu", help="Thiết bị ('cpu' hoặc '0')")
-    parser.add_argument("--split", default="both", choices=["val", "test", "both"], help="Tập đánh giá (val, test hoặc both)")
-    parser.add_argument("--report", default="docs/benchmark_detectors_dfire.md", help="Đường dẫn file báo cáo")
-    parser.add_argument("--no-cache", action="store_true", help="Bỏ qua cache và chạy lại toàn bộ")
+    parser.add_argument("--split", default="val", choices=["val"])
+    parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
-
-    cache = {}
-    if CACHE_PATH.exists() and not args.no_cache:
-        try:
-            cache = json.loads(CACHE_PATH.read_text(encoding="utf-8"))
-        except Exception:
-            cache = {}
-
-    splits_to_run = ["val", "test"] if args.split == "both" else [args.split]
-    results = []
-    for m in args.models:
-        p = Path(m)
-        if p.exists():
-            label = p.parent.parent.name if p.name == "best.pt" and p.parent.name == "weights" else p.stem
-            mtime = round(p.stat().st_mtime, 2)
-            for sp in splits_to_run:
-                cache_key = f"{label}::{sp}"
-                if (
-                    not args.no_cache
-                    and cache_key in cache
-                    and cache[cache_key].get("weights_mtime") == mtime
-                ):
-                    print(f"✅ Sử dụng kết quả đã xác thực trong cache cho: {label} [{sp.upper()}]")
-                    results.append(cache[cache_key])
-                else:
-                    res = benchmark_single_model(m, data_yaml=args.data, imgsz=args.imgsz, device=args.device, split=sp, model_label=label)
-                    cache[cache_key] = res
-                    CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
-                    CACHE_PATH.write_text(json.dumps(cache, indent=2, ensure_ascii=False), encoding="utf-8")
-                    results.append(res)
-        else:
-            print(f"⚠️ Không tìm thấy file model: {m}")
-
-    if results:
-        generate_benchmark_markdown_report(results, Path(args.report), split=args.split)
+    raw = args.report.with_suffix(".json")
+    if raw == args.report or raw.exists() or args.report.exists():
+        raise FileExistsError("Two unused report paths are required")
+    results = [
+        benchmark_single_model(
+            model_path=path, data_yaml=args.data, imgsz=args.imgsz,
+            device=args.device, split=args.split, model_label=Path(path).parent.parent.name,
+        )
+        for path in args.models
+    ]
+    if len({row["dataset_fingerprint"] for row in results}) != 1:
+        raise ValueError("Dataset changed during evaluation")
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    with raw.open("x", encoding="utf-8") as stream:
+        json.dump(results, stream, indent=2, allow_nan=False)
+    generate_benchmark_markdown_report(results, args.report, split=args.split)
 
 
 if __name__ == "__main__":

@@ -79,10 +79,10 @@ class FireSmokeClassifierB2:
             self.device = torch.device(device)
 
         self.conf_thresh = conf_thresh
-        self.model = MobileNetV3FireClassifier(num_classes=2, pretrained=True)
+        self.model = MobileNetV3FireClassifier(num_classes=2, pretrained=not model_path)
 
         if model_path and Path(model_path).exists():
-            state = torch.load(model_path, map_location=self.device)
+            state = torch.load(model_path, map_location=self.device, weights_only=True)
             if "model_state_dict" in state:
                 self.model.load_state_dict(state["model_state_dict"])
             else:

@@ -7,7 +7,7 @@ import torch
 from ultralytics import YOLO
 
 # Đảm bảo in tiếng Việt không lỗi bảng mã trên Windows console
-if sys.platform == "win32":
+if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding='utf-8')
 
 def validate_dataset(data_yaml_path):
@@ -123,6 +123,19 @@ def train_model(data_yaml="data.yaml", epochs=50, imgsz=640, batch=16, resume=Fa
     print("="*60)
 
     # 1. Kiểm tra toàn vẹn Dataset
+    from src.training_guard import require_training_permit, split_fingerprint
+
+    config = yaml.safe_load(Path(data_yaml).read_bytes())
+    if config.get("val") != "val/images" or config.get("train") != "train/images" or resume:
+        raise PermissionError("Use the scoped benchmark runner with isolated train/val")
+    if Path("runs/detect/train_fire_smoke_v2").exists():
+        raise FileExistsError("Legacy run already exists")
+    initial = Path("best.pt") if Path("best.pt").exists() else Path("yolov8n.pt")
+    require_training_permit(
+        "legacy_detector", Path("models/fire_smoke_v2.pt"), {"dataset_config": Path(data_yaml), "initial": initial},
+        {"epochs": epochs, "imgsz": imgsz, "batch": batch},
+        dataset_fingerprint=split_fingerprint(Path(config["path"])),
+    )
     valid, cfg = validate_dataset(data_yaml)
     if not valid:
         print("⛔ Dừng tiến trình: Dataset chưa đạt tiêu chuẩn kiểm tra an toàn.")
@@ -164,7 +177,7 @@ def train_model(data_yaml="data.yaml", epochs=50, imgsz=640, batch=16, resume=Fa
             project=project_dir,
             name=run_name,
             resume=resume,
-            exist_ok=True
+            exist_ok=False
         )
 
         trained_best = Path(project_dir) / run_name / "weights" / "best.pt"

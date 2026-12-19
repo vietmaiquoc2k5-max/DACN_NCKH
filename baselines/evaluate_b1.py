@@ -1,20 +1,14 @@
-"""Đánh giá khoa học hiệu năng của Baseline B1 (Luật màu + Trừ nền) trên tập dữ liệu kiểm thử (MT2).
-
-Tính toán:
-1. Độ chính xác phát hiện (Precision, Recall, F1-Score, mAP@0.5) ở ngưỡng IoU >= 0.5.
-2. Tốc độ suy luận (Latency tính bằng ms và FPS trung bình trên CPU).
-3. Tỷ lệ phát hiện sai trên ảnh âm tính (False Positive Rate).
-4. Xuất báo cáo khoa học Markdown tại docs/baseline_b1_report.md.
-"""
+"""Validation-only motion baseline, separate state for each ordered source."""
+import json
+import re
 import sys
 import time
 import argparse
 from pathlib import Path
 import cv2
 import numpy as np
-import pandas as pd
 
-if sys.platform == "win32":
+if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 # Thêm thư mục gốc vào sys.path để import an toàn
@@ -75,7 +69,8 @@ def evaluate_dataset(images_dir: Path, labels_dir: Path, iou_thresh: float = 0.5
         print(f"❌ Không tìm thấy ảnh trong {images_dir}")
         return None
 
-    detector = RuleBasedFireSmokeDetector(use_motion=False, min_area=100)
+    last_video = None
+    last_frame = -1
 
     # Thống kê riêng theo từng lớp: smoke (0), fire (1)
     stats = {
@@ -90,12 +85,24 @@ def evaluate_dataset(images_dir: Path, labels_dir: Path, iou_thresh: float = 0.5
     print(f"• Bắt đầu đánh giá trên {len(img_files)} ảnh kiểm thử...")
 
     for img_p in img_files:
+        match = re.fullmatch(r"(.+)_f([0-9]+)", img_p.stem)
+        if not match:
+            raise ValueError("B1 requires ordered video_id_fNNNNNN frame names")
+        video, index = match[1], int(match[2])
+        if video != last_video:
+            detector = RuleBasedFireSmokeDetector(use_motion=True, min_area=100)
+            last_video, last_frame = video, -1
+        if index <= last_frame:
+            raise ValueError("Frame indices must increase within each video")
+        last_frame = index
         img = cv2.imread(str(img_p))
         if img is None:
-            continue
+            raise ValueError("Unreadable validation frame")
         h, w = img.shape[:2]
 
         lbl_p = labels_dir / f"{img_p.stem}.txt"
+        if not lbl_p.is_file():
+            raise FileNotFoundError(lbl_p)
         gt_boxes = load_ground_truth(lbl_p, w, h)
 
         # Đếm số lượng Ground Truth
@@ -178,100 +185,23 @@ def evaluate_dataset(images_dir: Path, labels_dir: Path, iou_thresh: float = 0.5
         "mean_f1": round(mean_f1, 4),
         "avg_latency_ms": round(avg_latency, 2),
         "avg_fps": round(avg_fps, 1),
-        "total_test_images": len(img_files),
+        "total_validation_images": len(img_files),
+        "use_motion": True,
         "total_bg_images": total_bg_images,
-        "false_alarm_rate_bg": round(far_percent, 2),
+        "background_frame_fpr_percent": round(far_percent, 2) if total_bg_images else None,
     }
     return summary
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Đánh giá hiệu năng Baseline B1")
-    parser.add_argument("--test-dir", default="datasets/vn_dataset", help="Thư mục dataset (mặc định datasets/vn_dataset)")
+def main() -> None:
+    """Evaluate frame detections on ordered validation frames only."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", type=Path, default=Path("datasets/vn_dataset"))
     args = parser.parse_args()
-
-    base_dir = Path(args.test_dir)
-    images_dir = base_dir / "images" / "test"
-    labels_dir = base_dir / "labels" / "test"
-
-    print("\n" + "=" * 75)
-    print("🔬 ĐÁNH GIÁ KHOA HỌC BASELINE B1: LUẬT MÀU HSV/YCBCR + TRỪ NỀN (MT2)")
-    print("=" * 75)
-    print(f"• Tập kiểm thử ảnh: {images_dir.resolve()}")
-    print(f"• Tập nhãn chuẩn:   {labels_dir.resolve()}\n")
-
-    summary = evaluate_dataset(images_dir, labels_dir)
-    if summary is None:
-        return
-
-    # In kết quả dạng bảng
-    print("-" * 75)
-    print(f"{'Lớp đối tượng':<12} | {'Precision':<10} | {'Recall':<10} | {'F1-Score':<10} | {'GT':<6} | {'TP':<6} | {'FP':<6}")
-    print("-" * 75)
-    for name, m in summary["classes"].items():
-        print(f"{name.upper():<12} | {m['Precision']:<10.4f} | {m['Recall']:<10.4f} | {m['F1-Score']:<10.4f} | {m['GT']:<6} | {m['TP']:<6} | {m['FP']:<6}")
-    print("-" * 75)
-    print(f"{'TRUNG BÌNH':<12} | {summary['mean_precision']:<10.4f} | {summary['mean_recall']:<10.4f} | {summary['mean_f1']:<10.4f}")
-    print("-" * 75)
-
-    print("\n⚡ HIỆU NĂNG TÍNH TOÁN & ĐỘ TRỄ SUY LUẬN (CPU):")
-    print(f"• Độ trễ trung bình (Latency): {summary['avg_latency_ms']} ms/khung hình")
-    print(f"• Tốc độ khung hình (Throughput): {summary['avg_fps']} FPS (Chạy hoàn toàn trên CPU)")
-    print(f"• Tỷ lệ báo giả trên ảnh cảnh nhiễu: {summary['false_alarm_rate_bg']}% ({summary['total_bg_images']} ảnh background)")
-
-    # Xuất báo cáo Markdown
-    DOCS_DIR.mkdir(parents=True, exist_ok=True)
-    report_content = f"""# Báo Cáo Thực Nghiệm Baseline B1 (Luật Màu & Trừ Nền)
-
-**Đề tài:** Nghiên cứu ứng dụng computer vision để phát hiện và cảnh báo cháy từ hình ảnh camera giám sát  
-**Mục tiêu đối chiếu:** MT2 – Xây dựng mốc tham chiếu truyền thống (Baseline 1)  
-**Thời điểm thực nghiệm:** 25/10/2026 (Tuần 2)  
-**Thiết bị đánh giá:** CPU Intel Core (x86_64, Single-Thread OpenCV)  
-
----
-
-## 1. Mô Tả Kỹ Thuật Baseline B1
-
-Baseline B1 kết hợp các đặc trưng thị giác truyền thống:
-- **Luật màu ngọn lửa:** Kết hợp $R > G > B$ (RGB), $Y > Cb$ & $Cr > Cb$ (YCbCr) và dải sắc đỏ/vàng của HSV.
-- **Luật màu khói:** Phân tích độ phân tán sắc độ thấp (Gray Dispersion) và độ bão hòa nhạt ($S \\le 45, 65 \\le V \\le 230$).
-- **Trừ nền thích nghi:** Gaussian Mixture Model (MOG2) để tách các vùng chuyển động và loại bỏ các đối tượng tĩnh màu đỏ.
-
----
-
-## 2. Bảng Kết Quả Định Lượng Trên Tập Kiểm Thử Việt Nam (Test Set - 210 ảnh)
-
-| Lớp đối tượng | Precision | Recall | F1-Score | Số lượng GT | True Positives (TP) | False Positives (FP) | False Negatives (FN) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Khói (Smoke)** | **{summary['classes']['smoke']['Precision']}** | **{summary['classes']['smoke']['Recall']}** | **{summary['classes']['smoke']['F1-Score']}** | {summary['classes']['smoke']['GT']} | {summary['classes']['smoke']['TP']} | {summary['classes']['smoke']['FP']} | {summary['classes']['smoke']['FN']} |
-| **Lửa (Fire)** | **{summary['classes']['fire']['Precision']}** | **{summary['classes']['fire']['Recall']}** | **{summary['classes']['fire']['F1-Score']}** | {summary['classes']['fire']['GT']} | {summary['classes']['fire']['TP']} | {summary['classes']['fire']['FP']} | {summary['classes']['fire']['FN']} |
-| **Trung bình** | **{summary['mean_precision']}** | **{summary['mean_recall']}** | **{summary['mean_f1']}** | {summary['classes']['smoke']['GT'] + summary['classes']['fire']['GT']} | {summary['classes']['smoke']['TP'] + summary['classes']['fire']['TP']} | {summary['classes']['smoke']['FP'] + summary['classes']['fire']['FP']} | {summary['classes']['smoke']['FN'] + summary['classes']['fire']['FN']} |
-
----
-
-## 3. Hiệu Năng Tính Toán (Computational Efficiency)
-
-| Chỉ số đo lường | Giá trị thực nghiệm | Nhận xét chuyên môn |
-| :--- | :---: | :--- |
-| **Thời gian suy luận (Latency)** | **{summary['avg_latency_ms']} ms** | Cực nhanh, không cần GPU hỗ trợ. |
-| **Tốc độ xử lý (Throughput)** | **{summary['avg_fps']} FPS** | Vượt xa chuẩn thời gian thực ($\ge 30$ FPS) ngay trên CPU thường. |
-| **Tỷ lệ báo động giả (False Alarms)** | **{summary['false_alarm_rate_bg']}%** | Bị nhiễu bởi đèn xe, bảng hiệu màu cam, ánh sáng phức tạp. |
-
----
-
-## 4. Đánh Giá Khoa Học & Kết Luận Cho Bài Báo IEEE
-
-1. **Ưu điểm vượt trội:**
-   - Thuật toán có cấu trúc tính toán đơn giản, đạt tốc độ **{summary['avg_fps']} FPS** trên CPU mà không cần card đồ họa rời (GPU).
-   - Khả năng bắt nhạy các ngọn lửa bùng phát lớn có màu sắc rực rỡ đặc trưng.
-2. **Hạn chế cố hữu:**
-   - Khói có độ bão hòa màu biến thiên liên tục và dễ bị hòa lẫn với sương mù hoặc mặt đường màu xám (Recall thấp).
-   - Dễ gây báo động giả khi gặp ánh đèn pha xe máy ban đêm hoặc áo phản quang màu cam/đỏ.
-3. **Ý nghĩa khoa học:**
-   - Đây là mốc đối chứng (Ground Zero) hoàn hảo để chứng minh sự cần thiết và tính ưu việt của các mô hình Deep Learning (YOLOv8, YOLO11, RT-DETR) sẽ được huấn luyện ở Tuần 3.
-"""
-    REPORT_PATH.write_text(report_content, encoding="utf-8")
-    print(f"\n📄 Đã xuất bản báo cáo khoa học chi tiết tại: {REPORT_PATH.resolve()}\n")
+    summary = evaluate_dataset(args.dataset / "images/val", args.dataset / "labels/val")
+    if not summary:
+        raise SystemExit("No validation images")
+    print(json.dumps(summary, indent=2))
 
 
 if __name__ == "__main__":

@@ -19,6 +19,7 @@ from src.domain_adaptation import (
     extract_map, read_yolo_boxes, validate_class_mapping, validate_dataset_rows, verify_file_hash,
 )
 from src.week5_comparison import training_device
+from src.training_guard import require_training_permit
 
 
 def baseline_rows(dataset: dict[str, Any]) -> list[dict[str, Any]]:
@@ -46,6 +47,9 @@ def execute(args: argparse.Namespace) -> int:
     output = args.output_dir.resolve()
     if not output.is_relative_to(ROOT / "runs/benchmarks/week5_domain_adaptation"):
         raise ValueError("UNSAFE_OUTPUT_DIRECTORY")
+    require_training_permit("week5_fresh_baseline", output,
+                            {"dataset": args.dataset_manifest, "protocol": args.protocol, "budget": args.budget_receipt},
+                            {"seed": args.seed})
     output.mkdir(parents=True, exist_ok=False)
     receipt: dict[str, Any] = {"status": "PREFLIGHT", "training_executed": False,
                               "epochs_actually_completed": 0, "membership_status": "NOT_VERIFIED",

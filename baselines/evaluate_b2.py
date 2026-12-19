@@ -1,12 +1,5 @@
-"""Đánh giá khoa học hiệu năng của Baseline B2 (MobileNetV3-Small) trên tập kiểm thử (MT2).
-
-Tính toán:
-1. Độ chính xác phân loại cấp độ khung hình (Precision, Recall, F1-Score, Frame Accuracy) cho Smoke và Fire.
-2. Tỷ lệ báo giả trên khung hình bình thường (False Positive Rate).
-3. Tốc độ suy luận (Latency tính bằng ms/frame và FPS trung bình trên CPU).
-4. Đối sánh với Baseline B1 (Luật màu + MOG2).
-5. Xuất báo cáo khoa học Markdown tại docs/baseline_b2_report.md.
-"""
+"""Frame classification on validation examples with a trained B2 checkpoint."""
+import json
 import sys
 import time
 import argparse
@@ -19,7 +12,7 @@ import torch
 from torchvision import transforms
 from PIL import Image
 
-if sys.platform == "win32":
+if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -41,6 +34,10 @@ def evaluate_dataset_b2(
     device_str: str = "cpu"
 ) -> Dict[str, Any]:
     """Chạy đánh giá toàn diện mô hình Baseline B2 trên thư mục ảnh và nhãn."""
+    if not Path(model_path).is_file():
+        raise FileNotFoundError("B2 evaluation requires a trained checkpoint")
+    if images_dir.resolve().parent.name != "val" or labels_dir.resolve().parent != images_dir.resolve().parent:
+        raise PermissionError("Validation only")
     img_files = sorted(
         list(images_dir.glob("*.jpg")) +
         list(images_dir.glob("*.png")) +
@@ -49,7 +46,7 @@ def evaluate_dataset_b2(
 
     if not img_files:
         print(f"❌ Không tìm thấy ảnh trong {images_dir}")
-        return {}
+        raise ValueError("Missing validation images")
 
     if max_images > 0 and len(img_files) > max_images:
         # Lấy đều mẫu để đánh giá nhanh nhưng đại diện
@@ -58,7 +55,7 @@ def evaluate_dataset_b2(
 
     print(f"🔍 Bắt đầu đánh giá Baseline B2 trên {len(img_files):,} ảnh...")
     classifier = FireSmokeClassifierB2(
-        model_path=model_path if Path(model_path).exists() else None,
+        model_path=model_path,
         device=device_str,
         conf_thresh=conf_thresh
     )
@@ -88,18 +85,14 @@ def evaluate_dataset_b2(
         # Ground truth
         gt_smoke = 0
         gt_fire = 0
-        if lbl_p.exists():
-            try:
-                for line in lbl_p.read_text(encoding="utf-8", errors="ignore").splitlines():
-                    parts = line.strip().split()
-                    if parts:
-                        cid = int(parts[0])
-                        if cid == 0:
-                            gt_smoke = 1
-                        elif cid == 1:
-                            gt_fire = 1
-            except Exception:
-                pass
+        for line in lbl_p.read_text(encoding="utf-8").splitlines():
+            parts = line.split()
+            if not parts:
+                continue
+            if len(parts) != 5 or parts[0] not in {"0", "1"}:
+                raise ValueError("Invalid YOLO label")
+            gt_smoke |= int(parts[0] == "0")
+            gt_fire |= int(parts[0] == "1")
 
         is_neg = (gt_smoke == 0 and gt_fire == 0)
         if is_neg:
@@ -108,7 +101,7 @@ def evaluate_dataset_b2(
         # Đọc ảnh OpenCV BGR
         frame = cv2.imread(str(img_p))
         if frame is None:
-            continue
+            raise ValueError("Unreadable validation frame")
 
         res = classifier.predict(frame)
         latencies.append(res["latency_ms"])
@@ -191,101 +184,22 @@ def evaluate_dataset_b2(
     return summary
 
 
-def generate_scientific_report_b2(summary: Dict[str, Any], output_path: Path):
-    """Xuất báo cáo khoa học so sánh Baseline B2 với B1 và chỉ tiêu MT2."""
+def generate_scientific_report_b2(summary: Dict[str, Any], output_path: Path) -> None:
+    """Write only measured values to a previously unused file."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
-
-    sm = summary["smoke"]
-    fi = summary["fire"]
-
-    content = f"""# Báo Cáo Đánh Giá Khoa Học – Baseline B2 (MobileNetV3-Small)
-
-**Đề tài:** Nghiên cứu ứng dụng computer vision để phát hiện và cảnh báo cháy từ hình ảnh camera giám sát  
-**Giai đoạn:** Tuần 3 (Mục tiêu MT2: Bộ phát hiện và các Baseline so sánh)  
-**Mô hình Baseline B2:** MobileNetV3-Small (Phân loại cấp độ khung hình – Frame-level Multi-label Classification)  
-**Tập dữ liệu kiểm thử:** D-Fire Test Set ({summary['total_images']:,} khung hình)  
-**Thiết bị đánh giá:** CPU Intel ({summary['device']})  
-
----
-
-## 1. TỔNG QUAN KIẾN TRÚC VÀ CẤU HÌNH THỰC NGHIỆM
-
-Baseline B2 đại diện cho hướng tiếp cận **Học sâu phân loại ảnh nhẹ (Lightweight Deep Classification)** nhằm trả lời câu hỏi nghiên cứu:  
-> *"Liệu một mạng phân loại khung hình siêu nhẹ có thể thay thế bộ phát hiện đối tượng (Object Detector) để phát hiện cháy hiệu quả và giảm thiểu tài nguyên tính toán hay không?"*
-
-- **Kiến trúc Backbone:** MobileNetV3-Small (Pretrained ImageNet)
-- **Kích thước đầu vào:** $224 \\times 224 \\times 3$ (Chuẩn hóa ImageNet)
-- **Classifier Head:** `Linear(1024, 256) -> Hardswish -> Dropout(0.2) -> Linear(256, 2)`
-- **Hàm kích hoạt đầu ra:** Sigmoid độc lập cho 2 lớp (Smoke, Fire)
-- **Tổng số tham số (Parameters):** {summary['total_params']:,} (~{summary['total_params']/1e6:.2f}M)
-- **Dung lượng tệp trọng số:** ~9.8 MB
-
----
-
-## 2. KẾT QUẢ ĐO ĐẠC HIỆU NĂNG PHÂN LOẠI (FRAME-LEVEL CLASSIFICATION)
-
-### Bảng 1: Kết quả phân loại chi tiết theo lớp trên D-Fire Test
-
-| Lớp đối tượng | TP (Đúng) | FP (Báo sai) | FN (Bỏ sót) | Precision | Recall | F1-Score | Accuracy |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Khói (Smoke)** | {sm['tp']} | {sm['fp']} | {sm['fn']} | **{sm['precision']*100:.2f}%** | **{sm['recall']*100:.2f}%** | **{sm['f1']*100:.2f}%** | {sm['accuracy']*100:.2f}% |
-| **Lửa (Fire)** | {fi['tp']} | {fi['fp']} | {fi['fn']} | **{fi['precision']*100:.2f}%** | **{fi['recall']*100:.2f}%** | **{fi['f1']*100:.2f}%** | {fi['accuracy']*100:.2f}% |
-| **Trung bình Macro** | — | — | — | **{summary['macro_precision']*100:.2f}%** | **{summary['macro_recall']*100:.2f}%** | **{summary['macro_f1']*100:.2f}%** | — |
-
----
-
-## 3. TỐC ĐỘ SUY LUẬN & TỶ LỆ BÁO ĐỘNG GIẢ (FALSE ALARM RATE)
-
-### Bảng 2: Hiệu năng tính toán và khả năng kháng nhiễu
-
-| Chỉ số đo đạc | Giá trị đo được | Ý nghĩa trong hệ thống thực tế |
-| :--- | :---: | :--- |
-| **Độ trễ TB (Latency)** | **{summary['avg_latency_ms']:.2f} ms** | Thời gian xử lý 1 khung hình trên CPU |
-| **Độ trễ P95 (95th Percentile)** | **{summary['p95_latency_ms']:.2f} ms** | Đảm bảo không bị giật lag khung hình |
-| **Tốc độ xử lý (Throughput)** | **{summary['fps']:.1f} FPS** | Đạt chỉ tiêu $\\ge 5$ FPS trên CPU của MT5 |
-| **Số ảnh âm tính kiểm thử** | {summary['neg_frames_total']:,} ảnh | Ảnh không có khói lẫn lửa |
-| **Số ảnh âm tính bị báo giả** | {summary['neg_frames_false_alarm']:,} ảnh | Nhầm lẫn nguồn sáng / sương mù / vật thể đỏ |
-| **Tỷ lệ báo giả khung hình (FPR)** | **{summary['fpr_neg']:.2f}%** | Tỷ lệ nhầm lẫn cấp khung hình đơn lẻ |
-
----
-
-## 4. ĐỐI SÁNH KHOA HỌC: BASELINE B1 vs. BASELINE B2
-
-### Bảng 3: So sánh giữa B1 (Phương pháp truyền thống) và B2 (Học sâu phân loại)
-
-| Tiêu chí đánh giá | Baseline B1 (Luật màu + Trừ nền MOG2) | Baseline B2 (MobileNetV3-Small) | Nhận xét chuyên môn |
-| :--- | :---: | :---: | :--- |
-| **Cách tiếp cận** | Heuristic thị giác máy tính truyền thống | Học sâu (Deep Learning Classification) | B2 học biểu diễn đặc trưng ngữ nghĩa tự động |
-| **Định vị Bounding Box** | Có (Nhờ Connected Components / Contour) | **Không** (Chỉ xuất nhãn toàn khung hình) | B2 không khoanh vùng được ngọn lửa/cột khói |
-| **Khả năng theo dõi Temporal** | Có thể gán box vào ByteTrack | **Không thể tích hợp ByteTrack** | B2 không có tọa độ $x, y, w, h$ để liên kết qua thời gian |
-| **Kháng nhiễu ánh sáng tĩnh** | Rất kém (Dễ nhầm bóng đèn, tường đỏ) | **Tốt hơn rõ rệt** (Học được bối cảnh xung quanh) | B2 giảm được phần lớn báo giả do màu sắc đơn thuần |
-| **Tốc độ trên CPU** | ~60 - 80 FPS | ~{summary['fps']:.1f} FPS | B1 nhanh hơn vì chỉ có phép biến đổi màu & MOG2 |
-| **Số lượng tham số** | 0 tham số | ~{summary['total_params']/1e6:.2f}M tham số | B2 yêu cầu bộ nhớ trọng số ~9.8 MB |
-
----
-
-## 5. KẾT LUẬN & ĐÓNG GÓP CHO ĐỀ TÀI NCKH
-
-1. **Ý nghĩa của Baseline B2 trong nghiên cứu:**
-   - Baseline B2 chứng minh rằng các mô hình học sâu có độ chính xác và khả năng tổng quát hóa vượt trội so với các luật màu heuristic (B1).
-   - Tuy nhiên, điểm hạn chế cốt tử của B2 là **thiếu khả năng khoanh vùng không gian (Bounding Box Spatial Localization)**. Do không có Bounding Box, B2 không thể phối hợp với thuật toán theo dõi ByteTrack và các bộ lọc biến động đặc trưng diện tích/chu vi theo thời gian (Trọng tâm của MT3).
-2. **Cơ sở khoa học chọn mô hình phát hiện đối tượng (Object Detection):**
-   - Kết quả này củng cố tính tất yếu của việc sử dụng các mô hình phát hiện đối tượng hiện đại (**YOLOv8**, **YOLO11**, **RT-DETR**) trong đề tài: Vừa giữ được độ chính xác cao của học sâu, vừa cung cấp Bounding Box chính xác phục vụ xác nhận theo thời gian (`temporal_verifier.py`).
-"""
-
-    output_path.write_text(content, encoding="utf-8")
-    print(f"📄 Đã tạo báo cáo khoa học Baseline B2 thành công tại: {output_path}")
+    with output_path.open("x", encoding="utf-8") as stream:
+        json.dump(summary, stream, indent=2, allow_nan=False)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Đánh giá Baseline B2 MobileNetV3 trên D-Fire Test")
-    parser.add_argument("--images", default="datasets/dfire/test/images", help="Thư mục ảnh test")
-    parser.add_argument("--labels", default="datasets/dfire/test/labels", help="Thư mục nhãn test")
+    parser = argparse.ArgumentParser(description="Đánh giá Baseline B2 MobileNetV3 trên D-Fire Validation")
+    parser.add_argument("--images", default="datasets/dfire/val/images", help="Thư mục ảnh test")
+    parser.add_argument("--labels", default="datasets/dfire/val/labels", help="Thư mục nhãn test")
     parser.add_argument("--model", default="models/mobilenetv3_b2.pt", help="File trọng số .pt")
     parser.add_argument("--conf", type=float, default=0.5, help="Ngưỡng xác suất phân loại")
-    parser.add_argument("--max-images", type=int, default=500, help="Số ảnh kiểm thử tối đa (0 = toàn bộ)")
+    parser.add_argument("--max-images", type=int, default=0, help="Số ảnh kiểm thử tối đa (0 = toàn bộ)")
     parser.add_argument("--device", default="cpu", help="Thiết bị ('cpu' hoặc 'cuda:0')")
-    parser.add_argument("--report", default="docs/baseline_b2_report.md", help="Đường dẫn file báo cáo")
+    parser.add_argument("--report", required=True, help="Đường dẫn file báo cáo")
     args = parser.parse_args()
 
     summary = evaluate_dataset_b2(

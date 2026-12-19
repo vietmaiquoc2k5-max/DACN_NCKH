@@ -1,0 +1,7 @@
+﻿................................................ [ 46%]
+......s.ss.............................................. [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_domain_adaptation.py:289: Thiếu dữ liệu dfire hoặc vn_dataset để chạy test
+SKIPPED [1] tests\test_domain_adaptation.py:278: Thư mục datasets/dfire không tồn tại trên môi trường
+SKIPPED [1] tests\test_domain_adaptation.py:266: Thư mục datasets/dfire không tồn tại trên môi trường
+101 passed, 3 skipped, 40 subtests passed in 17.51s

@@ -21,10 +21,22 @@ from typing import List, Dict, Any
 import yaml
 import torch
 
-if sys.platform == "win32":
+if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 from ultralytics import YOLO, RTDETR
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.training_guard import require_training_permit, split_fingerprint
+
+
+def require_benchmark_permit(model, weights, data, epochs, imgsz, batch, seed, device, output):
+    if not verify_dataset_yaml(data) or model not in SUPPORTED_MODELS:
+        raise ValueError("Unknown detector or incompatible dataset")
+    root = Path(yaml.safe_load(Path(data).read_bytes())["path"]).resolve()
+    require_training_permit("mt2_benchmark", output,
+                            {"dataset_config": Path(data), "initial_weights": Path(weights)},
+                            {"model": model, "epochs": epochs, "imgsz": imgsz, "batch": batch,
+                             "seed": seed, "device": device}, dataset_fingerprint=split_fingerprint(root))
 
 # Danh mục các mô hình được khảo sát theo đề cương
 SUPPORTED_MODELS = {
@@ -46,6 +58,14 @@ def verify_dataset_yaml(data_yaml_path: str) -> bool:
         return False
     with open(p, "r", encoding="utf-8") as f:
         data = yaml.safe_load(f)
+    if not isinstance(data, dict) or not data.get("path"):
+        return False
+    if data.get("train") != "train/images" or data.get("val") != "val/images":
+        return False
+    if data.get("names") not in ({0: "smoke", 1: "fire"}, ["smoke", "fire"]):
+        return False
+    if any(key in data for key in ("download", "validation", "val_split")):
+        return False
     print(f"✅ Data YAML hợp lệ: {p.resolve()}")
     print(f"  • Classes: {data.get('names')}")
     return True
@@ -66,6 +86,8 @@ def train_single_run(
     """Thực thi một phiên huấn luyện với seed cụ thể."""
     run_name = f"{model_key}_seed{seed}"
     run_save_dir = project_dir / run_name
+    if not dry_run:
+        require_benchmark_permit(model_key, weights_path, data_yaml, epochs, imgsz, batch_size, seed, device, run_save_dir)
 
     print("\n" + "=" * 65)
     print(f"🚀 HUẤN LUYỆN: {model_key.upper()} | SEED: {seed} | EPOCHS: {epochs}")
@@ -73,7 +95,7 @@ def train_single_run(
     print("=" * 65)
 
     if dry_run:
-        print("💡 [DRY-RUN]: Kiểm tra tải mô hình thành công, bỏ qua quá trình fit.")
+        print("DRY RUN: configuration only, model and data not loaded")
         return {
             "model": model_key,
             "seed": seed,
@@ -88,13 +110,7 @@ def train_single_run(
     else:
         model = YOLO(weights_path)
 
-    # Tự động điều chỉnh batch size an toàn nếu chạy trên GPU 4GB
-    effective_batch = batch_size
-    if device != "cpu" and torch.cuda.is_available():
-        vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
-        if vram_gb <= 4.5 and effective_batch > 8:
-            print(f"⚠️ Phát hiện GPU {vram_gb:.1f} GB VRAM (RTX 3050). Tự động điều chỉnh batch={8} để tránh CUDA Out-of-Memory.")
-            effective_batch = 8
+    effective_batch = batch_size  # Keep the operator-approved batch size.
 
     t0 = time.time()
     results = model.train(
@@ -107,7 +123,7 @@ def train_single_run(
         workers=2 if sys.platform != "win32" else 0,
         project=str(project_dir),
         name=run_name,
-        exist_ok=True,
+        exist_ok=False,
         save=True,
         save_period=10,
         plots=True,
@@ -156,7 +172,8 @@ def run_benchmarks(
     batch_size: int = 16,
     seeds: List[int] = None,
     device: str = "auto",
-    dry_run: bool = False
+    dry_run: bool = False,
+    project_dir: Path | None = None,
 ):
     """Quản lý toàn bộ tiến trình huấn luyện các mô hình MT2."""
     if seeds is None:
@@ -164,6 +181,13 @@ def run_benchmarks(
 
     if device == "auto":
         device = "0" if torch.cuda.is_available() else "cpu"
+
+    if not dry_run:
+        if project_dir is None or project_dir.exists() or len(models_to_train) != 1 or len(seeds) != 1:
+            raise PermissionError("Training requires one permitted model and seed in a new project directory")
+        model, seed = models_to_train[0], seeds[0]
+        require_benchmark_permit(model, SUPPORTED_MODELS[model]["weights"], data_yaml, epochs, imgsz,
+                                 batch_size, seed, device, project_dir / f"{model}_seed{seed}")
 
     print("=" * 70)
     print("🔥 PIPELINE HUẤN LUYỆN ĐỐI SÁNH CÁC MÔ HÌNH PHÁT HIỆN (MT2) 🔥")
@@ -177,8 +201,15 @@ def run_benchmarks(
     if not verify_dataset_yaml(data_yaml):
         return False
 
-    project_dir = Path("runs/benchmarks")
-    project_dir.mkdir(parents=True, exist_ok=True)
+    if dry_run:
+        project_dir = Path("runs/benchmarks")
+        if set(models_to_train) - SUPPORTED_MODELS.keys():
+            return False
+    else:
+        if len(models_to_train) != len(set(models_to_train)) or len(seeds) != len(set(seeds)):
+            raise ValueError("An isolated benchmark project requires unique models and seeds")
+        project_dir = project_dir.resolve()
+        project_dir.mkdir(parents=True, exist_ok=False)
 
     all_results = []
 
@@ -204,6 +235,8 @@ def run_benchmarks(
             all_results.append(res)
 
     # Lưu tóm tắt JSON
+    if dry_run:
+        return True
     summary_path = project_dir / "benchmark_train_summary.json"
     with open(summary_path, "w", encoding="utf-8") as f:
         json.dump(all_results, f, ensure_ascii=False, indent=2)
@@ -229,11 +262,12 @@ def main():
     parser.add_argument("--batch", type=int, default=16, help="Kích thước batch")
     parser.add_argument("--seeds", nargs="+", type=int, default=[42, 123, 456], help="Danh sách random seeds")
     parser.add_argument("--device", default="auto", help="Thiết bị ('auto', 'cpu', '0')")
+    parser.add_argument("--project-dir", type=Path, help="New, unused output directory for this run")
     parser.add_argument("--dry-run", action="store_true", help="Chạy kiểm tra tải và cấu trúc không huấn luyện thực sự")
     args = parser.parse_args()
 
     models = list(SUPPORTED_MODELS.keys()) if "all" in args.models else args.models
-    run_benchmarks(
+    success = run_benchmarks(
         models_to_train=models,
         data_yaml=args.data,
         epochs=args.epochs,
@@ -241,9 +275,11 @@ def main():
         batch_size=args.batch,
         seeds=args.seeds,
         device=args.device,
-        dry_run=args.dry_run
+        dry_run=args.dry_run,
+        project_dir=args.project_dir,
     )
+    return 0 if success else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
