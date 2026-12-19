@@ -1,0 +1,3 @@
+path,revision,box_index,class_id,side,overrun_after_9dp_serialization_px,saved_bbox_original_bounds_pass,verdict
+datasets/dfire/train/images/WEB04188.jpg,1,2,1,bottom,2.195e-07,True,SERIALIZATION_REJECTS_IN_BOUNDS_DRAFT
+datasets/dfire/train/images/WEB05110.jpg,1,6,0,top,1.8e-07,True,SERIALIZATION_REJECTS_IN_BOUNDS_DRAFT

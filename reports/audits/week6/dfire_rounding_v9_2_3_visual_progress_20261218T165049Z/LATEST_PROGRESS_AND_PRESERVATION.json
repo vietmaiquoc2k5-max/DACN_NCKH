@@ -1,0 +1,144 @@
+{
+  "baseline": "bf37a1760548a6f37d7bf05053578c3ab10fb2b6",
+  "batch_id": "47fb1115-18cd-4a01-8408-83ec147fd15e",
+  "batch_records_reverified": 53,
+  "latest_batch_heads_confirmed": 53,
+  "latest_states": {
+    "CONFIRM": 55,
+    "UNCERTAIN": 3,
+    "DRAFT": 32,
+    "PENDING": 5
+  },
+  "visual_remaining": 40,
+  "new_post_batch_revisions_outside_batch_cases": [
+    {
+      "path": "datasets/dfire/train/images/AoF04851.jpg",
+      "revision": 3,
+      "decision": "UNCERTAIN",
+      "created_at": "2026-12-18T16:46:03.628281+00:00"
+    },
+    {
+      "path": "datasets/dfire/train/images/AoF04865.jpg",
+      "revision": 2,
+      "decision": "UNCERTAIN",
+      "created_at": "2026-12-18T16:46:44.472127+00:00"
+    },
+    {
+      "path": "datasets/dfire/train/images/AoF05874.jpg",
+      "revision": 3,
+      "decision": "UNCERTAIN",
+      "created_at": "2026-12-18T16:48:00.360966+00:00"
+    }
+  ],
+  "blocked": 0,
+  "remaining_classifications": {
+    "HUMAN_VISUAL_REVIEW_REQUIRED": 40
+  },
+  "remaining_geometry_form_check": {
+    "VALID_FOR_FORM": 38,
+    "NEEDS_GEOMETRY_CHECK": 2
+  },
+  "remaining_canvas_sources": {
+    "LATEST_SAVED_REVISION": 35,
+    "V9_1_PROPOSAL": 5
+  },
+  "original_class_totals": {
+    "smoke": 46,
+    "fire": 110,
+    "total": 156,
+    "violating_smoke": 20,
+    "violating_fire": 22
+  },
+  "editable_default_class_totals": {
+    "smoke": 46,
+    "fire": 110,
+    "total": 156,
+    "violating_smoke": 0,
+    "violating_fire": 0
+  },
+  "total_revisions": 141,
+  "preserved_v923_baseline_revisions": 85,
+  "source_sha256": "58d323f4592e7a30b117399701509111d5710bd149b204797db218437adbafea",
+  "snapshot_sha256": "f7de9449a62db13a01354d79b5edc882035d5083ad29fafc56218ce6ad877f6f",
+  "read_only_method": "SQLite mode=ro with immutable=1, no sidecars, backup logical read-back matches live snapshot",
+  "captures_unsaved_canvas": false,
+  "active_visual_queue": {
+    "images": 37,
+    "state": {
+      "DRAFT": 32,
+      "PENDING": 5
+    },
+    "form_geometry": {
+      "VALID_FOR_FORM": 35,
+      "NEEDS_GEOMETRY_CHECK": 2
+    },
+    "source_bbox": {
+      "smoke": 43,
+      "fire": 103,
+      "total": 146,
+      "violating_smoke": 19,
+      "violating_fire": 20
+    },
+    "initial_editable_bbox": {
+      "smoke": 43,
+      "fire": 103,
+      "total": 146,
+      "violating_smoke": 0,
+      "violating_fire": 0
+    }
+  },
+  "uncertain_reviews": {
+    "images": 3,
+    "state": {
+      "UNCERTAIN": 3
+    },
+    "form_geometry": {
+      "VALID_FOR_FORM": 3
+    },
+    "source_bbox": {
+      "smoke": 3,
+      "fire": 7,
+      "total": 10,
+      "violating_smoke": 1,
+      "violating_fire": 2
+    },
+    "initial_editable_bbox": {
+      "smoke": 3,
+      "fire": 7,
+      "total": 10,
+      "violating_smoke": 0,
+      "violating_fire": 0
+    }
+  },
+  "meaning_of_0_smoke_1_fire": "Hardcoded class-ID legend; neither all-box nor out-of-bounds count",
+  "meaning_of_visible_box_count": "Number of current editable boxes; dashed source overlay excluded",
+  "passive_browser_evidence": {
+    "case": "datasets/dfire/train/images/WEB04008.jpg",
+    "visible_editable_count": 8,
+    "literal_legend": "0 Khói / 1 Lửa",
+    "inspection": "Existing Studio tab, read-only accessibility inspection; no reviewer action"
+  },
+  "serialize_edge_cases": [
+    {
+      "path": "datasets/dfire/train/images/WEB04188.jpg",
+      "revision": 1,
+      "box_index": 2,
+      "class_id": 1,
+      "side": "bottom",
+      "overrun_after_9dp_serialization_px": 2.195e-07,
+      "saved_bbox_original_bounds_pass": true,
+      "verdict": "SERIALIZATION_REJECTS_IN_BOUNDS_DRAFT"
+    },
+    {
+      "path": "datasets/dfire/train/images/WEB05110.jpg",
+      "revision": 1,
+      "box_index": 6,
+      "class_id": 0,
+      "side": "top",
+      "overrun_after_9dp_serialization_px": 1.8e-07,
+      "saved_bbox_original_bounds_pass": true,
+      "verdict": "SERIALIZATION_REJECTS_IN_BOUNDS_DRAFT"
+    }
+  ],
+  "remaining_including_uncertain": 40
+}

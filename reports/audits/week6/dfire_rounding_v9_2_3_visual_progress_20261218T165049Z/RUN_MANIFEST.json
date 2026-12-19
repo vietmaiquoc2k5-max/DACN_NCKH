@@ -1,0 +1,33 @@
+{
+  "baseline": "bf37a1760548a6f37d7bf05053578c3ab10fb2b6",
+  "batch_id": "47fb1115-18cd-4a01-8408-83ec147fd15e",
+  "verified_utc": "2026-12-19T00:40:54.038483+00:00",
+  "scope": "Read-only V9.2.3 visual progress, source labels, saved drafts and publication evidence for the existing 53-decision batch.",
+  "scope_limitations": "Canvas overlays reconstructed from current committed code and saved data; one passive browser observation; unsaved edits not captured.",
+  "artifacts": [
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_3_visual_progress_20261218T165049Z/LATEST_PROGRESS_AND_PRESERVATION.json",
+      "working_sha256": "8731f951bef1e0d481534b2ebd4757c021c7d165243cda5d2470e876caca7bc5",
+      "expected_git_blob_sha256": "8731f951bef1e0d481534b2ebd4757c021c7d165243cda5d2470e876caca7bc5",
+      "expected_git_blob_oid": "071e07462de0aa4e5449164d2002929d9404b384"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_3_visual_progress_20261218T165049Z/SERIALIZATION_EDGE_CASES.csv",
+      "working_sha256": "24f5f51429f2baf75dec94f234b77f7d419a91414e53c793f7367724e858e00c",
+      "expected_git_blob_sha256": "24f5f51429f2baf75dec94f234b77f7d419a91414e53c793f7367724e858e00c",
+      "expected_git_blob_oid": "36f7fbaec8f250799acdb206489fab27f83f7984"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_3_visual_progress_20261218T165049Z/VISUAL_PROGRESS_AUDIT.md",
+      "working_sha256": "2a23090519e508f49569553092bd002ddbceed9861376fec411d9809eed6f003",
+      "expected_git_blob_sha256": "2a23090519e508f49569553092bd002ddbceed9861376fec411d9809eed6f003",
+      "expected_git_blob_oid": "c26eb0ddbd33e3023ab10fc4bca5ba1675fee716"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_3_visual_progress_20261218T165049Z/VISUAL_QUEUE_BBOX_AUDIT.csv",
+      "working_sha256": "88f01b87f0b4f3ee5c4c41fa88e97949bbf1008908da5fbbd520a5b03120bad5",
+      "expected_git_blob_sha256": "88f01b87f0b4f3ee5c4c41fa88e97949bbf1008908da5fbbd520a5b03120bad5",
+      "expected_git_blob_oid": "f8ee008e026fb6bc1af552db4d530c25ee00e74d"
+    }
+  ]
+}

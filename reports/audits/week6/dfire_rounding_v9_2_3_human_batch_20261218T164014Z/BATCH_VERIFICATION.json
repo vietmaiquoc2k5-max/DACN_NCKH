@@ -1,0 +1,23 @@
+{
+  "baseline_git_sha": "bf37a1760548a6f37d7bf05053578c3ab10fb2b6",
+  "reviewer_role": "annotator_02",
+  "batch_id": "47fb1115-18cd-4a01-8408-83ec147fd15e",
+  "created_at": "2026-12-18T16:40:14.885223+00:00",
+  "scope": "TECHNICAL_COORDINATES_ONLY",
+  "batch_size": 53,
+  "source_and_proposal_hash_matches": 53,
+  "revision_head_matches": 53,
+  "prior_batch_states": {
+    "DRAFT": 45,
+    "PENDING": 8
+  },
+  "counts_after_batch": {
+    "CONFIRM": 55,
+    "DRAFT": 35,
+    "PENDING": 5
+  },
+  "remaining_visual": 40,
+  "blocked": 0,
+  "scope_of_agent_ui_action": "Opened batch preview only; did not toggle attestation or invoke submission.",
+  "scientific_gate": "Referenced historical BLOCKED; no Ground Truth Gate run"
+}

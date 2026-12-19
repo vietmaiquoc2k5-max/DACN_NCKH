@@ -1,0 +1,10 @@
+{
+  "read_mode": "SQLite mode=ro, immutable snapshot; no sidecars",
+  "source_preflight_sha256": "246c8a27fef1e6fb304d11f10f09db4dbbc0c31e861580233b8d9a86d7abebb3",
+  "snapshot_original_backup_sha256": "63ac9b1c368f20e0b5538bc766cee462b9fec7013310fffca9d6c781ed8968dc",
+  "source_post_batch_sha256": "9a385dfe23d1580815cc8568d0340747d7af452af9d09cd3b7f69e6866a9cc38",
+  "preexisting_rows_preserved_verbatim": 85,
+  "observed_new_rows": 53,
+  "source_rows": 138,
+  "integrity_check": "ok"
+}

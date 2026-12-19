@@ -1,0 +1,38 @@
+{
+  "baseline": "bf37a1760548a6f37d7bf05053578c3ab10fb2b6",
+  "batch_id": "47fb1115-18cd-4a01-8408-83ec147fd15e",
+  "created_at": "2026-12-18T16:40:14.885223+00:00",
+  "verified_utc": "2026-12-18T16:44:13.003390+00:00",
+  "artifacts": [
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_3_human_batch_20261218T164014Z/BATCH_READBACK_RECEIPTS.csv",
+      "working_sha256": "733980e71fe19129ac13d53a46c494acd1c934768c96c5ea66f3ef7060dbc5f1",
+      "expected_git_blob_sha256": "733980e71fe19129ac13d53a46c494acd1c934768c96c5ea66f3ef7060dbc5f1",
+      "expected_git_blob_oid": "a5410f0e1a2678d99360e719da2e5258ddd4f493"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_3_human_batch_20261218T164014Z/BATCH_VERIFICATION.json",
+      "working_sha256": "79f4df452ee7d8a60750268c0cb3003604b1d1652fba314ce594f2e459cf6d36",
+      "expected_git_blob_sha256": "79f4df452ee7d8a60750268c0cb3003604b1d1652fba314ce594f2e459cf6d36",
+      "expected_git_blob_oid": "b62e61489452d9acf0b8ad9e375eaec31c182acc"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_3_human_batch_20261218T164014Z/HUMAN_BATCH_REPORT.md",
+      "working_sha256": "b4bf32fc72b094f1ec17185b7e324f96488052c7f249764fcb05617c36c0e508",
+      "expected_git_blob_sha256": "b4bf32fc72b094f1ec17185b7e324f96488052c7f249764fcb05617c36c0e508",
+      "expected_git_blob_oid": "41895cb4c6c69ccc55828eb66451be1525e0a1ae"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_3_human_batch_20261218T164014Z/REMAINING_VISUAL_QUEUE.csv",
+      "working_sha256": "919403472945f64643c8c278a55b7c4fa89bc57197bad665070a93814e4285cf",
+      "expected_git_blob_sha256": "919403472945f64643c8c278a55b7c4fa89bc57197bad665070a93814e4285cf",
+      "expected_git_blob_oid": "a9954977706d379f228db7608843bfe7ede1e3a4"
+    },
+    {
+      "path": "reports/audits/week6/dfire_rounding_v9_2_3_human_batch_20261218T164014Z/REVIEW_PRESERVATION_RECEIPT.json",
+      "working_sha256": "bf835a36224ffe561bfcfb53a1e443667bd55d6ea317033d6ac84be2bf8e7d44",
+      "expected_git_blob_sha256": "bf835a36224ffe561bfcfb53a1e443667bd55d6ea317033d6ac84be2bf8e7d44",
+      "expected_git_blob_oid": "30306d3d28bff0045a924957a6b14fb34513ce6f"
+    }
+  ]
+}
