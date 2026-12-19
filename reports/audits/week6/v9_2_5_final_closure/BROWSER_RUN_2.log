@@ -1,0 +1,23 @@
+..F..                                                                    [100%]
+================================== FAILURES ===================================
+_____ TestDFireReview.test_browser_reopen_draft_decide_and_preserve_test ______
+tests\test_dfire_v9_2_review.py:594: in test_browser_reopen_draft_decide_and_preserve_test
+    page = context.new_page()
+<AUDIT_TEMP>\browser_harness.py:45: in context_page
+    return attach(previous_context_page(self,*a,**k))
+<AUDIT_TEMP>\browser_harness.py:37: in attach
+    p.context.tracing.start(screenshots=True,snapshots=True)
+<USER_HOME>\AppData\Local\Temp\firewatch-v61-browser-deps\playwright\sync_api\_generated.py:23442: in start
+    self._sync(
+<USER_HOME>\AppData\Local\Temp\firewatch-v61-browser-deps\playwright\_impl\channel_owner.py:394: in finish
+    raise e from None
+<USER_HOME>\AppData\Local\Temp\firewatch-v61-browser-deps\playwright\_impl\channel_owner.py:353: in finish
+    result = await zone.run_async(lambda: awaitable)
+<USER_HOME>\AppData\Local\Temp\firewatch-v61-browser-deps\playwright\_impl\utils\zones.py:58: in run_async
+    return await func()
+<USER_HOME>\AppData\Local\Temp\firewatch-v61-browser-deps\playwright\_impl\tracing.py:107: in start
+    await self._channel.tracingStart(
+E   playwright._impl._errors.Error: Tracing.start: Tracing has been already started
+=========================== short test summary info ===========================
+FAILED tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_reopen_draft_decide_and_preserve_test
+1 failed, 4 passed, 23 deselected in 187.69s (0:03:07)

@@ -1,0 +1,1283 @@
+{
+  "historical_commit": "67769c2fdde4038db30f72f709811a21ebafcd2b",
+  "historical_root_cause": "NOT_RESOLVED",
+  "historical_full_run": "5/5, 5/5, 4/5 on V9.2.5 baseline with historical save-vs-navigation outcome unobservable",
+  "acceptance_on_final_snapshot": "PASS",
+  "scope": "synthetic fixture; test snapshot, not production evidence",
+  "runs": [
+    {
+      "run": 1,
+      "purpose": "baseline replay",
+      "command": ".\\.venv\\Scripts\\python.exe -B <AUDIT_TEMP>\\browser_harness.py --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "browser_environment": {
+        "GT_DFIRE_BROWSER": "Installed Microsoft Edge executable",
+        "Playwright": "Windows test dependency path",
+        "FW_FINAL_RUN": 1,
+        "FW_FINAL_OUT": "fresh audit temp"
+      },
+      "exit_code": 0,
+      "result": "5 passed, 21 deselected in 198.98s (0:03:18)",
+      "log": "BROWSER_RUN_1.log",
+      "diagnostics": "BROWSER_RUN_1_DIAGNOSTICS.log",
+      "cases": [
+        {
+          "case": "test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image",
+          "private_capture": [],
+          "log_event_count": 177,
+          "sqlite_snapshots": []
+        },
+        {
+          "case": "test_browser_manual_confirm_next_and_restore_position",
+          "private_capture": [],
+          "log_event_count": 178,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "case": "test_browser_reopen_draft_decide_and_preserve_test",
+          "private_capture": [],
+          "log_event_count": 3,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "case": "test_browser_rounding_batch_requires_confirmation",
+          "private_capture": [],
+          "log_event_count": 152,
+          "sqlite_snapshots": []
+        },
+        {
+          "case": "test_browser_save_next_skips_previous_draft_and_survives_restart",
+          "private_capture": [],
+          "log_event_count": 224,
+          "sqlite_snapshots": []
+        }
+      ],
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "7413c0fd519412cf56118074b0c8641a73150b8b766758cfeb38ad4b39f3a154"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "7413c0fd519412cf56118074b0c8641a73150b8b766758cfeb38ad4b39f3a154"
+      }
+    },
+    {
+      "run": 2,
+      "purpose": "final source/test snapshot",
+      "command": ".\\.venv\\Scripts\\python.exe -B <AUDIT_TEMP>\\browser_harness.py --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "browser_environment": {
+        "GT_DFIRE_BROWSER": "Installed Microsoft Edge executable",
+        "Playwright": "Windows test dependency path",
+        "FW_FINAL_RUN": 2,
+        "FW_FINAL_OUT": "fresh audit temp"
+      },
+      "exit_code": 1,
+      "result": "1 failed, 4 passed, 23 deselected in 187.69s (0:03:07)",
+      "log": "BROWSER_RUN_2.log",
+      "diagnostics": "BROWSER_RUN_2_DIAGNOSTICS.log",
+      "cases": [
+        {
+          "case": "test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image",
+          "private_capture": [],
+          "log_event_count": 194,
+          "sqlite_snapshots": []
+        },
+        {
+          "case": "test_browser_manual_confirm_next_and_restore_position",
+          "private_capture": [],
+          "log_event_count": 172,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "case": "test_browser_reopen_draft_decide_and_preserve_test",
+          "private_capture": [
+            {
+              "file": "body.txt",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bytes": 0
+            },
+            {
+              "file": "dom.html",
+              "sha256": "a7fe83ec64bb23eb28090598db3d166ed98e52e39d1afbbfd74c579553f93e4e",
+              "bytes": 39
+            },
+            {
+              "file": "screenshot.png",
+              "sha256": "be3a214a0d60c71e317afa3e68de20a5031eb2a4cd2917e14b05d4cd55738553",
+              "bytes": 4255
+            },
+            {
+              "file": "trace.zip",
+              "sha256": "3b75d74701b3126d7db4a4346207c01bc71ddceaac6c16b37144632d32f0c148",
+              "bytes": 7145657,
+              "crc_ok": true
+            }
+          ],
+          "log_event_count": 130,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_failure",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "case": "test_browser_rounding_batch_requires_confirmation",
+          "private_capture": [],
+          "log_event_count": 175,
+          "sqlite_snapshots": []
+        },
+        {
+          "case": "test_browser_save_next_skips_previous_draft_and_survives_restart",
+          "private_capture": [],
+          "log_event_count": 223,
+          "sqlite_snapshots": []
+        }
+      ],
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "57241b216a40db70f99ddc65e02bd0fb857c0f6b91f1588441a6186900ede14e"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "57241b216a40db70f99ddc65e02bd0fb857c0f6b91f1588441a6186900ede14e"
+      }
+    },
+    {
+      "run": 3,
+      "purpose": "final source/test snapshot",
+      "command": ".\\.venv\\Scripts\\python.exe -B <AUDIT_TEMP>\\browser_harness.py --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "browser_environment": {
+        "GT_DFIRE_BROWSER": "Installed Microsoft Edge executable",
+        "Playwright": "Windows test dependency path",
+        "FW_FINAL_RUN": 3,
+        "FW_FINAL_OUT": "fresh audit temp"
+      },
+      "exit_code": 0,
+      "result": "5 passed, 23 deselected in 196.23s (0:03:16)",
+      "log": "BROWSER_RUN_3.log",
+      "diagnostics": "BROWSER_RUN_3_DIAGNOSTICS.log",
+      "cases": [
+        {
+          "case": "test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image",
+          "private_capture": [],
+          "log_event_count": 176,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_after_other_visible",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  2,
+                  "REJECT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "UNCERTAIN"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_browser_close",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  2,
+                  "REJECT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "UNCERTAIN"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "case": "test_browser_manual_confirm_next_and_restore_position",
+          "private_capture": [],
+          "log_event_count": 175,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_after_other_visible",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  2,
+                  "CONFIRM"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_after_other_visible",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  2,
+                  "CONFIRM"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_browser_close",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  2,
+                  "CONFIRM"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "case": "test_browser_reopen_draft_decide_and_preserve_test",
+          "private_capture": [],
+          "log_event_count": 271,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_browser_close",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  2,
+                  "CONFIRM"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "case": "test_browser_rounding_batch_requires_confirmation",
+          "private_capture": [],
+          "log_event_count": 159,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_after_other_visible",
+              "rows": [
+                [
+                  "train/images/saved.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_browser_close",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "CONFIRM"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "CONFIRM"
+                ],
+                [
+                  "train/images/saved.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "case": "test_browser_save_next_skips_previous_draft_and_survives_restart",
+          "private_capture": [],
+          "log_event_count": 219,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_after_other_visible",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/next.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_browser_close",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/next.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "57241b216a40db70f99ddc65e02bd0fb857c0f6b91f1588441a6186900ede14e"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "57241b216a40db70f99ddc65e02bd0fb857c0f6b91f1588441a6186900ede14e"
+      }
+    },
+    {
+      "run": 4,
+      "purpose": "final source/test snapshot",
+      "command": ".\\.venv\\Scripts\\python.exe -B <AUDIT_TEMP>\\browser_harness.py --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "browser_environment": {
+        "GT_DFIRE_BROWSER": "Installed Microsoft Edge executable",
+        "Playwright": "Windows test dependency path",
+        "FW_FINAL_RUN": 4,
+        "FW_FINAL_OUT": "fresh audit temp"
+      },
+      "exit_code": 0,
+      "result": "5 passed, 23 deselected in 189.64s (0:03:09)",
+      "log": "BROWSER_RUN_4.log",
+      "diagnostics": "BROWSER_RUN_4_DIAGNOSTICS.log",
+      "cases": [
+        {
+          "case": "test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image",
+          "private_capture": [],
+          "log_event_count": 170,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_after_other_visible",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  2,
+                  "REJECT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "UNCERTAIN"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_browser_close",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  2,
+                  "REJECT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "UNCERTAIN"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "case": "test_browser_manual_confirm_next_and_restore_position",
+          "private_capture": [],
+          "log_event_count": 180,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_after_other_visible",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  2,
+                  "CONFIRM"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_after_other_visible",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  2,
+                  "CONFIRM"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_browser_close",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  2,
+                  "CONFIRM"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "case": "test_browser_reopen_draft_decide_and_preserve_test",
+          "private_capture": [],
+          "log_event_count": 269,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_browser_close",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  2,
+                  "CONFIRM"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "case": "test_browser_rounding_batch_requires_confirmation",
+          "private_capture": [],
+          "log_event_count": 159,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_after_other_visible",
+              "rows": [
+                [
+                  "train/images/saved.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_browser_close",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "CONFIRM"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "CONFIRM"
+                ],
+                [
+                  "train/images/saved.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "case": "test_browser_save_next_skips_previous_draft_and_survives_restart",
+          "private_capture": [],
+          "log_event_count": 219,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_after_other_visible",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/next.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_browser_close",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/next.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "57241b216a40db70f99ddc65e02bd0fb857c0f6b91f1588441a6186900ede14e"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "57241b216a40db70f99ddc65e02bd0fb857c0f6b91f1588441a6186900ede14e"
+      }
+    },
+    {
+      "run": 5,
+      "purpose": "final source/test snapshot",
+      "command": ".\\.venv\\Scripts\\python.exe -B <AUDIT_TEMP>\\browser_harness.py --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "browser_environment": {
+        "GT_DFIRE_BROWSER": "Installed Microsoft Edge executable",
+        "Playwright": "Windows test dependency path",
+        "FW_FINAL_RUN": 5,
+        "FW_FINAL_OUT": "fresh audit temp"
+      },
+      "exit_code": 0,
+      "result": "5 passed, 23 deselected in 187.88s (0:03:07)",
+      "log": "BROWSER_RUN_5.log",
+      "diagnostics": "BROWSER_RUN_5_DIAGNOSTICS.log",
+      "cases": [
+        {
+          "case": "test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image",
+          "private_capture": [],
+          "log_event_count": 176,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_after_other_visible",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  2,
+                  "REJECT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "UNCERTAIN"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_browser_close",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  2,
+                  "REJECT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "UNCERTAIN"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "case": "test_browser_manual_confirm_next_and_restore_position",
+          "private_capture": [],
+          "log_event_count": 179,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_after_other_visible",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  2,
+                  "CONFIRM"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_after_other_visible",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  2,
+                  "CONFIRM"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_browser_close",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  2,
+                  "CONFIRM"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "case": "test_browser_reopen_draft_decide_and_preserve_test",
+          "private_capture": [],
+          "log_event_count": 265,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_before_click",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_browser_close",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  2,
+                  "CONFIRM"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "case": "test_browser_rounding_batch_requires_confirmation",
+          "private_capture": [],
+          "log_event_count": 169,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_after_other_visible",
+              "rows": [
+                [
+                  "train/images/saved.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_browser_close",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "CONFIRM"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "CONFIRM"
+                ],
+                [
+                  "train/images/saved.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "case": "test_browser_save_next_skips_previous_draft_and_survives_restart",
+          "private_capture": [],
+          "log_event_count": 202,
+          "sqlite_snapshots": [
+            {
+              "checkpoint": "sqlite_after_other_visible",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/next.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            },
+            {
+              "checkpoint": "sqlite_before_browser_close",
+              "rows": [
+                [
+                  "train/images/fixture.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/next.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ],
+                [
+                  "train/images/other.png",
+                  "first",
+                  1,
+                  "DRAFT"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "57241b216a40db70f99ddc65e02bd0fb857c0f6b91f1588441a6186900ede14e"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "57241b216a40db70f99ddc65e02bd0fb857c0f6b91f1588441a6186900ede14e"
+      }
+    }
+  ]
+}

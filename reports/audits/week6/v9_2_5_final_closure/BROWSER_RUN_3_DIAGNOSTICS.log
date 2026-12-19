@@ -1,0 +1,1042 @@
+# test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image
+{"time": 1797645381.5297103, "kind": "navigation", "payload": "http://127.0.0.1:54736/"}
+{"time": 1797645390.306658, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645390.3086622, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645390.3477542, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645390.3507566, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645390.3742912, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645390.376292, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645390.3978326, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645390.3988376, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645390.4098442, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645390.4108467, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645390.4256647, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645390.4276593, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645390.4580982, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645390.4600997, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645390.9341896, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645390.9352877, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645390.968313, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645390.9698267, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645391.0227118, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645391.0238533, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645396.2170074, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645396.2190309, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645396.379922, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645396.3809202, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645400.5977905, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645400.6001482, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645400.6413174, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645400.6449227, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645400.7148519, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645400.7181609, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645401.2988966, "kind": "navigation", "payload": "http://127.0.0.1:54736/?dfire_rounding_workspace=true"}
+{"time": 1797645401.301898, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645401.3054502, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645401.3897443, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645401.3927386, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645401.4347508, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645401.4367526, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645401.4801023, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645401.4811022, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645401.516551, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645401.51855, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645401.5549934, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645401.5569959, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645401.6306098, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645401.632612, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645401.6730306, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645401.6740499, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645401.743745, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645401.7455604, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645401.843136, "kind": "navigation", "payload": "http://127.0.0.1:54736/?dfire_rounding_view=Ki%E1%BB%83m+%C4%91%E1%BB%8Bnh+nhanh&dfire_rounding_workspace=true"}
+{"time": 1797645401.848175, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645401.8506434, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645401.9070537, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645401.910084, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645401.951115, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645401.9536448, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645401.9994154, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645402.0014145, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645402.0461102, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645402.0481298, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645402.1095119, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645402.1115265, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645402.167713, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645402.1698236, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645402.2554255, "kind": "navigation", "payload": "http://127.0.0.1:54736/?dfire_fast_mode=Th%C6%B0+vi%E1%BB%87n+%E1%BA%A3nh&dfire_rounding_view=Ki%E1%BB%83m+%C4%91%E1%BB%8Bnh+nhanh&dfire_rounding_workspace=true"}
+{"time": 1797645402.2595258, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645402.2625513, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645405.6275518, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645405.6301918, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645405.668341, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645405.6693776, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645405.7126522, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645405.714811, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645405.7670963, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645405.7682252, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645405.8344383, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645405.8375416, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645405.91829, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645405.9216938, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645405.990137, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645405.992894, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645406.0578163, "kind": "console", "payload": ["warning", "Unrecognized feature: 'ambient-light-sensor'."]}
+{"time": 1797645406.0601516, "kind": "console", "payload": ["warning", "Unrecognized feature: 'battery'."]}
+{"time": 1797645406.0650132, "kind": "console", "payload": ["warning", "Unrecognized feature: 'document-domain'."]}
+{"time": 1797645406.0673513, "kind": "console", "payload": ["warning", "Unrecognized feature: 'layout-animations'."]}
+{"time": 1797645406.0731285, "kind": "console", "payload": ["warning", "Unrecognized feature: 'legacy-image-formats'."]}
+{"time": 1797645406.077537, "kind": "console", "payload": ["warning", "Unrecognized feature: 'oversized-images'."]}
+{"time": 1797645406.079059, "kind": "console", "payload": ["warning", "Unrecognized feature: 'vr'."]}
+{"time": 1797645406.081197, "kind": "console", "payload": ["warning", "Unrecognized feature: 'wake-lock'."]}
+{"time": 1797645406.120069, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645406.1254165, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645406.2367995, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645406.2397985, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645409.8680537, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645409.8691962, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645409.9015598, "kind": "console", "payload": ["warning", "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."]}
+{"time": 1797645409.9063776, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645409.907381, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645409.9364462, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645409.9374459, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645409.9801836, "kind": "console", "payload": ["warning", "Received component message for unregistered ComponentInstance! {isStreamlitMessage: true, type: streamlit:componentReady, apiVersion: 1}"]}
+{"time": 1797645409.9820993, "kind": "console", "payload": ["warning", "Received component message for unregistered ComponentInstance! {isStreamlitMessage: true, type: streamlit:setFrameHeight, height: 650}"]}
+{"time": 1797645409.989555, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645409.9905524, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645410.055211, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645410.0576303, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645410.372006, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645410.3735204, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645410.4052024, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645410.4074354, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645410.4384356, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645410.4404352, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645410.5014122, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645410.5029228, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645410.5386846, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645410.5400224, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645410.5781074, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645410.580109, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645410.6964092, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645410.697717, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645410.7332113, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645410.7357428, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645410.764609, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645410.7670953, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645410.8331008, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645410.8351161, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645410.9547594, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645410.9570706, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645411.0893986, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645411.091866, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645411.1116707, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645411.1131873, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645411.1471667, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645411.1491795, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645411.2062433, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645411.2082422, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645411.2483854, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645411.2493868, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645411.3575134, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645411.359511, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645411.3831415, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645411.3848026, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645411.4253173, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645411.4277463, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645411.5048504, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645411.5063078, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645411.601204, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645411.6037133, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645411.6643536, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645411.666405, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645411.7101974, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645411.7111964, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645411.779502, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645411.7804964, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645411.9191997, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645411.9212754, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645411.960644, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645411.961641, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645412.0198689, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645412.0218616, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645412.0569954, "kind": "navigation", "payload": "http://127.0.0.1:54736/?dfire_rounding_view=Ki%E1%BB%83m+%C4%91%E1%BB%8Bnh+nhanh&dfire_rounding_workspace=true"}
+{"time": 1797645412.1056023, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645412.1076086, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645412.244382, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645412.2453942, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645412.3544245, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645412.356438, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645412.4493363, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645412.4529548, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645412.558689, "kind": "console", "payload": ["warning", "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."]}
+{"time": 1797645412.5893028, "kind": "sqlite_after_other_visible", "payload": [["train/images/fixture.png", "first", 1, "DRAFT"], ["train/images/fixture.png", "first", 2, "REJECT"], ["train/images/other.png", "first", 1, "UNCERTAIN"]]}
+{"time": 1797645412.5928314, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645412.594849, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645412.8155153, "kind": "sqlite_before_browser_close", "payload": [["train/images/fixture.png", "first", 1, "DRAFT"], ["train/images/fixture.png", "first", 2, "REJECT"], ["train/images/other.png", "first", 1, "UNCERTAIN"]]}
+# Streamlit test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image
+2026-12-19 08:56:19.617 Uvicorn server started on 127.0.0.1:54736
+
+  You can now view your Streamlit app in your browser.
+
+  URL: http://127.0.0.1:54736
+
+
+# test_browser_manual_confirm_next_and_restore_position
+{"time": 1797645419.68312, "kind": "navigation", "payload": "http://127.0.0.1:54827/"}
+{"time": 1797645426.2343113, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645426.2360344, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645426.2606661, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645426.2634852, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645426.2923234, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645426.2950928, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645426.3164818, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645426.3189077, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645426.3419676, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645426.3444977, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645426.3561263, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645426.3573613, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645426.3779905, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645426.3791144, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645426.9052956, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645426.907295, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645426.9363508, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645426.9383478, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645426.9854624, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645426.9874794, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645427.018824, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645427.0207956, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645431.3681636, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645431.3702579, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645434.3175728, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645434.319579, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645434.3516028, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645434.3526056, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645434.4071207, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645434.408112, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645434.5173104, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645434.5183105, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645435.0787125, "kind": "navigation", "payload": "http://127.0.0.1:54827/?dfire_rounding_workspace=true"}
+{"time": 1797645435.0817149, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645435.0837138, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645435.1422377, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645435.14382, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645435.2161734, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645435.217191, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645435.2572474, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645435.2596292, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645435.3910315, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645435.3921683, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645435.4170077, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645435.4185438, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645435.4813359, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645435.4827123, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645435.5917475, "kind": "navigation", "payload": "http://127.0.0.1:54827/?dfire_rounding_view=Xung+%C4%91%E1%BB%99t+v%E1%BB%9Bi+b%E1%BA%A3n+nh%C3%A1p&dfire_rounding_workspace=true"}
+{"time": 1797645435.5962744, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645435.5983279, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645435.6577983, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645435.6598449, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645435.706063, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645435.7084396, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645435.754805, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645435.7584434, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645435.8075776, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645435.8095784, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645435.8867455, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645435.8887475, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645435.9926827, "kind": "click_before", "payload": "<Locator frame=<Frame name= url='http://127.0.0.1:54827/?dfire_rounding_view=Xung+%C4%91%E1%BB%99t+v%E1%BB%9Bi+b%E1%BA%A3n+nh%C3%A1p&dfire_rounding_workspace=true'> selector='internal:text=\"Giữ bản nháp\"s'>"}
+{"time": 1797645435.9952884, "kind": "sqlite_before_click", "payload": [["train/images/fixture.png", "first", 1, "DRAFT"], ["train/images/other.png", "first", 1, "DRAFT"]]}
+{"time": 1797645436.0919528, "kind": "click_dispatched", "payload": "<Locator frame=<Frame name= url='http://127.0.0.1:54827/?dfire_rounding_view=Xung+%C4%91%E1%BB%99t+v%E1%BB%9Bi+b%E1%BA%A3n+nh%C3%A1p&dfire_rounding_workspace=true'> selector='internal:text=\"Giữ bản nháp\"s'>"}
+{"time": 1797645436.0919528, "kind": "click_before", "payload": "<Locator frame=<Frame name= url='http://127.0.0.1:54827/?dfire_rounding_view=Xung+%C4%91%E1%BB%99t+v%E1%BB%9Bi+b%E1%BA%A3n+nh%C3%A1p&dfire_rounding_workspace=true'> selector='internal:text=\"Tôi đã kiểm tra ảnh và các box\"s'>"}
+{"time": 1797645436.0964887, "kind": "sqlite_before_click", "payload": [["train/images/fixture.png", "first", 1, "DRAFT"], ["train/images/other.png", "first", 1, "DRAFT"]]}
+{"time": 1797645439.032596, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645439.0351248, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645439.0657656, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645439.0667608, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645439.0969973, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645439.0980852, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645439.1476474, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645439.1496375, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645439.1901815, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645439.1921887, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645439.22373, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645439.225263, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645439.2603438, "kind": "console", "payload": ["warning", "Unrecognized feature: 'ambient-light-sensor'."]}
+{"time": 1797645439.2613456, "kind": "console", "payload": ["warning", "Unrecognized feature: 'battery'."]}
+{"time": 1797645439.2623458, "kind": "console", "payload": ["warning", "Unrecognized feature: 'document-domain'."]}
+{"time": 1797645439.2638605, "kind": "console", "payload": ["warning", "Unrecognized feature: 'layout-animations'."]}
+{"time": 1797645439.264876, "kind": "console", "payload": ["warning", "Unrecognized feature: 'legacy-image-formats'."]}
+{"time": 1797645439.2669988, "kind": "console", "payload": ["warning", "Unrecognized feature: 'oversized-images'."]}
+{"time": 1797645439.2680008, "kind": "console", "payload": ["warning", "Unrecognized feature: 'vr'."]}
+{"time": 1797645439.2690012, "kind": "console", "payload": ["warning", "Unrecognized feature: 'wake-lock'."]}
+{"time": 1797645439.2888165, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645439.290816, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645439.3404455, "kind": "console", "payload": ["warning", "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."]}
+{"time": 1797645439.3414478, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645439.3439631, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645439.3807795, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645439.3821826, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645439.4636264, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645439.4646382, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645439.5765986, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645439.578616, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645439.626133, "kind": "click_dispatched", "payload": "<Locator frame=<Frame name= url='http://127.0.0.1:54827/?dfire_rounding_view=Xung+%C4%91%E1%BB%99t+v%E1%BB%9Bi+b%E1%BA%A3n+nh%C3%A1p&dfire_rounding_workspace=true'> selector='internal:text=\"Tôi đã kiểm tra ảnh và các box\"s'>"}
+{"time": 1797645439.6271467, "kind": "click_before", "payload": "<Locator frame=<Frame name= url='http://127.0.0.1:54827/?dfire_rounding_view=Xung+%C4%91%E1%BB%99t+v%E1%BB%9Bi+b%E1%BA%A3n+nh%C3%A1p&dfire_rounding_workspace=true'> selector='internal:role=button[name=\"Xác nhận và chuyển ảnh tiếp theo\"s]'>"}
+{"time": 1797645439.6301465, "kind": "sqlite_before_click", "payload": [["train/images/fixture.png", "first", 1, "DRAFT"], ["train/images/other.png", "first", 1, "DRAFT"]]}
+{"time": 1797645439.7022388, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645439.7037477, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645439.7278512, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645439.7298512, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645439.7560983, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645439.7571197, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645439.8037932, "kind": "click_dispatched", "payload": "<Locator frame=<Frame name= url='http://127.0.0.1:54827/?dfire_rounding_view=Xung+%C4%91%E1%BB%99t+v%E1%BB%9Bi+b%E1%BA%A3n+nh%C3%A1p&dfire_rounding_workspace=true'> selector='internal:role=button[name=\"Xác nhận và chuyển ảnh tiếp theo\"s]'>"}
+{"time": 1797645439.8073263, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645439.8093448, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645439.8462603, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645439.8472667, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645439.9446173, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645439.945617, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645439.9715881, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645439.9725895, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645440.0074651, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645440.0074651, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645440.078923, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645440.079926, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645440.1761675, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645440.1786637, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645440.2893856, "kind": "console", "payload": ["warning", "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."]}
+{"time": 1797645440.292473, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645440.293987, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645440.3801227, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645440.3816054, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645440.4556134, "kind": "sqlite_after_other_visible", "payload": [["train/images/fixture.png", "first", 1, "DRAFT"], ["train/images/fixture.png", "first", 2, "CONFIRM"], ["train/images/other.png", "first", 1, "DRAFT"]]}
+{"time": 1797645440.523707, "kind": "navigation", "payload": "http://127.0.0.1:54827/?dfire_rounding_view=Xung+%C4%91%E1%BB%99t+v%E1%BB%9Bi+b%E1%BA%A3n+nh%C3%A1p&dfire_rounding_workspace=true"}
+{"time": 1797645444.6517272, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645444.6540718, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645444.689419, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645444.6914182, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645444.719745, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645444.721745, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645444.8272269, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645444.8293338, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645444.8494782, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645444.851591, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645444.8737009, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645444.8752627, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645445.2424054, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645445.2451305, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645445.27885, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645445.2813404, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645445.3225553, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645445.325096, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645445.3961537, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645445.3991685, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645445.4615166, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645445.462517, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645445.5363736, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645445.538603, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645445.5948112, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645445.596828, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645445.6574743, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645445.6584733, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645445.8008316, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645445.802833, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645446.0440087, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645446.04554, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645446.1175926, "kind": "console", "payload": ["warning", "Unrecognized feature: 'ambient-light-sensor'."]}
+{"time": 1797645446.119599, "kind": "console", "payload": ["warning", "Unrecognized feature: 'battery'."]}
+{"time": 1797645446.1215937, "kind": "console", "payload": ["warning", "Unrecognized feature: 'document-domain'."]}
+{"time": 1797645446.1237662, "kind": "console", "payload": ["warning", "Unrecognized feature: 'layout-animations'."]}
+{"time": 1797645446.1257448, "kind": "console", "payload": ["warning", "Unrecognized feature: 'legacy-image-formats'."]}
+{"time": 1797645446.1274476, "kind": "console", "payload": ["warning", "Unrecognized feature: 'oversized-images'."]}
+{"time": 1797645446.128447, "kind": "console", "payload": ["warning", "Unrecognized feature: 'vr'."]}
+{"time": 1797645446.1294506, "kind": "console", "payload": ["warning", "Unrecognized feature: 'wake-lock'."]}
+{"time": 1797645446.1607401, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645446.162741, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645446.1796825, "kind": "console", "payload": ["warning", "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."]}
+{"time": 1797645446.218229, "kind": "sqlite_after_other_visible", "payload": [["train/images/fixture.png", "first", 1, "DRAFT"], ["train/images/fixture.png", "first", 2, "CONFIRM"], ["train/images/other.png", "first", 1, "DRAFT"]]}
+{"time": 1797645446.2734594, "kind": "sqlite_before_browser_close", "payload": [["train/images/fixture.png", "first", 1, "DRAFT"], ["train/images/fixture.png", "first", 2, "CONFIRM"], ["train/images/other.png", "first", 1, "DRAFT"]]}
+# Streamlit test_browser_manual_confirm_next_and_restore_position
+2026-12-19 08:56:58.077 Uvicorn server started on 127.0.0.1:54827
+
+  You can now view your Streamlit app in your browser.
+
+  URL: http://127.0.0.1:54827
+
+
+# test_browser_reopen_draft_decide_and_preserve_test
+{"time": 1797645452.7140641, "kind": "navigation", "payload": "http://127.0.0.1:55039/"}
+{"time": 1797645459.054562, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645459.0555787, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645459.0847118, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645459.0867302, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645459.110787, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645459.11279, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645459.1602323, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645459.161358, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645459.1721692, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645459.1734014, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645459.184278, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645459.1863286, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645459.2188761, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645459.220999, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645459.7021239, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645459.7041261, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645459.7371633, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645459.7391715, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645459.7744749, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645459.7764919, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645464.1845267, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645464.1855743, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645464.2144506, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645464.2164664, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645464.2461333, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645464.2474756, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645464.280626, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645464.2826593, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645467.170304, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645467.1725547, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645467.2144413, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645467.2159138, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645467.2558424, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645467.257856, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645467.3281875, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645467.3301888, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645467.5846128, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645467.586682, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645467.6707375, "kind": "console", "payload": ["warning", "Unrecognized feature: 'ambient-light-sensor'."]}
+{"time": 1797645467.6712499, "kind": "console", "payload": ["warning", "Unrecognized feature: 'battery'."]}
+{"time": 1797645467.6722636, "kind": "console", "payload": ["warning", "Unrecognized feature: 'document-domain'."]}
+{"time": 1797645467.6733057, "kind": "console", "payload": ["warning", "Unrecognized feature: 'layout-animations'."]}
+{"time": 1797645467.6748185, "kind": "console", "payload": ["warning", "Unrecognized feature: 'legacy-image-formats'."]}
+{"time": 1797645467.6758342, "kind": "console", "payload": ["warning", "Unrecognized feature: 'oversized-images'."]}
+{"time": 1797645467.6768458, "kind": "console", "payload": ["warning", "Unrecognized feature: 'vr'."]}
+{"time": 1797645467.6778464, "kind": "console", "payload": ["warning", "Unrecognized feature: 'wake-lock'."]}
+{"time": 1797645467.701135, "kind": "console", "payload": ["warning", "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."]}
+{"time": 1797645467.704647, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645467.7056606, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.1044595, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.106551, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.133215, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.1347282, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.172509, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.1745114, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.2180667, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.2200658, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.3026438, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.3036444, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.324285, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.326957, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.349669, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.350927, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.4230218, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.424542, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.4485345, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.4495392, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.4892223, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.4912214, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.5265818, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.5278525, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.5706768, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.5716643, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.6097932, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.6110604, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.6343274, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.6354003, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.7315853, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.7336903, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.7570138, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.758014, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.8083673, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.809379, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.8391037, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.8411233, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.8803988, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.8825934, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.9128957, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.914411, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.94802, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.949017, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645468.973176, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645468.9746914, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.1551743, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.1563756, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.1793308, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.180333, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.2252777, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.2262895, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.254937, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.2559557, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.2915776, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.2925777, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.3414848, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.343872, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.3606825, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.3624246, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.3814416, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.3824427, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.4402235, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.4422214, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.527814, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.5315037, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.55837, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.5594676, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.5822842, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.583284, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.6287062, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.6307056, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.6668756, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.6688886, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.7694046, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.770407, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.791667, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.792668, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.8123713, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.8143313, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.8545387, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.856156, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645469.943048, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645469.943048, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645470.105241, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645470.107253, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645470.1118436, "kind": "console", "payload": ["warning", "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."]}
+{"time": 1797645470.1128435, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645470.116373, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645470.1243887, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645470.1259174, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645470.4134235, "kind": "navigation", "payload": "http://127.0.0.1:55039/"}
+{"time": 1797645474.6631596, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645474.664672, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645474.6921377, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645474.6931312, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645474.727099, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645474.7291121, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645474.7553625, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645474.758412, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645474.8363273, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645474.8373387, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645474.8576186, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645474.8596241, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645474.8849037, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645474.8854141, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645475.3191333, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645475.3211322, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645475.3633008, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645475.3658426, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645475.4092102, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645475.4112055, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645475.5420866, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645475.5430963, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645475.6332068, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645475.6347215, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645475.7604508, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645475.761448, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645476.209401, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645476.2114103, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645476.2506216, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645476.2516153, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645476.2959697, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645476.2969902, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645476.3374894, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645476.338491, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645476.388022, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645476.3900225, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645476.4400156, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645476.441013, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645476.477615, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645476.478624, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645476.5583503, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645476.559349, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645476.6069458, "kind": "console", "payload": ["warning", "Unrecognized feature: 'ambient-light-sensor'."]}
+{"time": 1797645476.6079447, "kind": "console", "payload": ["warning", "Unrecognized feature: 'battery'."]}
+{"time": 1797645476.6089478, "kind": "console", "payload": ["warning", "Unrecognized feature: 'document-domain'."]}
+{"time": 1797645476.6099496, "kind": "console", "payload": ["warning", "Unrecognized feature: 'layout-animations'."]}
+{"time": 1797645476.611948, "kind": "console", "payload": ["warning", "Unrecognized feature: 'legacy-image-formats'."]}
+{"time": 1797645476.612953, "kind": "console", "payload": ["warning", "Unrecognized feature: 'oversized-images'."]}
+{"time": 1797645476.614672, "kind": "console", "payload": ["warning", "Unrecognized feature: 'vr'."]}
+{"time": 1797645476.6156855, "kind": "console", "payload": ["warning", "Unrecognized feature: 'wake-lock'."]}
+{"time": 1797645476.6377635, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645476.6387663, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645476.6632223, "kind": "console", "payload": ["warning", "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."]}
+{"time": 1797645476.7427819, "kind": "click_before", "payload": "<Locator frame=<Frame name= url='http://127.0.0.1:55039/'> selector='internal:text=\"Tôi đã kiểm tra ảnh và các box\"s'>"}
+{"time": 1797645476.745286, "kind": "sqlite_before_click", "payload": [["train/images/fixture.png", "first", 1, "DRAFT"]]}
+{"time": 1797645476.7971728, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645476.7981713, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645476.838134, "kind": "click_dispatched", "payload": "<Locator frame=<Frame name= url='http://127.0.0.1:55039/'> selector='internal:text=\"Tôi đã kiểm tra ảnh và các box\"s'>"}
+{"time": 1797645476.8903108, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645476.8923175, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645476.9165258, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645476.9180138, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645476.945039, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645476.9460578, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645477.0009832, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645477.0019846, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645477.0568252, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645477.0578275, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645477.1219492, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645477.1229665, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645477.149471, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645477.1504745, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645477.173918, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645477.1749237, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645477.2226985, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645477.2252123, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645477.2972317, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645477.2983577, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645477.3815734, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645477.383574, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645477.4163492, "kind": "console", "payload": ["warning", "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."]}
+{"time": 1797645477.633326, "kind": "navigation", "payload": "http://127.0.0.1:55039/"}
+{"time": 1797645481.970076, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645481.9720786, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645482.003484, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645482.0049996, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645482.041082, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645482.0434804, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645482.0771873, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645482.080723, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645482.1847599, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645482.1861963, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645482.216703, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645482.2177045, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645482.248354, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645482.250477, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645482.544248, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645482.5459278, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645482.5922627, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645482.5947816, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645482.6367075, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645482.6377149, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645482.7335181, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645482.7335181, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645482.768011, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645482.7700126, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645482.886725, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645482.8877409, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645483.2474856, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645483.2484887, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645483.2781641, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645483.2801678, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645483.3212051, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645483.3222008, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645483.3713565, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645483.3723578, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645483.4430676, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645483.4430676, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645483.4901118, "kind": "console", "payload": ["warning", "Unrecognized feature: 'ambient-light-sensor'."]}
+{"time": 1797645483.4911296, "kind": "console", "payload": ["warning", "Unrecognized feature: 'battery'."]}
+{"time": 1797645483.4921267, "kind": "console", "payload": ["warning", "Unrecognized feature: 'document-domain'."]}
+{"time": 1797645483.493336, "kind": "console", "payload": ["warning", "Unrecognized feature: 'layout-animations'."]}
+{"time": 1797645483.4948514, "kind": "console", "payload": ["warning", "Unrecognized feature: 'legacy-image-formats'."]}
+{"time": 1797645483.495898, "kind": "console", "payload": ["warning", "Unrecognized feature: 'oversized-images'."]}
+{"time": 1797645483.4971745, "kind": "console", "payload": ["warning", "Unrecognized feature: 'vr'."]}
+{"time": 1797645483.4993, "kind": "console", "payload": ["warning", "Unrecognized feature: 'wake-lock'."]}
+{"time": 1797645483.5175378, "kind": "console", "payload": ["warning", "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."]}
+{"time": 1797645483.570226, "kind": "sqlite_before_browser_close", "payload": [["train/images/fixture.png", "first", 1, "DRAFT"], ["train/images/fixture.png", "first", 2, "CONFIRM"]]}
+# Streamlit test_browser_reopen_draft_decide_and_preserve_test
+2026-12-19 08:57:31.329 Uvicorn server started on 127.0.0.1:55039
+
+  You can now view your Streamlit app in your browser.
+
+  URL: http://127.0.0.1:55039
+
+
+# test_browser_rounding_batch_requires_confirmation
+{"time": 1797645490.6868992, "kind": "navigation", "payload": "http://127.0.0.1:55151/"}
+{"time": 1797645497.1452165, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645497.1475909, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645497.175644, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645497.1776586, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645497.2038193, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645497.205335, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645497.2431128, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645497.244263, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645497.254512, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645497.2560256, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645497.2723455, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645497.2733684, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645497.307336, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645497.310352, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645497.803083, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645497.8050785, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645497.84322, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645497.845733, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645497.8968873, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645497.8988996, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645502.9038062, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645502.9038062, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645502.9333115, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645502.9354177, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645502.9688184, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645502.9712253, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645503.0073485, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645503.0083606, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645506.4457605, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645506.4482064, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645506.4875598, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645506.4885795, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645506.5313199, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645506.5333161, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645506.5981238, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645506.6001387, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645506.7716653, "kind": "console", "payload": ["warning", "Unrecognized feature: 'ambient-light-sensor'."]}
+{"time": 1797645506.773666, "kind": "console", "payload": ["warning", "Unrecognized feature: 'battery'."]}
+{"time": 1797645506.7746658, "kind": "console", "payload": ["warning", "Unrecognized feature: 'document-domain'."]}
+{"time": 1797645506.7756665, "kind": "console", "payload": ["warning", "Unrecognized feature: 'layout-animations'."]}
+{"time": 1797645506.77705, "kind": "console", "payload": ["warning", "Unrecognized feature: 'legacy-image-formats'."]}
+{"time": 1797645506.7790666, "kind": "console", "payload": ["warning", "Unrecognized feature: 'oversized-images'."]}
+{"time": 1797645506.780064, "kind": "console", "payload": ["warning", "Unrecognized feature: 'vr'."]}
+{"time": 1797645506.7810657, "kind": "console", "payload": ["warning", "Unrecognized feature: 'wake-lock'."]}
+{"time": 1797645506.8541126, "kind": "console", "payload": ["warning", "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."]}
+{"time": 1797645506.8596423, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645506.8611758, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645507.0608795, "kind": "navigation", "payload": "http://127.0.0.1:55151/?dfire_rounding_workspace=true"}
+{"time": 1797645507.0631368, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645507.065655, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645507.1299005, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645507.1318965, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645507.1875381, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645507.189557, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645507.2487013, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645507.2506986, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645507.2871184, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645507.2899363, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645507.3295712, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645507.3315625, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645507.3755534, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645507.3765628, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645507.4179125, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645507.4199157, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645507.4883883, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645507.4905639, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645507.6126366, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645507.613973, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645507.6407256, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645507.6421416, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645507.6827638, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645507.6837654, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645507.719084, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645507.7200837, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645507.7939637, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645507.795478, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645507.8470023, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645507.850014, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645507.8894017, "kind": "console", "payload": ["warning", "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."]}
+{"time": 1797645507.906794, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645507.9073627, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645508.0413964, "kind": "sqlite_after_other_visible", "payload": [["train/images/saved.png", "first", 1, "DRAFT"]]}
+{"time": 1797645508.0957432, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645508.0972672, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645508.1479454, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645508.149943, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645508.1805298, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645508.1805298, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645508.2266562, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645508.2278135, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645508.2957284, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645508.2967823, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645508.3180127, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645508.3190126, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645508.3697827, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645508.3713062, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645508.8925123, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645508.8939292, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645508.9126894, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645508.9136908, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645508.9343224, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645508.9358354, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645508.9678128, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645508.9699264, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645508.997695, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645509.0002282, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645509.0341058, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645509.0356216, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645509.1054032, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645509.1064203, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645509.130772, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645509.1327689, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645509.2155192, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645509.2177687, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645509.3109097, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645509.3129063, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645509.338464, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645509.3404636, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645509.3647547, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645509.365765, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645509.4009788, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645509.4033453, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645509.4785695, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645509.47957, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645509.5204716, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645509.5214636, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645509.5929582, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645509.5939596, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645509.6188555, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645509.619856, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645509.6469061, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645509.6489244, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645509.705522, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645509.7065377, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645509.771033, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645509.773033, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645509.8141663, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645509.8166912, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645509.8568246, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645509.8588312, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645510.3730993, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645510.3741028, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645510.4077122, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645510.409705, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645510.4470618, "kind": "navigation", "payload": "http://127.0.0.1:55151/"}
+{"time": 1797645510.4596305, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645510.462143, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645510.5441165, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645510.5456312, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645510.5977676, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645510.598784, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645510.6226094, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645510.6246088, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645510.6622307, "kind": "console", "payload": ["warning", "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."]}
+{"time": 1797645510.6697774, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645510.6717813, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645510.8079412, "kind": "sqlite_before_browser_close", "payload": [["train/images/fixture.png", "first", 1, "CONFIRM"], ["train/images/other.png", "first", 1, "CONFIRM"], ["train/images/saved.png", "first", 1, "DRAFT"]]}
+# Streamlit test_browser_rounding_batch_requires_confirmation
+2026-12-19 08:58:08.842 Uvicorn server started on 127.0.0.1:55151
+
+  You can now view your Streamlit app in your browser.
+
+  URL: http://127.0.0.1:55151
+
+
+# test_browser_save_next_skips_previous_draft_and_survives_restart
+{"time": 1797645518.0499315, "kind": "navigation", "payload": "http://127.0.0.1:55209/"}
+{"time": 1797645526.2644842, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645526.2670996, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645526.2959616, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645526.2981808, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645526.3248677, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645526.3268929, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645526.366643, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645526.3681302, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645526.3862865, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645526.3883104, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645526.4040139, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645526.4050152, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645526.8960261, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645526.8980453, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645526.9290419, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645526.9300325, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645526.9712317, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645526.9737659, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645531.5046306, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645531.5046306, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645531.536378, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645531.5379064, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645531.572645, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645531.5746508, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645531.612521, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645531.6146128, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645531.6767282, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645531.6777413, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645534.811221, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645534.8122165, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645534.8530724, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645534.8551178, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645534.9097233, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645534.9117277, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645534.984718, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645534.986229, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645535.1835778, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645535.1845725, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645535.2643385, "kind": "console", "payload": ["warning", "Unrecognized feature: 'ambient-light-sensor'."]}
+{"time": 1797645535.2643385, "kind": "console", "payload": ["warning", "Unrecognized feature: 'battery'."]}
+{"time": 1797645535.266341, "kind": "console", "payload": ["warning", "Unrecognized feature: 'document-domain'."]}
+{"time": 1797645535.2668498, "kind": "console", "payload": ["warning", "Unrecognized feature: 'layout-animations'."]}
+{"time": 1797645535.2688599, "kind": "console", "payload": ["warning", "Unrecognized feature: 'legacy-image-formats'."]}
+{"time": 1797645535.2698674, "kind": "console", "payload": ["warning", "Unrecognized feature: 'oversized-images'."]}
+{"time": 1797645535.2708695, "kind": "console", "payload": ["warning", "Unrecognized feature: 'vr'."]}
+{"time": 1797645535.2718718, "kind": "console", "payload": ["warning", "Unrecognized feature: 'wake-lock'."]}
+{"time": 1797645535.2996235, "kind": "console", "payload": ["warning", "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."]}
+{"time": 1797645535.3026237, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645535.3036237, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645535.462438, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645535.4634385, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645535.496136, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645535.4976058, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645535.5269787, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645535.5289938, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645535.5865424, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645535.5880759, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645535.6262047, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645535.628848, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645535.7052207, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645535.706289, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645535.7376742, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645535.7390947, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645535.7893136, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645535.7903152, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645535.8327582, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645535.8347666, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645535.9028723, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645535.9055488, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645535.969596, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645535.9716105, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645536.0191653, "kind": "console", "payload": ["warning", "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."]}
+{"time": 1797645536.0243995, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645536.0263991, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645536.0941954, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645536.0951943, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645536.1455026, "kind": "sqlite_after_other_visible", "payload": [["train/images/fixture.png", "first", 1, "DRAFT"], ["train/images/next.png", "first", 1, "DRAFT"]]}
+{"time": 1797645536.2207403, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645536.2217429, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645536.2497559, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645536.250754, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645536.2835958, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645536.2849238, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645536.3264053, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645536.3279305, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645536.4134083, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645536.4144087, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645536.4815736, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645536.4831023, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645536.5462317, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645536.5482516, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645536.5916748, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645536.593679, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645536.6388204, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645536.6408684, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645536.696183, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645536.6972358, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645536.7861283, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645536.7886236, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645536.8073423, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645536.8085346, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645536.8461378, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645536.848157, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645536.8897185, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645536.8907194, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645536.9600985, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645536.9611037, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645537.023818, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645537.0248213, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645537.058111, "kind": "console", "payload": ["warning", "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."]}
+{"time": 1797645537.068775, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645537.0717785, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645537.1255708, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645537.1270847, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645540.5767536, "kind": "navigation", "payload": "http://127.0.0.1:55251/"}
+{"time": 1797645546.380886, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645546.3818848, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645546.4126866, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645546.4146867, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645546.4433975, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645546.4453957, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645546.487779, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645546.4897926, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645546.4989078, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645546.4999447, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645546.511265, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645546.5122628, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645546.552838, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645546.5548615, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645547.0138397, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645547.0158405, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645547.0578754, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645547.058955, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645547.0980468, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645547.100082, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645551.6516488, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645551.653652, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645551.7835865, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645551.7845857, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645551.813359, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645551.8145006, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645554.5895193, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645554.5919318, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645554.6348999, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645554.6358995, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645554.6846194, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645554.685732, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645555.2505212, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645555.252521, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645555.2853918, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645555.2869046, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645555.329025, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645555.3300393, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645555.377468, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645555.3784845, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645555.427132, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645555.4291513, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645558.1971998, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645558.1992862, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645558.233704, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645558.23573, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645558.2668736, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645558.2689366, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645558.3432276, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645558.3442314, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645558.418461, "kind": "console", "payload": ["warning", "Unrecognized feature: 'ambient-light-sensor'."]}
+{"time": 1797645558.4204586, "kind": "console", "payload": ["warning", "Unrecognized feature: 'battery'."]}
+{"time": 1797645558.421611, "kind": "console", "payload": ["warning", "Unrecognized feature: 'document-domain'."]}
+{"time": 1797645558.423611, "kind": "console", "payload": ["warning", "Unrecognized feature: 'layout-animations'."]}
+{"time": 1797645558.4246464, "kind": "console", "payload": ["warning", "Unrecognized feature: 'legacy-image-formats'."]}
+{"time": 1797645558.4256458, "kind": "console", "payload": ["warning", "Unrecognized feature: 'oversized-images'."]}
+{"time": 1797645558.427159, "kind": "console", "payload": ["warning", "Unrecognized feature: 'vr'."]}
+{"time": 1797645558.429217, "kind": "console", "payload": ["warning", "Unrecognized feature: 'wake-lock'."]}
+{"time": 1797645558.4534628, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645558.4557605, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645558.4770877, "kind": "console", "payload": ["warning", "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."]}
+{"time": 1797645559.2749455, "kind": "navigation", "payload": "http://127.0.0.1:55251/"}
+{"time": 1797645563.6136453, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645563.614643, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645563.6473548, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645563.6493895, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645563.7552788, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645563.7572782, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645563.780091, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645563.781096, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645563.7949297, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645563.8005428, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645564.2468448, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645564.2491386, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645564.3156784, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645564.318205, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645564.371693, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645564.373998, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645564.4597192, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645564.461047, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645564.5187416, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645564.5207715, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645564.5822806, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645564.5832956, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645564.7012205, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645564.702742, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645564.7855756, "kind": "console", "payload": ["warning", "Unrecognized feature: 'ambient-light-sensor'."]}
+{"time": 1797645564.7870898, "kind": "console", "payload": ["warning", "Unrecognized feature: 'battery'."]}
+{"time": 1797645564.7870898, "kind": "console", "payload": ["warning", "Unrecognized feature: 'document-domain'."]}
+{"time": 1797645564.7895184, "kind": "console", "payload": ["warning", "Unrecognized feature: 'layout-animations'."]}
+{"time": 1797645564.7895184, "kind": "console", "payload": ["warning", "Unrecognized feature: 'legacy-image-formats'."]}
+{"time": 1797645564.7917812, "kind": "console", "payload": ["warning", "Unrecognized feature: 'oversized-images'."]}
+{"time": 1797645564.792806, "kind": "console", "payload": ["warning", "Unrecognized feature: 'vr'."]}
+{"time": 1797645564.7938035, "kind": "console", "payload": ["warning", "Unrecognized feature: 'wake-lock'."]}
+{"time": 1797645564.9017162, "kind": "console", "payload": ["warning", "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."]}
+{"time": 1797645564.906966, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645564.9090827, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645565.0446, "kind": "console", "payload": ["warning", "Invalid color passed for primaryColor in theme.sidebar: \"\""]}
+{"time": 1797645565.0456023, "kind": "console", "payload": ["warning", "Invalid color passed for textColor in theme.sidebar: \"\""]}
+{"time": 1797645565.1337278, "kind": "sqlite_before_browser_close", "payload": [["train/images/fixture.png", "first", 1, "DRAFT"], ["train/images/next.png", "first", 1, "DRAFT"], ["train/images/other.png", "first", 1, "DRAFT"]]}
+# Streamlit test_browser_save_next_skips_previous_draft_and_survives_restart
+2026-12-19 08:58:37.394 Uvicorn server started on 127.0.0.1:55209
+
+  You can now view your Streamlit app in your browser.
+
+  URL: http://127.0.0.1:55209
+
+
+# Streamlit test_browser_save_next_skips_previous_draft_and_survives_restart
+2026-12-19 08:59:00.267 Uvicorn server started on 127.0.0.1:55251
+
+  You can now view your Streamlit app in your browser.
+
+  URL: http://127.0.0.1:55251
+

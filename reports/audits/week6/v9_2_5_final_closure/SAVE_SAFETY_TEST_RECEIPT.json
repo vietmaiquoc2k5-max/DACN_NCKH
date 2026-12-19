@@ -1,0 +1,40 @@
+{
+  "isolated_command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k 'commit_visible or coordinate_choice_rerun'",
+  "isolated_result": "2 passed, 26 deselected in 15.60s",
+  "isolated_exit_code": 0,
+  "tests": [
+    "test_commit_visible_when_next_image_cannot_open_and_refresh_does_not_submit",
+    "test_coordinate_choice_rerun_requires_attestation_for_current_form"
+  ],
+  "asserted": [
+    "SQLite append exactly one revision after confirm",
+    "visible save acknowledgement despite next-image read error",
+    "rerun does not append",
+    "same-revision duplicate fails closed",
+    "failed attestation does not navigate",
+    "second reviewer decisions and other draft remain intact"
+  ],
+  "targeted_suite": {
+    "run": "targeted",
+    "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py tests/test_gt_studio_ui.py tests/test_gt_studio_annotations.py",
+    "exit_code": 0,
+    "log": "TARGETED.log",
+    "result": "40 passed, 5 skipped in 88.51s (0:01:28)",
+    "source_sha256_before": {
+      "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+      "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+      "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+      "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+      "tests/test_dfire_v9_2_review.py": "57241b216a40db70f99ddc65e02bd0fb857c0f6b91f1588441a6186900ede14e"
+    },
+    "source_sha256_after": {
+      "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+      "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+      "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+      "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+      "tests/test_dfire_v9_2_review.py": "57241b216a40db70f99ddc65e02bd0fb857c0f6b91f1588441a6186900ede14e"
+    },
+    "execution": "ordinary Windows test token",
+    "launcher": null
+  }
+}

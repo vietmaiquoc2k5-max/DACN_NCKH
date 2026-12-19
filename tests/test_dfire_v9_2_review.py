@@ -13,6 +13,7 @@ import sys
 import time
 import urllib.request
 from contextlib import closing, contextmanager
+from unittest.mock import patch
 
 import cv2
 import numpy as np
@@ -474,6 +475,70 @@ class TestDFireReview(StudioCase):
         (service.root/"train/labels/fixture.txt").write_bytes(b"")
         with pytest.raises(ValueError,match="manifest"):
             service.inspect(first,key)
+
+    def open_conflict_drafts(self):
+        from streamlit.testing.v1 import AppTest
+
+        self.add_rounding_cases("other")
+        service = DFireReview(self.repository)
+        first, second = self.tokens["first"], self.tokens["second"]
+        cases = ["train/images/fixture.png", "train/images/other.png"]
+        draft = parse_boxes(b"1 .45 .5 .2 .3\n")
+        for case in cases:
+            service.save(first, case, 0, "DRAFT", draft, "original draft", False)
+        service.save(second, cases[0], 0, "DRAFT", draft, "other reviewer draft", False)
+        source = f"""
+from pathlib import Path
+from ground_truth_studio.config import Settings
+from ground_truth_studio.dfire_page import dfire_bbox_page
+from ground_truth_studio.review_repository import ReviewRepository
+dfire_bbox_page(ReviewRepository(Settings(Path({str(self.root)!r}), Path({str(self.private)!r}))), {first!r})
+"""
+        app = AppTest.from_string(source).run()
+        app.toggle(key="dfire_rounding_workspace").set_value(True).run()
+        app.radio(key="dfire_rounding_view").set_value(CONFLICT).run()
+        assert not app.exception
+        return app, service, first, second, cases
+
+    def test_commit_visible_when_next_image_cannot_open_and_refresh_does_not_submit(self):
+        app, service, first, second, (current, following) = self.open_conflict_drafts()
+        before, other_reviewer = service.history(first), service.history(second)
+        inspect = DFireReview.inspect
+
+        def unavailable_next(review, token, case, **options):
+            if case == following:
+                raise OSError("Synthetic next image failure")
+            return inspect(review, token, case, **options)
+
+        with patch.object(DFireReview, "inspect", unavailable_next):
+            app.checkbox[0].check()
+            next(button for button in app.button if button.label == "Xác nhận và chuyển ảnh tiếp theo").click().run()
+        assert any("Đã lưu revision 2" in message.value for message in app.success)
+        assert any("Synthetic next image failure" in message.value for message in app.error)
+        after = service.history(first)
+        assert after[current][:-1] == before[current]
+        assert after[current][-1]["decision"] == "CONFIRM"
+        assert after[following] == before[following]
+        app.run()
+        assert app.selectbox(key="dfire_case_ROUNDING_PROPOSAL_REVIEW_REQUIRED_ROUNDING_MANUAL").value == following
+        assert service.history(first) == after
+        assert service.history(second) == other_reviewer
+        saved = after[current][-1]
+        with pytest.raises(ConflictError):
+            service.save(first, current, 1, "CONFIRM", saved["boxes"], saved["note"], True)
+        assert service.history(first) == after
+
+    def test_coordinate_choice_rerun_requires_attestation_for_current_form(self):
+        app, service, first, second, (current, _) = self.open_conflict_drafts()
+        before, other_reviewer = service.history(first), service.history(second)
+        app.checkbox[0].check()
+        next(radio for radio in app.radio if radio.label == "Tọa độ để kiểm định").set_value("Giữ bản nháp").run()
+        assert not app.checkbox[0].value
+        next(button for button in app.button if button.label == "Xác nhận và chuyển ảnh tiếp theo").click().run()
+        assert any("Ghi lý do và xác nhận" in message.value for message in app.error)
+        assert app.selectbox(key="dfire_case_ROUNDING_PROPOSAL_REVIEW_REQUIRED_ROUNDING_MANUAL").value == current
+        assert service.history(first) == before
+        assert service.history(second) == other_reviewer
 
     @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
     def test_browser_reopen_draft_decide_and_preserve_test(self):
