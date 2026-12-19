@@ -1,0 +1,214 @@
+{
+  "run": "v71-video-01",
+  "source": "231d26a8a5398d8ab1bb163d8fd4bf8e8bb14230",
+  "detector_sha256": "0e8285c08279c4fc8f1582818018380f125542b4389c4d12a6b16823a423777c",
+  "model_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+  "clips": {
+    "posVideo1.868.avi": "e82b782e63e7e8ac7223ba134f184b58007a694d11434a55e45a3992dece67d8",
+    "posVideo10.869.avi": "fc1b33b3fc231c52c36eaabde63fb7f33632715fd9cbd5a52f170cc8a60f7554",
+    "VN_NEG_08.mp4": "4969658c119976e53674cd89e64294cd32255b8921bdcd64b186e2bd4c385648",
+    "VN_NEG_11.mp4": "beea573ebb7a6a856bd40d772530e9bbc5842457c4ed64695793087fed42531c"
+  },
+  "torch_dtype": "torch.float32",
+  "duration": 20.07210440000017,
+  "streams": [
+    {
+      "captured": 189,
+      "processed": 189,
+      "fps": 9.416053057197052,
+      "coverage": 1.0,
+      "frames_with_boxes": 134,
+      "queue_ms_p50_p95": [
+        31.817300000057003,
+        84.76908000029653
+      ],
+      "latency_ms_p50_p95": [
+        84.42539999987275,
+        201.848880000125
+      ]
+    },
+    {
+      "captured": 189,
+      "processed": 189,
+      "fps": 9.416053057197052,
+      "coverage": 1.0,
+      "frames_with_boxes": 189,
+      "queue_ms_p50_p95": [
+        31.965800000307354,
+        84.7930000002634
+      ],
+      "latency_ms_p50_p95": [
+        84.70870000019204,
+        202.0587399999385
+      ]
+    },
+    {
+      "captured": 189,
+      "processed": 189,
+      "fps": 9.416053057197052,
+      "coverage": 1.0,
+      "frames_with_boxes": 0,
+      "queue_ms_p50_p95": [
+        32.78760000011971,
+        91.6540399999576
+      ],
+      "latency_ms_p50_p95": [
+        69.7703000000729,
+        167.97883999988696
+      ]
+    },
+    {
+      "captured": 189,
+      "processed": 189,
+      "fps": 9.416053057197052,
+      "coverage": 1.0,
+      "frames_with_boxes": 0,
+      "queue_ms_p50_p95": [
+        34.95199999997567,
+        97.13699999992963
+      ],
+      "latency_ms_p50_p95": [
+        71.62239999979647,
+        177.5152799998068
+      ]
+    }
+  ],
+  "utilization": [
+    {
+      "seconds": 0.15983619999997245,
+      "process_cpu_pct": 79.8,
+      "rss_bytes": 2079784960,
+      "system_gpu_pct": 41,
+      "system_vram_mib": 736,
+      "torch_allocated": 21650944
+    },
+    {
+      "seconds": 1.316701700000067,
+      "process_cpu_pct": 86.4,
+      "rss_bytes": 2082230272,
+      "system_gpu_pct": 52,
+      "system_vram_mib": 823,
+      "torch_allocated": 19582976
+    },
+    {
+      "seconds": 2.4836927000001197,
+      "process_cpu_pct": 162.8,
+      "rss_bytes": 2081783808,
+      "system_gpu_pct": 54,
+      "system_vram_mib": 845,
+      "torch_allocated": 12423168
+    },
+    {
+      "seconds": 3.843206100000316,
+      "process_cpu_pct": 108.1,
+      "rss_bytes": 2083721216,
+      "system_gpu_pct": 43,
+      "system_vram_mib": 804,
+      "torch_allocated": 10878976
+    },
+    {
+      "seconds": 5.273305900000196,
+      "process_cpu_pct": 56.5,
+      "rss_bytes": 2099372032,
+      "system_gpu_pct": 30,
+      "system_vram_mib": 757,
+      "torch_allocated": 20811776
+    },
+    {
+      "seconds": 6.398850800000218,
+      "process_cpu_pct": 88.9,
+      "rss_bytes": 2099707904,
+      "system_gpu_pct": 52,
+      "system_vram_mib": 757,
+      "torch_allocated": 16686080
+    },
+    {
+      "seconds": 7.496320000000196,
+      "process_cpu_pct": 114.4,
+      "rss_bytes": 2099773440,
+      "system_gpu_pct": 42,
+      "system_vram_mib": 756,
+      "torch_allocated": 16596480
+    },
+    {
+      "seconds": 8.588711500000045,
+      "process_cpu_pct": 130.0,
+      "rss_bytes": 2087428096,
+      "system_gpu_pct": 54,
+      "system_vram_mib": 757,
+      "torch_allocated": 16596480
+    },
+    {
+      "seconds": 9.731276100000287,
+      "process_cpu_pct": 124.6,
+      "rss_bytes": 2087976960,
+      "system_gpu_pct": 35,
+      "system_vram_mib": 761,
+      "torch_allocated": 12987392
+    },
+    {
+      "seconds": 11.007798999999977,
+      "process_cpu_pct": 91.5,
+      "rss_bytes": 2100494336,
+      "system_gpu_pct": 22,
+      "system_vram_mib": 762,
+      "torch_allocated": 20060672
+    },
+    {
+      "seconds": 12.16015520000019,
+      "process_cpu_pct": 121.6,
+      "rss_bytes": 2100916224,
+      "system_gpu_pct": 41,
+      "system_vram_mib": 762,
+      "torch_allocated": 19685376
+    },
+    {
+      "seconds": 13.268782099999953,
+      "process_cpu_pct": 157.7,
+      "rss_bytes": 2100953088,
+      "system_gpu_pct": 36,
+      "system_vram_mib": 762,
+      "torch_allocated": 15077376
+    },
+    {
+      "seconds": 14.444276700000046,
+      "process_cpu_pct": 78.7,
+      "rss_bytes": 2101334016,
+      "system_gpu_pct": 41,
+      "system_vram_mib": 758,
+      "torch_allocated": 20099584
+    },
+    {
+      "seconds": 15.726512400000047,
+      "process_cpu_pct": 95.1,
+      "rss_bytes": 2106118144,
+      "system_gpu_pct": 14,
+      "system_vram_mib": 760,
+      "torch_allocated": 19664896
+    },
+    {
+      "seconds": 16.91069540000035,
+      "process_cpu_pct": 136.9,
+      "rss_bytes": 2101403648,
+      "system_gpu_pct": 25,
+      "system_vram_mib": 755,
+      "torch_allocated": 16681984
+    },
+    {
+      "seconds": 18.069882400000097,
+      "process_cpu_pct": 163.4,
+      "rss_bytes": 2102480896,
+      "system_gpu_pct": 50,
+      "system_vram_mib": 754,
+      "torch_allocated": 6066176
+    },
+    {
+      "seconds": 19.196958300000006,
+      "process_cpu_pct": 79.2,
+      "rss_bytes": 2089074688,
+      "system_gpu_pct": 45,
+      "system_vram_mib": 759,
+      "torch_allocated": 6087168
+    }
+  ]
+}
