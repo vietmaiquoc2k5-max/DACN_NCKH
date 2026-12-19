@@ -1,0 +1,11 @@
+candidate_id,scope,scene,source_url,rights_evidence,target_or_header_seconds,source_sha256,decode_status,admissible_seconds,condition_before_consideration
+PUBLIC_LEAD_STREET_TRAFFIC,PUBLIC_CLIP,traffic/day,https://commons.wikimedia.org/wiki/File:Street_traffic.webm,CC BY 3.0,35.004,e5facb24baf755f0c1193999d823e99f6032661ad2bdef5cc28cc1cbbfde03e2,NEEDS_REVIEW,0,"Exact negative-ledger hashes distinct; physical overlap, license scope and privacy still to review"
+PUBLIC_LEAD_ROAD_COBBLESTONE,METADATA_LEAD,traffic/day,https://commons.wikimedia.org/wiki/File:Road_traffic_%E2%80%93_cobblestone_road.webm,CC BY 3.0 listed,106,,NOT_RUN,0,"Review title, author, media bytes and rights before download/import"
+PUBLIC_LEAD_CLOUDS_ORNANS,METADATA_LEAD,cloud stress fixture,https://commons.wikimedia.org/wiki/File:Clouds_Time_Lapse.webm,CC BY-SA 2.0 listed,20,,NOT_RUN,0,"Time lapse; use as a stress lead only, not continuous camera exposure"
+LOCAL_ACQUISITION_01,PROPOSED_CAPTURE,day traffic,,written approval required,3600,,NOT_ACQUIRED,0,2 proposed sessions; distinct physical groups; no allocation to frozen cohorts
+LOCAL_ACQUISITION_02,PROPOSED_CAPTURE,night vehicles,,written approval required,3600,,NOT_ACQUIRED,0,2 proposed sessions; distinct physical groups; no allocation to frozen cohorts
+LOCAL_ACQUISITION_03,PROPOSED_CAPTURE,reflections/LED,,written approval required,2700,,NOT_ACQUIRED,0,1 proposed sessions; distinct physical groups; no allocation to frozen cohorts
+LOCAL_ACQUISITION_04,PROPOSED_CAPTURE,fog/dust/weather,,written approval required,3600,,NOT_ACQUIRED,0,2 proposed sessions; distinct physical groups; no allocation to frozen cohorts
+LOCAL_ACQUISITION_05,PROPOSED_CAPTURE,sunset/sunrise,,written approval required,2700,,NOT_ACQUIRED,0,1 proposed sessions; distinct physical groups; no allocation to frozen cohorts
+LOCAL_ACQUISITION_06,PROPOSED_CAPTURE,industrial/indoor,,written approval required,3600,,NOT_ACQUIRED,0,2 proposed sessions; distinct physical groups; no allocation to frozen cohorts
+LOCAL_ACQUISITION_07,PROPOSED_CAPTURE,ordinary camera,,written approval required,3600,,NOT_ACQUIRED,0,3 proposed sessions; distinct physical groups; no allocation to frozen cohorts

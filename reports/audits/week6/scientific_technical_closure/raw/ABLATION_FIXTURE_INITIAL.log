@@ -1,0 +1,11 @@
+python.exe : Traceback (most recent call last):
+At line:72 char:1
++ & '.\.venv\Scripts\python.exe' -B "$out/ablation_fixture_report.py" $ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+  File "<REPO>\reports\audits\week6\scientific_technical_closure\raw\ablation_fixture_report.py", line 11, in
+<module>
+    from scipy.stats import chi2
+ModuleNotFoundError: No module named 'scipy'

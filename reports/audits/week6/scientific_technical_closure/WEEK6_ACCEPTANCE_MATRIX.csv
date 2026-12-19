@@ -1,0 +1,9 @@
+workstream,deliverable,acceptance,evidence_class,paths,remaining
+A,GT video,PARTIAL,VERIFIED,POSITIVE_GT_BLOCKERS.csv; NEGATIVE_GT_BLOCKERS.csv,"Canonical, independence, adjudication and signature pending"
+B,Negative exposure,BLOCKED,VERIFIED,HELDOUT_SOURCE_PROPOSAL.json; EXPOSURE_CLOSURE_PLAN.csv,0 / 18000 s accepted; 1197.36 s technically pinned only
+C,D-Fire and replay,PARTIAL,VERIFIED,DFIRE_CLEAN_DATASET_STATUS.md; REPLAY_LINEAGE_RECEIPT.json,"Clean candidate, rights, source isolation and training approval"
+D,Native runtime,PARTIAL,TESTED,NATIVE_BACKEND_REPORT.md; raw/NATIVE_FIXTURE_PARITY.json,CPU FP32 tensor fixture passes; TensorRT environment missing
+E,Deployment FPS,FAIL,PARTIAL,CPU_GPU_BENCHMARK_REPORT.md,Historical CPU replay below 5 FPS per stream; physical RTSP and strict GPU pending
+F,M0 50 verified errors,BLOCKED,VERIFIED,ERROR_CATALOG_REVIEW_QUEUE.csv; ERROR_CATALOG_PROVENANCE.md,"0 accepted; 22 ready review paths, 38 PTS holds"
+G,Scientific Gate,BLOCKED,VERIFIED,SCIENTIFIC_GATE_BLOCKERS.json,Published receipt fail-closed; no new approved inputs
+H,Official Validation experiments,NOT_RUN,TESTED,ABLATION_PROTOCOL.md; raw/ABLATION_FIXTURE_RECEIPT.json,Fixture only; official FAR/Recall/Delay blocked

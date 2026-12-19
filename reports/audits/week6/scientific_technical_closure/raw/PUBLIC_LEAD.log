@@ -1,0 +1,40 @@
+{
+  "source_sha256": "e5facb24baf755f0c1193999d823e99f6032661ad2bdef5cc28cc1cbbfde03e2",
+  "source_sha256_after_decode": "e5facb24baf755f0c1193999d823e99f6032661ad2bdef5cc28cc1cbbfde03e2",
+  "decode_status": "NEEDS_REVIEW",
+  "reason_code": "FRAME_TIMELINE_DISCONTINUITY",
+  "duration_seconds": null,
+  "time_base": "1/1000",
+  "stream_start_pts": 0,
+  "artifact_sha256": {
+    "counts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "counts.stdout": "0023f1c8e82656e551fff10ace9f8eb2f787ab4c92be58b47d33fcdb8f2dee81",
+    "ffmpeg.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ffmpeg.stdout": "dcf1864482d283470e4edad96e204a7268b57f0f724aad8e42b58a9719ed763f",
+    "ffmpeg_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ffmpeg_version.stdout": "711056f2bc922237113d5defe7da4dbd97beaab41098e5f8d425753dbfea99ff",
+    "ffprobe_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ffprobe_version.stdout": "cdf14762268a124121d6064293aef8cd2a2473d6ec65a56e016249962337f717",
+    "timeline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "timeline.stdout": "238cbd6e42e3092412644fc24cb8c13d06fdb5c7bf5798c558a10c16566e01e9"
+  },
+  "tool_versions": {
+    "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+  },
+  "source_url": "https://commons.wikimedia.org/wiki/File:Street_traffic.webm",
+  "media_url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Street_traffic.webm",
+  "license_listed": "CC BY 3.0",
+  "attribution": "Editor (YouTube account), via Wikimedia Commons",
+  "file_size": 26490572,
+  "matches_known_negative_ledger_hash": false,
+  "physical_source_duplicate_check": "PENDING",
+  "proposed_split": "HELD_OUT_VAL_UNAPPROVED",
+  "admissible_seconds": 0,
+  "rights_and_privacy_acceptance": "OWNER_REVIEW_REQUIRED",
+  "tools_exit_codes": {
+    "counts": 0,
+    "timeline": 0,
+    "ffmpeg": 0
+  }
+}

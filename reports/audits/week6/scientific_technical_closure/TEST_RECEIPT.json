@@ -1,0 +1,113 @@
+{
+  "environment": "Windows, Python 3.10.11; pinned CPU vendor backend dependencies where applicable",
+  "fixture_regression": "114 passed in 13.53s",
+  "full_regression": "NOT_RUN_NO_PRODUCT_CODE_CHANGES",
+  "scientific_experiments": "NOT_RUN_GATE_BLOCKED",
+  "runs": [
+    {
+      "run": "FIXTURE_REGRESSION",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_week6_event_metrics.py tests/test_week4_event_eval.py tests/test_week6_ablation_execution_guard.py tests/test_week6_gate_fail_closed.py tests/test_week6_export_parity_unit.py tests/test_week6_export_safety.py tests/test_week6_m0_catalog_rebuild.py",
+      "exit_code": 0,
+      "log": "raw/FIXTURE_REGRESSION.log",
+      "last_log_line": "114 passed in 13.53s"
+    },
+    {
+      "run": "NATIVE_FIXTURE_PARITY",
+      "command": ".\\.venv\\Scripts\\python.exe -B reports/audits/week6/scientific_technical_closure/raw/native_fixture_probe.py <receipt> (with vendored export_deps on PYTHONPATH)",
+      "exit_code": 0,
+      "log": "raw/NATIVE_FIXTURE_PARITY.log",
+      "last_log_line": "}"
+    },
+    {
+      "run": "NATIVE_FIXTURE_PARITY_INITIAL",
+      "command": "Initial native_fixture_probe.py; OpenVINO manifest uses XML stem for BIN",
+      "exit_code": 1,
+      "log": "raw/NATIVE_FIXTURE_PARITY_INITIAL.log",
+      "last_log_line": "KeyError: 'bin_path'"
+    },
+    {
+      "run": "NATIVE_FIXTURE_PARITY_OUTPUT_DISCOVERY",
+      "command": "Second native_fixture_probe.py; discovered multi-output OpenVINO graph",
+      "exit_code": 1,
+      "log": "raw/NATIVE_FIXTURE_PARITY_OUTPUT_DISCOVERY.log",
+      "last_log_line": "output() must be called on a Model with exactly one result."
+    },
+    {
+      "run": "FRESH_DECODE",
+      "command": ".\\.venv\\Scripts\\python.exe -B reports/audits/week6/scientific_technical_closure/raw/fresh_decode_probe.py <receipt> (VN_NEG_44/45/47/49)",
+      "exit_code": 0,
+      "log": "raw/FRESH_DECODE.log",
+      "last_log_line": "]"
+    },
+    {
+      "run": "PUBLIC_LEAD",
+      "command": ".\\.venv\\Scripts\\python.exe -B reports/audits/week6/scientific_technical_closure/raw/public_lead_probe.py <receipt> (original from the Wikimedia file page fetched by curl.exe in isolated temp)",
+      "exit_code": 0,
+      "log": "raw/PUBLIC_LEAD.log",
+      "last_log_line": "}"
+    },
+    {
+      "run": "DATASET_READONLY",
+      "command": ".\\.venv\\Scripts\\python.exe -B reports/audits/week6/scientific_technical_closure/raw/collect_readonly_evidence.py dataset",
+      "exit_code": 0,
+      "log": "raw/DATASET_READONLY.log",
+      "last_log_line": "}"
+    },
+    {
+      "run": "VIDEO_READONLY",
+      "command": ".\\.venv\\Scripts\\python.exe -B reports/audits/week6/scientific_technical_closure/raw/collect_readonly_evidence.py video",
+      "exit_code": 0,
+      "log": "raw/VIDEO_READONLY.log",
+      "last_log_line": "}"
+    },
+    {
+      "run": "POSITIVE_PTS_READBACK",
+      "command": ".\\.venv\\Scripts\\python.exe -B reports/audits/week6/scientific_technical_closure/raw/positive_pts_probe.py",
+      "exit_code": 0,
+      "log": "raw/POSITIVE_PTS_READBACK.log",
+      "last_log_line": "VAL_POS_18_SMOKE [{'revision': 2, 'is_current_head': True, 'source_pts_provenance': True, 'frame_ordinals_and_elapsed_native_pts_match': True}]"
+    },
+    {
+      "run": "PRESERVATION_EXPOSURE",
+      "command": ".\\.venv\\Scripts\\python.exe -B reports/audits/week6/scientific_technical_closure/raw/closure_preservation_and_exposure.py <report-dir>",
+      "exit_code": 0,
+      "log": "raw/PRESERVATION_EXPOSURE.log",
+      "last_log_line": "{\"baseline_count\": 141, \"preserved\": 141, \"current\": 182, \"new_since_baseline\": 41, \"earlier_closure_snapshot_sha256\": \"396f9436c92b842af67ff901c6a474d0de90292b6294022531163fdca692fec0\", \"final_snapshot_sha256\": \"4517abfd9c0712cedea8cec639896edf1ac1b3724bc06a9e23ff7b9dd33b7853\", \"concurrent_progress_detected\": true, \"rounding_state\": {\"CONFIRM\": 95}, \"remaining_queue\": 0, \"baseline_batch_approvals_preserved\": 53, \"read_only\": true}"
+    },
+    {
+      "run": "PRESERVATION_EXPOSURE_INTERIM",
+      "command": ".\\.venv\\Scripts\\python.exe -B reports/audits/week6/scientific_technical_closure/raw/closure_preservation_and_exposure.py <report-dir> (earlier snapshot during concurrent human review)",
+      "exit_code": 0,
+      "log": "raw/PRESERVATION_EXPOSURE_INTERIM.log",
+      "last_log_line": "{\"baseline_count\": 141, \"preserved\": 141, \"current\": 170, \"new_since_baseline\": 29, \"earlier_closure_snapshot_sha256\": \"396f9436c92b842af67ff901c6a474d0de90292b6294022531163fdca692fec0\", \"final_snapshot_sha256\": \"408e59bd6397e8e98c7c05d0c27906f85ee43873b8c8218b61bcb66bdfbe355c\", \"concurrent_progress_detected\": true, \"rounding_state\": {\"CONFIRM\": 84, \"DRAFT\": 11}, \"remaining_queue\": 11, \"baseline_batch_approvals_preserved\": 53, \"read_only\": true}"
+    },
+    {
+      "run": "PRESERVATION_EXPOSURE_INITIAL",
+      "command": "Initial closure_preservation_and_exposure.py detected active reviewer progress; no writes to reviewer store",
+      "exit_code": 1,
+      "log": "raw/PRESERVATION_EXPOSURE_INITIAL.log",
+      "last_log_line": "AssertionError"
+    },
+    {
+      "run": "M0_BLIND_CONTEXT",
+      "command": ".\\.venv\\Scripts\\python.exe -B reports/audits/week6/scientific_technical_closure/raw/m0_context_probe.py <raw-report-dir>",
+      "exit_code": 0,
+      "log": "raw/M0_BLIND_CONTEXT.log",
+      "last_log_line": "Ready 22/22 local candidate context clips."
+    },
+    {
+      "run": "ABLATION_FIXTURE",
+      "command": ".\\.venv\\Scripts\\python.exe -B reports/audits/week6/scientific_technical_closure/raw/ablation_fixture_report.py <raw-report-dir>",
+      "exit_code": 0,
+      "log": "raw/ABLATION_FIXTURE.log",
+      "last_log_line": "Validated synthetic FAR/Recall/Delay plot and zero-denominator CI behavior."
+    },
+    {
+      "run": "ABLATION_FIXTURE_INITIAL",
+      "command": "Initial ablation_fixture_report.py import check: missing SciPy; final reused repository exact_poisson_ci",
+      "exit_code": 1,
+      "log": "raw/ABLATION_FIXTURE_INITIAL.log",
+      "last_log_line": "ModuleNotFoundError: No module named 'scipy'"
+    }
+  ]
+}

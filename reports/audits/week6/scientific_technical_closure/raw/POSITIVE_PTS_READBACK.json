@@ -1,0 +1,81 @@
+{
+  "events": [
+    {
+      "event_id": "VAL_POS_07_FIRE",
+      "video_id": "POS_07",
+      "source_sha256": "dd0461b4fc585efa27c7dd632b642a93cfbddced1acb25a6c3462618aa188454",
+      "native_pts_frames": 2406,
+      "candidate_review_checks": [
+        {
+          "revision": 2,
+          "is_current_head": true,
+          "source_pts_provenance": true,
+          "frame_ordinals_and_elapsed_native_pts_match": true
+        }
+      ]
+    },
+    {
+      "event_id": "VAL_POS_08_FIRE",
+      "video_id": "POS_08",
+      "source_sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+      "native_pts_frames": 258,
+      "candidate_review_checks": [
+        {
+          "revision": 2,
+          "is_current_head": false,
+          "source_pts_provenance": true,
+          "frame_ordinals_and_elapsed_native_pts_match": true
+        }
+      ]
+    },
+    {
+      "event_id": "VAL_POS_08_SMOKE",
+      "video_id": "POS_08",
+      "source_sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+      "native_pts_frames": 258,
+      "candidate_review_checks": [
+        {
+          "revision": 2,
+          "is_current_head": true,
+          "source_pts_provenance": true,
+          "frame_ordinals_and_elapsed_native_pts_match": true
+        }
+      ]
+    },
+    {
+      "event_id": "VAL_POS_17_SMOKE",
+      "video_id": "POS_17",
+      "source_sha256": "fb28263a6215465aaa617ddc52e4f08d498f37dcbc7a80687282f0722fa4975b",
+      "native_pts_frames": 201,
+      "candidate_review_checks": [
+        {
+          "revision": 2,
+          "is_current_head": true,
+          "source_pts_provenance": true,
+          "frame_ordinals_and_elapsed_native_pts_match": true
+        }
+      ]
+    },
+    {
+      "event_id": "VAL_POS_18_SMOKE",
+      "video_id": "POS_18",
+      "source_sha256": "f6d26e5c3a9552819590ece4e9acd1c7d160e6ab66ec3985d8999390b7d41c4f",
+      "native_pts_frames": 701,
+      "candidate_review_checks": [
+        {
+          "revision": 2,
+          "is_current_head": true,
+          "source_pts_provenance": true,
+          "frame_ordinals_and_elapsed_native_pts_match": true
+        }
+      ]
+    }
+  ],
+  "read_only_snapshot": {
+    "ground_truth_studio.sqlite3": {
+      "bytes_preserved": true,
+      "sha256": "8ea40f4fc0a5294e45ff1ece1fe543697b19260a4386eab5f56ce6262337b24f",
+      "integrity": "ok"
+    }
+  }
+}

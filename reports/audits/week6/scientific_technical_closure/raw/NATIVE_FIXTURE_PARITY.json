@@ -1,0 +1,152 @@
+{
+  "scope": "six synthetic frames, no official experiment or deployment benchmark",
+  "checkpoint_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+  "architecture": "YOLOv8n per pinned protocol and model class inspection",
+  "class_map": {
+    "0": "smoke",
+    "1": "fire"
+  },
+  "input_shape": [
+    1,
+    3,
+    640,
+    640
+  ],
+  "output_shape": [
+    1,
+    6,
+    8400
+  ],
+  "preprocessing": "repository letterbox BGR to RGB NCHW /255",
+  "nms": {
+    "confidence": 0.35,
+    "iou": 0.7
+  },
+  "synthetic_inputs_sha256": "518c034d29e7f3fad1dc790a9f88c55724e324022304072e74d1a530a6ee1ab6",
+  "export_hashes": {
+    "onnx": "7866f0f6ea2c5c91c642f509604737a84df64eab218c8fe800952d95d88c8faf",
+    "xml": "b8de997a4538bd547d3393ce12595421398d08163c9cdaf9174cf8f946e5300b",
+    "bin": "dda613148fbaa704a9d85a6c22bafe04d0b2aea0d94341f9365e2d1b685ea04f"
+  },
+  "python": "3.10.11",
+  "torch": "2.5.1+cu121",
+  "torch_cuda_build": "12.1",
+  "torch_cuda_available": true,
+  "ort_version": "1.20.1",
+  "ort_inventory": [
+    "AzureExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "ov_version": "2024.6.0-17404-4c0f47d2335-releases/2024/6",
+  "ov_output_shapes": [
+    [
+      1,
+      6,
+      8400
+    ],
+    [
+      1,
+      64,
+      8400
+    ],
+    [
+      1,
+      2,
+      8400
+    ],
+    [
+      1,
+      64,
+      80,
+      80
+    ],
+    [
+      1,
+      128,
+      40,
+      40
+    ],
+    [
+      1,
+      256,
+      20,
+      20
+    ]
+  ],
+  "ov_detection_port": 0,
+  "ov_inventory": [
+    "CPU"
+  ],
+  "gpu_inventory": "NVIDIA GeForce RTX 4050 Laptop GPU, 617.42, 6141 MiB",
+  "gpu_probe_exit": 0,
+  "tensorrt_import_present": false,
+  "trtexec_present": false,
+  "results": {
+    "ONNX_Runtime": {
+      "provider": [
+        "CPUExecutionProvider"
+      ],
+      "parity": {
+        "frames_tested": 6,
+        "fully_matched_frames": 6,
+        "reference_detections": 0,
+        "backend_detections": 0,
+        "matched_detections": 0,
+        "min_matched_iou": null,
+        "max_conf_delta": 0.0,
+        "coord_max_abs_diff": 0.001495361328125,
+        "score_max_abs_diff": 1.3856697478331625e-07,
+        "parity_pass_fp32": true
+      },
+      "model_only_fixture_ms": [
+        214.04280001297593,
+        177.0173000113573,
+        146.07720001367852,
+        102.01309999683872,
+        102.13090002071112,
+        101.64779998012818,
+        86.62050002021715,
+        94.69299999182113,
+        89.48190000955947,
+        98.51090001757257,
+        164.9903999932576,
+        164.9007999803871
+      ],
+      "model_only_p50_ms": 102.07200000877492,
+      "model_only_p95_ms": 193.67877501208565
+    },
+    "OpenVINO": {
+      "provider": [
+        "CPU"
+      ],
+      "parity": {
+        "frames_tested": 6,
+        "fully_matched_frames": 6,
+        "reference_detections": 0,
+        "backend_detections": 0,
+        "matched_detections": 0,
+        "min_matched_iou": null,
+        "max_conf_delta": 0.0,
+        "coord_max_abs_diff": 0.00189208984375,
+        "score_max_abs_diff": 6.51925802230835e-09,
+        "parity_pass_fp32": true
+      },
+      "model_only_fixture_ms": [
+        109.42940000677481,
+        76.70369997504167,
+        98.1869000243023,
+        115.0181999837514,
+        74.6011000010185,
+        81.35890000266954,
+        79.68830000027083,
+        132.2091000038199,
+        83.69930001208559,
+        78.22210001177154,
+        79.57499998155981,
+        134.6964999975171
+      ],
+      "model_only_p50_ms": 82.52910000737756,
+      "model_only_p95_ms": 133.32843000098364
+    }
+  }
+}

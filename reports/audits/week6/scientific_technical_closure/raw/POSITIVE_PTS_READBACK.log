@@ -1,0 +1,5 @@
+VAL_POS_07_FIRE [{'revision': 2, 'is_current_head': True, 'source_pts_provenance': True, 'frame_ordinals_and_elapsed_native_pts_match': True}]
+VAL_POS_08_FIRE [{'revision': 2, 'is_current_head': False, 'source_pts_provenance': True, 'frame_ordinals_and_elapsed_native_pts_match': True}]
+VAL_POS_08_SMOKE [{'revision': 2, 'is_current_head': True, 'source_pts_provenance': True, 'frame_ordinals_and_elapsed_native_pts_match': True}]
+VAL_POS_17_SMOKE [{'revision': 2, 'is_current_head': True, 'source_pts_provenance': True, 'frame_ordinals_and_elapsed_native_pts_match': True}]
+VAL_POS_18_SMOKE [{'revision': 2, 'is_current_head': True, 'source_pts_provenance': True, 'frame_ordinals_and_elapsed_native_pts_match': True}]

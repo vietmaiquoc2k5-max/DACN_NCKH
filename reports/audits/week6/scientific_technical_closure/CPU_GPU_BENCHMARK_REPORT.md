@@ -1,0 +1,9 @@
+# Hiệu năng CPU/GPU
+
+Lượt hiện tại đo riêng inference trên batch 1 từ sáu khung tổng hợp, warm-up bằng lần chạy parity rồi đo hai vòng ở 4 thread. ONNX Runtime CPU p50/p95 là 102,07/193,68 ms, OpenVINO CPU là 82,53/133,33 ms. Những số này không bao gồm decode, queue hay NMS. Raw samples nằm trong `raw/NATIVE_FIXTURE_PARITY.json`.
+
+Tái sử dụng benchmark OpenVINO B4 bốn luồng AVI ở commit `8f43d7cd001491039668b2ff0a9d93d1f73f852b`. Source của runner, detector, camera manager, verifier và protocol khớp Git giữa commit này và baseline. Ở 11 thread, lượt chậm nhất từng luồng 4,858–4,958 FPS, tổng 19,434–19,832 FPS, p95 235,36–245,72 ms, 8 frame tồn cuối cửa sổ đo mỗi lượt, CPU 94,8–95,4%, RAM tiến trình 1.951,0–1.989,9 MiB. Queue giới hạn 2, warm-up 3 batch, 3 lượt × 60 s, phạm vi đến NMS. Inference chiếm khoảng 58,4 s mỗi lượt. Giảm còn 8 thread đã cho throughput thấp hơn. CPU replay **FAIL** ngưỡng 5 FPS mỗi luồng.
+
+V6 có 4 luồng RTSP loopback phát lại cùng một file trong 15 s, chậm nhất 5,6 FPS inference; log có drop theo bộ đếm nội bộ, không có đủ percentile để suy ra SLA. Receipt `reports/audits/week6/week6_closure_v6_20261212T010847Z/raw/rtsp_v6/rtsp_metrics_20261212_084652_5231074c/camera_metrics.json` xác minh đúng phạm vi loopback. GPU replay AVI lịch sử khoảng 20,795–25,483 FPS ở luồng chậm nhất. Strict GPU sau V3 chưa vượt parity và chưa có số đo mới. Kết quả model-only, file replay, loopback RTSP và RTSP camera vật lý có phạm vi nghiệm thu riêng. Mục tiêu GPU 15 FPS/luồng vật lý vẫn `NOT_VERIFIED`.
+
+Điểm đo cho lần nghiệm thu kỹ thuật tiếp theo phải gồm acquisition/decode, preprocess, inference, NMS, tracker, verifier, queue và rendering; ghi FPS theo luồng, p50/p95, queue depth theo thời gian, frame nhận/xử lý/rơi, CPU/GPU/RAM/VRAM và warm-up/repeats. Giữ nguyên policy xử lý frame, tracker và verifier khi so sánh. Chỉ chọn thay đổi tối ưu có phép đo cùng profile và parity; không triển khai tối ưu sản phẩm từ các phép đo fixture này.

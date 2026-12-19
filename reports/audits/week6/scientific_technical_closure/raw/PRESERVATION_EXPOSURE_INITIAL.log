@@ -1,0 +1,11 @@
+python.exe : Traceback (most recent call last):
+At line:51 char:1
++ & '.\.venv\Scripts\python.exe' -B "$out/raw/closure_preservation_and_ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+  File "<REPO>\reports\audits\week6\scientific_technical_closure\raw\closure_preservation_and_exposure.py", line
+23, in <module>
+    assert proof["sha256"]==current
+AssertionError

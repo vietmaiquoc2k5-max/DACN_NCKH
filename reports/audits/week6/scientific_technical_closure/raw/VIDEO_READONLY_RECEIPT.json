@@ -1,0 +1,36 @@
+{
+  "video": {
+    "review_sessions": 44,
+    "submitted_sessions": 32,
+    "positive_event_targets": 5,
+    "negative_rows": 15,
+    "official_eof": {
+      "NORMAL_EOF": 8,
+      "NEEDS_REVIEW": 4,
+      "DECODE_ERROR": 1
+    },
+    "official_strict_candidate_seconds": "1197.36",
+    "official_independent_pairs_with_markers": 0,
+    "adjudicator_routes": 10,
+    "gate_receipt": "reports/audits/week6/targeted_evidence_closure_v9_2_20261218/SCIENTIFIC_GATE_RECEIPT.json",
+    "gate_status": "BLOCKED",
+    "phase_3_eligible": false,
+    "summary_metrics": {
+      "positive_events_agreed": 0,
+      "positive_events_target": 5,
+      "negative_videos_verified": 0,
+      "negative_videos_target": 13,
+      "admissible_far_exposure_hours": 0.0,
+      "target_far_exposure_hours": 5.0,
+      "shortfall_exposure_hours": 5.0
+    },
+    "trust": "TRUST_VERIFIER_NOT_PROVISIONED"
+  },
+  "review_stores": {
+    "ground_truth_studio.sqlite3": {
+      "bytes_preserved": true,
+      "sha256": "8ea40f4fc0a5294e45ff1ece1fe543697b19260a4386eab5f56ce6262337b24f",
+      "integrity": "ok"
+    }
+  }
+}

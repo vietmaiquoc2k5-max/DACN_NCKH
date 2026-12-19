@@ -1,0 +1,42 @@
+Private bbox previews: <TEMP>\firewatch-149-preview-3fc9wf_8
+{
+  "bbox": {
+    "stored_revisions": 165,
+    "rounding_batch_kept": 53,
+    "latest_rounding_state": {
+      "CONFIRM": 79,
+      "PENDING": 5,
+      "DRAFT": 11
+    },
+    "geometry_previews": 149,
+    "new_geometry_proposals": 0
+  },
+  "m0": {
+    "archived_cases": 60,
+    "source_pins_verified": 60,
+    "image_pins_verified": 60,
+    "protected_test_cases": 19,
+    "statuses": {
+      "PENDING_REVIEW": 22,
+      "HOLD_PTS": 38
+    },
+    "stored_revisions": 64,
+    "head_status": {
+      "SUBMITTED": 22,
+      "DRAFT": 1
+    },
+    "scientifically_verified": 0
+  },
+  "review_stores": {
+    "dfire_bbox_review.sqlite3": {
+      "bytes_preserved": true,
+      "sha256": "396f9436c92b842af67ff901c6a474d0de90292b6294022531163fdca692fec0",
+      "integrity": "ok"
+    },
+    "m0_error_reviews.sqlite3": {
+      "bytes_preserved": true,
+      "sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "integrity": "ok"
+    }
+  }
+}

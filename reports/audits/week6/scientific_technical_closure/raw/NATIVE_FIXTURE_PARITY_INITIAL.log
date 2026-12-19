@@ -1,0 +1,11 @@
+python.exe : Traceback (most recent call last):
+At line:112 char:1
++ & '.\.venv\Scripts\python.exe' -B "$out/raw/native_fixture_probe.py"  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+  File "<REPO>\reports\audits\week6\scientific_technical_closure\raw\native_fixture_probe.py", line 41, in
+<module>
+    "bin": verify(exports / ov_pin["bin_path"], ov_pin["bin_sha256"]),
+KeyError: 'bin_path'

@@ -1,0 +1,16 @@
+{
+  "baseline_count": 141,
+  "preserved": 141,
+  "current": 170,
+  "new_since_baseline": 29,
+  "earlier_closure_snapshot_sha256": "396f9436c92b842af67ff901c6a474d0de90292b6294022531163fdca692fec0",
+  "final_snapshot_sha256": "408e59bd6397e8e98c7c05d0c27906f85ee43873b8c8218b61bcb66bdfbe355c",
+  "concurrent_progress_detected": true,
+  "rounding_state": {
+    "CONFIRM": 84,
+    "DRAFT": 11
+  },
+  "remaining_queue": 11,
+  "baseline_batch_approvals_preserved": 53,
+  "read_only": true
+}

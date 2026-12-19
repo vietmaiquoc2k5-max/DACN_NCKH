@@ -1,0 +1,33 @@
+{
+  "strict_candidate_manifest_sha256": "a53ee6a8717bb5729c6c5428e9d9271a3a71bda0b5d7192d84c389654381c140",
+  "selection_sha256": "53aaf3f606f40fbab68e2b548be6a9c65a0c864acd75c295f8e2ef44134c3b48",
+  "candidate_split_counts": {
+    "test": 2153,
+    "train": 9037,
+    "val": 1793
+  },
+  "candidate_exact_pixel_cross_split_group_count": 0,
+  "selected_dfire_train_pins_rechecked": 463,
+  "loader_receipt_reused": {
+    "dfire": 463,
+    "vn": 1849,
+    "observed": 2312,
+    "ratio": 0.20025951557093424,
+    "training_executed": false
+  },
+  "checkpoints": {
+    "M0": {
+      "artifact_path": "runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt",
+      "expected_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+      "live_pin_match": true,
+      "approved_training_split_and_run_binding": "NOT_VERIFIED"
+    },
+    "strategy_c": {
+      "artifact_path": "runs/benchmarks/week5_domain_adaptation/final_gpu_handoff/checkpoints/strategy_c_best.pt",
+      "expected_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+      "live_pin_match": true,
+      "approved_training_split_and_run_binding": "NOT_VERIFIED"
+    }
+  },
+  "scientific_acceptance": "BLOCKED_PENDING_OWNER_APPROVAL_AND_TRAINING_LINEAGE"
+}
