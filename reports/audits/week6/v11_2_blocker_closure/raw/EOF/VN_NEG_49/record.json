@@ -1,0 +1,173 @@
+{
+  "video_id": "VN_NEG_49",
+  "source_path": "datasets/negative_videos/VN_NEG_49.mp4",
+  "source_sha256": "e0a2599f06c7a9774a1ff391b38828e09d36464d58fe8131eb35a27cfaf75b74",
+  "expected_sha256": "e0a2599f06c7a9774a1ff391b38828e09d36464d58fe8131eb35a27cfaf75b74",
+  "file_size_bytes": 18447363,
+  "audit_policy_version": "independent_decode_eof_v2",
+  "evidence_schema": "strict_eof_logs_v1",
+  "sha256_verified": true,
+  "tools": {
+    "counts": {
+      "command": [
+        "C:\\Users\\Admin\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg.Shared_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.1-full_build-shared\\bin\\ffprobe.EXE",
+        "-v",
+        "warning",
+        "-threads",
+        "2",
+        "-select_streams",
+        "v:0",
+        "-count_frames",
+        "-count_packets",
+        "-show_entries",
+        "stream=codec_name,width,height,nb_frames,nb_read_frames,nb_read_packets,duration,duration_ts,start_pts,time_base,avg_frame_rate,r_frame_rate:format=format_name,duration",
+        "-of",
+        "json",
+        "D:\\DACN_NCKH\\datasets\\negative_videos\\VN_NEG_49.mp4"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout_path": "counts.stdout",
+      "stderr_path": "counts.stderr",
+      "stderr": ""
+    },
+    "timeline": {
+      "command": [
+        "C:\\Users\\Admin\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg.Shared_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.1-full_build-shared\\bin\\ffprobe.EXE",
+        "-v",
+        "warning",
+        "-threads",
+        "2",
+        "-select_streams",
+        "v:0",
+        "-show_frames",
+        "-show_packets",
+        "-show_entries",
+        "frame=pts,best_effort_timestamp,duration:packet=pts,dts,duration,flags",
+        "-of",
+        "compact=p=1:nk=0",
+        "D:\\DACN_NCKH\\datasets\\negative_videos\\VN_NEG_49.mp4"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout_path": "timeline.stdout",
+      "stderr_path": "timeline.stderr",
+      "stderr": ""
+    },
+    "ffmpeg": {
+      "command": [
+        "D:\\DACN_NCKH\\.venv\\Scripts\\ffmpeg.EXE",
+        "-nostdin",
+        "-nostats",
+        "-v",
+        "warning",
+        "-xerror",
+        "-threads",
+        "2",
+        "-i",
+        "D:\\DACN_NCKH\\datasets\\negative_videos\\VN_NEG_49.mp4",
+        "-map",
+        "0:v:0",
+        "-fps_mode",
+        "passthrough",
+        "-f",
+        "null",
+        "-",
+        "-progress",
+        "pipe:1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout_path": "ffmpeg.stdout",
+      "stderr_path": "ffmpeg.stderr",
+      "stderr": "[h264 @ 0000022dae0500c0] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\r\n[h264 @ 0000022dae0500c0] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\r\n[h264 @ 0000022dae0500c0] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\r\n[h264 @ 0000022dae0500c0] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\r\n[h264 @ 0000022dae0500c0] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\r\n[h264 @ 0000022dae0500c0] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\r\n[h264 @ 0000022dae0500c0] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\r\n[h264 @ 0000022dae0500c0] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\r\n[h264 @ 0000022dae0500c0] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\r\n[h264 @ 0000022dae0500c0] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\r\n[h264 @ 0000022dae0500c0] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\r\n[h264 @ 0000022dae0500c0] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\r\n[h264 @ 0000022dae0500c0] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\r\n[h264 @ 0000022dae0500c0] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\r\n[h264 @ 0000022dae0500c0] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\r\n[h264 @ 0000022dae0500c0] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\r\n[h264 @ 0000022dae0500c0] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\r\n[h264 @ 0000022dae0500c0] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\r\n"
+    }
+  },
+  "tool_versions": {
+    "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+  },
+  "time_base": "1/12800",
+  "avg_frame_rate": "25/1",
+  "r_frame_rate": "25/1",
+  "codec_name": "h264",
+  "nb_frames_metadata": null,
+  "ffprobe_nb_read_frames": 1324,
+  "ffprobe_nb_read_packets": 1324,
+  "stream_duration_ts": 677888,
+  "stream_start_pts": 512,
+  "raw_probe": {
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1920,
+        "height": 1080,
+        "r_frame_rate": "25/1",
+        "avg_frame_rate": "25/1",
+        "time_base": "1/12800",
+        "start_pts": 512,
+        "duration_ts": 677888,
+        "duration": "52.960000",
+        "nb_read_frames": "1324",
+        "nb_read_packets": "1324"
+      }
+    ],
+    "format": {
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "duration": "53.051156"
+    }
+  },
+  "stream_duration": "52.960000",
+  "container_duration": "53.051156",
+  "timestamp_continuity": {
+    "frame_records": 1324,
+    "packet_records": 1324,
+    "first_frame_pts_ticks": 512,
+    "last_frame_pts_ticks": 677888,
+    "last_frame_duration_ticks": 512,
+    "duration_ticks": 677888,
+    "duration_sum_ticks": 677888,
+    "frame_discontinuities": 0,
+    "dts_regressions": 0,
+    "variable_frame_durations": false,
+    "packet_frame_pairs_match": true,
+    "errors": [],
+    "continuous": true,
+    "timeline_sha256": "793a400731c296a8a08a8b2cc6fe561c9c11a42a5c7e98ab1aeb61901dc0e4e1"
+  },
+  "ffmpeg_progress_end": true,
+  "ffmpeg_decoded_frames": 1324,
+  "opencv_backend": "FFMPEG",
+  "opencv_reported_frame_count": 1326,
+  "opencv_fps": 25.0,
+  "opencv_actual_decoded_frames": 1324,
+  "source_sha256_after_decode": "e0a2599f06c7a9774a1ff391b38828e09d36464d58fe8131eb35a27cfaf75b74",
+  "decode_status": "NEEDS_REVIEW",
+  "technical_eligible": false,
+  "reason_code": "FFMPEG_DECODER_OR_PROBE_ERRORS",
+  "exclusion_reasons": [
+    "FFMPEG_DECODER_OR_PROBE_ERRORS"
+  ],
+  "duration_seconds": null,
+  "duration_exact_rational": null,
+  "duration_provenance": "LAST_SOURCE_PTS_PLUS_EXPLICIT_FRAME_DURATION_MINUS_FIRST_PTS",
+  "human_review_status": "PENDING_HUMAN_REVIEW",
+  "semantic_verified_negative": false,
+  "scientific_far_eligible": false,
+  "scientific_far_per_hour": null,
+  "operating_point": "PROVISIONAL",
+  "scientific_acceptance": "PARTIAL",
+  "decode_termination_evidence": "FFmpeg progress/end + independent full count/timeline pass + OpenCV sequential decode; not OpenCV ret=False alone",
+  "artifact_sha256": {
+    "counts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "counts.stdout": "7e4c1b5efcb8f55ed4217f7bbc22c781f79bc8c8709217392c93753c319ff542",
+    "ffmpeg.stderr": "608a9ee807f05c8999e8df4d9be31acd659fc1f49f774bb1d7e49d0c65181303",
+    "ffmpeg.stdout": "f204052f08838cb16521edce5b495cf44bed90865fc87b651e46c622b8d97c5d",
+    "ffmpeg_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ffmpeg_version.stdout": "711056f2bc922237113d5defe7da4dbd97beaab41098e5f8d425753dbfea99ff",
+    "ffprobe_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ffprobe_version.stdout": "cdf14762268a124121d6064293aef8cd2a2473d6ec65a56e016249962337f717",
+    "timeline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "timeline.stdout": "793a400731c296a8a08a8b2cc6fe561c9c11a42a5c7e98ab1aeb61901dc0e4e1"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "measured_utc": "2026-12-19T18:14:13.943744+00:00",
+  "cpu_samples_pct": [
+    40.3,
+    63.4,
+    52.0,
+    32.3
+  ],
+  "median_cpu_pct": 40.3,
+  "available_ram_mib": 1184,
+  "cpu_freq_mhz": 2496.0,
+  "status": "BLOCKED_HOST_LOAD",
+  "reason": "Host background load median 40.3% (and prior V11.2 preflight 75.25% led by fczf.exe) prevents valid idle-host CPU >=5 FPS acceptance run."
+}

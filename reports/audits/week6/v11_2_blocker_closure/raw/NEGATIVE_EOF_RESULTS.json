@@ -1,0 +1,298 @@
+{
+  "head": "709d61116164d8fda7f757ae4ac0778b0c867f6b",
+  "rows": [
+    {
+      "video_id": "VN_NEG_44",
+      "source_path": "datasets/negative_videos/VN_NEG_44.mp4",
+      "source_sha256": "f258e18b51540801e26ac2e8053aa92a34db8c8daf66ae16f965db83d53bcc4e",
+      "source_sha256_after_decode": "f258e18b51540801e26ac2e8053aa92a34db8c8daf66ae16f965db83d53bcc4e",
+      "sha256_verified": true,
+      "decode_status": "NEEDS_REVIEW",
+      "reason_code": "FFMPEG_DECODER_OR_PROBE_ERRORS",
+      "ffprobe_nb_read_packets": 8050,
+      "ffprobe_nb_read_frames": 8050,
+      "opencv_actual_decoded_frames": 8050,
+      "duration_seconds": null,
+      "duration_exact_rational": null,
+      "stream_start_pts": 512,
+      "time_base": "1/12800",
+      "tool_versions": {
+        "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+        "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+      },
+      "artifact_sha256": {
+        "counts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "counts.stdout": "28e2600569f37ad0944a9d6befcaa027f7c9daaa7d72fcfc63591f243b0c4461",
+        "ffmpeg.stderr": "8756795cf38f8ae0cd653a57d0506962500728f64585f163088b0e5ee5f4a0e3",
+        "ffmpeg.stdout": "fa50e24767660aa28e80f4dd6b6470f1fba4e47db350fdb45bb4c3ca4cd825e5",
+        "ffmpeg_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ffmpeg_version.stdout": "711056f2bc922237113d5defe7da4dbd97beaab41098e5f8d425753dbfea99ff",
+        "ffprobe_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ffprobe_version.stdout": "cdf14762268a124121d6064293aef8cd2a2473d6ec65a56e016249962337f717",
+        "timeline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timeline.stdout": "109a4ccaf56044692f7c079cd2e755f2aa1ed9f891c19a792159c29328efbe73"
+      },
+      "prior_decode_status": "NEEDS_REVIEW",
+      "tools": {
+        "counts": {
+          "exit_code": 0,
+          "stderr_nonempty": false,
+          "first_diagnostic_lines": []
+        },
+        "timeline": {
+          "exit_code": 0,
+          "stderr_nonempty": false,
+          "first_diagnostic_lines": []
+        },
+        "ffmpeg": {
+          "exit_code": 0,
+          "stderr_nonempty": true,
+          "first_diagnostic_lines": [
+            "[h264 @ 0000019995b8f780] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.",
+            "[h264 @ 0000019995b8f780] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)",
+            "[h264 @ 0000019993f09880] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.",
+            "[h264 @ 0000019993f09880] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)",
+            "[h264 @ 0000019993f09880] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented."
+          ]
+        }
+      }
+    },
+    {
+      "video_id": "VN_NEG_45",
+      "source_path": "datasets/negative_videos/VN_NEG_45.mp4",
+      "source_sha256": "0e6a343c81cea59e54551cee61d30df97d921b9e9c98cf674db91fea57649c28",
+      "source_sha256_after_decode": "0e6a343c81cea59e54551cee61d30df97d921b9e9c98cf674db91fea57649c28",
+      "sha256_verified": true,
+      "decode_status": "NEEDS_REVIEW",
+      "reason_code": "FFMPEG_DECODER_OR_PROBE_ERRORS",
+      "ffprobe_nb_read_packets": 4695,
+      "ffprobe_nb_read_frames": 4695,
+      "opencv_actual_decoded_frames": 4695,
+      "duration_seconds": null,
+      "duration_exact_rational": null,
+      "stream_start_pts": 512,
+      "time_base": "1/12800",
+      "tool_versions": {
+        "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+        "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+      },
+      "artifact_sha256": {
+        "counts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "counts.stdout": "ff32885fa9d5e680fa677acdc124d67b40c15373c637977d8be75216a7b6d8dd",
+        "ffmpeg.stderr": "3be3d4825cab5032dca83e49f54fb423fcab0defe3d73dfcb15c8673804e82ee",
+        "ffmpeg.stdout": "c5c68e7edd4df45a316e97fe6b3f8ecfaaae5906503692e3c568a067e04935ba",
+        "ffmpeg_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ffmpeg_version.stdout": "711056f2bc922237113d5defe7da4dbd97beaab41098e5f8d425753dbfea99ff",
+        "ffprobe_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ffprobe_version.stdout": "cdf14762268a124121d6064293aef8cd2a2473d6ec65a56e016249962337f717",
+        "timeline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timeline.stdout": "3735e33e4eb4edc53c73ad32e97455cc553531c4b5c99fcb3fb6b357377944d5"
+      },
+      "prior_decode_status": "NEEDS_REVIEW",
+      "tools": {
+        "counts": {
+          "exit_code": 0,
+          "stderr_nonempty": false,
+          "first_diagnostic_lines": []
+        },
+        "timeline": {
+          "exit_code": 0,
+          "stderr_nonempty": false,
+          "first_diagnostic_lines": []
+        },
+        "ffmpeg": {
+          "exit_code": 0,
+          "stderr_nonempty": true,
+          "first_diagnostic_lines": [
+            "[h264 @ 000001a2f9f10440] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.",
+            "[h264 @ 000001a2f9f10440] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)",
+            "[h264 @ 000001a2fa130b00] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.",
+            "[h264 @ 000001a2fa130b00] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)",
+            "[h264 @ 000001a2f9f10440] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented."
+          ]
+        }
+      }
+    },
+    {
+      "video_id": "VN_NEG_47",
+      "source_path": "datasets/negative_videos/VN_NEG_47.mp4",
+      "source_sha256": "3b6f4e6cda8b6662072408828e020dc9818f76f394a613e5f810b54f120e9bad",
+      "source_sha256_after_decode": "3b6f4e6cda8b6662072408828e020dc9818f76f394a613e5f810b54f120e9bad",
+      "sha256_verified": true,
+      "decode_status": "NEEDS_REVIEW",
+      "reason_code": "COUNTS_TIMEOUT",
+      "ffprobe_nb_read_packets": null,
+      "ffprobe_nb_read_frames": null,
+      "opencv_actual_decoded_frames": 98603,
+      "duration_seconds": null,
+      "duration_exact_rational": null,
+      "stream_start_pts": null,
+      "time_base": null,
+      "tool_versions": {
+        "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+        "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+      },
+      "artifact_sha256": {
+        "counts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "counts.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ffmpeg.stderr": "63f915d75a463bfaad7a5b973a20d5acb7bca9b23161d0c23e4079f918e6faef",
+        "ffmpeg.stdout": "c787cd47bc0a9bd53f0cbc86a8abf8e67f752eb66be8eb549bbd1196770f3c31",
+        "ffmpeg_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ffmpeg_version.stdout": "711056f2bc922237113d5defe7da4dbd97beaab41098e5f8d425753dbfea99ff",
+        "ffprobe_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ffprobe_version.stdout": "cdf14762268a124121d6064293aef8cd2a2473d6ec65a56e016249962337f717",
+        "timeline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timeline.stdout": "8f86383b6a1a8c4e442df6487d8ded7a6c82ad0cd727d83f587a46698cfa28cf"
+      },
+      "prior_decode_status": "NEEDS_REVIEW",
+      "tools": {
+        "counts": {
+          "exit_code": null,
+          "stderr_nonempty": false,
+          "first_diagnostic_lines": []
+        },
+        "timeline": {
+          "exit_code": null,
+          "stderr_nonempty": false,
+          "first_diagnostic_lines": []
+        },
+        "ffmpeg": {
+          "exit_code": 0,
+          "stderr_nonempty": true,
+          "first_diagnostic_lines": [
+            "[h264 @ 0000022c383e3b00] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.",
+            "[h264 @ 0000022c383e3b00] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)",
+            "[h264 @ 0000022c383e3b00] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.",
+            "[h264 @ 0000022c383e3b00] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)",
+            "[h264 @ 0000022c383e3b00] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented."
+          ]
+        }
+      }
+    },
+    {
+      "video_id": "VN_NEG_48",
+      "source_path": "datasets/negative_videos/VN_NEG_48.mp4",
+      "source_sha256": "d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942",
+      "source_sha256_after_decode": "d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942",
+      "sha256_verified": true,
+      "decode_status": "DECODE_ERROR",
+      "reason_code": "COUNTS_DECODER_OR_PROBE_ERRORS",
+      "ffprobe_nb_read_packets": 2597,
+      "ffprobe_nb_read_frames": 2533,
+      "opencv_actual_decoded_frames": 2533,
+      "duration_seconds": null,
+      "duration_exact_rational": null,
+      "stream_start_pts": 512,
+      "time_base": "1/15360",
+      "tool_versions": {
+        "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+        "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+      },
+      "artifact_sha256": {
+        "counts.stderr": "d97de5363f2d8a10038a99c5c10f1dc79c9cda1b39d46958084cb0551b3ddff3",
+        "counts.stdout": "e09637dfccf9521642d4700694f01bd450d47b86eb4214a33d3fa48167a85cf4",
+        "ffmpeg.stderr": "021b0cac72ef6f7d4ada972c70c69b60c517bdcaf769460ab66bffd70d0bb489",
+        "ffmpeg.stdout": "5d64dbe2712391a2c0a915e9fa191ea59c85ab4db8ffb4b297fc23de622ac866",
+        "ffmpeg_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ffmpeg_version.stdout": "711056f2bc922237113d5defe7da4dbd97beaab41098e5f8d425753dbfea99ff",
+        "ffprobe_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ffprobe_version.stdout": "cdf14762268a124121d6064293aef8cd2a2473d6ec65a56e016249962337f717",
+        "timeline.stderr": "b84bd9d7248dfc9d70c7262a2f2052cb27e6be2698fa5cea530c3ecc23cf3a76",
+        "timeline.stdout": "8bafc0b965532dcebfe27c7a62b6088c200a78d32110a9f42f351c17fe3793b8"
+      },
+      "prior_decode_status": "DECODE_ERROR",
+      "tools": {
+        "counts": {
+          "exit_code": 0,
+          "stderr_nonempty": true,
+          "first_diagnostic_lines": [
+            "[h264 @ 0000012e3351e680] Invalid NAL unit size (4356936 > 211708).",
+            "[h264 @ 0000012e3351e680] missing picture in access unit with size 211712",
+            "[h264 @ 0000012e3351ea40] Invalid NAL unit size (4356936 > 211708).",
+            "[h264 @ 0000012e3351ea40] Error splitting the input into NAL units.",
+            "[h264 @ 0000012e3351e680] Invalid NAL unit size (943076661 > 9912)."
+          ]
+        },
+        "timeline": {
+          "exit_code": 0,
+          "stderr_nonempty": true,
+          "first_diagnostic_lines": [
+            "[h264 @ 000001eb6fca6ac0] Invalid NAL unit size (4356936 > 211708).",
+            "[h264 @ 000001eb6fca6ac0] missing picture in access unit with size 211712",
+            "[h264 @ 000001eb6fdea980] Invalid NAL unit size (4356936 > 211708).",
+            "[h264 @ 000001eb6fdea980] Error splitting the input into NAL units.",
+            "[h264 @ 000001eb6fca6ac0] Invalid NAL unit size (943076661 > 9912)."
+          ]
+        },
+        "ffmpeg": {
+          "exit_code": 3199971767,
+          "stderr_nonempty": true,
+          "first_diagnostic_lines": [
+            "[h264 @ 000001ff59d55580] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.",
+            "[h264 @ 000001ff59d55580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)",
+            "[h264 @ 000001ff5b94a900] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.",
+            "[h264 @ 000001ff5b94a900] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)",
+            "[h264 @ 000001ff59d55580] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented."
+          ]
+        }
+      }
+    },
+    {
+      "video_id": "VN_NEG_49",
+      "source_path": "datasets/negative_videos/VN_NEG_49.mp4",
+      "source_sha256": "e0a2599f06c7a9774a1ff391b38828e09d36464d58fe8131eb35a27cfaf75b74",
+      "source_sha256_after_decode": "e0a2599f06c7a9774a1ff391b38828e09d36464d58fe8131eb35a27cfaf75b74",
+      "sha256_verified": true,
+      "decode_status": "NEEDS_REVIEW",
+      "reason_code": "FFMPEG_DECODER_OR_PROBE_ERRORS",
+      "ffprobe_nb_read_packets": 1324,
+      "ffprobe_nb_read_frames": 1324,
+      "opencv_actual_decoded_frames": 1324,
+      "duration_seconds": null,
+      "duration_exact_rational": null,
+      "stream_start_pts": 512,
+      "time_base": "1/12800",
+      "tool_versions": {
+        "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+        "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+      },
+      "artifact_sha256": {
+        "counts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "counts.stdout": "7e4c1b5efcb8f55ed4217f7bbc22c781f79bc8c8709217392c93753c319ff542",
+        "ffmpeg.stderr": "608a9ee807f05c8999e8df4d9be31acd659fc1f49f774bb1d7e49d0c65181303",
+        "ffmpeg.stdout": "f204052f08838cb16521edce5b495cf44bed90865fc87b651e46c622b8d97c5d",
+        "ffmpeg_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ffmpeg_version.stdout": "711056f2bc922237113d5defe7da4dbd97beaab41098e5f8d425753dbfea99ff",
+        "ffprobe_version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ffprobe_version.stdout": "cdf14762268a124121d6064293aef8cd2a2473d6ec65a56e016249962337f717",
+        "timeline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timeline.stdout": "793a400731c296a8a08a8b2cc6fe561c9c11a42a5c7e98ab1aeb61901dc0e4e1"
+      },
+      "prior_decode_status": "NEEDS_REVIEW",
+      "tools": {
+        "counts": {
+          "exit_code": 0,
+          "stderr_nonempty": false,
+          "first_diagnostic_lines": []
+        },
+        "timeline": {
+          "exit_code": 0,
+          "stderr_nonempty": false,
+          "first_diagnostic_lines": []
+        },
+        "ffmpeg": {
+          "exit_code": 0,
+          "stderr_nonempty": true,
+          "first_diagnostic_lines": [
+            "[h264 @ 0000022dae0500c0] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.",
+            "[h264 @ 0000022dae0500c0] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)",
+            "[h264 @ 0000022dae0500c0] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.",
+            "[h264 @ 0000022dae0500c0] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)",
+            "[h264 @ 0000022dae0500c0] Late SEI is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented."
+          ]
+        }
+      }
+    }
+  ],
+  "admissible_seconds_added": 0
+}

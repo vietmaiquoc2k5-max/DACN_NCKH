@@ -1,0 +1,30 @@
+{
+  "source_groups": {
+    "path": "reports/audits/week6/controlled_remediation_v9_20261218T085833Z/DFIRE_UNRESOLVED_SOURCE_GROUPS.csv",
+    "sha256": "202b4dd89cd868fd6e1a89be45b2715d4c471676938a88629c9d63b28e086a5a"
+  },
+  "near_groups": {
+    "path": "reports/audits/week6/direct_remediation_v9_1_20261218T125000Z/NEAR_QUARANTINE_QUEUE.csv",
+    "sha256": "970463fc72efbc8a2db926aa1d72804328923377861f1c42341e3b26fc11c2d1"
+  },
+  "dfire_preview": {
+    "path": "reports/audits/week6/v11_1_scientific_closure_20261219/DFIRE_CLEAN_V1_MANIFEST_PREVIEW.csv",
+    "sha256": "c246458a7bf274b1c55ba06f578ef2125009e66d688b604e3f384045286ab3c2"
+  },
+  "video_queue": {
+    "path": "reports/audits/week6/v11_1_scientific_closure_20261219/HUMAN_REVIEW_EXACT_ACTIONS.csv",
+    "sha256": "23d33781d91e4049de50648efcdb96e352680eb3816405169530f9e6b2b7164c"
+  },
+  "error_queue": {
+    "path": "reports/audits/week6/v11_1_scientific_closure_20261219/ERROR_CATALOG_REVIEW_QUEUE.csv",
+    "sha256": "ae2f2a2f5be0b0a013315b051a9526d1e9a914d58f2437ace2f353cc7e59a23d"
+  },
+  "pts_proposal": {
+    "path": "reports/audits/week6/v10_1_final_independent_tasks_20261219/M0_PTS_LEDGER_V1_PROPOSAL.json",
+    "sha256": "8d898b9fcf313b769bce53427b8583193c54f3897b3ef544a24a9667ee31ad41"
+  },
+  "gate": {
+    "path": "reports/audits/week6/v11_1_scientific_closure_20261219/SCIENTIFIC_GATE_STATUS.json",
+    "sha256": "ec73b4f2e6a94150d1f70f49b86bfb8124eced3c654d871df1c109bb95fdca4e"
+  }
+}

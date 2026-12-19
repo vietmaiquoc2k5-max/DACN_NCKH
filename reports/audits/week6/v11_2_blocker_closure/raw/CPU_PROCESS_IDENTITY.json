@@ -1,0 +1,47 @@
+﻿{
+    "processes":  [
+                      {
+                          "Name":  "fclauncher.exe",
+                          "ProcessId":  24040,
+                          "ParentProcessId":  20228,
+                          "SessionId":  8,
+                          "CreationDate":  "\/Date(1797680138194)\/",
+                          "ExecutablePath":  null
+                      },
+                      {
+                          "Name":  "fczf.exe",
+                          "ProcessId":  4252,
+                          "ParentProcessId":  24040,
+                          "SessionId":  8,
+                          "CreationDate":  "\/Date(1797680157767)\/",
+                          "ExecutablePath":  null
+                      }
+                  ],
+    "files":  [
+                  {
+                      "path":  "D:\\32837\\fczf.exe",
+                      "target":  [
+                                     "D:\\32837\\mojitodata\\fczf.exe"
+                                 ],
+                      "product":  "FC ONLINE",
+                      "company":  "Electronic Arts",
+                      "description":  "FC ONLINE",
+                      "signature":  "Valid",
+                      "publisher":  "CN=ELECTRONIC ARTS KOREA LLC, O=ELECTRONIC ARTS KOREA LLC, L=Gangnam District, S=Seoul, C=KR",
+                      "sha256":  "F9D00B2977CE7B36026B8D2603624079D432C1160C77034A6A3BAC9CA129A6AD"
+                  },
+                  {
+                      "path":  "D:\\32837\\fclauncher.exe",
+                      "target":  [
+                                     "D:\\32837\\mojitodata\\fclauncher.exe"
+                                 ],
+                      "product":  "FC ONLINE",
+                      "company":  "Electronic Arts",
+                      "description":  "FC ONLINE",
+                      "signature":  "Valid",
+                      "publisher":  "CN=ELECTRONIC ARTS KOREA LLC, O=ELECTRONIC ARTS KOREA LLC, L=Gangnam District, S=Seoul, C=KR",
+                      "sha256":  "C4ABDEA9C13BD62275B5C0624FB28E7DB9E7F40795FC8D62FAFDCD9A405B7061"
+                  }
+              ],
+    "match_method":  "Process names and parent chain; compare process paths separately if Windows exposes them"
+}

@@ -1,0 +1,11 @@
+{
+  "source": "Project owner reply in this session",
+  "decision": "Gi? c?ch ly c?c m?u ?ang hold. Duy?t materialize n?i b? b?n strict hi?n t?i v? preflight loader, v?i ph?m vi quy?n s? d?ng ?? ???c ch? d? ?n x?c nh?n",
+  "preview_sha256": "c246458a7bf274b1c55ba06f578ef2125009e66d688b604e3f384045286ab3c2",
+  "scope": "OWNER_APPROVED_INTERNAL_STRICT_WITH_EXISTING_QUARANTINE",
+  "training_authorized": false,
+  "gate_authorized": false,
+  "canonical_approval": "PENDING",
+  "pts_mapping_approval": "PENDING",
+  "publication_approval": "PENDING"
+}

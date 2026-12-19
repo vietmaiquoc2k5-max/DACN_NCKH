@@ -1,0 +1,10 @@
+﻿{
+    "args":  [
+                 "-B",
+                 "reports/audits/week6/v11_2_blocker_closure/MATERIALIZE_DFIRE.py",
+                 "--approved-manifest-sha256",
+                 "c246458a7bf274b1c55ba06f578ef2125009e66d688b604e3f384045286ab3c2"
+             ],
+    "manifest_sha256":  "c246458a7bf274b1c55ba06f578ef2125009e66d688b604e3f384045286ab3c2",
+    "head":  "709d61116164d8fda7f757ae4ac0778b0c867f6b"
+}

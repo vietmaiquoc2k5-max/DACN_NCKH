@@ -1,0 +1,18 @@
+﻿{
+    "args":  [
+                 "-B",
+                 "-m",
+                 "pytest",
+                 "--noconftest",
+                 "-p",
+                 "no:cacheprovider",
+                 "-q",
+                 "-ra",
+                 "--tb=short",
+                 "--basetemp=D:\\DACN_NCKH\\.tools\\v112-full-1cb6266eae164b819694bb67793582ff/full",
+                 "tests"
+             ],
+    "started":  "2026-12-19T17:01:41.8702051Z",
+    "head":  "709d61116164d8fda7f757ae4ac0778b0c867f6b",
+    "tracked_clean":  true
+}

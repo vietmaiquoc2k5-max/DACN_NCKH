@@ -1,0 +1,63 @@
+{
+  "run_id": "v12_dfire_loader_preflight_20261219T181151Z",
+  "generated_utc": "2026-12-19T18:12:48.927521+00:00",
+  "dataset_path": "D:\\DACN_NCKH\\.tools\\datasets\\dfire_clean_v1",
+  "approved_manifest_sha256": "c246458a7bf274b1c55ba06f578ef2125009e66d688b604e3f384045286ab3c2",
+  "prior_receipt_path": "D:\\DACN_NCKH\\reports\\audits\\week6\\v11_2_blocker_closure\\DFIRE_MATERIALIZATION_RECEIPT.json",
+  "prior_receipt_sha256_unchanged": "63591b4c506c8676b4f98c905cb9d39aef2adf71a8d2bf5d87bce3862f3acc92",
+  "backup_receipt_path": "D:\\DACN_NCKH\\reports\\audits\\week6\\v11_2_blocker_closure\\DFIRE_MATERIALIZATION_RECEIPT_v11_2_backup.json",
+  "backup_receipt_sha256": "63591b4c506c8676b4f98c905cb9d39aef2adf71a8d2bf5d87bce3862f3acc92",
+  "ultralytics_version": "8.4.190",
+  "ultralytics_config_dir": "D:\\DACN_NCKH\\.tools\\v12_ultralytics_cfg_v12_dfire_loader_preflight_20261219T181151Z",
+  "preexisting_caches": [],
+  "new_caches_created": [
+    "D:\\DACN_NCKH\\.tools\\datasets\\dfire_clean_v1\\labels\\test.cache",
+    "D:\\DACN_NCKH\\.tools\\datasets\\dfire_clean_v1\\labels\\train.cache",
+    "D:\\DACN_NCKH\\.tools\\datasets\\dfire_clean_v1\\labels\\val.cache"
+  ],
+  "splits": {
+    "train": {
+      "expected_images": 9037,
+      "loader_images": 9037,
+      "expected_bbox": 14063,
+      "loader_bbox": 14063,
+      "loader_smoke": 5753,
+      "loader_fire": 8310,
+      "first_image_shape": [
+        3,
+        640,
+        640
+      ]
+    },
+    "val": {
+      "expected_images": 1793,
+      "loader_images": 1793,
+      "expected_bbox": 2909,
+      "loader_bbox": 2909,
+      "loader_smoke": 1199,
+      "loader_fire": 1710,
+      "first_image_shape": [
+        3,
+        640,
+        640
+      ]
+    },
+    "test": {
+      "expected_images": 2153,
+      "loader_images": 2153,
+      "expected_bbox": 2617,
+      "loader_bbox": 2617,
+      "loader_smoke": 1156,
+      "loader_fire": 1461,
+      "first_image_shape": [
+        3,
+        640,
+        640
+      ]
+    }
+  },
+  "pass_counts": true,
+  "command": "D:\\DACN_NCKH\\.venv\\Scripts\\python.exe reports/audits/week6/v11_2_blocker_closure/RUN_DFIRE_LOADER_PREFLIGHT_V12.py",
+  "training_executed": false,
+  "scientific_gate_authorization": false
+}
