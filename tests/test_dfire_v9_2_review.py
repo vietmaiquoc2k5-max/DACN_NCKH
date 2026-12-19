@@ -352,8 +352,11 @@ class TestDFireReview(StudioCase):
             page.goto(url)
             login()
             page.get_by_text("Phân tích làm tròn và duyệt theo lô", exact=True).click()
-            page.locator(".st-key-dfire_rounding_view").get_by_role("combobox").press("ArrowDown")
-            page.get_by_role("option", name="Xung đột với bản nháp", exact=True).click()
+            review_views = page.locator(".st-key-dfire_rounding_view")
+            conflict_view = review_views.get_by_text("Xung đột với bản nháp", exact=True)
+            expect(conflict_view).to_be_visible()
+            conflict_view.click()
+            expect(review_views.get_by_role("radio", name="Xung đột với bản nháp", exact=True)).to_be_checked()
             expect(page.get_by_text(f"Ảnh đang kiểm định: {cases[0]}", exact=True)).to_be_visible()
             page.get_by_text("Giữ bản nháp", exact=True).click()
             page.get_by_text("Tôi đã kiểm tra ảnh và các box", exact=True).click()
@@ -364,6 +367,70 @@ class TestDFireReview(StudioCase):
             login()
             expect(page.get_by_text(f"Ảnh đang kiểm định: {cases[1]}", exact=True)).to_be_visible()
             expect(page.get_by_role("textbox", name="Ghi chú kiểm định")).to_have_value("original draft")
+
+    @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
+    def test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image(self):
+        from playwright.sync_api import expect, sync_playwright
+
+        self.add_rounding_cases("other")
+        source = self.root / "datasets/dfire/train/images/other.png"
+        assert cv2.imwrite(str(source), np.full((960, 1280, 3), 180, dtype=np.uint8))
+        evidence = self.root / EVIDENCE
+        manifest = evidence / "STRICT_CANDIDATE_MANIFEST.csv"
+        with manifest.open(encoding="utf8", newline="") as stream:
+            entries = list(csv.DictReader(stream))
+        draft_case, uncertain_case = "train/images/fixture.png", "train/images/other.png"
+        next(row for row in entries if row["path"] == uncertain_case)["raw_sha256"] = self.sha(source)
+        with manifest.open("w", encoding="utf8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(entries[0]))
+            writer.writeheader()
+            writer.writerows(entries)
+        (evidence / "RUN_MANIFEST.json").write_text(json.dumps({"artifact_sha256": {
+            p.name: self.sha(p) for p in evidence.glob("*.csv")}}), encoding="utf8")
+        service = DFireReview(self.repository)
+        token = self.tokens["first"]
+        boxes = [{"class_id": 1, "x": .5, "y": .55, "w": .2, "h": .2},
+                 {"class_id": 0, "x": .7, "y": .4, "w": .2, "h": .2}]
+        service.save(token, draft_case, 0, "DRAFT", boxes, "gallery draft", False)
+        service.save(token, uncertain_case, 0, "UNCERTAIN", boxes, "keep uncertain note", True)
+        before = service.history(token)
+
+        with self.app_server() as url, sync_playwright() as pw, pw.chromium.launch(
+            executable_path=os.environ["GT_DFIRE_BROWSER"]
+        ) as browser:
+            page = browser.new_page()
+            page.goto(url)
+            page.get_by_role("textbox", name="Reviewer ID").fill("first")
+            page.get_by_label("Mật khẩu").fill("synthetic-password-123")
+            page.get_by_role("button", name="Đăng nhập").click()
+            page.get_by_text("Kiểm định bbox D-Fire", exact=True).first.click()
+            page.get_by_text("Phân tích làm tròn và duyệt theo lô", exact=True).click()
+            page.locator(".st-key-dfire_rounding_view").get_by_text("Kiểm định nhanh", exact=True).click()
+            page.get_by_text("Thư viện ảnh", exact=True).click()
+            expect(page.get_by_text("Trang 1/1 · 2 ảnh cần quyết định nội dung", exact=True)).to_be_visible()
+            expect(page.get_by_text("1 Khói · 1 Lửa · 2 bbox", exact=True)).to_have_count(2)
+            form = page.get_by_test_id("stForm").first
+            expect(form.get_by_role("textbox", name="Ghi chú kiểm định")).to_have_value("gallery draft")
+            for decision in ("Xác nhận", "Từ chối", "Chưa chắc chắn"):
+                expect(form.get_by_role("radio", name=decision, exact=True)).not_to_be_checked()
+            form.get_by_role("button", name="Lưu quyết định ảnh này").click()
+            expect(page.get_by_text("Chọn quyết định và xác nhận đã kiểm tra riêng ảnh này.")).to_be_visible()
+            assert service.history(token) == before
+            form.get_by_text("Từ chối", exact=True).click()
+            form.get_by_text("Tôi đã trực tiếp xem và kiểm tra ảnh này", exact=True).click()
+            form.get_by_role("button", name="Lưu quyết định ảnh này").click()
+            expect(page.get_by_text("Trang 1/1 · 1 ảnh cần quyết định nội dung", exact=True)).to_be_visible()
+            latest = service.history(token)
+            assert latest[draft_case][:-1] == before[draft_case]
+            assert latest[draft_case][-1]["decision"] == "REJECT"
+            assert latest[uncertain_case] == before[uncertain_case]
+            assert not service.history(self.tokens["second"])
+            page.get_by_role("button", name="Mở ảnh đầy đủ").click()
+            expect(page.get_by_text(f"Ảnh đang kiểm định: {uncertain_case}", exact=True)).to_be_visible()
+            expect(page.get_by_role("textbox", name="Ghi chú kiểm định")).to_have_value("keep uncertain note")
+            frame = page.frame_locator('iframe[title*="human_bbox_canvas"]')
+            expect(frame.locator("#c")).to_have_attribute("width", "1280")
+            assert service.history(token)[uncertain_case] == before[uncertain_case]
 
     def test_uncertain_reopening_appends_only_after_reviewer_action(self):
         service = DFireReview(self.repository)

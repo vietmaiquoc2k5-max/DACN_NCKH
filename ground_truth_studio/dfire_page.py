@@ -9,6 +9,7 @@ import cv2
 import streamlit as st
 
 from ground_truth_studio.bbox_page import canvas
+from ground_truth_studio.dfire_gallery import STATE_LABELS, describe_changes, geometry_ok, review_gallery
 from ground_truth_studio.dfire_review import (
     BLOCKED, BUCKETS, CONFLICT, QUEUE_STATUSES, ROUNDING, TECHNICAL, VISUAL,
     DFireReview, pending_queue_csv, review_queue, rounding_queue,
@@ -17,6 +18,11 @@ from ground_truth_studio.dfire_rounding import bbox_statistics, serialize_review
 from ground_truth_studio.review_repository import ConflictError
 
 
+FAST = "FAST"
+FAST_MODE_KEY = "dfire_fast_mode"
+FAST_DETAIL = "Một ảnh"
+FAST_GALLERY = "Thư viện ảnh"
+FAST_CASE_KEY = f"dfire_case_{ROUNDING}_ROUNDING_FAST"
 ROUNDING_VIEWS = {
     TECHNICAL: "Đề xuất kỹ thuật chờ xác nhận",
     VISUAL: "Cần kiểm định trực quan",
@@ -25,6 +31,7 @@ ROUNDING_VIEWS = {
     "REJECT": "Đã từ chối",
     "UNCERTAIN": "Chưa chắc chắn",
     BLOCKED: "Đang bị chặn",
+    FAST: "Kiểm định nhanh",
 }
 
 
@@ -35,6 +42,12 @@ def _discard_batch_preview():
 def _select_batch(cases):
     st.session_state["dfire_batch_cases"] = cases
     _discard_batch_preview()
+
+
+def _open_fast_detail(case):
+    st.session_state[FAST_MODE_KEY] = FAST_DETAIL
+    st.session_state[FAST_CASE_KEY] = case
+    st.session_state.pop("dfire_manual_after", None)
 
 
 def _show_bbox_statistics(source, current, pixels):
@@ -88,22 +101,31 @@ def _rounding_workspace(service, token, history):
         if group != BLOCKED and row["state"] in ("CONFIRM", "REJECT", "UNCERTAIN"):
             group = row["state"]
         groups[group].append(case)
+    groups[FAST] = sorted(groups[VISUAL] + groups[CONFLICT] + groups["UNCERTAIN"])
     st.caption(f"Tổng {len(rows)} ảnh · {sum(row['classification'] == TECHNICAL for row in snapshot[1].values())} "
                "đề xuất kỹ thuật theo nguồn")
     st.dataframe([{"Trạng thái": label, "Số ảnh": len(groups[key])}
-                  for key, label in ROUNDING_VIEWS.items()], hide_index=True)
+                  for key, label in ROUNDING_VIEWS.items() if key != FAST], hide_index=True)
     st.caption(f"Theo revision hiện tại · Bản nháp {sum(row['state'] == 'DRAFT' for row in rows.values())} "
                f"· Chưa có revision {sum(row['state'] == 'PENDING' for row in rows.values())}")
     if not any(groups[k] for k in (TECHNICAL, VISUAL, CONFLICT, BLOCKED, "UNCERTAIN")):
         st.success("Đã hoàn tất nhóm đề xuất làm tròn.")
     if saved := st.session_state.pop("dfire_batch_saved", None):
         st.success(f"Đã lưu {saved[0]} quyết định kỹ thuật. Mã lô {saved[1]}.")
-    view = st.selectbox("Kết quả phân tích", list(ROUNDING_VIEWS), format_func=ROUNDING_VIEWS.get,
-                        key="dfire_rounding_view", bind="query-params")
+    view = st.radio("Kết quả phân tích", list(ROUNDING_VIEWS), format_func=ROUNDING_VIEWS.get,
+                    horizontal=True, key="dfire_rounding_view", bind="query-params")
     cases = groups[view]
     if not cases:
         st.info("Nhóm này không còn ảnh.")
         return None
+    if view == FAST:
+        mode = st.radio("Bố cục kiểm định nhanh", [FAST_DETAIL, FAST_GALLERY], horizontal=True,
+                        key=FAST_MODE_KEY, bind="query-params")
+        if mode == FAST_GALLERY:
+            review_gallery(service, token, cases, rows, history, _open_fast_detail)
+            return None
+        st.caption(f"Còn {len(cases)} ảnh cần quyết định nội dung.")
+        return cases
     if view in (VISUAL, CONFLICT, "UNCERTAIN"):
         if view == VISUAL:
             cases = _visual_filter(cases, rows, history)
@@ -234,7 +256,7 @@ def dfire_bbox_page(repository, token):
         cases = _rounding_workspace(service, token, history)
         if cases is None:
             return
-        status = "ROUNDING_MANUAL"
+        status = "ROUNDING_FAST" if st.session_state.get("dfire_rounding_view") == FAST else "ROUNDING_MANUAL"
     else:
         status = st.selectbox("Trạng thái ảnh", list(QUEUE_STATUSES), format_func=QUEUE_STATUSES.get, key="dfire_filter")
         cases = queue[bucket][status]
@@ -273,7 +295,11 @@ def dfire_bbox_page(repository, token):
         return
     revision = previous["revision"] if previous else 0
     readonly = row["split"] == "test"
+    fast_detail = status == "ROUNDING_FAST"
     st.caption(f"Ảnh đang kiểm định: {case}")
+    if fast_detail:
+        state = previous["decision"] if previous else "PENDING"
+        st.caption(f"{STATE_LABELS[state]} · Revision {revision}")
     if "source_statistics" in row:
         st.caption(f"Split {row['split']}")
     else:
@@ -285,7 +311,7 @@ def dfire_bbox_page(repository, token):
         st.info("Ảnh này không có đề xuất làm tròn. Chọn box và vẽ lại khi cần.")
     _, encoded = cv2.imencode(".png", pixels)
     # Revision in the component identity discards the previous editor value after a save.
-    identity = f"{case}:{revision}"
+    identity = f"{case}:{revision}" + (":fast" if fast_detail else "")
     initial = previous["boxes"] if previous else (proposal if proposal is not None else original)
     editing = True
     if manual_workspace and previous:
@@ -293,29 +319,38 @@ def dfire_bbox_page(repository, token):
         choices = ["Tiếp tục chỉnh sửa bản nháp", "Giữ bản nháp"]
         if evidence.get("boxes") is not None:
             choices.append("Dùng đề xuất kỹ thuật")
-        choice = st.radio("Tọa độ để kiểm định", choices, key="dfire_resolution_" + identity)
+        choice = st.radio("Tọa độ để kiểm định", choices, index=1 if fast_detail else 0,
+                          key="dfire_resolution_" + identity)
         if choice == "Dùng đề xuất kỹ thuật":
             initial = evidence["boxes"]
         editing = choice == "Tiếp tục chỉnh sửa bản nháp"
         identity += ":" + str(choices.index(choice))
     value = canvas(image="data:image/png;base64," + base64.b64encode(encoded).decode(),
                    identity=identity, boxes=initial, original=original, readonly=readonly or not editing,
-                   remediation=True, key="dfire_canvas_" + identity, default=None)
+                   remediation=True, native_resolution=fast_detail, key="dfire_canvas_" + identity, default=None)
     current = value["boxes"] if isinstance(value, dict) and value.get("identity") == identity else initial
     if "source_statistics" in row:
         _show_bbox_statistics(row["source_statistics"], current, pixels)
     else:
         st.caption(f"Số box đang xem: {len(current)}")
+    if fast_detail:
+        st.caption(describe_changes(original, current))
+        st.caption("Hình học hợp lệ" if geometry_ok(current) else "Cần xem lại hình học trước khi xác nhận")
     if not readonly:
         with st.form("dfire_decision_" + identity):
             note = st.text_area("Ghi chú kiểm định", value=previous["note"] if previous else "", max_chars=1000)
             attested = st.checkbox("Tôi đã kiểm tra ảnh và các box")
-            actions = st.columns(6 if manual_workspace else 5)
-            selected = [decision for column, decision, label in zip(
-                actions, ("DRAFT", "DRAFT_NEXT", "CONFIRM", "REJECT", "UNCERTAIN", "CONFIRM_NEXT"),
-                ("Lưu nháp", "Lưu nháp và chuyển ảnh tiếp theo", "Xác nhận", "Từ chối",
-                 "Chưa chắc chắn", "Xác nhận và chuyển ảnh tiếp theo"),
-            ) if column.form_submit_button(label)]
+            actions = [("DRAFT", "Lưu nháp"), ("DRAFT_NEXT", "Lưu nháp và chuyển ảnh tiếp theo"),
+                       ("CONFIRM", "Xác nhận"), ("REJECT", "Từ chối"), ("UNCERTAIN", "Chưa chắc chắn")]
+            if manual_workspace:
+                actions.append(("CONFIRM_NEXT", "Xác nhận và chuyển ảnh tiếp theo"))
+            if fast_detail:
+                actions = [("DRAFT_NEXT", "Lưu nháp và chuyển ảnh tiếp theo"),
+                           ("CONFIRM_NEXT", "Xác nhận và chuyển ảnh tiếp theo"),
+                           ("REJECT_NEXT", "Từ chối và chuyển ảnh tiếp theo"),
+                           ("UNCERTAIN_NEXT", "Chưa chắc chắn và chuyển ảnh tiếp theo")]
+            selected = [decision for column, (decision, label) in zip(st.columns(len(actions)), actions)
+                        if column.form_submit_button(label)]
         if selected:
             action = selected[0]
             try:
@@ -325,7 +360,7 @@ def dfire_bbox_page(repository, token):
                 st.error(str(error))
             else:
                 st.session_state["dfire_save_feedback"] = f"Đã lưu revision {revision + 1} cho {case}."
-                if manual_workspace and action in ("DRAFT_NEXT", "CONFIRM_NEXT"):
+                if manual_workspace and action.endswith("_NEXT"):
                     st.session_state["dfire_manual_after"] = case
                 elif action == "DRAFT_NEXT":
                     navigate(bucket, "PENDING", after=case)

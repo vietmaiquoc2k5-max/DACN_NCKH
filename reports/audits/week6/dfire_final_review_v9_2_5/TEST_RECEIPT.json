@@ -1,0 +1,188 @@
+{
+  "environment": "Windows, Python 3.10.11, pytest 9.2.0, Streamlit 1.65.0; Edge via Playwright 1.59.0",
+  "live_runtime_preflight": "No listener observed at localhost:8501; direct health request failed to connect. No production Studio instance started.",
+  "runs": [
+    {
+      "run": "browser-baseline",
+      "command": ".\\.venv\\Scripts\\python.exe -B - <instrumented Playwright/pytest wrapper via stdin>",
+      "scope": "Baseline replay of test_browser_manual_confirm_next_and_restore_position; trace, screenshot and DOM captured only on timeout",
+      "exit_code": 0,
+      "summary": "1 passed in 36.92s",
+      "log": "BROWSER_BASELINE.log"
+    },
+    {
+      "run": "targeted-sealed",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py tests/test_gt_studio_ui.py tests/test_gt_studio_annotations.py",
+      "scope": "Frozen source, browser tests run separately",
+      "exit_code": 0,
+      "summary": "38 passed, 5 skipped in 58.92s",
+      "log": "TARGETED_SEALED.log",
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "7413c0fd519412cf56118074b0c8641a73150b8b766758cfeb38ad4b39f3a154"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "7413c0fd519412cf56118074b0c8641a73150b8b766758cfeb38ad4b39f3a154"
+      },
+      "matches_final_source_and_tests": true
+    },
+    {
+      "run": "browser-1",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "scope": "Exploratory Edge run before final snapshot",
+      "exit_code": 0,
+      "summary": "5 passed, 21 deselected in 167.17s (0:02:47)",
+      "log": "BROWSER_1.log"
+    },
+    {
+      "run": "browser-sealed-1",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "scope": "Consecutive real Edge run on one frozen snapshot",
+      "exit_code": 0,
+      "summary": "5 passed, 21 deselected in 180.11s (0:03:00)",
+      "log": "BROWSER_SEALED_1.log",
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "7413c0fd519412cf56118074b0c8641a73150b8b766758cfeb38ad4b39f3a154"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "7413c0fd519412cf56118074b0c8641a73150b8b766758cfeb38ad4b39f3a154"
+      },
+      "matches_final_source_and_tests": true
+    },
+    {
+      "run": "browser-sealed-2",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "scope": "Consecutive real Edge run on one frozen snapshot",
+      "exit_code": 0,
+      "summary": "5 passed, 21 deselected in 169.03s (0:02:49)",
+      "log": "BROWSER_SEALED_2.log",
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "7413c0fd519412cf56118074b0c8641a73150b8b766758cfeb38ad4b39f3a154"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "7413c0fd519412cf56118074b0c8641a73150b8b766758cfeb38ad4b39f3a154"
+      },
+      "matches_final_source_and_tests": true
+    },
+    {
+      "run": "browser-sealed-3",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "scope": "Consecutive real Edge run on one frozen snapshot",
+      "exit_code": 1,
+      "summary": "1 failed, 4 passed, 21 deselected in 163.50s (0:02:43)",
+      "log": "BROWSER_SEALED_3.log",
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "7413c0fd519412cf56118074b0c8641a73150b8b766758cfeb38ad4b39f3a154"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "7413c0fd519412cf56118074b0c8641a73150b8b766758cfeb38ad4b39f3a154"
+      },
+      "matches_final_source_and_tests": true
+    },
+    {
+      "run": "full",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests --basetemp <AUDIT_TEMP>/full-fixtures",
+      "scope": "Native Windows fixtures with symlink capability, browser and hardware opt-ins disabled",
+      "exit_code": 0,
+      "summary": "1279 passed, 13 skipped, 1 warning, 83 subtests passed in 336.57s (0:05:36)",
+      "log": "FULL.log",
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "7413c0fd519412cf56118074b0c8641a73150b8b766758cfeb38ad4b39f3a154"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "7413c0fd519412cf56118074b0c8641a73150b8b766758cfeb38ad4b39f3a154"
+      },
+      "matches_final_source_and_tests": true
+    },
+    {
+      "run": "performance",
+      "command": ".\\.venv\\Scripts\\python.exe -B - <paired Streamlit AppTest script via stdin>",
+      "scope": "Synthetic comparison with V9.2.4 loaded from Git",
+      "exit_code": 0,
+      "summary": "{\"environment\": \"Windows 10, Python 3.10.11\", \"method\": \"AppTest, paired four synthetic D-Fire images; timings are server round trips in-process\", \"milliseconds_and_ui_actions\": {\"V9.2.4\": {\"open_app_ms\": 955.84, \"change_image_ms\": 280.88, \"overview_sequential_ms\": 763.29, \"overview_actions\": 3, \"full_image_from_queue_ms\": 280.52, \"refresh_to_same_photo_ms\": 814.0, \"save_decision_ms\": 573.28}, \"V9.2.5\": {\"open_app_ms\": 748.67, \"change_image_ms\": 282.37, \"overview_gallery_ms\": 406.32, \"overview_actions\": 1, \"full_image_from_gallery_ms\": 249.86, \"refresh_to_same_photo_ms\": 733.82, \"save_decision_ms\": 546.83}}}",
+      "log": "PERFORMANCE.log"
+    },
+    {
+      "run": "fast-actions",
+      "command": ".\\.venv\\Scripts\\python.exe -B - <synthetic AppTest script via stdin>",
+      "scope": "Fast review UNCERTAIN-next and REJECT-next on fixture revisions",
+      "exit_code": 0,
+      "summary": "PASS: fast review UNCERTAIN-next and REJECT-next kept saved boxes/notes and navigated to the next eligible photo.",
+      "log": "FAST_ACTIONS.log"
+    },
+    {
+      "run": "pagination",
+      "command": ".\\.venv\\Scripts\\python.exe -B - <synthetic AppTest script via stdin>",
+      "scope": "Six-image gallery pagination and direct URL recovery without any writes",
+      "exit_code": 0,
+      "summary": "PASS: six-image gallery, four/two pagination, direct URL restores page 2, no writes and reviewer isolation.",
+      "log": "PAGINATION.log"
+    },
+    {
+      "run": "performance-initial",
+      "command": ".\\.venv\\Scripts\\python.exe -B - <isolated harness via stdin>",
+      "scope": "Initial paired AppTest harness without URL-formatted option",
+      "exit_code": 1,
+      "summary": "KeyError: 'dfire_case_ROUNDING_PROPOSAL_REVIEW_REQUIRED_ROUNDING_MANUAL'",
+      "log": "PERFORMANCE_INITIAL.log"
+    },
+    {
+      "run": "browser-diagnostic-import",
+      "command": ".\\.venv\\Scripts\\python.exe -B - <isolated harness via stdin>",
+      "scope": "Diagnostic setup without the Playwright dependency path; no tests executed",
+      "exit_code": 1,
+      "summary": "ModuleNotFoundError: No module named 'playwright'",
+      "log": "BROWSER_DIAGNOSTIC_IMPORT.log"
+    },
+    {
+      "run": "browser-diagnostic",
+      "command": ".\\.venv\\Scripts\\python.exe -B - <isolated harness via stdin>",
+      "scope": "Sandbox diagnostic; Playwright failed to start its driver",
+      "exit_code": 1,
+      "summary": "1 failed in 9.72s",
+      "log": "BROWSER_DIAGNOSTIC.log"
+    },
+    {
+      "run": "browser-diagnostic-native",
+      "command": ".\\.venv\\Scripts\\python.exe -B - <isolated harness via stdin>",
+      "scope": "Native isolated trace harness; up to three replays of the single failing browser case",
+      "exit_code": 0,
+      "summary": "1 passed in 36.30s",
+      "log": "BROWSER_DIAGNOSTIC_NATIVE.log",
+      "isolated_replay_exit_codes": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

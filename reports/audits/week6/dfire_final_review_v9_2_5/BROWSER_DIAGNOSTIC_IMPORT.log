@@ -1,0 +1,9 @@
+python.exe : Traceback (most recent call last):
+At line:46 char:9
++ $code | & .\.venv\Scripts\python.exe -B - *> (Join-Path $p 'browser-d ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+  File "<stdin>", line 3, in <module>
+ModuleNotFoundError: No module named 'playwright'

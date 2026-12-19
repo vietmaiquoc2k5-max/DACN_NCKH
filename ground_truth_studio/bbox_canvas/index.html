@@ -97,7 +97,11 @@ window.addEventListener('message',e => {
     if(identity!==a.identity) {
         identity=a.identity;boxes=JSON.parse(JSON.stringify(a.boxes));original=a.original||[];
         selected=-1;start=null;replacing=false;
-        img.onload=()=>{c.width=Math.min(1100,img.width);c.height=Math.round(c.width*img.height/img.width);draw();resize();};
+        img.onload=()=>{
+            c.width=a.native_resolution ? img.width : Math.min(1100,img.width);
+            c.height=Math.round(c.width*img.height/img.width);
+            draw();resize();
+        };
         img.src=a.image;
     }
 });

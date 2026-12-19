@@ -1,0 +1,11 @@
+python.exe : 2026-12-19 08:25:06.893 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread
+'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+At line:51 char:6
++ '@ | & '.\.venv\Scripts\python.exe' -B - *> "$t/pagination.log"
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-19 08:2...g in bare mode.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+2026-12-19 08:25:11.148 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in
+bare mode.
+PASS: six-image gallery, four/two pagination, direct URL restores page 2, no writes and reviewer isolation.

@@ -1,0 +1,17 @@
+python.exe : 2026-12-19 08:22:34.851 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when
+running in bare mode.
+At line:102 char:6
++ '@ | & '.\.venv\Scripts\python.exe' -B - *> "$t/performance.log"
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-19 08:2...g in bare mode.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+2026-12-19 08:22:36.675 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in
+bare mode.
+2026-12-19 08:22:39.797 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in
+bare mode.
+2026-12-19 08:22:43.058 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in
+bare mode.
+2026-12-19 08:22:45.568 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in
+bare mode.
+{"environment": "Windows 10, Python 3.10.11", "method": "AppTest, paired four synthetic D-Fire images; timings are server round trips in-process", "milliseconds_and_ui_actions": {"V9.2.4": {"open_app_ms": 955.84, "change_image_ms": 280.88, "overview_sequential_ms": 763.29, "overview_actions": 3, "full_image_from_queue_ms": 280.52, "refresh_to_same_photo_ms": 814.0, "save_decision_ms": 573.28}, "V9.2.5": {"open_app_ms": 748.67, "change_image_ms": 282.37, "overview_gallery_ms": 406.32, "overview_actions": 1, "full_image_from_gallery_ms": 249.86, "refresh_to_same_photo_ms": 733.82, "save_decision_ms": 546.83}}}

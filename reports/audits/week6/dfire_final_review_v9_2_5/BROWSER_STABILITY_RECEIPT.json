@@ -1,0 +1,114 @@
+{
+  "baseline_timeout_commit": "2b206a7d8145fe1b71c72969aede12382bc1f75d",
+  "baseline_timeout_evidence": "reports/audits/week6/dfire_review_hotfix_v9_2_4/BROWSER_FINAL.log",
+  "baseline_replay": {
+    "run": "browser-baseline",
+    "command": ".\\.venv\\Scripts\\python.exe -B - <instrumented Playwright/pytest wrapper via stdin>",
+    "scope": "Baseline replay of test_browser_manual_confirm_next_and_restore_position; trace, screenshot and DOM captured only on timeout",
+    "exit_code": 0,
+    "summary": "1 passed in 36.92s",
+    "log": "BROWSER_BASELINE.log"
+  },
+  "historical_root_cause": "NOT_RESOLVED",
+  "mitigation": "Persistent radio labels replace the transient Selectbox popup in the review-status selector.",
+  "trace_on_baseline_timeout": false,
+  "three_consecutive_edge_runs": [
+    {
+      "run": "browser-sealed-1",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "scope": "Consecutive real Edge run on one frozen snapshot",
+      "exit_code": 0,
+      "summary": "5 passed, 21 deselected in 180.11s (0:03:00)",
+      "log": "BROWSER_SEALED_1.log",
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "7413c0fd519412cf56118074b0c8641a73150b8b766758cfeb38ad4b39f3a154"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "7413c0fd519412cf56118074b0c8641a73150b8b766758cfeb38ad4b39f3a154"
+      },
+      "matches_final_source_and_tests": true
+    },
+    {
+      "run": "browser-sealed-2",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "scope": "Consecutive real Edge run on one frozen snapshot",
+      "exit_code": 0,
+      "summary": "5 passed, 21 deselected in 169.03s (0:02:49)",
+      "log": "BROWSER_SEALED_2.log",
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "7413c0fd519412cf56118074b0c8641a73150b8b766758cfeb38ad4b39f3a154"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "7413c0fd519412cf56118074b0c8641a73150b8b766758cfeb38ad4b39f3a154"
+      },
+      "matches_final_source_and_tests": true
+    },
+    {
+      "run": "browser-sealed-3",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "scope": "Consecutive real Edge run on one frozen snapshot",
+      "exit_code": 1,
+      "summary": "1 failed, 4 passed, 21 deselected in 163.50s (0:02:43)",
+      "log": "BROWSER_SEALED_3.log",
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "7413c0fd519412cf56118074b0c8641a73150b8b766758cfeb38ad4b39f3a154"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "d152527a82989152ed5ac60aa937e7c8507e20edf93fe63435871863526ed3ac",
+        "ground_truth_studio/dfire_gallery.py": "3d555ab242c275d2ad1e8ab1163f5e4ea2c1d2133db15873863360c7236f08fb",
+        "ground_truth_studio/bbox_canvas/index.html": "134632329eea58ffb71a00d61657eb89988b43b721197a5588a2bb6971bd3ca0",
+        "tests/test_dfire_v9_2_review.py": "7413c0fd519412cf56118074b0c8641a73150b8b766758cfeb38ad4b39f3a154"
+      },
+      "matches_final_source_and_tests": true
+    }
+  ],
+  "browser_stability": "NOT_RESOLVED",
+  "followup": [
+    {
+      "run": "browser-diagnostic-import",
+      "command": ".\\.venv\\Scripts\\python.exe -B - <isolated harness via stdin>",
+      "scope": "Diagnostic setup without the Playwright dependency path; no tests executed",
+      "exit_code": 1,
+      "summary": "ModuleNotFoundError: No module named 'playwright'",
+      "log": "BROWSER_DIAGNOSTIC_IMPORT.log"
+    },
+    {
+      "run": "browser-diagnostic",
+      "command": ".\\.venv\\Scripts\\python.exe -B - <isolated harness via stdin>",
+      "scope": "Sandbox diagnostic; Playwright failed to start its driver",
+      "exit_code": 1,
+      "summary": "1 failed in 9.72s",
+      "log": "BROWSER_DIAGNOSTIC.log"
+    },
+    {
+      "run": "browser-diagnostic-native",
+      "command": ".\\.venv\\Scripts\\python.exe -B - <isolated harness via stdin>",
+      "scope": "Native isolated trace harness; up to three replays of the single failing browser case",
+      "exit_code": 0,
+      "summary": "1 passed in 36.30s",
+      "log": "BROWSER_DIAGNOSTIC_NATIVE.log",
+      "isolated_replay_exit_codes": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "diagnostic_capture": [],
+  "all_consecutive_runs_passed": false
+}

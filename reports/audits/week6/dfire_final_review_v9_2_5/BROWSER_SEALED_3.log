@@ -1,0 +1,14 @@
+.F...                                                                    [100%]
+================================== FAILURES ===================================
+____ TestDFireReview.test_browser_manual_confirm_next_and_restore_position ____
+tests\test_dfire_v9_2_review.py:364: in test_browser_manual_confirm_next_and_restore_position
+    expect(page.get_by_text(f"\u1ea2nh \u0111ang ki\u1ec3m \u0111\u1ecbnh: {cases[1]}", exact=True)).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found
+E   Call log:
+E     - Expect "to_be_visible" with timeout 5000ms
+E     - waiting for get_by_text("\u1ea2nh \u0111ang ki\u1ec3m \u0111\u1ecbnh: train/images/other.png", exact=True)
+=========================== short test summary info ===========================
+FAILED tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_manual_confirm_next_and_restore_position
+1 failed, 4 passed, 21 deselected in 163.50s (0:02:43)

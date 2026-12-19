@@ -1,0 +1,453 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+____ TestDFireReview.test_browser_manual_confirm_next_and_restore_position ____
+
+self = <playwright._impl.transport.PipeTransport object at 0x000002CF7716C400>
+
+    async def connect(self) -> None:
+        self._stopped_future: asyncio.Future = asyncio.Future()
+
+        try:
+            # For pyinstaller and Nuitka
+            env = get_driver_env()
+            if getattr(sys, "frozen", False) or globals().get("__compiled__"):
+                env.setdefault("PLAYWRIGHT_BROWSERS_PATH", "0")
+
+            startupinfo = None
+            if sys.platform == "win32":
+                startupinfo = subprocess.STARTUPINFO()
+                startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+                startupinfo.wShowWindow = subprocess.SW_HIDE
+
+            executable_path, entrypoint_path = compute_driver_executable()
+            try:
+>               self._proc = await asyncio.create_subprocess_exec(
+                    executable_path,
+                    entrypoint_path,
+                    "run-driver",
+                    stdin=asyncio.subprocess.PIPE,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=_get_stderr_fileno(),
+                    limit=32768,
+                    env=env,
+                    startupinfo=startupinfo,
+                )
+
+<SYSTEM_TEMP>/firewatch-v61-browser-deps\playwright\_impl\transport.py:141:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+program = 'C:\\Users\\Admin\\AppData\\Local\\Temp\\firewatch-v61-browser-deps\\playwright\\driver\\node.exe'
+stdin = -1, stdout = -1, stderr = 8, limit = 32768
+args = ('C:\\Users\\Admin\\AppData\\Local\\Temp\\firewatch-v61-browser-deps\\playwright\\driver\\package\\cli.js', 'run-driver')
+kwds = {'env': {'ALLUSERSPROFILE': 'C:\\ProgramData', 'ALL_PROXY': 'http://127.0.0.1:9', 'APPDATA': 'C:\\Users\\Admin\\AppData\\Roaming', 'CARGO_NET_OFFLINE': 'true', ...}, 'startupinfo': <subprocess.STARTUPINFO object at 0x000002CF7716D930>}
+
+    async def create_subprocess_exec(program, *args, stdin=None, stdout=None,
+                                     stderr=None, limit=streams._DEFAULT_LIMIT,
+                                     **kwds):
+        loop = events.get_running_loop()
+        protocol_factory = lambda: SubprocessStreamProtocol(limit=limit,
+                                                            loop=loop)
+>       transport, protocol = await loop.subprocess_exec(
+            protocol_factory,
+            program, *args,
+            stdin=stdin, stdout=stdout,
+            stderr=stderr, **kwds)
+
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\asyncio\subprocess.py:218:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <ProactorEventLoop running=False closed=True debug=False>
+protocol_factory = <function create_subprocess_exec.<locals>.<lambda> at 0x000002CF7723BD90>
+program = 'C:\\Users\\Admin\\AppData\\Local\\Temp\\firewatch-v61-browser-deps\\playwright\\driver\\node.exe'
+stdin = -1, stdout = -1, stderr = 8, universal_newlines = False, shell = False
+bufsize = 0, encoding = None, errors = None, text = None
+args = ('C:\\Users\\Admin\\AppData\\Local\\Temp\\firewatch-v61-browser-deps\\playwright\\driver\\package\\cli.js', 'run-driver')
+kwargs = {'env': {'ALLUSERSPROFILE': 'C:\\ProgramData', 'ALL_PROXY': 'http://127.0.0.1:9', 'APPDATA': 'C:\\Users\\Admin\\AppData\\Roaming', 'CARGO_NET_OFFLINE': 'true', ...}, 'startupinfo': <subprocess.STARTUPINFO object at 0x000002CF7716D930>}
+
+    async def subprocess_exec(self, protocol_factory, program, *args,
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, universal_newlines=False,
+                              shell=False, bufsize=0,
+                              encoding=None, errors=None, text=None,
+                              **kwargs):
+        if universal_newlines:
+            raise ValueError("universal_newlines must be False")
+        if shell:
+            raise ValueError("shell must be False")
+        if bufsize != 0:
+            raise ValueError("bufsize must be 0")
+        if text:
+            raise ValueError("text must be False")
+        if encoding is not None:
+            raise ValueError("encoding must be None")
+        if errors is not None:
+            raise ValueError("errors must be None")
+
+        popen_args = (program,) + args
+        protocol = protocol_factory()
+        debug_log = None
+        if self._debug:
+            # don't log parameters: they may contain sensitive information
+            # (password) and may be too long
+            debug_log = f'execute program {program!r}'
+            self._log_subprocess(debug_log, stdin, stdout, stderr)
+>       transport = await self._make_subprocess_transport(
+            protocol, popen_args, False, stdin, stdout, stderr,
+            bufsize, **kwargs)
+
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\asyncio\base_events.py:1681:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <ProactorEventLoop running=False closed=True debug=False>
+protocol = <SubprocessStreamProtocol>
+args = ('C:\\Users\\Admin\\AppData\\Local\\Temp\\firewatch-v61-browser-deps\\playwright\\driver\\node.exe', 'C:\\Users\\Admin\\AppData\\Local\\Temp\\firewatch-v61-browser-deps\\playwright\\driver\\package\\cli.js', 'run-driver')
+shell = False, stdin = -1, stdout = -1, stderr = 8, bufsize = 0, extra = None
+kwargs = {'env': {'ALLUSERSPROFILE': 'C:\\ProgramData', 'ALL_PROXY': 'http://127.0.0.1:9', 'APPDATA': 'C:\\Users\\Admin\\AppData\\Roaming', 'CARGO_NET_OFFLINE': 'true', ...}, 'startupinfo': <subprocess.STARTUPINFO object at 0x000002CF7716D930>}
+
+    async def _make_subprocess_transport(self, protocol, args, shell,
+                                         stdin, stdout, stderr, bufsize,
+                                         extra=None, **kwargs):
+        waiter = self.create_future()
+>       transp = _WindowsSubprocessTransport(self, protocol, args, shell,
+                                             stdin, stdout, stderr, bufsize,
+                                             waiter=waiter, extra=extra,
+                                             **kwargs)
+
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\asyncio\windows_events.py:399:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <_WindowsSubprocessTransport closed not started>
+loop = <ProactorEventLoop running=False closed=True debug=False>
+protocol = <SubprocessStreamProtocol>
+args = ('C:\\Users\\Admin\\AppData\\Local\\Temp\\firewatch-v61-browser-deps\\playwright\\driver\\node.exe', 'C:\\Users\\Admin\\AppData\\Local\\Temp\\firewatch-v61-browser-deps\\playwright\\driver\\package\\cli.js', 'run-driver')
+shell = False, stdin = -1, stdout = -1, stderr = 8, bufsize = 0
+waiter = <Future pending>, extra = None
+kwargs = {'env': {'ALLUSERSPROFILE': 'C:\\ProgramData', 'ALL_PROXY': 'http://127.0.0.1:9', 'APPDATA': 'C:\\Users\\Admin\\AppData\\Roaming', 'CARGO_NET_OFFLINE': 'true', ...}, 'startupinfo': <subprocess.STARTUPINFO object at 0x000002CF7716D930>}
+
+    def __init__(self, loop, protocol, args, shell,
+                 stdin, stdout, stderr, bufsize,
+                 waiter=None, extra=None, **kwargs):
+        super().__init__(extra)
+        self._closed = False
+        self._protocol = protocol
+        self._loop = loop
+        self._proc = None
+        self._pid = None
+        self._returncode = None
+        self._exit_waiters = []
+        self._pending_calls = collections.deque()
+        self._pipes = {}
+        self._finished = False
+
+        if stdin == subprocess.PIPE:
+            self._pipes[0] = None
+        if stdout == subprocess.PIPE:
+            self._pipes[1] = None
+        if stderr == subprocess.PIPE:
+            self._pipes[2] = None
+
+python.exe : Future exception was never retrieved
+At line:49 char:9
++ $code | & .\.venv\Scripts\python.exe -B - *> (Join-Path $p 'browser-d ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Future exception was never retrieved:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+future: <Future finished exception=Error('Cannot launch Node.js executable at
+C:\\Users\\Admin\\AppData\\Local\\Temp\\firewatch-v61-browser-deps\\playwright\\driver\\node.exe: [WinError 5] Access
+is denied')>
+Traceback (most recent call last):
+  File "<SYSTEM_TEMP>/firewatch-v61-browser-deps\playwright\_impl\transport.py", line 141, in
+connect
+    self._proc = await asyncio.create_subprocess_exec(
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\asyncio\subprocess.py", line 218, in
+create_subprocess_exec
+    transport, protocol = await loop.subprocess_exec(
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\asyncio\base_events.py", line 1681, in
+subprocess_exec
+    transport = await self._make_subprocess_transport(
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\asyncio\windows_events.py", line 399, in
+_make_subprocess_transport
+    transp = _WindowsSubprocessTransport(self, protocol, args, shell,
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\asyncio\base_subprocess.py", line 36, in __init__
+    self._start(args=args, shell=shell, stdin=stdin, stdout=stdout,
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\asyncio\windows_events.py", line 901, in _start
+    self._proc = windows_utils.Popen(
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\asyncio\windows_utils.py", line 136, in __init__
+    stdin_rh, stdin_wh = pipe(overlapped=(False, True), duplex=True)
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\asyncio\windows_utils.py", line 63, in pipe
+    h2 = _winapi.CreateFile(
+PermissionError: [WinError 5] Access is denied
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\unittest\case.py", line 59, in testPartExecutor
+    yield
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\unittest\case.py", line 591, in run
+    self._callTestMethod(testMethod)
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\unittest\case.py", line 549, in _callTestMethod
+    method()
+  File "<REPO>\tests\test_dfire_v9_2_review.py", line 341, in
+test_browser_manual_confirm_next_and_restore_position
+    with self.app_server() as url, sync_playwright() as pw, pw.chromium.launch(
+  File "<SYSTEM_TEMP>/firewatch-v61-browser-deps\playwright\sync_api\_context_manager.py", line
+90, in __enter__
+    self._playwright = SyncPlaywright(self._client._playwright.result())
+  File "<SYSTEM_TEMP>/firewatch-v61-browser-deps\playwright\_impl\out_of_process.py", line 62, in
+_run
+    await self._transport.connect()
+  File "<SYSTEM_TEMP>/firewatch-v61-browser-deps\playwright\_impl\transport.py", line 156, in
+connect
+    raise exc
+  File "<SYSTEM_TEMP>/firewatch-v61-browser-deps\playwright\_impl\transport.py", line 153, in
+connect
+    raise node_launch_error(executable_path, error)
+playwright._impl._errors.Error: Cannot launch Node.js executable at
+<SYSTEM_TEMP>/firewatch-v61-browser-deps\playwright\driver\node.exe: [WinError 5] Access is denied
+        # Create the child process: set the _proc attribute
+        try:
+>           self._start(args=args, shell=shell, stdin=stdin, stdout=stdout,
+                        stderr=stderr, bufsize=bufsize, **kwargs)
+
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\asyncio\base_subprocess.py:36:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <_WindowsSubprocessTransport closed not started>
+args = ('C:\\Users\\Admin\\AppData\\Local\\Temp\\firewatch-v61-browser-deps\\playwright\\driver\\node.exe', 'C:\\Users\\Admin\\AppData\\Local\\Temp\\firewatch-v61-browser-deps\\playwright\\driver\\package\\cli.js', 'run-driver')
+shell = False, stdin = -1, stdout = -1, stderr = 8, bufsize = 0
+kwargs = {'env': {'ALLUSERSPROFILE': 'C:\\ProgramData', 'ALL_PROXY': 'http://127.0.0.1:9', 'APPDATA': 'C:\\Users\\Admin\\AppData\\Roaming', 'CARGO_NET_OFFLINE': 'true', ...}, 'startupinfo': <subprocess.STARTUPINFO object at 0x000002CF7716D930>}
+
+    def _start(self, args, shell, stdin, stdout, stderr, bufsize, **kwargs):
+>       self._proc = windows_utils.Popen(
+            args, shell=shell, stdin=stdin, stdout=stdout, stderr=stderr,
+            bufsize=bufsize, **kwargs)
+
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\asyncio\windows_events.py:901:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <[AttributeError("'Popen' object has no attribute 'returncode'") raised in repr()] Popen object at 0x2cf7716da20>
+args = ('C:\\Users\\Admin\\AppData\\Local\\Temp\\firewatch-v61-browser-deps\\playwright\\driver\\node.exe', 'C:\\Users\\Admin\\AppData\\Local\\Temp\\firewatch-v61-browser-deps\\playwright\\driver\\package\\cli.js', 'run-driver')
+stdin = -1, stdout = -1, stderr = 8
+kwds = {'shell': False, 'bufsize': 0, 'env': {'ALLUSERSPROFILE': 'C:\\ProgramData', 'ALL_PROXY': 'http://127.0.0.1:9', 'APPDA...ata\\Roaming', 'CARGO_NET_OFFLINE': 'true', ...}, 'startupinfo': <subprocess.STARTUPINFO object at 0x000002CF7716D930>}
+
+    def __init__(self, args, stdin=None, stdout=None, stderr=None, **kwds):
+        assert not kwds.get('universal_newlines')
+        assert kwds.get('bufsize', 0) == 0
+        stdin_rfd = stdout_wfd = stderr_wfd = None
+        stdin_wh = stdout_rh = stderr_rh = None
+        if stdin == PIPE:
+>           stdin_rh, stdin_wh = pipe(overlapped=(False, True), duplex=True)
+
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\asyncio\windows_utils.py:136:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+duplex = True, overlapped = (False, True), bufsize = 8192
+
+    def pipe(*, duplex=False, overlapped=(True, True), bufsize=BUFSIZE):
+        """Like os.pipe() but with overlapped support and using handles not fds."""
+        address = tempfile.mktemp(
+            prefix=r'\\.\pipe\python-pipe-{:d}-{:d}-'.format(
+                os.getpid(), next(_mmap_counter)))
+
+        if duplex:
+            openmode = _winapi.PIPE_ACCESS_DUPLEX
+            access = _winapi.GENERIC_READ | _winapi.GENERIC_WRITE
+            obsize, ibsize = bufsize, bufsize
+        else:
+            openmode = _winapi.PIPE_ACCESS_INBOUND
+            access = _winapi.GENERIC_WRITE
+            obsize, ibsize = 0, bufsize
+
+        openmode |= _winapi.FILE_FLAG_FIRST_PIPE_INSTANCE
+
+        if overlapped[0]:
+            openmode |= _winapi.FILE_FLAG_OVERLAPPED
+
+        if overlapped[1]:
+            flags_and_attribs = _winapi.FILE_FLAG_OVERLAPPED
+        else:
+            flags_and_attribs = 0
+
+        h1 = h2 = None
+        try:
+            h1 = _winapi.CreateNamedPipe(
+                address, openmode, _winapi.PIPE_WAIT,
+                1, obsize, ibsize, _winapi.NMPWAIT_WAIT_FOREVER, _winapi.NULL)
+
+>           h2 = _winapi.CreateFile(
+                address, access, 0, _winapi.NULL, _winapi.OPEN_EXISTING,
+                flags_and_attribs, _winapi.NULL)
+E               PermissionError: [WinError 5] Access is denied
+
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\asyncio\windows_utils.py:63: PermissionError
+
+During handling of the above exception, another exception occurred:
+
+self = <tests.test_dfire_v9_2_review.TestDFireReview testMethod=test_browser_manual_confirm_next_and_restore_position>
+
+    @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
+    def test_browser_manual_confirm_next_and_restore_position(self):
+        from playwright.sync_api import expect, sync_playwright
+
+        self.add_rounding_cases("other")
+        service = DFireReview(self.repository)
+        token = self.tokens["first"]
+        cases = ("train/images/fixture.png", "train/images/other.png")
+        proof = service.rounding_evidence(token)
+        for case in cases:
+            draft = [{**proof[case]["boxes"][0], "y": .55}]
+            service.save(token, case, 0, "DRAFT", draft, "original draft", False)
+
+>       with self.app_server() as url, sync_playwright() as pw, pw.chromium.launch(
+            executable_path=os.environ["GT_DFIRE_BROWSER"]
+        ) as browser:
+
+tests\test_dfire_v9_2_review.py:341:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <playwright.sync_api._context_manager.PlaywrightContextManager object at 0x000002CF7717B8B0>
+
+        def __enter__(self) -> SyncPlaywright:
+            try:
+                self._loop = asyncio.get_running_loop()
+            except RuntimeError:
+                self._loop = asyncio.new_event_loop()
+                self._own_loop = True
+            if self._loop.is_running():
+                raise Error(
+                    """It looks like you are using Playwright Sync API inside the asyncio loop.
+    Please use the Async API instead."""
+                )
+
+            g_self = greenlet.getcurrent()
+
+            # The dispatcher fiber runs the event loop until the driver goes away. Every
+            # sync call passes control to it while the call waits (wait_for_future() in
+            # playwright/_impl/_greenlets.py). The client gets the fiber, so that the
+            # event listeners and the user callbacks run in greenlets of their own.
+            async def main() -> None:
+                self._client = PlaywrightClient(dispatcher_fiber)
+                self._client._playwright.add_done_callback(lambda _: g_self.switch())
+                await self._client._close_promise
+
+            def greenlet_main() -> None:
+                task = self._loop.create_task(main())
+                while not task.done():
+                    try:
+                        self._loop.run_until_complete(task)
+                    except GreenletExit:
+                        raise
+                    except BaseException as exc:
+                        if task.done():
+                            raise
+                        # asyncio contains exceptions raised in tasks and callbacks.
+                        # An exception that escapes the loop while the connection
+                        # still runs comes from a signal handler, e.g. pytest-timeout
+                        # or Ctrl+C, that fired while the loop waited for the driver.
+                        # The user code is suspended in a sync call in the greenlet
+                        # that created us: raise it there, and stay alive. The loop
+                        # and its tasks are intact, so the next sync call resumes
+                        # them.
+                        g_self.throw(exc)
+                        # Between sync calls the user code marks the loop as running,
+                        # see wait_for_future. run_forever() refuses to start then.
+                        asyncio._set_running_loop(None)
+
+            dispatcher_fiber = self._dispatcher_fiber = MainGreenlet(greenlet_main)
+            dispatcher_fiber.switch()
+
+            assert self._client
+            try:
+>               self._playwright = SyncPlaywright(self._client._playwright.result())
+
+<SYSTEM_TEMP>/firewatch-v61-browser-deps\playwright\sync_api\_context_manager.py:90:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <playwright._impl.out_of_process.PlaywrightClient object at 0x000002CF7717B790>
+connection = <playwright._impl.connection.Connection object at 0x000002CF7717B610>
+
+    async def _run(self, connection: Connection) -> Playwright:
+        try:
+>           await self._transport.connect()
+
+<SYSTEM_TEMP>/firewatch-v61-browser-deps\playwright\_impl\out_of_process.py:62:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <playwright._impl.transport.PipeTransport object at 0x000002CF7716C400>
+
+    async def connect(self) -> None:
+        self._stopped_future: asyncio.Future = asyncio.Future()
+
+        try:
+            # For pyinstaller and Nuitka
+            env = get_driver_env()
+            if getattr(sys, "frozen", False) or globals().get("__compiled__"):
+                env.setdefault("PLAYWRIGHT_BROWSERS_PATH", "0")
+
+            startupinfo = None
+            if sys.platform == "win32":
+                startupinfo = subprocess.STARTUPINFO()
+                startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+                startupinfo.wShowWindow = subprocess.SW_HIDE
+
+            executable_path, entrypoint_path = compute_driver_executable()
+            try:
+                self._proc = await asyncio.create_subprocess_exec(
+                    executable_path,
+                    entrypoint_path,
+                    "run-driver",
+                    stdin=asyncio.subprocess.PIPE,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=_get_stderr_fileno(),
+                    limit=32768,
+                    env=env,
+                    startupinfo=startupinfo,
+                )
+            except OSError as error:
+                raise node_launch_error(executable_path, error)
+        except Exception as exc:
+            self.on_error_future.set_exception(exc)
+>           raise exc
+
+<SYSTEM_TEMP>/firewatch-v61-browser-deps\playwright\_impl\transport.py:156:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <playwright._impl.transport.PipeTransport object at 0x000002CF7716C400>
+
+    async def connect(self) -> None:
+        self._stopped_future: asyncio.Future = asyncio.Future()
+
+        try:
+            # For pyinstaller and Nuitka
+            env = get_driver_env()
+            if getattr(sys, "frozen", False) or globals().get("__compiled__"):
+                env.setdefault("PLAYWRIGHT_BROWSERS_PATH", "0")
+
+            startupinfo = None
+            if sys.platform == "win32":
+                startupinfo = subprocess.STARTUPINFO()
+                startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+                startupinfo.wShowWindow = subprocess.SW_HIDE
+
+            executable_path, entrypoint_path = compute_driver_executable()
+            try:
+                self._proc = await asyncio.create_subprocess_exec(
+                    executable_path,
+                    entrypoint_path,
+                    "run-driver",
+                    stdin=asyncio.subprocess.PIPE,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=_get_stderr_fileno(),
+                    limit=32768,
+                    env=env,
+                    startupinfo=startupinfo,
+                )
+            except OSError as error:
+>               raise node_launch_error(executable_path, error)
+E               playwright._impl._errors.Error: Cannot launch Node.js executable at <SYSTEM_TEMP>/firewatch-v61-browser-deps\playwright\driver\node.exe: [WinError 5] Access is denied
+
+<SYSTEM_TEMP>/firewatch-v61-browser-deps\playwright\_impl\transport.py:153: Error
+=========================== short test summary info ===========================
+FAILED tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_manual_confirm_next_and_restore_position
+1 failed in 9.72s

@@ -1,0 +1,17 @@
+python.exe : 2026-12-19 08:19:49.260 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when
+running in bare mode.
+At line:99 char:6
++ '@ | & '.\.venv\Scripts\python.exe' -B - *> "$t/performance.log"
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-19 08:1...g in bare mode.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+2026-12-19 08:19:50.997 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in
+bare mode.
+2026-12-19 08:19:53.955 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in
+bare mode.
+Traceback (most recent call last):
+  File "<stdin>", line 81, in <module>
+  File "<REPO>\.venv\lib\site-packages\streamlit\testing\v1\element_tree.py", line 379, in __call__
+    raise KeyError(key)
+KeyError: 'dfire_case_ROUNDING_PROPOSAL_REVIEW_REQUIRED_ROUNDING_MANUAL'

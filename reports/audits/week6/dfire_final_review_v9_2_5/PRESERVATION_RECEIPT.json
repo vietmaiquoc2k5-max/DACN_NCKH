@@ -1,0 +1,27 @@
+{
+  "source_sha256": "58d323f4592e7a30b117399701509111d5710bd149b204797db218437adbafea",
+  "backup_sha256": "f7de9449a62db13a01354d79b5edc882035d5083ad29fafc56218ce6ad877f6f",
+  "rows_at_start": 141,
+  "v924_rows_preserved": 141,
+  "integrity_check": "ok",
+  "verified_utc": "2026-12-19T01:29:54.921969+00:00",
+  "preflight_backup_rows_preserved": 141,
+  "live_sha256_after": "58d323f4592e7a30b117399701509111d5710bd149b204797db218437adbafea",
+  "current_rows": 141,
+  "new_revisions_since_preflight": 0,
+  "batch_53_verified": 53,
+  "uncertain_heads_preserved": 3,
+  "latest_states": {
+    "CONFIRM": 55,
+    "UNCERTAIN": 3,
+    "DRAFT": 32,
+    "PENDING": 5
+  },
+  "fast_queue_size": 40,
+  "geometry_pass": 40,
+  "geometry_to_edit": 0,
+  "changed_class_sequence": 0,
+  "changed_bbox_count": 0,
+  "image_label_pin_matches": 95,
+  "production_writes": 0
+}

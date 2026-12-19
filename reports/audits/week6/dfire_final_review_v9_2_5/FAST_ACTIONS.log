@@ -1,0 +1,11 @@
+python.exe : 2026-12-19 08:26:06.592 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when
+running in bare mode.
+At line:49 char:6
++ '@ | & '.\.venv\Scripts\python.exe' -B - *> "$t/fast-actions.log"
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-19 08:2...g in bare mode.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+2026-12-19 08:26:08.420 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in
+bare mode.
+PASS: fast review UNCERTAIN-next and REJECT-next kept saved boxes/notes and navigated to the next eligible photo.
