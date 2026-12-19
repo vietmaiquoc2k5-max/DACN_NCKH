@@ -1,0 +1,7 @@
+..................ssss...................                                [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_dfire_v9_2_review.py:316: Set GT_DFIRE_BROWSER for D-Fire browser acceptance
+SKIPPED [1] tests\test_dfire_v9_2_review.py:399: Set GT_DFIRE_BROWSER for D-Fire browser acceptance
+SKIPPED [1] tests\test_dfire_v9_2_review.py:273: Set GT_DFIRE_BROWSER for D-Fire browser acceptance
+SKIPPED [1] tests\test_dfire_v9_2_review.py:471: Set GT_DFIRE_BROWSER for D-Fire browser acceptance
+37 passed, 4 skipped in 91.30s (0:01:31)

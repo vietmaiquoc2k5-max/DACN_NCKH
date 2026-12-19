@@ -1,0 +1,26 @@
+{
+  "verified_utc": "2026-12-19T01:05:53.685199+00:00",
+  "source_sha256": "58d323f4592e7a30b117399701509111d5710bd149b204797db218437adbafea",
+  "backup_sha256": "f7de9449a62db13a01354d79b5edc882035d5083ad29fafc56218ce6ad877f6f",
+  "rows_at_start": 141,
+  "previous_141_rows_preserved": 141,
+  "integrity_check": "ok",
+  "production_writes": 0,
+  "source_sha256_after": "58d323f4592e7a30b117399701509111d5710bd149b204797db218437adbafea",
+  "baseline_85_preserved": 85,
+  "batch_53_preserved": 53,
+  "uncertain_preserved": 3,
+  "revisions_preserved_verbatim": 141,
+  "source_image_label_pin_matches": 95,
+  "latest_states": {
+    "CONFIRM": 55,
+    "UNCERTAIN": 3,
+    "DRAFT": 32,
+    "PENDING": 5
+  },
+  "visual_total": 40,
+  "geometry_pass_before": 38,
+  "geometry_pass_after": 40,
+  "geometry_edits_required": 0,
+  "note": "Full SQLite rows compared in immutable read-only mode; private backup and notes excluded from reports."
+}

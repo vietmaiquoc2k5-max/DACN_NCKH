@@ -16,7 +16,9 @@ import numpy as np
 
 from ground_truth_studio.bbox_service import validate_boxes
 from ground_truth_studio.config import confined
-from ground_truth_studio.dfire_rounding import EQUIVALENT, analyze_rounding, compare_draft
+from ground_truth_studio.dfire_rounding import (
+    EQUIVALENT, analyze_rounding, bbox_statistics, compare_draft, serialize_review_boxes,
+)
 from ground_truth_studio.models import utc_now
 from ground_truth_studio.review_repository import ConflictError
 from scripts.week6.controlled_remediation_v9 import label_counts
@@ -118,12 +120,12 @@ def load_cases(repo):
     return cases
 
 
-def parse_boxes(raw):
+def parse_boxes(raw, *, coordinate=float):
     result = []
     for line in raw.decode("ascii").splitlines():
         if line.strip():
             c, x, y, w, h = line.split()
-            result.append(dict(class_id=int(c), x=float(x), y=float(y), w=float(w), h=float(h)))
+            result.append(dict(class_id=int(c), x=coordinate(x), y=coordinate(y), w=coordinate(w), h=coordinate(h)))
     return result
 
 
@@ -136,13 +138,15 @@ class DFireReview:
         if self.storage.resolve() != self.storage or (self.storage.exists() and self.storage.stat().st_nlink != 1):
             raise PermissionError("Kho đề xuất D-Fire không được liên kết với tệp khác.")
 
-    def inspect(self, token, case):
+    def inspect(self, token, case, *, include_statistics=False):
         self.repository.actor(token, ROLES)
         row, pixels, raw_label = self._read_source(case)
         h, w = pixels.shape[:2]
         proposal = None
         if row["bucket"] == ROUNDING:
             _, _, proposal = box_plan(raw_label, w, h, row["split"])
+            if include_statistics:
+                row = {**row, "source_statistics": bbox_statistics(parse_boxes(raw_label, coordinate=str), w, h)}
         return row, pixels, parse_boxes(raw_label), parse_boxes(proposal) if proposal else None
 
     def _read_source(self, case):
@@ -284,7 +288,10 @@ class DFireReview:
         if decision == "CONFIRM":
             if not boxes:
                 raise ValueError("Không thể xác nhận ảnh Fire/Smoke với danh sách box rỗng.")
-            label_counts(validate_boxes(boxes).encode("ascii"))
+            if row["bucket"] == ROUNDING:
+                serialize_review_boxes(boxes)
+            else:
+                label_counts(validate_boxes(boxes).encode("ascii"))
         payload = {"boxes": boxes, "note": note, "attested": bool(attested),
                    "source_image_sha256": row["raw_sha256"], "source_label_sha256": row["annotation_sha256"]}
         with closing(sqlite3.connect(self.storage, timeout=10)) as db, db:

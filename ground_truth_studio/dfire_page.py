@@ -13,6 +13,7 @@ from ground_truth_studio.dfire_review import (
     BLOCKED, BUCKETS, CONFLICT, QUEUE_STATUSES, ROUNDING, TECHNICAL, VISUAL,
     DFireReview, pending_queue_csv, review_queue, rounding_queue,
 )
+from ground_truth_studio.dfire_rounding import bbox_statistics, serialize_review_boxes
 from ground_truth_studio.review_repository import ConflictError
 
 
@@ -34,6 +35,40 @@ def _discard_batch_preview():
 def _select_batch(cases):
     st.session_state["dfire_batch_cases"] = cases
     _discard_batch_preview()
+
+
+def _show_bbox_statistics(source, current, pixels):
+    st.caption("Mã lớp YOLO: 0 = Khói; 1 = Lửa.")
+    height, width = pixels.shape[:2]
+    for label, stats in (("Nhãn gốc", source), ("BBox đang xem", bbox_statistics(current, width, height))):
+        st.caption(
+            f"{label} · {stats['smoke']} Khói, {stats['fire']} Lửa, tổng {stats['total']} bbox"
+            f" · {stats['violations']} vi phạm hình học · Vượt biên tối đa {stats['max_overrun_px']:.4g} px"
+        )
+
+
+def _visual_filter(cases, rows, history):
+    labels = {
+        "ALL": "Tất cả",
+        "DRAFT_OK": "Bản nháp hợp lệ về hình học",
+        "PENDING": "Ảnh chưa có bản nháp",
+        "NEEDS_EDIT": "Bản nháp cần chỉnh bbox",
+    }
+    groups = {key: [] for key in labels if key != "ALL"}
+    for case in cases:
+        if rows[case]["state"] == "PENDING":
+            groups["PENDING"].append(case)
+            continue
+        try:
+            serialize_review_boxes(history[case][-1]["boxes"])
+        except ValueError:
+            groups["NEEDS_EDIT"].append(case)
+        else:
+            groups["DRAFT_OK"].append(case)
+    labels.update({key: f"{text} ({len(groups[key])})" for key, text in labels.items() if key in groups})
+    selected = st.selectbox("Lọc theo tình trạng bản nháp", list(labels), format_func=labels.get,
+                            key="dfire_visual_filter", bind="query-params")
+    return cases if selected == "ALL" else groups[selected]
 
 
 def _rounding_workspace(service, token, history):
@@ -70,6 +105,13 @@ def _rounding_workspace(service, token, history):
         st.info("Nhóm này không còn ảnh.")
         return None
     if view in (VISUAL, CONFLICT, "UNCERTAIN"):
+        if view == VISUAL:
+            cases = _visual_filter(cases, rows, history)
+            if not cases:
+                st.info("Bộ lọc này không còn ảnh.")
+                return None
+        if view == "UNCERTAIN":
+            st.info("Mở lại revision Chưa chắc chắn để đối chiếu nội dung. Khi lưu, Studio thêm revision mới.")
         st.dataframe([{"Ảnh": case, "Lý do kỹ thuật": rows[case]["reason"],
                        "Bản nháp": rows[case]["equivalence"],
                        "Quyết định": rows[case]["state"]} for case in cases], hide_index=True)
@@ -96,7 +138,7 @@ def _rounding_workspace(service, token, history):
     if draft is not None:
         st.caption(f"Revision {row['revision']} · {row['equivalence']}")
     try:
-        _, pixels, original, _ = service.inspect(token, case)
+        source_row, pixels, original, _ = service.inspect(token, case, include_statistics=True)
     except (ValueError, OSError) as error:
         st.error(f"Không mở được nguồn đã pin. Hãy phân tích lại. {error}")
         return None
@@ -109,6 +151,7 @@ def _rounding_workspace(service, token, history):
            identity=identity, boxes=shown, original=original, readonly=True,
            remediation=True, key="dfire_rounding_" + identity, default=None)
     st.caption("Nét đứt là box gốc. Nét liền là đề xuất nằm trong giới hạn độ chính xác của nhãn và nửa pixel.")
+    _show_bbox_statistics(source_row["source_statistics"], shown, pixels)
     st.dataframe([
         {"Lớp": "Khói" if new["class_id"] == 0 else "Lửa",
          "Gốc (x, y, w, h)": str(tuple(old[k] for k in ("x", "y", "w", "h"))),
@@ -219,7 +262,7 @@ def dfire_bbox_page(repository, token):
     if manual_workspace:
         st.button("Ảnh tiếp theo", on_click=st.session_state.__setitem__, args=("dfire_manual_after", case))
     try:
-        row, pixels, original, proposal = service.inspect(token, case)
+        row, pixels, original, proposal = service.inspect(token, case, include_statistics=True)
     except (ValueError, OSError, ArithmeticError) as error:
         st.error(f"Không đọc được ảnh hoặc nhãn đã pin: {error}")
         return
@@ -231,7 +274,10 @@ def dfire_bbox_page(repository, token):
     revision = previous["revision"] if previous else 0
     readonly = row["split"] == "test"
     st.caption(f"Ảnh đang kiểm định: {case}")
-    st.caption(f"Split {row['split']} · Vượt biên tối đa {row['max_overrun_px']:.4g} px · 0 Khói / 1 Lửa")
+    if "source_statistics" in row:
+        st.caption(f"Split {row['split']}")
+    else:
+        st.caption(f"Split {row['split']} · Vượt biên tối đa {row['max_overrun_px']:.4g} px · 0 Khói / 1 Lửa")
     st.caption("Nét đứt là box gốc. Nét liền là box đang xem hoặc đang chỉnh.")
     if readonly:
         st.warning("Ảnh Test chỉ để xem. Chưa có phê duyệt chỉnh sửa.")
@@ -256,7 +302,10 @@ def dfire_bbox_page(repository, token):
                    identity=identity, boxes=initial, original=original, readonly=readonly or not editing,
                    remediation=True, key="dfire_canvas_" + identity, default=None)
     current = value["boxes"] if isinstance(value, dict) and value.get("identity") == identity else initial
-    st.caption(f"Số box đang xem: {len(current)}")
+    if "source_statistics" in row:
+        _show_bbox_statistics(row["source_statistics"], current, pixels)
+    else:
+        st.caption(f"Số box đang xem: {len(current)}")
     if not readonly:
         with st.form("dfire_decision_" + identity):
             note = st.text_area("Ghi chú kiểm định", value=previous["note"] if previous else "", max_chars=1000)

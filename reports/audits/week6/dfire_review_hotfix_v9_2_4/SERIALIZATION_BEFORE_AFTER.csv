@@ -1,0 +1,3 @@
+path,revision,class_id,box_index,side,previous_9dp_overrun_px,previous,previous_error,hotfix,hotfix_error,hotfix_overrun_px,round_trip
+datasets/dfire/train/images/WEB04188.jpg,1,1,2,bottom,2.195e-07,REJECT,D-Fire bounding box outside normalized image,PASS,,0,True
+datasets/dfire/train/images/WEB05110.jpg,1,0,6,top,1.8e-07,REJECT,D-Fire bounding box outside normalized image,PASS,,0,True

@@ -1,0 +1,133 @@
+{
+  "audit_id": "DFIRE_BBOX_SERIALIZATION_HOTFIX_V9_2_4",
+  "baseline_sha": "c5928b613a3b1531916a26a64b8b003a0b7f3d53",
+  "verified_remote_baseline": "c5928b613a3b1531916a26a64b8b003a0b7f3d53",
+  "branch": "week6/technical-closure-20261208",
+  "publication_status": "OWNER_APPROVED_FOR_COMMIT_AND_PUSH",
+  "utc": "2026-12-19T01:06:21.933127+00:00",
+  "scope": "95 D-Fire rounding cases and scoped serialization/stats UI hotfix",
+  "source_files": [
+    {
+      "path": "ground_truth_studio/dfire_page.py",
+      "working_sha256": "f5b849c0bcfa4b3e1a87b7372be9d3cd9332f562a493c8ad42b9e9cdc12928b2",
+      "expected_git_blob_sha256": "f5b849c0bcfa4b3e1a87b7372be9d3cd9332f562a493c8ad42b9e9cdc12928b2",
+      "expected_git_blob_oid": "e47fdd9841a8794f02d32f27f15f888b01704bcd"
+    },
+    {
+      "path": "ground_truth_studio/dfire_review.py",
+      "working_sha256": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+      "expected_git_blob_sha256": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+      "expected_git_blob_oid": "8035cd10aaa03e95f1d524f06a34c6a8f09f14d4"
+    },
+    {
+      "path": "ground_truth_studio/dfire_rounding.py",
+      "working_sha256": "619c5cca88aa0f24512589656ccc8ed0b2fa62c45b02deec0252dc7ed9e9b5c6",
+      "expected_git_blob_sha256": "619c5cca88aa0f24512589656ccc8ed0b2fa62c45b02deec0252dc7ed9e9b5c6",
+      "expected_git_blob_oid": "beb8a4889a7f2d71bfc7ad35464a3722919cb996"
+    },
+    {
+      "path": "tests/test_dfire_v9_2_review.py",
+      "working_sha256": "3c9677b7cfdb5f8ae1de3359718a3368d3755d6c954276ac9f6000745b4a76b6",
+      "expected_git_blob_sha256": "3c9677b7cfdb5f8ae1de3359718a3368d3755d6c954276ac9f6000745b4a76b6",
+      "expected_git_blob_oid": "fcad74957806d51bf0a54b9bbe49292cb2485408"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "reports/audits/week6/dfire_review_hotfix_v9_2_4/APPTEST.log",
+      "working_sha256": "c8ab44799c451b1591dff3ab40a0280ef4a7bc70d89cce57bf4656762f63a48c",
+      "expected_git_blob_sha256": "c8ab44799c451b1591dff3ab40a0280ef4a7bc70d89cce57bf4656762f63a48c",
+      "expected_git_blob_oid": "cfcc2a147fa9152f85b6dbe056429f8609a4f787"
+    },
+    {
+      "path": "reports/audits/week6/dfire_review_hotfix_v9_2_4/BBOX_SERIALIZATION_ROOT_CAUSE.md",
+      "working_sha256": "20a7c7ffea29a6cb1e9ae56da2fcdea887bcba2f53f55f693f183c6affad57da",
+      "expected_git_blob_sha256": "20a7c7ffea29a6cb1e9ae56da2fcdea887bcba2f53f55f693f183c6affad57da",
+      "expected_git_blob_oid": "d9e3a99e4935bc6dd1c8e8f1cf8e102bbf443ceb"
+    },
+    {
+      "path": "reports/audits/week6/dfire_review_hotfix_v9_2_4/BROWSER.log",
+      "working_sha256": "b7dc352d0e1f5ce1e9f3383928393e90671313143c92e82f945958b922d8de65",
+      "expected_git_blob_sha256": "b7dc352d0e1f5ce1e9f3383928393e90671313143c92e82f945958b922d8de65",
+      "expected_git_blob_oid": "2c054762cbdbe150ce50bdaf61e5326cde413fa6"
+    },
+    {
+      "path": "reports/audits/week6/dfire_review_hotfix_v9_2_4/BROWSER_FINAL.log",
+      "working_sha256": "75a17bd160c9ef36b16e3043161aeb447c517f1e42024dde17bd07185adeee58",
+      "expected_git_blob_sha256": "75a17bd160c9ef36b16e3043161aeb447c517f1e42024dde17bd07185adeee58",
+      "expected_git_blob_oid": "c377677c69b05fd34305b44f6fe7ddc94eb7aace"
+    },
+    {
+      "path": "reports/audits/week6/dfire_review_hotfix_v9_2_4/BROWSER_RETRY.log",
+      "working_sha256": "93da3b7b94f4b6db2306243e002284b6da76a5960802d06a2e3148d88e4e33d1",
+      "expected_git_blob_sha256": "93da3b7b94f4b6db2306243e002284b6da76a5960802d06a2e3148d88e4e33d1",
+      "expected_git_blob_oid": "fb58e1db9e5f2abe27fc20eed6d72434ad12ff0b"
+    },
+    {
+      "path": "reports/audits/week6/dfire_review_hotfix_v9_2_4/COMMIT_PROPOSAL.md",
+      "working_sha256": "0b8ea2ff57633630d846d2c13410951b521f4b1f6bfb4c9bc3fb0f6aad0d5b1d",
+      "expected_git_blob_sha256": "0b8ea2ff57633630d846d2c13410951b521f4b1f6bfb4c9bc3fb0f6aad0d5b1d",
+      "expected_git_blob_oid": "c2a16ee25413ff6bfe0e556a62b39ae005ac3046"
+    },
+    {
+      "path": "reports/audits/week6/dfire_review_hotfix_v9_2_4/EXECUTIVE_REPORT.md",
+      "working_sha256": "80053e15738ad29d0dba2eb8e94e087d2b1fc0ec9bd94402e7691bdb199d7689",
+      "expected_git_blob_sha256": "80053e15738ad29d0dba2eb8e94e087d2b1fc0ec9bd94402e7691bdb199d7689",
+      "expected_git_blob_oid": "351eda1d0dac3db069c823479ef0b439c796dce9"
+    },
+    {
+      "path": "reports/audits/week6/dfire_review_hotfix_v9_2_4/FINAL_VISUAL_QUEUE.csv",
+      "working_sha256": "f62b5a0857ad2bb8db5932cf0572695a378f2ace96939d147d35f587a968ae7a",
+      "expected_git_blob_sha256": "f62b5a0857ad2bb8db5932cf0572695a378f2ace96939d147d35f587a968ae7a",
+      "expected_git_blob_oid": "74e4afbcbc9560c333711c632c7edbc5e3cb9c92"
+    },
+    {
+      "path": "reports/audits/week6/dfire_review_hotfix_v9_2_4/FULL.log",
+      "working_sha256": "cd2019937592c549c9d31fa185967cd72be378b3c0ece89a6896a239a5263a25",
+      "expected_git_blob_sha256": "cd2019937592c549c9d31fa185967cd72be378b3c0ece89a6896a239a5263a25",
+      "expected_git_blob_oid": "442d70c31dde9800071986406ac2663a14da613c"
+    },
+    {
+      "path": "reports/audits/week6/dfire_review_hotfix_v9_2_4/PRESERVATION_RECEIPT.json",
+      "working_sha256": "c20e5490893e855e74d6799d626dca0968e62c99865964c81e463dcaaaf4b771",
+      "expected_git_blob_sha256": "c20e5490893e855e74d6799d626dca0968e62c99865964c81e463dcaaaf4b771",
+      "expected_git_blob_oid": "bfc196385da53ca768952c7370a2265211dbceca"
+    },
+    {
+      "path": "reports/audits/week6/dfire_review_hotfix_v9_2_4/QUICKSTART_VI.md",
+      "working_sha256": "fd7a47eb480ae8c76046bbcaf6cc004e63a98bc530b4af3675586812a530386d",
+      "expected_git_blob_sha256": "fd7a47eb480ae8c76046bbcaf6cc004e63a98bc530b4af3675586812a530386d",
+      "expected_git_blob_oid": "352218c6f09a19170f1f3c87615c3f6d3a6f4820"
+    },
+    {
+      "path": "reports/audits/week6/dfire_review_hotfix_v9_2_4/SERIALIZATION_BEFORE_AFTER.csv",
+      "working_sha256": "4aff1cdea6a512b4704fde0762df3f3a2ea46f5f73458b6ff3a4940f59172ecb",
+      "expected_git_blob_sha256": "4aff1cdea6a512b4704fde0762df3f3a2ea46f5f73458b6ff3a4940f59172ecb",
+      "expected_git_blob_oid": "5b7031ab4209ce1cd513bd6e22a2d08acc76fafd"
+    },
+    {
+      "path": "reports/audits/week6/dfire_review_hotfix_v9_2_4/TARGETED.log",
+      "working_sha256": "0cee52f1af01a74ae8f20ae8bb64740ecca69029c7c2f0041d1899cb8dc93b41",
+      "expected_git_blob_sha256": "0cee52f1af01a74ae8f20ae8bb64740ecca69029c7c2f0041d1899cb8dc93b41",
+      "expected_git_blob_oid": "969c2502f1766fe778a1da89394ecf0d48029214"
+    },
+    {
+      "path": "reports/audits/week6/dfire_review_hotfix_v9_2_4/TARGETED_SEALED.log",
+      "working_sha256": "71c55c3934a7ff40aaf680f10e0989497bc845b6ae72e9276fd57fed673108b8",
+      "expected_git_blob_sha256": "71c55c3934a7ff40aaf680f10e0989497bc845b6ae72e9276fd57fed673108b8",
+      "expected_git_blob_oid": "779a5639aa20f17d8e2b288b75837ef02d9d557d"
+    },
+    {
+      "path": "reports/audits/week6/dfire_review_hotfix_v9_2_4/TEST_RECEIPT.json",
+      "working_sha256": "b6568d066ced3558b8b6668dd989d380f1afce11330e610c0608d222ff5f8b6d",
+      "expected_git_blob_sha256": "b6568d066ced3558b8b6668dd989d380f1afce11330e610c0608d222ff5f8b6d",
+      "expected_git_blob_oid": "d58c8314ccf3926431b5872f5595317cf3dffa77"
+    },
+    {
+      "path": "reports/audits/week6/dfire_review_hotfix_v9_2_4/UNCERTAIN_REVIEW_QUEUE.csv",
+      "working_sha256": "7f29d9c3d59c8bbd18ec74c46cab4bec1fbbbb93ea105c03486b78316042fd65",
+      "expected_git_blob_sha256": "7f29d9c3d59c8bbd18ec74c46cab4bec1fbbbb93ea105c03486b78316042fd65",
+      "expected_git_blob_oid": "88e5c2098bab29809f158052f58e2861d1f33b39"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+python.exe : 2026-12-19 07:59:14.178 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread
+'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+At line:58 char:6
++ '@ | & '.\.venv\Scripts\python.exe' -B - *> "$t/apptest.log"
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-19 07:5...g in bare mode.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+PASS: visual filters isolated valid draft, pending and geometry-edit cases; UNCERTAIN reopened with original note and zero new revisions.

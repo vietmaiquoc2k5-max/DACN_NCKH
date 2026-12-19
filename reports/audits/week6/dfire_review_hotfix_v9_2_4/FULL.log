@@ -1,0 +1,37 @@
+.................................................................. [  5%]
+........................ssss.................................................................. [ 12%]
+......................................................................ss [ 17%]
+s....................................................................... [ 23%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 45%]
+........................................................................ [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 62%]
+............................................................. [ 67%]
+........................................................ [ 71%]
+........................................................................ [ 77%]
+........................................................................ [ 82%]
+........................................................................ [ 88%]
+........................................................s............... [ 93%]
+.............................s........sss............................... [ 99%]
+......                                                                   [100%]
+============================== warnings summary ===============================
+src\week7_api.py:72
+  <REPO>\src\week7_api.py:72: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    @validator("latitude", "longitude", pre=True)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_dfire_v9_2_review.py:328: Set GT_DFIRE_BROWSER for D-Fire browser acceptance
+SKIPPED [1] tests\test_dfire_v9_2_review.py:411: Set GT_DFIRE_BROWSER for D-Fire browser acceptance
+SKIPPED [1] tests\test_dfire_v9_2_review.py:285: Set GT_DFIRE_BROWSER for D-Fire browser acceptance
+SKIPPED [1] tests\test_dfire_v9_2_review.py:483: Set GT_DFIRE_BROWSER for D-Fire browser acceptance
+SKIPPED [1] tests\test_gt_studio_v61_browser.py:164: Set GT_STUDIO_BROWSER to run browser acceptance
+SKIPPED [1] tests\test_gt_studio_v61_browser.py:28: Set GT_STUDIO_BROWSER to run browser acceptance
+SKIPPED [1] tests\test_gt_studio_v61_browser.py:202: Set GT_STUDIO_BROWSER to run browser acceptance
+SKIPPED [1] tests\test_week6_v7_browser.py:16: Set GT_STUDIO_BROWSER to run browser acceptance
+SKIPPED [1] tests\test_week7_integration.py:22: requires explicit four-stream RTSP integration opt-in
+SKIPPED [3] tests\test_week7_performance.py:22: requires explicit camera/model hardware benchmark opt-in
+1279 passed, 12 skipped, 1 warning, 83 subtests passed in 342.93s (0:05:42)

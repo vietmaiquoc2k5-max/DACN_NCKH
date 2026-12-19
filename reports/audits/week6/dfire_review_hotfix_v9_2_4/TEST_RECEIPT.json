@@ -1,0 +1,114 @@
+{
+  "environment": "Windows, Python 3.10.11, pytest 9.2.0, Streamlit 1.65.0",
+  "revalidation": "Prior V9.2.3 and V9.2.4 validators compared on actual saved boxes from the immutable private backup",
+  "runs": [
+    {
+      "run": "targeted",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py tests/test_gt_studio_ui.py tests/test_gt_studio_annotations.py",
+      "scope": "Initial selected regression",
+      "exit_code": 0,
+      "summary": "37 passed, 4 skipped in 91.30s (0:01:31)",
+      "log": "TARGETED.log"
+    },
+    {
+      "run": "targeted-sealed",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py tests/test_gt_studio_ui.py tests/test_gt_studio_annotations.py",
+      "scope": "Final frozen source/test, Edge cases opt-in and run separately",
+      "exit_code": 0,
+      "summary": "38 passed, 4 skipped in 70.70s (0:01:10)",
+      "log": "TARGETED_SEALED.log",
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "f5b849c0bcfa4b3e1a87b7372be9d3cd9332f562a493c8ad42b9e9cdc12928b2",
+        "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+        "ground_truth_studio/dfire_rounding.py": "619c5cca88aa0f24512589656ccc8ed0b2fa62c45b02deec0252dc7ed9e9b5c6",
+        "tests/test_dfire_v9_2_review.py": "3c9677b7cfdb5f8ae1de3359718a3368d3755d6c954276ac9f6000745b4a76b6"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "f5b849c0bcfa4b3e1a87b7372be9d3cd9332f562a493c8ad42b9e9cdc12928b2",
+        "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+        "ground_truth_studio/dfire_rounding.py": "619c5cca88aa0f24512589656ccc8ed0b2fa62c45b02deec0252dc7ed9e9b5c6",
+        "tests/test_dfire_v9_2_review.py": "3c9677b7cfdb5f8ae1de3359718a3368d3755d6c954276ac9f6000745b4a76b6"
+      },
+      "matches_final_source_and_tests": true
+    },
+    {
+      "run": "browser",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "scope": "Initial Edge acceptance with synthetic Studio and SQLite fixtures",
+      "exit_code": 0,
+      "summary": "4 passed, 20 deselected in 148.57s (0:02:28)",
+      "log": "BROWSER.log"
+    },
+    {
+      "run": "browser-final",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py -k browser",
+      "scope": "Full Edge set on final frozen snapshot, including selector timeout evidence",
+      "exit_code": 1,
+      "summary": "1 failed, 3 passed, 21 deselected in 167.37s (0:02:47)",
+      "log": "BROWSER_FINAL.log",
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "f5b849c0bcfa4b3e1a87b7372be9d3cd9332f562a493c8ad42b9e9cdc12928b2",
+        "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+        "ground_truth_studio/dfire_rounding.py": "619c5cca88aa0f24512589656ccc8ed0b2fa62c45b02deec0252dc7ed9e9b5c6",
+        "tests/test_dfire_v9_2_review.py": "3c9677b7cfdb5f8ae1de3359718a3368d3755d6c954276ac9f6000745b4a76b6"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "f5b849c0bcfa4b3e1a87b7372be9d3cd9332f562a493c8ad42b9e9cdc12928b2",
+        "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+        "ground_truth_studio/dfire_rounding.py": "619c5cca88aa0f24512589656ccc8ed0b2fa62c45b02deec0252dc7ed9e9b5c6",
+        "tests/test_dfire_v9_2_review.py": "3c9677b7cfdb5f8ae1de3359718a3368d3755d6c954276ac9f6000745b4a76b6"
+      },
+      "matches_final_source_and_tests": true
+    },
+    {
+      "run": "browser-retry",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_manual_confirm_next_and_restore_position",
+      "scope": "Isolated retry of the Edge case on unchanged source and tests",
+      "exit_code": 0,
+      "summary": "1 passed in 36.50s",
+      "log": "BROWSER_RETRY.log",
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "f5b849c0bcfa4b3e1a87b7372be9d3cd9332f562a493c8ad42b9e9cdc12928b2",
+        "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+        "ground_truth_studio/dfire_rounding.py": "619c5cca88aa0f24512589656ccc8ed0b2fa62c45b02deec0252dc7ed9e9b5c6",
+        "tests/test_dfire_v9_2_review.py": "3c9677b7cfdb5f8ae1de3359718a3368d3755d6c954276ac9f6000745b4a76b6"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "f5b849c0bcfa4b3e1a87b7372be9d3cd9332f562a493c8ad42b9e9cdc12928b2",
+        "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+        "ground_truth_studio/dfire_rounding.py": "619c5cca88aa0f24512589656ccc8ed0b2fa62c45b02deec0252dc7ed9e9b5c6",
+        "tests/test_dfire_v9_2_review.py": "3c9677b7cfdb5f8ae1de3359718a3368d3755d6c954276ac9f6000745b4a76b6"
+      },
+      "matches_final_source_and_tests": true
+    },
+    {
+      "run": "full",
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests --basetemp <AUDIT_TEMP>/full-fixtures",
+      "scope": "Isolated Windows regression; native symlink privilege; browser and hardware opt-ins disabled",
+      "exit_code": 0,
+      "summary": "1279 passed, 12 skipped, 1 warning, 83 subtests passed in 342.93s (0:05:42)",
+      "log": "FULL.log",
+      "source_sha256_before": {
+        "ground_truth_studio/dfire_page.py": "f5b849c0bcfa4b3e1a87b7372be9d3cd9332f562a493c8ad42b9e9cdc12928b2",
+        "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+        "ground_truth_studio/dfire_rounding.py": "619c5cca88aa0f24512589656ccc8ed0b2fa62c45b02deec0252dc7ed9e9b5c6",
+        "tests/test_dfire_v9_2_review.py": "3c9677b7cfdb5f8ae1de3359718a3368d3755d6c954276ac9f6000745b4a76b6"
+      },
+      "source_sha256_after": {
+        "ground_truth_studio/dfire_page.py": "f5b849c0bcfa4b3e1a87b7372be9d3cd9332f562a493c8ad42b9e9cdc12928b2",
+        "ground_truth_studio/dfire_review.py": "40dd1682cd101e89f878fef4dc1f7d8220c767d96bf03ac2113d9a809f12a403",
+        "ground_truth_studio/dfire_rounding.py": "619c5cca88aa0f24512589656ccc8ed0b2fa62c45b02deec0252dc7ed9e9b5c6",
+        "tests/test_dfire_v9_2_review.py": "3c9677b7cfdb5f8ae1de3359718a3368d3755d6c954276ac9f6000745b4a76b6"
+      },
+      "matches_final_source_and_tests": true
+    },
+    {
+      "run": "apptest",
+      "command": ".\\.venv\\Scripts\\python.exe -B - <synthetic AppTest script via stdin>",
+      "scope": "Visual filters, original UNCERTAIN note, reviewer isolation and zero new revisions while opening",
+      "exit_code": 0,
+      "summary": "PASS: visual filters isolated valid draft, pending and geometry-edit cases; UNCERTAIN reopened with original note and zero new revisions.",
+      "log": "APPTEST.log"
+    }
+  ]
+}

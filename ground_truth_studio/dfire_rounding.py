@@ -16,6 +16,65 @@ EQUIVALENT = {"EXACT_MATCH", "NUMERIC_REPRESENTATION_ONLY", "ORDER_ONLY", "TECHN
 LEGACY_EDGE_GRID = Fraction(1, 10**8)
 
 
+def serialize_review_boxes(boxes):
+    """Encode the reviewed binary64 values without snapping or clipping."""
+    if not boxes:
+        raise ValueError("Không thể xác nhận ảnh Fire/Smoke với danh sách box rỗng.")
+    lines = []
+    for box in boxes:
+        category = box["class_id"]
+        values = [box[key] for key in COORDINATES]
+        if type(category) is not int or category not in (0, 1) or any(
+            type(value) not in (int, float) or not math.isfinite(value) for value in values
+        ):
+            raise ValueError("Class hoặc tọa độ box không hợp lệ.")
+        tokens = [str(value) for value in values]
+        line = " ".join([str(category), *tokens])
+        try:
+            label_counts(line.encode("ascii"))
+        except ValueError:
+            # A shortest decimal can straddle an edge even when the exact
+            # stored binary64 values do not. Try their exact representation.
+            tokens = [format(Decimal(value), "f") for value in values]
+            line = " ".join([str(category), *tokens])
+            label_counts(line.encode("ascii"))
+        if list(map(float, tokens)) != values:
+            raise ValueError("Không thể tuần tự hóa bbox mà giữ nguyên tọa độ.")
+        lines.append(line)
+    return ("\n".join(lines) + "\n").encode("ascii")
+
+
+def bbox_statistics(boxes, width, height):
+    """Count each supplied overlay independently and measure all four edges."""
+    def overrun_for(x, y, w, h):
+        return max(0, (w / 2 - x) * width, (x + w / 2 - 1) * width,
+                   (h / 2 - y) * height, (y + h / 2 - 1) * height)
+
+    counts = Counter()
+    violations = 0
+    max_overrun = Fraction()
+    for box in boxes:
+        category = box.get("class_id")
+        valid_class = type(category) is int and category in (0, 1)
+        if valid_class:
+            counts[category] += 1
+        try:
+            x, y, w, h = (Fraction(str(box[key])) for key in COORDINATES)
+        except (KeyError, ValueError, ZeroDivisionError):
+            violations += 1
+            continue
+        overrun = overrun_for(x, y, w, h)
+        if overrun and all(type(box[key]) in (int, float) for key in COORDINATES):
+            # Use the same in-bounds interpretation as the lossless serializer.
+            if not overrun_for(*(Fraction(box[key]) for key in COORDINATES)):
+                overrun = Fraction()
+        max_overrun = max(max_overrun, overrun)
+        if not valid_class or not (0 < w <= 1 and 0 < h <= 1) or overrun:
+            violations += 1
+    return {"smoke": counts[0], "fire": counts[1], "total": len(boxes),
+            "violations": violations, "max_overrun_px": float(max_overrun)}
+
+
 def _edges(box):
     x, y, w, h = (Fraction(box[key]) for key in COORDINATES)
     return x - w / 2, y - h / 2, x + w / 2, y + h / 2

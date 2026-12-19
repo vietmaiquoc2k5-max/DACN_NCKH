@@ -21,10 +21,12 @@ import pytest
 from ground_truth_studio.dfire_review import (
     CONFLICT, DFireReview, EVIDENCE, parse_boxes, pending_queue_csv, review_queue, rounding_queue,
 )
-from ground_truth_studio.dfire_rounding import analyze_rounding, compare_draft
+from ground_truth_studio.bbox_service import validate_boxes
+from ground_truth_studio.dfire_rounding import analyze_rounding, bbox_statistics, compare_draft, serialize_review_boxes
 from ground_truth_studio.review_repository import ConflictError
 from gt_studio_fixtures import StudioCase
 from scripts.week6.analyze_dfire_v9_2 import transitive_leads
+from scripts.week6.controlled_remediation_v9 import label_counts
 from scripts.week6.prepare_remediation_v9_1 import box_plan
 
 
@@ -91,6 +93,52 @@ def test_legacy_equivalence_requires_exact_source_reconstruction():
     assert compare_draft(original, candidate, **evidence) == "TECHNICALLY_EQUIVALENT_GEOMETRY"
     edited = [{**original[0], "y": original[0]["y"] - 1e-8}]
     assert compare_draft(edited, candidate, **evidence) == "MATERIAL_GEOMETRY_CHANGE"
+
+
+@pytest.mark.parametrize(("axis","extent","center"), [
+    ("y", "h", .89999999965),  # WEB04188 failure shape: bottom
+    ("y", "h", .10000000035),  # WEB05110 failure shape: top
+    ("x", "w", .10000000035),
+    ("x", "w", .89999999965),
+])
+def test_review_serialization_round_trips_boundary_boxes(axis, extent, center):
+    box = {**parse_boxes(b"1 .5 .5 .2 .2\n")[0], axis: center, extent: .2000000006}
+    other = parse_boxes(b"0 .5 .5 .2 .2\n")[0]
+    with pytest.raises(ValueError, match="outside normalized image"):
+        label_counts(validate_boxes([box, other]).encode("ascii"))
+    encoded = serialize_review_boxes([box, other])
+    assert parse_boxes(encoded) == [box, other]
+    assert label_counts(encoded) == {"0": 1, "1": 1}
+    assert serialize_review_boxes(parse_boxes(encoded)) == encoded
+
+
+def test_review_serialization_fails_closed_and_counts_each_overlay_separately():
+    raw = b"1 .1 .5 .4 .2\n1 .5 .5 .2 .2\n0 .5 .5 .2 .2\n"
+    original = parse_boxes(raw, coordinate=str)
+    current = parse_boxes(b"0 .5 .5 .2 .2\n1 .2 .5 .4 .2\n")
+    assert bbox_statistics(original, 640, 480) == {
+        "smoke": 1, "fire": 2, "total": 3, "violations": 1, "max_overrun_px": 64.,
+    }
+    assert bbox_statistics(current, 640, 480) == {
+        "smoke": 1, "fire": 1, "total": 2, "violations": 0, "max_overrun_px": 0.,
+    }
+    with pytest.raises(ValueError, match="outside normalized image"):
+        serialize_review_boxes(parse_boxes(raw))
+    # A sub-nanounit real overrun still fails the unchanged exact validator.
+    with pytest.raises(ValueError, match="outside normalized image"):
+        serialize_review_boxes([{**current[1], "x": .19999999999}])
+
+
+def test_review_serialization_uses_exact_binary_fallback_at_the_edge():
+    # The exact float center is half the width, but the shortest decimals
+    # 0.30000000000000004 and 0.6000000000000001 would cross x=0.
+    box = {"class_id": 0, "x": .30000000000000004, "y": .5, "w": .6000000000000001, "h": .2}
+    with pytest.raises(ValueError, match="outside normalized image"):
+        label_counts(b"0 .30000000000000004 .5 .6000000000000001 .2\n")
+    encoded = serialize_review_boxes([box])
+    assert label_counts(encoded) == {"0": 1}
+    assert parse_boxes(encoded) == [box]
+    assert bbox_statistics([box], 640, 480)["violations"] == 0
 
 
 class TestDFireReview(StudioCase):
@@ -317,6 +365,21 @@ class TestDFireReview(StudioCase):
             expect(page.get_by_text(f"Ảnh đang kiểm định: {cases[1]}", exact=True)).to_be_visible()
             expect(page.get_by_role("textbox", name="Ghi chú kiểm định")).to_have_value("original draft")
 
+    def test_uncertain_reopening_appends_only_after_reviewer_action(self):
+        service = DFireReview(self.repository)
+        token = self.tokens["first"]
+        case = "train/images/fixture.png"
+        boxes = [{"class_id": 0, "x": .5, "y": .10000000035, "w": .2, "h": .2000000006}]
+        service.save(token, case, 0, "DRAFT", boxes, "fixture draft", False)
+        service.save(token, case, 1, "UNCERTAIN", boxes, "preserve uncertain note", True)
+        before = service.history(token)[case]
+        assert before[-1]["decision"] == "UNCERTAIN"
+        assert not service.history(self.tokens["second"])
+        service.save(token, case, 2, "CONFIRM", before[-1]["boxes"], "fixture second view", True)
+        after = service.history(token)[case]
+        assert after[:-1] == before
+        assert after[-1]["decision"] == "CONFIRM" and after[-1]["boxes"] == boxes
+
     def test_private_history_source_locks_and_concurrent_edit(self):
         first, second = self.tokens["first"], self.tokens["second"]
         service = DFireReview(self.repository)
@@ -363,19 +426,33 @@ class TestDFireReview(StudioCase):
                 expect(page.get_by_role("heading", name="Kiểm định bbox D-Fire")).to_be_visible(timeout=20000)
 
             open_queue()
+            expect(page.get_by_text("Mã lớp YOLO: 0 = Khói; 1 = Lửa.", exact=True)).to_be_visible()
+            expect(page.get_by_text("Nhãn gốc · 0 Khói, 1 Lửa, tổng 1 bbox · 1 vi phạm hình học",
+                                    exact=False)).to_be_visible()
             frame = page.frame_locator('iframe[title*="human_bbox_canvas"]')
             expect(frame.locator("#zoom")).to_be_visible(timeout=20000)
             frame.locator("#zoom").focus()
             frame.locator("#zoom").press("ArrowRight")
             expect(frame.locator("#zoom-value")).to_have_text("110%")
             canvas = frame.locator("#c")
-            canvas.hover(position={"x": 30, "y": 30})
-            area = canvas.bounding_box()
-            assert area is not None
-            page.mouse.down()
-            page.mouse.move(area["x"] + 90, area["y"] + 100, steps=5)
-            page.mouse.up()
-            expect(page.get_by_text("Số box đang xem: 2", exact=True)).to_be_visible(timeout=20000)
+            def add_box():
+                canvas.hover(position={"x": 30, "y": 30})
+                area = canvas.bounding_box()
+                assert area is not None
+                page.mouse.down()
+                page.mouse.move(area["x"] + 90, area["y"] + 100, steps=5)
+                page.mouse.up()
+
+            add_box()
+            expect(page.get_by_text("BBox đang xem · 1 Khói, 1 Lửa, tổng 2 bbox", exact=False)).to_be_visible()
+            frame.locator("#cls").select_option("1")
+            expect(page.get_by_text("BBox đang xem · 0 Khói, 2 Lửa, tổng 2 bbox", exact=False)).to_be_visible()
+            frame.locator("#remove").click()
+            expect(page.get_by_text("BBox đang xem · 0 Khói, 1 Lửa, tổng 1 bbox", exact=False)).to_be_visible()
+            expect(page.get_by_text("Nhãn gốc · 0 Khói, 1 Lửa, tổng 1 bbox · 1 vi phạm hình học",
+                                    exact=False)).to_be_visible()
+            add_box()
+            expect(page.get_by_text("BBox đang xem · 0 Khói, 2 Lửa, tổng 2 bbox", exact=False)).to_be_visible()
             page.get_by_role("textbox", name="Ghi chú kiểm định").fill("fixture draft")
             page.get_by_role("button", name="Lưu nháp", exact=True).click()
             expect(page.get_by_text("Bản nháp 1", exact=False)).to_be_visible()
@@ -388,6 +465,7 @@ class TestDFireReview(StudioCase):
             page.get_by_text("Bản nháp của tôi", exact=True).click()
             page.get_by_role("button", name="Tiếp tục bản nháp").click()
             expect(page.get_by_role("textbox", name="Ghi chú kiểm định")).to_have_value("fixture draft")
+            expect(page.get_by_text("BBox đang xem · 0 Khói, 2 Lửa, tổng 2 bbox", exact=False)).to_be_visible()
             page.get_by_text("Tôi đã kiểm tra ảnh và các box", exact=True).click()
             page.get_by_role("button", name="Xác nhận", exact=True).click()
             expect(page.get_by_text("Đã quyết định 1/1", exact=False)).to_be_visible()
