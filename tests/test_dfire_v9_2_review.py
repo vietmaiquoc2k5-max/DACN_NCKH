@@ -23,6 +23,7 @@ from ground_truth_studio.dfire_review import (
     CONFLICT, DFireReview, EVIDENCE, parse_boxes, pending_queue_csv, review_queue, rounding_queue,
 )
 from ground_truth_studio.bbox_service import validate_boxes
+from ground_truth_studio.dfire_geometry import clip_proposals
 from ground_truth_studio.dfire_rounding import analyze_rounding, bbox_statistics, compare_draft, serialize_review_boxes
 from ground_truth_studio.review_repository import ConflictError
 from gt_studio_fixtures import StudioCase
@@ -142,6 +143,27 @@ def test_review_serialization_uses_exact_binary_fallback_at_the_edge():
     assert bbox_statistics([box], 640, 480)["violations"] == 0
 
 
+def test_geometry_clipping_measures_exact_intersection_and_retains_class():
+    source = parse_boxes(b"1 .1 .9 .4 .4\n0 .5 .5 .2 .2\n", coordinate=str)
+    measures, candidate = clip_proposals(source, 100, 200)
+    assert measures[0]["outside_edges"] == ("left", "bottom")
+    assert measures[0]["overrun_px"] == (10, 0, 0, 20)
+    assert measures[0]["intersection_xyxy_px"] == (0, 140, 30, 200)
+    assert measures[0]["intersection_area_px2"] == 1800
+    assert measures[0]["intersection_iou"] == .5625
+    assert [box["class_id"] for box in candidate] == [1, 0]
+    assert parse_boxes(serialize_review_boxes(candidate)) == candidate
+    assert bbox_statistics(candidate, 100, 200)["violations"] == 0
+
+
+def test_geometry_clipping_fails_closed_when_any_box_is_entirely_outside():
+    source = parse_boxes(b"1 -1 .5 .4 .4\n0 .5 .5 .2 .2\n", coordinate=str)
+    measures, candidate = clip_proposals(source, 100, 200)
+    assert measures[0]["intersection_area_px2"] == 0
+    assert measures[0]["proposal_xywh"] is None
+    assert candidate is None
+
+
 class TestDFireReview(StudioCase):
     @contextmanager
     def app_server(self):
@@ -206,23 +228,99 @@ class TestDFireReview(StudioCase):
         return hashlib.sha256(p.read_bytes()).hexdigest()
 
     def add_rounding_cases(self, *names):
+        self.add_review_cases("train", *names)
+
+    def add_review_cases(self, split, *names):
         evidence = self.root / EVIDENCE
         for path in evidence.glob("*.csv"):
             with path.open(encoding="utf-8", newline="") as stream:
                 rows = list(csv.DictReader(stream))
-            train = next(row for row in rows if row["split"] == "train")
-            rows.extend({**train, "path": f"train/images/{name}.png"} for name in names)
+            template = next(row for row in rows if row["split"] == split)
+            rows.extend({**template, "path": f"{split}/images/{name}.png"} for name in names)
             with path.open("w", encoding="utf-8", newline="") as stream:
-                writer = csv.DictWriter(stream, fieldnames=list(train))
+                writer = csv.DictWriter(stream, fieldnames=list(template))
                 writer.writeheader()
                 writer.writerows(rows)
         (evidence / "RUN_MANIFEST.json").write_text(json.dumps({"artifact_sha256": {
             p.name: self.sha(p) for p in evidence.glob("*.csv")}}), encoding="utf-8")
-        dataset = self.root / "datasets/dfire/train"
+        dataset = self.root / "datasets/dfire" / split
         for directory, suffix in (("images", ".png"), ("labels", ".txt")):
             original = dataset / directory / f"fixture{suffix}"
             for name in names:
                 original.with_name(f"{name}{suffix}").write_bytes(original.read_bytes())
+
+    def test_clipping_proposal_read_only_until_explicit_authorized_save(self):
+        service = DFireReview(self.repository)
+        first = self.tokens["first"]
+        case = "val/images/fixture.png"
+        source = self.root / "datasets/dfire/val/labels/fixture.txt"
+        before = source.read_bytes()
+        row, _, original, _ = service.inspect(first, case, include_clipping=True)
+        candidate = row["clipping_boxes"]
+        assert candidate != original and len(candidate) == len(original)
+        assert not service.history(first)
+        test, _, _, _ = service.inspect(first, "test/images/fixture.png", include_clipping=True)
+        assert "clipping_boxes" not in test
+        with pytest.raises(PermissionError):
+            service.save(first,"test/images/fixture.png",0,"DRAFT",candidate,"fixture",False)
+        with pytest.raises(ValueError):
+            service.save(first,case,0,"CONFIRM",original,"fixture",True)
+        service.save(first,case,0,"DRAFT",candidate,"fixture",False)
+        service.save(first,case,1,"CONFIRM",candidate,"fixture",True)
+        with pytest.raises(ConflictError):
+            service.save(first,case,1,"CONFIRM",candidate,"fixture",True)
+        assert [r["decision"] for r in service.history(first)[case]] == ["DRAFT","CONFIRM"]
+        assert not service.history(self.tokens["second"])
+        assert source.read_bytes() == before
+
+    @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
+    def test_browser_geometry_clipping_explicit_save_next_and_refresh(self):
+        from playwright.sync_api import expect, sync_playwright
+
+        self.add_review_cases("val", "other")
+        service = DFireReview(self.repository)
+        first = self.tokens["first"]
+        case = "val/images/fixture.png"
+        following = "val/images/other.png"
+        source = self.root / "datasets/dfire/val/labels/fixture.txt"
+        before = source.read_bytes()
+        with patch.dict(os.environ, {"GT_DFIRE_GEOMETRY_ASSIST":"1"}), self.app_server() as url, sync_playwright() as pw, pw.chromium.launch(
+            executable_path=os.environ["GT_DFIRE_BROWSER"]
+        ) as browser:
+            page = browser.new_page()
+
+            def login():
+                page.get_by_label("Mật khẩu").fill("synthetic-password-123")
+                page.get_by_role("textbox", name="Reviewer ID").fill("first")
+                page.get_by_role("button", name="Đăng nhập").click()
+                page.get_by_text("Kiểm định bbox D-Fire", exact=True).first.click()
+
+            page.goto(url)
+            login()
+            page.locator(".st-key-dfire_bucket").get_by_role("combobox").click()
+            page.get_by_role("option",name="Kiểm định hình học",exact=True).click()
+            expect(page.get_by_text(f"Ảnh đang kiểm định: {case}",exact=True)).to_be_visible()
+            clipping = page.get_by_text("Dùng đề xuất clipping",exact=True)
+            clipping.click()
+            expect(page.get_by_role("radio",name="Dùng đề xuất clipping")).to_be_checked()
+            assert not service.history(first)
+            form = page.get_by_test_id("stForm").filter(has_text="Đang chỉnh sửa từ đề xuất clipping")
+            expect(form).to_be_visible()
+            note = form.get_by_role("textbox", name="Ghi chú kiểm định")
+            note.fill("fixture geometry")
+            note.press("Tab")
+            expect(note).to_have_value("fixture geometry")
+            form.get_by_text("Tôi đã kiểm tra ảnh và các box",exact=True).click()
+            expect(form.get_by_role("checkbox",name="Tôi đã kiểm tra ảnh và các box")).to_be_checked()
+            form.get_by_role("button",name="Xác nhận và chuyển ảnh tiếp theo").click()
+            expect(page.get_by_text(f"Ảnh đang kiểm định: {following}",exact=True)).to_be_visible()
+            saved = service.history(first)[case]
+            assert len(saved)==1 and saved[0]["decision"]=="CONFIRM"
+            assert saved[0]["boxes"]==service.inspect(first,case,include_clipping=True)[0]["clipping_boxes"]
+            page.reload()
+            login()
+            expect(page.get_by_text(f"Ảnh đang kiểm định: {following}",exact=True)).to_be_visible()
+        assert source.read_bytes()==before and service.history(first)[case]==saved
 
     def test_atomic_batch_preserves_drafts_and_rolls_back(self):
         self.add_rounding_cases("other")

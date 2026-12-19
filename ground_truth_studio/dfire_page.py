@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import os
 import sqlite3
 
 import cv2
@@ -10,6 +11,7 @@ import streamlit as st
 
 from ground_truth_studio.bbox_page import canvas
 from ground_truth_studio.dfire_gallery import STATE_LABELS, describe_changes, geometry_ok, review_gallery
+from ground_truth_studio.dfire_geometry import GEOMETRY, mark_outside_edges
 from ground_truth_studio.dfire_review import (
     BLOCKED, BUCKETS, CONFLICT, QUEUE_STATUSES, ROUNDING, TECHNICAL, VISUAL,
     DFireReview, pending_queue_csv, review_queue, rounding_queue,
@@ -249,7 +251,10 @@ def dfire_bbox_page(repository, token):
         else:
             st.caption("Tài khoản này chưa có bản nháp.")
 
-    bucket = st.selectbox("Nhóm kiểm định", list(BUCKETS), format_func=BUCKETS.get, key="dfire_bucket")
+    geometry_enabled = os.environ.get("GT_DFIRE_GEOMETRY_ASSIST") == "1"
+    bucket = st.selectbox("Nhóm kiểm định", list(BUCKETS), format_func=BUCKETS.get, key="dfire_bucket",
+                          bind="query-params" if geometry_enabled else None)
+    geometry_workspace = geometry_enabled and bucket == GEOMETRY
     manual_workspace = bucket == ROUNDING and st.toggle("Phân tích làm tròn và duyệt theo lô",
                                                        key="dfire_rounding_workspace", bind="query-params")
     if manual_workspace:
@@ -258,13 +263,16 @@ def dfire_bbox_page(repository, token):
             return
         status = "ROUNDING_FAST" if st.session_state.get("dfire_rounding_view") == FAST else "ROUNDING_MANUAL"
     else:
-        status = st.selectbox("Trạng thái ảnh", list(QUEUE_STATUSES), format_func=QUEUE_STATUSES.get, key="dfire_filter")
+        status = st.selectbox("Trạng thái ảnh", list(QUEUE_STATUSES), format_func=QUEUE_STATUSES.get,
+                              key="dfire_filter", bind="query-params" if geometry_enabled else None)
         cases = queue[bucket][status]
     group = queue[bucket]
     total = len(group["ALL"])
     if total:
         complete = len(group["DECIDED"])
         st.progress(complete / total, text=f"Đã quyết định {complete}/{total} · Bản nháp {len(group['DRAFT'])}")
+        if geometry_workspace:
+            st.caption(f"Còn {total - complete} ảnh chưa có quyết định.")
     if not cases:
         st.info(f"Không còn ảnh ở trạng thái «{QUEUE_STATUSES[status]}» trong nhóm này.")
         buckets = list(BUCKETS)
@@ -280,11 +288,12 @@ def dfire_bbox_page(repository, token):
     if case_key in st.session_state and st.session_state[case_key] not in cases:
         st.session_state[case_key] = cases[0]
     case = st.selectbox("Ảnh cần kiểm định", cases, key=case_key,
-                        bind="query-params" if manual_workspace else None)
+                        bind="query-params" if manual_workspace or geometry_workspace else None)
     if manual_workspace:
         st.button("Ảnh tiếp theo", on_click=st.session_state.__setitem__, args=("dfire_manual_after", case))
     try:
-        row, pixels, original, proposal = service.inspect(token, case, include_statistics=True)
+        kwargs = {"include_clipping": True} if geometry_workspace else {}
+        row, pixels, original, proposal = service.inspect(token, case, include_statistics=True, **kwargs)
     except (ValueError, OSError, ArithmeticError) as error:
         st.error(f"Không đọc được ảnh hoặc nhãn đã pin: {error}")
         return
@@ -307,13 +316,32 @@ def dfire_bbox_page(repository, token):
     st.caption("Nét đứt là box gốc. Nét liền là box đang xem hoặc đang chỉnh.")
     if readonly:
         st.warning("Ảnh Test chỉ để xem. Chưa có phê duyệt chỉnh sửa.")
-    elif proposal is None:
+    elif proposal is None and not geometry_workspace:
         st.info("Ảnh này không có đề xuất làm tròn. Chọn box và vẽ lại khi cần.")
-    _, encoded = cv2.imencode(".png", pixels)
     # Revision in the component identity discards the previous editor value after a save.
     identity = f"{case}:{revision}" + (":fast" if fast_detail else "")
     initial = previous["boxes"] if previous else (proposal if proposal is not None else original)
     editing = True
+    using_clipping = False
+    if geometry_workspace:
+        measurements = row["clipping_measurements"]
+        edges = {"left": "trái", "top": "trên", "right": "phải", "bottom": "dưới"}
+        st.caption("Viền đỏ đánh dấu cạnh vượt biên. Hãy kiểm tra nội dung trước khi lưu quyết định.")
+        st.dataframe([{"BBox": item["bbox_index"], "Cạnh": ", ".join(edges[s] for s in item["outside_edges"]),
+                       "Vượt tối đa (px)": max(item["overrun_px"]), "IoU với box gốc": item["intersection_iou"]}
+                      for item in measurements if item["outside_edges"]], hide_index=True)
+        clipping = row["clipping_boxes"]
+        if clipping is not None:
+            keep = "Giữ tọa độ bản nháp" if previous else "Giữ tọa độ gốc"
+            choice = st.radio("Tọa độ để chỉnh sửa", [keep, "Dùng đề xuất clipping"],
+                              key="dfire_clipping_" + identity)
+            if choice == "Dùng đề xuất clipping":
+                initial = clipping
+                using_clipping = True
+                identity += ":clip"
+        else:
+            st.warning("Không có phương án clipping giữ được mọi bbox. Kiểm tra và chỉnh sửa thủ công.")
+        pixels = mark_outside_edges(pixels, measurements)
     if manual_workspace and previous:
         evidence = st.session_state["dfire_rounding_scan"][1][case]
         choices = ["Tiếp tục chỉnh sửa bản nháp", "Giữ bản nháp"]
@@ -325,6 +353,7 @@ def dfire_bbox_page(repository, token):
             initial = evidence["boxes"]
         editing = choice == "Tiếp tục chỉnh sửa bản nháp"
         identity += ":" + str(choices.index(choice))
+    _, encoded = cv2.imencode(".png", pixels)
     value = canvas(image="data:image/png;base64," + base64.b64encode(encoded).decode(),
                    identity=identity, boxes=initial, original=original, readonly=readonly or not editing,
                    remediation=True, native_resolution=fast_detail, key="dfire_canvas_" + identity, default=None)
@@ -338,11 +367,13 @@ def dfire_bbox_page(repository, token):
         st.caption("Hình học hợp lệ" if geometry_ok(current) else "Cần xem lại hình học trước khi xác nhận")
     if not readonly:
         with st.form("dfire_decision_" + identity):
+            if using_clipping:
+                st.caption("Đang chỉnh sửa từ đề xuất clipping")
             note = st.text_area("Ghi chú kiểm định", value=previous["note"] if previous else "", max_chars=1000)
             attested = st.checkbox("Tôi đã kiểm tra ảnh và các box")
             actions = [("DRAFT", "Lưu nháp"), ("DRAFT_NEXT", "Lưu nháp và chuyển ảnh tiếp theo"),
                        ("CONFIRM", "Xác nhận"), ("REJECT", "Từ chối"), ("UNCERTAIN", "Chưa chắc chắn")]
-            if manual_workspace:
+            if manual_workspace or geometry_workspace:
                 actions.append(("CONFIRM_NEXT", "Xác nhận và chuyển ảnh tiếp theo"))
             if fast_detail:
                 actions = [("DRAFT_NEXT", "Lưu nháp và chuyển ảnh tiếp theo"),
@@ -362,7 +393,7 @@ def dfire_bbox_page(repository, token):
                 st.session_state["dfire_save_feedback"] = f"Đã lưu revision {revision + 1} cho {case}."
                 if manual_workspace and action.endswith("_NEXT"):
                     st.session_state["dfire_manual_after"] = case
-                elif action == "DRAFT_NEXT":
+                elif action == "DRAFT_NEXT" or (geometry_workspace and action == "CONFIRM_NEXT"):
                     navigate(bucket, "PENDING", after=case)
                 elif action == "DRAFT" and not manual_workspace and status not in ("DRAFT", "ALL"):
                     navigate(bucket, "DRAFT", case)

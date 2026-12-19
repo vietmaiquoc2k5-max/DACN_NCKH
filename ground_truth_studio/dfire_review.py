@@ -16,6 +16,7 @@ import numpy as np
 
 from ground_truth_studio.bbox_service import validate_boxes
 from ground_truth_studio.config import confined
+from ground_truth_studio.dfire_geometry import GEOMETRY, clip_proposals
 from ground_truth_studio.dfire_rounding import (
     EQUIVALENT, analyze_rounding, bbox_statistics, compare_draft, serialize_review_boxes,
 )
@@ -29,7 +30,7 @@ ROLES = {"annotator_01", "annotator_02", "adjudicator"}
 ROUNDING = "ROUNDING_PROPOSAL_REVIEW_REQUIRED"
 BUCKETS = {
     ROUNDING: "Đề xuất làm tròn",
-    "MANUAL_GEOMETRY": "Kiểm định hình học",
+    GEOMETRY: "Kiểm định hình học",
     "LOCKED_TEST_REQUIRES_POLICY": "Test · chờ chính sách",
 }
 DECISIONS = {"DRAFT", "CONFIRM", "REJECT", "UNCERTAIN"}
@@ -138,7 +139,7 @@ class DFireReview:
         if self.storage.resolve() != self.storage or (self.storage.exists() and self.storage.stat().st_nlink != 1):
             raise PermissionError("Kho đề xuất D-Fire không được liên kết với tệp khác.")
 
-    def inspect(self, token, case, *, include_statistics=False):
+    def inspect(self, token, case, *, include_statistics=False, include_clipping=False):
         self.repository.actor(token, ROLES)
         row, pixels, raw_label = self._read_source(case)
         h, w = pixels.shape[:2]
@@ -147,6 +148,11 @@ class DFireReview:
             _, _, proposal = box_plan(raw_label, w, h, row["split"])
             if include_statistics:
                 row = {**row, "source_statistics": bbox_statistics(parse_boxes(raw_label, coordinate=str), w, h)}
+        if include_clipping and row["bucket"] == GEOMETRY and row["split"] != "test":
+            exact = parse_boxes(raw_label, coordinate=str)
+            measurements, clipping = clip_proposals(exact, w, h)
+            row = {**row, "source_statistics": bbox_statistics(exact, w, h),
+                   "clipping_measurements": measurements, "clipping_boxes": clipping}
         return row, pixels, parse_boxes(raw_label), parse_boxes(proposal) if proposal else None
 
     def _read_source(self, case):
@@ -288,7 +294,7 @@ class DFireReview:
         if decision == "CONFIRM":
             if not boxes:
                 raise ValueError("Không thể xác nhận ảnh Fire/Smoke với danh sách box rỗng.")
-            if row["bucket"] == ROUNDING:
+            if row["bucket"] in (ROUNDING, GEOMETRY):
                 serialize_review_boxes(boxes)
             else:
                 label_counts(validate_boxes(boxes).encode("ascii"))
