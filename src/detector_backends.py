@@ -29,7 +29,7 @@ import threading
 import time
 from abc import ABC, abstractmethod
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum
 from pathlib import Path
 from typing import Any, Deque, Dict, List, Optional, Tuple
@@ -676,6 +676,7 @@ class TensorRTNativeBatchBackend(BatchInferenceBackend):
         self._class_names = dict(class_names or DEFAULT_CLASS_NAMES)
         self._infer_lock = threading.Lock()
         self.backend_name = f"tensorrt_{self.spec.precision}_native"
+        self._stream_failed = False
         self.device_target = f"CUDA:{device_index}:{gpu_name}"
         self.fixed_imgsz = int(self.spec.imgsz)
 
@@ -847,23 +848,27 @@ class TensorRTNativeBatchBackend(BatchInferenceBackend):
         # Clear output staging slots before launch so stale output can never survive
         self._h_output_pinned[:exec_b].zero_()
 
-        with self._torch.cuda.device(self._device), self._torch.cuda.stream(self._stream):
-            self._d_input[:exec_b].copy_(self._h_input_pinned[:exec_b], non_blocking=True)
-            self._h2d_event.record(self._stream)
-            if self._is_dynamic_batch:
-                if not self._context.set_input_shape(
+        try:
+            with self._torch.cuda.device(self._device), self._torch.cuda.stream(self._stream):
+                if self._is_dynamic_batch and not self._context.set_input_shape(
                     self._input_name, (exec_b, 3, self.fixed_imgsz, self.fixed_imgsz)
                 ):
                     raise RuntimeError(f"Failed to set dynamic input batch={exec_b}")
-            ok = self._context.execute_async_v3(int(self._stream.cuda_stream))
-            if not ok:
-                raise RuntimeError("TensorRT execute_async_v3 returned False")
-            self._infer_event.record(self._stream)
-            self._h_output_pinned[:b].copy_(self._d_det_output[:b], non_blocking=True)
-            self._d2h_event.record(self._stream)
-
-        self._d2h_event.synchronize()
-        self._stream.synchronize()
+                self._d_input[:exec_b].copy_(self._h_input_pinned[:exec_b], non_blocking=True)
+                self._h2d_event.record(self._stream)
+                if not self._context.execute_async_v3(int(self._stream.cuda_stream)):
+                    raise RuntimeError("TensorRT execute_async_v3 returned False")
+                self._infer_event.record(self._stream)
+                self._h_output_pinned[:b].copy_(self._d_det_output[:b], non_blocking=True)
+                self._d2h_event.record(self._stream)
+        finally:
+            # A failed launch can leave H2D work queued. Drain before releasing the
+            # lock so another call cannot overwrite the pinned staging buffers.
+            try:
+                self._stream.synchronize()
+            except Exception:
+                self._stream_failed = True
+                raise
         return self._h_output_pinned[:b].float().numpy().copy()
 
     def infer_raw_tensor(self, chw_batch: np.ndarray) -> np.ndarray:
@@ -883,6 +888,8 @@ class TensorRTNativeBatchBackend(BatchInferenceBackend):
             b = int(arr.shape[0])
             src_t = self._torch.from_numpy(np.ascontiguousarray(arr))
             with self._infer_lock:
+                if self._stream_failed:
+                    raise RuntimeError("TensorRT CUDA stream synchronization failed; recreate the backend")
                 self._h_input_pinned[:b].copy_(src_t.to(dtype=self._in_dtype), non_blocking=False)
                 return self._execute_locked(b)
         finally:
@@ -898,6 +905,8 @@ class TensorRTNativeBatchBackend(BatchInferenceBackend):
     ) -> List[List[Dict[str, Any]]]:
         b = len(chws)
         with self._infer_lock:
+            if self._stream_failed:
+                raise RuntimeError("TensorRT CUDA stream synchronization failed; recreate the backend")
             for i, chw in enumerate(chws):
                 src_t = self._torch.from_numpy(np.ascontiguousarray(chw))
                 self._h_input_pinned[i].copy_(src_t.to(dtype=self._in_dtype), non_blocking=False)
@@ -953,7 +962,7 @@ class TensorRTNativeBatchBackend(BatchInferenceBackend):
             self._stream = None
 
 
-@dataclass
+@dataclass(eq=False)
 class _QueuedEntry:
     request: BatchRequest
     submitted_generation: int
@@ -1106,8 +1115,13 @@ class MicroBatchBackendScheduler:
 
     def submit_async(self, request: BatchRequest) -> BatchFuture:
         t_start = time.monotonic()
+        request = replace(request)
         timeout_sec = max(0.001, float(request.timeout_sec))
         deadline = t_start + timeout_sec
+        with self._lock:
+            generation_at_submit = self._camera_generations.get(request.camera_id, 0)
+        submitted_generation = (generation_at_submit if request.camera_generation is None
+                                else int(request.camera_generation))
 
         # Quick pre-checks before touching shared lock
         if not self._validate_frame_shape(request.frame_bgr):
@@ -1154,6 +1168,9 @@ class MicroBatchBackendScheduler:
                 target_size=self.backend.fixed_imgsz,
                 fast_blob=self.fast_letterbox,
             )
+        else:
+            # A capture loop may reuse its buffer as soon as submit_async returns.
+            request = replace(request, frame_bgr=request.frame_bgr.copy())
 
         with self._cond:
             self._submitted_total += 1
@@ -1191,7 +1208,7 @@ class MicroBatchBackendScheduler:
                     ),
                 )
 
-            if request.camera_generation is not None and int(request.camera_generation) != cur_gen:
+            if submitted_generation != cur_gen:
                 self._cancelled_queued_count += 1
                 self._dropped_frames_count += 1
                 return BatchFuture(
@@ -1201,11 +1218,11 @@ class MicroBatchBackendScheduler:
                         frame_seq=request.frame_seq,
                         status=BackendStatus.CANCELLED,
                         error=(
-                            f"Stale camera_generation={request.camera_generation} "
+                            f"Stale camera_generation={submitted_generation} "
                             f"(active={cur_gen})"
                         ),
                         backend_name=self.backend.backend_name,
-                        camera_generation=int(request.camera_generation),
+                        camera_generation=submitted_generation,
                         latency_ms=(time.monotonic() - t_start) * 1000.0,
                     ),
                 )
@@ -1298,7 +1315,7 @@ class MicroBatchBackendScheduler:
         if not finished:
             with self._cond:
                 if entry.result is not None:
-                    return entry.result
+                    return self._current_result_locked(entry)
                 was_queued = False
                 try:
                     self._queue.remove(entry)
@@ -1322,8 +1339,21 @@ class MicroBatchBackendScheduler:
                 entry.done_event.set()
                 return entry.result
 
-        assert entry.result is not None
-        return entry.result
+        with self._lock:
+            return self._current_result_locked(entry)
+
+    def _current_result_locked(self, entry: _QueuedEntry) -> BatchDetectionItem:
+        result = entry.result
+        assert result is not None
+        if (result.status == BackendStatus.OK and
+                self._camera_generations.get(result.camera_id, 0) != entry.submitted_generation):
+            self._completed_ok -= 1
+            self._cancelled_inflight_count += 1
+            self._dropped_frames_count += 1
+            result = replace(result, status=BackendStatus.CANCELLED, detections=(),
+                             error="Camera session changed before results were collected")
+            entry.result = result
+        return result
 
     def _invalidate_camera_locked(self, camera_id: str, reason: str) -> Tuple[int, int]:
         new_gen = int(self._camera_generations.get(camera_id, 0)) + 1

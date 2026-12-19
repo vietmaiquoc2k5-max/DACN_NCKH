@@ -1,0 +1,53 @@
+{
+  "scope": "SYNTHETIC_ONLY_FREEZE_MASK_AND_ACTUAL_TRAINER_STEP",
+  "cases": [
+    {
+      "architecture": "yolov8n",
+      "strategy": "replay",
+      "status": "FAIL",
+      "error_type": "PermissionError"
+    },
+    {
+      "architecture": "yolo11n",
+      "strategy": "replay",
+      "status": "FAIL",
+      "error_type": "PermissionError"
+    },
+    {
+      "architecture": "yolov8s",
+      "strategy": "freeze",
+      "status": "FAIL",
+      "error_type": "PermissionError"
+    },
+    {
+      "architecture": "yolov8s",
+      "strategy": "replay",
+      "status": "FAIL",
+      "error_type": "PermissionError"
+    },
+    {
+      "architecture": "yolo11s",
+      "strategy": "freeze",
+      "status": "FAIL",
+      "error_type": "PermissionError"
+    },
+    {
+      "architecture": "yolo11s",
+      "strategy": "replay",
+      "status": "FAIL",
+      "error_type": "PermissionError"
+    },
+    {
+      "architecture": "rtdetr-l",
+      "strategy": "freeze",
+      "status": "FAIL",
+      "error_type": "PermissionError"
+    },
+    {
+      "architecture": "rtdetr-l",
+      "strategy": "replay",
+      "status": "FAIL",
+      "error_type": "PermissionError"
+    }
+  ]
+}

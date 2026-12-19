@@ -5,6 +5,7 @@ for src/detector_backends.py (OpenVINO Shared Batch & TensorRT Native).
 from __future__ import annotations
 
 import builtins
+from contextlib import nullcontext
 import hashlib
 import json
 import os
@@ -106,6 +107,98 @@ def _make_tagged_frame(tag: int, h: int = 120, w: int = 160) -> np.ndarray:
     frame = np.zeros((h, w, 3), dtype=np.uint8)
     frame[:, :, 0] = tag % 255
     return frame
+
+
+def test_async_scheduler_owns_non_preprocessed_frame_until_inference() -> None:
+    backend = _GateControlledBackend(max_batch=1)
+    backend.allow_finish.clear()
+    scheduler = MicroBatchBackendScheduler(backend, preprocess_on_submit=False)
+    try:
+        frame = _make_tagged_frame(42)
+        future = scheduler.submit_async(BatchRequest("camera", 7, frame))
+        assert backend.entered_infer.wait(2)
+        frame.fill(99)
+        backend.allow_finish.set()
+        item = future.result()
+        assert item.status == BackendStatus.OK
+        assert item.detections[0]["bbox"][0] == 42
+    finally:
+        backend.allow_finish.set()
+        scheduler.shutdown()
+
+
+def test_scheduler_reconnect_during_preprocess_cannot_retag_stale_frame() -> None:
+    backend = _SyntheticSharedTensorBackend(max_batch=1)
+    entered, release = threading.Event(), threading.Event()
+
+    def paused_preprocessing(*args, **kwargs):
+        entered.set()
+        assert release.wait(2)
+        return letterbox_bgr(*args, **kwargs)
+
+    with mock.patch.object(backend, "supports_preprocessed_input", return_value=True):
+        scheduler = MicroBatchBackendScheduler(backend)
+    try:
+        with mock.patch("src.detector_backends.letterbox_bgr", side_effect=paused_preprocessing):
+            with ThreadPoolExecutor(1) as pool:
+                job = pool.submit(scheduler.submit, BatchRequest("camera", 1, _make_tagged_frame(33)))
+                try:
+                    assert entered.wait(2)
+                    assert scheduler.reconnect_camera("camera") == 1
+                finally:
+                    release.set()
+                item = job.result(3)
+        assert item.status == BackendStatus.CANCELLED
+        assert item.camera_generation == 0 and item.detections == ()
+        assert backend.batch_sizes_seen == []
+    finally:
+        scheduler.shutdown()
+
+
+def test_scheduler_reconnect_invalidates_completed_uncollected_result() -> None:
+    backend = _SyntheticSharedTensorBackend(max_batch=1)
+    scheduler = MicroBatchBackendScheduler(backend)
+    try:
+        future = scheduler.submit_async(BatchRequest("camera", 1, _make_tagged_frame(11)))
+        deadline = time.monotonic() + 2
+        while not future.done() and time.monotonic() < deadline:
+            time.sleep(.001)
+        assert future.done()
+        assert scheduler.reconnect_camera("camera") == 1
+        result = future.result()
+        assert result.status == BackendStatus.CANCELLED and result.detections == ()
+        assert future.result() == result
+        assert scheduler.get_metrics()["cancelled_inflight_count"] == 1
+        assert scheduler.submit(BatchRequest("camera", 1, _make_tagged_frame(77))).status == BackendStatus.OK
+    finally:
+        scheduler.shutdown()
+
+
+@pytest.mark.parametrize("sync_error", [None, RuntimeError("CUDA synchronization failed")])
+def test_tensorrt_launch_failure_drains_stream_before_buffer_reuse(sync_error) -> None:
+    backend = object.__new__(TensorRTNativeBatchBackend)
+    backend._engine_batch = 1
+    backend._is_dynamic_batch = False
+    backend._stream_failed = False
+    backend._device = "mock CUDA device"
+    backend._torch = mock.Mock()
+    backend._torch.cuda.device.side_effect = lambda _: nullcontext()
+    backend._torch.cuda.stream.side_effect = lambda _: nullcontext()
+    backend._stream = mock.Mock(cuda_stream=1)
+    backend._stream.synchronize.side_effect = sync_error
+    backend._d_input = mock.MagicMock()
+    backend._h_input_pinned = mock.MagicMock()
+    backend._h_output_pinned = mock.MagicMock()
+    backend._h2d_event = mock.Mock()
+    backend._context = mock.Mock()
+    backend._context.execute_async_v3.return_value = False
+
+    with pytest.raises(RuntimeError, match="synchronization failed" if sync_error else "returned False"):
+        backend._execute_locked(1)
+
+    backend._h2d_event.record.assert_called_once_with(backend._stream)
+    backend._stream.synchronize.assert_called_once_with()
+    assert backend._stream_failed is bool(sync_error)
 
 
 def test_letterbox_and_coordinate_restoration_accuracy() -> None:

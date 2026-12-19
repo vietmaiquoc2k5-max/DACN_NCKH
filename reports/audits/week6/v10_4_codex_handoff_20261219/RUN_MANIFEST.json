@@ -1,0 +1,304 @@
+{
+  "generated_utc": "2026-12-19T13:41:38.871762+00:00",
+  "takeover_commit": "d4f1626b12104dd942b473c6f33fcdcede7054f4",
+  "branch": "week6/technical-closure-20261208",
+  "remote_at_takeover": "a6d94e4850a2b7b98f7b62ae86b2fe81dfd2e102",
+  "source_fingerprints": {
+    "src/detector_backends.py": "5bf9229d4531494c94600701b2098d0575bf9be2571d2abb2d7b9ef3f51d88ed",
+    "src/domain_adaptation/train_da.py": "0baa700191ca682695e1a23d29782b527831aece801a7bd3f83ada526a58d174",
+    "tests/test_week6_detector_backends.py": "93f299befc5e73420f5cdd6169f896f45b4b927d37a7db95b7d9b0a03e23d26b",
+    "tests/test_week6_training_matrix_and_freeze.py": "4e3daec25d930fbae14635c88d193d64aa5cf6f28dd9f45471145560e51e2af3",
+    "scripts/week6/verify_and_benchmark_v10_4_backends.py": "a592b14112de6bd58254d71cb0f2dc4593fd1b67d1485ff1784fee7c5eabdfde"
+  },
+  "diff_check_exit": 0,
+  "exit_codes": {
+    "SYMLINK_PROBE": 0,
+    "SYMLINK_REGRESSION": 0,
+    "FULL_REGRESSION": 1,
+    "TARGETED_FINAL": 0,
+    "FULL_FINAL": 0,
+    "OPENVINO_FINAL": 1,
+    "OPENVINO_RETRY": 0,
+    "NATIVE_FINAL": 1,
+    "NATIVE_RETRY": 0,
+    "TRAINER_MATRIX_SANDBOX": 1,
+    "TRAINER_MATRIX": -1073741819,
+    "RTDETR_freeze": 0,
+    "RTDETR_replay": 0
+  },
+  "scientific_gate": "BLOCKED",
+  "phase_3_eligible": false,
+  "final_snapshot_benchmarks": "NOT_RUN_ACTIVE_REVIEW_SESSION",
+  "files": [
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/ANTIGRAVITY_PROVENANCE.json",
+      "sha256": "84deb4a737a760d37910b4a30c854bd984f9bdd7cd60ca85e4f0a71e97140fde",
+      "size_bytes": 6789
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/COMMANDS.md",
+      "sha256": "a67f182ed85b00c1807f6bde71c9ddadbe60a702021f064a8d834a27b10e036d",
+      "size_bytes": 2811
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/FINAL.source-after",
+      "sha256": "77a2ded07e1a1bcbe5608c59b3f3252218a7551b95e31fe6bd19b6761c12f3e2",
+      "size_bytes": 264
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/FINAL.source-before",
+      "sha256": "77a2ded07e1a1bcbe5608c59b3f3252218a7551b95e31fe6bd19b6761c12f3e2",
+      "size_bytes": 264
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/FULL_FINAL.end",
+      "sha256": "dad2202483a19ceb09fbbdef40b8dbe53c95858180269621f981c8024484becf",
+      "size_bytes": 35
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/FULL_FINAL.exit",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/FULL_FINAL.log",
+      "sha256": "aaf0a11f09afd2e66ddb66f4613fc99a5df96c63d144bf9482271d147d3b895b",
+      "size_bytes": 7216
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/FULL_FINAL.start",
+      "sha256": "db3dfb96ad4acbd6fe5e7372517829f712f4f9a49a6f5cc1dc96b73a2f337a14",
+      "size_bytes": 35
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/FULL_REGRESSION.command",
+      "sha256": "e348f162930a4f2f68d395ab1232abb31641eff28eb50a7435206d129f1c7ed4",
+      "size_bytes": 104
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/FULL_REGRESSION.end",
+      "sha256": "51ba11a371eb0bd44d5318c93035a8c15adaccb2d0f2f3df963b8acbb99c2e66",
+      "size_bytes": 35
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/FULL_REGRESSION.exit",
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/FULL_REGRESSION.log",
+      "sha256": "ae7f77f68156dd75a1019be6e5ea6836636eaa5d61d08654c32df44c0426b8f1",
+      "size_bytes": 80852,
+      "unredacted_sha256": "3e00a9be398d09c4906afa819419a34246e9ac97a9d62c3a80859863e3d95d82",
+      "redaction": "Windows user home path; original kept in local scratch"
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/FULL_REGRESSION.start",
+      "sha256": "8905c364469b2364a94c00bd0e6c7daf4d4f3a86707c9748e84f78fa988b3fa7",
+      "size_bytes": 35
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/NATIVE_FINAL.exit",
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/NATIVE_FINAL.log",
+      "sha256": "d29589ccb2e3112e424ca75eb7ace202b4d03233b9107a8045e0a39331e392d0",
+      "size_bytes": 4380
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/NATIVE_FINAL.source-after",
+      "sha256": "c256be41289cec229a2dd99408cca3bb6b59a7d780b440b2d3b441f600c154f3",
+      "size_bytes": 66
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/NATIVE_FINAL.source-before",
+      "sha256": "c256be41289cec229a2dd99408cca3bb6b59a7d780b440b2d3b441f600c154f3",
+      "size_bytes": 66
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/NATIVE_RETRY.exit",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/NATIVE_RETRY.log",
+      "sha256": "f3826e19c5a93bcdf9a1b5fa39b4bf0a373b653ae21adcc0778da024904d7d5f",
+      "size_bytes": 1808
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/NATIVE_RETRY.source-after",
+      "sha256": "c256be41289cec229a2dd99408cca3bb6b59a7d780b440b2d3b441f600c154f3",
+      "size_bytes": 66
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/NATIVE_RETRY.source-before",
+      "sha256": "c256be41289cec229a2dd99408cca3bb6b59a7d780b440b2d3b441f600c154f3",
+      "size_bytes": 66
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/OPENVINO_FINAL.exit",
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/OPENVINO_FINAL.log",
+      "sha256": "0f8c903458199c0299f819d4d77067ac2df0304d3dcb3f76e6fadd73ed7985cd",
+      "size_bytes": 3132
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/OPENVINO_RETRY.exit",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/OPENVINO_RETRY.log",
+      "sha256": "9709ebf088cb089c20216f2a6f4e463da80b60bd4a2a544f4e8925b9f5a55730",
+      "size_bytes": 234
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/parity_retry/V10_4_NATIVE_TENSORRT_PARITY_AND_STREAM_SAFETY.json",
+      "sha256": "d3635c083c8ea708a4187391c020003279753b1fc2485f96ab2342a4b1879004",
+      "size_bytes": 66124
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/RTDETR_freeze.exit",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/RTDETR_freeze.json",
+      "sha256": "87a24ce59c4d9d12bfa74afac3830f2bed5b2755cc93e15847e1a04b1434e8f5",
+      "size_bytes": 851
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/RTDETR_freeze.log",
+      "sha256": "4d655b7ad84e83209a5e30a30a74219acd9b03132ac092cea2009e7cf74297aa",
+      "size_bytes": 19772,
+      "unredacted_sha256": "ae139cd08a0e4b2b02facd23d4512f575e0c8d2a6d92815af287408bf6fb5989",
+      "redaction": "Windows user home path; original kept in local scratch"
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/RTDETR_replay.exit",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/RTDETR_replay.json",
+      "sha256": "61ef86d42b3e470a740bf9e63fb9423ed629453f8ea7a01d0cb869368aa1b14d",
+      "size_bytes": 851
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/RTDETR_replay.log",
+      "sha256": "b3bc1c14e73a47f34c15f757f6fca24680ce6739f965385c18f44db9e3db405f",
+      "size_bytes": 19141,
+      "unredacted_sha256": "c5c04736f824b85c1b3b8450a6a60fb4284d9cbba40d8d8b8475d6527cbf17fd",
+      "redaction": "Windows user home path; original kept in local scratch"
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/source_head.txt",
+      "sha256": "a54430ec27428705ad608b61ed4da43796d371dad83e6440a1e421498eafbb9c",
+      "size_bytes": 42
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/source_head_after.txt",
+      "sha256": "a54430ec27428705ad608b61ed4da43796d371dad83e6440a1e421498eafbb9c",
+      "size_bytes": 42
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/SYMLINK_PROBE.exit",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/SYMLINK_PROBE.log",
+      "sha256": "3e2cf4986bb7d9adebc8a4e40262a9a2e4dcb65ea70d4b6079a1e6181068251c",
+      "size_bytes": 100
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/SYMLINK_REGRESSION.command",
+      "sha256": "8d36250417975cdc9237d3a45d86a92d041534e31846f3ef7de07e33b5cf376a",
+      "size_bytes": 325
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/SYMLINK_REGRESSION.exit",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/SYMLINK_REGRESSION.log",
+      "sha256": "130d27aadcdad4fee7a088735300fb5edf7b08e85e1be2a94769a9620f105bcf",
+      "size_bytes": 234
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/TARGETED_FINAL.exit",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/TARGETED_FINAL.log",
+      "sha256": "d43e92c50843c621089146946230261ddd94643bc31a817f32aaf2e5201cbc9f",
+      "size_bytes": 614
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/TRAINER_MATRIX.exit",
+      "sha256": "0065eb2859d3d8935a9b67baade22b7fec608935486ce046841c2b5ab8133241",
+      "size_bytes": 13
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/TRAINER_MATRIX.json",
+      "sha256": "32a39f82ce7422587dfab2462a1d5666d2d4e12b3dbf41bc7ade4dee6364cf14",
+      "size_bytes": 5537
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/TRAINER_MATRIX.log",
+      "sha256": "fa594ce120406e01d331173010c57b988b62f1969f566cb756c46171866cd0f2",
+      "size_bytes": 77906,
+      "unredacted_sha256": "547c904df85f5c2d2ba4a4c676ff3d47a3729306550a519b87fe4c640a6d31d3",
+      "redaction": "Windows user home path; original kept in local scratch"
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/TRAINER_MATRIX_SANDBOX.exit",
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/TRAINER_MATRIX_SANDBOX.json",
+      "sha256": "4d64df073b0b7d664229b9f602605d94253835d354cd010454785f51dda8e326",
+      "size_bytes": 1228
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/TRAINER_MATRIX_SANDBOX.log",
+      "sha256": "9fc75db77fe36db95f5a8ecad099622dff8cc5e3ea209227ecd8dc01dcac4cee",
+      "size_bytes": 120668,
+      "unredacted_sha256": "3a611f06a2464fdaa916f58d0c57c3504c8fd777c1c7507767f6145a03bc7e12",
+      "redaction": "Windows user home path; original kept in local scratch"
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/verify_rtdetr_fixture.py",
+      "sha256": "52cd27ec0f762971806d7cf3050aa64b711fd93c082713851548fce9b6efcf63",
+      "size_bytes": 1048
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/verify_trainer_fixture.py",
+      "sha256": "6fd2636aa39b35b82ebd9781b9ee0b4e9e3051291662e5e74c4e93f558614077",
+      "size_bytes": 3920
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/RESULTS.md",
+      "sha256": "9c821e2961e18ea0d8f58ca49507bbdaab42557606b8ed8e82e56616d2550a47",
+      "size_bytes": 3247
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/TAKEOVER_REPORT.md",
+      "sha256": "86f93419c86cc1499d60a1aa852ffc877f7996ddc084c41cea9f3d169d397cab",
+      "size_bytes": 3674
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/V10_4_CODEX_SOURCE.diff",
+      "sha256": "b90e79d5e051dd5b4f7d8130463c31778cee7ab0e43792e24c3765abd842837b",
+      "size_bytes": 13152
+    }
+  ]
+}

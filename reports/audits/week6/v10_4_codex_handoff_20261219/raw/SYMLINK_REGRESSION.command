@@ -1,0 +1,1 @@
+python -B -m pytest --noconftest -p no:cacheprovider -q -ra --tb=short tests/test_validation_gate.py -k 'symlink_resolution_is_checked_against_approved_root or symlink_loop_is_invalid_path or symlink_swap_to_outside_between_resolve_and_open_fails_closed or relative_symlink_escape_is_invalid_path' --basetemp <FIXTURE>/five

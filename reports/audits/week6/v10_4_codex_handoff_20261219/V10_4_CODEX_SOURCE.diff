@@ -1,0 +1,281 @@
+diff --git a/src/detector_backends.py b/src/detector_backends.py
+index 6e47a376..32a3318c 100644
+--- a/src/detector_backends.py
++++ b/src/detector_backends.py
+@@ -29,7 +29,7 @@ import threading
+ import time
+ from abc import ABC, abstractmethod
+ from collections import deque
+-from dataclasses import dataclass, field
++from dataclasses import dataclass, field, replace
+ from enum import Enum
+ from pathlib import Path
+ from typing import Any, Deque, Dict, List, Optional, Tuple
+@@ -676,6 +676,7 @@ class TensorRTNativeBatchBackend(BatchInferenceBackend):
+         self._class_names = dict(class_names or DEFAULT_CLASS_NAMES)
+         self._infer_lock = threading.Lock()
+         self.backend_name = f"tensorrt_{self.spec.precision}_native"
++        self._stream_failed = False
+         self.device_target = f"CUDA:{device_index}:{gpu_name}"
+         self.fixed_imgsz = int(self.spec.imgsz)
+ 
+@@ -847,23 +848,27 @@ class TensorRTNativeBatchBackend(BatchInferenceBackend):
+         # Clear output staging slots before launch so stale output can never survive
+         self._h_output_pinned[:exec_b].zero_()
+ 
+-        with self._torch.cuda.device(self._device), self._torch.cuda.stream(self._stream):
+-            self._d_input[:exec_b].copy_(self._h_input_pinned[:exec_b], non_blocking=True)
+-            self._h2d_event.record(self._stream)
+-            if self._is_dynamic_batch:
+-                if not self._context.set_input_shape(
++        try:
++            with self._torch.cuda.device(self._device), self._torch.cuda.stream(self._stream):
++                if self._is_dynamic_batch and not self._context.set_input_shape(
+                     self._input_name, (exec_b, 3, self.fixed_imgsz, self.fixed_imgsz)
+                 ):
+                     raise RuntimeError(f"Failed to set dynamic input batch={exec_b}")
+-            ok = self._context.execute_async_v3(int(self._stream.cuda_stream))
+-            if not ok:
+-                raise RuntimeError("TensorRT execute_async_v3 returned False")
+-            self._infer_event.record(self._stream)
+-            self._h_output_pinned[:b].copy_(self._d_det_output[:b], non_blocking=True)
+-            self._d2h_event.record(self._stream)
+-
+-        self._d2h_event.synchronize()
+-        self._stream.synchronize()
++                self._d_input[:exec_b].copy_(self._h_input_pinned[:exec_b], non_blocking=True)
++                self._h2d_event.record(self._stream)
++                if not self._context.execute_async_v3(int(self._stream.cuda_stream)):
++                    raise RuntimeError("TensorRT execute_async_v3 returned False")
++                self._infer_event.record(self._stream)
++                self._h_output_pinned[:b].copy_(self._d_det_output[:b], non_blocking=True)
++                self._d2h_event.record(self._stream)
++        finally:
++            # A failed launch can leave H2D work queued. Drain before releasing the
++            # lock so another call cannot overwrite the pinned staging buffers.
++            try:
++                self._stream.synchronize()
++            except Exception:
++                self._stream_failed = True
++                raise
+         return self._h_output_pinned[:b].float().numpy().copy()
+ 
+     def infer_raw_tensor(self, chw_batch: np.ndarray) -> np.ndarray:
+@@ -883,6 +888,8 @@ class TensorRTNativeBatchBackend(BatchInferenceBackend):
+             b = int(arr.shape[0])
+             src_t = self._torch.from_numpy(np.ascontiguousarray(arr))
+             with self._infer_lock:
++                if self._stream_failed:
++                    raise RuntimeError("TensorRT CUDA stream synchronization failed; recreate the backend")
+                 self._h_input_pinned[:b].copy_(src_t.to(dtype=self._in_dtype), non_blocking=False)
+                 return self._execute_locked(b)
+         finally:
+@@ -898,6 +905,8 @@ class TensorRTNativeBatchBackend(BatchInferenceBackend):
+     ) -> List[List[Dict[str, Any]]]:
+         b = len(chws)
+         with self._infer_lock:
++            if self._stream_failed:
++                raise RuntimeError("TensorRT CUDA stream synchronization failed; recreate the backend")
+             for i, chw in enumerate(chws):
+                 src_t = self._torch.from_numpy(np.ascontiguousarray(chw))
+                 self._h_input_pinned[i].copy_(src_t.to(dtype=self._in_dtype), non_blocking=False)
+@@ -953,7 +962,7 @@ class TensorRTNativeBatchBackend(BatchInferenceBackend):
+             self._stream = None
+ 
+ 
+-@dataclass
++@dataclass(eq=False)
+ class _QueuedEntry:
+     request: BatchRequest
+     submitted_generation: int
+@@ -1106,8 +1115,13 @@ class MicroBatchBackendScheduler:
+ 
+     def submit_async(self, request: BatchRequest) -> BatchFuture:
+         t_start = time.monotonic()
++        request = replace(request)
+         timeout_sec = max(0.001, float(request.timeout_sec))
+         deadline = t_start + timeout_sec
++        with self._lock:
++            generation_at_submit = self._camera_generations.get(request.camera_id, 0)
++        submitted_generation = (generation_at_submit if request.camera_generation is None
++                                else int(request.camera_generation))
+ 
+         # Quick pre-checks before touching shared lock
+         if not self._validate_frame_shape(request.frame_bgr):
+@@ -1154,6 +1168,9 @@ class MicroBatchBackendScheduler:
+                 target_size=self.backend.fixed_imgsz,
+                 fast_blob=self.fast_letterbox,
+             )
++        else:
++            # A capture loop may reuse its buffer as soon as submit_async returns.
++            request = replace(request, frame_bgr=request.frame_bgr.copy())
+ 
+         with self._cond:
+             self._submitted_total += 1
+@@ -1191,7 +1208,7 @@ class MicroBatchBackendScheduler:
+                     ),
+                 )
+ 
+-            if request.camera_generation is not None and int(request.camera_generation) != cur_gen:
++            if submitted_generation != cur_gen:
+                 self._cancelled_queued_count += 1
+                 self._dropped_frames_count += 1
+                 return BatchFuture(
+@@ -1201,11 +1218,11 @@ class MicroBatchBackendScheduler:
+                         frame_seq=request.frame_seq,
+                         status=BackendStatus.CANCELLED,
+                         error=(
+-                            f"Stale camera_generation={request.camera_generation} "
++                            f"Stale camera_generation={submitted_generation} "
+                             f"(active={cur_gen})"
+                         ),
+                         backend_name=self.backend.backend_name,
+-                        camera_generation=int(request.camera_generation),
++                        camera_generation=submitted_generation,
+                         latency_ms=(time.monotonic() - t_start) * 1000.0,
+                     ),
+                 )
+@@ -1298,7 +1315,7 @@ class MicroBatchBackendScheduler:
+         if not finished:
+             with self._cond:
+                 if entry.result is not None:
+-                    return entry.result
++                    return self._current_result_locked(entry)
+                 was_queued = False
+                 try:
+                     self._queue.remove(entry)
+@@ -1322,8 +1339,21 @@ class MicroBatchBackendScheduler:
+                 entry.done_event.set()
+                 return entry.result
+ 
+-        assert entry.result is not None
+-        return entry.result
++        with self._lock:
++            return self._current_result_locked(entry)
++
++    def _current_result_locked(self, entry: _QueuedEntry) -> BatchDetectionItem:
++        result = entry.result
++        assert result is not None
++        if (result.status == BackendStatus.OK and
++                self._camera_generations.get(result.camera_id, 0) != entry.submitted_generation):
++            self._completed_ok -= 1
++            self._cancelled_inflight_count += 1
++            self._dropped_frames_count += 1
++            result = replace(result, status=BackendStatus.CANCELLED, detections=(),
++                             error="Camera session changed before results were collected")
++            entry.result = result
++        return result
+ 
+     def _invalidate_camera_locked(self, camera_id: str, reason: str) -> Tuple[int, int]:
+         new_gen = int(self._camera_generations.get(camera_id, 0)) + 1
+diff --git a/tests/test_week6_detector_backends.py b/tests/test_week6_detector_backends.py
+index 3be048ef..d7b04053 100644
+--- a/tests/test_week6_detector_backends.py
++++ b/tests/test_week6_detector_backends.py
+@@ -5,6 +5,7 @@ for src/detector_backends.py (OpenVINO Shared Batch & TensorRT Native).
+ from __future__ import annotations
+ 
+ import builtins
++from contextlib import nullcontext
+ import hashlib
+ import json
+ import os
+@@ -108,6 +109,98 @@ def _make_tagged_frame(tag: int, h: int = 120, w: int = 160) -> np.ndarray:
+     return frame
+ 
+ 
++def test_async_scheduler_owns_non_preprocessed_frame_until_inference() -> None:
++    backend = _GateControlledBackend(max_batch=1)
++    backend.allow_finish.clear()
++    scheduler = MicroBatchBackendScheduler(backend, preprocess_on_submit=False)
++    try:
++        frame = _make_tagged_frame(42)
++        future = scheduler.submit_async(BatchRequest("camera", 7, frame))
++        assert backend.entered_infer.wait(2)
++        frame.fill(99)
++        backend.allow_finish.set()
++        item = future.result()
++        assert item.status == BackendStatus.OK
++        assert item.detections[0]["bbox"][0] == 42
++    finally:
++        backend.allow_finish.set()
++        scheduler.shutdown()
++
++
++def test_scheduler_reconnect_during_preprocess_cannot_retag_stale_frame() -> None:
++    backend = _SyntheticSharedTensorBackend(max_batch=1)
++    entered, release = threading.Event(), threading.Event()
++
++    def paused_preprocessing(*args, **kwargs):
++        entered.set()
++        assert release.wait(2)
++        return letterbox_bgr(*args, **kwargs)
++
++    with mock.patch.object(backend, "supports_preprocessed_input", return_value=True):
++        scheduler = MicroBatchBackendScheduler(backend)
++    try:
++        with mock.patch("src.detector_backends.letterbox_bgr", side_effect=paused_preprocessing):
++            with ThreadPoolExecutor(1) as pool:
++                job = pool.submit(scheduler.submit, BatchRequest("camera", 1, _make_tagged_frame(33)))
++                try:
++                    assert entered.wait(2)
++                    assert scheduler.reconnect_camera("camera") == 1
++                finally:
++                    release.set()
++                item = job.result(3)
++        assert item.status == BackendStatus.CANCELLED
++        assert item.camera_generation == 0 and item.detections == ()
++        assert backend.batch_sizes_seen == []
++    finally:
++        scheduler.shutdown()
++
++
++def test_scheduler_reconnect_invalidates_completed_uncollected_result() -> None:
++    backend = _SyntheticSharedTensorBackend(max_batch=1)
++    scheduler = MicroBatchBackendScheduler(backend)
++    try:
++        future = scheduler.submit_async(BatchRequest("camera", 1, _make_tagged_frame(11)))
++        deadline = time.monotonic() + 2
++        while not future.done() and time.monotonic() < deadline:
++            time.sleep(.001)
++        assert future.done()
++        assert scheduler.reconnect_camera("camera") == 1
++        result = future.result()
++        assert result.status == BackendStatus.CANCELLED and result.detections == ()
++        assert future.result() == result
++        assert scheduler.get_metrics()["cancelled_inflight_count"] == 1
++        assert scheduler.submit(BatchRequest("camera", 1, _make_tagged_frame(77))).status == BackendStatus.OK
++    finally:
++        scheduler.shutdown()
++
++
++@pytest.mark.parametrize("sync_error", [None, RuntimeError("CUDA synchronization failed")])
++def test_tensorrt_launch_failure_drains_stream_before_buffer_reuse(sync_error) -> None:
++    backend = object.__new__(TensorRTNativeBatchBackend)
++    backend._engine_batch = 1
++    backend._is_dynamic_batch = False
++    backend._stream_failed = False
++    backend._device = "mock CUDA device"
++    backend._torch = mock.Mock()
++    backend._torch.cuda.device.side_effect = lambda _: nullcontext()
++    backend._torch.cuda.stream.side_effect = lambda _: nullcontext()
++    backend._stream = mock.Mock(cuda_stream=1)
++    backend._stream.synchronize.side_effect = sync_error
++    backend._d_input = mock.MagicMock()
++    backend._h_input_pinned = mock.MagicMock()
++    backend._h_output_pinned = mock.MagicMock()
++    backend._h2d_event = mock.Mock()
++    backend._context = mock.Mock()
++    backend._context.execute_async_v3.return_value = False
++
++    with pytest.raises(RuntimeError, match="synchronization failed" if sync_error else "returned False"):
++        backend._execute_locked(1)
++
++    backend._h2d_event.record.assert_called_once_with(backend._stream)
++    backend._stream.synchronize.assert_called_once_with()
++    assert backend._stream_failed is bool(sync_error)
++
++
+ def test_letterbox_and_coordinate_restoration_accuracy() -> None:
+     frame = np.full((360, 640, 3), 50, dtype=np.uint8)
+     chw, meta = letterbox_bgr(frame, target_size=640)

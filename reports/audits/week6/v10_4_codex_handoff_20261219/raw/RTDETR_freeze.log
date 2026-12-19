@@ -1,0 +1,317 @@
+WARNING no model scale passed. Assuming scale='l'.
+New https://pypi.org/project/ultralytics/8.4.249 available  Update with 'pip install -U ultralytics'
+Ultralytics 8.4.190  Python-3.10.11 torch-2.5.1+cu121 CPU (AMD Ryzen 5 7535HS with Radeon Graphics)
+[34m[1mengine\trainer: [0magnostic_nms=False, amp=False, angle=1.0, augment=False, auto_augment=randaugment, batch=2, bgr=0.0, box=7.5, cache=False, cfg=None, channels_last=None, classes=None, close_mosaic=10, cls=0.5, cls_pw=0.0, cls_remap=True, compile=False, conf=None, copy_paste=0.0, copy_paste_mode=flip, cos_lr=False, cutmix=0.0, data=<USER_HOME>\AppData\Local\Temp\fw-v104-rtdetr-vt8uj_66\data.yaml, degrees=0.0, deterministic=True, device=cpu, dfl=1.5, dgrad=0.5, dis=6.0, distill_model=None, dlam=1.0, dlog=1.0, dnn=False, dropout=0.0, dynamic=False, embed=None, epochs=1, erasing=0.4, exist_ok=False, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=10, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=128, iou=0.7, kobj=1.0, line_width=None, lr0=0.05, lrf=0.01, mask_ratio=4, max_det=300, mixup=0.0, mode=train, model=rtdetr-l.yaml, momentum=0.937, mosaic=1.0, multi_scale=0.0, name=rtdetr-l-freeze, nbs=64, nms=None, opset=None, optimize=False, optimizer=SGD, overlap_mask=True, patience=100, perspective=0.0, plots=False, pose=12.0, pretrained=True, profile=False, project=<USER_HOME>\AppData\Local\Temp\fw-v104-rtdetr-vt8uj_66\runs, quantize=None, rect=False, resume=False, retina_masks=False, rle=1.0, save=False, save_conf=False, save_crop=False, save_dir=<USER_HOME>\AppData\Local\Temp\fw-v104-rtdetr-vt8uj_66\runs\rtdetr-l-freeze, save_frames=False, save_json=False, save_period=-1, save_txt=False, scale=0.5, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=detect, time=None, tracker=tracktrack.yaml, translate=0.1, val=False, verbose=False, vid_stride=1, visualize=False, warmup_bias_lr=0.1, warmup_epochs=0, warmup_momentum=0.8, weight_decay=0.0005, workers=0, workspace=None
+
+[KDownloading https://ultralytics.com/assets/Arial.ttf to 'D:\DACN_NCKH\.tools\Ultralytics\Arial.ttf': 12% ΓöüΓò╕ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ 96.0/755.1KB 242.6KB/s 0.1s<2.7s
+[KDownloading https://ultralytics.com/assets/Arial.ttf to 'D:\DACN_NCKH\.tools\Ultralytics\Arial.ttf': 59% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöÇΓöÇΓöÇΓöÇΓöÇ 448.0/755.1KB 3.3MB/s 0.2s<0.1s
+[KDownloading https://ultralytics.com/assets/Arial.ttf to 'D:\DACN_NCKH\.tools\Ultralytics\Arial.ttf': 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 755.1KB 2.8MB/s 0.3s
+Overriding model.yaml nc=80 with nc=2
+WARNING no model scale passed. Assuming scale='l'.
+
+                   from  n    params  module                                       arguments                     
+  0                  -1  1     25248  ultralytics.nn.modules.block.HGStem          [3, 32, 48]                   
+  1                  -1  6    155072  ultralytics.nn.modules.block.HGBlock         [48, 48, 128, 3, 6]           
+  2                  -1  1      1408  ultralytics.nn.modules.conv.DWConv           [128, 128, 3, 2, 1, False]    
+  3                  -1  6    839296  ultralytics.nn.modules.block.HGBlock         [128, 96, 512, 3, 6]          
+  4                  -1  1      5632  ultralytics.nn.modules.conv.DWConv           [512, 512, 3, 2, 1, False]    
+  5                  -1  6   1695360  ultralytics.nn.modules.block.HGBlock         [512, 192, 1024, 5, 6, True, False]
+  6                  -1  6   2055808  ultralytics.nn.modules.block.HGBlock         [1024, 192, 1024, 5, 6, True, True]
+  7                  -1  6   2055808  ultralytics.nn.modules.block.HGBlock         [1024, 192, 1024, 5, 6, True, True]
+  8                  -1  1     11264  ultralytics.nn.modules.conv.DWConv           [1024, 1024, 3, 2, 1, False]  
+  9                  -1  6   6708480  ultralytics.nn.modules.block.HGBlock         [1024, 384, 2048, 5, 6, True, False]
+ 10                  -1  1    524800  ultralytics.nn.modules.conv.Conv             [2048, 256, 1, 1, None, 1, 1, False]
+ 11                  -1  1    789760  ultralytics.nn.modules.transformer.AIFI      [256, 1024, 8]                
+ 12                  -1  1     66048  ultralytics.nn.modules.conv.Conv             [256, 256, 1, 1]              
+ 13                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 14                   7  1    262656  ultralytics.nn.modules.conv.Conv             [1024, 256, 1, 1, None, 1, 1, False]
+ 15            [-2, -1]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 16                  -1  3   2232320  ultralytics.nn.modules.block.RepC3           [512, 256, 3]                 
+ 17                  -1  1     66048  ultralytics.nn.modules.conv.Conv             [256, 256, 1, 1]              
+ 18                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 19                   3  1    131584  ultralytics.nn.modules.conv.Conv             [512, 256, 1, 1, None, 1, 1, False]
+ 20            [-2, -1]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 21                  -1  3   2232320  ultralytics.nn.modules.block.RepC3           [512, 256, 3]                 
+ 22                  -1  1    590336  ultralytics.nn.modules.conv.Conv             [256, 256, 3, 2]              
+ 23            [-1, 17]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 24                  -1  3   2232320  ultralytics.nn.modules.block.RepC3           [512, 256, 3]                 
+ 25                  -1  1    590336  ultralytics.nn.modules.conv.Conv             [256, 256, 3, 2]              
+ 26            [-1, 12]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 27                  -1  3   2232320  ultralytics.nn.modules.block.RepC3           [512, 256, 3]                 
+ 28        [21, 24, 27]  1   7305962  ultralytics.nn.modules.head.RTDETRDecoder    [2, [256, 256, 256]]          
+rtdetr-l summary: 470 layers, 32,810,186 parameters, 32,810,186 gradients, 109.9 GFLOPs
+
+Freezing layer 'model.0.stem1.conv.weight'
+Freezing layer 'model.0.stem1.bn.weight'
+Freezing layer 'model.0.stem1.bn.bias'
+Freezing layer 'model.0.stem2a.conv.weight'
+Freezing layer 'model.0.stem2a.bn.weight'
+Freezing layer 'model.0.stem2a.bn.bias'
+Freezing layer 'model.0.stem2b.conv.weight'
+Freezing layer 'model.0.stem2b.bn.weight'
+Freezing layer 'model.0.stem2b.bn.bias'
+Freezing layer 'model.0.stem3.conv.weight'
+Freezing layer 'model.0.stem3.bn.weight'
+Freezing layer 'model.0.stem3.bn.bias'
+Freezing layer 'model.0.stem4.conv.weight'
+Freezing layer 'model.0.stem4.bn.weight'
+Freezing layer 'model.0.stem4.bn.bias'
+Freezing layer 'model.1.m.0.conv.weight'
+Freezing layer 'model.1.m.0.bn.weight'
+Freezing layer 'model.1.m.0.bn.bias'
+Freezing layer 'model.1.m.1.conv.weight'
+Freezing layer 'model.1.m.1.bn.weight'
+Freezing layer 'model.1.m.1.bn.bias'
+Freezing layer 'model.1.m.2.conv.weight'
+Freezing layer 'model.1.m.2.bn.weight'
+Freezing layer 'model.1.m.2.bn.bias'
+Freezing layer 'model.1.m.3.conv.weight'
+Freezing layer 'model.1.m.3.bn.weight'
+Freezing layer 'model.1.m.3.bn.bias'
+Freezing layer 'model.1.m.4.conv.weight'
+Freezing layer 'model.1.m.4.bn.weight'
+Freezing layer 'model.1.m.4.bn.bias'
+Freezing layer 'model.1.m.5.conv.weight'
+Freezing layer 'model.1.m.5.bn.weight'
+Freezing layer 'model.1.m.5.bn.bias'
+Freezing layer 'model.1.sc.conv.weight'
+Freezing layer 'model.1.sc.bn.weight'
+Freezing layer 'model.1.sc.bn.bias'
+Freezing layer 'model.1.ec.conv.weight'
+Freezing layer 'model.1.ec.bn.weight'
+Freezing layer 'model.1.ec.bn.bias'
+Freezing layer 'model.2.conv.weight'
+Freezing layer 'model.2.bn.weight'
+Freezing layer 'model.2.bn.bias'
+Freezing layer 'model.3.m.0.conv.weight'
+Freezing layer 'model.3.m.0.bn.weight'
+Freezing layer 'model.3.m.0.bn.bias'
+Freezing layer 'model.3.m.1.conv.weight'
+Freezing layer 'model.3.m.1.bn.weight'
+Freezing layer 'model.3.m.1.bn.bias'
+Freezing layer 'model.3.m.2.conv.weight'
+Freezing layer 'model.3.m.2.bn.weight'
+Freezing layer 'model.3.m.2.bn.bias'
+Freezing layer 'model.3.m.3.conv.weight'
+Freezing layer 'model.3.m.3.bn.weight'
+Freezing layer 'model.3.m.3.bn.bias'
+Freezing layer 'model.3.m.4.conv.weight'
+Freezing layer 'model.3.m.4.bn.weight'
+Freezing layer 'model.3.m.4.bn.bias'
+Freezing layer 'model.3.m.5.conv.weight'
+Freezing layer 'model.3.m.5.bn.weight'
+Freezing layer 'model.3.m.5.bn.bias'
+Freezing layer 'model.3.sc.conv.weight'
+Freezing layer 'model.3.sc.bn.weight'
+Freezing layer 'model.3.sc.bn.bias'
+Freezing layer 'model.3.ec.conv.weight'
+Freezing layer 'model.3.ec.bn.weight'
+Freezing layer 'model.3.ec.bn.bias'
+Freezing layer 'model.4.conv.weight'
+Freezing layer 'model.4.bn.weight'
+Freezing layer 'model.4.bn.bias'
+Freezing layer 'model.5.m.0.conv1.conv.weight'
+Freezing layer 'model.5.m.0.conv1.bn.weight'
+Freezing layer 'model.5.m.0.conv1.bn.bias'
+Freezing layer 'model.5.m.0.conv2.conv.weight'
+Freezing layer 'model.5.m.0.conv2.bn.weight'
+Freezing layer 'model.5.m.0.conv2.bn.bias'
+Freezing layer 'model.5.m.1.conv1.conv.weight'
+Freezing layer 'model.5.m.1.conv1.bn.weight'
+Freezing layer 'model.5.m.1.conv1.bn.bias'
+Freezing layer 'model.5.m.1.conv2.conv.weight'
+Freezing layer 'model.5.m.1.conv2.bn.weight'
+Freezing layer 'model.5.m.1.conv2.bn.bias'
+Freezing layer 'model.5.m.2.conv1.conv.weight'
+Freezing layer 'model.5.m.2.conv1.bn.weight'
+Freezing layer 'model.5.m.2.conv1.bn.bias'
+Freezing layer 'model.5.m.2.conv2.conv.weight'
+Freezing layer 'model.5.m.2.conv2.bn.weight'
+Freezing layer 'model.5.m.2.conv2.bn.bias'
+Freezing layer 'model.5.m.3.conv1.conv.weight'
+Freezing layer 'model.5.m.3.conv1.bn.weight'
+Freezing layer 'model.5.m.3.conv1.bn.bias'
+Freezing layer 'model.5.m.3.conv2.conv.weight'
+Freezing layer 'model.5.m.3.conv2.bn.weight'
+Freezing layer 'model.5.m.3.conv2.bn.bias'
+Freezing layer 'model.5.m.4.conv1.conv.weight'
+Freezing layer 'model.5.m.4.conv1.bn.weight'
+Freezing layer 'model.5.m.4.conv1.bn.bias'
+Freezing layer 'model.5.m.4.conv2.conv.weight'
+Freezing layer 'model.5.m.4.conv2.bn.weight'
+Freezing layer 'model.5.m.4.conv2.bn.bias'
+Freezing layer 'model.5.m.5.conv1.conv.weight'
+Freezing layer 'model.5.m.5.conv1.bn.weight'
+Freezing layer 'model.5.m.5.conv1.bn.bias'
+Freezing layer 'model.5.m.5.conv2.conv.weight'
+Freezing layer 'model.5.m.5.conv2.bn.weight'
+Freezing layer 'model.5.m.5.conv2.bn.bias'
+Freezing layer 'model.5.sc.conv.weight'
+Freezing layer 'model.5.sc.bn.weight'
+Freezing layer 'model.5.sc.bn.bias'
+Freezing layer 'model.5.ec.conv.weight'
+Freezing layer 'model.5.ec.bn.weight'
+Freezing layer 'model.5.ec.bn.bias'
+Freezing layer 'model.6.m.0.conv1.conv.weight'
+Freezing layer 'model.6.m.0.conv1.bn.weight'
+Freezing layer 'model.6.m.0.conv1.bn.bias'
+Freezing layer 'model.6.m.0.conv2.conv.weight'
+Freezing layer 'model.6.m.0.conv2.bn.weight'
+Freezing layer 'model.6.m.0.conv2.bn.bias'
+Freezing layer 'model.6.m.1.conv1.conv.weight'
+Freezing layer 'model.6.m.1.conv1.bn.weight'
+Freezing layer 'model.6.m.1.conv1.bn.bias'
+Freezing layer 'model.6.m.1.conv2.conv.weight'
+Freezing layer 'model.6.m.1.conv2.bn.weight'
+Freezing layer 'model.6.m.1.conv2.bn.bias'
+Freezing layer 'model.6.m.2.conv1.conv.weight'
+Freezing layer 'model.6.m.2.conv1.bn.weight'
+Freezing layer 'model.6.m.2.conv1.bn.bias'
+Freezing layer 'model.6.m.2.conv2.conv.weight'
+Freezing layer 'model.6.m.2.conv2.bn.weight'
+Freezing layer 'model.6.m.2.conv2.bn.bias'
+Freezing layer 'model.6.m.3.conv1.conv.weight'
+Freezing layer 'model.6.m.3.conv1.bn.weight'
+Freezing layer 'model.6.m.3.conv1.bn.bias'
+Freezing layer 'model.6.m.3.conv2.conv.weight'
+Freezing layer 'model.6.m.3.conv2.bn.weight'
+Freezing layer 'model.6.m.3.conv2.bn.bias'
+Freezing layer 'model.6.m.4.conv1.conv.weight'
+Freezing layer 'model.6.m.4.conv1.bn.weight'
+Freezing layer 'model.6.m.4.conv1.bn.bias'
+Freezing layer 'model.6.m.4.conv2.conv.weight'
+Freezing layer 'model.6.m.4.conv2.bn.weight'
+Freezing layer 'model.6.m.4.conv2.bn.bias'
+Freezing layer 'model.6.m.5.conv1.conv.weight'
+Freezing layer 'model.6.m.5.conv1.bn.weight'
+Freezing layer 'model.6.m.5.conv1.bn.bias'
+Freezing layer 'model.6.m.5.conv2.conv.weight'
+Freezing layer 'model.6.m.5.conv2.bn.weight'
+Freezing layer 'model.6.m.5.conv2.bn.bias'
+Freezing layer 'model.6.sc.conv.weight'
+Freezing layer 'model.6.sc.bn.weight'
+Freezing layer 'model.6.sc.bn.bias'
+Freezing layer 'model.6.ec.conv.weight'
+Freezing layer 'model.6.ec.bn.weight'
+Freezing layer 'model.6.ec.bn.bias'
+Freezing layer 'model.7.m.0.conv1.conv.weight'
+Freezing layer 'model.7.m.0.conv1.bn.weight'
+Freezing layer 'model.7.m.0.conv1.bn.bias'
+Freezing layer 'model.7.m.0.conv2.conv.weight'
+Freezing layer 'model.7.m.0.conv2.bn.weight'
+Freezing layer 'model.7.m.0.conv2.bn.bias'
+Freezing layer 'model.7.m.1.conv1.conv.weight'
+Freezing layer 'model.7.m.1.conv1.bn.weight'
+Freezing layer 'model.7.m.1.conv1.bn.bias'
+Freezing layer 'model.7.m.1.conv2.conv.weight'
+Freezing layer 'model.7.m.1.conv2.bn.weight'
+Freezing layer 'model.7.m.1.conv2.bn.bias'
+Freezing layer 'model.7.m.2.conv1.conv.weight'
+Freezing layer 'model.7.m.2.conv1.bn.weight'
+Freezing layer 'model.7.m.2.conv1.bn.bias'
+Freezing layer 'model.7.m.2.conv2.conv.weight'
+Freezing layer 'model.7.m.2.conv2.bn.weight'
+Freezing layer 'model.7.m.2.conv2.bn.bias'
+Freezing layer 'model.7.m.3.conv1.conv.weight'
+Freezing layer 'model.7.m.3.conv1.bn.weight'
+Freezing layer 'model.7.m.3.conv1.bn.bias'
+Freezing layer 'model.7.m.3.conv2.conv.weight'
+Freezing layer 'model.7.m.3.conv2.bn.weight'
+Freezing layer 'model.7.m.3.conv2.bn.bias'
+Freezing layer 'model.7.m.4.conv1.conv.weight'
+Freezing layer 'model.7.m.4.conv1.bn.weight'
+Freezing layer 'model.7.m.4.conv1.bn.bias'
+Freezing layer 'model.7.m.4.conv2.conv.weight'
+Freezing layer 'model.7.m.4.conv2.bn.weight'
+Freezing layer 'model.7.m.4.conv2.bn.bias'
+Freezing layer 'model.7.m.5.conv1.conv.weight'
+Freezing layer 'model.7.m.5.conv1.bn.weight'
+Freezing layer 'model.7.m.5.conv1.bn.bias'
+Freezing layer 'model.7.m.5.conv2.conv.weight'
+Freezing layer 'model.7.m.5.conv2.bn.weight'
+Freezing layer 'model.7.m.5.conv2.bn.bias'
+Freezing layer 'model.7.sc.conv.weight'
+Freezing layer 'model.7.sc.bn.weight'
+Freezing layer 'model.7.sc.bn.bias'
+Freezing layer 'model.7.ec.conv.weight'
+Freezing layer 'model.7.ec.bn.weight'
+Freezing layer 'model.7.ec.bn.bias'
+Freezing layer 'model.8.conv.weight'
+Freezing layer 'model.8.bn.weight'
+Freezing layer 'model.8.bn.bias'
+Freezing layer 'model.9.m.0.conv1.conv.weight'
+Freezing layer 'model.9.m.0.conv1.bn.weight'
+Freezing layer 'model.9.m.0.conv1.bn.bias'
+Freezing layer 'model.9.m.0.conv2.conv.weight'
+Freezing layer 'model.9.m.0.conv2.bn.weight'
+Freezing layer 'model.9.m.0.conv2.bn.bias'
+Freezing layer 'model.9.m.1.conv1.conv.weight'
+Freezing layer 'model.9.m.1.conv1.bn.weight'
+Freezing layer 'model.9.m.1.conv1.bn.bias'
+Freezing layer 'model.9.m.1.conv2.conv.weight'
+Freezing layer 'model.9.m.1.conv2.bn.weight'
+Freezing layer 'model.9.m.1.conv2.bn.bias'
+Freezing layer 'model.9.m.2.conv1.conv.weight'
+Freezing layer 'model.9.m.2.conv1.bn.weight'
+Freezing layer 'model.9.m.2.conv1.bn.bias'
+Freezing layer 'model.9.m.2.conv2.conv.weight'
+Freezing layer 'model.9.m.2.conv2.bn.weight'
+Freezing layer 'model.9.m.2.conv2.bn.bias'
+Freezing layer 'model.9.m.3.conv1.conv.weight'
+Freezing layer 'model.9.m.3.conv1.bn.weight'
+Freezing layer 'model.9.m.3.conv1.bn.bias'
+Freezing layer 'model.9.m.3.conv2.conv.weight'
+Freezing layer 'model.9.m.3.conv2.bn.weight'
+Freezing layer 'model.9.m.3.conv2.bn.bias'
+Freezing layer 'model.9.m.4.conv1.conv.weight'
+Freezing layer 'model.9.m.4.conv1.bn.weight'
+Freezing layer 'model.9.m.4.conv1.bn.bias'
+Freezing layer 'model.9.m.4.conv2.conv.weight'
+Freezing layer 'model.9.m.4.conv2.bn.weight'
+Freezing layer 'model.9.m.4.conv2.bn.bias'
+Freezing layer 'model.9.m.5.conv1.conv.weight'
+Freezing layer 'model.9.m.5.conv1.bn.weight'
+Freezing layer 'model.9.m.5.conv1.bn.bias'
+Freezing layer 'model.9.m.5.conv2.conv.weight'
+Freezing layer 'model.9.m.5.conv2.bn.weight'
+Freezing layer 'model.9.m.5.conv2.bn.bias'
+Freezing layer 'model.9.sc.conv.weight'
+Freezing layer 'model.9.sc.bn.weight'
+Freezing layer 'model.9.sc.bn.bias'
+Freezing layer 'model.9.ec.conv.weight'
+Freezing layer 'model.9.ec.bn.weight'
+Freezing layer 'model.9.ec.bn.bias'
+WARNING [34m[1mtrain: [0mSlow image access detected (ping: 0.2┬▒0.1 ms, read: 0.9┬▒0.3 MB/s, size: 19.4 KB). Use local storage instead of remote/mounted storage for better performance. See https://docs.ultralytics.com/guides/model-training-tips
+
+[K[34m[1mtrain: [0mScanning <USER_HOME>\AppData\Local\Temp\fw-v104-rtdetr-vt8uj_66\labels\train... 2 images, 0 backgrounds, 0 corrupt: 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 2/2 75.2it/s 0.0s
+[34m[1mtrain: [0mNew cache created: <USER_HOME>\AppData\Local\Temp\fw-v104-rtdetr-vt8uj_66\labels\train.cache
+WARNING [34m[1mval: [0mSlow image access detected (ping: 0.2┬▒0.0 ms, read: 0.7┬▒0.0 MB/s, size: 19.4 KB). Use local storage instead of remote/mounted storage for better performance. See https://docs.ultralytics.com/guides/model-training-tips
+
+[K[34m[1mval: [0mScanning <USER_HOME>\AppData\Local\Temp\fw-v104-rtdetr-vt8uj_66\labels\val... 2 images, 0 backgrounds, 0 corrupt: 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 2/2 405.0it/s 0.0s
+[34m[1mval: [0mNew cache created: <USER_HOME>\AppData\Local\Temp\fw-v104-rtdetr-vt8uj_66\labels\val.cache
+[34m[1moptimizer:[0m SGD(lr=0.05, momentum=0.937) with parameter groups 143 weight(decay=0.0), 206 weight(decay=0.0005), 226 bias(decay=0.0)
+Using 2 train, 2 val images for fraction=1.0 at imgsz=128
+Using 0 dataloader workers
+Logging results to [1m<USER_HOME>\AppData\Local\Temp\fw-v104-rtdetr-vt8uj_66\runs\rtdetr-l-freeze[0m
+Starting training for 1 epochs...
+Closing dataloader mosaic
+
+      Epoch    GPU_mem  giou_loss   cls_loss    l1_loss  Instances       Size
+
+[K        1/1         0G      1.739      38.77      3.156          2        128: 0% ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ 0/1  3.3s
+[K        1/1         0G      1.739      38.77      3.156          2        128: 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 1/1 3.3s/it 3.3s
+
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 1/1 1.6s/it 1.6s
+                   all          2          2          0          0          0          0
+
+1 epochs completed in 0.003 hours.
+Optimizer stripped from <USER_HOME>\AppData\Local\Temp\fw-v104-rtdetr-vt8uj_66\runs\rtdetr-l-freeze\weights\last.pt, 66.1MB
+Optimizer stripped from <USER_HOME>\AppData\Local\Temp\fw-v104-rtdetr-vt8uj_66\runs\rtdetr-l-freeze\weights\best.pt, 66.1MB
+
+Validating <USER_HOME>\AppData\Local\Temp\fw-v104-rtdetr-vt8uj_66\runs\rtdetr-l-freeze\weights\best.pt...
+Ultralytics 8.4.190  Python-3.10.11 torch-2.5.1+cu121 CPU (AMD Ryzen 5 7535HS with Radeon Graphics)
+rtdetr-l summary (fused): 315 layers, 31,987,850 parameters, 0 gradients, 105.3 GFLOPs
+
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 1/1 1.8s/it 1.8s
+                   all          2          2          0          0          0          0
+Speed: 0.2ms preprocess, 913.9ms inference, 0.0ms loss, 1.2ms postprocess per image

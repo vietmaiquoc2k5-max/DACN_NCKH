@@ -1,0 +1,23 @@
+{
+  "architecture": "rtdetr-l",
+  "strategy": "freeze",
+  "status": "PASS",
+  "scope": "SYNTHETIC_CPU_FIXTURE",
+  "mkldnn_enabled": false,
+  "audit": {
+    "resolved_freeze": 10,
+    "callbacks_triggered": [
+      "on_train_start",
+      "on_train_end"
+    ],
+    "optimizer_restricted": true,
+    "optimizer_frozen_leak_count": 0,
+    "backbone_digest_before": "e8c90f4d190f93bf5e6d2c124b10646089d5e29e9230bb2c382e897c9130ba74",
+    "backbone_digest_after": "e8c90f4d190f93bf5e6d2c124b10646089d5e29e9230bb2c382e897c9130ba74",
+    "backbone_invariant": true,
+    "neck_head_digest_before": "3a26712a4f0e6d3ceff70c10ce61835e4e27a11a9a3b7f3d3e642fdf8fe455b8",
+    "neck_head_digest_after": "32f7c3eb741ccf570210ea5bd27c9fea0c8f8c32607dbbdc70831dfa084ffe9f",
+    "neck_head_updated": true,
+    "backbone_norm_all_eval": true
+  }
+}

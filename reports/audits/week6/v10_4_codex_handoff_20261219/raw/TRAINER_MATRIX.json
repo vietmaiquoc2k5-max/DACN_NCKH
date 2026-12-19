@@ -1,0 +1,137 @@
+{
+  "scope": "SYNTHETIC_ONLY_FREEZE_MASK_AND_ACTUAL_TRAINER_STEP",
+  "cases": [
+    {
+      "architecture": "yolov8n",
+      "strategy": "replay",
+      "status": "PASS",
+      "seconds": 18.421000000002095,
+      "audit": {
+        "resolved_freeze": 10,
+        "callbacks_triggered": [
+          "on_train_start",
+          "on_train_end"
+        ],
+        "optimizer_restricted": true,
+        "optimizer_frozen_leak_count": 0,
+        "backbone_digest_before": "60af6bb3dea00845b259c977896212460e2a7ed325d13ced29c7f08caa1bfc30",
+        "backbone_digest_after": "60af6bb3dea00845b259c977896212460e2a7ed325d13ced29c7f08caa1bfc30",
+        "backbone_invariant": true,
+        "neck_head_digest_before": "138b8e5ec9c617a7e63079a7f5a8dd904927a0f7875923a38a4386e61258979b",
+        "neck_head_digest_after": "3d0d5918d2c6658ae1744e0b39ac9ded8f493f947c58f2bfa51a7747fddae83c",
+        "neck_head_updated": true,
+        "backbone_norm_all_eval": true
+      }
+    },
+    {
+      "architecture": "yolo11n",
+      "strategy": "replay",
+      "status": "PASS",
+      "seconds": 11.48499999998603,
+      "audit": {
+        "resolved_freeze": 11,
+        "callbacks_triggered": [
+          "on_train_start",
+          "on_train_end"
+        ],
+        "optimizer_restricted": true,
+        "optimizer_frozen_leak_count": 0,
+        "backbone_digest_before": "443d8123efa490b02ec02cb083dba7ff27569e59a5e30441f623291ecd23806d",
+        "backbone_digest_after": "443d8123efa490b02ec02cb083dba7ff27569e59a5e30441f623291ecd23806d",
+        "backbone_invariant": true,
+        "neck_head_digest_before": "677c3d87dbfc6099bc9923139be429ebe6bebb0cb0998986e0d6ce42d97fb9b2",
+        "neck_head_digest_after": "5d21659a5ddf05334a60faced0a9ee5c8c9c8bd9e3b3263cbe2eac1fae96ebc8",
+        "neck_head_updated": true,
+        "backbone_norm_all_eval": true
+      }
+    },
+    {
+      "architecture": "yolov8s",
+      "strategy": "freeze",
+      "status": "PASS",
+      "seconds": 25.437000000005355,
+      "audit": {
+        "resolved_freeze": 10,
+        "callbacks_triggered": [
+          "on_train_start",
+          "on_train_end"
+        ],
+        "optimizer_restricted": true,
+        "optimizer_frozen_leak_count": 0,
+        "backbone_digest_before": "cac74d8030c174a691abc4484370be053d49efb81d4e2aac0489141ff03c0c5d",
+        "backbone_digest_after": "cac74d8030c174a691abc4484370be053d49efb81d4e2aac0489141ff03c0c5d",
+        "backbone_invariant": true,
+        "neck_head_digest_before": "b676aec15cf21ff7a6c35435b6390d74fa94920836b3a21b6058addf31a385d6",
+        "neck_head_digest_after": "1070d4304db36caef4cbf7c8ac10da2665618b0a67bc506a21ffc4b9e5799b08",
+        "neck_head_updated": true,
+        "backbone_norm_all_eval": true
+      }
+    },
+    {
+      "architecture": "yolov8s",
+      "strategy": "replay",
+      "status": "PASS",
+      "seconds": 18.703000000008615,
+      "audit": {
+        "resolved_freeze": 10,
+        "callbacks_triggered": [
+          "on_train_start",
+          "on_train_end"
+        ],
+        "optimizer_restricted": true,
+        "optimizer_frozen_leak_count": 0,
+        "backbone_digest_before": "cac74d8030c174a691abc4484370be053d49efb81d4e2aac0489141ff03c0c5d",
+        "backbone_digest_after": "cac74d8030c174a691abc4484370be053d49efb81d4e2aac0489141ff03c0c5d",
+        "backbone_invariant": true,
+        "neck_head_digest_before": "b676aec15cf21ff7a6c35435b6390d74fa94920836b3a21b6058addf31a385d6",
+        "neck_head_digest_after": "1070d4304db36caef4cbf7c8ac10da2665618b0a67bc506a21ffc4b9e5799b08",
+        "neck_head_updated": true,
+        "backbone_norm_all_eval": true
+      }
+    },
+    {
+      "architecture": "yolo11s",
+      "strategy": "freeze",
+      "status": "PASS",
+      "seconds": 25.094000000011874,
+      "audit": {
+        "resolved_freeze": 11,
+        "callbacks_triggered": [
+          "on_train_start",
+          "on_train_end"
+        ],
+        "optimizer_restricted": true,
+        "optimizer_frozen_leak_count": 0,
+        "backbone_digest_before": "9a72c618c46fa75574b94d3a434ab6fdb4b6d27c94b3c33678a8fcf338d74913",
+        "backbone_digest_after": "9a72c618c46fa75574b94d3a434ab6fdb4b6d27c94b3c33678a8fcf338d74913",
+        "backbone_invariant": true,
+        "neck_head_digest_before": "e5ae456e2fa0d1f5fbc85a190e6da9f4075932ba36410cd5a39807cb6ea2b81a",
+        "neck_head_digest_after": "f0b0e302162122d17a43bf2eb8df9a544900f2e477eecbdd2a7e2dfa5c896150",
+        "neck_head_updated": true,
+        "backbone_norm_all_eval": true
+      }
+    },
+    {
+      "architecture": "yolo11s",
+      "strategy": "replay",
+      "status": "PASS",
+      "seconds": 26.265999999974156,
+      "audit": {
+        "resolved_freeze": 11,
+        "callbacks_triggered": [
+          "on_train_start",
+          "on_train_end"
+        ],
+        "optimizer_restricted": true,
+        "optimizer_frozen_leak_count": 0,
+        "backbone_digest_before": "9a72c618c46fa75574b94d3a434ab6fdb4b6d27c94b3c33678a8fcf338d74913",
+        "backbone_digest_after": "9a72c618c46fa75574b94d3a434ab6fdb4b6d27c94b3c33678a8fcf338d74913",
+        "backbone_invariant": true,
+        "neck_head_digest_before": "e5ae456e2fa0d1f5fbc85a190e6da9f4075932ba36410cd5a39807cb6ea2b81a",
+        "neck_head_digest_after": "f0b0e302162122d17a43bf2eb8df9a544900f2e477eecbdd2a7e2dfa5c896150",
+        "neck_head_updated": true,
+        "backbone_norm_all_eval": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,1958 @@
+{
+  "generated_utc": "2026-12-19T13:39:04.199389+00:00",
+  "git_sha": "d4f1626b12104dd942b473c6f33fcdcede7054f4",
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python": "3.10.11",
+    "torch": "2.5.1+cu121",
+    "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "cuda_capability": "8.9",
+    "tensorrt": "11.2.1.2",
+    "openvino": "2024.6.0-17404-4c0f47d2335-releases/2024/6"
+  },
+  "checkpoint": {
+    "path": "runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt",
+    "sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6"
+  },
+  "artifact_sha256": {
+    "ov_b4_xml_sha256": "ecf905c751dd9151c5b3eb230c71739bef3b3da4f58675227a7fd448f418540b",
+    "ov_b4_bin_sha256": "034100852269b243bbd9ec7eeb4e51bd692771a1aa7ac88892e6f1db3ded8793",
+    "trt_fp32_b4_sha256": "ddb347407f7ee79932b5d24d12cd79baa4f74d343e393a6e843ec1d240a19881",
+    "trt_fp32_dyn_sha256": "ef6caced3e997ac1deb0fd5c47b16441efc4517f8ce536996b5063b83682fbd3",
+    "trt_fp16_b4_sha256": "5b2456a4342af22595c38a53855a41f246aa43131194036da582861544b4132b",
+    "onnx_fp32_b4_sha256": "b4717b2a4ebfa4b60268cd85b4c50fce7b358f9985cdf722e8ddad389e30eaaf",
+    "onnx_fp32_dyn_sha256": "19a491db686bd53545fa8914a2a15a16103cedeca285d666c587921c87b803cd",
+    "onnx_fp16_b4_sha256": "50e78a2cfc2809e4c0dde782e68fc0aaa76fe04a0e7a4b63f3297e779fcb6878"
+  },
+  "parity_and_cuda_safety": {
+    "prelocked_criteria": {
+      "fp32_vs_pytorch_fp32": {
+        "raw_coord_max_abs_diff_px_le": 0.01,
+        "raw_score_max_abs_diff_le": 0.001,
+        "post_nms_min_matched_iou_ge": 0.995,
+        "post_nms_max_conf_delta_le": 0.001,
+        "unmatched_detections_eq": 0,
+        "class_mapping_mismatch_eq": 0
+      },
+      "fp16_strongly_typed_vs_pytorch_fp32": {
+        "post_nms_min_matched_iou_ge": 0.98,
+        "post_nms_max_conf_delta_le": 0.015,
+        "unmatched_detections_eq": 0,
+        "class_mapping_mismatch_eq": 0
+      },
+      "partial_batch_vs_full_b4": {
+        "post_nms_min_matched_iou_ge": 0.9999,
+        "post_nms_max_conf_delta_le": 0.0001,
+        "unmatched_detections_eq": 0
+      },
+      "cuda_stream_alternating_stress": {
+        "iterations": 120,
+        "stale_negative_false_positives_eq": 0,
+        "positive_slot_dropouts_eq": 0
+      }
+    },
+    "fixtures": [
+      {
+        "camera_slot": "cam_0",
+        "source": "datasets/test_videos/pos/posVideo1.868.avi#frame_76",
+        "shape_hwc": [
+          288,
+          352,
+          3
+        ],
+        "frame_bytes_sha256": "56f7f37645570129227245ad73727e846936157bc918cc88ced82bfe54dd6a05"
+      },
+      {
+        "camera_slot": "cam_1",
+        "source": "datasets/test_videos/pos/posVideo1.868.avi#frame_76_hflip",
+        "shape_hwc": [
+          288,
+          352,
+          3
+        ],
+        "frame_bytes_sha256": "5034db647058b5c32bca81de7d9bee3a8ef4f96c2d8dd41ea815cbc4c48e78b2"
+      },
+      {
+        "camera_slot": "cam_2",
+        "source": "synthetic_black_480x640",
+        "shape_hwc": [
+          480,
+          640,
+          3
+        ],
+        "frame_bytes_sha256": "0b150fd32588b1daca5569992ebe559c0102c837306b1af4c44d35128ec58366"
+      },
+      {
+        "camera_slot": "cam_3",
+        "source": "datasets/test_videos/pos/posVideo10.869.avi#frame_0",
+        "shape_hwc": [
+          256,
+          400,
+          3
+        ],
+        "frame_bytes_sha256": "cbb6eda284aedbd794a90d129c4b2e100d533d3b4f5ae0dbf90d605bc25ff6cf"
+      }
+    ],
+    "pytorch_reference_detections_per_slot": [
+      3,
+      2,
+      0,
+      3
+    ],
+    "backends": {
+      "tensorrt_fp32_static_b4": {
+        "backend_name": "tensorrt_fp32_native",
+        "device_target": "CUDA:0:NVIDIA GeForce RTX 4050 Laptop GPU",
+        "raw_coord_max_abs_diff_px": 0.001404,
+        "raw_score_max_abs_diff": 5e-06,
+        "worst_min_matched_iou_vs_pytorch": 0.999998,
+        "worst_max_conf_delta_vs_pytorch": 6e-07,
+        "total_unmatched_vs_pytorch": 0,
+        "total_class_mismatches": 0,
+        "partial_vs_full_b4_min_iou": 1.0,
+        "partial_vs_full_b4_max_conf_delta": 0.0,
+        "partial_vs_full_b4_unmatched": 0,
+        "raw_parity_pass": true,
+        "nms_parity_pass": true,
+        "partial_batch_isolation_pass": true,
+        "overall_pass": true,
+        "schedules": {
+          "b1_cam0": [
+            {
+              "camera_slot": "cam_0",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999999,
+                "max_conf_delta": 6e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b1_cam2_neg": [
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b2_mixed": [
+            {
+              "camera_slot": "cam_0",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999999,
+                "max_conf_delta": 6e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b2_distinct_pos": [
+            {
+              "camera_slot": "cam_3",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999998,
+                "max_conf_delta": 2e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_1",
+              "vs_pytorch": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999999,
+                "max_conf_delta": 4e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b3_partial": [
+            {
+              "camera_slot": "cam_1",
+              "vs_pytorch": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999999,
+                "max_conf_delta": 4e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_3",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999998,
+                "max_conf_delta": 2e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b4_full": [
+            {
+              "camera_slot": "cam_0",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999999,
+                "max_conf_delta": 6e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_1",
+              "vs_pytorch": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999999,
+                "max_conf_delta": 4e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_3",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999998,
+                "max_conf_delta": 2e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b4_permuted": [
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_3",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999998,
+                "max_conf_delta": 2e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_0",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999999,
+                "max_conf_delta": 6e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_1",
+              "vs_pytorch": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999999,
+                "max_conf_delta": 4e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ]
+        }
+      },
+      "tensorrt_fp32_dynamic_b1_4": {
+        "backend_name": "tensorrt_fp32_dyn_native",
+        "device_target": "CUDA:0:NVIDIA GeForce RTX 4050 Laptop GPU",
+        "raw_coord_max_abs_diff_px": 0.003601,
+        "raw_score_max_abs_diff": 7.2e-06,
+        "worst_min_matched_iou_vs_pytorch": 0.999998,
+        "worst_max_conf_delta_vs_pytorch": 1e-06,
+        "total_unmatched_vs_pytorch": 0,
+        "total_class_mismatches": 0,
+        "partial_vs_full_b4_min_iou": 1.0,
+        "partial_vs_full_b4_max_conf_delta": 0.0,
+        "partial_vs_full_b4_unmatched": 0,
+        "raw_parity_pass": true,
+        "nms_parity_pass": true,
+        "partial_batch_isolation_pass": true,
+        "overall_pass": true,
+        "schedules": {
+          "b1_cam0": [
+            {
+              "camera_slot": "cam_0",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 1e-06
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b1_cam2_neg": [
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b2_mixed": [
+            {
+              "camera_slot": "cam_0",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 1e-06
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b2_distinct_pos": [
+            {
+              "camera_slot": "cam_3",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999998,
+                "max_conf_delta": 1e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_1",
+              "vs_pytorch": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999999,
+                "max_conf_delta": 9e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b3_partial": [
+            {
+              "camera_slot": "cam_1",
+              "vs_pytorch": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999999,
+                "max_conf_delta": 9e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_3",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999998,
+                "max_conf_delta": 1e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b4_full": [
+            {
+              "camera_slot": "cam_0",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 1e-06
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_1",
+              "vs_pytorch": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999999,
+                "max_conf_delta": 9e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_3",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999998,
+                "max_conf_delta": 1e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b4_permuted": [
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_3",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999998,
+                "max_conf_delta": 1e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_0",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 1e-06
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_1",
+              "vs_pytorch": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999999,
+                "max_conf_delta": 9e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ]
+        }
+      },
+      "tensorrt_fp16_strongly_typed_b4": {
+        "backend_name": "tensorrt_fp16_strongly_typed_native",
+        "device_target": "CUDA:0:NVIDIA GeForce RTX 4050 Laptop GPU",
+        "raw_coord_max_abs_diff_px": 4.355011,
+        "raw_score_max_abs_diff": 0.0088998,
+        "worst_min_matched_iou_vs_pytorch": 0.985527,
+        "worst_max_conf_delta_vs_pytorch": 0.0020167,
+        "total_unmatched_vs_pytorch": 0,
+        "total_class_mismatches": 0,
+        "partial_vs_full_b4_min_iou": 1.0,
+        "partial_vs_full_b4_max_conf_delta": 0.0,
+        "partial_vs_full_b4_unmatched": 0,
+        "raw_parity_pass": true,
+        "nms_parity_pass": true,
+        "partial_batch_isolation_pass": true,
+        "overall_pass": true,
+        "schedules": {
+          "b1_cam0": [
+            {
+              "camera_slot": "cam_0",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.989665,
+                "max_conf_delta": 0.0019709
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b1_cam2_neg": [
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b2_mixed": [
+            {
+              "camera_slot": "cam_0",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.989665,
+                "max_conf_delta": 0.0019709
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b2_distinct_pos": [
+            {
+              "camera_slot": "cam_3",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.985527,
+                "max_conf_delta": 0.0008813
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_1",
+              "vs_pytorch": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.998502,
+                "max_conf_delta": 0.0020167
+              },
+              "vs_self_b4": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b3_partial": [
+            {
+              "camera_slot": "cam_1",
+              "vs_pytorch": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.998502,
+                "max_conf_delta": 0.0020167
+              },
+              "vs_self_b4": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_3",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.985527,
+                "max_conf_delta": 0.0008813
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b4_full": [
+            {
+              "camera_slot": "cam_0",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.989665,
+                "max_conf_delta": 0.0019709
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_1",
+              "vs_pytorch": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.998502,
+                "max_conf_delta": 0.0020167
+              },
+              "vs_self_b4": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_3",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.985527,
+                "max_conf_delta": 0.0008813
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b4_permuted": [
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_3",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.985527,
+                "max_conf_delta": 0.0008813
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_0",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.989665,
+                "max_conf_delta": 0.0019709
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_1",
+              "vs_pytorch": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.998502,
+                "max_conf_delta": 0.0020167
+              },
+              "vs_self_b4": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ]
+        }
+      },
+      "openvino_cpu_fp32_shared_b4": {
+        "backend_name": "openvino_cpu_shared_batch",
+        "device_target": "CPU",
+        "raw_coord_max_abs_diff_px": 0.006165,
+        "raw_score_max_abs_diff": 1.06e-05,
+        "worst_min_matched_iou_vs_pytorch": 0.999998,
+        "worst_max_conf_delta_vs_pytorch": 1e-06,
+        "total_unmatched_vs_pytorch": 0,
+        "total_class_mismatches": 0,
+        "partial_vs_full_b4_min_iou": 1.0,
+        "partial_vs_full_b4_max_conf_delta": 0.0,
+        "partial_vs_full_b4_unmatched": 0,
+        "raw_parity_pass": true,
+        "nms_parity_pass": true,
+        "partial_batch_isolation_pass": true,
+        "overall_pass": true,
+        "schedules": {
+          "b1_cam0": [
+            {
+              "camera_slot": "cam_0",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 4e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b1_cam2_neg": [
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b2_mixed": [
+            {
+              "camera_slot": "cam_0",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 4e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b2_distinct_pos": [
+            {
+              "camera_slot": "cam_3",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999998,
+                "max_conf_delta": 4e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_1",
+              "vs_pytorch": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 1e-06
+              },
+              "vs_self_b4": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b3_partial": [
+            {
+              "camera_slot": "cam_1",
+              "vs_pytorch": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 1e-06
+              },
+              "vs_self_b4": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_3",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999998,
+                "max_conf_delta": 4e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b4_full": [
+            {
+              "camera_slot": "cam_0",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 4e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_1",
+              "vs_pytorch": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 1e-06
+              },
+              "vs_self_b4": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_3",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999998,
+                "max_conf_delta": 4e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ],
+          "b4_permuted": [
+            {
+              "camera_slot": "cam_2",
+              "vs_pytorch": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              },
+              "vs_self_b4": {
+                "ref_count": 0,
+                "cand_count": 0,
+                "matched_count": 0,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_3",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 0.999998,
+                "max_conf_delta": 4e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_0",
+              "vs_pytorch": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 4e-07
+              },
+              "vs_self_b4": {
+                "ref_count": 3,
+                "cand_count": 3,
+                "matched_count": 3,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            },
+            {
+              "camera_slot": "cam_1",
+              "vs_pytorch": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 1e-06
+              },
+              "vs_self_b4": {
+                "ref_count": 2,
+                "cand_count": 2,
+                "matched_count": 2,
+                "unmatched_total": 0,
+                "unmatched_ref": 0,
+                "unmatched_cand": 0,
+                "class_mismatches": 0,
+                "min_matched_iou": 1.0,
+                "max_conf_delta": 0.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    "cuda_stream_stress": {
+      "tensorrt_fp32_static_b4": {
+        "iterations": 120,
+        "stale_negative_false_positives": 0,
+        "positive_slot_dropouts": 0,
+        "pass": true
+      },
+      "tensorrt_fp32_dynamic_b1_4": {
+        "iterations": 120,
+        "stale_negative_false_positives": 0,
+        "positive_slot_dropouts": 0,
+        "pass": true
+      },
+      "tensorrt_fp16_strongly_typed_b4": {
+        "iterations": 120,
+        "stale_negative_false_positives": 0,
+        "positive_slot_dropouts": 0,
+        "pass": true
+      }
+    },
+    "all_pass": true
+  }
+}

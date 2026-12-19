@@ -1,0 +1,640 @@
+.................................................................. [  4%]
+..........................ssssss.................................................................. [ 12%]
+.................................................................... [ 17%]
+.....sss................................................................ [ 22%]
+........................................................................ [ 28%]
+........................................................................ [ 33%]
+........................................................................ [ 39%]
+........................................................................ [ 44%]
+........................................................................ [ 50%]
+........................................................................ [ 55%]
+........................................................................ [ 60%]
+............................................................. [ 65%]
+........................................................ [ 69%]
+...............................EEEEEEEEEEEEEEEEEEEE..................... [ 75%]
+...............s........................................................ [ 80%]
+........................................................................ [ 85%]
+....................................................................EEEE [ 91%]
+EEEEEE............FFs............................................s...... [ 96%]
+..sss.....................................                               [100%]
+=================================== ERRORS ====================================
+________ ERROR at setup of test_exact_exposure_and_excluded_intervals _________
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_exact_exposure_and_exclud0\\cohort-data-owner']' returned non-zero exit status 255.
+_______ ERROR at setup of test_unsigned_and_modified_manifest_rejected ________
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_unsigned_and_modified_man0\\cohort-data-owner']' returned non-zero exit status 255.
+__________ ERROR at setup of test_time_overlap_with_test_is_rejected __________
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_time_overlap_with_test_is0\\cohort-data-owner']' returned non-zero exit status 255.
+__________ ERROR at setup of test_duplicate_source_seconds_rejected ___________
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_duplicate_source_seconds_0\\cohort-data-owner']' returned non-zero exit status 255.
+_______ ERROR at setup of test_wrong_id_and_duplicate_hash_are_rejected _______
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_wrong_id_and_duplicate_ha0\\cohort-data-owner']' returned non-zero exit status 255.
+_________ ERROR at setup of test_id_missing_from_registry_is_rejected _________
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_id_missing_from_registry_0\\cohort-data-owner']' returned non-zero exit status 255.
+_______ ERROR at setup of test_signed_approval_bytes_cannot_be_changed ________
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_signed_approval_bytes_can0\\cohort-data-owner']' returned non-zero exit status 255.
+_____ ERROR at setup of test_wrong_role_and_reused_signature_are_rejected _____
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_wrong_role_and_reused_sig0\\cohort-data-owner']' returned non-zero exit status 255.
+___ ERROR at setup of test_signer_policy_hash_and_fixed_roles_are_enforced ____
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_signer_policy_hash_and_fi0\\cohort-data-owner']' returned non-zero exit status 255.
+__ ERROR at setup of test_missing_binary_and_signature_timeout_are_reported ___
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_missing_binary_and_signat0\\cohort-data-owner']' returned non-zero exit status 255.
+__ ERROR at setup of test_reviewer_ids_are_compared_without_case_or_padding ___
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_reviewer_ids_are_compared0\\cohort-data-owner']' returned non-zero exit status 255.
+_ ERROR at setup of test_source_evidence_rejects_missing_changed_or_traversal_paths[reference0-Missing source] _
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_source_evidence_rejects_m0\\cohort-data-owner']' returned non-zero exit status 255.
+_ ERROR at setup of test_source_evidence_rejects_missing_changed_or_traversal_paths[reference1-File SHA-256 mismatch] _
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_source_evidence_rejects_m1\\cohort-data-owner']' returned non-zero exit status 255.
+_ ERROR at setup of test_source_evidence_rejects_missing_changed_or_traversal_paths[reference2-Path traversal] _
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_source_evidence_rejects_m2\\cohort-data-owner']' returned non-zero exit status 255.
+___ ERROR at setup of test_pts_source_and_duration_must_bind[source_sha256] ___
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_pts_source_and_duration_m0\\cohort-data-owner']' returned non-zero exit status 255.
+____ ERROR at setup of test_pts_source_and_duration_must_bind[duration_ms] ____
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_pts_source_and_duration_m1\\cohort-data-owner']' returned non-zero exit status 255.
+_ ERROR at setup of test_intervals_must_cover_exactly_the_clip_duration[excluded0] _
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_intervals_must_cover_exac0\\cohort-data-owner']' returned non-zero exit status 255.
+_ ERROR at setup of test_intervals_must_cover_exactly_the_clip_duration[excluded1] _
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_intervals_must_cover_exac1\\cohort-data-owner']' returned non-zero exit status 255.
+_ ERROR at setup of test_duplicate_sha_is_rejected_even_for_clips_outside_the_cohort _
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_duplicate_sha_is_rejected0\\cohort-data-owner']' returned non-zero exit status 255.
+_ ERROR at setup of test_top_level_manifest_and_symlink_must_stay_inside_root _
+tests\test_week6_cohort.py:30: in signed
+    subprocess.run([ssh_keygen,"-q","-t","ed25519","-N","","-f",str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_top_level_manifest_and_sy0\\cohort-data-owner']' returned non-zero exit status 255.
+____________ ERROR at setup of test_valid_pair_remains_quarantined ____________
+tests\test_week6_review_staging.py:29: in pair
+    subprocess.run([ssh, "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_valid_pair_remains_quaran0\\first']' returned non-zero exit status 255.
+_________ ERROR at setup of test_pair_fails_closed[tamper-signature] __________
+tests\test_week6_review_staging.py:29: in pair
+    subprocess.run([ssh, "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_pair_fails_closed_tamper_0\\first']' returned non-zero exit status 255.
+_________ ERROR at setup of test_pair_fails_closed[identity-distinct] _________
+tests\test_week6_review_staging.py:29: in pair
+    subprocess.run([ssh, "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_pair_fails_closed_identit0\\first']' returned non-zero exit status 255.
+____ ERROR at setup of test_pair_fails_closed[revision-authoritative head] ____
+tests\test_week6_review_staging.py:29: in pair
+    subprocess.run([ssh, "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_pair_fails_closed_revisio0\\first']' returned non-zero exit status 255.
+______ ERROR at setup of test_pair_fails_closed[source-source identity] _______
+tests\test_week6_review_staging.py:29: in pair
+    subprocess.run([ssh, "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_pair_fails_closed_source_0\\first']' returned non-zero exit status 255.
+______ ERROR at setup of test_pair_fails_closed[attestation-incomplete] _______
+tests\test_week6_review_staging.py:29: in pair
+    subprocess.run([ssh, "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_pair_fails_closed_attesta0\\first']' returned non-zero exit status 255.
+______ ERROR at setup of test_pair_fails_closed[scope-validation scope] _______
+tests\test_week6_review_staging.py:29: in pair
+    subprocess.run([ssh, "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_pair_fails_closed_scope_v0\\first']' returned non-zero exit status 255.
+________ ERROR at setup of test_pair_fails_closed[revocation-revoked] _________
+tests\test_week6_review_staging.py:29: in pair
+    subprocess.run([ssh, "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_pair_fails_closed_revocat0\\first']' returned non-zero exit status 255.
+_______ ERROR at setup of test_pair_fails_closed[trust_pin-trusted pin] _______
+tests\test_week6_review_staging.py:29: in pair
+    subprocess.run([ssh, "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_pair_fails_closed_trust_p0\\first']' returned non-zero exit status 255.
+_ ERROR at setup of test_signed_semantic_disagreement_requires_human_adjudication _
+tests\test_week6_review_staging.py:29: in pair
+    subprocess.run([ssh, "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\subprocess.py:526: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Windows\\System32\\OpenSSH\\ssh-keygen.EXE', '-q', '-t', 'ed25519', '-N', '', '-f', 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_signed_semantic_disagreem0\\first']' returned non-zero exit status 255.
+================================== FAILURES ===================================
+__ test_actual_ultralytics_trainer_freeze_and_bn_invariance[yolov8n.yaml-10] __
+.venv\lib\site-packages\ultralytics\data\dataset.py:287: in _load_or_scan_cache
+    cache, exists = load_dataset_cache_file(cache_path), True  # attempt to load a *.cache file
+.venv\lib\site-packages\ultralytics\data\utils.py:997: in load_dataset_cache_file
+    return np.load(str(path), allow_pickle=True).item()  # load dict
+.venv\lib\site-packages\numpy\lib\_npyio_impl.py:451: in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_actual_ultralytics_traine0\\syn_ds_yolov8n_yaml\\labels\\train.cache'
+
+During handling of the above exception, another exception occurred:
+tests\test_week6_training_matrix_and_freeze.py:275: in test_actual_ultralytics_trainer_freeze_and_bn_invariance
+    model.train(
+.venv\lib\site-packages\ultralytics\engine\model.py:898: in train
+    self.trainer.train()
+.venv\lib\site-packages\ultralytics\engine\trainer.py:262: in train
+    self._do_train()
+.venv\lib\site-packages\ultralytics\engine\trainer.py:472: in _do_train
+    self._setup_train()
+.venv\lib\site-packages\ultralytics\engine\trainer.py:453: in _setup_train
+    self._build_train_pipeline()
+.venv\lib\site-packages\ultralytics\models\yolo\detect\train.py:209: in _build_train_pipeline
+    super()._build_train_pipeline()
+.venv\lib\site-packages\ultralytics\engine\trainer.py:304: in _build_train_pipeline
+    self.train_loader = self.get_dataloader(
+.venv\lib\site-packages\ultralytics\models\yolo\detect\train.py:92: in get_dataloader
+    dataset = self.build_dataset(dataset_path, mode, batch_size)
+.venv\lib\site-packages\ultralytics\models\yolo\detect\train.py:76: in build_dataset
+    return build_yolo_dataset(self.args, img_path, batch, self.data, mode=mode, rect=mode == "val", stride=gs)
+.venv\lib\site-packages\ultralytics\data\build.py:286: in build_yolo_dataset
+    return dataset(
+.venv\lib\site-packages\ultralytics\data\dataset.py:121: in __init__
+    super().__init__(*args, channels=self.data.get("channels", 3), **kwargs)
+.venv\lib\site-packages\ultralytics\data\base.py:155: in __init__
+    self.labels = self.get_labels()
+.venv\lib\site-packages\ultralytics\data\dataset.py:307: in get_labels
+    cache, exists = self._load_or_scan_cache(cache_path, self.get_cache_hash())
+.venv\lib\site-packages\ultralytics\data\dataset.py:291: in _load_or_scan_cache
+    cache, exists = self.cache_labels(cache_path), False  # run cache ops
+.venv\lib\site-packages\ultralytics\data\dataset.py:140: in cache_labels
+    with ThreadPool(NUM_THREADS) as pool:
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\multiprocessing\pool.py:930: in __init__
+    Pool.__init__(self, processes, initializer, initargs)
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\multiprocessing\pool.py:196: in __init__
+    self._change_notifier = self._ctx.SimpleQueue()
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\multiprocessing\context.py:113: in SimpleQueue
+    return SimpleQueue(ctx=self.get_context())
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\multiprocessing\queues.py:340: in __init__
+    self._reader, self._writer = connection.Pipe(duplex=False)
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\multiprocessing\connection.py:558: in Pipe
+    h2 = _winapi.CreateFile(
+E   PermissionError: [WinError 5] Access is denied
+---------------------------- Captured stdout call -----------------------------
+Ultralytics 8.4.190  Python-3.10.11 torch-2.5.1+cu121 CPU (AMD Ryzen 5 7535HS with Radeon Graphics)
+[34m[1mengine\trainer: [0magnostic_nms=False, amp=False, angle=1.0, augment=False, auto_augment=randaugment, batch=2, bgr=0.0, box=7.5, cache=False, cfg=None, channels_last=None, classes=None, close_mosaic=10, cls=0.5, cls_pw=0.0, cls_remap=True, compile=False, conf=None, copy_paste=0.0, copy_paste_mode=flip, cos_lr=False, cutmix=0.0, data=D:\DACN_NCKH\.tools\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\full\test_actual_ultralytics_traine0\syn_ds_yolov8n_yaml\syn_data.yaml, degrees=0.0, deterministic=True, device=cpu, dfl=1.5, dgrad=0.5, dis=6.0, distill_model=None, dlam=1.0, dlog=1.0, dnn=False, dropout=0.0, dynamic=False, embed=None, epochs=1, erasing=0.4, exist_ok=True, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=10, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=64, iou=0.7, kobj=1.0, line_width=None, lr0=0.05, lrf=0.01, mask_ratio=4, max_det=300, mixup=0.0, mode=train, model=yolov8n.yaml, momentum=0.937, mosaic=1.0, multi_scale=0.0, name=run_10, nbs=64, nms=None, opset=None, optimize=False, optimizer=SGD, overlap_mask=True, patience=100, perspective=0.0, plots=False, pose=12.0, pretrained=True, profile=False, project=D:\DACN_NCKH\.tools\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\full\test_actual_ultralytics_traine0\runs, quantize=None, rect=False, resume=False, retina_masks=False, rle=1.0, save=False, save_conf=False, save_crop=False, save_dir=D:\DACN_NCKH\.tools\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\full\test_actual_ultralytics_traine0\runs\run_10, save_frames=False, save_json=False, save_period=-1, save_txt=False, scale=0.5, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=detect, time=None, tracker=tracktrack.yaml, translate=0.1, val=False, verbose=False, vid_stride=1, visualize=False, warmup_bias_lr=0.1, warmup_epochs=3.0, warmup_momentum=0.8, weight_decay=0.0005, workers=0, workspace=None
+Overriding model.yaml nc=80 with nc=2
+
+                   from  n    params  module                                       arguments                     
+  0                  -1  1       464  ultralytics.nn.modules.conv.Conv             [3, 16, 3, 2]                 
+  1                  -1  1      4672  ultralytics.nn.modules.conv.Conv             [16, 32, 3, 2]                
+  2                  -1  1      7360  ultralytics.nn.modules.block.C2f             [32, 32, 1, True]             
+  3                  -1  1     18560  ultralytics.nn.modules.conv.Conv             [32, 64, 3, 2]                
+  4                  -1  2     49664  ultralytics.nn.modules.block.C2f             [64, 64, 2, True]             
+  5                  -1  1     73984  ultralytics.nn.modules.conv.Conv             [64, 128, 3, 2]               
+  6                  -1  2    197632  ultralytics.nn.modules.block.C2f             [128, 128, 2, True]           
+  7                  -1  1    295424  ultralytics.nn.modules.conv.Conv             [128, 256, 3, 2]              
+  8                  -1  1    460288  ultralytics.nn.modules.block.C2f             [256, 256, 1, True]           
+  9                  -1  1    164608  ultralytics.nn.modules.block.SPPF            [256, 256, 5]                 
+ 10                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 11             [-1, 6]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 12                  -1  1    148224  ultralytics.nn.modules.block.C2f             [384, 128, 1]                 
+ 13                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 14             [-1, 4]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 15                  -1  1     37248  ultralytics.nn.modules.block.C2f             [192, 64, 1]                  
+ 16                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                
+ 17            [-1, 12]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 18                  -1  1    123648  ultralytics.nn.modules.block.C2f             [192, 128, 1]                 
+ 19                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+ 20             [-1, 9]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 21                  -1  1    493056  ultralytics.nn.modules.block.C2f             [384, 256, 1]                 
+ 22        [15, 18, 21]  1    751702  ultralytics.nn.modules.head.Detect           [2, 16, None, [64, 128, 256]] 
+YOLOv8n summary: 129 layers, 3,011,238 parameters, 3,011,222 gradients, 8.2 GFLOPs
+
+Freezing layer 'model.0.conv.weight'
+Freezing layer 'model.0.bn.weight'
+Freezing layer 'model.0.bn.bias'
+Freezing layer 'model.1.conv.weight'
+Freezing layer 'model.1.bn.weight'
+Freezing layer 'model.1.bn.bias'
+Freezing layer 'model.2.cv1.conv.weight'
+Freezing layer 'model.2.cv1.bn.weight'
+Freezing layer 'model.2.cv1.bn.bias'
+Freezing layer 'model.2.cv2.conv.weight'
+Freezing layer 'model.2.cv2.bn.weight'
+Freezing layer 'model.2.cv2.bn.bias'
+Freezing layer 'model.2.m.0.cv1.conv.weight'
+Freezing layer 'model.2.m.0.cv1.bn.weight'
+Freezing layer 'model.2.m.0.cv1.bn.bias'
+Freezing layer 'model.2.m.0.cv2.conv.weight'
+Freezing layer 'model.2.m.0.cv2.bn.weight'
+Freezing layer 'model.2.m.0.cv2.bn.bias'
+Freezing layer 'model.3.conv.weight'
+Freezing layer 'model.3.bn.weight'
+Freezing layer 'model.3.bn.bias'
+Freezing layer 'model.4.cv1.conv.weight'
+Freezing layer 'model.4.cv1.bn.weight'
+Freezing layer 'model.4.cv1.bn.bias'
+Freezing layer 'model.4.cv2.conv.weight'
+Freezing layer 'model.4.cv2.bn.weight'
+Freezing layer 'model.4.cv2.bn.bias'
+Freezing layer 'model.4.m.0.cv1.conv.weight'
+Freezing layer 'model.4.m.0.cv1.bn.weight'
+Freezing layer 'model.4.m.0.cv1.bn.bias'
+Freezing layer 'model.4.m.0.cv2.conv.weight'
+Freezing layer 'model.4.m.0.cv2.bn.weight'
+Freezing layer 'model.4.m.0.cv2.bn.bias'
+Freezing layer 'model.4.m.1.cv1.conv.weight'
+Freezing layer 'model.4.m.1.cv1.bn.weight'
+Freezing layer 'model.4.m.1.cv1.bn.bias'
+Freezing layer 'model.4.m.1.cv2.conv.weight'
+Freezing layer 'model.4.m.1.cv2.bn.weight'
+Freezing layer 'model.4.m.1.cv2.bn.bias'
+Freezing layer 'model.5.conv.weight'
+Freezing layer 'model.5.bn.weight'
+Freezing layer 'model.5.bn.bias'
+Freezing layer 'model.6.cv1.conv.weight'
+Freezing layer 'model.6.cv1.bn.weight'
+Freezing layer 'model.6.cv1.bn.bias'
+Freezing layer 'model.6.cv2.conv.weight'
+Freezing layer 'model.6.cv2.bn.weight'
+Freezing layer 'model.6.cv2.bn.bias'
+Freezing layer 'model.6.m.0.cv1.conv.weight'
+Freezing layer 'model.6.m.0.cv1.bn.weight'
+Freezing layer 'model.6.m.0.cv1.bn.bias'
+Freezing layer 'model.6.m.0.cv2.conv.weight'
+Freezing layer 'model.6.m.0.cv2.bn.weight'
+Freezing layer 'model.6.m.0.cv2.bn.bias'
+Freezing layer 'model.6.m.1.cv1.conv.weight'
+Freezing layer 'model.6.m.1.cv1.bn.weight'
+Freezing layer 'model.6.m.1.cv1.bn.bias'
+Freezing layer 'model.6.m.1.cv2.conv.weight'
+Freezing layer 'model.6.m.1.cv2.bn.weight'
+Freezing layer 'model.6.m.1.cv2.bn.bias'
+Freezing layer 'model.7.conv.weight'
+Freezing layer 'model.7.bn.weight'
+Freezing layer 'model.7.bn.bias'
+Freezing layer 'model.8.cv1.conv.weight'
+Freezing layer 'model.8.cv1.bn.weight'
+Freezing layer 'model.8.cv1.bn.bias'
+Freezing layer 'model.8.cv2.conv.weight'
+Freezing layer 'model.8.cv2.bn.weight'
+Freezing layer 'model.8.cv2.bn.bias'
+Freezing layer 'model.8.m.0.cv1.conv.weight'
+Freezing layer 'model.8.m.0.cv1.bn.weight'
+Freezing layer 'model.8.m.0.cv1.bn.bias'
+Freezing layer 'model.8.m.0.cv2.conv.weight'
+Freezing layer 'model.8.m.0.cv2.bn.weight'
+Freezing layer 'model.8.m.0.cv2.bn.bias'
+Freezing layer 'model.9.cv1.conv.weight'
+Freezing layer 'model.9.cv1.bn.weight'
+Freezing layer 'model.9.cv1.bn.bias'
+Freezing layer 'model.9.cv2.conv.weight'
+Freezing layer 'model.9.cv2.bn.weight'
+Freezing layer 'model.9.cv2.bn.bias'
+Freezing layer 'model.22.dfl.conv.weight'
+[34m[1mtrain: [0mFast image access  (ping: 0.3�0.1 ms, read: 1.0�1.1 MB/s, size: 5.3 KB)
+------------------------------ Captured log call ------------------------------
+INFO     ultralytics:torch_utils.py:368 Ultralytics 8.4.190 \U0001f680 Python-3.10.11 torch-2.5.1+cu121 CPU (AMD Ryzen 5 7535HS with Radeon Graphics)\nINFO     ultralytics:checks.py:1114 \x1b[34m\x1b[1mengine\\trainer: \x1b[0magnostic_nms=False, amp=False, angle=1.0, augment=False, auto_augment=randaugment, batch=2, bgr=0.0, box=7.5, cache=False, cfg=None, channels_last=None, classes=None, close_mosaic=10, cls=0.5, cls_pw=0.0, cls_remap=True, compile=False, conf=None, copy_paste=0.0, copy_paste_mode=flip, cos_lr=False, cutmix=0.0, data=D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_actual_ultralytics_traine0\\syn_ds_yolov8n_yaml\\syn_data.yaml, degrees=0.0, deterministic=True, device=cpu, dfl=1.5, dgrad=0.5, dis=6.0, distill_model=None, dlam=1.0, dlog=1.0, dnn=False, dropout=0.0, dynamic=False, embed=None, epochs=1, erasing=0.4, exist_ok=True, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=10, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=64, iou=0.7, kobj=1.0, line_width=None, lr0=0.05, lrf=0.01, mask_ratio=4, max_det=300, mixup=0.0, mode=train, model=yolov8n.yaml, momentum=0.937, mosaic=1.0, multi_scale=0.0, name=run_10, nbs=64, nms=None, opset=None, optimize=False, optimizer=SGD, overlap_mask=True, patience=100, perspective=0.0, plots=False, pose=12.0, pretrained=True, profile=False, project=D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_actual_ultralytics_traine0\\runs, quantize=None, rect=False, resume=False, retina_masks=False, rle=1.0, save=False, save_conf=False, save_crop=False, save_dir=D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_actual_ultralytics_traine0\\runs\\run_10, save_frames=False, save_json=False, save_period=-1, save_txt=False, scale=0.5, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=detect, time=None, tracker=tracktrack.yaml, translate=0.1, val=False, verbose=False, vid_stride=1, visualize=False, warmup_bias_lr=0.1, warmup_epochs=3.0, warmup_momentum=0.8, weight_decay=0.0005, workers=0, workspace=None\nINFO     ultralytics:tasks.py:488 Overriding model.yaml nc=80 with nc=2\nINFO     ultralytics:tasks.py:2106 \n                   from  n    params  module                                       arguments                     \nINFO     ultralytics:tasks.py:2275   0                  -1  1       464  ultralytics.nn.modules.conv.Conv             [3, 16, 3, 2]                 \nINFO     ultralytics:tasks.py:2275   1                  -1  1      4672  ultralytics.nn.modules.conv.Conv             [16, 32, 3, 2]                \nINFO     ultralytics:tasks.py:2275   2                  -1  1      7360  ultralytics.nn.modules.block.C2f             [32, 32, 1, True]             \nINFO     ultralytics:tasks.py:2275   3                  -1  1     18560  ultralytics.nn.modules.conv.Conv             [32, 64, 3, 2]                \nINFO     ultralytics:tasks.py:2275   4                  -1  2     49664  ultralytics.nn.modules.block.C2f             [64, 64, 2, True]             \nINFO     ultralytics:tasks.py:2275   5                  -1  1     73984  ultralytics.nn.modules.conv.Conv             [64, 128, 3, 2]               \nINFO     ultralytics:tasks.py:2275   6                  -1  2    197632  ultralytics.nn.modules.block.C2f             [128, 128, 2, True]           \nINFO     ultralytics:tasks.py:2275   7                  -1  1    295424  ultralytics.nn.modules.conv.Conv             [128, 256, 3, 2]              \nINFO     ultralytics:tasks.py:2275   8                  -1  1    460288  ultralytics.nn.modules.block.C2f             [256, 256, 1, True]           \nINFO     ultralytics:tasks.py:2275   9                  -1  1    164608  ultralytics.nn.modules.block.SPPF            [256, 256, 5]                 \nINFO     ultralytics:tasks.py:2275  10                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          \nINFO     ultralytics:tasks.py:2275  11             [-1, 6]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           \nINFO     ultralytics:tasks.py:2275  12                  -1  1    148224  ultralytics.nn.modules.block.C2f             [384, 128, 1]                 \nINFO     ultralytics:tasks.py:2275  13                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          \nINFO     ultralytics:tasks.py:2275  14             [-1, 4]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           \nINFO     ultralytics:tasks.py:2275  15                  -1  1     37248  ultralytics.nn.modules.block.C2f             [192, 64, 1]                  \nINFO     ultralytics:tasks.py:2275  16                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                \nINFO     ultralytics:tasks.py:2275  17            [-1, 12]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           \nINFO     ultralytics:tasks.py:2275  18                  -1  1    123648  ultralytics.nn.modules.block.C2f             [192, 128, 1]                 \nINFO     ultralytics:tasks.py:2275  19                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              \nINFO     ultralytics:tasks.py:2275  20             [-1, 9]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           \nINFO     ultralytics:tasks.py:2275  21                  -1  1    493056  ultralytics.nn.modules.block.C2f             [384, 256, 1]                 \nINFO     ultralytics:tasks.py:2275  22        [15, 18, 21]  1    751702  ultralytics.nn.modules.head.Detect           [2, 16, None, [64, 128, 256]] \nINFO     ultralytics:torch_utils.py:585 YOLOv8n summary: 129 layers, 3,011,238 parameters, 3,011,222 gradients, 8.2 GFLOPs\nINFO     ultralytics:tasks.py:561 \nINFO     ultralytics:trainer.py:397 Freezing layer 'model.0.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.0.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.0.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.m.0.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.m.0.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.m.0.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.m.0.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.m.0.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.m.0.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.3.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.3.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.3.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.m.0.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.m.0.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.m.0.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.m.0.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.m.0.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.m.0.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.m.1.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.m.1.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.m.1.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.m.1.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.m.1.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.m.1.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.5.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.5.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.5.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.1.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.1.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.1.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.1.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.1.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.1.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.7.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.7.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.7.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.9.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.9.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.9.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.9.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.9.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.9.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.22.dfl.conv.weight'\nINFO     ultralytics:utils.py:219 \x1b[34m\x1b[1mtrain: \x1b[0mFast image access \u2705 (ping: 0.3\xb10.1 ms, read: 1.0\xb11.1 MB/s, size: 5.3 KB)
+__ test_actual_ultralytics_trainer_freeze_and_bn_invariance[yolo11n.yaml-11] __
+.venv\lib\site-packages\ultralytics\data\dataset.py:287: in _load_or_scan_cache
+    cache, exists = load_dataset_cache_file(cache_path), True  # attempt to load a *.cache file
+.venv\lib\site-packages\ultralytics\data\utils.py:997: in load_dataset_cache_file
+    return np.load(str(path), allow_pickle=True).item()  # load dict
+.venv\lib\site-packages\numpy\lib\_npyio_impl.py:451: in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_actual_ultralytics_traine1\\syn_ds_yolo11n_yaml\\labels\\train.cache'
+
+During handling of the above exception, another exception occurred:
+tests\test_week6_training_matrix_and_freeze.py:275: in test_actual_ultralytics_trainer_freeze_and_bn_invariance
+    model.train(
+.venv\lib\site-packages\ultralytics\engine\model.py:898: in train
+    self.trainer.train()
+.venv\lib\site-packages\ultralytics\engine\trainer.py:262: in train
+    self._do_train()
+.venv\lib\site-packages\ultralytics\engine\trainer.py:472: in _do_train
+    self._setup_train()
+.venv\lib\site-packages\ultralytics\engine\trainer.py:453: in _setup_train
+    self._build_train_pipeline()
+.venv\lib\site-packages\ultralytics\models\yolo\detect\train.py:209: in _build_train_pipeline
+    super()._build_train_pipeline()
+.venv\lib\site-packages\ultralytics\engine\trainer.py:304: in _build_train_pipeline
+    self.train_loader = self.get_dataloader(
+.venv\lib\site-packages\ultralytics\models\yolo\detect\train.py:92: in get_dataloader
+    dataset = self.build_dataset(dataset_path, mode, batch_size)
+.venv\lib\site-packages\ultralytics\models\yolo\detect\train.py:76: in build_dataset
+    return build_yolo_dataset(self.args, img_path, batch, self.data, mode=mode, rect=mode == "val", stride=gs)
+.venv\lib\site-packages\ultralytics\data\build.py:286: in build_yolo_dataset
+    return dataset(
+.venv\lib\site-packages\ultralytics\data\dataset.py:121: in __init__
+    super().__init__(*args, channels=self.data.get("channels", 3), **kwargs)
+.venv\lib\site-packages\ultralytics\data\base.py:155: in __init__
+    self.labels = self.get_labels()
+.venv\lib\site-packages\ultralytics\data\dataset.py:307: in get_labels
+    cache, exists = self._load_or_scan_cache(cache_path, self.get_cache_hash())
+.venv\lib\site-packages\ultralytics\data\dataset.py:291: in _load_or_scan_cache
+    cache, exists = self.cache_labels(cache_path), False  # run cache ops
+.venv\lib\site-packages\ultralytics\data\dataset.py:140: in cache_labels
+    with ThreadPool(NUM_THREADS) as pool:
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\multiprocessing\pool.py:930: in __init__
+    Pool.__init__(self, processes, initializer, initargs)
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\multiprocessing\pool.py:196: in __init__
+    self._change_notifier = self._ctx.SimpleQueue()
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\multiprocessing\context.py:113: in SimpleQueue
+    return SimpleQueue(ctx=self.get_context())
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\multiprocessing\queues.py:340: in __init__
+    self._reader, self._writer = connection.Pipe(duplex=False)
+<USER_HOME>\AppData\Local\Programs\Python\Python310\lib\multiprocessing\connection.py:558: in Pipe
+    h2 = _winapi.CreateFile(
+E   PermissionError: [WinError 5] Access is denied
+---------------------------- Captured stdout call -----------------------------
+Ultralytics 8.4.190  Python-3.10.11 torch-2.5.1+cu121 CPU (AMD Ryzen 5 7535HS with Radeon Graphics)
+[34m[1mengine\trainer: [0magnostic_nms=False, amp=False, angle=1.0, augment=False, auto_augment=randaugment, batch=2, bgr=0.0, box=7.5, cache=False, cfg=None, channels_last=None, classes=None, close_mosaic=10, cls=0.5, cls_pw=0.0, cls_remap=True, compile=False, conf=None, copy_paste=0.0, copy_paste_mode=flip, cos_lr=False, cutmix=0.0, data=D:\DACN_NCKH\.tools\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\full\test_actual_ultralytics_traine1\syn_ds_yolo11n_yaml\syn_data.yaml, degrees=0.0, deterministic=True, device=cpu, dfl=1.5, dgrad=0.5, dis=6.0, distill_model=None, dlam=1.0, dlog=1.0, dnn=False, dropout=0.0, dynamic=False, embed=None, epochs=1, erasing=0.4, exist_ok=True, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=11, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=64, iou=0.7, kobj=1.0, line_width=None, lr0=0.05, lrf=0.01, mask_ratio=4, max_det=300, mixup=0.0, mode=train, model=yolo11n.yaml, momentum=0.937, mosaic=1.0, multi_scale=0.0, name=run_11, nbs=64, nms=None, opset=None, optimize=False, optimizer=SGD, overlap_mask=True, patience=100, perspective=0.0, plots=False, pose=12.0, pretrained=True, profile=False, project=D:\DACN_NCKH\.tools\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\full\test_actual_ultralytics_traine1\runs, quantize=None, rect=False, resume=False, retina_masks=False, rle=1.0, save=False, save_conf=False, save_crop=False, save_dir=D:\DACN_NCKH\.tools\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\full\test_actual_ultralytics_traine1\runs\run_11, save_frames=False, save_json=False, save_period=-1, save_txt=False, scale=0.5, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=detect, time=None, tracker=tracktrack.yaml, translate=0.1, val=False, verbose=False, vid_stride=1, visualize=False, warmup_bias_lr=0.1, warmup_epochs=3.0, warmup_momentum=0.8, weight_decay=0.0005, workers=0, workspace=None
+Overriding model.yaml nc=80 with nc=2
+
+                   from  n    params  module                                       arguments                     
+  0                  -1  1       464  ultralytics.nn.modules.conv.Conv             [3, 16, 3, 2]                 
+  1                  -1  1      4672  ultralytics.nn.modules.conv.Conv             [16, 32, 3, 2]                
+  2                  -1  1      6640  ultralytics.nn.modules.block.C3k2            [32, 64, 1, False, 0.25]      
+  3                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                
+  4                  -1  1     26080  ultralytics.nn.modules.block.C3k2            [64, 128, 1, False, 0.25]     
+  5                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+  6                  -1  1     87040  ultralytics.nn.modules.block.C3k2            [128, 128, 1, True]           
+  7                  -1  1    295424  ultralytics.nn.modules.conv.Conv             [128, 256, 3, 2]              
+  8                  -1  1    346112  ultralytics.nn.modules.block.C3k2            [256, 256, 1, True]           
+  9                  -1  1    164608  ultralytics.nn.modules.block.SPPF            [256, 256, 5]                 
+ 10                  -1  1    249728  ultralytics.nn.modules.block.C2PSA           [256, 256, 1]                 
+ 11                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 12             [-1, 6]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 13                  -1  1    111296  ultralytics.nn.modules.block.C3k2            [384, 128, 1, False]          
+ 14                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 15             [-1, 4]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 16                  -1  1     32096  ultralytics.nn.modules.block.C3k2            [256, 64, 1, False]           
+ 17                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                
+ 18            [-1, 13]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 19                  -1  1     86720  ultralytics.nn.modules.block.C3k2            [192, 128, 1, False]          
+ 20                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+ 21            [-1, 10]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 22                  -1  1    378880  ultralytics.nn.modules.block.C3k2            [384, 256, 1, True]           
+ 23        [16, 19, 22]  1    431062  ultralytics.nn.modules.head.Detect           [2, 16, None, [64, 128, 256]] 
+YOLO11n summary: 181 layers, 2,590,230 parameters, 2,590,214 gradients, 6.5 GFLOPs
+
+Freezing layer 'model.0.conv.weight'
+Freezing layer 'model.0.bn.weight'
+Freezing layer 'model.0.bn.bias'
+Freezing layer 'model.1.conv.weight'
+Freezing layer 'model.1.bn.weight'
+Freezing layer 'model.1.bn.bias'
+Freezing layer 'model.2.cv1.conv.weight'
+Freezing layer 'model.2.cv1.bn.weight'
+Freezing layer 'model.2.cv1.bn.bias'
+Freezing layer 'model.2.cv2.conv.weight'
+Freezing layer 'model.2.cv2.bn.weight'
+Freezing layer 'model.2.cv2.bn.bias'
+Freezing layer 'model.2.m.0.cv1.conv.weight'
+Freezing layer 'model.2.m.0.cv1.bn.weight'
+Freezing layer 'model.2.m.0.cv1.bn.bias'
+Freezing layer 'model.2.m.0.cv2.conv.weight'
+Freezing layer 'model.2.m.0.cv2.bn.weight'
+Freezing layer 'model.2.m.0.cv2.bn.bias'
+Freezing layer 'model.3.conv.weight'
+Freezing layer 'model.3.bn.weight'
+Freezing layer 'model.3.bn.bias'
+Freezing layer 'model.4.cv1.conv.weight'
+Freezing layer 'model.4.cv1.bn.weight'
+Freezing layer 'model.4.cv1.bn.bias'
+Freezing layer 'model.4.cv2.conv.weight'
+Freezing layer 'model.4.cv2.bn.weight'
+Freezing layer 'model.4.cv2.bn.bias'
+Freezing layer 'model.4.m.0.cv1.conv.weight'
+Freezing layer 'model.4.m.0.cv1.bn.weight'
+Freezing layer 'model.4.m.0.cv1.bn.bias'
+Freezing layer 'model.4.m.0.cv2.conv.weight'
+Freezing layer 'model.4.m.0.cv2.bn.weight'
+Freezing layer 'model.4.m.0.cv2.bn.bias'
+Freezing layer 'model.5.conv.weight'
+Freezing layer 'model.5.bn.weight'
+Freezing layer 'model.5.bn.bias'
+Freezing layer 'model.6.cv1.conv.weight'
+Freezing layer 'model.6.cv1.bn.weight'
+Freezing layer 'model.6.cv1.bn.bias'
+Freezing layer 'model.6.cv2.conv.weight'
+Freezing layer 'model.6.cv2.bn.weight'
+Freezing layer 'model.6.cv2.bn.bias'
+Freezing layer 'model.6.m.0.cv1.conv.weight'
+Freezing layer 'model.6.m.0.cv1.bn.weight'
+Freezing layer 'model.6.m.0.cv1.bn.bias'
+Freezing layer 'model.6.m.0.cv2.conv.weight'
+Freezing layer 'model.6.m.0.cv2.bn.weight'
+Freezing layer 'model.6.m.0.cv2.bn.bias'
+Freezing layer 'model.6.m.0.cv3.conv.weight'
+Freezing layer 'model.6.m.0.cv3.bn.weight'
+Freezing layer 'model.6.m.0.cv3.bn.bias'
+Freezing layer 'model.6.m.0.m.0.cv1.conv.weight'
+Freezing layer 'model.6.m.0.m.0.cv1.bn.weight'
+Freezing layer 'model.6.m.0.m.0.cv1.bn.bias'
+Freezing layer 'model.6.m.0.m.0.cv2.conv.weight'
+Freezing layer 'model.6.m.0.m.0.cv2.bn.weight'
+Freezing layer 'model.6.m.0.m.0.cv2.bn.bias'
+Freezing layer 'model.6.m.0.m.1.cv1.conv.weight'
+Freezing layer 'model.6.m.0.m.1.cv1.bn.weight'
+Freezing layer 'model.6.m.0.m.1.cv1.bn.bias'
+Freezing layer 'model.6.m.0.m.1.cv2.conv.weight'
+Freezing layer 'model.6.m.0.m.1.cv2.bn.weight'
+Freezing layer 'model.6.m.0.m.1.cv2.bn.bias'
+Freezing layer 'model.7.conv.weight'
+Freezing layer 'model.7.bn.weight'
+Freezing layer 'model.7.bn.bias'
+Freezing layer 'model.8.cv1.conv.weight'
+Freezing layer 'model.8.cv1.bn.weight'
+Freezing layer 'model.8.cv1.bn.bias'
+Freezing layer 'model.8.cv2.conv.weight'
+Freezing layer 'model.8.cv2.bn.weight'
+Freezing layer 'model.8.cv2.bn.bias'
+Freezing layer 'model.8.m.0.cv1.conv.weight'
+Freezing layer 'model.8.m.0.cv1.bn.weight'
+Freezing layer 'model.8.m.0.cv1.bn.bias'
+Freezing layer 'model.8.m.0.cv2.conv.weight'
+Freezing layer 'model.8.m.0.cv2.bn.weight'
+Freezing layer 'model.8.m.0.cv2.bn.bias'
+Freezing layer 'model.8.m.0.cv3.conv.weight'
+Freezing layer 'model.8.m.0.cv3.bn.weight'
+Freezing layer 'model.8.m.0.cv3.bn.bias'
+Freezing layer 'model.8.m.0.m.0.cv1.conv.weight'
+Freezing layer 'model.8.m.0.m.0.cv1.bn.weight'
+Freezing layer 'model.8.m.0.m.0.cv1.bn.bias'
+Freezing layer 'model.8.m.0.m.0.cv2.conv.weight'
+Freezing layer 'model.8.m.0.m.0.cv2.bn.weight'
+Freezing layer 'model.8.m.0.m.0.cv2.bn.bias'
+Freezing layer 'model.8.m.0.m.1.cv1.conv.weight'
+Freezing layer 'model.8.m.0.m.1.cv1.bn.weight'
+Freezing layer 'model.8.m.0.m.1.cv1.bn.bias'
+Freezing layer 'model.8.m.0.m.1.cv2.conv.weight'
+Freezing layer 'model.8.m.0.m.1.cv2.bn.weight'
+Freezing layer 'model.8.m.0.m.1.cv2.bn.bias'
+Freezing layer 'model.9.cv1.conv.weight'
+Freezing layer 'model.9.cv1.bn.weight'
+Freezing layer 'model.9.cv1.bn.bias'
+Freezing layer 'model.9.cv2.conv.weight'
+Freezing layer 'model.9.cv2.bn.weight'
+Freezing layer 'model.9.cv2.bn.bias'
+Freezing layer 'model.10.cv1.conv.weight'
+Freezing layer 'model.10.cv1.bn.weight'
+Freezing layer 'model.10.cv1.bn.bias'
+Freezing layer 'model.10.cv2.conv.weight'
+Freezing layer 'model.10.cv2.bn.weight'
+Freezing layer 'model.10.cv2.bn.bias'
+Freezing layer 'model.10.m.0.attn.qkv.conv.weight'
+Freezing layer 'model.10.m.0.attn.qkv.bn.weight'
+Freezing layer 'model.10.m.0.attn.qkv.bn.bias'
+Freezing layer 'model.10.m.0.attn.proj.conv.weight'
+Freezing layer 'model.10.m.0.attn.proj.bn.weight'
+Freezing layer 'model.10.m.0.attn.proj.bn.bias'
+Freezing layer 'model.10.m.0.attn.pe.conv.weight'
+Freezing layer 'model.10.m.0.attn.pe.bn.weight'
+Freezing layer 'model.10.m.0.attn.pe.bn.bias'
+Freezing layer 'model.10.m.0.ffn.0.conv.weight'
+Freezing layer 'model.10.m.0.ffn.0.bn.weight'
+Freezing layer 'model.10.m.0.ffn.0.bn.bias'
+Freezing layer 'model.10.m.0.ffn.1.conv.weight'
+Freezing layer 'model.10.m.0.ffn.1.bn.weight'
+Freezing layer 'model.10.m.0.ffn.1.bn.bias'
+Freezing layer 'model.23.dfl.conv.weight'
+[34m[1mtrain: [0mFast image access  (ping: 0.5�0.4 ms, read: 2.3�0.5 MB/s, size: 5.3 KB)
+------------------------------ Captured log call ------------------------------
+INFO     ultralytics:torch_utils.py:368 Ultralytics 8.4.190 \U0001f680 Python-3.10.11 torch-2.5.1+cu121 CPU (AMD Ryzen 5 7535HS with Radeon Graphics)\nINFO     ultralytics:checks.py:1114 \x1b[34m\x1b[1mengine\\trainer: \x1b[0magnostic_nms=False, amp=False, angle=1.0, augment=False, auto_augment=randaugment, batch=2, bgr=0.0, box=7.5, cache=False, cfg=None, channels_last=None, classes=None, close_mosaic=10, cls=0.5, cls_pw=0.0, cls_remap=True, compile=False, conf=None, copy_paste=0.0, copy_paste_mode=flip, cos_lr=False, cutmix=0.0, data=D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_actual_ultralytics_traine1\\syn_ds_yolo11n_yaml\\syn_data.yaml, degrees=0.0, deterministic=True, device=cpu, dfl=1.5, dgrad=0.5, dis=6.0, distill_model=None, dlam=1.0, dlog=1.0, dnn=False, dropout=0.0, dynamic=False, embed=None, epochs=1, erasing=0.4, exist_ok=True, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=11, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=64, iou=0.7, kobj=1.0, line_width=None, lr0=0.05, lrf=0.01, mask_ratio=4, max_det=300, mixup=0.0, mode=train, model=yolo11n.yaml, momentum=0.937, mosaic=1.0, multi_scale=0.0, name=run_11, nbs=64, nms=None, opset=None, optimize=False, optimizer=SGD, overlap_mask=True, patience=100, perspective=0.0, plots=False, pose=12.0, pretrained=True, profile=False, project=D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_actual_ultralytics_traine1\\runs, quantize=None, rect=False, resume=False, retina_masks=False, rle=1.0, save=False, save_conf=False, save_crop=False, save_dir=D:\\DACN_NCKH\\.tools\\v104-fixtures-68b068577d594d1bb0164b9c75cf7bf8\\full\\test_actual_ultralytics_traine1\\runs\\run_11, save_frames=False, save_json=False, save_period=-1, save_txt=False, scale=0.5, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=detect, time=None, tracker=tracktrack.yaml, translate=0.1, val=False, verbose=False, vid_stride=1, visualize=False, warmup_bias_lr=0.1, warmup_epochs=3.0, warmup_momentum=0.8, weight_decay=0.0005, workers=0, workspace=None\nINFO     ultralytics:tasks.py:488 Overriding model.yaml nc=80 with nc=2\nINFO     ultralytics:tasks.py:2106 \n                   from  n    params  module                                       arguments                     \nINFO     ultralytics:tasks.py:2275   0                  -1  1       464  ultralytics.nn.modules.conv.Conv             [3, 16, 3, 2]                 \nINFO     ultralytics:tasks.py:2275   1                  -1  1      4672  ultralytics.nn.modules.conv.Conv             [16, 32, 3, 2]                \nINFO     ultralytics:tasks.py:2275   2                  -1  1      6640  ultralytics.nn.modules.block.C3k2            [32, 64, 1, False, 0.25]      \nINFO     ultralytics:tasks.py:2275   3                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                \nINFO     ultralytics:tasks.py:2275   4                  -1  1     26080  ultralytics.nn.modules.block.C3k2            [64, 128, 1, False, 0.25]     \nINFO     ultralytics:tasks.py:2275   5                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              \nINFO     ultralytics:tasks.py:2275   6                  -1  1     87040  ultralytics.nn.modules.block.C3k2            [128, 128, 1, True]           \nINFO     ultralytics:tasks.py:2275   7                  -1  1    295424  ultralytics.nn.modules.conv.Conv             [128, 256, 3, 2]              \nINFO     ultralytics:tasks.py:2275   8                  -1  1    346112  ultralytics.nn.modules.block.C3k2            [256, 256, 1, True]           \nINFO     ultralytics:tasks.py:2275   9                  -1  1    164608  ultralytics.nn.modules.block.SPPF            [256, 256, 5]                 \nINFO     ultralytics:tasks.py:2275  10                  -1  1    249728  ultralytics.nn.modules.block.C2PSA           [256, 256, 1]                 \nINFO     ultralytics:tasks.py:2275  11                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          \nINFO     ultralytics:tasks.py:2275  12             [-1, 6]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           \nINFO     ultralytics:tasks.py:2275  13                  -1  1    111296  ultralytics.nn.modules.block.C3k2            [384, 128, 1, False]          \nINFO     ultralytics:tasks.py:2275  14                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          \nINFO     ultralytics:tasks.py:2275  15             [-1, 4]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           \nINFO     ultralytics:tasks.py:2275  16                  -1  1     32096  ultralytics.nn.modules.block.C3k2            [256, 64, 1, False]           \nINFO     ultralytics:tasks.py:2275  17                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                \nINFO     ultralytics:tasks.py:2275  18            [-1, 13]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           \nINFO     ultralytics:tasks.py:2275  19                  -1  1     86720  ultralytics.nn.modules.block.C3k2            [192, 128, 1, False]          \nINFO     ultralytics:tasks.py:2275  20                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              \nINFO     ultralytics:tasks.py:2275  21            [-1, 10]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           \nINFO     ultralytics:tasks.py:2275  22                  -1  1    378880  ultralytics.nn.modules.block.C3k2            [384, 256, 1, True]           \nINFO     ultralytics:tasks.py:2275  23        [16, 19, 22]  1    431062  ultralytics.nn.modules.head.Detect           [2, 16, None, [64, 128, 256]] \nINFO     ultralytics:torch_utils.py:585 YOLO11n summary: 181 layers, 2,590,230 parameters, 2,590,214 gradients, 6.5 GFLOPs\nINFO     ultralytics:tasks.py:561 \nINFO     ultralytics:trainer.py:397 Freezing layer 'model.0.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.0.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.0.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.m.0.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.m.0.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.m.0.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.m.0.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.m.0.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.2.m.0.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.3.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.3.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.3.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.m.0.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.m.0.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.m.0.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.m.0.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.m.0.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.4.m.0.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.5.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.5.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.5.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.cv3.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.cv3.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.cv3.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.m.0.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.m.0.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.m.0.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.m.0.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.m.0.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.m.0.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.m.1.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.m.1.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.m.1.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.m.1.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.m.1.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.6.m.0.m.1.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.7.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.7.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.7.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.cv3.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.cv3.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.cv3.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.m.0.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.m.0.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.m.0.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.m.0.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.m.0.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.m.0.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.m.1.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.m.1.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.m.1.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.m.1.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.m.1.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.8.m.0.m.1.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.9.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.9.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.9.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.9.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.9.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.9.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.cv1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.cv1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.cv1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.cv2.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.cv2.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.cv2.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.m.0.attn.qkv.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.m.0.attn.qkv.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.m.0.attn.qkv.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.m.0.attn.proj.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.m.0.attn.proj.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.m.0.attn.proj.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.m.0.attn.pe.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.m.0.attn.pe.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.m.0.attn.pe.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.m.0.ffn.0.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.m.0.ffn.0.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.m.0.ffn.0.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.m.0.ffn.1.conv.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.m.0.ffn.1.bn.weight'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.10.m.0.ffn.1.bn.bias'\nINFO     ultralytics:trainer.py:397 Freezing layer 'model.23.dfl.conv.weight'\nINFO     ultralytics:utils.py:219 \x1b[34m\x1b[1mtrain: \x1b[0mFast image access \u2705 (ping: 0.5\xb10.4 ms, read: 2.3\xb10.5 MB/s, size: 5.3 KB)
+============================== warnings summary ===============================
+src\week7_api.py:72
+  D:\DACN_NCKH\src\week7_api.py:72: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    @validator("latitude", "longitude", pre=True)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_dfire_v9_2_review.py:470: Set GT_DFIRE_BROWSER for D-Fire browser acceptance
+SKIPPED [1] tests\test_dfire_v9_2_review.py:276: Set GT_DFIRE_BROWSER for D-Fire browser acceptance
+SKIPPED [1] tests\test_dfire_v9_2_review.py:427: Set GT_DFIRE_BROWSER for D-Fire browser acceptance
+SKIPPED [1] tests\test_dfire_v9_2_review.py:641: Set GT_DFIRE_BROWSER for D-Fire browser acceptance
+SKIPPED [1] tests\test_dfire_v9_2_review.py:384: Set GT_DFIRE_BROWSER for D-Fire browser acceptance
+SKIPPED [1] tests\test_dfire_v9_2_review.py:713: Set GT_DFIRE_BROWSER for D-Fire browser acceptance
+SKIPPED [1] tests\test_fix4_evidence_gates.py:25: git clone restricted in current environment: Cloning into '<USER_HOME>\AppData\Local\Temp\tmpgpm2arbd\checkout'...
+      0 [main] sh (29036) C:\Program Files\Git\usr\bin\sh.exe: *** fatal error - couldn't create signal pipe, Win32 error 5
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+SKIPPED [1] tests\test_fix4_evidence_gates.py:25: git clone restricted in current environment: Cloning into '<USER_HOME>\AppData\Local\Temp\tmpkp6xm7yl\checkout'...
+      0 [main] sh (49488) C:\Program Files\Git\usr\bin\sh.exe: *** fatal error - couldn't create signal pipe, Win32 error 5
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+SKIPPED [1] tests\test_gt_studio_v61_browser.py:164: Set GT_STUDIO_BROWSER to run browser acceptance
+SKIPPED [1] tests\test_gt_studio_v61_browser.py:28: Set GT_STUDIO_BROWSER to run browser acceptance
+SKIPPED [1] tests\test_gt_studio_v61_browser.py:202: Set GT_STUDIO_BROWSER to run browser acceptance
+SKIPPED [1] tests\test_week6_detector_backends.py:365: could not import 'openvino': No module named 'openvino'
+SKIPPED [1] tests\test_week6_v7_browser.py:16: Set GT_STUDIO_BROWSER to run browser acceptance
+SKIPPED [1] tests\test_week7_integration.py:22: requires explicit four-stream RTSP integration opt-in
+SKIPPED [3] tests\test_week7_performance.py:22: requires explicit camera/model hardware benchmark opt-in
+ERROR tests/test_week6_cohort.py::test_exact_exposure_and_excluded_intervals
+ERROR tests/test_week6_cohort.py::test_unsigned_and_modified_manifest_rejected
+ERROR tests/test_week6_cohort.py::test_time_overlap_with_test_is_rejected - s...
+ERROR tests/test_week6_cohort.py::test_duplicate_source_seconds_rejected - su...
+ERROR tests/test_week6_cohort.py::test_wrong_id_and_duplicate_hash_are_rejected
+ERROR tests/test_week6_cohort.py::test_id_missing_from_registry_is_rejected
+ERROR tests/test_week6_cohort.py::test_signed_approval_bytes_cannot_be_changed
+ERROR tests/test_week6_cohort.py::test_wrong_role_and_reused_signature_are_rejected
+ERROR tests/test_week6_cohort.py::test_signer_policy_hash_and_fixed_roles_are_enforced
+ERROR tests/test_week6_cohort.py::test_missing_binary_and_signature_timeout_are_reported
+ERROR tests/test_week6_cohort.py::test_reviewer_ids_are_compared_without_case_or_padding
+ERROR tests/test_week6_cohort.py::test_source_evidence_rejects_missing_changed_or_traversal_paths[reference0-Missing source]
+ERROR tests/test_week6_cohort.py::test_source_evidence_rejects_missing_changed_or_traversal_paths[reference1-File SHA-256 mismatch]
+ERROR tests/test_week6_cohort.py::test_source_evidence_rejects_missing_changed_or_traversal_paths[reference2-Path traversal]
+ERROR tests/test_week6_cohort.py::test_pts_source_and_duration_must_bind[source_sha256]
+ERROR tests/test_week6_cohort.py::test_pts_source_and_duration_must_bind[duration_ms]
+ERROR tests/test_week6_cohort.py::test_intervals_must_cover_exactly_the_clip_duration[excluded0]
+ERROR tests/test_week6_cohort.py::test_intervals_must_cover_exactly_the_clip_duration[excluded1]
+ERROR tests/test_week6_cohort.py::test_duplicate_sha_is_rejected_even_for_clips_outside_the_cohort
+ERROR tests/test_week6_cohort.py::test_top_level_manifest_and_symlink_must_stay_inside_root
+ERROR tests/test_week6_review_staging.py::test_valid_pair_remains_quarantined
+ERROR tests/test_week6_review_staging.py::test_pair_fails_closed[tamper-signature]
+ERROR tests/test_week6_review_staging.py::test_pair_fails_closed[identity-distinct]
+ERROR tests/test_week6_review_staging.py::test_pair_fails_closed[revision-authoritative head]
+ERROR tests/test_week6_review_staging.py::test_pair_fails_closed[source-source identity]
+ERROR tests/test_week6_review_staging.py::test_pair_fails_closed[attestation-incomplete]
+ERROR tests/test_week6_review_staging.py::test_pair_fails_closed[scope-validation scope]
+ERROR tests/test_week6_review_staging.py::test_pair_fails_closed[revocation-revoked]
+ERROR tests/test_week6_review_staging.py::test_pair_fails_closed[trust_pin-trusted pin]
+ERROR tests/test_week6_review_staging.py::test_signed_semantic_disagreement_requires_human_adjudication
+FAILED tests/test_week6_training_matrix_and_freeze.py::test_actual_ultralytics_trainer_freeze_and_bn_invariance[yolov8n.yaml-10]
+FAILED tests/test_week6_training_matrix_and_freeze.py::test_actual_ultralytics_trainer_freeze_and_bn_invariance[yolo11n.yaml-11]
+2 failed, 1280 passed, 17 skipped, 1 warning, 30 errors, 81 subtests passed in 582.04s (0:09:42)
