@@ -1,0 +1,1029 @@
+{
+  "source_sha": "231d26a8a5398d8ab1bb163d8fd4bf8e8bb14230",
+  "engine": "29.10.1 linux/amd64",
+  "compose": "5.8.1",
+  "engine_cpus_and_ram_bytes": "12 8211148800",
+  "compose_started": true,
+  "dashboard_and_api": {
+    "rendered": true,
+    "health": "ok",
+    "backend": "onnx-cpu",
+    "device": "CPU (ONNX Runtime CPUExecutionProvider)",
+    "loaded": true,
+    "names": {
+      "0": "SMOKE",
+      "1": "FIRE"
+    }
+  },
+  "container_health": "healthy",
+  "model_read_only": true,
+  "pip_check": "No broken requirements found.",
+  "runtime_dependencies": {
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "cuda": null,
+    "onnxruntime": "1.23.2",
+    "nvidia_packages": [
+      "nvidia-ml-py"
+    ]
+  },
+  "unauthorized_camera_api_http": 401,
+  "mounted_model_sha256": "4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18",
+  "explicit_connect_required": true,
+  "rtsp_single": {
+    "cam_id": "CAM-01",
+    "status": "CONNECTED",
+    "lifecycle_state": "RUNNING",
+    "captured_frames": 28,
+    "processed_frames": 12,
+    "capture_fps": 12.0,
+    "inference_fps": 4.93,
+    "infer_ms": 25.4,
+    "end_to_end_latency_ms": 102.92,
+    "dropped_frames": 16,
+    "queue_depth": 1,
+    "inference_imgsz": 416
+  },
+  "docker_stats_single_camera": [
+    "fw71-display-8d7da091d4-firewatch-api-1 366.41% 434MiB / 7.647GiB",
+    "fw71-display-8d7da091d4-mediamtx-1 1.48% 23.47MiB / 7.647GiB"
+  ],
+  "rtsp_last_snapshot": [
+    {
+      "cam_id": "CAM-01",
+      "status": "CONNECTED",
+      "lifecycle_state": "RUNNING",
+      "captured_frames": 218,
+      "processed_frames": 84,
+      "capture_fps": 12.0,
+      "inference_fps": 4.39,
+      "infer_ms": 22.7,
+      "end_to_end_latency_ms": 42.29,
+      "dropped_frames": 133,
+      "queue_depth": 1,
+      "inference_imgsz": 416,
+      "error_detail": ""
+    },
+    {
+      "cam_id": "CAM-02",
+      "status": "CONNECTED",
+      "lifecycle_state": "RUNNING",
+      "captured_frames": 107,
+      "processed_frames": 38,
+      "capture_fps": 12.0,
+      "inference_fps": 4.25,
+      "infer_ms": 26.8,
+      "end_to_end_latency_ms": 59.38,
+      "dropped_frames": 67,
+      "queue_depth": 1,
+      "inference_imgsz": 416,
+      "error_detail": ""
+    },
+    {
+      "cam_id": "CAM-03",
+      "status": "CONNECTED",
+      "lifecycle_state": "RUNNING",
+      "captured_frames": 69,
+      "processed_frames": 22,
+      "capture_fps": 12.0,
+      "inference_fps": 3.76,
+      "infer_ms": 20.6,
+      "end_to_end_latency_ms": 33.52,
+      "dropped_frames": 46,
+      "queue_depth": 0,
+      "inference_imgsz": 416,
+      "error_detail": ""
+    },
+    {
+      "cam_id": "CAM-04",
+      "status": "CONNECTED",
+      "lifecycle_state": "RUNNING",
+      "captured_frames": 30,
+      "processed_frames": 9,
+      "capture_fps": 12.0,
+      "inference_fps": 4.19,
+      "infer_ms": 24.5,
+      "end_to_end_latency_ms": 68.12,
+      "dropped_frames": 20,
+      "queue_depth": 1,
+      "inference_imgsz": 416,
+      "error_detail": ""
+    }
+  ],
+  "rtsp": {
+    "source": "4 local MediaMTX paths, generated testsrc2 at 12 FPS",
+    "streams": [
+      {
+        "cam_id": "CAM-01",
+        "status": "CONNECTED",
+        "lifecycle_state": "RUNNING",
+        "captured_frames": 218,
+        "processed_frames": 84,
+        "capture_fps": 12.0,
+        "inference_fps": 4.39,
+        "infer_ms": 22.7,
+        "end_to_end_latency_ms": 42.29,
+        "dropped_frames": 133,
+        "queue_depth": 1,
+        "inference_imgsz": 416
+      },
+      {
+        "cam_id": "CAM-02",
+        "status": "CONNECTED",
+        "lifecycle_state": "RUNNING",
+        "captured_frames": 107,
+        "processed_frames": 38,
+        "capture_fps": 12.0,
+        "inference_fps": 4.25,
+        "infer_ms": 26.8,
+        "end_to_end_latency_ms": 59.38,
+        "dropped_frames": 67,
+        "queue_depth": 1,
+        "inference_imgsz": 416
+      },
+      {
+        "cam_id": "CAM-03",
+        "status": "CONNECTED",
+        "lifecycle_state": "RUNNING",
+        "captured_frames": 68,
+        "processed_frames": 22,
+        "capture_fps": 12.0,
+        "inference_fps": 3.76,
+        "infer_ms": 20.6,
+        "end_to_end_latency_ms": 33.52,
+        "dropped_frames": 46,
+        "queue_depth": 0,
+        "inference_imgsz": 416
+      },
+      {
+        "cam_id": "CAM-04",
+        "status": "CONNECTED",
+        "lifecycle_state": "RUNNING",
+        "captured_frames": 30,
+        "processed_frames": 9,
+        "capture_fps": 12.0,
+        "inference_fps": 4.19,
+        "infer_ms": 24.5,
+        "end_to_end_latency_ms": 68.12,
+        "dropped_frames": 20,
+        "queue_depth": 1,
+        "inference_imgsz": 416
+      }
+    ]
+  },
+  "pre_browser": [
+    {
+      "cam_id": "CAM-01",
+      "display_frame_id": 189,
+      "display_fps": 0.0,
+      "is_displayed": false,
+      "processed_frames": 84
+    },
+    {
+      "cam_id": "CAM-02",
+      "display_frame_id": 78,
+      "display_fps": 0.0,
+      "is_displayed": false,
+      "processed_frames": 38
+    },
+    {
+      "cam_id": "CAM-03",
+      "display_frame_id": 39,
+      "display_fps": 0.0,
+      "is_displayed": false,
+      "processed_frames": 22
+    },
+    {
+      "cam_id": "CAM-04",
+      "display_frame_id": null,
+      "display_fps": 0.0,
+      "is_displayed": false,
+      "processed_frames": 9
+    }
+  ],
+  "browser_samples": {
+    "times": {
+      "CAM-01": [
+        46.10000000009313
+      ],
+      "CAM-02": [
+        46.10000000009313
+      ],
+      "CAM-03": [
+        46.10000000009313
+      ]
+    },
+    "durations": [
+      30.600000000093132
+    ],
+    "server": [
+      40.026123046875
+    ],
+    "trace": [
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          219
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          108
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          69
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          30
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          219
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          109
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          70
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          31
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          220
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          109
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          70
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          31
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          220
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          109
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          71
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          32
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          221
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          110
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          71
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          32
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          221
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          110
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          71
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          32
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          221
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          111
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          72
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          33
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          222
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          111
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          72
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          33
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          222
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          111
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          73
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          34
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          223
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          112
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          73
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          34
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          223
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          112
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          73
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          34
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          223
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          113
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          74
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          35
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          224
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          113
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          74
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          35
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          224
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          114
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          75
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          36
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          225
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          114
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          75
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          36
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          225
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          114
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          75
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          36
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          225
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          115
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          76
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          37
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          226
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          115
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          76
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          37
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          226
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          116
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          77
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          38
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          227
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          116
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          77
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          38
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          227
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          116
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          77
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          38
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          227
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          117
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          78
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          39
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          228
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          117
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          78
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          39
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          228
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          118
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          79
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          40
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          229
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          118
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          79
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          40
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          229
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          118
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          79
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          40
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          229
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          119
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          80
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          41
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          230
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          119
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          80
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          41
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          230
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          120
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          81
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          42
+        ]
+      ],
+      [
+        [
+          "CAM-01",
+          189,
+          18848,
+          231
+        ],
+        [
+          "CAM-02",
+          78,
+          18664,
+          120
+        ],
+        [
+          "CAM-03",
+          39,
+          17836,
+          81
+        ],
+        [
+          "CAM-04",
+          null,
+          15020,
+          42
+        ]
+      ]
+    ],
+    "errors": []
+  },
+  "cleanup": {
+    "containers": 0,
+    "volumes": 0,
+    "networks": 0
+  },
+  "display_summary": {
+    "receive_to_second_animation_frame_ms": {
+      "n": 1,
+      "median": 30.600000000093132,
+      "p95": 30.600000000093132,
+      "max": 30.600000000093132
+    },
+    "server_timestamp_to_browser_ms": {
+      "n": 1,
+      "median": 40.026123046875,
+      "p95": 40.026123046875,
+      "max": 40.026123046875
+    },
+    "window_s": 12,
+    "unique_fps": {}
+  },
+  "staging_id": "v71display2",
+  "exit": 1
+}

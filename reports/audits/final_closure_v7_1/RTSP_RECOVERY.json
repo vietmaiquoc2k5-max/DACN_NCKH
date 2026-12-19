@@ -1,0 +1,84 @@
+{
+  "run": "v71rt1",
+  "source": "231d26a8a5398d8ab1bb163d8fd4bf8e8bb14230",
+  "sha256": {
+    "mediamtx.exe": "18ea5e8ddbe561c99262679acd03faab4a284713bda6e8a21319fc1b57f9765e",
+    "firewatch-best-416.onnx": "4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18",
+    "ffmpeg.exe": "3256173f3f8bffd7df12227c68adf68025edb1832273a9530688a7bb1ed8edec"
+  },
+  "faults": [
+    {
+      "fault": "publisher_exit",
+      "detected_s": 0.17200000000002547,
+      "restart_to_six_frames_s": 5.219000000000051,
+      "peers_during_loss": [
+        8,
+        8,
+        9
+      ],
+      "before": [
+        50,
+        31,
+        12,
+        19
+      ],
+      "after": [
+        56,
+        64,
+        44,
+        51
+      ],
+      "distinct_tracker_and_verifier": true
+    },
+    {
+      "fault": "publisher_stall",
+      "detected_s": 10.047000000000025,
+      "restart_to_six_frames_s": 6.733999999999924,
+      "peers_during_loss": [
+        3,
+        4,
+        4
+      ],
+      "before": [
+        56,
+        64,
+        44,
+        51
+      ],
+      "after": [
+        64,
+        142,
+        123,
+        130
+      ],
+      "distinct_tracker_and_verifier": true
+    },
+    {
+      "fault": "broker_exit",
+      "detected_s": 0.17200000000002547,
+      "restart_to_six_frames_s": 5.875,
+      "peers_during_loss": [
+        8,
+        8,
+        8
+      ],
+      "before": [
+        64,
+        142,
+        123,
+        130
+      ],
+      "after": [
+        70,
+        181,
+        162,
+        169
+      ],
+      "distinct_tracker_and_verifier": true
+    }
+  ],
+  "live_threads": [],
+  "sqlite": "ok",
+  "children_stopped": true,
+  "read_timeout_log": "OpenCV FFmpeg interrupt callback, Stream timeout triggered after 5094.778000 ms"
+}

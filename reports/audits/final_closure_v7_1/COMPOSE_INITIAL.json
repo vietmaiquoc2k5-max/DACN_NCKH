@@ -1,0 +1,290 @@
+{
+  "source_sha": "231d26a8a5398d8ab1bb163d8fd4bf8e8bb14230",
+  "engine": "29.10.1 linux/amd64",
+  "compose": "5.8.1",
+  "engine_cpus_and_ram_bytes": "12 8211148800",
+  "compose_started": true,
+  "dashboard_and_api": {
+    "rendered": true,
+    "health": "ok",
+    "backend": "onnx-cpu",
+    "device": "CPU (ONNX Runtime CPUExecutionProvider)",
+    "loaded": true,
+    "names": {
+      "0": "SMOKE",
+      "1": "FIRE"
+    }
+  },
+  "container_health": "healthy",
+  "model_read_only": true,
+  "pip_check": "No broken requirements found.",
+  "runtime_dependencies": {
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "cuda": null,
+    "onnxruntime": "1.23.2",
+    "nvidia_packages": [
+      "nvidia-ml-py"
+    ]
+  },
+  "unauthorized_camera_api_http": 401,
+  "mounted_model_sha256": "4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18",
+  "explicit_connect_required": true,
+  "rtsp_single": {
+    "cam_id": "CAM-10",
+    "status": "CONNECTED",
+    "lifecycle_state": "RUNNING",
+    "captured_frames": 28,
+    "processed_frames": 12,
+    "capture_fps": 12.0,
+    "inference_fps": 5.04,
+    "infer_ms": 17.8,
+    "end_to_end_latency_ms": 88.68,
+    "dropped_frames": 16,
+    "queue_depth": 1,
+    "inference_imgsz": 416
+  },
+  "docker_stats_single_camera": [
+    "fw71-231d26a8-firewatch-api-1 290.73% 503.9MiB / 7.647GiB",
+    "fw71-231d26a8-mediamtx-1 1.68% 23.34MiB / 7.647GiB"
+  ],
+  "rtsp_last_snapshot": [
+    {
+      "cam_id": "CAM-10",
+      "status": "CONNECTED",
+      "lifecycle_state": "RUNNING",
+      "captured_frames": 204,
+      "processed_frames": 80,
+      "capture_fps": 12.0,
+      "inference_fps": 4.62,
+      "infer_ms": 60.7,
+      "end_to_end_latency_ms": 109.26,
+      "dropped_frames": 123,
+      "queue_depth": 1,
+      "inference_imgsz": 416,
+      "error_detail": ""
+    },
+    {
+      "cam_id": "CAM-11",
+      "status": "CONNECTED",
+      "lifecycle_state": "RUNNING",
+      "captured_frames": 107,
+      "processed_frames": 41,
+      "capture_fps": 12.0,
+      "inference_fps": 4.51,
+      "infer_ms": 34.0,
+      "end_to_end_latency_ms": 57.48,
+      "dropped_frames": 66,
+      "queue_depth": 0,
+      "inference_imgsz": 416,
+      "error_detail": ""
+    },
+    {
+      "cam_id": "CAM-12",
+      "status": "CONNECTED",
+      "lifecycle_state": "RUNNING",
+      "captured_frames": 68,
+      "processed_frames": 25,
+      "capture_fps": 12.0,
+      "inference_fps": 4.34,
+      "infer_ms": 32.7,
+      "end_to_end_latency_ms": 60.17,
+      "dropped_frames": 42,
+      "queue_depth": 1,
+      "inference_imgsz": 416,
+      "error_detail": ""
+    },
+    {
+      "cam_id": "CAM-13",
+      "status": "CONNECTED",
+      "lifecycle_state": "RUNNING",
+      "captured_frames": 28,
+      "processed_frames": 9,
+      "capture_fps": 12.0,
+      "inference_fps": 3.55,
+      "infer_ms": 33.1,
+      "end_to_end_latency_ms": 34.6,
+      "dropped_frames": 19,
+      "queue_depth": 0,
+      "inference_imgsz": 416,
+      "error_detail": ""
+    }
+  ],
+  "rtsp": {
+    "source": "4 local MediaMTX paths, generated testsrc2 at 12 FPS",
+    "streams": [
+      {
+        "cam_id": "CAM-10",
+        "status": "CONNECTED",
+        "lifecycle_state": "RUNNING",
+        "captured_frames": 204,
+        "processed_frames": 80,
+        "capture_fps": 12.0,
+        "inference_fps": 4.62,
+        "infer_ms": 60.7,
+        "end_to_end_latency_ms": 109.26,
+        "dropped_frames": 123,
+        "queue_depth": 1,
+        "inference_imgsz": 416
+      },
+      {
+        "cam_id": "CAM-11",
+        "status": "CONNECTED",
+        "lifecycle_state": "RUNNING",
+        "captured_frames": 107,
+        "processed_frames": 40,
+        "capture_fps": 12.0,
+        "inference_fps": 4.48,
+        "infer_ms": 77.2,
+        "end_to_end_latency_ms": 142.13,
+        "dropped_frames": 65,
+        "queue_depth": 1,
+        "inference_imgsz": 416
+      },
+      {
+        "cam_id": "CAM-12",
+        "status": "CONNECTED",
+        "lifecycle_state": "RUNNING",
+        "captured_frames": 68,
+        "processed_frames": 25,
+        "capture_fps": 12.0,
+        "inference_fps": 4.34,
+        "infer_ms": 32.7,
+        "end_to_end_latency_ms": 60.17,
+        "dropped_frames": 42,
+        "queue_depth": 1,
+        "inference_imgsz": 416
+      },
+      {
+        "cam_id": "CAM-13",
+        "status": "CONNECTED",
+        "lifecycle_state": "RUNNING",
+        "captured_frames": 28,
+        "processed_frames": 9,
+        "capture_fps": 12.0,
+        "inference_fps": 3.55,
+        "infer_ms": 33.1,
+        "end_to_end_latency_ms": 34.6,
+        "dropped_frames": 19,
+        "queue_depth": 0,
+        "inference_imgsz": 416
+      }
+    ]
+  },
+  "browser_samples": {
+    "times": {
+      "CAM-01": [
+        79.90000000037253
+      ],
+      "CAM-02": [
+        79.90000000037253
+      ],
+      "CAM-03": [
+        80
+      ],
+      "CAM-04": [
+        80
+      ],
+      "CAM-05": [
+        80
+      ],
+      "CAM-06": [
+        80
+      ],
+      "CAM-07": [
+        80
+      ],
+      "CAM-08": [
+        80
+      ],
+      "CAM-09": [
+        80
+      ],
+      "CAM-10": [
+        80
+      ],
+      "CAM-11": [
+        80
+      ],
+      "CAM-12": [
+        80
+      ],
+      "CAM-13": [
+        80
+      ]
+    },
+    "durations": [
+      57.89999999990687
+    ],
+    "server": [
+      72.363037109375
+    ]
+  },
+  "docker_stats_samples": [
+    [
+      "fw71-231d26a8-firewatch-api-1 848.62% 561.1MiB / 7.647GiB",
+      "fw71-231d26a8-mediamtx-1 2.28% 26MiB / 7.647GiB"
+    ],
+    [
+      "fw71-231d26a8-firewatch-api-1 1051.00% 560.9MiB / 7.647GiB",
+      "fw71-231d26a8-mediamtx-1 3.84% 25.74MiB / 7.647GiB"
+    ],
+    [
+      "fw71-231d26a8-firewatch-api-1 1074.36% 561.1MiB / 7.647GiB",
+      "fw71-231d26a8-mediamtx-1 3.30% 25.97MiB / 7.647GiB"
+    ]
+  ],
+  "image": {
+    "id": "sha256:b27dc0965916b940dd17d667cbd5393d4c8bb00f25ecf2b15facb8cd8bcd69f8",
+    "bytes": 3708872130
+  },
+  "event_api_count": 0,
+  "disconnect_reconnect": {
+    "cam_id": "CAM-10",
+    "status": "CONNECTED",
+    "lifecycle_state": "RUNNING",
+    "captured_frames": 56,
+    "processed_frames": 9,
+    "capture_fps": 12.0,
+    "inference_fps": 1.89,
+    "infer_ms": 90.5,
+    "end_to_end_latency_ms": 97.83,
+    "dropped_frames": 45,
+    "queue_depth": 1,
+    "inference_imgsz": 416
+  },
+  "worker_disconnect_count": 4,
+  "container_restart": {
+    "same_container": true,
+    "cameras_restored": 4
+  },
+  "sqlite_persistence": {
+    "new_container": true,
+    "camera_ids_restored": 4,
+    "restored_stopped": true,
+    "quick_check": "ok"
+  },
+  "cleanup": {
+    "containers": 0,
+    "volumes": 0,
+    "networks": 0
+  },
+  "display_summary": {
+    "receive_to_second_animation_frame_ms": {
+      "n": 1,
+      "median": 57.89999999990687,
+      "p95": 57.89999999990687,
+      "max": 57.89999999990687
+    },
+    "server_timestamp_to_browser_ms": {
+      "n": 1,
+      "median": 72.363037109375,
+      "p95": 72.363037109375,
+      "max": 72.363037109375
+    },
+    "window_s": 12,
+    "unique_fps": {}
+  },
+  "staging_id": "v71compose",
+  "exit": 0
+}
