@@ -1,0 +1,86 @@
+﻿local_main: 2f768050edb8e5bbd062ff20747df1df2673de51
+origin_main: cdb403f8a04036c33702c6ac0b8f73de0d707e0b
+week6_head: 81e79760f15972d6b1129121cfd2b03bdfcd523f
+merge_base_local_main: 2f768050edb8e5bbd062ff20747df1df2673de51
+merge_base_origin_main: 3f9ee7d8858c18059e56915224c8f3715382bdb3
+ahead_behind_local_main (main vs week6): 0	208
+ahead_behind_origin_main (origin/main vs week6): 21	119
+
+=== git diff --stat origin/main...HEAD (src/ scripts/ ground_truth_studio/ web_app.py) ===
+ ground_truth_studio/annotation_service.py          |    7 +
+ ground_truth_studio/app.py                         |  440 ++++++-
+ ground_truth_studio/background_jobs.py             |    6 +
+ ground_truth_studio/bbox_canvas/index.html         |  125 +-
+ ground_truth_studio/dfire_gallery.py               |  111 ++
+ ground_truth_studio/dfire_geometry.py              |   87 ++
+ ground_truth_studio/dfire_page.py                  |  410 +++++++
+ ground_truth_studio/dfire_review.py                |  312 +++++
+ ground_truth_studio/dfire_rounding.py              |  275 +++++
+ ground_truth_studio/export_service.py              |   10 +
+ ground_truth_studio/independent_review.py          |    6 +-
+ ground_truth_studio/m0_catalog.py                  |   96 ++
+ ground_truth_studio/m0_page.py                     |  161 +++
+ ground_truth_studio/m0_reviews.py                  |  121 ++
+ ground_truth_studio/negative_exposure.py           |  100 ++
+ ground_truth_studio/player/index.html              |  113 +-
+ ground_truth_studio/remediation_workflows.py       |  115 ++
+ ground_truth_studio/review_repository.py           |   28 +
+ ground_truth_studio/single_reviewer.py             |    3 +
+ ground_truth_studio/v6_review_staging.py           |  163 +++
+ ground_truth_studio/video_service.py               |   29 +-
+ scripts/ablation_validation_recall.py              |   45 +-
+ scripts/audit_negative_video_inventory.py          |   14 +-
+ .../audit_negative_video_technical_integrity.py    | 1069 ++++++++++++++--
+ scripts/audit_week6_negative_videos.py             |   42 +-
+ scripts/benchmark_week6_runtime.py                 |   24 +-
+ scripts/build_week6_failure_catalog.py             |  235 ++++
+ scripts/evaluate_negative_dataset_unified.py       |   54 +-
+ scripts/export_and_benchmark_models.py             |  102 +-
+ scripts/export_locked_test_evaluation.py           |  199 +--
+ .../prepare_week6_validation_negative_review.py    |   72 +-
+ scripts/reconcile_scientific_operating_point.py    |  370 +-----
+ scripts/register_negative_videos.py                |  121 +-
+ scripts/run_phase3_to_phase8.py                    |  442 +------
+ scripts/run_week4_complete_validation.py           |  670 +---------
+ scripts/run_week5_domain_adaptation.py             |    5 +
+ scripts/run_week5_fresh_baseline.py                |    4 +
+ scripts/run_week6_ablation.py                      |   29 +-
+ scripts/sync_week4_metrics.py                      |  213 +---
+ scripts/train_benchmarks.py                        |   41 +-
+ scripts/update_negative_manifest_full_sha256.py    |  201 +--
+ scripts/validate_week6_gate.py                     | 1279 +++++++++++++++++---
+ scripts/validate_week6_validation_reviews.py       |   33 +-
+ scripts/verify_and_snapshot_gt.py                  |   73 +-
+ scripts/verify_week7_rtsp_metrics.py               |   35 +-
+ scripts/week6/analyze_dfire_v9_2.py                |  135 +++
+ scripts/week6/audit_v8_dataset_integrity.py        |  175 +++
+ scripts/week6/benchmark_exported_runtime.py        |  199 +++
+ scripts/week6/build_human_review_package.py        |  596 +++++++++
+ scripts/week6/collect_closure_evidence.py          |  256 ++++
+ scripts/week6/collect_local_closure_evidence.py    |  242 ++++
+ scripts/week6/compare_review_forms.py              |   98 ++
+ scripts/week6/controlled_remediation_v9.py         |  316 +++++
+ scripts/week6/eval_mt2_standardized.py             |  377 ++++++
+ scripts/week6/inspect_m0_candidate.py              |   76 ++
+ scripts/week6/intake_negative_candidate_v9.py      |   97 ++
+ scripts/week6/prepare_controlled_remediation_v9.py |  119 ++
+ scripts/week6/prepare_negative_exposure_review.py  |  152 +++
+ scripts/week6/prepare_remediation_v9_1.py          |  193 +++
+ scripts/week6/prepare_v7_scientific_candidate.py   |  216 ++++
+ scripts/week6/run_export_parity_and_bench.py       | 1250 +++++++++++++++++++
+ scripts/week6/stage_signed_review_pair.py          |   47 +
+ scripts/week6/synthetic_event_ablation.py          |   43 +
+ scripts/week6/validate_failure_catalog.py          |  392 ++++++
+ scripts/week6/verify_m0_cuda.py                    |  165 +++
+ scripts/week6/verify_replay_loader_v9_1.py         |   94 ++
+ src/camera_manager.py                              |   10 +-
+ src/config.py                                      |    6 +-
+ src/detector.py                                    |   43 +-
+ src/domain_adaptation/train_da.py                  |   16 +
+ src/event_eval.py                                  |   15 +-
+ src/negative_video_ingestion.py                    |   60 +-
+ src/training_guard.py                              |   45 +
+ src/video_audit_v2.py                              |  138 ++-
+ src/week6_ablation_io.py                           |  122 ++
+ src/week6_event_metrics.py                         |   51 +-
+ 76 files changed, 10905 insertions(+), 2929 deletions(-)

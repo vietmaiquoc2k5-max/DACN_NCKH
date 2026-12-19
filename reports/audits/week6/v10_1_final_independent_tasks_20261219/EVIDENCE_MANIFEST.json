@@ -1,0 +1,100 @@
+{
+  "generated_utc": "2026-12-19T06:42:20.832549+00:00",
+  "branch": "week6/technical-closure-20261208",
+  "baseline_head_sha": "81e79760f15972d6b1129121cfd2b03bdfcd523f",
+  "scientific_gate": "BLOCKED",
+  "phase_3_eligible": false,
+  "file_count": 18,
+  "files": [
+    {
+      "path": "AVI_CANONICAL_APPROVAL_PACKAGE.md",
+      "size_bytes": 3289,
+      "sha256": "e40168d223dfccff9c3281531e1035ad4e8ddabfab87ade0575760be098800d4"
+    },
+    {
+      "path": "FULL_REGRESSION_V10_1_REPORT.md",
+      "size_bytes": 2259,
+      "sha256": "509a4c194a8e61d6028411f012036d13cb0f322f228d6272c49cb211adf158b8"
+    },
+    {
+      "path": "M0_60_REVIEW_PACKAGE.md",
+      "size_bytes": 2606,
+      "sha256": "ae426f80d41b4a6c9fa7743c916f4c6daec3539719604e748123cb9b86665b63"
+    },
+    {
+      "path": "M0_PTS_LEDGER_V1_PROPOSAL.json",
+      "size_bytes": 38529,
+      "sha256": "8d898b9fcf313b769bce53427b8583193c54f3897b3ef544a24a9667ee31ad41"
+    },
+    {
+      "path": "POS_08_AMENDMENT_BRIEF.md",
+      "size_bytes": 1304,
+      "sha256": "8684cd93a10f0d4d3f6266f9ca92be3af636f8d113eae47e87a56140d1bf35db"
+    },
+    {
+      "path": "POST_GEOMETRY149_PIPELINE_CONFIG.json",
+      "size_bytes": 1591,
+      "sha256": "4683d1f1450a2a1059886b80c9995a62a047534dd0b8a46e128d5e8b9ebea13b"
+    },
+    {
+      "path": "POST_GEOMETRY149_READINESS.md",
+      "size_bytes": 1278,
+      "sha256": "cdcabd25732e2c0cc9d5d427572b04e65256b370570dc402c1489bbf01823281"
+    },
+    {
+      "path": "raw/MAIN_VS_WEEK6_DIFF_STAT.txt",
+      "size_bytes": 5453,
+      "sha256": "7e0f958774d1e7cac9eb92d36ebe7f260a10045b3c8ad01e27ea1d7920a46957"
+    },
+    {
+      "path": "raw/SIX_TESTS_HOST.exit",
+      "size_bytes": 3,
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+    },
+    {
+      "path": "raw/SIX_TESTS_HOST.log",
+      "size_bytes": 15184,
+      "sha256": "3606d84bd2a34c7476b609fb82ca5d228e31667af9f09f101525aef8cb04051e"
+    },
+    {
+      "path": "raw/SIX_TESTS_SANDBOX.exit",
+      "size_bytes": 3,
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+    },
+    {
+      "path": "raw/SIX_TESTS_SANDBOX.log",
+      "size_bytes": 16172,
+      "sha256": "cf1528d61e6c79b6bacd083d02d4fb937ad2a00be3e6396c471b8c7bbf163673"
+    },
+    {
+      "path": "raw/TASK5_PIPELINE_GUARD_TESTS.exit",
+      "size_bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "raw/TASK5_PIPELINE_GUARD_TESTS.log",
+      "size_bytes": 1724,
+      "sha256": "07f05a6b534b954083c2af6a14a15b96c517c351d885fc1e5f5413cb54fcb822"
+    },
+    {
+      "path": "raw/TEST27_DATALOADER_CHECK.json",
+      "size_bytes": 12429,
+      "sha256": "f73414425b79bd6df41f492a9a6c94052d64ef7686393e411a13e259126762eb"
+    },
+    {
+      "path": "TEST27_PA1_APPROVAL_SHEET.md",
+      "size_bytes": 1829,
+      "sha256": "44e373ce21c8f51d66d5532f34dfd9c0a47d8e6eef010b73fa2215fc9b346b83"
+    },
+    {
+      "path": "WEEK6_V10_1_EXECUTION_REPORT.md",
+      "size_bytes": 6251,
+      "sha256": "0f743dcca28fb01e78804217bccabd423ca49643b21e648f800471565839144e"
+    },
+    {
+      "path": "WEEK7_INTEGRATION_HANDOFF.md",
+      "size_bytes": 7845,
+      "sha256": "2d43234956e6cf647687c146ea48fc770e8805da14e8ba160a333569323013ca"
+    }
+  ]
+}

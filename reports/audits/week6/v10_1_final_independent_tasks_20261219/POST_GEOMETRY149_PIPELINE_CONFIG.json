@@ -1,0 +1,46 @@
+{
+  "schema_version": "post_geometry149_pipeline_v1",
+  "status": "READY_AWAITING_GEOMETRY149_AND_TRAINING_PERMIT",
+  "materialization_executed": false,
+  "training_executed": false,
+  "prerequisites": [
+    "Complete human review of 149 MANUAL_GEOMETRY images in Annotation Studio",
+    "Project owner signs TEST27_PA1_APPROVAL_SHEET.md",
+    "Issue explicit training permit (required by src/training_guard.py::require_training_permit)"
+  ],
+  "dataset_target": {
+    "name": "dfire_clean_v1",
+    "source_manifest": "reports/audits/week6/direct_remediation_v9_1_20261218T125000Z/STRICT_CANDIDATE_MANIFEST.csv",
+    "test_policy": "PA1_IMMUTABLE_2153_ORIGINAL_TEST",
+    "replay_ratio_target": 0.20,
+    "verified_replay_candidate": {
+      "dfire_train_samples": 463,
+      "vn_train_samples": 1849,
+      "observed_ratio": 0.20025951557093424
+    }
+  },
+  "training_matrix": {
+    "imgsz": 640,
+    "seeds": [42, 123, 456],
+    "mt2_models": ["yolov8n", "yolov8s", "yolo11n", "yolo11s", "rtdetr-l", "mobilenetv3_b2"],
+    "mt4_strategies": [
+      {"key": "full", "freeze": null, "data_yaml": "data_vn.yaml"},
+      {"key": "freeze", "freeze": 10, "data_yaml": "data_vn.yaml"},
+      {"key": "replay", "freeze": 10, "data_yaml": "vn_replay_20.yaml"}
+    ]
+  },
+  "required_evaluation_receipt_fields": [
+    "run_id",
+    "git_commit_sha",
+    "dataset_manifest_sha256",
+    "training_permit_sha256",
+    "seed",
+    "checkpoint_sha256",
+    "dfire_test_map50",
+    "vn_test_map50",
+    "per_class_ap50_smoke_fire",
+    "delta_vn_map50",
+    "delta_dfire_map50",
+    "mt4_compliant"
+  ]
+}
