@@ -1,0 +1,213 @@
+# PROPOSAL PATCH ONLY — DO NOT APPLY DIRECTLY TO main WITHOUT PROJECT OWNER APPROVAL
+# Target base: origin/main (cdb403f8a04036c33702c6ac0b8f73de0d707e0b)
+# Purpose: Selective integration design for OpenVINO Shared Batch and TensorRT Native
+#          into FireWatch SharedFireSmokeDetector / GpuMicroBatchScheduler.
+# Guarantees:
+#   - Explicit backend interface & 1-to-1 batch packet mapping
+#   - Per-camera isolation & safe tensor lifetime (immutable copy before unlock)
+#   - Clean worker lifecycle shutdown
+#   - Strict NO SILENT FALLBACK (fail-closed on missing runtime or engine mismatch)
+#   - TensorRT engine GPU + compute capability + TensorRT version + SHA-256 binding
+
+--- a/src/detector_backends_proposal.py
++++ b/src/detector_backends_proposal.py
+@@ -0,0 +1,168 @@
++"""Selective Week 7 Backend Integration Proposal: OpenVINO Shared Batch & TensorRT Native.
++
++Designed to plug into origin/main's SharedFireSmokeDetector and GpuMicroBatchScheduler
++without modifying camera isolation, ByteTrack state, or TemporalVerifier contracts.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++import threading
++from abc import ABC, abstractmethod
++from dataclasses import dataclass
++from pathlib import Path
++from typing import Any, Dict, List, Optional, Tuple
++
++import numpy as np
++
++
++@dataclass(frozen=True)
++class EngineCompatibilitySpec:
++    gpu_name: str
++    cuda_compute_capability: str
++    tensorrt_version: str
++    engine_sha256: str
++    checkpoint_sha256: str
++    precision: str
++    max_batch: int
++    imgsz: int
++
++
++class BatchInferenceBackend(ABC):
++    """Uniform contract for batched detector execution (zero silent fallback)."""
++
++    backend_name: str
++    device_target: str
++    max_batch: int
++    fixed_imgsz: int
++
++    @abstractmethod
++    def infer_batch(
++        self,
++        frames_bgr: List[np.ndarray],
++        conf_thresholds: List[float],
++    ) -> List[List[Dict[str, Any]]]:
++        """Run batched inference and return independent per-frame detection lists.
++
++        Implementations MUST copy all outputs off shared/device tensors before returning.
++        """
++
++    @abstractmethod
++    def close(self) -> None:
++        """Release compiled model, infer requests, and device streams."""
++
++
++def verify_tensorrt_engine_binding(
++    engine_path: Path,
++    meta_path: Path,
++    runtime_gpu_name: str,
++    runtime_compute_cap: str,
++    runtime_trt_version: str,
++) -> EngineCompatibilitySpec:
++    """Fail-closed verification that a TensorRT engine matches the target GPU & runtime.
++
++    Never reuses an engine built on another GPU or incompatible TensorRT major.minor.
++    """
++    if not engine_path.exists():
++        raise FileNotFoundError(f"TensorRT engine not found: {engine_path}")
++    if not meta_path.exists():
++        raise FileNotFoundError(
++            f"TensorRT engine sidecar metadata missing (refusing unverified engine): {meta_path}"
++        )
++
++    raw = json.loads(meta_path.read_text(encoding="utf-8"))
++    spec = EngineCompatibilitySpec(**raw)
++
++    actual_sha = hashlib.sha256(engine_path.read_bytes()).hexdigest()
++    if actual_sha != spec.engine_sha256:
++        raise RuntimeError(
++            f"TensorRT engine SHA-256 mismatch: expected={spec.engine_sha256}, actual={actual_sha}"
++        )
++    if spec.gpu_name != runtime_gpu_name:
++        raise RuntimeError(
++            f"TensorRT engine GPU mismatch (rebuild required): engine={spec.gpu_name}, runtime={runtime_gpu_name}"
++        )
++    if spec.cuda_compute_capability != runtime_compute_cap:
++        raise RuntimeError(
++            f"TensorRT compute capability mismatch: engine={spec.cuda_compute_capability}, runtime={runtime_compute_cap}"
++        )
++
++    eng_mm = ".".join(spec.tensorrt_version.split(".")[:2])
++    rt_mm = ".".join(runtime_trt_version.split(".")[:2])
++    if eng_mm != rt_mm:
++        raise RuntimeError(
++            f"TensorRT major.minor mismatch: engine={spec.tensorrt_version}, runtime={runtime_trt_version}"
++        )
++    return spec
++
++
++class OpenVINOSharedBatchBackend(BatchInferenceBackend):
++    """CPU OpenVINO backend reusing a single InferRequest + preallocated input tensor.
++
++    Matches V10.0 verified 4-stream configuration (--ov-share-batch-tensors, 6.813 FPS/stream).
++    Thread safety: shared tensor is written, inferred, and decoded into independent Python
++    dicts strictly inside self._lock to guarantee tensor lifetime & camera isolation.
++    """
++
++    def __init__(self, xml_path: Path, max_batch: int = 4, imgsz: int = 640, num_threads: int = 0) -> None:
++        try:
++            import openvino as ov  # noqa: F401
++        except ImportError as exc:
++            # NO SILENT FALLBACK
++            raise RuntimeError("OpenVINO backend requested but 'openvino' is not installed") from exc
++
++        self.backend_name = "openvino_cpu_shared_batch"
++        self.device_target = "CPU"
++        self.max_batch = max_batch
++        self.fixed_imgsz = imgsz
++        self._xml_path = xml_path
++        self._num_threads = num_threads
++        self._lock = threading.Lock()
++        self._closed = False
++        self._compiled_model: Any = None
++        self._infer_request: Any = None
++        self._shared_input: Optional[np.ndarray] = None
++
++    def infer_batch(
++        self,
++        frames_bgr: List[np.ndarray],
++        conf_thresholds: List[float],
++    ) -> List[List[Dict[str, Any]]]:
++        if self._closed:
++            raise RuntimeError("OpenVINOSharedBatchBackend is closed")
++        if len(frames_bgr) != len(conf_thresholds):
++            raise ValueError("frames_bgr and conf_thresholds length mismatch")
++        if len(frames_bgr) > self.max_batch:
++            raise ValueError(f"Batch size {len(frames_bgr)} exceeds max_batch={self.max_batch}")
++        with self._lock:
++            # 1. Letterbox each frame[i] into self._shared_input[i]
++            # 2. self._infer_request.infer()
++            # 3. Copy & NMS output[i] into fresh independent List[Dict[str, Any]] per frame
++            #    BEFORE releasing self._lock (safe tensor lifetime & camera isolation)
++            raise NotImplementedError("Proposal stub: wire into origin/main GpuMicroBatchScheduler in Week 7")
++
++    def close(self) -> None:
++        with self._lock:
++            self._closed = True
++            self._infer_request = None
++            self._compiled_model = None
++            self._shared_input = None
++
++
++class TensorRTNativeBatchBackend(BatchInferenceBackend):
++    """CUDA TensorRT 11 native backend (execute_async_v3) with strict compatibility binding.
++
++    Never falls back silently to PyTorch or CPU on CUDA/TensorRT errors.
++    """
++
++    def __init__(self, engine_path: Path, meta_path: Path) -> None:
++        try:
++            import tensorrt as trt
++            import torch
++        except ImportError as exc:
++            raise RuntimeError("TensorRT backend requested but tensorrt/torch is unavailable") from exc
++        if not torch.cuda.is_available():
++            raise RuntimeError("TensorRT backend requested but CUDA is unavailable (no CPU fallback)")
++
++        gpu_name = torch.cuda.get_device_name(0)
++        cc_major, cc_minor = torch.cuda.get_device_capability(0)
++        self.spec = verify_tensorrt_engine_binding(
++            engine_path=engine_path,
++            meta_path=meta_path,
++            runtime_gpu_name=gpu_name,
++            runtime_compute_cap=f"{cc_major}.{cc_minor}",
++            runtime_trt_version=str(trt.__version__),
++        )
++        self.backend_name = f"tensorrt_{self.spec.precision}_native"
++        self.device_target = f"CUDA:{gpu_name}"
++        self.max_batch = self.spec.max_batch
++        self.fixed_imgsz = self.spec.imgsz
++        self._lock = threading.Lock()
++        self._closed = False
++
++    def infer_batch(
++        self,
++        frames_bgr: List[np.ndarray],
++        conf_thresholds: List[float],
++    ) -> List[List[Dict[str, Any]]]:
++        if self._closed:
++            raise RuntimeError("TensorRTNativeBatchBackend is closed")
++        with self._lock:
++            # 1. Preprocess & copy batch to preallocated CUDA input buffer on dedicated stream
++            # 2. context.execute_async_v3(stream.cuda_stream) + stream.synchronize()
++            # 3. Copy & NMS per-frame results to independent CPU dicts before unlocking
++            raise NotImplementedError("Proposal stub: wire into origin/main GpuMicroBatchScheduler in Week 7")
++
++    def close(self) -> None:
++        with self._lock:
++            self._closed = True

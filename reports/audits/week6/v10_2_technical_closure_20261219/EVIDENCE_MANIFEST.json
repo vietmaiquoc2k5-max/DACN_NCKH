@@ -1,0 +1,60 @@
+{
+  "generated_utc": "2026-12-19T07:04:01.792985+00:00",
+  "branch": "week6/technical-closure-20261208",
+  "baseline_head_sha": "e4294343c78aeff228b326f3904e0c9fed189e47",
+  "scientific_gate": "BLOCKED",
+  "phase_3_eligible": false,
+  "file_count": 10,
+  "files": [
+    {
+      "path": "EVIDENCE_CONSISTENCY_CORRECTIONS.md",
+      "size_bytes": 5113,
+      "sha256": "ba6b7f0e0d56cc667a18902a0b507aa0c0dd2fe8b8b3c9d6c695f1a8df702fb3"
+    },
+    {
+      "path": "HUMAN_REVIEW_HANDOFF_V10_2.md",
+      "size_bytes": 3829,
+      "sha256": "3cbb5e57bd63408cdc2235a6191d0a8b561d150d1c80201403684e4f45df8fde"
+    },
+    {
+      "path": "patches/week7_selective_openvino_trt_integration.patch",
+      "size_bytes": 8575,
+      "sha256": "9eab634e6f7f262d770d63333284616e687ae7c291103cad7cf37f35d8d24e99"
+    },
+    {
+      "path": "raw/TASK3_TRAINING_MATRIX_FREEZE_TESTS.exit",
+      "size_bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "raw/TASK3_TRAINING_MATRIX_FREEZE_TESTS.log",
+      "size_bytes": 3240,
+      "sha256": "f947b04f64c7e1b94da8b7f1922d4b359ae159feb64408f10b3d02ee81b1351c"
+    },
+    {
+      "path": "TASK1_FULL_REGRESSION_STATUS.md",
+      "size_bytes": 2839,
+      "sha256": "34e1807e87bdd59f380b4bf5a03e0d92151f1c06af65d62b5c04a09e50405a06"
+    },
+    {
+      "path": "TRAINING_MATRIX_AND_FREEZE_VERIFICATION.md",
+      "size_bytes": 4774,
+      "sha256": "3798499a80dc0d75718b5dc4cf008c58dd2be122dad7fb9294f33222dbe2ede3"
+    },
+    {
+      "path": "WEEK6_V10_2_EXECUTION_REPORT.md",
+      "size_bytes": 3496,
+      "sha256": "cfc531b54dd534ba289a61352fe62f8c4d5fa54a29fbbd250f1a3e8aab262b7f"
+    },
+    {
+      "path": "WEEK7_INTEGRATION_PREPARATION.md",
+      "size_bytes": 8611,
+      "sha256": "5891ae81c19a9f7083de1d26f6dbde8d5419b845c02194dc09ade28fd4884961"
+    },
+    {
+      "path": "tests/test_week6_training_matrix_and_freeze.py",
+      "size_bytes": 5571,
+      "sha256": "324d661212b788fe300b7c6359d8400030cd36108b8efb331e2df4edf59bfb05"
+    }
+  ]
+}
