@@ -1,0 +1,12 @@
+﻿{
+    "args":  [
+                 "-B",
+                 "reports/audits/week6/geometry149_final_closure_20261219/MEASURE_FINAL_BACKENDS.py",
+                 "fp16",
+                 "--artifacts",
+                 "D:/FireWatch_Audit/v10_4_engines",
+                 "--output",
+                 "D:\\DACN_NCKH\\reports\\audits\\week6\\v11_2_blocker_closure\\raw/fp16_v12_1"
+             ],
+    "head":  "e7c1996b11ccd1db0d028b1db7422f21d98be713"
+}

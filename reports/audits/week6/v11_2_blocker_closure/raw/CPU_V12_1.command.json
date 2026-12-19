@@ -1,0 +1,76 @@
+﻿{
+    "args":  [
+                 "-B",
+                 "reports/audits/week6/geometry149_final_closure_20261219/MEASURE_FINAL_BACKENDS.py",
+                 "cpu",
+                 "--artifacts",
+                 "D:/FireWatch_Audit/v10_4_engines",
+                 "--output",
+                 "D:\\DACN_NCKH\\reports\\audits\\week6\\v11_2_blocker_closure\\raw/cpu_v12_1"
+             ],
+    "head":  "e7c1996b11ccd1db0d028b1db7422f21d98be713",
+    "preflight":  {
+                      "samples":  [
+                                      6.5,
+                                      12.2,
+                                      4.9,
+                                      5.7
+                                  ],
+                      "median":  6.1,
+                      "max":  12.2,
+                      "available_ram_mib":  5139,
+                      "top":  [
+                                  [
+                                      1.31,
+                                      "Antigravity IDE.exe",
+                                      50272
+                                  ],
+                                  [
+                                      1.11,
+                                      "Antigravity IDE.exe",
+                                      47364
+                                  ],
+                                  [
+                                      0.89,
+                                      "MsMpEng.exe",
+                                      6532
+                                  ],
+                                  [
+                                      0.74,
+                                      "python.exe",
+                                      27744
+                                  ],
+                                  [
+                                      0.61,
+                                      "svchost.exe",
+                                      9196
+                                  ],
+                                  [
+                                      0.57,
+                                      "System",
+                                      4
+                                  ],
+                                  [
+                                      0.5,
+                                      "servicehost.exe",
+                                      6248
+                                  ],
+                                  [
+                                      0.33,
+                                      "agy.exe",
+                                      40624
+                                  ],
+                                  [
+                                      0.14,
+                                      "svchost.exe",
+                                      2460
+                                  ],
+                                  [
+                                      0.14,
+                                      "NVIDIA Share.exe",
+                                      42680
+                                  ]
+                              ]
+                  },
+    "cuda_visible_devices":  "-1"
+}

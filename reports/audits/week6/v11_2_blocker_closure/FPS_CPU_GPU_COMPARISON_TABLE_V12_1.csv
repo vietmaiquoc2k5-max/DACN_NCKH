@@ -1,0 +1,4 @@
+backend,device,run_version,target_fps_per_stream,run1_slowest_fps,run2_slowest_fps,run3_slowest_fps,mean_slowest_fps,mean_total_fps,p50_ms,p95_max_ms,drops,ram_max_mib,vram_max_mib,preflight_cpu_pct,result,evidence_path
+OpenVINO CPU FP32 (Shared Batch B4),CPU,V12.1 Idle-Host,5.0,7.682,7.599,7.832,7.704,31.496,583.3,843.0,0,978.3,0.0,4.8,3/3 PASS,benchmarks/cpu_v12_1_BENCHMARK.json
+"TensorRT GPU FP32 (Native B4, preserved)",CUDA:0:NVIDIA GeForce RTX 4050 Laptop GPU,V11.1 / 709d6111,15.0,28.795,21.13,15.693,21.873,94.16,77.7,140.0,0,869.9,2805.0,69.0,3/3 PASS,benchmarks/fp32_BENCHMARK.json
+TensorRT GPU FP16 STRONGLY_TYPED (Native B4),CUDA:0:NVIDIA GeForce RTX 4050 Laptop GPU,V12.1 Idle-Host,15.0,41.733,42.744,42.705,42.394,177.104,46.0,47.0,0,831.8,683.0,18.5,3/3 PASS,benchmarks/fp16_v12_1_BENCHMARK.json
