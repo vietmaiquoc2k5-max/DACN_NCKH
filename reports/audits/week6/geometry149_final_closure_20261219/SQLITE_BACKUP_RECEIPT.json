@@ -1,0 +1,18 @@
+{
+  "utc": "2026-12-19T15:32:04.433121+00:00",
+  "method": "SQLite online backup from mode=ro; query_only=ON",
+  "source_path": "D:\\week4_private_human_review\\dfire_bbox_review.sqlite3",
+  "source_sha256_before": "5aa49f048ac94f7da2674fb394dbbec7806918138da9ade548a3315a88ecb5ae",
+  "source_sha256_after": "5aa49f048ac94f7da2674fb394dbbec7806918138da9ade548a3315a88ecb5ae",
+  "source_total_changes": 0,
+  "journal_mode": "delete",
+  "snapshot_sha256": "9d88ab329b82d5f79c4734c858e5b706f8c94f50a6238ee9f2c66d911c78a3d5",
+  "snapshot_size_bytes": 450560,
+  "integrity_check": "ok",
+  "decision_rows": 331,
+  "distinct_cases": 244,
+  "distinct_reviewers": 1,
+  "reviewer_row_counts": [
+    331
+  ]
+}

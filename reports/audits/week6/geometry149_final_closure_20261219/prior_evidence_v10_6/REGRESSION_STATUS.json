@@ -1,0 +1,159 @@
+{
+  "baseline": "839105c01a8157c08ae184101e27518354742e02",
+  "runtime_source_changed": false,
+  "runs": {
+    "baseline-edge": {
+      "exit": 1,
+      "summary": "3 failed in 229.93s (0:03:49)",
+      "nodes": {
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image": "FAILED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_reopen_draft_decide_and_preserve_test": "FAILED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_save_next_skips_previous_draft_and_survives_restart": "FAILED"
+      },
+      "source_sha256": {
+        "dfire_page.py": "dd54cf669dd8ac9d4fbc37e71904e25d4f214ce42788343306c8cc8c9b48cd42",
+        "dfire_gallery.py": "99a81e78246812436057fa4d7453454127d93216f640ed240fd981ed41846ab9",
+        "test_dfire_v9_2_review.py": "97551533da4a7cb5d893ae0f064d5a227b61eadd1d7309ae01cec4ff6a9e7e56"
+      },
+      "browser": "159.0.4402.55"
+    },
+    "target-chrome-v1": {
+      "exit": 0,
+      "summary": "3 passed in 167.30s (0:02:47)",
+      "nodes": {
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_reopen_draft_decide_and_preserve_test": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_save_next_skips_previous_draft_and_survives_restart": "PASSED"
+      },
+      "source_sha256": {
+        "dfire_page.py": "dd54cf669dd8ac9d4fbc37e71904e25d4f214ce42788343306c8cc8c9b48cd42",
+        "dfire_gallery.py": "99a81e78246812436057fa4d7453454127d93216f640ed240fd981ed41846ab9",
+        "test_dfire_v9_2_review.py": "b31a850885e0a7f8589145ee0ccf64c6a1ae27885b7e6ef6d48c183077e527a3"
+      },
+      "browser": "159.0.8154.112"
+    },
+    "target-edge-v1": {
+      "exit": 0,
+      "summary": "3 passed in 184.51s (0:03:04)",
+      "nodes": {
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_reopen_draft_decide_and_preserve_test": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_save_next_skips_previous_draft_and_survives_restart": "PASSED"
+      },
+      "source_sha256": {
+        "dfire_page.py": "dd54cf669dd8ac9d4fbc37e71904e25d4f214ce42788343306c8cc8c9b48cd42",
+        "dfire_gallery.py": "99a81e78246812436057fa4d7453454127d93216f640ed240fd981ed41846ab9",
+        "test_dfire_v9_2_review.py": "b31a850885e0a7f8589145ee0ccf64c6a1ae27885b7e6ef6d48c183077e527a3"
+      },
+      "browser": "159.0.4402.55"
+    },
+    "acceptance-edge-v1": {
+      "exit": 1,
+      "summary": "1 failed, 9 passed, 26 deselected in 491.31s (0:08:11)",
+      "nodes": {
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_geometry_clipping_explicit_save_next_and_refresh": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_manual_confirm_next_and_restore_position": "FAILED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_reopen_draft_decide_and_preserve_test": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_rounding_batch_requires_confirmation": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_save_next_skips_previous_draft_and_survives_restart": "PASSED",
+        "tests/test_gt_studio_v61_browser.py::TestStudioBrowserV61::test_legacy_repository_prompts_restart_then_recovers_same_draft": "PASSED",
+        "tests/test_gt_studio_v61_browser.py::TestStudioBrowserV61::test_player_source_switch_and_vfr_presentation": "PASSED",
+        "tests/test_gt_studio_v61_browser.py::TestStudioBrowserV61::test_seek_mark_draft_restart_and_reviewer_isolation": "PASSED",
+        "tests/test_week6_v7_browser.py::TestV7PairAccessBrowser::test_reviewer_cannot_export_competing_locked_payload": "PASSED"
+      },
+      "source_sha256": {
+        "dfire_page.py": "dd54cf669dd8ac9d4fbc37e71904e25d4f214ce42788343306c8cc8c9b48cd42",
+        "dfire_gallery.py": "99a81e78246812436057fa4d7453454127d93216f640ed240fd981ed41846ab9",
+        "test_dfire_v9_2_review.py": "b31a850885e0a7f8589145ee0ccf64c6a1ae27885b7e6ef6d48c183077e527a3"
+      },
+      "browser": "159.0.4402.55"
+    },
+    "dfire-regression-v1": {
+      "exit": 1,
+      "summary": "1 failed, 25 passed, 6 deselected in 31.73s",
+      "nodes": {
+        "tests/test_dfire_v9_2_review.py::test_restoration_leads_exclude_direct_overlap_and_test_groups": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_rounding_candidate_preserves_class_count_and_is_idempotent": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_bbox_equivalence_rejects_class_geometry_and_ambiguous_matches": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_legacy_equivalence_requires_exact_source_reconstruction": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_review_serialization_round_trips_boundary_boxes[y-h-0.89999999965]": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_review_serialization_round_trips_boundary_boxes[y-h-0.10000000035]": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_review_serialization_round_trips_boundary_boxes[x-w-0.10000000035]": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_review_serialization_round_trips_boundary_boxes[x-w-0.89999999965]": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_review_serialization_fails_closed_and_counts_each_overlay_separately": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_review_serialization_uses_exact_binary_fallback_at_the_edge": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_geometry_clipping_measures_exact_intersection_and_retains_class": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_geometry_clipping_fails_closed_when_any_box_is_entirely_outside": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_atomic_batch_preserves_drafts_and_rolls_back": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_clipping_proposal_read_only_until_explicit_authorized_save": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_commit_visible_when_next_image_cannot_open_and_refresh_does_not_submit": "FAILED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_coordinate_choice_rerun_requires_attestation_for_current_form": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_private_history_source_locks_and_concurrent_edit": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_uncertain_reopening_appends_only_after_reviewer_action": "PASSED"
+      },
+      "source_sha256": {
+        "dfire_page.py": "dd54cf669dd8ac9d4fbc37e71904e25d4f214ce42788343306c8cc8c9b48cd42",
+        "dfire_gallery.py": "99a81e78246812436057fa4d7453454127d93216f640ed240fd981ed41846ab9",
+        "test_dfire_v9_2_review.py": "b31a850885e0a7f8589145ee0ccf64c6a1ae27885b7e6ef6d48c183077e527a3"
+      },
+      "browser": "159.0.4402.55"
+    },
+    "acceptance-edge-v2": {
+      "exit": 1,
+      "summary": "2 failed, 8 passed, 26 deselected in 420.00s (0:06:59)",
+      "nodes": {
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_geometry_clipping_explicit_save_next_and_refresh": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_manual_confirm_next_and_restore_position": "FAILED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_reopen_draft_decide_and_preserve_test": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_rounding_batch_requires_confirmation": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_save_next_skips_previous_draft_and_survives_restart": "PASSED",
+        "tests/test_gt_studio_v61_browser.py::TestStudioBrowserV61::test_legacy_repository_prompts_restart_then_recovers_same_draft": "PASSED",
+        "tests/test_gt_studio_v61_browser.py::TestStudioBrowserV61::test_player_source_switch_and_vfr_presentation": "PASSED",
+        "tests/test_gt_studio_v61_browser.py::TestStudioBrowserV61::test_seek_mark_draft_restart_and_reviewer_isolation": "PASSED",
+        "tests/test_week6_v7_browser.py::TestV7PairAccessBrowser::test_reviewer_cannot_export_competing_locked_payload": "FAILED"
+      },
+      "source_sha256": {
+        "dfire_page.py": "dd54cf669dd8ac9d4fbc37e71904e25d4f214ce42788343306c8cc8c9b48cd42",
+        "dfire_gallery.py": "99a81e78246812436057fa4d7453454127d93216f640ed240fd981ed41846ab9",
+        "test_dfire_v9_2_review.py": "b31a850885e0a7f8589145ee0ccf64c6a1ae27885b7e6ef6d48c183077e527a3"
+      },
+      "browser": "159.0.4402.55"
+    },
+    "dfire-regression-v2": {
+      "exit": 1,
+      "summary": "1 failed, 25 passed, 6 deselected in 39.54s",
+      "nodes": {
+        "tests/test_dfire_v9_2_review.py::test_restoration_leads_exclude_direct_overlap_and_test_groups": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_rounding_candidate_preserves_class_count_and_is_idempotent": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_bbox_equivalence_rejects_class_geometry_and_ambiguous_matches": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_legacy_equivalence_requires_exact_source_reconstruction": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_review_serialization_round_trips_boundary_boxes[y-h-0.89999999965]": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_review_serialization_round_trips_boundary_boxes[y-h-0.10000000035]": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_review_serialization_round_trips_boundary_boxes[x-w-0.10000000035]": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_review_serialization_round_trips_boundary_boxes[x-w-0.89999999965]": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_review_serialization_fails_closed_and_counts_each_overlay_separately": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_review_serialization_uses_exact_binary_fallback_at_the_edge": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_geometry_clipping_measures_exact_intersection_and_retains_class": "PASSED",
+        "tests/test_dfire_v9_2_review.py::test_geometry_clipping_fails_closed_when_any_box_is_entirely_outside": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_atomic_batch_preserves_drafts_and_rolls_back": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_clipping_proposal_read_only_until_explicit_authorized_save": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_commit_visible_when_next_image_cannot_open_and_refresh_does_not_submit": "FAILED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_coordinate_choice_rerun_requires_attestation_for_current_form": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_private_history_source_locks_and_concurrent_edit": "PASSED",
+        "tests/test_dfire_v9_2_review.py::TestDFireReview::test_uncertain_reopening_appends_only_after_reviewer_action": "PASSED"
+      },
+      "source_sha256": {
+        "dfire_page.py": "dd54cf669dd8ac9d4fbc37e71904e25d4f214ce42788343306c8cc8c9b48cd42",
+        "dfire_gallery.py": "99a81e78246812436057fa4d7453454127d93216f640ed240fd981ed41846ab9",
+        "test_dfire_v9_2_review.py": "b31a850885e0a7f8589145ee0ccf64c6a1ae27885b7e6ef6d48c183077e527a3"
+      },
+      "browser": "159.0.4402.55"
+    }
+  },
+  "production_source": "unchanged from baseline",
+  "gate_status": "BLOCKED",
+  "phase_3_eligible": false,
+  "benchmarks": "NOT_RUN_ACTIVE_REVIEW_SESSION"
+}

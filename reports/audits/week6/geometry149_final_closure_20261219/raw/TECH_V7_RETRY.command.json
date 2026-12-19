@@ -1,0 +1,13 @@
+﻿[
+    "-B",
+    "-m",
+    "pytest",
+    "--noconftest",
+    "-p",
+    "no:cacheprovider",
+    "-v",
+    "-ra",
+    "--tb=long",
+    "--basetemp=D:\\DACN_NCKH\\.tools\\geometry149-TECH_V7_RETRY-fixtures/pytest",
+    "tests/test_week6_v7_browser.py::TestV7PairAccessBrowser::test_reviewer_cannot_export_competing_locked_payload"
+]

@@ -1,0 +1,62 @@
+{
+  "source_commit": "c144fe52e77b1a5a15c632a528cab17dcc218738",
+  "checkout_head": "839105c01a8157c08ae184101e27518354742e02",
+  "source_sha256": {
+    "src/detector_backends.py": "5bf9229d4531494c94600701b2098d0575bf9be2571d2abb2d7b9ef3f51d88ed",
+    "scripts/week6/verify_and_benchmark_v10_4_backends.py": "a592b14112de6bd58254d71cb0f2dc4593fd1b67d1485ff1784fee7c5eabdfde"
+  },
+  "checkpoint": {
+    "path": "runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt",
+    "sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6"
+  },
+  "artifact_sha256": {
+    "m0_fp32_b4_seed42.xml": "ecf905c751dd9151c5b3eb230c71739bef3b3da4f58675227a7fd448f418540b",
+    "m0_fp32_b4_seed42.bin": "034100852269b243bbd9ec7eeb4e51bd692771a1aa7ac88892e6f1db3ded8793"
+  },
+  "video_sha256": {
+    "datasets/test_videos/neg/negsVideo1.858.avi": "54594879622ecf02e3137ea536baf1e4dcf0965a5ad695a59ece75c02717b266",
+    "datasets/test_videos/neg/negsVideo10.1072.avi": "1c3481d319f2266903c83f560d69db8ea328141b24904483a8ef2c0231eea5a6",
+    "datasets/test_videos/neg/negsVideo11.1073.avi": "1fe5f45e9a05e6f6c01a2b7944ed29a58816a28974e9ec3f4502c186ad5e586d",
+    "datasets/test_videos/neg/negsVideo12.1074.avi": "a28dd64fb322f22cd31f6c352dc4cfac56b55c402b14907873ba4c22446c6286"
+  },
+  "environment": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.10.11",
+    "torch": "2.5.1+cu121",
+    "openvino": "2024.6.0-17404-4c0f47d2335-releases/2024/6"
+  },
+  "protocol": {
+    "repeats": 3,
+    "duration_sec": 60.0,
+    "warmup_batches": 25,
+    "label": "openvino_cpu_fp32_shared_b4",
+    "target_fps_per_stream": 5.0,
+    "max_batch_wait_ms": 25.0,
+    "num_workers": 4,
+    "inflight_per_cam": 5
+  },
+  "preflight": {
+    "utc": "2026-12-19T15:39:44.881716+00:00",
+    "system_cpu_percent": 66.8,
+    "reported_cpu_mhz": 2496.0,
+    "cpu_temperature_c": null,
+    "available_ram_mib": 2547.06640625,
+    "gpu": {
+      "columns": [
+        "name",
+        "driver",
+        "temp_c",
+        "graphics_mhz",
+        "load_pct",
+        "vram_mib",
+        "power_w"
+      ],
+      "exit": 0,
+      "rows": [
+        "NVIDIA GeForce RTX 4050 Laptop GPU, 617.42, 48, 1635, 37, 2508, 16.49"
+      ]
+    },
+    "windows_power_plan": "Power Scheme GUID: b9846488-e09a-4739-9908-a09687f0e509  (Acer)"
+  },
+  "scope": "LOCAL_AVI_DETECTOR_AND_SCHEDULER_TECHNICAL_ONLY"
+}

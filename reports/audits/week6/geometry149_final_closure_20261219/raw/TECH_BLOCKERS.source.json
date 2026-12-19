@@ -1,0 +1,12 @@
+﻿[
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "B32D6B83922FFEDCFA9F757C631295823F4C9852BE122A6EA93F8FA5F1AE7AA6",
+        "Path":  "D:\\DACN_NCKH\\.tools\\v106-browser-workspace\\tests\\test_dfire_v9_2_review.py"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "9AD3CEE08495460831A5C1F1D5127775D8C19DAC57180571E11BCF3E2D6B17F1",
+        "Path":  "D:\\DACN_NCKH\\.tools\\v106-browser-workspace\\tests\\test_gt_studio_v61_browser.py"
+    }
+]

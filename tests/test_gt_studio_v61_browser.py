@@ -9,6 +9,7 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
 import urllib.error
@@ -127,7 +128,9 @@ class TestStudioBrowserV61(StudioCase):
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
             port = sock.getsockname()[1]
-        with (self.private / "fixture_streamlit.log").open("w", encoding="utf-8") as log:
+        # Keep the child log outside the SQLite fixture tree. On Windows its
+        # inherited handle must not race cleanup of the review directory.
+        with tempfile.TemporaryFile() as log:
             app = subprocess.Popen([
                 sys.executable, "-B", "-m", "streamlit", "run", str(entrypoint),
                 "--server.address", "127.0.0.1", "--server.port", str(port), "--server.headless", "true",
@@ -150,6 +153,9 @@ class TestStudioBrowserV61(StudioCase):
             finally:
                 app.terminate()
                 app.wait(timeout=15)
+                if sys.exc_info()[0] is not None:
+                    log.seek(0)
+                    print(log.read().decode("utf-8", errors="replace"))
 
     @staticmethod
     def open_negative(page, url, reviewer, *, expect_drafts=True):

@@ -29,7 +29,12 @@ class TestV7PairAccessBrowser(StudioCase):
             self.open_negative(page, url, "second")
             page.get_by_role("button", name="Mở / tiếp tục phiên review").click()
             page.get_by_text("Đánh giá độc lập A/B — giữ nguyên nhãn chung cũ", exact=True).click()
-            page.get_by_role("button", name="Xuất hai lượt độc lập đã Submit").click()
-            expect(page.get_by_text("This session is not authorized", exact=True)).to_be_visible()
+            export = page.get_by_role("button", name="Xuất hai lượt độc lập đã Submit")
+            expect(export).to_be_visible(timeout=30000)
+            expect(page.get_by_test_id("stApp")).to_have_attribute(
+                "data-test-script-state", "notRunning", timeout=30000,
+            )
+            export.click()
+            expect(page.get_by_text("This session is not authorized", exact=True)).to_be_visible(timeout=30000)
             expect(page.get_by_text("private synthetic annotation of first", exact=False)).to_have_count(0)
             self.assertEqual(list((self.private / "exports").glob("independent_dual_*")), [])

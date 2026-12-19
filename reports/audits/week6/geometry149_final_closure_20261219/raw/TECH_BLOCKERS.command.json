@@ -1,0 +1,18 @@
+﻿[
+    "-B",
+    "-m",
+    "pytest",
+    "--noconftest",
+    "-p",
+    "no:cacheprovider",
+    "-v",
+    "-ra",
+    "--tb=long",
+    "--basetemp=D:\\DACN_NCKH\\.tools\\geometry149-TECH_BLOCKERS-fixtures/pytest",
+    "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_manual_confirm_next_and_restore_position",
+    "tests/test_dfire_v9_2_review.py::TestDFireReview::test_commit_visible_when_next_image_cannot_open_and_refresh_does_not_submit",
+    "tests/test_dfire_v9_2_review.py::TestDFireReview::test_coordinate_choice_rerun_requires_attestation_for_current_form",
+    "tests/test_gt_studio_v61_browser.py::TestStudioBrowserV61::test_legacy_repository_prompts_restart_then_recovers_same_draft",
+    "tests/test_gt_studio_v61_browser.py::TestStudioBrowserV61::test_seek_mark_draft_restart_and_reviewer_isolation",
+    "tests/test_week6_v7_browser.py::TestV7PairAccessBrowser::test_reviewer_cannot_export_competing_locked_payload"
+]

@@ -1,0 +1,188 @@
+{
+  "source_commit": "c144fe52e77b1a5a15c632a528cab17dcc218738",
+  "checkout_head": "839105c01a8157c08ae184101e27518354742e02",
+  "source_sha256": {
+    "src/detector_backends.py": "5bf9229d4531494c94600701b2098d0575bf9be2571d2abb2d7b9ef3f51d88ed",
+    "scripts/week6/verify_and_benchmark_v10_4_backends.py": "a592b14112de6bd58254d71cb0f2dc4593fd1b67d1485ff1784fee7c5eabdfde"
+  },
+  "checkpoint": {
+    "path": "runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt",
+    "sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6"
+  },
+  "artifact_sha256": {
+    "m0_fp32_b4_seed42.engine": "ddb347407f7ee79932b5d24d12cd79baa4f74d343e393a6e843ec1d240a19881",
+    "m0_fp32_b4_seed42.engine.meta.json": "569f3eb5390be9a8d8c99a8829acd4616f5b5a0989c30bf6a20be76b836283f8"
+  },
+  "video_sha256": {
+    "datasets/test_videos/neg/negsVideo1.858.avi": "54594879622ecf02e3137ea536baf1e4dcf0965a5ad695a59ece75c02717b266",
+    "datasets/test_videos/neg/negsVideo10.1072.avi": "1c3481d319f2266903c83f560d69db8ea328141b24904483a8ef2c0231eea5a6",
+    "datasets/test_videos/neg/negsVideo11.1073.avi": "1fe5f45e9a05e6f6c01a2b7944ed29a58816a28974e9ec3f4502c186ad5e586d",
+    "datasets/test_videos/neg/negsVideo12.1074.avi": "a28dd64fb322f22cd31f6c352dc4cfac56b55c402b14907873ba4c22446c6286"
+  },
+  "environment": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.10.11",
+    "torch": "2.5.1+cu121",
+    "tensorrt": "11.2.1.2",
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "compute_capability": [
+      8,
+      9
+    ]
+  },
+  "protocol": {
+    "repeats": 3,
+    "duration_sec": 60.0,
+    "warmup_batches": 25,
+    "label": "tensorrt_gpu_fp32_native_b4",
+    "target_fps_per_stream": 15.0,
+    "max_batch_wait_ms": 3.0,
+    "num_workers": 1,
+    "inflight_per_cam": 2
+  },
+  "preflight": {
+    "utc": "2026-12-19T15:43:41.282601+00:00",
+    "system_cpu_percent": 69.0,
+    "reported_cpu_mhz": 2496.0,
+    "cpu_temperature_c": null,
+    "available_ram_mib": 2209.9140625,
+    "gpu": {
+      "columns": [
+        "name",
+        "driver",
+        "temp_c",
+        "graphics_mhz",
+        "load_pct",
+        "vram_mib",
+        "power_w"
+      ],
+      "exit": 0,
+      "rows": [
+        "NVIDIA GeForce RTX 4050 Laptop GPU, 617.42, 56, 2805, 44, 2160, 41.04"
+      ]
+    },
+    "windows_power_plan": "Power Scheme GUID: b9846488-e09a-4739-9908-a09687f0e509  (Acer)"
+  },
+  "scope": "LOCAL_AVI_DETECTOR_AND_SCHEDULER_TECHNICAL_ONLY",
+  "rows": [
+    {
+      "implementation": "src/detector_backends.py (V10.4 MicroBatchBackendScheduler)",
+      "backend_label": "tensorrt_gpu_fp32_native_b4",
+      "backend_name": "tensorrt_fp32_native",
+      "device_target": "CUDA:0:NVIDIA GeForce RTX 4050 Laptop GPU",
+      "repeat": 1,
+      "duration_sec": 60.011,
+      "frames_completed_ok": 7034,
+      "total_fps": 117.211,
+      "stream_0_fps": 29.444,
+      "stream_1_fps": 29.461,
+      "stream_2_fps": 29.511,
+      "stream_3_fps": 28.795,
+      "slowest_stream_fps": 28.795,
+      "target_fps_per_stream": 15.0,
+      "meets_target": true,
+      "latency_p50_ms": 62.0,
+      "latency_p95_ms": 93.0,
+      "high_water_queue_depth": 5,
+      "queue_overflow_count": 0,
+      "dropped_frames_count": 0,
+      "timeout_count": 0,
+      "cancelled_count": 0,
+      "backend_error_count": 0,
+      "decode_error_count": 0,
+      "sys_cpu_pct": 82.3,
+      "proc_cpu_norm_pct": 30.6,
+      "cpu_freq_mhz": 2496.0,
+      "ram_rss_mib": 869.9,
+      "gpu_util_pct": 38.1,
+      "vram_used_mib": 2469.0
+    },
+    {
+      "implementation": "src/detector_backends.py (V10.4 MicroBatchBackendScheduler)",
+      "backend_label": "tensorrt_gpu_fp32_native_b4",
+      "backend_name": "tensorrt_fp32_native",
+      "device_target": "CUDA:0:NVIDIA GeForce RTX 4050 Laptop GPU",
+      "repeat": 2,
+      "duration_sec": 60.01,
+      "frames_completed_ok": 5428,
+      "total_fps": 90.452,
+      "stream_0_fps": 23.129,
+      "stream_1_fps": 23.029,
+      "stream_2_fps": 23.163,
+      "stream_3_fps": 21.13,
+      "slowest_stream_fps": 21.13,
+      "target_fps_per_stream": 15.0,
+      "meets_target": true,
+      "latency_p50_ms": 78.0,
+      "latency_p95_ms": 125.0,
+      "high_water_queue_depth": 6,
+      "queue_overflow_count": 0,
+      "dropped_frames_count": 0,
+      "timeout_count": 0,
+      "cancelled_count": 0,
+      "backend_error_count": 0,
+      "decode_error_count": 0,
+      "sys_cpu_pct": 92.8,
+      "proc_cpu_norm_pct": 22.9,
+      "cpu_freq_mhz": 2024.0,
+      "ram_rss_mib": 864.3,
+      "gpu_util_pct": 39.2,
+      "vram_used_mib": 2768.0
+    },
+    {
+      "implementation": "src/detector_backends.py (V10.4 MicroBatchBackendScheduler)",
+      "backend_label": "tensorrt_gpu_fp32_native_b4",
+      "backend_name": "tensorrt_fp32_native",
+      "device_target": "CUDA:0:NVIDIA GeForce RTX 4050 Laptop GPU",
+      "repeat": 3,
+      "duration_sec": 60.026,
+      "frames_completed_ok": 4491,
+      "total_fps": 74.817,
+      "stream_0_fps": 19.658,
+      "stream_1_fps": 19.725,
+      "stream_2_fps": 19.741,
+      "stream_3_fps": 15.693,
+      "slowest_stream_fps": 15.693,
+      "target_fps_per_stream": 15.0,
+      "meets_target": true,
+      "latency_p50_ms": 93.0,
+      "latency_p95_ms": 140.0,
+      "high_water_queue_depth": 6,
+      "queue_overflow_count": 0,
+      "dropped_frames_count": 0,
+      "timeout_count": 0,
+      "cancelled_count": 0,
+      "backend_error_count": 0,
+      "decode_error_count": 0,
+      "sys_cpu_pct": 94.4,
+      "proc_cpu_norm_pct": 19.2,
+      "cpu_freq_mhz": 2496.0,
+      "ram_rss_mib": 479.2,
+      "gpu_util_pct": 35.5,
+      "vram_used_mib": 2805.0
+    }
+  ],
+  "postflight": {
+    "utc": "2026-12-19T15:46:47.293247+00:00",
+    "system_cpu_percent": 69.6,
+    "reported_cpu_mhz": 2496.0,
+    "cpu_temperature_c": null,
+    "available_ram_mib": 1985.9375,
+    "gpu": {
+      "columns": [
+        "name",
+        "driver",
+        "temp_c",
+        "graphics_mhz",
+        "load_pct",
+        "vram_mib",
+        "power_w"
+      ],
+      "exit": 0,
+      "rows": [
+        "NVIDIA GeForce RTX 4050 Laptop GPU, 617.42, 50, 1815, 17, 2673, 15.12"
+      ]
+    },
+    "windows_power_plan": "Power Scheme GUID: b9846488-e09a-4739-9908-a09687f0e509  (Acer)"
+  }
+}

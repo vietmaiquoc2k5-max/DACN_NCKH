@@ -1,0 +1,42 @@
+{
+  "generated_utc": "2026-12-19T06:25:00+00:00",
+  "branch": "week6/technical-closure-20261208",
+  "baseline_head_sha": "a6d94e4850a2b7b98f7b62ae86b2fe81dfd2e102",
+  "published_gate_receipt": {
+    "path": "reports/audits/week6/targeted_evidence_closure_v9_2_20261218/SCIENTIFIC_GATE_RECEIPT.json",
+    "commit": "2c4a3f50fc57a3ee34da22cb993c330a1d627a23",
+    "sha256": "42d7d63b12f7dfe2742f16e081d09a8770be4082a93700095b579336ac645d15"
+  },
+  "gate_status": "BLOCKED",
+  "phase_3_eligible": false,
+  "official_operating_point_status": "PROVISIONAL_UNLOCKED",
+  "official_far_per_hour": "UNDEFINED_ZERO_ADMISSIBLE_EXPOSURE",
+  "metrics": {
+    "positive_events_agreed": 0,
+    "positive_events_target": 5,
+    "negative_videos_verified": 0,
+    "negative_videos_target": 13,
+    "technical_normal_eof_candidate_seconds": 1197.36,
+    "admissible_far_exposure_seconds": 0.0,
+    "target_far_exposure_seconds": 18000.0,
+    "shortfall_exposure_seconds": 18000.0,
+    "shortfall_even_if_all_8_normal_eof_accepted_seconds": 16802.64
+  },
+  "mt3_official_status": "NOT_RUN",
+  "phase_3_executed": false,
+  "protected_invariants": {
+    "rounding_95_confirmed_untouched": true,
+    "geometry_149_auto_approved": 0,
+    "test_27_locked_read_only": true,
+    "ground_truth_and_protocol_unmodified": true
+  },
+  "checked_source_head": "839105c01a8157c08ae184101e27518354742e02",
+  "gate_status_artifact": "reports/audits/week6/v10_parallel_blocker_closure_20261219/SCIENTIFIC_GATE_STATUS.json",
+  "gate_status_blob_sha256": "6f8224fa19d4be09b4e92e1bb01cf9ab349269a940252c6134bba20c6d786029",
+  "verified_underlying_gate_receipt_sha256": "42d7d63b12f7dfe2742f16e081d09a8770be4082a93700095b579336ac645d15",
+  "verification_scope": "Committed Gate receipt and stable local aggregate review state. No new accepted video inputs.",
+  "validator_rerun": "NOT_RUN_NO_NEW_ACCEPTED_INPUT",
+  "geometry149_label_export_scope": "DFIRE_TRAIN_ONLY",
+  "test27_policy": "PA1_OWNER_APPROVED_TEST_IMMUTABLE",
+  "official_experiments_status": "NOT_RUN"
+}

@@ -1,0 +1,101 @@
+{
+  "source_head_before_publication": "839105c01a8157c08ae184101e27518354742e02",
+  "checked_utc": "2026-12-19T15:56:09.988780+00:00",
+  "video_review_progress": {
+    "database": "ground_truth_studio.sqlite3",
+    "file_sha256": "4336665050394c8f4351946d6b6bbd190b22f8c242823490c4ac9e389792dbe8",
+    "file_unchanged": true,
+    "mode": "ro/immutable with stable hash and no sidecars",
+    "review_heads": [
+      {
+        "kind": "negative",
+        "slot": "annotator_01",
+        "status": "DRAFT",
+        "count": 2
+      },
+      {
+        "kind": "negative",
+        "slot": "annotator_01",
+        "status": "SUBMITTED",
+        "count": 13
+      },
+      {
+        "kind": "negative",
+        "slot": "annotator_02",
+        "status": "DRAFT",
+        "count": 2
+      },
+      {
+        "kind": "negative",
+        "slot": "annotator_02",
+        "status": "SUBMITTED",
+        "count": 13
+      },
+      {
+        "kind": "positive",
+        "slot": "annotator_01",
+        "status": "DRAFT",
+        "count": 4
+      },
+      {
+        "kind": "positive",
+        "slot": "annotator_02",
+        "status": "SUBMITTED",
+        "count": 4
+      }
+    ],
+    "adjudication_rows": 0
+  },
+  "m0_review_progress": {
+    "database": "m0_error_reviews.sqlite3",
+    "file_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+    "file_unchanged": true,
+    "mode": "ro/immutable with stable hash and no sidecars",
+    "revision_rows": 64,
+    "cases_seen": 23,
+    "latest_review_head_counts": {
+      "SUBMITTED": 22,
+      "DRAFT": 1
+    },
+    "unique_cases_with_submitted_heads": 22,
+    "submitted_head_decisions": {
+      "FP": 21,
+      "AMBIGUOUS": 1
+    },
+    "all_latest_head_payload_hashes_match": true,
+    "scope": "Private reviewer progress, separate from catalog acceptance"
+  },
+  "checkpoint_pins": {
+    "M0": {
+      "path": "runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt",
+      "expected": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+      "current": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+      "pin_status": "PASS",
+      "approved_training_split_and_run_binding": "NOT_VERIFIED"
+    },
+    "strategy_c": {
+      "path": "runs/benchmarks/week5_domain_adaptation/final_gpu_handoff/checkpoints/strategy_c_best.pt",
+      "expected": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+      "current": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+      "pin_status": "PASS",
+      "approved_training_split_and_run_binding": "NOT_VERIFIED"
+    }
+  },
+  "geometry_replay_impact": {
+    "selection_pin": "53aaf3f606f40fbab68e2b548be6a9c65a0c864acd75c295f8e2ef44134c3b48",
+    "selected_dfire_train": 463,
+    "geometry_labels_in_selection": 0,
+    "cases": [],
+    "scope": "Impact check only. Replay membership and earlier loader receipts unchanged."
+  },
+  "v10_6_checkout_commit": "e1382272d68e8f4a9099d23f500b02a81aa17fb2",
+  "v10_6_browser_acceptance": {
+    "baseline-edge": "3 failed in 229.93s (0:03:49)",
+    "target-chrome-v1": "3 passed in 167.30s (0:02:47)",
+    "target-edge-v1": "3 passed in 184.51s (0:03:04)",
+    "acceptance-edge-v1": "1 failed, 9 passed, 26 deselected in 491.31s (0:08:11)",
+    "dfire-regression-v1": "1 failed, 25 passed, 6 deselected in 31.73s",
+    "acceptance-edge-v2": "2 failed, 8 passed, 26 deselected in 420.00s (0:06:59)",
+    "dfire-regression-v2": "1 failed, 25 passed, 6 deselected in 39.54s"
+  }
+}

@@ -456,16 +456,31 @@ class TestDFireReview(StudioCase):
             expect(conflict_view).to_be_visible()
             conflict_view.click()
             expect(review_views.get_by_role("radio", name="Xung đột với bản nháp", exact=True)).to_be_checked()
-            expect(page.get_by_text(f"Ảnh đang kiểm định: {cases[0]}", exact=True)).to_be_visible()
+            self.expect_review_rendered(page, page.get_by_text(f"Ảnh đang kiểm định: {cases[0]}", exact=True))
             page.get_by_text("Giữ bản nháp", exact=True).click()
-            page.get_by_text("Tôi đã kiểm tra ảnh và các box", exact=True).click()
-            page.get_by_role("button", name="Xác nhận và chuyển ảnh tiếp theo", exact=True).click()
-            expect(page.get_by_text(f"Ảnh đang kiểm định: {cases[1]}", exact=True)).to_be_visible()
+            expect(page.get_by_role("radio", name="Giữ bản nháp", exact=True)).to_be_checked()
+            form = page.get_by_test_id("stForm")
+            self.expect_review_rendered(page, form)
+            form.get_by_text("Tôi đã kiểm tra ảnh và các box", exact=True).click()
+            expect(form.get_by_role("checkbox", name="Tôi đã kiểm tra ảnh và các box")).to_be_checked()
+            form.get_by_role("button", name="Xác nhận và chuyển ảnh tiếp theo", exact=True).click()
+            self.expect_review_rendered(page, page.get_by_text(f"Ảnh đang kiểm định: {cases[1]}", exact=True))
             assert [r["decision"] for r in service.history(token)[cases[0]]] == ["DRAFT", "CONFIRM"]
             page.reload()
             login()
-            expect(page.get_by_text(f"Ảnh đang kiểm định: {cases[1]}", exact=True)).to_be_visible()
+            self.expect_review_rendered(page, page.get_by_text(f"Ảnh đang kiểm định: {cases[1]}", exact=True))
             expect(page.get_by_role("textbox", name="Ghi chú kiểm định")).to_have_value("original draft")
+
+    @staticmethod
+    def expect_review_rendered(page, locator):
+        from playwright.sync_api import expect
+
+        # A heading or widget can arrive while Streamlit is still rendering the
+        # rest of the script. Wait for the requested UI and the rerun boundary.
+        expect(locator).to_be_visible(timeout=30000)
+        expect(page.get_by_test_id("stApp")).to_have_attribute(
+            "data-test-script-state", "notRunning", timeout=30000,
+        )
 
     @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
     def test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image(self):
@@ -505,30 +520,33 @@ class TestDFireReview(StudioCase):
             page.get_by_text("Kiểm định bbox D-Fire", exact=True).first.click()
             page.get_by_text("Phân tích làm tròn và duyệt theo lô", exact=True).click()
             page.locator(".st-key-dfire_rounding_view").get_by_text("Kiểm định nhanh", exact=True).click()
+            self.expect_review_rendered(page, page.get_by_text("Còn 2 ảnh cần quyết định nội dung.", exact=True))
             page.get_by_text("Thư viện ảnh", exact=True).click()
-            expect(page.get_by_text("Trang 1/1 · 2 ảnh cần quyết định nội dung", exact=True)).to_be_visible()
+            self.expect_review_rendered(page, page.get_by_text("Trang 1/1 · 2 ảnh cần quyết định nội dung", exact=True))
+            expect(page.get_by_role("button", name="Trang trước")).to_be_disabled()
+            expect(page.get_by_role("button", name="Trang sau")).to_be_disabled()
             expect(page.get_by_text("1 Khói · 1 Lửa · 2 bbox", exact=True)).to_have_count(2)
             form = page.get_by_test_id("stForm").first
             expect(form.get_by_role("textbox", name="Ghi chú kiểm định")).to_have_value("gallery draft")
             for decision in ("Xác nhận", "Từ chối", "Chưa chắc chắn"):
                 expect(form.get_by_role("radio", name=decision, exact=True)).not_to_be_checked()
             form.get_by_role("button", name="Lưu quyết định ảnh này").click()
-            expect(page.get_by_text("Chọn quyết định và xác nhận đã kiểm tra riêng ảnh này.")).to_be_visible()
+            self.expect_review_rendered(page, page.get_by_text("Chọn quyết định và xác nhận đã kiểm tra riêng ảnh này."))
             assert service.history(token) == before
             form.get_by_text("Từ chối", exact=True).click()
             form.get_by_text("Tôi đã trực tiếp xem và kiểm tra ảnh này", exact=True).click()
             form.get_by_role("button", name="Lưu quyết định ảnh này").click()
-            expect(page.get_by_text("Trang 1/1 · 1 ảnh cần quyết định nội dung", exact=True)).to_be_visible()
+            self.expect_review_rendered(page, page.get_by_text("Trang 1/1 · 1 ảnh cần quyết định nội dung", exact=True))
             latest = service.history(token)
             assert latest[draft_case][:-1] == before[draft_case]
             assert latest[draft_case][-1]["decision"] == "REJECT"
             assert latest[uncertain_case] == before[uncertain_case]
             assert not service.history(self.tokens["second"])
             page.get_by_role("button", name="Mở ảnh đầy đủ").click()
-            expect(page.get_by_text(f"Ảnh đang kiểm định: {uncertain_case}", exact=True)).to_be_visible()
+            self.expect_review_rendered(page, page.get_by_text(f"Ảnh đang kiểm định: {uncertain_case}", exact=True))
             expect(page.get_by_role("textbox", name="Ghi chú kiểm định")).to_have_value("keep uncertain note")
             frame = page.frame_locator('iframe[title*="human_bbox_canvas"]')
-            expect(frame.locator("#c")).to_have_attribute("width", "1280")
+            expect(frame.locator("#c")).to_have_attribute("width", "1280", timeout=30000)
             assert service.history(token)[uncertain_case] == before[uncertain_case]
 
     def test_uncertain_reopening_appends_only_after_reviewer_action(self):
@@ -592,7 +610,7 @@ from ground_truth_studio.dfire_page import dfire_bbox_page
 from ground_truth_studio.review_repository import ReviewRepository
 dfire_bbox_page(ReviewRepository(Settings(Path({str(self.root)!r}), Path({str(self.private)!r}))), {first!r})
 """
-        app = AppTest.from_string(source).run()
+        app = AppTest.from_string(source, default_timeout=15).run()
         app.toggle(key="dfire_rounding_workspace").set_value(True).run()
         app.radio(key="dfire_rounding_view").set_value(CONFLICT).run()
         assert not app.exception
@@ -641,6 +659,11 @@ dfire_bbox_page(ReviewRepository(Settings(Path({str(self.root)!r}), Path({str(se
     @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
     def test_browser_reopen_draft_decide_and_preserve_test(self):
         from playwright.sync_api import expect, sync_playwright
+
+        test_case = "test/images/fixture.png"
+        test_label = self.root / "datasets/dfire/test/labels/fixture.txt"
+        test_image = self.root / "datasets/dfire" / test_case
+        test_source = self.sha(test_label), self.sha(test_image)
         with self.app_server() as url, sync_playwright() as pw, pw.chromium.launch(
             executable_path=os.environ["GT_DFIRE_BROWSER"]
         ) as browser:
@@ -653,10 +676,10 @@ dfire_bbox_page(ReviewRepository(Settings(Path({str(self.root)!r}), Path({str(se
                 page.get_by_label("Mật khẩu").fill("synthetic-password-123")
                 page.get_by_role("button", name="Đăng nhập").click()
                 page.get_by_text("Kiểm định bbox D-Fire", exact=True).first.click()
-                expect(page.get_by_role("heading", name="Kiểm định bbox D-Fire")).to_be_visible(timeout=20000)
+                self.expect_review_rendered(page, page.get_by_role("heading", name="Kiểm định bbox D-Fire"))
 
             open_queue()
-            expect(page.get_by_text("Mã lớp YOLO: 0 = Khói; 1 = Lửa.", exact=True)).to_be_visible()
+            self.expect_review_rendered(page, page.get_by_text("Mã lớp YOLO: 0 = Khói; 1 = Lửa.", exact=True))
             expect(page.get_by_text("Nhãn gốc · 0 Khói, 1 Lửa, tổng 1 bbox · 1 vi phạm hình học",
                                     exact=False)).to_be_visible()
             frame = page.frame_locator('iframe[title*="human_bbox_canvas"]')
@@ -674,41 +697,48 @@ dfire_bbox_page(ReviewRepository(Settings(Path({str(self.root)!r}), Path({str(se
                 page.mouse.up()
 
             add_box()
-            expect(page.get_by_text("BBox đang xem · 1 Khói, 1 Lửa, tổng 2 bbox", exact=False)).to_be_visible()
+            self.expect_review_rendered(page, page.get_by_text("BBox đang xem · 1 Khói, 1 Lửa, tổng 2 bbox", exact=False))
             frame.locator("#cls").select_option("1")
-            expect(page.get_by_text("BBox đang xem · 0 Khói, 2 Lửa, tổng 2 bbox", exact=False)).to_be_visible()
+            self.expect_review_rendered(page, page.get_by_text("BBox đang xem · 0 Khói, 2 Lửa, tổng 2 bbox", exact=False))
             frame.locator("#remove").click()
-            expect(page.get_by_text("BBox đang xem · 0 Khói, 1 Lửa, tổng 1 bbox", exact=False)).to_be_visible()
+            self.expect_review_rendered(page, page.get_by_text("BBox đang xem · 0 Khói, 1 Lửa, tổng 1 bbox", exact=False))
             expect(page.get_by_text("Nhãn gốc · 0 Khói, 1 Lửa, tổng 1 bbox · 1 vi phạm hình học",
                                     exact=False)).to_be_visible()
             add_box()
-            expect(page.get_by_text("BBox đang xem · 0 Khói, 2 Lửa, tổng 2 bbox", exact=False)).to_be_visible()
+            self.expect_review_rendered(page, page.get_by_text("BBox đang xem · 0 Khói, 2 Lửa, tổng 2 bbox", exact=False))
             page.get_by_role("textbox", name="Ghi chú kiểm định").fill("fixture draft")
             page.get_by_role("button", name="Lưu nháp", exact=True).click()
-            expect(page.get_by_text("Bản nháp 1", exact=False)).to_be_visible()
+            self.expect_review_rendered(page, page.get_by_text("Bản nháp 1", exact=False))
             history = DFireReview(self.repository).history(self.tokens["first"])
             assert len(history["train/images/fixture.png"][-1]["boxes"]) == 2
             page.close()
             page = context.new_page()
             open_queue()
-            expect(page.get_by_text("Không còn ảnh ở trạng thái «Chưa kiểm định»", exact=False)).to_be_visible()
+            self.expect_review_rendered(page, page.get_by_text("Không còn ảnh ở trạng thái «Chưa kiểm định»", exact=False))
             page.get_by_text("Bản nháp của tôi", exact=True).click()
             page.get_by_role("button", name="Tiếp tục bản nháp").click()
+            self.expect_review_rendered(page, page.get_by_text("Ảnh đang kiểm định: train/images/fixture.png", exact=True))
             expect(page.get_by_role("textbox", name="Ghi chú kiểm định")).to_have_value("fixture draft")
             expect(page.get_by_text("BBox đang xem · 0 Khói, 2 Lửa, tổng 2 bbox", exact=False)).to_be_visible()
             page.get_by_text("Tôi đã kiểm tra ảnh và các box", exact=True).click()
             page.get_by_role("button", name="Xác nhận", exact=True).click()
-            expect(page.get_by_text("Đã quyết định 1/1", exact=False)).to_be_visible()
+            self.expect_review_rendered(page, page.get_by_text("Đã quyết định 1/1", exact=False))
             page.close()
             page = context.new_page()
             open_queue()
             bucket = page.locator(".st-key-dfire_bucket").get_by_role("combobox")
             bucket.press("ArrowDown")
             page.get_by_role("option", name="Test · chờ chính sách", exact=True).click()
-            expect(page.get_by_text("Ảnh Test chỉ để xem.", exact=False)).to_be_visible()
+            self.expect_review_rendered(page, page.get_by_text("Ảnh Test chỉ để xem.", exact=False))
             expect(page.get_by_role("button", name="Lưu nháp")).to_have_count(0)
             page.wait_for_function("""() => Array.from(document.querySelectorAll('iframe[title*="human_bbox_canvas"]'))
                 .some(frame => frame.contentDocument?.getElementById('clear')?.hidden === true)""", timeout=20000)
+        final = DFireReview(self.repository).history(self.tokens["first"])
+        assert [(r["revision"], r["decision"]) for r in final["train/images/fixture.png"]] == [
+            (1, "DRAFT"), (2, "CONFIRM"),
+        ]
+        assert test_case not in final
+        assert (self.sha(test_label), self.sha(test_image)) == test_source
 
     @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
     def test_browser_save_next_skips_previous_draft_and_survives_restart(self):
@@ -744,10 +774,10 @@ dfire_bbox_page(ReviewRepository(Settings(Path({str(self.root)!r}), Path({str(se
             page.get_by_label("Mật khẩu").fill("synthetic-password-123")
             page.get_by_role("button", name="Đăng nhập").click()
             page.get_by_text("Kiểm định bbox D-Fire", exact=True).first.click()
-            expect(page.get_by_role("heading", name="Kiểm định bbox D-Fire")).to_be_visible(timeout=20000)
+            self.expect_review_rendered(page, page.get_by_role("heading", name="Kiểm định bbox D-Fire"))
 
         def save_next(page, expected_case):
-            expect(page.get_by_text(f"Ảnh đang kiểm định: {expected_case}", exact=True)).to_be_visible(timeout=20000)
+            self.expect_review_rendered(page, page.get_by_text(f"Ảnh đang kiểm định: {expected_case}", exact=True))
             page.get_by_role("button", name="Lưu nháp và chuyển ảnh tiếp theo", exact=True).click()
 
         with sync_playwright() as pw, pw.chromium.launch(executable_path=os.environ["GT_DFIRE_BROWSER"]) as browser:
@@ -756,22 +786,30 @@ dfire_bbox_page(ReviewRepository(Settings(Path({str(self.root)!r}), Path({str(se
                 open_page(page, url, "first")
                 save_next(page, "train/images/fixture.png")
                 save_next(page, "train/images/other.png")
-                expect(page.get_by_text("Không còn ảnh ở trạng thái «Chưa kiểm định»", exact=False)).to_be_visible()
+                self.expect_review_rendered(page, page.get_by_text("Không còn ảnh ở trạng thái «Chưa kiểm định»", exact=False))
                 page.get_by_role("button", name="Chuyển sang nhóm tiếp theo").click()
-                expect(page.get_by_text("Ảnh đang kiểm định: val/images/fixture.png", exact=True)).to_be_visible()
+                self.expect_review_rendered(page, page.get_by_text("Ảnh đang kiểm định: val/images/fixture.png", exact=True))
                 page.close()
             with self.app_server() as url:
                 page = browser.new_page()
                 open_page(page, url, "first")
-                expect(page.get_by_text("Không còn ảnh ở trạng thái «Chưa kiểm định»", exact=False)).to_be_visible()
+                self.expect_review_rendered(page, page.get_by_text("Không còn ảnh ở trạng thái «Chưa kiểm định»", exact=False))
                 expect(page.get_by_text("Bản nháp 3", exact=False)).to_be_visible()
                 page.get_by_text("Bản nháp của tôi", exact=True).click()
                 page.get_by_role("button", name="Tiếp tục bản nháp").click()
-                expect(page.get_by_role("textbox", name="Ghi chú kiểm định")).to_be_visible()
+                self.expect_review_rendered(page, page.get_by_role("textbox", name="Ghi chú kiểm định"))
                 page.close()
                 other = browser.new_page()
                 open_page(other, url, "second")
-                expect(other.get_by_text("Ảnh đang kiểm định: train/images/fixture.png", exact=True)).to_be_visible()
+                self.expect_review_rendered(other, other.get_by_text("Ảnh đang kiểm định: train/images/fixture.png", exact=True))
                 expect(other.get_by_text("Bản nháp 0", exact=False)).to_be_visible()
-        assert service.history(first)["train/images/next.png"][-1]["note"] == "old draft"
+        history = service.history(first)
+        revisions_by_case = {
+            case: [(r["revision"], r["decision"]) for r in revisions]
+            for case, revisions in history.items()
+        }
+        assert revisions_by_case == {
+            f"train/images/{name}.png": [(1, "DRAFT")] for name in ("fixture", "next", "other")
+        }
+        assert history["train/images/next.png"][-1]["note"] == "old draft"
         assert not service.history(self.tokens["second"])

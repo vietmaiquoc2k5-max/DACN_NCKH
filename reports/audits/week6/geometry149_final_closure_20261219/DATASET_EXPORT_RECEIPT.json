@@ -1,0 +1,28 @@
+{
+  "geometry149_heads": {
+    "CONFIRM": 149
+  },
+  "geometry149_source_boxes": 585,
+  "geometry149_source_out_of_bounds_boxes": 196,
+  "geometry149_reviewed_boxes": 585,
+  "geometry149_reviewed_fire": 399,
+  "geometry149_reviewed_smoke": 186,
+  "geometry149_reviewed_out_of_bounds_boxes": 0,
+  "geometry149_confirmed_matching_pinned_clipping": 148,
+  "geometry149_confirmed_differing_from_pinned_clipping": 1,
+  "geometry149_confirmed_with_class_histogram_changed": 0,
+  "geometry149_revision_count": 149,
+  "reviewer_count": 1,
+  "reviewer_alias": "bbox_reviewer_01",
+  "reviewer_role": "annotator_02",
+  "exported_training_label_files": 149,
+  "exported_test_labels": 0,
+  "rounding_baseline_exact_label_hashes_and_revisions": 95,
+  "rounding_retained_revision_count": 182,
+  "rounding_retained_batch_heads": 53,
+  "test_sources_matching_before_and_after": 27,
+  "test_revision_rows": 0,
+  "original_source_files_matching_before_and_after": 542,
+  "live_store_sha256_unchanged": true,
+  "input_full_dataset_materialized": false
+}

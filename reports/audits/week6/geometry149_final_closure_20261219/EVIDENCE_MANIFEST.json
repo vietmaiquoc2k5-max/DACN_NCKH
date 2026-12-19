@@ -1,0 +1,1266 @@
+{
+  "baseline": "839105c01a8157c08ae184101e27518354742e02",
+  "branch": "week6/technical-closure-20261208",
+  "backend_source_commit": "c144fe52e77b1a5a15c632a528cab17dcc218738",
+  "prior_detached_test_commit": "e1382272d68e8f4a9099d23f500b02a81aa17fb2",
+  "created_utc": "2026-12-19T15:58:39.547460+00:00",
+  "policy_test27": "PA1_OWNER_APPROVED",
+  "scientific_gate": "BLOCKED",
+  "phase_3_eligible": false,
+  "test_files_to_publish": {
+    "tests/test_dfire_v9_2_review.py": "b32d6b83922ffedcfa9f757c631295823f4c9852be122a6ea93f8fa5f1ae7aa6",
+    "tests/test_gt_studio_v61_browser.py": "9ad3cee08495460831a5c1f1d5127775d8c19dac57180571e11bcf3e2d6b17f1",
+    "tests/test_week6_v7_browser.py": "ec4bf33141c8223f02fb65e9e87cc0f4039ec9e31fc5db6ff914971b8b302423"
+  },
+  "files": [
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/BENCHMARK_STATUS.json",
+      "sha256": "e74f22c882b0fc3663fd27cb63cb1caa72041a1ba549e181fbc7cf88557c022d",
+      "size_bytes": 1153
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/BENCHMARK_SUMMARY.csv",
+      "sha256": "abb5a23eebe92b1a91b9c118015e316138502460aa67d537aa32996255cb06de",
+      "size_bytes": 3324
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/DATASET_EXPORT_RECEIPT.json",
+      "sha256": "acf560873ecda21385d454417e4f728cd02b3cc98b53a30a8727ebcfa35665cc",
+      "size_bytes": 1034
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/AoF04568.txt",
+      "sha256": "505bf7cc1aa5665976804774ee45e3ba2cafc614b89b19f67844a0f851dffc77",
+      "size_bytes": 161
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/AoF04854.txt",
+      "sha256": "9a916c9fc741a5aec8b214161f1ff477970951bea17da03c8a75a7ac33ced13d",
+      "size_bytes": 362
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/AoF04856.txt",
+      "sha256": "4184cee4c75ec759d683eb81bfe3b3099e0276e4e9293958e0911613a014441d",
+      "size_bytes": 141
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/AoF04857.txt",
+      "sha256": "0556cd9aa615c533e95a0d019f235e7f3eefba4baa602c4147b6d1dbf368b31d",
+      "size_bytes": 152
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/AoF04858.txt",
+      "sha256": "3822de3dca3953262179ed2ab19558c3afed3cab18c21ec338ae4644952465ff",
+      "size_bytes": 402
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/AoF04861.txt",
+      "sha256": "ef8f810d6ad26cfdfa2cc48c7fe784248c7408d5639363f7be5aa3bcaaa0e594",
+      "size_bytes": 423
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/AoF04869.txt",
+      "sha256": "f931391f3f12a3195d5cb1c490bafec6d79df29059378630fca24e351df57911",
+      "size_bytes": 311
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/AoF04871.txt",
+      "sha256": "d74a40e68237d565e32bff4b46325da79e4bfa50315fb3dd5935eb216dc00fe2",
+      "size_bytes": 271
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/AoF04873.txt",
+      "sha256": "ed6ba23cf26ead86baaefe13bd2c143fbc0da6017e9d2ce370c1c4aa58854e7f",
+      "size_bytes": 325
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/AoF04875.txt",
+      "sha256": "3caf904b3614e770e141be2cc9cd3241293aad26152b294e546dd236a38361d5",
+      "size_bytes": 247
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB03821.txt",
+      "sha256": "fbaa73e54fd81471c9ca7055bd10c7d27c318b678b4885c7b6009a1204e66e27",
+      "size_bytes": 189
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB04012.txt",
+      "sha256": "4419309100842e23c2ae45d3a14e6c8331ad8bfbac294592e690e22afc8bba39",
+      "size_bytes": 158
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB04112.txt",
+      "sha256": "25a42e50e93e97e07bc1d81eca353b768b11e8849130bb0b0b324ca3d28bce5d",
+      "size_bytes": 182
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB04185.txt",
+      "sha256": "ceafb92750848c9873c1b0bf37ac88c1ddef28a396d11ad220512791ca48ee82",
+      "size_bytes": 459
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB04193.txt",
+      "sha256": "7a2ccc9ba27889abf7c9eeb03b77a477bad4e6d39fece6f5a1100787f9db5245",
+      "size_bytes": 397
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB04420.txt",
+      "sha256": "f0a20463b6fd50f4b89cd80b462012b892245a200fab827a43f1b5ce17b77c49",
+      "size_bytes": 233
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB04435.txt",
+      "sha256": "0408b9d057a87a9cc0999936477d532abbc4bba57d95f5191d37c6feabab2023",
+      "size_bytes": 229
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB04983.txt",
+      "sha256": "47470fe39424bc9eecabf3fdddcb6b5dc8309cf096d4ee0f42d13ea49f321ffa",
+      "size_bytes": 614
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05038.txt",
+      "sha256": "92d667b68b9bf4d56add48e2036c2f603e6ce241f1585e99578c7b3d721ab6e4",
+      "size_bytes": 118
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05050.txt",
+      "sha256": "e7378667e5af36dc720e0b1adba069c21f46b6b58d602c56d9e78ef2bd232ee2",
+      "size_bytes": 271
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05086.txt",
+      "sha256": "053219d8fd16bd7cc23cc5a48d4a81a0b3b83c26201e560511d7889fe6d60a84",
+      "size_bytes": 188
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05088.txt",
+      "sha256": "09d2f9de1405257fc125e3022f8a0cc45b31a6c1e87ff1bd8b9b634bcb8b64fb",
+      "size_bytes": 865
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05092.txt",
+      "sha256": "24271c5fb4558406798e5495d6ea0966da4ed04f05702239012784b0f0d70220",
+      "size_bytes": 130
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05093.txt",
+      "sha256": "e0f9c183989175e58d54ce5e64b5c064f9f43f48db78831eeadc9bd3c96b6d0b",
+      "size_bytes": 230
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05096.txt",
+      "sha256": "ebec894ac754ae5341b19ffa1b064aa73efad6577f5c8d3fe92a42487e4e2ba5",
+      "size_bytes": 378
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05100.txt",
+      "sha256": "55afe95ba0be3f16df6ff26023ccb0b3d6654876c800849b56c77a79cf96c840",
+      "size_bytes": 323
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05103.txt",
+      "sha256": "de4b5e61a2ba64941b337c96fae30c03237056f6c706f846671588f7fba164d2",
+      "size_bytes": 363
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05107.txt",
+      "sha256": "a5e6648e5ab0b2b0f5c9c7eeba259af6ddba014306be10cbae9741cf623a2a9f",
+      "size_bytes": 198
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05111.txt",
+      "sha256": "330b3d89e0ad57b6472a106a99a22ff6bd1435f228022ad94d6764be328bfb0d",
+      "size_bytes": 328
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05112.txt",
+      "sha256": "2cbc1a73028f0efe251006ab58367cd7d7a684982fbb1936fb5c08c205221a06",
+      "size_bytes": 61
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05114.txt",
+      "sha256": "386429b40748cccdb15a5f7ee05e009ce718baff3a38025f2e94dde890cc90ab",
+      "size_bytes": 172
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05115.txt",
+      "sha256": "e7b990fc5de487574d394b2081256429a99395f60f31737064feccf72c9140a5",
+      "size_bytes": 255
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05118.txt",
+      "sha256": "289f781c9daccda1296df9f6f89648632c34254b93d482e272433836360a2eed",
+      "size_bytes": 308
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05124.txt",
+      "sha256": "d4ec0550015d14cfd34f214d1bb17dc97b0392a13890f41344bc3d0777acd7ac",
+      "size_bytes": 300
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05126.txt",
+      "sha256": "3b9237646f5e248007410776be6a4a68ad655761ad2d63497f43f8cb6d5038eb",
+      "size_bytes": 368
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05130.txt",
+      "sha256": "aabd084d541f25f30db4947da4c284cbf750d48e8cce968965c5ebca6bdfda95",
+      "size_bytes": 315
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05131.txt",
+      "sha256": "28ee01f6fc9fb318b59ccbcbf7c815239990ceddc7a568650f845bf292df7e11",
+      "size_bytes": 232
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05145.txt",
+      "sha256": "e947d02c41d8bdf35f5d0f32e7b845ddfc91cb7a3e62929375c876cdccb6a4c2",
+      "size_bytes": 277
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05152.txt",
+      "sha256": "bec6799193bf849600e2fbfb4b500173899c569c8eb6c59a2248170c75ed81d2",
+      "size_bytes": 240
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05155.txt",
+      "sha256": "e4045376110297d5611f42ca6827483a689962d07b88d28a9f71f953a0740a56",
+      "size_bytes": 300
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05157.txt",
+      "sha256": "1c4b768cdd230d82be32de2cb2f869ff70f7334861fe8213ea3395b3edf693a6",
+      "size_bytes": 582
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05158.txt",
+      "sha256": "01c5bf38fa13cde852fac08218fd273ac07a18b4fa445c13117c10611dcdc4cf",
+      "size_bytes": 676
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05160.txt",
+      "sha256": "59c84562d52e901538edb26d6d1a04a0c02ca7cdb40cefd34b556b702385d1e5",
+      "size_bytes": 413
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05162.txt",
+      "sha256": "4dc1674a1fed8caf17bc0649e77d69333aa54b8541537d7772a8db9a83463a6f",
+      "size_bytes": 492
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05164.txt",
+      "sha256": "5509c4f39f8c07832dad064c10496a2a7724eecb3e51ee773b9e4c3dac63aed5",
+      "size_bytes": 466
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05165.txt",
+      "sha256": "82568fd0f97550da9d273801502f02aa3255bc5b38c50b6bce7649ca99f56d42",
+      "size_bytes": 397
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05167.txt",
+      "sha256": "a51f28d38b2a67718bc7403a6d6d41696892fc64896dd8e76423200be3e10e20",
+      "size_bytes": 634
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05174.txt",
+      "sha256": "9d68ea88263b128ce2e9bcd678a1e0af9941761f6da0c5640476b5b84fee49a2",
+      "size_bytes": 429
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05176.txt",
+      "sha256": "7314fedc8eb0a8a3e14ddd9769ffdf974cb132af72ff8351438e5b07b1e90729",
+      "size_bytes": 310
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05188.txt",
+      "sha256": "358c74a88048e59b9c9b7ba68f55adcec2219d3f766be7b7110824e01de019ec",
+      "size_bytes": 611
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05192.txt",
+      "sha256": "f795ec65bad48a14857ed0dda6d777378b597f55c330b76ba9298b3b32cd62d1",
+      "size_bytes": 509
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05195.txt",
+      "sha256": "97542e87644ca1f4b0e54f7de23e424105e8f8fb3d13ed655bdd4d0d5702cd37",
+      "size_bytes": 99
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05196.txt",
+      "sha256": "5a50e45ae245329b6629ac590b8db0bdd7900364dc5762da9a22a828c2e31b93",
+      "size_bytes": 337
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05206.txt",
+      "sha256": "67ae59d6cb7ea7200575f6d017fccf4d720a779f7e572b469713e7fae3afb12a",
+      "size_bytes": 267
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05212.txt",
+      "sha256": "8f93e00daf0a2d39d401f9bc766da9447dfae55ca4ce535798d91908ad782eeb",
+      "size_bytes": 340
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05215.txt",
+      "sha256": "da8abf88ee44fede674aeb0d57e5df4200fc894b522a6cd45ac5799303a222c2",
+      "size_bytes": 450
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05217.txt",
+      "sha256": "76128adb67edc455f819357a9679e59656fb719a597b3ff5d238b36b7747598b",
+      "size_bytes": 560
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05219.txt",
+      "sha256": "6e8b2c344aea25990680b72528c56a33c2947603513a973179783ce064617590",
+      "size_bytes": 480
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05220.txt",
+      "sha256": "fc811b5681f97424010a4bfd7eee4eb1be89dc6e9eb4dec3f6abe8a05a9bf276",
+      "size_bytes": 349
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05223.txt",
+      "sha256": "2d4b3c3a23c6cecda4ca35e5f08570a6ba247f1aad96320b677267d36666f63c",
+      "size_bytes": 515
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05224.txt",
+      "sha256": "2a8cc6009af2b24222b48816d88f366c5901d9fa26b5820d4e8e0bd3ca9cf03d",
+      "size_bytes": 388
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05227.txt",
+      "sha256": "e27c09dbee6f28797d1fc04418f8f1b301957f569d7af124e8d0d69a3f04f94a",
+      "size_bytes": 276
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05228.txt",
+      "sha256": "d3dc9227d3f5e3dd0007c5056b1d590ad7be46441feefb1db6d99853d3abed6c",
+      "size_bytes": 331
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05229.txt",
+      "sha256": "ac7fbc827133efb57f48cb37619c84c423dcc0cc63a9647a103201afbec8b5ec",
+      "size_bytes": 258
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05231.txt",
+      "sha256": "9360a8b9cdcbffbe735392dab3784b4a1fb7b642b3806c5c7dd8d67d22badea2",
+      "size_bytes": 287
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05232.txt",
+      "sha256": "9b92506d018f8474f8ffe463636f57074f1e0c5fd229d5947ce99878ac29c450",
+      "size_bytes": 484
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05236.txt",
+      "sha256": "699919c015f53bf27a84d0e3b1e51b37897c8639bf944424df3a84559629c414",
+      "size_bytes": 407
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05237.txt",
+      "sha256": "d4a1dcaa065b5238b41b0762420f823c1d66dbd64335a7186e22e3a3b02770a4",
+      "size_bytes": 617
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05238.txt",
+      "sha256": "1f5c137435efd0e82cadc99fc4e466b81fcbe2f9a10f25f01a21cda8ebeba9ce",
+      "size_bytes": 405
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05243.txt",
+      "sha256": "5866d7b47b8faf6296724abd7b67086031b990f9e7729454c66455668cd9e5c0",
+      "size_bytes": 465
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05246.txt",
+      "sha256": "fe4ece34df8a904df5207cbbaf9903c2ba48ed22b20dfc88dbe5e1178a7e77a8",
+      "size_bytes": 377
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05254.txt",
+      "sha256": "70d2739e5ddfbb04931128dbb437eb898f6991e576e23c9ca147b109818b4324",
+      "size_bytes": 207
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05255.txt",
+      "sha256": "b730a1a1a51036a1b66f37f16bb450d6bc958861797c0b44b2cfdb5e4f666d95",
+      "size_bytes": 445
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05256.txt",
+      "sha256": "dbf594d78a0523146ba584713105493f755c5c8e879305fd0f3e0f7ecec47759",
+      "size_bytes": 501
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05257.txt",
+      "sha256": "b63095e0fde12aeff658635aee464ca45b03dafba72e1dbb60e428390893fbb1",
+      "size_bytes": 278
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05259.txt",
+      "sha256": "26184a5133588ad4215d4a228934d2606911d9232eb2087b9e7cdbd961898dc6",
+      "size_bytes": 303
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05262.txt",
+      "sha256": "56deb1a01f6df849a2cfde3b47ef845f3fc245b9e821fd54c8d3504e65bb1a03",
+      "size_bytes": 522
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05263.txt",
+      "sha256": "d67209af3f25a77beb74acd0c298d970da0508a23dd96d5a97f5162902c32293",
+      "size_bytes": 608
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05265.txt",
+      "sha256": "9ebf1b3b643a17ec709281e2fcfb5e6d10725c80ee44ed8c4765f031719a7234",
+      "size_bytes": 391
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05266.txt",
+      "sha256": "93ce4682923dd380228a11e6ff8c5000dcd8b1a05a4dde8204dcc726677446a4",
+      "size_bytes": 306
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05267.txt",
+      "sha256": "2514e3736f6c1a1daff98297c85f319bb555a5a5c698f171753181de52df5cd9",
+      "size_bytes": 383
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05271.txt",
+      "sha256": "10a63ef8da5fe6afc5d4d7c6c781f2b2f2ec103414abf0eea035e3df2678fbed",
+      "size_bytes": 183
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05276.txt",
+      "sha256": "9b2b49096805fac5c58105a9d8c55af2aa5790aaca53b5c46baf5f9da594026a",
+      "size_bytes": 381
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05279.txt",
+      "sha256": "faa04f282ad10db6a0fd946d6c99fce5fd50e640fa91124e8f9dbbaca3d84258",
+      "size_bytes": 259
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05287.txt",
+      "sha256": "f7522399c1d3bf86d047e266d5273158b73c9d64df1197af53900539178fdefd",
+      "size_bytes": 391
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05289.txt",
+      "sha256": "61acbc1ae1eb6e6418755fcc55cdab8203c4f373dffd89cc13658eb2835a04f8",
+      "size_bytes": 303
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05293.txt",
+      "sha256": "e76fc5a5e4743168b0d6226a383bbcc4a037eb7b885364cdaf34f56101c3ef0b",
+      "size_bytes": 616
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05295.txt",
+      "sha256": "d0e0376f482638ddce460c7d804f1d825e3ca21d66fc4da037dd29416c0de0e0",
+      "size_bytes": 336
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05297.txt",
+      "sha256": "8540f69c8a3246da10f1b9b3f3f476da49135cf7bd1157f160b506a6165f4b9e",
+      "size_bytes": 418
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05299.txt",
+      "sha256": "ee04991c80e398e43de4feabae9314c8b66ce4f97d0e06ac6e7e684750699e34",
+      "size_bytes": 355
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05300.txt",
+      "sha256": "81890437c05853945e8818a357030505b08441eb5c5b4c7c413f9833d305941c",
+      "size_bytes": 193
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05304.txt",
+      "sha256": "a66c7da5f5c1acf64f97ab0215518a00fcf8cb567386742e3f484a9d6987a26a",
+      "size_bytes": 97
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05305.txt",
+      "sha256": "a1fde18fe09c8334b2bbf13b7c62625e6bf096cfbbb026122a93cd81841e5a87",
+      "size_bytes": 118
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05307.txt",
+      "sha256": "ee9146bac6f6a5f0f534a1ef1e9db5b08b4ccc1eca1591ce6dd58fbf79160c82",
+      "size_bytes": 144
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05308.txt",
+      "sha256": "229888dd8d6cc87442accc5af1665f4293faec44479631ff0e9c3513c798d765",
+      "size_bytes": 304
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05315.txt",
+      "sha256": "b0bae42d797de4b7271789df6c150bcd1e8bc11315674ba05bdccbc3a9ce35f3",
+      "size_bytes": 375
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05316.txt",
+      "sha256": "827f2c5460a614c9783e320b1bac9a0d78625ac33057ce858b2ba121155b8c42",
+      "size_bytes": 329
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05317.txt",
+      "sha256": "57c635dcc126c64d2f00a42f701ba05352c8055caf5aebbaddee29035ecaf11c",
+      "size_bytes": 165
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05318.txt",
+      "sha256": "6773a8dc8f6fcf2cb4c11b2475f311483aa5b7c7834791ce28930b2caddd43e8",
+      "size_bytes": 270
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05328.txt",
+      "sha256": "0dc4a8f09ba45df20ac71705c3b8a5ef383147ecd3575acafd06dbb6481a9d3b",
+      "size_bytes": 417
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05331.txt",
+      "sha256": "b44029ff1d4c7152fad578feea430607be0c2944f8edc6511b5c0c45ebb42865",
+      "size_bytes": 265
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05333.txt",
+      "sha256": "068a46ac7bc2d4e11a308a5a132f14ef29d04f6a469840a97cf23627925605ef",
+      "size_bytes": 336
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05343.txt",
+      "sha256": "ffb021ff9f62a9d7d4b692024bef7b726c5feb79ed0870f082d565ccdb166024",
+      "size_bytes": 269
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05348.txt",
+      "sha256": "5c14b81e5f865e5d86c33a76f82588647c0ada9272a59a93c6ba03e58e060add",
+      "size_bytes": 187
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05355.txt",
+      "sha256": "d75e066b9f47e552bc743dd713683fb77d9d1c9c134410f034bcccb44ab341b8",
+      "size_bytes": 79
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05356.txt",
+      "sha256": "1ef4f5c8a8a4fa1efc539331a5a0c0a333e5df368918852af8b0484e28dbebf2",
+      "size_bytes": 226
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05358.txt",
+      "sha256": "ae46fdb0cae5b51492b62f7b87dd418e9fd30bcd27e8fa8c0c18a58a4053f226",
+      "size_bytes": 78
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05360.txt",
+      "sha256": "a64db3a2f5567449b6fc79c8e941dcc63ba1572590def259090bfffd8d284ae9",
+      "size_bytes": 57
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05362.txt",
+      "sha256": "faa54936abc376a6f295ff3eb7c3150226ff67bb04654172659dcc8f291d3139",
+      "size_bytes": 285
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05363.txt",
+      "sha256": "23fe4e3766ed7e787879ee7eaa14bfaa70ee02d98434e819b9182990a176a49e",
+      "size_bytes": 287
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05537.txt",
+      "sha256": "92208728d220e75a872804e0b83e3076375ac636bb487e35a30dafaf58aa5367",
+      "size_bytes": 437
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05757.txt",
+      "sha256": "ee2b339372645186137b417e18ee67da3e0ef0cde576bb205dcb4524bdc8d8b9",
+      "size_bytes": 537
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB05886.txt",
+      "sha256": "8576f490d937b2ccd281a8d3d9fbc3d8f017dd488f1206ceba7cb876b9418447",
+      "size_bytes": 184
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB06028.txt",
+      "sha256": "dd9e137b2abd51c7d979e9d61993c7780b3211cb1cf379a86a2ee401c923d832",
+      "size_bytes": 463
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB06101.txt",
+      "sha256": "c704816f4da363c41c62920cb3447809e061b59b938819aedd6ba42f6ad26368",
+      "size_bytes": 224
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB06750.txt",
+      "sha256": "67ba1519780cedaff03336dbd7f430e7f5f5aabdc6afde4c1bad7003c1b12eea",
+      "size_bytes": 302
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB07460.txt",
+      "sha256": "bc6a360d74f5d404baa327f0eddc8eb4893b5fb8ac42a4bc4163d6cbb8ea01f3",
+      "size_bytes": 159
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08558.txt",
+      "sha256": "1044a6762b7a7a9870893debb16f1680d31fa4f3c636d1d21695eaf1cee79295",
+      "size_bytes": 78
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08559.txt",
+      "sha256": "d836b438a3cf460f04f6e8ffda57001d7a197f9d78fcd05208d5bd94529f2f06",
+      "size_bytes": 388
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08632.txt",
+      "sha256": "9d1e0fbca349792e8f506da802d3173a3a919fcd832283ddc24d8b83edccae27",
+      "size_bytes": 79
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08636.txt",
+      "sha256": "cc9a7eacb6a414ebda445dc94e70995db6a22bcf8b51330384e22d3092f42cbf",
+      "size_bytes": 126
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08643.txt",
+      "sha256": "64b8d711cc66a28d50368d2663d9128c895cc71587b908b3089d679fdcba097f",
+      "size_bytes": 181
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08646.txt",
+      "sha256": "37c19fda25733bb8bc722558c59d182a1aad4d8441ca335ca91c1acb1dfc1fb5",
+      "size_bytes": 570
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08656.txt",
+      "sha256": "179b40dc1a55d3f9d0ba83d75d75844b7a331b5a0b34ef733ea29554a9affdb1",
+      "size_bytes": 78
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08658.txt",
+      "sha256": "55fa4c5bab18b9f5fa1628f0b0e17a7cb1d2e2903e0a4f9dd8fc09e2782411c2",
+      "size_bytes": 389
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08659.txt",
+      "sha256": "8b66e4038e74239a4caca69f55b75beb5f66008292002aba2415271a93593156",
+      "size_bytes": 285
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08661.txt",
+      "sha256": "58ab36aae6a96c10e91b641faaabff97f22efda46ea28c065ebfedcce055f609",
+      "size_bytes": 225
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08673.txt",
+      "sha256": "a5501ad3dd75e23235a69550d01e7689483dd580c9453254cc94715fd691fb22",
+      "size_bytes": 180
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08675.txt",
+      "sha256": "c2f8752dc3e1a914af29575274ac8cbdd61f74c46162713545684940e4a9614d",
+      "size_bytes": 61
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08676.txt",
+      "sha256": "2e667039edcb699458d64957729a6359838693751e9e3949183bac1640f122bd",
+      "size_bytes": 59
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08681.txt",
+      "sha256": "7342e32f208716463be96bd86864d150c8e168c4b9161968db8dd49f8fc5a9f8",
+      "size_bytes": 217
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08683.txt",
+      "sha256": "417393ea1146210f19c08b3f6fd03f2acc78a876a1dc07bad3cf8bc52a5fa257",
+      "size_bytes": 112
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08686.txt",
+      "sha256": "1473c47c3c785cb1bbb71d32b8b2769672487c56572e6f67f3fef86f704999b2",
+      "size_bytes": 127
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08687.txt",
+      "sha256": "e9efbc04b9e55a9da75547a413ecabd6b87b2657c95a839d881c2fd889a4ee22",
+      "size_bytes": 69
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08696.txt",
+      "sha256": "33a8fbac2def242de5c09da4d03e619bb488840aff227772067163d8dd69b439",
+      "size_bytes": 127
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08698.txt",
+      "sha256": "8d01d496f012d8b0c36bc926c46e9721b19d113c13f88bef8d9a731d54640fe8",
+      "size_bytes": 133
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08708.txt",
+      "sha256": "a1ff8bb99ea9e586cbca1adc5d0d6715e3284d285c79a8cb103e95c6df24d288",
+      "size_bytes": 78
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08711.txt",
+      "sha256": "ce8f089646b646df3529ee6dcd82b3247407eebd7ae5b9113736321b2d167853",
+      "size_bytes": 226
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08712.txt",
+      "sha256": "e158b47b8af32a2f925e8c616f7b7e2b94937ffea96d46f750657892c7a6314a",
+      "size_bytes": 79
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08714.txt",
+      "sha256": "974ac0568be89f6c5300579434df083046c19e1985c6bcc3b264b67885936854",
+      "size_bytes": 77
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08718.txt",
+      "sha256": "193e458a0a479f268ead6279f085d0f6b2d0ff5d88df727c48b4ad50dccf2ec9",
+      "size_bytes": 236
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08725.txt",
+      "sha256": "65bed017c8b5ccf153c73d0490a0316ed45624a0d8103162f0fb95815f0bfc7b",
+      "size_bytes": 53
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB08727.txt",
+      "sha256": "f5482e4b1141d5a3eb7ee31f16ec2fc7d392dcef1ee8e8829f95506e70fac94a",
+      "size_bytes": 68
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB09241.txt",
+      "sha256": "a0a3aac21d4435922c279e6995b00fcdac30dc6ec097ea7f34fd669465ee7fb6",
+      "size_bytes": 539
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB09312.txt",
+      "sha256": "b6de7cdb1a90310e708c337ebd762f8bc4d6e951c4d1920c95cdc5f010fe33da",
+      "size_bytes": 79
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB09339.txt",
+      "sha256": "d2a59c58437f2f2956cda26ddc4b284dc1219fe90d955d5d98050ba8181dc77a",
+      "size_bytes": 55
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB09346.txt",
+      "sha256": "a8435ec9cc82a145e7dcfedd59508bb67ab63e53fd2f03502178977448fdef24",
+      "size_bytes": 155
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB09363.txt",
+      "sha256": "310f5425919d1c03c9357e7a84f4155e98175d29e7e9ecaf6f35011c16cab099",
+      "size_bytes": 374
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/derived_yolo_labels/train/labels/WEB09424.txt",
+      "sha256": "4d1656d7231f560c540d6c2f626868305a047786a893259bc949a87edd8ea8a2",
+      "size_bytes": 56
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/DFIRE_DATASET_INTEGRITY_REPORT.md",
+      "sha256": "c951395e8c9bece9324a6cb0e3219476791b46fa75cca9dfb8407b15764c2f32",
+      "size_bytes": 1627
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/EXPORT_GEOMETRY149.py",
+      "sha256": "fdcad32214a917490997e5cefcd9ceda479eafcc239f7cdb5a79d80d6bd37ce3",
+      "size_bytes": 13969
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/GEOMETRY149_FINAL_REVIEW_REPORT.md",
+      "sha256": "e321ecdf3f6feaf0115a60cf865cad02a91e30f6e422eb87b6fd54cc54897af9",
+      "size_bytes": 2574
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/GEOMETRY149_REVIEW_LEDGER.csv",
+      "sha256": "ce79f477d16259058bac6b5b0e5c7508d489f8be048a79574a28ad4f324cb36c",
+      "size_bytes": 49891
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/HUMAN_ACTION_REQUIRED.md",
+      "sha256": "3da2603e8fc3b6d0addefd4f690ee1b78312a2f503bfb3b8f64e8dc2523136ee",
+      "size_bytes": 3170
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/MEASURE_FINAL_BACKENDS.py",
+      "sha256": "a2d49edd4661d503e33674f29621db7b6b5ae043ca4a57fb8658908d3ab9afcc",
+      "size_bytes": 6331
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/prior_evidence_v10_6/REGRESSION_STATUS.json",
+      "sha256": "fa6d702a37410ae4fe9fa4a013cdabffc99b84d72dd70c09c10221596b68b3ac",
+      "size_bytes": 12136
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/prior_evidence_v10_6/RESULTS.md",
+      "sha256": "46517084b5709f6409bcd7398ecd2ca261ed40e2da98e327fdf9eff18729b2c4",
+      "size_bytes": 1441
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/prior_evidence_v10_6/ROOT_CAUSE.md",
+      "sha256": "4d0440cc2fcc319585e48f414114a748b02feb741a77513511b85b3992441d05",
+      "size_bytes": 4607
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/PROFILE_OPENVINO_CPU.py",
+      "sha256": "a82f395f3b6d7324ac69aa027000d3ebb800d39430962f9fac06fcd6e7545833",
+      "size_bytes": 3221
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/BENCH_cpu.end",
+      "sha256": "15fe4f2ead10eb8c868f91cc04d73cf4ce668ac7ed21d6babd096d9510939863",
+      "size_bytes": 30
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/BENCH_cpu.exit",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/BENCH_cpu.log",
+      "sha256": "4c231d830b1d663593c2f8b42227bcbb4d00ea24612aca21697616de388cb3c9",
+      "size_bytes": 1590
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/BENCH_cpu.start",
+      "sha256": "cb6c79a25a2adacb18c85069e4394ccac130c32e6c26d4c3917553fe5e0742cc",
+      "size_bytes": 30
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/BENCH_fp16.end",
+      "sha256": "a3c95c04026454ed65624586225573f366d11b1cea7435ea03ce53e2d6f98660",
+      "size_bytes": 30
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/BENCH_fp16.exit",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/BENCH_fp16.log",
+      "sha256": "ecd2b6ce3cc46393e1af141e1e1cb0bafd1d1e837c2e5c30ea7a584d16da3317",
+      "size_bytes": 1754
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/BENCH_fp16.start",
+      "sha256": "7c5353a798aa456c50cf1c788c23d289b0e657a8727df69a644adc450fdd295b",
+      "size_bytes": 30
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/BENCH_fp32.end",
+      "sha256": "4e05098072306fb0496d82fa712e2aae6a2dd31c8c4a21273c374439f0680692",
+      "size_bytes": 30
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/BENCH_fp32.exit",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/BENCH_fp32.log",
+      "sha256": "a9a7c93f952ff239ceab452c552ae921e0d6a58d973566256799658395154b53",
+      "size_bytes": 1630
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/BENCH_fp32.start",
+      "sha256": "a58205a7398015fd4d161b20e2e4c22240e28012d292f6b75d14267e7eac6b08",
+      "size_bytes": 30
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/cpu_BENCHMARK.json",
+      "sha256": "65e01bc279da2b5f9fd6725e4c606aa7090865126ec2c5f80bb8215770f93017",
+      "size_bytes": 6033
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/cpu_PREFLIGHT.json",
+      "sha256": "f4643ce015c2ef2e94c7376d7839c4fa41f82c0145c12a2c5f1497657ed0a538",
+      "size_bytes": 2379
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/CPU_STAGE_PROFILE.exit",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/CPU_STAGE_PROFILE.json",
+      "sha256": "94afc907387db37850271a6f729c3e7446adce16960a4e183eeb9882adbe774d",
+      "size_bytes": 1877
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/CPU_STAGE_PROFILE.log",
+      "sha256": "4c05a9ee3efb116bb809ca5df82873b1001c9f2396eda71653daf1dcd10d09d4",
+      "size_bytes": 330
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/fp16_BENCHMARK.json",
+      "sha256": "73f65a002d0a74b92d778a67c47e839bb9860002296f7de41a6c571e98068655",
+      "size_bytes": 6376
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/fp16_PREFLIGHT.json",
+      "sha256": "921f53ffd8bab43947fdbc35133d025d680620f89946caf7629a76da13cd952b",
+      "size_bytes": 2507
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/fp32_BENCHMARK.json",
+      "sha256": "340beda33e010e74f598d76569b02e822f73b4ad73553ad3846424dea32160c6",
+      "size_bytes": 6235
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/fp32_PREFLIGHT.json",
+      "sha256": "6021212f8c3bc926dbce5bb2f6a11bad9dee463ebeac3bf30ee6fe7505422a39",
+      "size_bytes": 2461
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/GEOMETRY_EXPORT.exit",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/GEOMETRY_EXPORT.log",
+      "sha256": "042a9d91c67b47f9cae70fb54c3214dcd4242c11073d9c64191f5803122bc372",
+      "size_bytes": 2126
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/GEOMETRY_EXPORT_INITIAL.exit",
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/GEOMETRY_EXPORT_INITIAL.log",
+      "sha256": "0175e069719acd616147d859f052493a8dbe7abd340b1a91cf99579308e4601f",
+      "size_bytes": 2114
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/RUN_GEOMETRY149_REGRESSION.ps1",
+      "sha256": "7ff92b32a320ad3794836c4bf8a46d3f0991e6ff0d5fcf59c9f9750d7b7a83a8",
+      "size_bytes": 2703
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/TECH_BLOCKERS.browser",
+      "sha256": "2e178064959d47a2411ce721731b5d2cbce5d9d9f7056341c378e81b57bf470d",
+      "size_bytes": 15
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/TECH_BLOCKERS.command.json",
+      "sha256": "035143b2e589c0ada53bd85bdc2d09305e24b642433b003007edd4f1917868ed",
+      "size_bytes": 966
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/TECH_BLOCKERS.end",
+      "sha256": "1cc55a25d23f868b2cb94119cdc3386b7f23137efc3dbe1fde1b9b28c372a388",
+      "size_bytes": 30
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/TECH_BLOCKERS.exit",
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/TECH_BLOCKERS.log",
+      "sha256": "2dcde3070f4c5cb50b598489eaa34b6016e0904cc3db2fc4b8942b42a65e1f7f",
+      "size_bytes": 18704
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/TECH_BLOCKERS.source.json",
+      "sha256": "7f152004917bef132aed0da07ba2bb31f4ddb7e2194a092c93c15f0fec720003",
+      "size_bytes": 480
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/TECH_BLOCKERS.source_baseline",
+      "sha256": "057b560ad758f0eefd30e327daf90ef747e1d4b2bc72640d29905ddce372a26a",
+      "size_bytes": 42
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/TECH_BLOCKERS.start",
+      "sha256": "a3a8e8032b2872fdf4b075ef13222be4057ec6d8812286a9bc109b117c3c9c70",
+      "size_bytes": 30
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/TECH_V7_RETRY.browser",
+      "sha256": "2e178064959d47a2411ce721731b5d2cbce5d9d9f7056341c378e81b57bf470d",
+      "size_bytes": 15
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/TECH_V7_RETRY.command.json",
+      "sha256": "bb9a7e1f415102f684c8d6f8798e6a88f921c085ec98ac3cb078f0de63047e44",
+      "size_bytes": 345
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/TECH_V7_RETRY.end",
+      "sha256": "7c5cfd39f2f137b663960bf14eed150d7fd24de825b73e9c5034ea172bb62f70",
+      "size_bytes": 30
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/TECH_V7_RETRY.exit",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/TECH_V7_RETRY.log",
+      "sha256": "d7c1470b349b4d9224131d596b897280042904ca5adaaebf7136a7114e1d39c9",
+      "size_bytes": 1056
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/TECH_V7_RETRY.source.json",
+      "sha256": "35295083c05e40ae84e4522506c0d270d7f29688804ecde3b51e7ead865a5897",
+      "size_bytes": 713
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/TECH_V7_RETRY.source_baseline",
+      "sha256": "057b560ad758f0eefd30e327daf90ef747e1d4b2bc72640d29905ddce372a26a",
+      "size_bytes": 42
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/TECH_V7_RETRY.start",
+      "sha256": "67aede21f72b62eb2c27155af274e7e9c72fa8e202c80cabf7735766cd49a622",
+      "size_bytes": 30
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/VERIFY_WEEK6_STATUS.exit",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/raw/VERIFY_WEEK6_STATUS.log",
+      "sha256": "c44af1e139dc649016d62b0b96a7d89f629d8133bb5806324ec0d523a4ee5af9",
+      "size_bytes": 7208
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/READ_ONLY_REVIEW_STATUS.json",
+      "sha256": "18b09ff043fd15c4daa49e266b078f5e173ab29858d4946dc749507baae947aa",
+      "size_bytes": 3502
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/REVISION_HASH_LEDGER.csv",
+      "sha256": "9f95adbe21e78ee57073b206f29406541ac5436ebfff927c8db68a905519870b",
+      "size_bytes": 56578
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/ROUNDING95_PRESERVATION.csv",
+      "sha256": "401ac6c956c4704d8ef63a1a8f979bb569a79ee697f022d1f51352888f71e85f",
+      "size_bytes": 9574
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/SCIENTIFIC_GATE_STATUS.json",
+      "sha256": "ea59d3946b22acd466730e297c065df336948298909f6331e76cd8157a1ac0fa",
+      "size_bytes": 2030
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/SQLITE_BACKUP_RECEIPT.json",
+      "sha256": "a2b9f425e839b8762b08b840169ad2df6663c38dc3bc936b6a0091a891a31885",
+      "size_bytes": 699
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/TECHNICAL_TESTS_SOURCE.diff",
+      "sha256": "0a8b2f5d05c0c1e8ccbebfab1a0e6f19b4b17bbd9d8cde5e72c4d5929a917cd2",
+      "size_bytes": 20503
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/TEST27_LOCK_RECEIPT.csv",
+      "sha256": "11e3aa612c1311e837e032ddfb0303c3e587e742a1740dff5cdca407e66a6cd8",
+      "size_bytes": 5070
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/TEST27_POLICY_DECISION.md",
+      "sha256": "3dd40057b450cc6a831454c7ff82cc9e1fbd6892f07e5ca9a9ff48572c590d95",
+      "size_bytes": 1824
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/VERIFY_WEEK6_STATUS.py",
+      "sha256": "03bc2f3fdada3666ac0ac5d3e16cce65631e4d83d8a8b8cf9db83588993ab40b",
+      "size_bytes": 7498
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/WEEK6_FINAL_ACCEPTANCE_REPORT.md",
+      "sha256": "44bd0114ec299cb2244deb3c40cc456e59979001cc1eaf6b594fc9ab9703d676",
+      "size_bytes": 4987
+    },
+    {
+      "path": "reports/audits/week6/geometry149_final_closure_20261219/WEEK6_REMAINING_TASKS.md",
+      "sha256": "baac9e5a21b36aabb5257babcdcc2385036a68350f600e40caea6ed045f4bd0c",
+      "size_bytes": 2135
+    }
+  ],
+  "linked_git_evidence": [
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/FULL_FINAL.log",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "aaf0a11f09afd2e66ddb66f4613fc99a5df96c63d144bf9482271d147d3b895b",
+      "size_bytes": 7216
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/FULL_FINAL.exit",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "size_bytes": 3
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/parity_retry/V10_4_NATIVE_TENSORRT_PARITY_AND_STREAM_SAFETY.json",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "d3635c083c8ea708a4187391c020003279753b1fc2485f96ab2342a4b1879004",
+      "size_bytes": 66124
+    },
+    {
+      "path": "reports/audits/week6/v10_4_codex_handoff_20261219/RUN_MANIFEST.json",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "968412d663709b43faf7908ea9d558974cfb4272d234a036e4e69eb14a4dc285",
+      "size_bytes": 13298
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/BACKEND_BINDINGS.json",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "2c1575c56b60dc27f9942c7dc96a5475aaf2c26333a1f3e6925b737d8c02405b",
+      "size_bytes": 1466
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/BENCHMARK_SUMMARY.csv",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "d8cbb5dac703754f057cb75fb97732c2472fc05615d67eda9eb160607896177c",
+      "size_bytes": 1568
+    },
+    {
+      "path": "reports/audits/week6/geometry149_technical_execution/PRESERVATION_RECEIPT.json",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "24b7a8ed457b24a2eb861ccf16995cce7a8799a69e9041c8bbb87b01a88da906",
+      "size_bytes": 26039
+    },
+    {
+      "path": "reports/audits/week6/geometry149_technical_execution/raw/NONEMPTY_PARITY.json",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "4830d24261b1942a1282ee0526ce72814265a35c41bbf82aec1807484adabe42",
+      "size_bytes": 5891
+    },
+    {
+      "path": "reports/audits/week6/geometry149_technical_execution/raw/TENSORRT_PROBE.json",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "7ab89d9995e3fb5490f347505d1adfc49b47f85bccaea48a784dbdc1598b54eb",
+      "size_bytes": 6927
+    },
+    {
+      "path": "reports/audits/week6/scientific_technical_closure/REPLAY_LINEAGE_RECEIPT.json",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "37236440cf8476dea2be3cddd30cc7858468acc92093a4f5f376e125c659f535",
+      "size_bytes": 1267
+    },
+    {
+      "path": "reports/audits/week6/scientific_technical_closure/ERROR_CATALOG_PROVENANCE.md",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "0eb48d2f211fc6cfe8ca37ff312f25d5270809b832ffe566dc9509134a7e7f7a",
+      "size_bytes": 1579
+    },
+    {
+      "path": "reports/audits/week6/scientific_technical_closure/ABLATION_PROTOCOL.md",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "472c82b2dd0ecd79cc50a306050ee4289b3dc21bc418ead2111c76641412a3a3",
+      "size_bytes": 2220
+    },
+    {
+      "path": "reports/audits/week6/scientific_technical_closure/EXPOSURE_CLOSURE_PLAN.csv",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "599a930bea7600aff160fb4251a0c5f89cc29792730f5df6125bbb114601fabe",
+      "size_bytes": 2200
+    },
+    {
+      "path": "reports/audits/week6/scientific_technical_closure/BLIND_VIDEO_ROUTING.csv",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "68e6f8ef2a9324fb27fc19e42ab1d4722051419781286c811bbe6b2fb1c65311",
+      "size_bytes": 2108
+    },
+    {
+      "path": "reports/audits/week6/scientific_technical_closure/ADJUDICATION_ROUTING.csv",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "0670772e8b45c72d370b897be17d8b31bd83e5722dd179b2788c09022be9c938",
+      "size_bytes": 1023
+    },
+    {
+      "path": "reports/audits/week6/scientific_technical_closure/NEGATIVE_GT_BLOCKERS.csv",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "cf7c8ff16e67a9e6ad74461f8c826451359868e29d86ee55352c4881cae08d5f",
+      "size_bytes": 3736
+    },
+    {
+      "path": "reports/audits/week6/v10_parallel_blocker_closure_20261219/SCIENTIFIC_GATE_STATUS.json",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "6f8224fa19d4be09b4e92e1bb01cf9ab349269a940252c6134bba20c6d786029",
+      "size_bytes": 1304
+    },
+    {
+      "path": "reports/audits/week6/v10_parallel_blocker_closure_20261219/ERROR_CATALOG_REVIEW_QUEUE.csv",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "d37728b1ac2379e8459193941bfcbb1dab2a3f57452a78dee8ef5506d370767e",
+      "size_bytes": 36210
+    },
+    {
+      "path": "reports/audits/week6/v10_1_final_independent_tasks_20261219/POST_GEOMETRY149_PIPELINE_CONFIG.json",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "4683d1f1450a2a1059886b80c9995a62a047534dd0b8a46e128d5e8b9ebea13b",
+      "size_bytes": 1591
+    },
+    {
+      "path": "reports/audits/week6/v10_1_final_independent_tasks_20261219/raw/TEST27_DATALOADER_CHECK.json",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "b38a0e7e5d1ba2176d100eb7bf7a03b1154c2f7cdcaea43704972461ce882b36",
+      "size_bytes": 12093
+    },
+    {
+      "path": "reports/audits/week6/v10_1_final_independent_tasks_20261219/M0_60_REVIEW_PACKAGE.md",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "ae426f80d41b4a6c9fa7743c916f4c6daec3539719604e748123cb9b86665b63",
+      "size_bytes": 2606
+    },
+    {
+      "path": "reports/audits/week6/v10_1_final_independent_tasks_20261219/M0_PTS_LEDGER_V1_PROPOSAL.json",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "5785f53fcf91471839560e31e539078b9cf5fc45519d294b772b3e79c4da771e",
+      "size_bytes": 37716
+    },
+    {
+      "path": "reports/audits/week6/v10_1_final_independent_tasks_20261219/AVI_CANONICAL_APPROVAL_PACKAGE.md",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "e40168d223dfccff9c3281531e1035ad4e8ddabfab87ade0575760be098800d4",
+      "size_bytes": 3289
+    },
+    {
+      "path": "reports/audits/week6/v10_1_final_independent_tasks_20261219/POS_08_AMENDMENT_BRIEF.md",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "8684cd93a10f0d4d3f6266f9ca92be3af636f8d113eae47e87a56140d1bf35db",
+      "size_bytes": 1304
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/WEEK7_BACKEND_HANDOFF.md",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "313b2d514226ca493d544c412bb8822406dc9c7aa5a8a948798b11fbd599c363",
+      "size_bytes": 5618
+    },
+    {
+      "path": "reports/audits/week6/targeted_evidence_closure_v9_2_20261218/SCIENTIFIC_GATE_RECEIPT.json",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "42d7d63b12f7dfe2742f16e081d09a8770be4082a93700095b579336ac645d15",
+      "size_bytes": 14327
+    },
+    {
+      "path": "reports/audits/week6/direct_remediation_v9_1_20261218T125000Z/STRICT_REPLAY_SELECTION.candidate.json",
+      "commit": "839105c01a8157c08ae184101e27518354742e02",
+      "sha256": "53aaf3f606f40fbab68e2b548be6a9c65a0c864acd75c295f8e2ef44134c3b48",
+      "size_bytes": 115285
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "scope": "Serial diagnostic, 2 warm-up and 8 timed B4 samples; excludes asynchronous queue wait.",
+  "rows": [
+    {
+      "decode_ms": 25.47019999474287,
+      "letterbox_and_stack_ms": 59.25839999690652,
+      "openvino_raw_ms": 564.8883999965619,
+      "nms_ms": 3.08470000163652
+    },
+    {
+      "decode_ms": 30.54900001734495,
+      "letterbox_and_stack_ms": 49.133699998492375,
+      "openvino_raw_ms": 720.2153999824077,
+      "nms_ms": 6.20350000099279
+    },
+    {
+      "decode_ms": 26.463499991223216,
+      "letterbox_and_stack_ms": 59.042800014140084,
+      "openvino_raw_ms": 677.3073999793269,
+      "nms_ms": 8.783700002823025
+    },
+    {
+      "decode_ms": 29.114700009813532,
+      "letterbox_and_stack_ms": 63.63819999387488,
+      "openvino_raw_ms": 612.432699999772,
+      "nms_ms": 3.931999992346391
+    },
+    {
+      "decode_ms": 35.320800001500174,
+      "letterbox_and_stack_ms": 51.134100009221584,
+      "openvino_raw_ms": 791.3680999772623,
+      "nms_ms": 2.6971000188495964
+    },
+    {
+      "decode_ms": 16.471900016767904,
+      "letterbox_and_stack_ms": 59.47169999126345,
+      "openvino_raw_ms": 531.7152999923564,
+      "nms_ms": 2.805200027069077
+    },
+    {
+      "decode_ms": 22.355399996740744,
+      "letterbox_and_stack_ms": 50.67980001331307,
+      "openvino_raw_ms": 458.2327999814879,
+      "nms_ms": 3.628900012699887
+    },
+    {
+      "decode_ms": 23.68939999723807,
+      "letterbox_and_stack_ms": 46.39339999994263,
+      "openvino_raw_ms": 580.7885999965947,
+      "nms_ms": 2.263300004415214
+    }
+  ],
+  "median_ms": {
+    "decode_ms": 25.966849992983043,
+    "letterbox_and_stack_ms": 55.088450011680834,
+    "openvino_raw_ms": 596.6106499981834,
+    "nms_ms": 3.3568000071682036
+  },
+  "system_cpu_pct": 86.6,
+  "process_cpu_normalized_pct": 10.975
+}
