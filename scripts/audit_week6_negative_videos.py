@@ -112,7 +112,6 @@ class NegativeVideoAuditor:
         total_duration = 0.0
         technically_valid_duration = 0.0
         human_verified_duration = 0.0
-        eligible_held_out_duration = 0.0
 
         for item in declared_videos:
             vid = item.get('video_id', '')
@@ -154,10 +153,12 @@ class NegativeVideoAuditor:
                 notes.append(f'SHA256 mismatch (actual: {actual_sha[:8]}... != expected: {expected_sha[:8]}...)')
 
             # Decode integrity inspection
-            verification_tool = 'FFMPEG_FFPROBE' if self.ffmpeg_available else 'OPENCV_STREAM_PROBE (TOOL_UNAVAILABLE_FFMPEG_MISSING)'
+            verification_tool = 'LEGACY_MANIFEST_ONLY'
             if file_exists and probe_decode:
+                verification_tool = 'OPENCV_STREAM_PROBE'
                 cap = cv2.VideoCapture(str(actual_path))
                 if not cap.isOpened():
+                    cap.release()
                     decode_status = 'DECODE_ERROR'
                     tech_status = 'DECODE_ERROR'
                     notes.append('OpenCV could not open video stream')
@@ -174,20 +175,16 @@ class NegativeVideoAuditor:
                     if duration == 0.0 and fps > 0:
                         duration = frame_count / fps
 
-                    # Light streaming probe: grab 10 frames at head and 10 frames at tail
+                    # A tail probe gives diagnostic evidence only.
                     cap.set(cv2.CAP_PROP_POS_FRAMES, max(0, frame_count - 10))
                     tail_grabs = sum(1 for _ in range(10) if cap.grab())
                     cap.release()
 
-                    if not self.ffmpeg_available:
-                        # Cannot definitively prove NORMAL_EOF without ffprobe/ffmpeg packet parsing
-                        if decode_status == 'NORMAL_EOF':
-                            decode_status = 'PROBED_OPENCV_OK_UNVERIFIED_EOF'
-                            notes.append('OpenCV stream accessible; NORMAL_EOF unverified due to missing ffmpeg')
-                        elif decode_status == 'TRUNCATED_STREAM':
-                            notes.append('Video recorded as TRUNCATED_STREAM in manifest')
-                        else:
-                            decode_status = 'NEEDS_REVIEW'
+                    if decode_status == 'NORMAL_EOF':
+                        decode_status = 'PROBED_OPENCV_OK_UNVERIFIED_EOF' if tail_grabs else 'UNKNOWN_EOF'
+                        notes.append('EOF unverified by OpenCV boundary probe')
+                    elif decode_status == 'TRUNCATED_STREAM':
+                        notes.append('Video recorded as TRUNCATED_STREAM in manifest')
 
             # Leakage analysis
             splits = sorted(list(self.split_membership.get(vid, [])))
@@ -204,15 +201,13 @@ class NegativeVideoAuditor:
             else:
                 leakage_status = 'CLEAN_HELD_OUT_NEGATIVE'
 
-            # Strict FAR Eligibility Gate
-            # Rule: Must exist + SHA match + technical valid + human verified negative + no train overlap
-            is_tech_valid = file_exists and (decode_status in ('NORMAL_EOF', 'PROBED_OPENCV_OK_UNVERIFIED_EOF') or tech_status == 'VALID')
+            # Legacy inventory labels do not prove strict EOF or bind paired coverage.
+            is_tech_valid = file_exists and sha_match and decode_status == 'NORMAL_EOF'
             is_human_verified = human_status == 'VERIFIED_NEGATIVE'
             is_held_out = 'train' not in splits and 'val' not in splits
 
             if is_tech_valid and is_human_verified and is_held_out:
-                far_eligibility = 'ELIGIBLE_FOR_TEST_FAR'
-                eligible_held_out_duration += duration
+                far_eligibility = 'BLOCKED_SIGNED_REVIEW_AND_COVERAGE_NOT_BOUND'
             elif not is_human_verified:
                 far_eligibility = 'BLOCKED_PENDING_HUMAN_CONTENT_REVIEW'
             elif 'train' in splits:
@@ -255,12 +250,13 @@ class NegativeVideoAuditor:
             'files_existing_on_disk': sum(1 for r in records if r.file_exists),
             'sha256_verified_matches': sum(1 for r in records if r.sha256_match),
             'ffmpeg_available': self.ffmpeg_available,
-            'decode_tool_used': 'FFMPEG' if self.ffmpeg_available else 'TOOL_UNAVAILABLE_FFMPEG_MISSING',
+            'decode_tool_used': 'OPENCV_STREAM_PROBE' if probe_decode else 'LEGACY_MANIFEST_ONLY',
+            'summary_scope': 'LEGACY_DIAGNOSTIC',
             'durations_breakdown_hours': {
                 'total_negative_duration_hours': round(total_duration / 3600.0, 4),
                 'technically_valid_duration_hours': round(technically_valid_duration / 3600.0, 4),
                 'human_verified_negative_duration_hours': round(human_verified_duration / 3600.0, 4),
-                'eligible_held_out_test_exposure_hours': round(eligible_held_out_duration / 3600.0, 4)
+                'eligible_held_out_test_exposure_hours': 0.0
             },
             'split_membership_breakdown': {
                 'train_sampled_videos_count': sum(1 for r in records if 'train' in r.sampled_splits),
@@ -269,18 +265,14 @@ class NegativeVideoAuditor:
                 'held_out_negative_videos_count': sum(1 for r in records if r.sampled_splits == 'HELD_OUT')
             },
             'far_eligibility_gate': {
-                'status': 'BLOCKED' if eligible_held_out_duration == 0.0 else 'PASSED',
-                'reason': (
-                    'FAR_GATE_BLOCKED_PENDING_HUMAN_VERIFICATION: 100% of negative videos are currently '
-                    'PENDING_HUMAN_REVIEW for content verification, and 37 videos have training split overlap. '
-                    'Official held-out test FAR denominator cannot be finalized until negative content is human-certified.'
-                )
+                'status': 'BLOCKED',
+                'reason': 'SIGNED_REVIEW_INTERVALS_AND_COVERAGE_NOT_BOUND',
             }
         }
 
         # Export CSV
         csv_path = self.output_dir / 'negative_video_audit.csv'
-        with open(csv_path, 'w', newline='', encoding='utf-8') as f:
+        with open(csv_path, 'x', newline='', encoding='utf-8') as f:
             writer = csv.DictWriter(f, fieldnames=[
                 'video_id', 'filename', 'file_path', 'file_exists', 'file_size_bytes',
                 'sha256_actual', 'sha256_manifest', 'sha256_match', 'fps', 'width',
@@ -294,7 +286,8 @@ class NegativeVideoAuditor:
 
         # Export JSON
         json_path = self.output_dir / 'negative_video_audit.json'
-        json_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding='utf-8')
+        with json_path.open('x', encoding='utf-8') as stream:
+            json.dump(summary, stream, indent=2, ensure_ascii=False)
 
         # Export Markdown Report
         md_path = self.output_dir / 'negative_video_audit_report.md'
@@ -365,7 +358,8 @@ class NegativeVideoAuditor:
             "2. **Tách biệt mẫu số FAR:** Khi tính FAR chính thức cho tập Test Tuần 6, chỉ được sử dụng 29 video thuộc nhóm `CLEAN_HELD_OUT_NEGATIVE` hoặc các video thuộc Test split, loại trừ triệt để 37 video đã tham gia vào tập Train."
         ])
 
-        path.write_text('\n'.join(lines), encoding='utf-8')
+        with path.open('x', encoding='utf-8') as stream:
+            stream.write('\n'.join(lines))
 
 
 def main() -> int:
