@@ -1,0 +1,16 @@
+node,category,v10_4_full,chrome,edge_retry,disposition,evidence
+tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image,browser,SKIPPED,FAILED,FAILED,FAILED,raw/BROWSER_RETRY.log
+tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_geometry_clipping_explicit_save_next_and_refresh,browser,SKIPPED,PASSED,,PASSED,raw/BROWSER.log
+tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_manual_confirm_next_and_restore_position,browser,SKIPPED,FAILED,PASSED,PASS_ON_EDGE_RETRY,raw/BROWSER_RETRY.log
+tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_reopen_draft_decide_and_preserve_test,browser,SKIPPED,FAILED,FAILED,FAILED,raw/BROWSER_RETRY.log
+tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_rounding_batch_requires_confirmation,browser,SKIPPED,PASSED,,PASSED,raw/BROWSER.log
+tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_save_next_skips_previous_draft_and_survives_restart,browser,SKIPPED,FAILED,FAILED,FAILED,raw/BROWSER_RETRY.log
+tests/test_gt_studio_v61_browser.py::TestStudioBrowserV61::test_legacy_repository_prompts_restart_then_recovers_same_draft,browser,SKIPPED,PASSED,,PASSED,raw/BROWSER.log
+tests/test_gt_studio_v61_browser.py::TestStudioBrowserV61::test_player_source_switch_and_vfr_presentation,browser,SKIPPED,PASSED,,PASSED,raw/BROWSER.log
+tests/test_gt_studio_v61_browser.py::TestStudioBrowserV61::test_seek_mark_draft_restart_and_reviewer_isolation,browser,SKIPPED,PASSED,,PASSED,raw/BROWSER.log
+tests/test_week6_v7_browser.py::TestV7PairAccessBrowser::test_reviewer_cannot_export_competing_locked_payload,browser,SKIPPED,FAILED,PASSED,PASS_ON_EDGE_RETRY,raw/BROWSER_RETRY.log
+tests/test_week6_detector_backends.py::test_real_openvino_shared_batch_numerical_parity_against_locked_checkpoint,openvino,SKIPPED,,,PASSED_IN_V10_4_RETRY,reports/audits/week6/v10_4_codex_handoff_20261219/raw/OPENVINO_RETRY.log
+tests/test_week7_integration.py::test_four_rtsp_streams_decode_and_run_detector,rtsp,SKIPPED,,,NOT_RUN_WEEK7,WEEK7_BACKEND_HANDOFF.md
+tests/test_week7_performance.py::test_measured_camera_inference_throughput[1],hardware,SKIPPED,,,NOT_RUN_WEEK7,WEEK7_BACKEND_HANDOFF.md
+tests/test_week7_performance.py::test_measured_camera_inference_throughput[4],hardware,SKIPPED,,,NOT_RUN_WEEK7,WEEK7_BACKEND_HANDOFF.md
+tests/test_week7_performance.py::test_measured_camera_inference_throughput[9],hardware,SKIPPED,,,NOT_RUN_WEEK7,WEEK7_BACKEND_HANDOFF.md

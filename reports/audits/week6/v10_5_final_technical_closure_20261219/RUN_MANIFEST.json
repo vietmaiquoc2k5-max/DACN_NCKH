@@ -1,0 +1,181 @@
+{
+  "source_commit": "c144fe52e77b1a5a15c632a528cab17dcc218738",
+  "branch": "week6/technical-closure-20261208",
+  "generated_utc": "2026-12-19T14:10:51.836847+00:00",
+  "source": {
+    "src/detector_backends.py": {
+      "blob_sha256": "5bf9229d4531494c94600701b2098d0575bf9be2571d2abb2d7b9ef3f51d88ed",
+      "checkout_sha256": "5bf9229d4531494c94600701b2098d0575bf9be2571d2abb2d7b9ef3f51d88ed",
+      "v10_4_tested_sha256": "5bf9229d4531494c94600701b2098d0575bf9be2571d2abb2d7b9ef3f51d88ed"
+    },
+    "src/domain_adaptation/train_da.py": {
+      "blob_sha256": "e0ce1067dc56856fc0ebf01a7441213f23709a5a88f2169c205e1782d80c43af",
+      "checkout_sha256": "0baa700191ca682695e1a23d29782b527831aece801a7bd3f83ada526a58d174",
+      "v10_4_tested_sha256": "0baa700191ca682695e1a23d29782b527831aece801a7bd3f83ada526a58d174"
+    },
+    "tests/test_week6_detector_backends.py": {
+      "blob_sha256": "93f299befc5e73420f5cdd6169f896f45b4b927d37a7db95b7d9b0a03e23d26b",
+      "checkout_sha256": "93f299befc5e73420f5cdd6169f896f45b4b927d37a7db95b7d9b0a03e23d26b",
+      "v10_4_tested_sha256": "93f299befc5e73420f5cdd6169f896f45b4b927d37a7db95b7d9b0a03e23d26b"
+    },
+    "tests/test_week6_training_matrix_and_freeze.py": {
+      "blob_sha256": "4e3daec25d930fbae14635c88d193d64aa5cf6f28dd9f45471145560e51e2af3",
+      "checkout_sha256": "4e3daec25d930fbae14635c88d193d64aa5cf6f28dd9f45471145560e51e2af3",
+      "v10_4_tested_sha256": "4e3daec25d930fbae14635c88d193d64aa5cf6f28dd9f45471145560e51e2af3"
+    },
+    "scripts/week6/verify_and_benchmark_v10_4_backends.py": {
+      "blob_sha256": "a592b14112de6bd58254d71cb0f2dc4593fd1b67d1485ff1784fee7c5eabdfde",
+      "checkout_sha256": "a592b14112de6bd58254d71cb0f2dc4593fd1b67d1485ff1784fee7c5eabdfde",
+      "v10_4_tested_sha256": "a592b14112de6bd58254d71cb0f2dc4593fd1b67d1485ff1784fee7c5eabdfde"
+    }
+  },
+  "config_and_test_blob_sha256": {
+    ".github/workflows/ci.yml": "060dc11e754afc7623e28bba3e722307e3eb3d48c218e15f5ef4bdf0669dccef",
+    "conftest.py": "41a45b9e2999c4eaaabfc3ac810334ea4ea192f06ba3dadfdb3c9e569c6b29f0",
+    "pytest.ini": "dfbc496e2b7c5aa56db392fb233cbaa71baecb94cb3fa59c2b3500e6675d106a",
+    "src/config.py": "82a5e66003ad1973eb093e1f01bf7b88d97d22eae1de518469941142f37e8826",
+    "tests/test_dfire_v9_2_review.py": "57ebb8db8837a0f9240cbb957e228cc1921e296fa485d8edac204ea290a4f02d",
+    "tests/test_gt_studio_v61_browser.py": "d06245757a158c9e28921473e20d5ba20975f42c3c08398255cd9db1bad10d2f",
+    "tests/test_week6_v7_browser.py": "975e1796e7b22682c7f8365dfaab95e247f9c395765f0d6a2197dffdb8e120d6",
+    "tests/gt_studio_fixtures.py": "cbb2ef04921d55ca59810a090f14df5734ba89f92d5013277e7258c3dde4f232",
+    "reports/audits/week6/v10_parallel_blocker_closure_20261219/SCIENTIFIC_GATE_STATUS.json": "6f8224fa19d4be09b4e92e1bb01cf9ab349269a940252c6134bba20c6d786029"
+  },
+  "v10_4_artifacts_verified": 52,
+  "scientific_gate": "BLOCKED",
+  "phase_3_eligible": false,
+  "benchmark": "NOT_RUN_ACTIVE_REVIEW_SESSION",
+  "files": [
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/BACKEND_BINDINGS.json",
+      "bytes": 1466,
+      "sha256": "2c1575c56b60dc27f9942c7dc96a5475aaf2c26333a1f3e6925b737d8c02405b"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/BENCHMARK_STATUS.json",
+      "bytes": 1159,
+      "sha256": "b1d125a6dc856d82ae21881c3a421d7640c4406c08ab08b8359d186267b58b3b"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/BENCHMARK_SUMMARY.csv",
+      "bytes": 1568,
+      "sha256": "d8cbb5dac703754f057cb75fb97732c2472fc05615d67eda9eb160607896177c"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/BROWSER_FINDINGS.md",
+      "bytes": 2476,
+      "sha256": "37449925f5cea5a096a8a8b28004214cfe79c07e6fc55a63055c399131969b3a"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/raw/BROWSER.end",
+      "bytes": 30,
+      "sha256": "4c1b2c548f9d971b573affe4b0901c68df517443730f3e0ce8c22e5c22125113"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/raw/BROWSER.exit",
+      "bytes": 3,
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/raw/BROWSER.log",
+      "bytes": 42726,
+      "sha256": "069ed6664058119f3d4932097fd35a018dc06d833944f534893ce0e9708bfe2a",
+      "unredacted_sha256": "4cde345e9fed4676a86ea9e20f6078a81ef42dd5edc5e306cd292561773ad3cd"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/raw/BROWSER.start",
+      "bytes": 30,
+      "sha256": "0e574ea4dacf58a7f76e0f7a50b7cb88617408bdb383f885c4850c2f7167e571"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/raw/BROWSER_DEPS.version",
+      "bytes": 67,
+      "sha256": "a91df253af507929565019aa258a3015ca061cd5b84ce98c4e7357001d6861fa"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/raw/BROWSER_RETRY.end",
+      "bytes": 30,
+      "sha256": "9bb99850bf9c65cc422a7894cd27d3d636ab970dc90fef01a3da3e8d83eb5e0e"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/raw/BROWSER_RETRY.exit",
+      "bytes": 3,
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/raw/BROWSER_RETRY.log",
+      "bytes": 23496,
+      "sha256": "12503425a7e47373b604906fe073166c5f8e2cb0f568d687fb9c0f4d0d54bb13",
+      "unredacted_sha256": "956fefc87cd9b3b9a98e335710a406dd68f40a6489794af3261f9e279027bb09"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/raw/BROWSER_RETRY.nodes",
+      "bytes": 563,
+      "sha256": "2b2ae24e5cc63015d098f6002c809aff21ad63e501e82b1895d130db2691852f"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/raw/BROWSER_RETRY.start",
+      "bytes": 30,
+      "sha256": "c4d4f55292a3a702b51b16291c24568cff7a0b685037cdb3fb30d00b47f54d03"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/raw/CHROME.version",
+      "bytes": 16,
+      "sha256": "9d265b364a1ba73660afb0a4add51bcb62cd04571ed06e7c8e17725e37aad82b"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/raw/COLLECT_NO_CONFTEST.exit",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/raw/COLLECT_NO_CONFTEST.log",
+      "bytes": 305394,
+      "sha256": "119940e3a39d0a741741c974bb40ee67e6e4906d48c964187f22ecde413daae6"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/raw/COLLECT_WITH_CONFTEST.exit",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/raw/COLLECT_WITH_CONFTEST.log",
+      "bytes": 305394,
+      "sha256": "e0a7b0af6b2459192875a477e39584911bb1a71f1581d4330717ec0fbf3f127c"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/raw/EDGE.version",
+      "bytes": 15,
+      "sha256": "2e178064959d47a2411ce721731b5d2cbce5d9d9f7056341c378e81b57bf470d"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/REGRESSION_CONFIGURATION.md",
+      "bytes": 3568,
+      "sha256": "f0eee58cb34f49820e98136a6f397182d35636204203905e1a0400b08955dc51"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/REGRESSION_STATUS.json",
+      "bytes": 1697,
+      "sha256": "bacd617a84801bca534f1c1e17018cd5ea5c9bc3aaa5447303bbb450222e507d"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/SCIENTIFIC_READINESS.md",
+      "bytes": 2331,
+      "sha256": "28700c24f6d0d6a0bd0c1d761d25469d5c0b494ecf4eb652c71c3479a446e595"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/SKIPPED_TEST_DISPOSITION.csv",
+      "bytes": 2498,
+      "sha256": "bbf4cacfa364566879e2559703bd76aafd71ccd5c74c1688f556d8d8fe2083de"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/TECHNICAL_CLOSURE.md",
+      "bytes": 1992,
+      "sha256": "61181330584c717b734fcf290fa2855fb6e6264e724f950e13d64d98500faff1"
+    },
+    {
+      "path": "reports/audits/week6/v10_5_final_technical_closure_20261219/WEEK7_BACKEND_HANDOFF.md",
+      "bytes": 5618,
+      "sha256": "313b2d514226ca493d544c412bb8822406dc9c7aa5a8a948798b11fbd599c363"
+    }
+  ]
+}

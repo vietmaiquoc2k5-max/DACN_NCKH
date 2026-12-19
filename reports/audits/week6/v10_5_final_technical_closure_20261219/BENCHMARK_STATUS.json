@@ -1,0 +1,39 @@
+{
+  "current_source_commit": "c144fe52e77b1a5a15c632a528cab17dcc218738",
+  "current_measurement_status": "NOT_RUN_ACTIVE_REVIEW_SESSION",
+  "current_measurements": null,
+  "requested_trials_per_backend": 3,
+  "requested_seconds_per_trial": 60,
+  "requested_streams": 4,
+  "historical_source_commit": "d4f1626b12104dd942b473c6f33fcdcede7054f4",
+  "historical_receipt": "reports/audits/week6/v10_4_native_verification_20261219/raw/V10_4_NEW_BACKEND_4STREAM_BENCHMARK.json",
+  "historical_backends": {
+    "openvino_cpu_fp32_shared_b4": {
+      "historical_slowest_fps": [
+        3.699,
+        2.783,
+        3.749
+      ],
+      "historical_trials_meeting_target": 0,
+      "target_fps_per_stream": 5.0
+    },
+    "tensorrt_gpu_fp32_native_b4": {
+      "historical_slowest_fps": [
+        32.375,
+        28.309,
+        20.614
+      ],
+      "historical_trials_meeting_target": 3,
+      "target_fps_per_stream": 15.0
+    },
+    "tensorrt_gpu_fp16_strongly_typed_native_b4": {
+      "historical_slowest_fps": [
+        16.231,
+        17.349,
+        23.53
+      ],
+      "historical_trials_meeting_target": 3,
+      "target_fps_per_stream": 15.0
+    }
+  }
+}

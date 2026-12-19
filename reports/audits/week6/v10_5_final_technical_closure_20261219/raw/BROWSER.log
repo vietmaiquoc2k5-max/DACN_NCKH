@@ -1,0 +1,685 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0 -- D:\DACN_NCKH\.venv\Scripts\python.exe
+rootdir: D:\DACN_NCKH
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collecting ... collected 36 items / 26 deselected / 10 selected
+
+tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image FAILED [ 10%]
+tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_geometry_clipping_explicit_save_next_and_refresh PASSED [ 20%]
+tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_manual_confirm_next_and_restore_position FAILED [ 30%]
+tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_reopen_draft_decide_and_preserve_test FAILED [ 40%]
+tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_rounding_batch_requires_confirmation PASSED [ 50%]
+tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_save_next_skips_previous_draft_and_survives_restart FAILED [ 60%]
+tests/test_gt_studio_v61_browser.py::TestStudioBrowserV61::test_legacy_repository_prompts_restart_then_recovers_same_draft PASSED [ 70%]
+tests/test_gt_studio_v61_browser.py::TestStudioBrowserV61::test_player_source_switch_and_vfr_presentation PASSED [ 80%]
+tests/test_gt_studio_v61_browser.py::TestStudioBrowserV61::test_seek_mark_draft_restart_and_reviewer_isolation PASSED [ 90%]
+tests/test_week6_v7_browser.py::TestV7PairAccessBrowser::test_reviewer_cannot_export_competing_locked_payload FAILED [100%]
+
+================================== FAILURES ===================================
+_ TestDFireReview.test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image _
+
+self = <tests.test_dfire_v9_2_review.TestDFireReview testMethod=test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image>
+
+    @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
+    def test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image(self):
+        from playwright.sync_api import expect, sync_playwright
+    
+        self.add_rounding_cases("other")
+        source = self.root / "datasets/dfire/train/images/other.png"
+        assert cv2.imwrite(str(source), np.full((960, 1280, 3), 180, dtype=np.uint8))
+        evidence = self.root / EVIDENCE
+        manifest = evidence / "STRICT_CANDIDATE_MANIFEST.csv"
+        with manifest.open(encoding="utf8", newline="") as stream:
+            entries = list(csv.DictReader(stream))
+        draft_case, uncertain_case = "train/images/fixture.png", "train/images/other.png"
+        next(row for row in entries if row["path"] == uncertain_case)["raw_sha256"] = self.sha(source)
+        with manifest.open("w", encoding="utf8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(entries[0]))
+            writer.writeheader()
+            writer.writerows(entries)
+        (evidence / "RUN_MANIFEST.json").write_text(json.dumps({"artifact_sha256": {
+            p.name: self.sha(p) for p in evidence.glob("*.csv")}}), encoding="utf8")
+        service = DFireReview(self.repository)
+        token = self.tokens["first"]
+        boxes = [{"class_id": 1, "x": .5, "y": .55, "w": .2, "h": .2},
+                 {"class_id": 0, "x": .7, "y": .4, "w": .2, "h": .2}]
+        service.save(token, draft_case, 0, "DRAFT", boxes, "gallery draft", False)
+        service.save(token, uncertain_case, 0, "UNCERTAIN", boxes, "keep uncertain note", True)
+        before = service.history(token)
+    
+        with self.app_server() as url, sync_playwright() as pw, pw.chromium.launch(
+            executable_path=os.environ["GT_DFIRE_BROWSER"]
+        ) as browser:
+            page = browser.new_page()
+            page.goto(url)
+            page.get_by_role("textbox", name="Reviewer ID").fill("first")
+            page.get_by_label("M\u1eadt kh\u1ea9u").fill("<FIXTURE_PASSWORD>")
+            page.get_by_role("button", name="\u0110\u0103ng nh\u1eadp").click()
+            page.get_by_text("Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire", exact=True).first.click()
+            page.get_by_text("Ph\xe2n t\xedch l\xe0m tr\xf2n v\xe0 duy\u1ec7t theo l\xf4", exact=True).click()
+            page.locator(".st-key-dfire_rounding_view").get_by_text("Ki\u1ec3m \u0111\u1ecbnh nhanh", exact=True).click()
+            page.get_by_text("Th\u01b0 vi\u1ec7n \u1ea3nh", exact=True).click()
+>           expect(page.get_by_text("Trang 1/1 \xb7 2 \u1ea3nh c\u1ea7n quy\u1ebft \u0111\u1ecbnh n\u1ed9i dung", exact=True)).to_be_visible()
+E           AssertionError: Locator expected to be visible
+E           Actual value: None
+E           Error: element(s) not found 
+E           Call log:
+E             - Expect "to_be_visible" get_by_text("Trang 1/1 \xb7 2 \u1ea3nh c\u1ea7n quy\u1ebft \u0111\u1ecbnh n\u1ed9i dung", exact=True) with timeout 5000ms
+E             - waiting for get_by_text("Trang 1/1 \xb7 2 \u1ea3nh c\u1ea7n quy\u1ebft \u0111\u1ecbnh n\u1ed9i dung", exact=True)
+E           
+E           Aria snapshot:
+E           - heading "REVIEW WORKSPACE" [level=3]
+E           - paragraph: first
+E           - paragraph: annotator_01
+E           - radiogroup "\u0110i\u1ec1u h\u01b0\u1edbng":
+E             - radio "Overview"
+E             - paragraph: Overview
+E             - radio "Positive Review"
+E             - paragraph: Positive Review
+E             - radio "VN_POS Candidate Review"
+E             - paragraph: VN_POS Candidate Review
+E             - radio "Negative Review"
+E             - paragraph: Negative Review
+E             - radio "Error Catalog Review"
+E             - paragraph: Error Catalog Review
+E             - radio "BBox QA"
+E             - paragraph: BBox QA
+E             - radio "Single Reviewer Export"
+E             - paragraph: Single Reviewer Export
+E             - radio "Review Progress"
+E             - paragraph: Review Progress
+E             - radio "Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire" [checked]
+E             - paragraph: Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire
+E           - button "\u0110\u0103ng xu\u1ea5t":
+E             - paragraph: \u0110\u0103ng xu\u1ea5t
+E           - banner:
+E             - img "Running..."
+E             - button "Stop"
+E             - button "Deploy"
+E             - button "Main menu"
+E           - paragraph: DACN / WEEK 4 / HUMAN ANNOTATION
+E           - heading "Ground Truth Review Studio" [level=1]:
+E             - text: Ground Truth Review Studio
+E             - link "Link to heading":
+E               - /url: "#ground-truth-review-studio"
+E           - paragraph: Ngu\u1ed3n g\u1ed1c r\xf5 r\xe0ng. Phi\xean review \u0111\u1ed9c l\u1eadp. Quy\u1ebft \u0111\u1ecbnh thu\u1ed9c v\u1ec1 con ng\u01b0\u1eddi.
+E           - heading "Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire" [level=3]:
+E             - text: Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire
+E             - link "Link to heading":
+E               - /url: "#kiem-dinh-bbox-d-fire"
+E           - button "Show/hide columns"
+E           - button "Download as CSV"
+E           - button "Search"
+E           - button "Fullscreen"
+E           - button "T\u1ea3i danh s\xe1ch \u1ea3nh ch\u01b0a ki\u1ec3m \u0111\u1ecbnh":
+E             - paragraph: T\u1ea3i danh s\xe1ch \u1ea3nh ch\u01b0a ki\u1ec3m \u0111\u1ecbnh
+E           - group:
+E             - text: keyboard_arrow_right
+E             - paragraph: B\u1ea3n nh\xe1p c\u1ee7a t\xf4i
+E           - group:
+E             - combobox "Nh\xf3m ki\u1ec3m \u0111\u1ecbnh": \u0110\u1ec1 xu\u1ea5t l\xe0m tr\xf2n
+E             - button "Open"
+E           - switch "Ph\xe2n t\xedch l\xe0m tr\xf2n v\xe0 duy\u1ec7t theo l\xf4" [checked]
+E           - paragraph: Ph\xe2n t\xedch l\xe0m tr\xf2n v\xe0 duy\u1ec7t theo l\xf4
+E           - button "Ph\xe2n t\xedch l\u1ea1i ngu\u1ed3n":
+E             - paragraph: Ph\xe2n t\xedch l\u1ea1i ngu\u1ed3n
+E           - paragraph: T\u1ed5ng 2 \u1ea3nh \xb7 2 \u0111\u1ec1 xu\u1ea5t k\u1ef9 thu\u1eadt theo ngu\u1ed3n
+E           - button "Show/hide columns"
+E           - button "Download as CSV"
+E           - button "Search"
+E           - button "Fullscreen"
+E           - paragraph: Theo revision hi\u1ec7n t\u1ea1i \xb7 B\u1ea3n nh\xe1p 1 \xb7 Ch\u01b0a c\xf3 revision 0
+E           - radiogroup "K\u1ebft qu\u1ea3 ph\xe2n t\xedch":
+E             - radio "\u0110\u1ec1 xu\u1ea5t k\u1ef9 thu\u1eadt ch\u1edd x\xe1c nh\u1eadn"
+E             - paragraph: \u0110\u1ec1 xu\u1ea5t k\u1ef9 thu\u1eadt ch\u1edd x\xe1c nh\u1eadn
+E             - radio "C\u1ea7n ki\u1ec3m \u0111\u1ecbnh tr\u1ef1c quan"
+E             - paragraph: C\u1ea7n ki\u1ec3m \u0111\u1ecbnh tr\u1ef1c quan
+E             - radio "Xung \u0111\u1ed9t v\u1edbi b\u1ea3n nh\xe1p"
+E             - paragraph: Xung \u0111\u1ed9t v\u1edbi b\u1ea3n nh\xe1p
+E             - radio "\u0110\xe3 x\xe1c nh\u1eadn"
+E             - paragraph: \u0110\xe3 x\xe1c nh\u1eadn
+E             - radio "\u0110\xe3 t\u1eeb ch\u1ed1i"
+E             - paragraph: \u0110\xe3 t\u1eeb ch\u1ed1i
+E             - radio "Ch\u01b0a ch\u1eafc ch\u1eafn"
+E             - paragraph: Ch\u01b0a ch\u1eafc ch\u1eafn
+E             - radio "\u0110ang b\u1ecb ch\u1eb7n"
+E             - paragraph: \u0110ang b\u1ecb ch\u1eb7n
+E             - radio "Ki\u1ec3m \u0111\u1ecbnh nhanh" [checked]
+E             - paragraph: Ki\u1ec3m \u0111\u1ecbnh nhanh
+E           - radiogroup "B\u1ed1 c\u1ee5c ki\u1ec3m \u0111\u1ecbnh nhanh":
+E             - radio "M\u1ed9t \u1ea3nh"
+E             - paragraph: M\u1ed9t \u1ea3nh
+E             - radio "Th\u01b0 vi\u1ec7n \u1ea3nh" [checked]
+E             - paragraph: Th\u01b0 vi\u1ec7n \u1ea3nh
+E           - paragraph: C\xf2n 2 \u1ea3nh c\u1ea7n quy\u1ebft \u0111\u1ecbnh n\u1ed9i dung.
+E           - paragraph: \u0110\xe3 quy\u1ebft \u0111\u1ecbnh 1/2 \xb7 B\u1ea3n nh\xe1p 1
+E           - progressbar "progress"
+E           - group:
+E             - combobox "\u1ea2nh c\u1ea7n ki\u1ec3m \u0111\u1ecbnh": train/images/fixture.png
+E             - button "Open"
+E           - button "\u1ea2nh ti\u1ebfp theo":
+E             - paragraph: \u1ea2nh ti\u1ebfp theo
+E           - paragraph: "\u1ea2nh \u0111ang ki\u1ec3m \u0111\u1ecbnh: train/images/fixture.png"
+E           - paragraph: B\u1ea3n nh\xe1p \xb7 Revision 1
+E           - paragraph: Split train
+E           - paragraph: N\xe9t \u0111\u1ee9t l\xe0 box g\u1ed1c. N\xe9t li\u1ec1n l\xe0 box \u0111ang xem ho\u1eb7c \u0111ang ch\u1ec9nh.
+E           - radiogroup "T\u1ecda \u0111\u1ed9 \u0111\u1ec3 ki\u1ec3m \u0111\u1ecbnh":
+E             - radio "Ti\u1ebfp t\u1ee5c ch\u1ec9nh s\u1eeda b\u1ea3n nh\xe1p"
+E             - paragraph: Ti\u1ebfp t\u1ee5c ch\u1ec9nh s\u1eeda b\u1ea3n nh\xe1p
+E             - radio "Gi\u1eef b\u1ea3n nh\xe1p" [checked]
+E             - paragraph: Gi\u1eef b\u1ea3n nh\xe1p
+E             - radio "D\xf9ng \u0111\u1ec1 xu\u1ea5t k\u1ef9 thu\u1eadt"
+E             - paragraph: D\xf9ng \u0111\u1ec1 xu\u1ea5t k\u1ef9 thu\u1eadt
+E           - paragraph: "M\xe3 l\u1edbp YOLO: 0 = Kh\xf3i; 1 = L\u1eeda."
+E           - paragraph: Nh\xe3n g\u1ed1c \xb7 0 Kh\xf3i, 1 L\u1eeda, t\u1ed5ng 1 bbox \xb7 1 vi ph\u1ea1m h\xecnh h\u1ecdc \xb7 V\u01b0\u1ee3t bi\xean t\u1ed1i \u0111a 0.00064 px
+E           - paragraph: BBox \u0111ang xem \xb7 1 Kh\xf3i, 1 L\u1eeda, t\u1ed5ng 2 bbox \xb7 0 vi ph\u1ea1m h\xecnh h\u1ecdc \xb7 V\u01b0\u1ee3t bi\xean t\u1ed1i \u0111a 0 px
+E           - paragraph: S\u1ed1 bbox thay \u0111\u1ed5i t\u1eeb 1 th\xe0nh 2.
+
+tests\test_dfire_v9_2_review.py:509: AssertionError
+____ TestDFireReview.test_browser_manual_confirm_next_and_restore_position ____
+
+self = <tests.test_dfire_v9_2_review.TestDFireReview testMethod=test_browser_manual_confirm_next_and_restore_position>
+
+    @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
+    def test_browser_manual_confirm_next_and_restore_position(self):
+        from playwright.sync_api import expect, sync_playwright
+    
+        self.add_rounding_cases("other")
+        service = DFireReview(self.repository)
+        token = self.tokens["first"]
+        cases = ("train/images/fixture.png", "train/images/other.png")
+        proof = service.rounding_evidence(token)
+        for case in cases:
+            draft = [{**proof[case]["boxes"][0], "y": .55}]
+            service.save(token, case, 0, "DRAFT", draft, "original draft", False)
+    
+        with self.app_server() as url, sync_playwright() as pw, pw.chromium.launch(
+            executable_path=os.environ["GT_DFIRE_BROWSER"]
+        ) as browser:
+            page = browser.new_page()
+    
+            def login():
+                page.get_by_role("textbox", name="Reviewer ID").fill("first")
+                page.get_by_label("M\u1eadt kh\u1ea9u").fill("<FIXTURE_PASSWORD>")
+                page.get_by_role("button", name="\u0110\u0103ng nh\u1eadp").click()
+                page.get_by_text("Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire", exact=True).first.click()
+    
+            page.goto(url)
+            login()
+            page.get_by_text("Ph\xe2n t\xedch l\xe0m tr\xf2n v\xe0 duy\u1ec7t theo l\xf4", exact=True).click()
+            review_views = page.locator(".st-key-dfire_rounding_view")
+            conflict_view = review_views.get_by_text("Xung \u0111\u1ed9t v\u1edbi b\u1ea3n nh\xe1p", exact=True)
+            expect(conflict_view).to_be_visible()
+            conflict_view.click()
+            expect(review_views.get_by_role("radio", name="Xung \u0111\u1ed9t v\u1edbi b\u1ea3n nh\xe1p", exact=True)).to_be_checked()
+            expect(page.get_by_text(f"\u1ea2nh \u0111ang ki\u1ec3m \u0111\u1ecbnh: {cases[0]}", exact=True)).to_be_visible()
+            page.get_by_text("Gi\u1eef b\u1ea3n nh\xe1p", exact=True).click()
+            page.get_by_text("T\xf4i \u0111\xe3 ki\u1ec3m tra \u1ea3nh v\xe0 c\xe1c box", exact=True).click()
+            page.get_by_role("button", name="X\xe1c nh\u1eadn v\xe0 chuy\u1ec3n \u1ea3nh ti\u1ebfp theo", exact=True).click()
+>           expect(page.get_by_text(f"\u1ea2nh \u0111ang ki\u1ec3m \u0111\u1ecbnh: {cases[1]}", exact=True)).to_be_visible()
+E           AssertionError: Locator expected to be visible
+E           Actual value: None
+E           Error: element(s) not found 
+E           Call log:
+E             - Expect "to_be_visible" get_by_text("\u1ea2nh \u0111ang ki\u1ec3m \u0111\u1ecbnh: train/images/other.png", exact=True) with timeout 5000ms
+E             - waiting for get_by_text("\u1ea2nh \u0111ang ki\u1ec3m \u0111\u1ecbnh: train/images/other.png", exact=True)
+E           
+E           Aria snapshot:
+E           - heading "REVIEW WORKSPACE" [level=3]
+E           - paragraph: first
+E           - paragraph: annotator_01
+E           - radiogroup "\u0110i\u1ec1u h\u01b0\u1edbng":
+E             - radio "Overview"
+E             - paragraph: Overview
+E             - radio "Positive Review"
+E             - paragraph: Positive Review
+E             - radio "VN_POS Candidate Review"
+E             - paragraph: VN_POS Candidate Review
+E             - radio "Negative Review"
+E             - paragraph: Negative Review
+E             - radio "Error Catalog Review"
+E             - paragraph: Error Catalog Review
+E             - radio "BBox QA"
+E             - paragraph: BBox QA
+E             - radio "Single Reviewer Export"
+E             - paragraph: Single Reviewer Export
+E             - radio "Review Progress"
+E             - paragraph: Review Progress
+E             - radio "Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire" [checked]
+E             - paragraph: Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire
+E           - button "\u0110\u0103ng xu\u1ea5t":
+E             - paragraph: \u0110\u0103ng xu\u1ea5t
+E           - banner:
+E             - button "Deploy"
+E             - button "Main menu"
+E           - paragraph: DACN / WEEK 4 / HUMAN ANNOTATION
+E           - heading "Ground Truth Review Studio" [level=1]:
+E             - text: Ground Truth Review Studio
+E             - link "Link to heading":
+E               - /url: "#ground-truth-review-studio"
+E           - paragraph: Ngu\u1ed3n g\u1ed1c r\xf5 r\xe0ng. Phi\xean review \u0111\u1ed9c l\u1eadp. Quy\u1ebft \u0111\u1ecbnh thu\u1ed9c v\u1ec1 con ng\u01b0\u1eddi.
+E           - heading "Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire" [level=3]:
+E             - text: Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire
+E             - link "Link to heading":
+E               - /url: "#kiem-dinh-bbox-d-fire"
+E           - button "Show/hide columns"
+E           - button "Download as CSV"
+E           - button "Search"
+E           - button "Fullscreen"
+E           - button "T\u1ea3i danh s\xe1ch \u1ea3nh ch\u01b0a ki\u1ec3m \u0111\u1ecbnh":
+E             - paragraph: T\u1ea3i danh s\xe1ch \u1ea3nh ch\u01b0a ki\u1ec3m \u0111\u1ecbnh
+E           - group:
+E             - text: keyboard_arrow_right
+E             - paragraph: B\u1ea3n nh\xe1p c\u1ee7a t\xf4i
+E           - group:
+E             - combobox "Nh\xf3m ki\u1ec3m \u0111\u1ecbnh": \u0110\u1ec1 xu\u1ea5t l\xe0m tr\xf2n
+E             - button "Open"
+E           - switch "Ph\xe2n t\xedch l\xe0m tr\xf2n v\xe0 duy\u1ec7t theo l\xf4" [checked]
+E           - paragraph: Ph\xe2n t\xedch l\xe0m tr\xf2n v\xe0 duy\u1ec7t theo l\xf4
+E           - button "Ph\xe2n t\xedch l\u1ea1i ngu\u1ed3n":
+E             - paragraph: Ph\xe2n t\xedch l\u1ea1i ngu\u1ed3n
+E           - paragraph: T\u1ed5ng 2 \u1ea3nh \xb7 2 \u0111\u1ec1 xu\u1ea5t k\u1ef9 thu\u1eadt theo ngu\u1ed3n
+E           - button "Show/hide columns"
+E           - button "Download as CSV"
+E           - button "Search"
+E           - button "Fullscreen"
+E           - paragraph: Theo revision hi\u1ec7n t\u1ea1i \xb7 B\u1ea3n nh\xe1p 2 \xb7 Ch\u01b0a c\xf3 revision 0
+E           - radiogroup "K\u1ebft qu\u1ea3 ph\xe2n t\xedch":
+E             - radio "\u0110\u1ec1 xu\u1ea5t k\u1ef9 thu\u1eadt ch\u1edd x\xe1c nh\u1eadn"
+E             - paragraph: \u0110\u1ec1 xu\u1ea5t k\u1ef9 thu\u1eadt ch\u1edd x\xe1c nh\u1eadn
+E             - radio "C\u1ea7n ki\u1ec3m \u0111\u1ecbnh tr\u1ef1c quan"
+E             - paragraph: C\u1ea7n ki\u1ec3m \u0111\u1ecbnh tr\u1ef1c quan
+E             - radio "Xung \u0111\u1ed9t v\u1edbi b\u1ea3n nh\xe1p" [checked]
+E             - paragraph: Xung \u0111\u1ed9t v\u1edbi b\u1ea3n nh\xe1p
+E             - radio "\u0110\xe3 x\xe1c nh\u1eadn"
+E             - paragraph: \u0110\xe3 x\xe1c nh\u1eadn
+E             - radio "\u0110\xe3 t\u1eeb ch\u1ed1i"
+E             - paragraph: \u0110\xe3 t\u1eeb ch\u1ed1i
+E             - radio "Ch\u01b0a ch\u1eafc ch\u1eafn"
+E             - paragraph: Ch\u01b0a ch\u1eafc ch\u1eafn
+E             - radio "\u0110ang b\u1ecb ch\u1eb7n"
+E             - paragraph: \u0110ang b\u1ecb ch\u1eb7n
+E             - radio "Ki\u1ec3m \u0111\u1ecbnh nhanh"
+E             - paragraph: Ki\u1ec3m \u0111\u1ecbnh nhanh
+E           - button "Show/hide columns"
+E           - button "Download as CSV"
+E           - button "Search"
+E           - button "Fullscreen"
+E           - paragraph: \u0110\xe3 quy\u1ebft \u0111\u1ecbnh 0/2 \xb7 B\u1ea3n nh\xe1p 2
+E           - progressbar "progress"
+E           - group:
+E             - combobox "\u1ea2nh c\u1ea7n ki\u1ec3m \u0111\u1ecbnh": train/images/fixture.png
+E             - button "Open"
+E           - button "\u1ea2nh ti\u1ebfp theo":
+E             - paragraph: \u1ea2nh ti\u1ebfp theo
+E           - paragraph: "\u1ea2nh \u0111ang ki\u1ec3m \u0111\u1ecbnh: train/images/fixture.png"
+E           - paragraph: Split train
+E           - paragraph: N\xe9t \u0111\u1ee9t l\xe0 box g\u1ed1c. N\xe9t li\u1ec1n l\xe0 box \u0111ang xem ho\u1eb7c \u0111ang ch\u1ec9nh.
+E           - radiogroup "T\u1ecda \u0111\u1ed9 \u0111\u1ec3 ki\u1ec3m \u0111\u1ecbnh":
+E             - radio "Ti\u1ebfp t\u1ee5c ch\u1ec9nh s\u1eeda b\u1ea3n nh\xe1p"
+E             - paragraph: Ti\u1ebfp t\u1ee5c ch\u1ec9nh s\u1eeda b\u1ea3n nh\xe1p
+E             - radio "Gi\u1eef b\u1ea3n nh\xe1p" [checked]
+E             - paragraph: Gi\u1eef b\u1ea3n nh\xe1p
+E             - radio "D\xf9ng \u0111\u1ec1 xu\u1ea5t k\u1ef9 thu\u1eadt"
+E             - paragraph: D\xf9ng \u0111\u1ec1 xu\u1ea5t k\u1ef9 thu\u1eadt
+E           - iframe
+E           - paragraph: "M\xe3 l\u1edbp YOLO: 0 = Kh\xf3i; 1 = L\u1eeda."
+E           - paragraph: Nh\xe3n g\u1ed1c \xb7 0 Kh\xf3i, 1 L\u1eeda, t\u1ed5ng 1 bbox \xb7 1 vi ph\u1ea1m h\xecnh h\u1ecdc \xb7 V\u01b0\u1ee3t bi\xean t\u1ed1i \u0111a 0.00064 px
+E           - paragraph: BBox \u0111ang xem \xb7 0 Kh\xf3i, 1 L\u1eeda, t\u1ed5ng 1 bbox \xb7 0 vi ph\u1ea1m h\xecnh h\u1ecdc \xb7 V\u01b0\u1ee3t bi\xean t\u1ed1i \u0111a 0 px
+E           - textbox "Ghi ch\xfa ki\u1ec3m \u0111\u1ecbnh":
+E             - /placeholder: ""
+E             - text: original draft
+E           - checkbox "T\xf4i \u0111\xe3 ki\u1ec3m tra \u1ea3nh v\xe0 c\xe1c box"
+E           - paragraph: T\xf4i \u0111\xe3 ki\u1ec3m tra \u1ea3nh v\xe0 c\xe1c box
+E           - button "L\u01b0u nh\xe1p":
+E             - paragraph: L\u01b0u nh\xe1p
+E           - button "L\u01b0u nh\xe1p v\xe0 chuy\u1ec3n \u1ea3nh ti\u1ebfp theo":
+E             - paragraph: L\u01b0u nh\xe1p v\xe0 chuy\u1ec3n \u1ea3nh ti\u1ebfp theo
+E           - button "X\xe1c nh\u1eadn":
+E             - paragraph: X\xe1c nh\u1eadn
+E           - button "T\u1eeb ch\u1ed1i":
+E             - paragraph: T\u1eeb ch\u1ed1i
+E           - button "Ch\u01b0a ch\u1eafc ch\u1eafn":
+E             - paragraph: Ch\u01b0a ch\u1eafc ch\u1eafn
+E           - button "X\xe1c nh\u1eadn v\xe0 chuy\u1ec3n \u1ea3nh ti\u1ebfp theo":
+E             - paragraph: X\xe1c nh\u1eadn v\xe0 chuy\u1ec3n \u1ea3nh ti\u1ebfp theo
+E           - alert:
+E             - paragraph: Ghi l\xfd do v\xe0 x\xe1c nh\u1eadn \u0111\xe3 ki\u1ec3m tra \u1ea3nh tr\u01b0\u1edbc khi l\u01b0u quy\u1ebft \u0111\u1ecbnh.
+E           - group:
+E             - text: keyboard_arrow_right
+E             - paragraph: L\u1ecbch s\u1eed ki\u1ec3m \u0111\u1ecbnh c\u1ee7a t\xe0i kho\u1ea3n
+
+tests\test_dfire_v9_2_review.py:463: AssertionError
+_____ TestDFireReview.test_browser_reopen_draft_decide_and_preserve_test ______
+
+self = <tests.test_dfire_v9_2_review.TestDFireReview testMethod=test_browser_reopen_draft_decide_and_preserve_test>
+
+    @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
+    def test_browser_reopen_draft_decide_and_preserve_test(self):
+        from playwright.sync_api import expect, sync_playwright
+        with self.app_server() as url, sync_playwright() as pw, pw.chromium.launch(
+            executable_path=os.environ["GT_DFIRE_BROWSER"]
+        ) as browser:
+            context = browser.new_context(color_scheme="dark")
+            page = context.new_page()
+    
+            def open_queue():
+                page.goto(url)
+                page.get_by_role("textbox", name="Reviewer ID").fill("first")
+                page.get_by_label("M\u1eadt kh\u1ea9u").fill("<FIXTURE_PASSWORD>")
+                page.get_by_role("button", name="\u0110\u0103ng nh\u1eadp").click()
+                page.get_by_text("Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire", exact=True).first.click()
+                expect(page.get_by_role("heading", name="Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire")).to_be_visible(timeout=20000)
+    
+            open_queue()
+>           expect(page.get_by_text("M\xe3 l\u1edbp YOLO: 0 = Kh\xf3i; 1 = L\u1eeda.", exact=True)).to_be_visible()
+E           AssertionError: Locator expected to be visible
+E           Actual value: None
+E           Error: element(s) not found 
+E           Call log:
+E             - Expect "to_be_visible" get_by_text("M\xe3 l\u1edbp YOLO: 0 = Kh\xf3i; 1 = L\u1eeda.", exact=True) with timeout 5000ms
+E             - waiting for get_by_text("M\xe3 l\u1edbp YOLO: 0 = Kh\xf3i; 1 = L\u1eeda.", exact=True)
+E           
+E           Aria snapshot:
+E           - button "keyboard_double_arrow_left"
+E           - heading "REVIEW WORKSPACE" [level=3]
+E           - paragraph: first
+E           - paragraph: annotator_01
+E           - radiogroup "\u0110i\u1ec1u h\u01b0\u1edbng":
+E             - radio "Overview"
+E             - paragraph: Overview
+E             - radio "Positive Review"
+E             - paragraph: Positive Review
+E             - radio "VN_POS Candidate Review"
+E             - paragraph: VN_POS Candidate Review
+E             - radio "Negative Review"
+E             - paragraph: Negative Review
+E             - radio "Error Catalog Review"
+E             - paragraph: Error Catalog Review
+E             - radio "BBox QA"
+E             - paragraph: BBox QA
+E             - radio "Single Reviewer Export"
+E             - paragraph: Single Reviewer Export
+E             - radio "Review Progress"
+E             - paragraph: Review Progress
+E             - radio "Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire" [checked]
+E             - paragraph: Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire
+E           - button "\u0110\u0103ng xu\u1ea5t":
+E             - paragraph: \u0110\u0103ng xu\u1ea5t
+E           - banner:
+E             - img "Running..."
+E             - button "Stop"
+E             - button "Deploy"
+E             - button "Main menu"
+E           - paragraph: DACN / WEEK 4 / HUMAN ANNOTATION
+E           - heading "Ground Truth Review Studio" [level=1]:
+E             - text: Ground Truth Review Studio
+E             - link "Link to heading":
+E               - /url: "#ground-truth-review-studio"
+E           - paragraph: Ngu\u1ed3n g\u1ed1c r\xf5 r\xe0ng. Phi\xean review \u0111\u1ed9c l\u1eadp. Quy\u1ebft \u0111\u1ecbnh thu\u1ed9c v\u1ec1 con ng\u01b0\u1eddi.
+E           - heading "Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire" [level=3]:
+E             - text: Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire
+E             - link "Link to heading":
+E               - /url: "#kiem-dinh-bbox-d-fire"
+E           - group:
+E             - text: keyboard_arrow_right
+E             - paragraph: B\u1ea3n nh\xe1p c\u1ee7a t\xf4i
+E           - paragraph: "\u1ea2nh \u0111ang ki\u1ec3m \u0111\u1ecbnh: train/images/fixture.png"
+E           - paragraph: Split train
+E           - paragraph: N\xe9t \u0111\u1ee9t l\xe0 box g\u1ed1c. N\xe9t li\u1ec1n l\xe0 box \u0111ang xem ho\u1eb7c \u0111ang ch\u1ec9nh.
+
+tests\test_dfire_v9_2_review.py:659: AssertionError
+_ TestDFireReview.test_browser_save_next_skips_previous_draft_and_survives_restart _
+
+self = <tests.test_dfire_v9_2_review.TestDFireReview testMethod=test_browser_save_next_skips_previous_draft_and_survives_restart>
+
+    @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
+    def test_browser_save_next_skips_previous_draft_and_survives_restart(self):
+        from playwright.sync_api import expect, sync_playwright
+    
+        evidence = self.root / EVIDENCE
+        for filename in ("GEOMETRY_PROPOSALS.csv", "STRICT_CANDIDATE_MANIFEST.csv"):
+            path = evidence / filename
+            with path.open(encoding="utf-8", newline="") as stream:
+                rows = list(csv.DictReader(stream))
+            train = next(row for row in rows if row["split"] == "train")
+            for name in ("next", "other"):
+                rows.append({**train, "path": f"train/images/{name}.png"})
+            with path.open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.DictWriter(stream, fieldnames=list(train))
+                writer.writeheader()
+                writer.writerows(rows)
+        (evidence / "RUN_MANIFEST.json").write_text(json.dumps({"artifact_sha256": {
+            p.name: self.sha(p) for p in evidence.glob("*.csv")}}), encoding="utf-8")
+        dataset = self.root / "datasets/dfire/train"
+        for directory, suffix in (("images", ".png"), ("labels", ".txt")):
+            source = dataset / directory / f"fixture{suffix}"
+            for name in ("next", "other"):
+                (source.parent / f"{name}{suffix}").write_bytes(source.read_bytes())
+        service = DFireReview(self.repository)
+        first = self.tokens["first"]
+        _, _, _, proposal = service.inspect(first, "train/images/next.png")
+        service.save(first, "train/images/next.png", 0, "DRAFT", proposal, "old draft", False)
+    
+        def open_page(page, url, account):
+            page.goto(url)
+            page.get_by_role("textbox", name="Reviewer ID").fill(account)
+            page.get_by_label("M\u1eadt kh\u1ea9u").fill("<FIXTURE_PASSWORD>")
+            page.get_by_role("button", name="\u0110\u0103ng nh\u1eadp").click()
+            page.get_by_text("Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire", exact=True).first.click()
+            expect(page.get_by_role("heading", name="Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire")).to_be_visible(timeout=20000)
+    
+        def save_next(page, expected_case):
+            expect(page.get_by_text(f"\u1ea2nh \u0111ang ki\u1ec3m \u0111\u1ecbnh: {expected_case}", exact=True)).to_be_visible(timeout=20000)
+            page.get_by_role("button", name="L\u01b0u nh\xe1p v\xe0 chuy\u1ec3n \u1ea3nh ti\u1ebfp theo", exact=True).click()
+    
+        with sync_playwright() as pw, pw.chromium.launch(executable_path=os.environ["GT_DFIRE_BROWSER"]) as browser:
+            with self.app_server() as url:
+                page = browser.new_page()
+                open_page(page, url, "first")
+                save_next(page, "train/images/fixture.png")
+                save_next(page, "train/images/other.png")
+                expect(page.get_by_text("Kh\xf4ng c\xf2n \u1ea3nh \u1edf tr\u1ea1ng th\xe1i \xabCh\u01b0a ki\u1ec3m \u0111\u1ecbnh\xbb", exact=False)).to_be_visible()
+                page.get_by_role("button", name="Chuy\u1ec3n sang nh\xf3m ti\u1ebfp theo").click()
+                expect(page.get_by_text("\u1ea2nh \u0111ang ki\u1ec3m \u0111\u1ecbnh: val/images/fixture.png", exact=True)).to_be_visible()
+                page.close()
+            with self.app_server() as url:
+                page = browser.new_page()
+                open_page(page, url, "first")
+>               expect(page.get_by_text("Kh\xf4ng c\xf2n \u1ea3nh \u1edf tr\u1ea1ng th\xe1i \xabCh\u01b0a ki\u1ec3m \u0111\u1ecbnh\xbb", exact=False)).to_be_visible()
+E               AssertionError: Locator expected to be visible
+E               Actual value: None
+E               Error: element(s) not found 
+E               Call log:
+E                 - Expect "to_be_visible" get_by_text("Kh\xf4ng c\xf2n \u1ea3nh \u1edf tr\u1ea1ng th\xe1i \xabCh\u01b0a ki\u1ec3m \u0111\u1ecbnh\xbb") with timeout 5000ms
+E                 - waiting for get_by_text("Kh\xf4ng c\xf2n \u1ea3nh \u1edf tr\u1ea1ng th\xe1i \xabCh\u01b0a ki\u1ec3m \u0111\u1ecbnh\xbb")
+E               
+E               Aria snapshot:
+E               - button "keyboard_double_arrow_left"
+E               - heading "REVIEW WORKSPACE" [level=3]
+E               - paragraph: first
+E               - paragraph: annotator_01
+E               - radiogroup "\u0110i\u1ec1u h\u01b0\u1edbng":
+E                 - radio "Overview"
+E                 - paragraph: Overview
+E                 - radio "Positive Review"
+E                 - paragraph: Positive Review
+E                 - radio "VN_POS Candidate Review"
+E                 - paragraph: VN_POS Candidate Review
+E                 - radio "Negative Review"
+E                 - paragraph: Negative Review
+E                 - radio "Error Catalog Review"
+E                 - paragraph: Error Catalog Review
+E                 - radio "BBox QA"
+E                 - paragraph: BBox QA
+E                 - radio "Single Reviewer Export"
+E                 - paragraph: Single Reviewer Export
+E                 - radio "Review Progress"
+E                 - paragraph: Review Progress
+E                 - radio "Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire" [checked]
+E                 - paragraph: Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire
+E               - button "\u0110\u0103ng xu\u1ea5t":
+E                 - paragraph: \u0110\u0103ng xu\u1ea5t
+E               - banner:
+E                 - img "Running..."
+E                 - button "Stop"
+E                 - button "Deploy"
+E                 - button "Main menu"
+E               - paragraph: DACN / WEEK 4 / HUMAN ANNOTATION
+E               - heading "Ground Truth Review Studio" [level=1]:
+E                 - text: Ground Truth Review Studio
+E                 - link "Link to heading":
+E                   - /url: "#ground-truth-review-studio"
+E               - paragraph: Ngu\u1ed3n g\u1ed1c r\xf5 r\xe0ng. Phi\xean review \u0111\u1ed9c l\u1eadp. Quy\u1ebft \u0111\u1ecbnh thu\u1ed9c v\u1ec1 con ng\u01b0\u1eddi.
+E               - heading "Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire" [level=3]:
+E                 - text: Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire
+E                 - link "Link to heading":
+E                   - /url: "#kiem-dinh-bbox-d-fire"
+E               - paragraph: Ngu\u1ed3n g\u1ed1c \u2192 Human review \u2192 Candidate PROVISIONAL; single-reviewer kh\xf4ng ph\u1ea3i ki\u1ec3m \u0111\u1ecbnh ch\xe9o
+E               - paragraph: Positive historical
+E               - paragraph: "24"
+E               - paragraph: VN_POS candidates
+E               - paragraph: "0"
+E               - paragraph: Negative candidates c\xf3 ngu\u1ed3n
+E               - paragraph: "1"
+E               - paragraph: Missing historical references
+E               - paragraph: "78"
+E               - img
+E               - text: "{ \\" Technical verified (audit hi\u1ec7n t\u1ea1i) \\" : 0 \\" Human reviewed / submitted \\" : 0 \\" Scientific eligible negative hours \\" : 0 }"
+E               - paragraph:
+E                 - strong: Ti\u1ebfn \u0111\u1ed9 th\u1ef1c t\u1ebf trong Studio
+E               - img
+E               - text: "{ \\" Ngu\u1ed3n c\xf3 tr\xean \u0111\u0129a \\" : 25 \\" Video ch\u01b0a review trong Studio \\" : 103 \\" Review \u0111\xe3 submit \\" : 0 \\" Video c\xf3 b\u1ea5t \u0111\u1ed3ng \\" : 0 \\" Video \u0111\xe3 ph\xe2n x\u1eed \\" : 0 \\" Candidate event \u0111\u01b0\u1ee3c human adjudication \\" : 0 }"
+E               - paragraph:
+E                 - strong: Tr\u1ea1ng th\xe1i khoa h\u1ecdc
+E               - paragraph: BLOCKED_HUMAN_REVIEW
+E               - paragraph: 11 claim cross_verified l\u1ecbch s\u1eed ch\u01b0a \u0111\u01b0\u1ee3c Studio x\xe1c th\u1ef1c l\u1ea1i. Candidate kh\xf4ng thay th\u1ebf Ground Truth frozen.
+E               - paragraph: T\xe0i kho\u1ea3n \u0111\u01b0\u1ee3c c\u1ea5p theo ng\u01b0\u1eddi th\u1eadt v\xe0 vai tr\xf2. Ng\u01b0\u1eddi qu\u1ea3n l\xfd ch\u1ecbu tr\xe1ch nhi\u1ec7m x\xe1c nh\u1eadn danh t\xednh \u0111\u1ed9c l\u1eadp.
+
+tests\test_dfire_v9_2_review.py:766: AssertionError
+_ TestV7PairAccessBrowser.test_reviewer_cannot_export_competing_locked_payload _
+
+self = <tests.test_week6_v7_browser.TestV7PairAccessBrowser testMethod=test_reviewer_cannot_export_competing_locked_payload>
+
+    def test_reviewer_cannot_export_competing_locked_payload(self):
+        from playwright.sync_api import expect, sync_playwright
+    
+        for owner in ("first", "second"):
+            token = self.tokens[owner]
+            row = IndependentReview(self.repository).start(token, "NEG_01")
+            payload = dict(row["payload"], attest_full_view=True, attest_independent=True, decision="VERIFIED_NEGATIVE",
+                           evidence_ref="SYNTHETIC", notes=f"private synthetic annotation of {owner}")
+            self.annotations.save(token, row["id"], row["revision"], payload, submit=True)
+        with self.app_server() as url, sync_playwright() as pw, pw.chromium.launch(
+            executable_path=os.environ["GT_STUDIO_BROWSER"]
+        ) as browser:
+            page = browser.new_page()
+            self.open_negative(page, url, "second")
+            page.get_by_role("button", name="M\u1edf / ti\u1ebfp t\u1ee5c phi\xean review").click()
+            page.get_by_text("\u0110\xe1nh gi\xe1 \u0111\u1ed9c l\u1eadp A/B \u2014 gi\u1eef nguy\xean nh\xe3n chung c\u0169", exact=True).click()
+            page.get_by_role("button", name="Xu\u1ea5t hai l\u01b0\u1ee3t \u0111\u1ed9c l\u1eadp \u0111\xe3 Submit").click()
+>           expect(page.get_by_text("This session is not authorized", exact=True)).to_be_visible()
+E           AssertionError: Locator expected to be visible
+E           Actual value: None
+E           Error: element(s) not found 
+E           Call log:
+E             - Expect "to_be_visible" get_by_text("This session is not authorized", exact=True) with timeout 5000ms
+E             - waiting for get_by_text("This session is not authorized", exact=True)
+E           
+E           Aria snapshot:
+E           - heading "REVIEW WORKSPACE" [level=3]
+E           - paragraph: second
+E           - paragraph: annotator_02
+E           - radiogroup "\u0110i\u1ec1u h\u01b0\u1edbng":
+E             - radio "Overview"
+E             - paragraph: Overview
+E             - radio "Positive Review"
+E             - paragraph: Positive Review
+E             - radio "VN_POS Candidate Review"
+E             - paragraph: VN_POS Candidate Review
+E             - radio "Negative Review" [checked]
+E             - paragraph: Negative Review
+E             - radio "Error Catalog Review"
+E             - paragraph: Error Catalog Review
+E             - radio "BBox QA"
+E             - paragraph: BBox QA
+E             - radio "Single Reviewer Export"
+E             - paragraph: Single Reviewer Export
+E             - radio "Review Progress"
+E             - paragraph: Review Progress
+E             - radio "Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire"
+E             - paragraph: Ki\u1ec3m \u0111\u1ecbnh bbox D-Fire
+E             - radio "\u0110\u1ec1 ngh\u1ecb ch\u1ec9nh l\xfd POS_08"
+E             - paragraph: \u0110\u1ec1 ngh\u1ecb ch\u1ec9nh l\xfd POS_08
+E           - button "\u0110\u0103ng xu\u1ea5t":
+E             - paragraph: \u0110\u0103ng xu\u1ea5t
+E           - group:
+E             - combobox "L\u1ecdc tr\u1ea1ng th\xe1i c\u1ee7a t\xf4i": ALL
+E             - button "Open"
+E           - radiogroup "H\xe0ng \u0111\u1ee3i \xe2m t\xednh":
+E             - radio "\u1ee8ng vi\xean k\u1ef9 thu\u1eadt" [checked]
+E             - paragraph: \u1ee8ng vi\xean k\u1ef9 thu\u1eadt
+E             - radio "Draft \xe2m t\xednh c\u1ee7a t\xf4i"
+E             - paragraph: Draft \xe2m t\xednh c\u1ee7a t\xf4i
+E             - radio "Ch\u01b0a c\xf3 quy\u1ebft \u0111\u1ecbnh c\u1ee7a t\xf4i"
+E             - paragraph: Ch\u01b0a c\xf3 quy\u1ebft \u0111\u1ecbnh c\u1ee7a t\xf4i
+E             - radio "To\xe0n b\u1ed9 video"
+E             - paragraph: To\xe0n b\u1ed9 video
+E           - paragraph: 1 ngu\u1ed3n hi\u1ec7n c\xf3; references thi\u1ebfu \u0111\u01b0\u1ee3c gi\u1eef trong catalog, kh\xf4ng \u0111\u01b0a v\xe0o dropdown.
+E           - group:
+E             - combobox "Video ngu\u1ed3n": NEG_01 \xb7 REVIEWED
+E             - button "Open"
+E           - button "M\u1edf / ti\u1ebfp t\u1ee5c phi\xean review":
+E             - paragraph: M\u1edf / ti\u1ebfp t\u1ee5c phi\xean review
+E           - banner:
+E             - img "Running..."
+E             - button "Stop"
+E             - button "Deploy"
+E             - button "Main menu"
+E           - paragraph: DACN / WEEK 4 / HUMAN ANNOTATION
+E           - heading "Ground Truth Review Studio" [level=1]:
+E             - text: Ground Truth Review Studio
+E             - link "Link to heading":
+E               - /url: "#ground-truth-review-studio"
+E           - paragraph: Ngu\u1ed3n g\u1ed1c r\xf5 r\xe0ng. Phi\xean review \u0111\u1ed9c l\u1eadp. Quy\u1ebft \u0111\u1ecbnh thu\u1ed9c v\u1ec1 con ng\u01b0\u1eddi.
+E           - heading "B\u1ea2N NH\xc1P C\u1ee6A T\xd4I \u2014 MY SAVED DRAFTS" [level=3]:
+E             - text: B\u1ea2N NH\xc1P C\u1ee6A T\xd4I \u2014 MY SAVED DRAFTS
+E             - link "Link to heading":
+E               - /url: "#ban-nhap-cua-toi"
+E           - paragraph: 0 phi\xean DRAFT hi\u1ec7n t\u1ea1i \xb7 0 \u0111\xe3 Save Draft.
+E           - textbox "T\xecm b\u1ea3n nh\xe1p theo video ID":
+E             - /placeholder: ""
+E           - paragraph: Danh s\xe1ch n\xe0y \u0111\u1ed9c l\u1eadp v\u1edbi b\u1ed9 l\u1ecdc h\xe0ng \u0111\u1ee3i. Phi\xean \u0111\xe3 Submit r\u1eddi danh s\xe1ch b\u1ea3n nh\xe1p.
+E           - group:
+E             - text: keyboard_arrow_down
+E             - paragraph: \u0110\xe1nh gi\xe1 \u0111\u1ed9c l\u1eadp A/B \u2014 gi\u1eef nguy\xean nh\xe3n chung c\u0169
+E             - button "M\u1edf l\u01b0\u1ee3t \u0111\u1ed9c l\u1eadp tr\u1eafng A/B":
+E               - paragraph: M\u1edf l\u01b0\u1ee3t \u0111\u1ed9c l\u1eadp tr\u1eafng A/B
+E             - paragraph: Ch\u1ec9 th\u1ef1c hi\u1ec7n sau khi hai ng\u01b0\u1eddi \u0111\xe3 c\xf3 t\xe0i kho\u1ea3n/person_id ri\xeang; kh\xf4ng xem nh\xe3n c\u0169, nh\xe3n ng\u01b0\u1eddi kia ho\u1eb7c detector trong l\u01b0\u1ee3t m\u1edbi.
+E             - button "Xu\u1ea5t hai l\u01b0\u1ee3t \u0111\u1ed9c l\u1eadp \u0111\xe3 Submit":
+E               - paragraph: Xu\u1ea5t hai l\u01b0\u1ee3t \u0111\u1ed9c l\u1eadp \u0111\xe3 Submit
+E           - heading "NEG_01 \xb7 Review \u0111\u1ed9c l\u1eadp" [level=3]:
+E             - text: NEG_01 \xb7 Review \u0111\u1ed9c l\u1eadp
+E             - link "Link to heading":
+E               - /url: "#neg-01-review-doc-lap"
+E           - paragraph: "Ngu\u1ed3n catalog: datasets/negative_videos/negative.avi \xb7 Tr\u1ea1ng th\xe1i: SUBMITTED \xb7 Revision 1"
+E           - button "B\u1eaft \u0111\u1ea7u blind re-review c\u1ee7a ch\xednh t\xf4i":
+E             - paragraph: B\u1eaft \u0111\u1ea7u blind re-review c\u1ee7a ch\xednh t\xf4i
+E           - status:
+E             - paragraph: Review \u0111\xe3 kh\xf3a. Ch\u1ec9 b\u1ea3n ghi c\u1ee7a ng\xe0i \u0111\u01b0\u1ee3c hi\u1ec3n th\u1ecb \u1edf \u0111\xe2y; ch\u1edd ph\xe2n x\u1eed ho\u1eb7c y\xeau c\u1ea7u review l\u1ea1i.
+E           - img
+E           - text: "{"
+E           - img
+E           - text: "\"events\" : [ ]"
+E           - img
+E           - text: "\"uncertain_intervals\" : [ ] \" decision \" : \"VERIFIED_NEGATIVE\" \" evidence_ref \" : \"SYNTHETIC\" \" notes \" : \"private synthetic annotation of second\" \" attest_full_view \" : true \" attest_independent \" : true }"
+
+tests\test_week6_v7_browser.py:33: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image
+FAILED tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_manual_confirm_next_and_restore_position
+FAILED tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_reopen_draft_decide_and_preserve_test
+FAILED tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_save_next_skips_previous_draft_and_survives_restart
+FAILED tests/test_week6_v7_browser.py::TestV7PairAccessBrowser::test_reviewer_cannot_export_competing_locked_payload
+=========== 5 failed, 5 passed, 26 deselected in 517.88s (0:08:37) ============

@@ -1,0 +1,9 @@
+# Điều kiện nghiệm thu khoa học
+
+Scientific Gate theo bằng chứng đã commit vẫn `BLOCKED`, `phase_3_eligible=false`. `reports/audits/week6/v10_parallel_blocker_closure_20261219/SCIENTIFIC_GATE_STATUS.json` tại `81e79760` ghi 0/5 sự kiện positive đạt đồng thuận, 0/13 negative được xác minh và 0/18.000 giây FAR exposure đủ điều kiện. Đó là mốc đã commit, chưa suy ra tiến độ Reviewer hiện tại từ DB. Kho review đang hoạt động và Geometry149 nằm ngoài phép thử V10.5. Phase 3, Ablation, FAR–Recall–Delay chính thức đều `NOT_RUN`.
+
+1. Sau khi reviewer hoàn thành, đối chiếu các revision đã Submit và bằng chứng độc lập theo source SHA, native PTS và canonical identity đã duyệt. Xử lý bất đồng bằng adjudication có thẩm quyền. Chỉ dùng kết quả đủ điều kiện và được ghi vào GT frozen đúng quy trình.
+2. Xác minh nguồn âm tính held-out, tính hợp lệ kỹ thuật của EOF, kiểm định âm tính độc lập, chống trùng nguồn và kiểm tra split. Tính tổng thời lượng đủ điều kiện theo protocol và đối chiếu mốc 18.000 giây. Tư cách ứng viên kỹ thuật chưa đủ để tính exposure.
+3. Khóa dataset split, checkpoint lineage, protocol, seed, artifacts và operating point trên Validation. Giữ nguyên Test27 và xử lý các quyết định Geometry theo quy trình owner phê duyệt. Test chỉ dùng cho đánh giá đã khóa, tránh dùng kết quả Test để chọn threshold, mô hình hoặc mẫu train.
+4. Tích hợp và phê duyệt trust root, chữ ký và verifier cho permit có phạm vi đúng source/input. `scripts/run_week6_ablation.py::require_phase3_authorization` từ chối cả receipt legacy có cờ đạt khi trusted permit chưa được cấp. Sau khi có đầu vào mới hợp lệ, chạy Gate validator, đối chiếu receipt có xác thực và chỉ mở Phase 3 theo quy trình phê duyệt.
+5. Khi Gate và permit đều hợp lệ, chạy từng thực nghiệm theo protocol đã khóa, lưu raw detections, mapping frame/PTS, exposure ledger và output tính FAR, Recall, Delay cùng log/exit code và SHA. Số đo throughput backend là bằng chứng kỹ thuật riêng.

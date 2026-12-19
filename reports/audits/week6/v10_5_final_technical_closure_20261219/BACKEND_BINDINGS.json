@@ -1,0 +1,27 @@
+{
+  "tested_source_commit": "c144fe52e77b1a5a15c632a528cab17dcc218738",
+  "evidence_path": "reports/audits/week6/v10_4_codex_handoff_20261219/raw/parity_retry/V10_4_NATIVE_TENSORRT_PARITY_AND_STREAM_SAFETY.json",
+  "checkpoint": {
+    "path": "runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt",
+    "sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6"
+  },
+  "artifact_sha256": {
+    "ov_b4_xml_sha256": "ecf905c751dd9151c5b3eb230c71739bef3b3da4f58675227a7fd448f418540b",
+    "ov_b4_bin_sha256": "034100852269b243bbd9ec7eeb4e51bd692771a1aa7ac88892e6f1db3ded8793",
+    "trt_fp32_b4_sha256": "ddb347407f7ee79932b5d24d12cd79baa4f74d343e393a6e843ec1d240a19881",
+    "trt_fp32_dyn_sha256": "ef6caced3e997ac1deb0fd5c47b16441efc4517f8ce536996b5063b83682fbd3",
+    "trt_fp16_b4_sha256": "5b2456a4342af22595c38a53855a41f246aa43131194036da582861544b4132b",
+    "onnx_fp32_b4_sha256": "b4717b2a4ebfa4b60268cd85b4c50fce7b358f9985cdf722e8ddad389e30eaaf",
+    "onnx_fp32_dyn_sha256": "19a491db686bd53545fa8914a2a15a16103cedeca285d666c587921c87b803cd",
+    "onnx_fp16_b4_sha256": "50e78a2cfc2809e4c0dde782e68fc0aaa76fe04a0e7a4b63f3297e779fcb6878"
+  },
+  "verified_runtime": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python": "3.10.11",
+    "torch": "2.5.1+cu121",
+    "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "cuda_capability": "8.9",
+    "tensorrt": "11.2.1.2",
+    "openvino": "2024.6.0-17404-4c0f47d2335-releases/2024/6"
+  }
+}
