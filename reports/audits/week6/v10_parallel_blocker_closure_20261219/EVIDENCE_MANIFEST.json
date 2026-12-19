@@ -1,0 +1,101 @@
+{
+  "run_id": "v10_parallel_blocker_closure_20261219",
+  "branch": "week6/technical-closure-20261208",
+  "baseline_head_sha": "a6d94e4850a2b7b98f7b62ae86b2fe81dfd2e102",
+  "generated_utc": "2026-12-19T06:25:27.703910+00:00",
+  "scientific_gate": {
+    "status": "BLOCKED",
+    "phase_3_eligible": false
+  },
+  "artifact_count": 22,
+  "artifacts": {
+    "ABLATION_READINESS_REPORT.md": {
+      "bytes": 2789,
+      "sha256": "127c4954b0fc3400a324006a30c01909dc46db2595af63046f061628b416c1dd"
+    },
+    "CHECKPOINT_LINEAGE_REPORT.md": {
+      "bytes": 3407,
+      "sha256": "22ddccef0f604f7799207d755d04513f9f68bb32a0b805cffea33fc08154c06a"
+    },
+    "CPU_STABILITY_BENCHMARK.csv": {
+      "bytes": 1789,
+      "sha256": "162d367a596e280aa660648715b0279fcfc9df059941e9361af50e2ff10dd401"
+    },
+    "ERROR_CATALOG_PTS_RESOLUTION.csv": {
+      "bytes": 11806,
+      "sha256": "44d62bbb6359fb362248750d79c76e5c2df929ceb033742a19d681cecba0410f"
+    },
+    "ERROR_CATALOG_REVIEW_QUEUE.csv": {
+      "bytes": 36210,
+      "sha256": "d37728b1ac2379e8459193941bfcbb1dab2a3f57452a78dee8ef5506d370767e"
+    },
+    "FULL_REGRESSION_REPORT.md": {
+      "bytes": 3355,
+      "sha256": "25b2fc9d561f025d7d51324c132eae5477ea02cb6b1b601b03acde8bbf0d5a33"
+    },
+    "GPU_4STREAM_BENCHMARK.csv": {
+      "bytes": 7031,
+      "sha256": "55c810ad1836fe6bb5c1cf2e66c96291e918fab11168c8be19a1abb57fd7f138"
+    },
+    "GROUND_TRUTH_BLOCKER_RESOLUTION.md": {
+      "bytes": 4732,
+      "sha256": "5f18c6a70d9b97eaa9acbf20a139a84c68f605ae02f18461452fe628f1475dfe"
+    },
+    "HUMAN_REVIEW_REMAINING.csv": {
+      "bytes": 8793,
+      "sha256": "1ccc4272677a1398492fbf4dced56fe3cd331bbf4da766b543d0191734a49c09"
+    },
+    "raw/CPU_STABILITY_V10.exit": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "raw/CPU_STABILITY_V10.json": {
+      "bytes": 17207,
+      "sha256": "56d9104063f16482aa9e5b7517c3095e87f5bff60f5c13a11fd7b1ab8e10573b"
+    },
+    "raw/CPU_STABILITY_V10.log": {
+      "bytes": 478,
+      "sha256": "a56d8bc31686352eab87455e500fe0219f309c81a77acafd9c199e044f9fb549"
+    },
+    "raw/CPU_STABILITY_V10_EXPORT.json": {
+      "bytes": 7191,
+      "sha256": "9724d54c383c30de8ba536cff12d5647ff2560cc228e83a69981bf94aaacdd9f"
+    },
+    "raw/FULL_REGRESSION.exit": {
+      "bytes": 3,
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+    },
+    "raw/FULL_REGRESSION.log": {
+      "bytes": 25518,
+      "sha256": "51e97463c7bc937dba10371329b31be04bfb2be6b8e410d5cd25c5ca6a6e0273"
+    },
+    "raw/GPU_4STREAM_BENCHMARK.exit": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "raw/GPU_4STREAM_BENCHMARK.json": {
+      "bytes": 20560,
+      "sha256": "38e09d47ccb7d62acb3170e8e0209bd2ea024fde707b4bceb0d9cc015b8f9db1"
+    },
+    "raw/GPU_4STREAM_BENCHMARK.log": {
+      "bytes": 1200,
+      "sha256": "69b22c2c3ba0eb6611f9bcb5a10150cf9b7030dc2ac74374ac3b8c423817645e"
+    },
+    "SCIENTIFIC_GATE_STATUS.json": {
+      "bytes": 1304,
+      "sha256": "6f8224fa19d4be09b4e92e1bb01cf9ab349269a940252c6134bba20c6d786029"
+    },
+    "TEST27_POLICY_DECISION.md": {
+      "bytes": 3495,
+      "sha256": "7cde4264ff940a797377b1758375ab1c573e284d4a87cb2693502228577efa92"
+    },
+    "WEEK6_REMAINING_TASKS.md": {
+      "bytes": 3172,
+      "sha256": "c512f3a289a0a66f52c4a3bcbf137e3287fe56d88a46c18d59b591a8314a76b6"
+    },
+    "WEEK6_V10_EXECUTION_REPORT.md": {
+      "bytes": 4064,
+      "sha256": "37d9ead3652c43046d4f703e93a1fea9e0a08c11d55eafcd86d5265c16e88f56"
+    }
+  }
+}
