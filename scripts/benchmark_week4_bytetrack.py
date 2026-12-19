@@ -613,8 +613,9 @@ def main() -> int:
     set_deterministic_seed(42)
 
     csv_path = ROOT_DIR / "data" / "video_dataset_list.csv"
-    out_dir = ROOT_DIR / "runs" / "benchmarks" / "week4_final"
-    legacy_out_dir = ROOT_DIR / "runs" / "benchmarks" / "week4_bytetrack"
+    from src.scientific_diagnostics import diagnostic_directory
+    out_dir = diagnostic_directory(ROOT_DIR)
+    legacy_out_dir = out_dir / "legacy"
     out_dir.mkdir(parents=True, exist_ok=True)
     legacy_out_dir.mkdir(parents=True, exist_ok=True)
 

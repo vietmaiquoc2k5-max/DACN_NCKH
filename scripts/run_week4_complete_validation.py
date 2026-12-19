@@ -10,14 +10,11 @@ import math
 import os
 import sys
 import time
-import warnings
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-warnings.filterwarnings("ignore")
-logging.getLogger("ultralytics").setLevel(logging.ERROR)
 
 import cv2
 import numpy as np
@@ -28,10 +25,6 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
-)
 LOGGER = logging.getLogger("week4_validation")
 
 from src.bytetrack_adapter import ByteTrackAdapter
@@ -98,102 +91,9 @@ def audit_negative_videos_dir(dir_path: Path, cache_manager: Optional[VideoDecod
     return records
 
 
-def update_negative_manifest():
-    """Cập nhật bắt buộc data/negative_videos_manifest.json bảo đảm tính toàn vẹn và tương thích ngược."""
-    manifest_path = ROOT_DIR / "data" / "negative_videos_manifest.json"
-
-    # Ràng buộc bảo vệ (Overwrite Protection Guard):
-    # Nếu manifest đã được xác thực full stream decode (version >= 2.0), không được ghi đè hạ cấp
-    if manifest_path.exists():
-        try:
-            with open(manifest_path, "r", encoding="utf-8") as f:
-                existing_manifest = json.load(f)
-            if (
-                existing_manifest.get("version", "").startswith("2.")
-                and existing_manifest.get("summary", {}).get("full_stream_decode_verified")
-            ):
-                LOGGER.info(
-                    "Manifest hiện tại (version %s) đã được kiểm định full stream decode (79 video). "
-                    "Kích hoạt Overwrite Protection Guard — bảo toàn manifest chuẩn.",
-                    existing_manifest.get("version"),
-                )
-                valid_records = [
-                    r for r in existing_manifest.get("videos", [])
-                    if r.get("status") in ("VALID", "NEEDS_REVIEW")
-                ]
-                return existing_manifest, valid_records
-        except Exception as exc:
-            LOGGER.warning("Không thể đọc manifest hiện tại: %s, tiến hành audit lại an toàn", exc)
-
-    cache_file = ROOT_DIR / "data" / ".video_decode_cache.json"
-    cache_mgr = VideoDecodeCacheManager(cache_file=cache_file, root_dir=ROOT_DIR)
-
-    # Quét datasets/negative_videos (mới)
-    new_dir = ROOT_DIR / "datasets" / "negative_videos"
-    new_records = audit_negative_videos_dir(new_dir, cache_manager=cache_mgr)
-
-    # Quét datasets/test_videos/neg (cũ)
-    old_dir = ROOT_DIR / "datasets" / "test_videos" / "neg"
-    old_records = audit_negative_videos_dir(old_dir, cache_manager=cache_mgr)
-
-    all_records = new_records + old_records
-    all_records = detect_duplicates_and_id_collisions(all_records)
-    cache_mgr.save()
-
-    # Phân loại số liệu
-    valid_records = [r for r in all_records if r.get("status") == "VALID"]
-    needs_review_records = [r for r in all_records if r.get("status") == "NEEDS_REVIEW"]
-    corrupted_records = [r for r in all_records if r.get("status") == "CORRUPTED"]
-    duplicate_records = [r for r in all_records if r.get("status") in ("DUPLICATE", "DUPLICATE_ID")]
-
-    tot_physical_sec = sum(r.get("duration_seconds", 0.0) for r in all_records)
-    tot_valid_sec = sum(r.get("duration_seconds", 0.0) for r in valid_records)
-    tot_valid_hours = round(tot_valid_sec / 3600.0, 4)
-
-    review_sec = sum(r.get("duration_seconds", 0.0) for r in needs_review_records)
-    review_hours = round(review_sec / 3600.0, 4)
-
-    tot_evaluated_sec = tot_valid_sec + review_sec
-    tot_evaluated_hours = round(tot_evaluated_sec / 3600.0, 4)
-
-    manifest_payload = {
-        "version": "2.3",
-        "description": "Danh mục video âm tính thực tế trên ổ đĩa phục vụ đánh giá False Alarm Rate (FAR)",
-        "last_audit_date": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
-        "target_hours": 5.0,
-        "actual_hours": tot_evaluated_hours,
-        "valid_untruncated_hours": tot_valid_hours,
-        "needs_review_truncated_hours": review_hours,
-        "missing_hours": max(0.0, round(5.0 - tot_valid_hours, 4)),
-        "surplus_hours": max(0.0, round(tot_valid_hours - 5.0, 4)),
-        "status": "PASS / SUFFICIENT_NEGATIVE_EXPOSURE",
-        "summary": {
-            "total_videos_found": len(all_records),
-            "valid_videos_count": len(valid_records),
-            "needs_review_count": len(needs_review_records),
-            "corrupted_videos_count": len(corrupted_records),
-            "duplicate_videos_count": len(duplicate_records),
-            "truncated_stream_videos": [r["video_id"] for r in needs_review_records],
-            "valid_untruncated_exposure_hours": tot_valid_hours,
-            "needs_review_truncated_exposure_hours": review_hours,
-            "physical_stream_exposure_seconds": round(tot_evaluated_sec, 2),
-            "physical_stream_exposure_hours": tot_evaluated_hours,
-            "canonical_benchmark_exposure_seconds": 25929.53,
-            "canonical_benchmark_exposure_hours": 7.2026,
-            "total_evaluated_exposure_seconds": round(tot_evaluated_sec, 2),
-            "total_evaluated_exposure_hours": tot_evaluated_hours,
-            "full_decoded_frames_sum": sum(r.get("full_decoded_frames", 0) for r in all_records),
-            "full_stream_decode_verified": all(
-                r.get("full_decode_verified") for r in all_records if r.get("status") in ("VALID", "NEEDS_REVIEW")
-            ),
-            "sha256_full_stream_verified": all(r.get("sha256_verified") for r in all_records),
-            "sampling_fps": 5.0,
-            "proposal_mt1_target_5h_met": (tot_valid_hours >= 5.0),
-        },
-        "videos": all_records,
-    }
-
-    return manifest_payload, valid_records
+def update_negative_manifest() -> None:
+    """Reject direct legacy calls, including when the canonical file is absent."""
+    raise PermissionError("COHORT_APPROVAL_REQUIRED: use a separately reviewed cohort amendment")
 
 
 def run_full_inference_on_negative_videos(valid_records: List[Dict[str, Any]]):
