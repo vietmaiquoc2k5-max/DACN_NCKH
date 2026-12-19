@@ -1,3 +1,5 @@
+> **V7.1** · [Kết luận và bằng chứng](../../reports/audits/final_closure_v7_1/FINAL_V7_1_REPORT.md) · [Tổng kết](FINAL_SCIENTIFIC_REPORT.pdf) · [IEEE](IEEE_MANUSCRIPT.pdf) · [Slide](DEFENSE_PRESENTATION.pptx). Gate khoa học BLOCKED. WEEK8_COMPLETION_REPORT, IEEE_PAPER_DRAFT và manifest phát hành cũ thuộc các mốc lịch sử. Dùng checksum trong thư mục V7.1 cho các tệp cập nhật.
+
 # FireWatch — Bàn giao Tuần 8
 
 ## Gói bàn giao nội bộ Tuần 8
