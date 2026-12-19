@@ -298,17 +298,29 @@ def test_tensorrt_engine_compatibility_binding_fail_closed(tmp_path: Path) -> No
     )
     assert isinstance(spec, EngineCompatibilitySpec)
 
+    # Official deployment MUST require explicit expected_checkpoint_sha256 by default
+    with pytest.raises(RuntimeError, match="expected_checkpoint_sha256"):
+        verify_tensorrt_engine_binding(eng, meta, "NVIDIA GeForce RTX 4050 Laptop GPU", "8.9", "11.2.1.2")
+
+    ckpt_sha = base_meta["checkpoint_sha256"]
+
     # Wrong GPU -> RuntimeError (NO silent fallback)
     with pytest.raises(RuntimeError, match="GPU mismatch"):
-        verify_tensorrt_engine_binding(eng, meta, "NVIDIA GeForce RTX 4060 Laptop GPU", "8.9", "11.2.1.2")
+        verify_tensorrt_engine_binding(
+            eng, meta, "NVIDIA GeForce RTX 4060 Laptop GPU", "8.9", "11.2.1.2", expected_checkpoint_sha256=ckpt_sha
+        )
 
     # Wrong compute capability -> RuntimeError
     with pytest.raises(RuntimeError, match="compute capability mismatch"):
-        verify_tensorrt_engine_binding(eng, meta, "NVIDIA GeForce RTX 4050 Laptop GPU", "8.6", "11.2.1.2")
+        verify_tensorrt_engine_binding(
+            eng, meta, "NVIDIA GeForce RTX 4050 Laptop GPU", "8.6", "11.2.1.2", expected_checkpoint_sha256=ckpt_sha
+        )
 
     # Wrong TensorRT major.minor -> RuntimeError
     with pytest.raises(RuntimeError, match="major.minor runtime mismatch"):
-        verify_tensorrt_engine_binding(eng, meta, "NVIDIA GeForce RTX 4050 Laptop GPU", "8.9", "10.9.0.0")
+        verify_tensorrt_engine_binding(
+            eng, meta, "NVIDIA GeForce RTX 4050 Laptop GPU", "8.9", "10.9.0.0", expected_checkpoint_sha256=ckpt_sha
+        )
 
     # Wrong checkpoint binding -> RuntimeError
     with pytest.raises(RuntimeError, match="checkpoint binding mismatch"):
@@ -319,12 +331,16 @@ def test_tensorrt_engine_compatibility_binding_fail_closed(tmp_path: Path) -> No
     # Tampered engine bytes -> SHA-256 mismatch
     eng.write_bytes(b"TAMPERED_BYTES")
     with pytest.raises(RuntimeError, match="SHA-256 mismatch"):
-        verify_tensorrt_engine_binding(eng, meta, "NVIDIA GeForce RTX 4050 Laptop GPU", "8.9", "11.2.1.2")
+        verify_tensorrt_engine_binding(
+            eng, meta, "NVIDIA GeForce RTX 4050 Laptop GPU", "8.9", "11.2.1.2", expected_checkpoint_sha256=ckpt_sha
+        )
 
     # Missing sidecar -> FileNotFoundError
     meta.unlink()
     with pytest.raises(FileNotFoundError, match="sidecar metadata missing"):
-        verify_tensorrt_engine_binding(eng, meta, "NVIDIA GeForce RTX 4050 Laptop GPU", "8.9", "11.2.1.2")
+        verify_tensorrt_engine_binding(
+            eng, meta, "NVIDIA GeForce RTX 4050 Laptop GPU", "8.9", "11.2.1.2", expected_checkpoint_sha256=ckpt_sha
+        )
 
 
 def test_missing_runtime_raises_explicitly_no_silent_fallback(tmp_path: Path) -> None:
@@ -409,3 +425,248 @@ def test_real_openvino_shared_batch_numerical_parity_against_locked_checkpoint()
         finally:
             ov_b4.close(timeout=5.0)
         assert ov_b4.is_closed()
+
+
+class _GateControlledBackend(_SyntheticSharedTensorBackend):
+    """Backend with explicit synchronization gates to deterministically test mid-inference races."""
+
+    def __init__(self, max_batch: int = 4) -> None:
+        super().__init__(max_batch=max_batch, delay_sec=0.0)
+        self.entered_infer = threading.Event()
+        self.allow_finish = threading.Event()
+        self.allow_finish.set()
+
+    def _infer_batch_impl(
+        self,
+        frames_bgr: List[np.ndarray],
+        conf_thresholds: List[float],
+        iou_thresholds: List[float],
+        max_dets: List[int],
+    ) -> List[List[Dict[str, Any]]]:
+        self.entered_infer.set()
+        assert self.allow_finish.wait(timeout=3.0), "Gate timeout in _GateControlledBackend"
+        return super()._infer_batch_impl(frames_bgr, conf_thresholds, iou_thresholds, max_dets)
+
+
+def test_scheduler_reconnect_while_inference_running_and_frame_seq_reuse() -> None:
+    """Covers: (1) reconnect during active inference, (5) camera reuses frame_seq=1 after reconnect,
+    and zero disruption to sibling cameras in the same batch.
+    """
+    backend = _GateControlledBackend(max_batch=4)
+    backend.allow_finish.clear()
+    scheduler = MicroBatchBackendScheduler(backend, max_batch_wait_ms=25.0, max_queue_size=16)
+    try:
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            # Submit frame_seq=1 for cam_reconnect (gen 0) and cam_healthy (gen 0) into the SAME batch
+            f_old = pool.submit(
+                scheduler.submit,
+                BatchRequest(camera_id="cam_reconnect", frame_seq=1, frame_bgr=_make_tagged_frame(11)),
+            )
+            f_healthy = pool.submit(
+                scheduler.submit,
+                BatchRequest(camera_id="cam_healthy", frame_seq=1, frame_bgr=_make_tagged_frame(88)),
+            )
+            assert backend.entered_infer.wait(timeout=2.0)
+
+            # Reconnect cam_reconnect WHILE inference is actively executing!
+            new_gen = scheduler.reconnect_camera("cam_reconnect")
+            assert new_gen == 1
+
+            # Explicit submission with stale generation=0 MUST be rejected immediately
+            stale_res = scheduler.submit(
+                BatchRequest(
+                    camera_id="cam_reconnect",
+                    frame_seq=2,
+                    frame_bgr=_make_tagged_frame(12),
+                    camera_generation=0,
+                )
+            )
+            assert stale_res.status == BackendStatus.CANCELLED
+            assert stale_res.detections == ()
+
+            # Submit fresh frame_seq=1 (reusing frame_seq=1!) for cam_reconnect under new generation=1
+            f_new = pool.submit(
+                scheduler.submit,
+                BatchRequest(
+                    camera_id="cam_reconnect",
+                    frame_seq=1,
+                    frame_bgr=_make_tagged_frame(99),
+                    camera_generation=new_gen,
+                ),
+            )
+
+            # Release the in-flight batch
+            backend.allow_finish.set()
+            r_old = f_old.result(timeout=3.0)
+            r_healthy = f_healthy.result(timeout=3.0)
+            r_new = f_new.result(timeout=3.0)
+
+        # In-flight old session result MUST be invalidated with empty detections!
+        assert r_old.status == BackendStatus.CANCELLED
+        assert r_old.detections == ()
+        assert r_old.camera_generation == 0
+
+        # Sibling healthy camera in the exact same batch MUST succeed untouched!
+        assert r_healthy.status == BackendStatus.OK
+        assert r_healthy.detections[0]["bbox"][0] == pytest.approx(88.0)
+
+        # Reused frame_seq=1 under generation=1 MUST succeed cleanly with new tag!
+        assert r_new.status == BackendStatus.OK
+        assert r_new.frame_seq == 1
+        assert r_new.camera_generation == 1
+        assert r_new.detections[0]["bbox"][0] == pytest.approx(99.0)
+
+        metrics = scheduler.get_metrics()
+        assert metrics["cancelled_inflight_count"] >= 1
+        assert metrics["completed_ok"] == 2
+    finally:
+        backend.allow_finish.set()
+        scheduler.shutdown(timeout=5.0)
+
+
+def test_scheduler_cancel_mid_batch_isolates_sibling_camera() -> None:
+    """Covers: (2) cancel_event / cancel_camera mid-batch invalidates only target camera."""
+    backend = _GateControlledBackend(max_batch=4)
+    backend.allow_finish.clear()
+    scheduler = MicroBatchBackendScheduler(backend, max_batch_wait_ms=25.0)
+    cancel_ev = threading.Event()
+    try:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            f_target = pool.submit(
+                scheduler.submit,
+                BatchRequest(
+                    camera_id="cam_a",
+                    frame_seq=10,
+                    frame_bgr=_make_tagged_frame(41),
+                    cancel_event=cancel_ev,
+                ),
+            )
+            f_sibling = pool.submit(
+                scheduler.submit,
+                BatchRequest(camera_id="cam_b", frame_seq=10, frame_bgr=_make_tagged_frame(42)),
+            )
+            assert backend.entered_infer.wait(timeout=2.0)
+            cancel_ev.set()
+            backend.allow_finish.set()
+
+            r_target = f_target.result(timeout=3.0)
+            r_sibling = f_sibling.result(timeout=3.0)
+
+        assert r_target.status == BackendStatus.CANCELLED
+        assert r_target.detections == ()
+        assert r_sibling.status == BackendStatus.OK
+        assert r_sibling.detections[0]["bbox"][0] == pytest.approx(42.0)
+    finally:
+        backend.allow_finish.set()
+        scheduler.shutdown(timeout=5.0)
+
+
+def test_scheduler_bounded_queue_overload_policies_and_metrics() -> None:
+    """Covers: (3) bounded queue overload under both reject_new and drop_oldest_per_camera."""
+    # Policy A: reject_new
+    b1 = _GateControlledBackend(max_batch=1)
+    b1.allow_finish.clear()
+    s1 = MicroBatchBackendScheduler(b1, max_batch_wait_ms=1.0, max_queue_size=2, overflow_policy="reject_new")
+    try:
+        pool = ThreadPoolExecutor(max_workers=5)
+        # 1st enters inference, 2nd & 3rd fill queue (size=2), 4th overflows immediately!
+        f1 = pool.submit(s1.submit, BatchRequest(camera_id="c1", frame_seq=1, frame_bgr=_make_tagged_frame(1)))
+        assert b1.entered_infer.wait(timeout=2.0)
+        f2 = pool.submit(s1.submit, BatchRequest(camera_id="c1", frame_seq=2, frame_bgr=_make_tagged_frame(2)))
+        f3 = pool.submit(s1.submit, BatchRequest(camera_id="c1", frame_seq=3, frame_bgr=_make_tagged_frame(3)))
+        time.sleep(0.03)
+        r4 = s1.submit(BatchRequest(camera_id="c1", frame_seq=4, frame_bgr=_make_tagged_frame(4)))
+        assert r4.status == BackendStatus.OVERFLOW
+
+        b1.allow_finish.set()
+        assert f1.result(timeout=3.0).status == BackendStatus.OK
+        assert f2.result(timeout=3.0).status == BackendStatus.OK
+        assert f3.result(timeout=3.0).status == BackendStatus.OK
+        m1 = s1.get_metrics()
+        assert m1["queue_overflow_count"] == 1
+        assert m1["dropped_frames_count"] >= 1
+        pool.shutdown(wait=True)
+    finally:
+        b1.allow_finish.set()
+        s1.shutdown(timeout=5.0)
+
+    # Policy B: drop_oldest_per_camera evicts oldest queued frame for same camera
+    b2 = _GateControlledBackend(max_batch=1)
+    b2.allow_finish.clear()
+    s2 = MicroBatchBackendScheduler(
+        b2, max_batch_wait_ms=1.0, max_queue_size=2, overflow_policy="drop_oldest_per_camera"
+    )
+    try:
+        pool = ThreadPoolExecutor(max_workers=5)
+        f1 = pool.submit(s2.submit, BatchRequest(camera_id="c1", frame_seq=1, frame_bgr=_make_tagged_frame(10)))
+        assert b2.entered_infer.wait(timeout=2.0)
+        f2 = pool.submit(s2.submit, BatchRequest(camera_id="c1", frame_seq=2, frame_bgr=_make_tagged_frame(20)))
+        f3 = pool.submit(s2.submit, BatchRequest(camera_id="c2", frame_seq=1, frame_bgr=_make_tagged_frame(30)))
+        time.sleep(0.03)
+        # Submitting newer frame_seq=3 for c1 must evict c1#2 (NOT c2#1!)
+        f4 = pool.submit(s2.submit, BatchRequest(camera_id="c1", frame_seq=3, frame_bgr=_make_tagged_frame(40)))
+        r2_evicted = f2.result(timeout=2.0)
+        assert r2_evicted.status == BackendStatus.OVERFLOW
+
+        b2.allow_finish.set()
+        assert f1.result(timeout=3.0).status == BackendStatus.OK
+        assert f3.result(timeout=3.0).detections[0]["bbox"][0] == pytest.approx(30.0)
+        assert f4.result(timeout=3.0).detections[0]["bbox"][0] == pytest.approx(40.0)
+        assert s2.get_metrics()["queue_overflow_count"] == 1
+        pool.shutdown(wait=True)
+    finally:
+        b2.allow_finish.set()
+        s2.shutdown(timeout=5.0)
+
+
+def test_scheduler_timeout_mid_inference_and_concurrent_shutdown() -> None:
+    """Covers: (4) request timeout during active inference & (6) concurrent shutdown while processing."""
+    backend = _GateControlledBackend(max_batch=2)
+    backend.allow_finish.clear()
+    scheduler = MicroBatchBackendScheduler(backend, max_batch_wait_ms=2.0)
+    try:
+        with ThreadPoolExecutor(max_workers=5) as pool:
+            f_short = pool.submit(
+                scheduler.submit,
+                BatchRequest(
+                    camera_id="cam_timeout",
+                    frame_seq=1,
+                    frame_bgr=_make_tagged_frame(55),
+                    timeout_sec=0.04,
+                ),
+            )
+            f_long = pool.submit(
+                scheduler.submit,
+                BatchRequest(
+                    camera_id="cam_wait",
+                    frame_seq=1,
+                    frame_bgr=_make_tagged_frame(66),
+                    timeout_sec=3.0,
+                ),
+            )
+            assert backend.entered_infer.wait(timeout=2.0)
+            # f_short times out WHILE inference is blocked
+            r_short = f_short.result(timeout=2.0)
+            assert r_short.status == BackendStatus.TIMEOUT
+            assert r_short.detections == ()
+
+            # Launch 3 concurrent shutdown calls while backend is STILL mid-inference
+            def release_soon() -> None:
+                time.sleep(0.05)
+                backend.allow_finish.set()
+
+            releaser = threading.Thread(target=release_soon)
+            releaser.start()
+            sd_futs = [pool.submit(scheduler.shutdown, 3.0) for _ in range(3)]
+            for sf in sd_futs:
+                sf.result(timeout=4.0)
+            releaser.join(timeout=2.0)
+            r_long = f_long.result(timeout=2.0)
+            assert r_long.status in {BackendStatus.OK, BackendStatus.CANCELLED}
+
+        m = scheduler.get_metrics()
+        assert m["timeout_during_infer_count"] >= 1
+        assert backend.released is True
+    finally:
+        backend.allow_finish.set()
+        scheduler.shutdown(timeout=5.0)

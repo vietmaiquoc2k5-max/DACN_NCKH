@@ -27,6 +27,7 @@ from src.domain_adaptation.train_da import (
     STRATEGIES_CONFIG,
     apply_backbone_freeze,
     build_trainable_optimizer,
+    register_trainer_freeze_callbacks,
     resolve_backbone_freeze_count,
     verify_freeze_layers,
 )
@@ -219,3 +220,97 @@ def test_mt4_strategies_config_uses_dynamic_backbone_freeze() -> None:
     assert STRATEGIES_CONFIG["freeze"]["freeze"] == "auto_backbone"
     assert STRATEGIES_CONFIG["replay"]["freeze"] == "auto_backbone"
     assert STRATEGIES_CONFIG["replay"]["data_yaml"] == "vn_replay_20.yaml"
+
+
+@pytest.mark.parametrize("yaml_name,expected_bb", [("yolov8n.yaml", 10), ("yolo11n.yaml", 11)])
+def test_actual_ultralytics_trainer_freeze_and_bn_invariance(
+    tmp_path: Path, yaml_name: str, expected_bb: int
+) -> None:
+    """End-to-end verification on actual Ultralytics DetectionTrainer with a tiny synthetic fixture.
+
+    Proves without touching official datasets or bypassing training permits:
+    1. resolved_freeze (10 for YOLOv8n, 11 for YOLO11n) is applied after trainer setup.
+    2. register_trainer_freeze_callbacks strips 100% of frozen params from trainer.optimizer.param_groups.
+    3. Frozen backbone BatchNorm modules stay .eval() even after trainer calls model.train().
+    4. Backbone weights AND BatchNorm running buffers remain bit-for-bit identical after trainer steps,
+       while neck/head weights actually update.
+    """
+    import cv2
+    import yaml
+    from ultralytics import YOLO
+
+    ds_root = tmp_path / f"syn_ds_{yaml_name.replace('.', '_')}"
+    img_dir = ds_root / "images" / "train"
+    lbl_dir = ds_root / "labels" / "train"
+    img_dir.mkdir(parents=True, exist_ok=True)
+    lbl_dir.mkdir(parents=True, exist_ok=True)
+
+    rng = np.random.default_rng(12345)
+    for idx in range(4):
+        img = rng.integers(0, 255, size=(64, 64, 3), dtype=np.uint8)
+        cv2.imwrite(str(img_dir / f"syn_{idx}.jpg"), img)
+        cls_id = idx % 2
+        (lbl_dir / f"syn_{idx}.txt").write_text(f"{cls_id} 0.5 0.5 0.4 0.4\n", encoding="utf-8")
+
+    data_yaml = ds_root / "syn_data.yaml"
+    data_yaml.write_text(
+        yaml.safe_dump(
+            {
+                "path": str(ds_root),
+                "train": "images/train",
+                "val": "images/train",
+                "names": {0: "smoke", 1: "fire"},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    model = YOLO(yaml_name)
+    resolved_freeze = resolve_backbone_freeze_count(model, STRATEGIES_CONFIG["freeze"]["freeze"])
+    assert resolved_freeze == expected_bb
+
+    apply_backbone_freeze(model, resolved_freeze)
+    audit = register_trainer_freeze_callbacks(model, resolved_freeze)
+
+    model.train(
+        data=str(data_yaml),
+        epochs=1,
+        imgsz=64,
+        batch=2,
+        device="cpu",
+        workers=0,
+        freeze=resolved_freeze,
+        lr0=0.05,
+        optimizer="SGD",
+        val=False,
+        plots=False,
+        save=False,
+        amp=False,
+        project=str(tmp_path / "runs"),
+        name=f"run_{expected_bb}",
+        exist_ok=True,
+        verbose=False,
+    )
+
+    assert audit["resolved_freeze"] == expected_bb
+    assert audit["callbacks_triggered"] == ["on_train_start", "on_train_end"]
+    assert audit["optimizer_restricted"] is True
+    assert audit["optimizer_frozen_leak_count"] == 0
+    assert audit["backbone_norm_all_eval"] is True
+    assert audit["backbone_invariant"] is True
+    assert audit["backbone_digest_before"] == audit["backbone_digest_after"]
+    assert audit["neck_head_updated"] is True
+
+    # Also verify calling trainer.model.train() + re-enforcing freeze keeps backbone BN in eval()
+    from ultralytics.utils.torch_utils import unwrap_model
+    from src.domain_adaptation.contracts import freeze_backbone_statistics, state_digest
+
+    prefixes = tuple(f"model.{i}." for i in range(expected_bb))
+    raw_model = unwrap_model(model.trainer.model)
+    digest_pre_forward = state_digest(raw_model, prefixes)
+    assert digest_pre_forward == audit["backbone_digest_after"]
+    raw_model.train()
+    freeze_backbone_statistics(raw_model, prefixes)
+    with torch.no_grad():
+        _ = raw_model(torch.randn(2, 3, 64, 64))
+    assert state_digest(raw_model, prefixes) == audit["backbone_digest_after"]

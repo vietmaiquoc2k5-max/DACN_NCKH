@@ -1,16 +1,22 @@
-"""Executable OpenVINO Shared-Batch and TensorRT Native backends for FireWatch.
+"""Executable OpenVINO Shared-Batch and TensorRT Native backends for FireWatch (V10.4).
 
 Implements:
 - Uniform BatchInferenceBackend contract with reference-counted safe shutdown
   (never frees native resources while a worker is mid-inference).
-- Exact LetterBox(640x640, auto=False, pad=114) preprocessing, BGR->RGB NCHW float32/255,
-  class-wise greedy NMS, and coordinate restoration back to original frame dimensions.
-- OpenVINOSharedBatchBackend (real openvino.Core, preallocated shared input tensor,
-  immutable copy before unlocking, supports batch 1..max_batch including partial batches).
-- TensorRTNativeBatchBackend (real TensorRT 11 execute_async_v3 on dedicated CUDA stream,
-  strict fail-closed GPU/compute-capability/TensorRT-version/SHA-256/checkpoint binding).
-- MicroBatchBackendScheduler (1-to-1 camera_id/frame_seq mapping, per-camera cancel &
-  reconnect, timeout, mid-batch error isolation, clean worker drain before backend.close()).
+- Exact LetterBox(640x640, auto=False, pad=114) preprocessing (with optional C++ SIMD
+  fast_blob mode), BGR->RGB NCHW float32/255, class-wise greedy NMS, and coordinate
+  restoration back to original frame dimensions.
+- OpenVINOSharedBatchBackend (real openvino.Core, preallocated shared input tensor with
+  shared_memory=True, immutable copy before unlocking, supports batch 1..max_batch).
+- TensorRTNativeBatchBackend (real TensorRT 11 execute_async_v3, strict single-stream
+  H2D -> execute_async_v3 -> D2H -> event/stream synchronize chain using pinned host
+  buffers to eliminate cross-stream races and stale buffer bleed, full multi-output
+  tensor binding, optimization profile & dynamic-batch handling, mandatory checkpoint
+  SHA-256 binding in official deployment).
+- MicroBatchBackendScheduler (bounded queue with explicit backpressure policies,
+  camera generation/session ID invalidating both queued AND in-flight results on
+  cancel/reconnect even when frame_seq resets, pre- and post-inference timeout checks,
+  mid-batch error isolation, thread-safe concurrent shutdown, full telemetry counters).
 - Strict NO SILENT FALLBACK policy across all backends.
 """
 
@@ -18,6 +24,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import threading
 import time
 from abc import ABC, abstractmethod
@@ -32,6 +39,7 @@ import numpy as np
 
 
 DEFAULT_CLASS_NAMES: Dict[int, str] = {0: "smoke", 1: "fire"}
+_SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 
 
 class BackendStatus(str, Enum):
@@ -39,6 +47,7 @@ class BackendStatus(str, Enum):
     ERROR = "error"
     CANCELLED = "cancelled"
     TIMEOUT = "timeout"
+    OVERFLOW = "overflow"
 
 
 @dataclass(frozen=True)
@@ -73,6 +82,7 @@ class BatchRequest:
     max_det: int = 25
     cancel_event: Optional[threading.Event] = None
     timeout_sec: float = 5.0
+    camera_generation: Optional[int] = None
 
 
 @dataclass(frozen=True)
@@ -83,6 +93,8 @@ class BatchDetectionItem:
     detections: Tuple[Dict[str, Any], ...] = ()
     error: Optional[str] = None
     backend_name: str = ""
+    camera_generation: int = 0
+    latency_ms: float = 0.0
 
 
 def compute_file_sha256(path: Path) -> str:
@@ -100,8 +112,10 @@ def verify_tensorrt_engine_binding(
     runtime_compute_cap: str,
     runtime_trt_version: str,
     expected_checkpoint_sha256: Optional[str] = None,
+    *,
+    require_checkpoint_binding: bool = True,
 ) -> EngineCompatibilitySpec:
-    """Fail-closed verification that a TensorRT engine matches target GPU, runtime, and SHA-256."""
+    """Fail-closed verification that a TensorRT engine matches target GPU, runtime, SHA-256, and checkpoint."""
     if not engine_path.exists():
         raise FileNotFoundError(f"TensorRT engine not found: {engine_path}")
     if not meta_path.exists():
@@ -112,12 +126,21 @@ def verify_tensorrt_engine_binding(
     raw = json.loads(meta_path.read_text(encoding="utf-8"))
     spec = EngineCompatibilitySpec(**raw)
 
+    if not _SHA256_RE.match(spec.checkpoint_sha256 or ""):
+        raise RuntimeError(
+            f"TensorRT engine metadata has invalid checkpoint_sha256: {spec.checkpoint_sha256!r}"
+        )
+    if require_checkpoint_binding and not expected_checkpoint_sha256:
+        raise RuntimeError(
+            "Official TensorRT deployment requires explicit expected_checkpoint_sha256 binding"
+        )
+
     actual_sha = compute_file_sha256(engine_path)
-    if actual_sha != spec.engine_sha256:
+    if actual_sha.lower() != spec.engine_sha256.lower():
         raise RuntimeError(
             f"TensorRT engine SHA-256 mismatch: expected={spec.engine_sha256}, actual={actual_sha}"
         )
-    if expected_checkpoint_sha256 and spec.checkpoint_sha256 != expected_checkpoint_sha256:
+    if expected_checkpoint_sha256 and spec.checkpoint_sha256.lower() != expected_checkpoint_sha256.lower():
         raise RuntimeError(
             f"TensorRT checkpoint binding mismatch: expected={expected_checkpoint_sha256}, "
             f"engine_meta={spec.checkpoint_sha256}"
@@ -147,6 +170,8 @@ def letterbox_bgr(
     frame_bgr: np.ndarray,
     target_size: int = 640,
     pad_value: int = 114,
+    *,
+    fast_blob: bool = False,
 ) -> Tuple[np.ndarray, LetterboxMeta]:
     """Ultralytics-compatible LetterBox(auto=False, pad=114), BGR->RGB, NCHW float32 / 255.0."""
     if not isinstance(frame_bgr, np.ndarray) or frame_bgr.ndim != 3 or frame_bgr.shape[2] != 3:
@@ -179,8 +204,11 @@ def letterbox_bgr(
         cv2.BORDER_CONSTANT,
         value=(pad_value, pad_value, pad_value),
     )
-    rgb = cv2.cvtColor(padded, cv2.COLOR_BGR2RGB)
-    chw = np.ascontiguousarray(rgb.transpose(2, 0, 1), dtype=np.float32) * (1.0 / 255.0)
+    if fast_blob:
+        chw = cv2.dnn.blobFromImage(padded, scalefactor=1.0 / 255.0, swapRB=True, crop=False)[0]
+    else:
+        rgb = cv2.cvtColor(padded, cv2.COLOR_BGR2RGB)
+        chw = np.ascontiguousarray(rgb.transpose(2, 0, 1), dtype=np.float32) * (1.0 / 255.0)
     meta = LetterboxMeta(
         orig_w=orig_w,
         orig_h=orig_h,
@@ -229,7 +257,6 @@ def decode_and_nms_single(
     pred = np.asarray(raw_pred, dtype=np.float32)
     if pred.ndim != 2:
         raise ValueError(f"Expected 2D per-frame prediction tensor, got shape {pred.shape}")
-    # Support both (4+nc, anchors) and (anchors, 4+nc)
     if pred.shape[0] < pred.shape[1]:
         pred = pred.T
 
@@ -249,7 +276,6 @@ def decode_and_nms_single(
     confs = confs[mask]
     cls_ids = cls_ids[mask]
 
-    # xywh -> xyxy in letterbox space
     half_w = boxes_xywh[:, 2] * 0.5
     half_h = boxes_xywh[:, 3] * 0.5
     x1 = boxes_xywh[:, 0] - half_w
@@ -257,7 +283,6 @@ def decode_and_nms_single(
     x2 = boxes_xywh[:, 0] + half_w
     y2 = boxes_xywh[:, 1] + half_h
 
-    # Restore coordinates back to original frame dimensions
     x1 = np.clip((x1 - meta.pad_left) / meta.scale, 0.0, float(meta.orig_w))
     y1 = np.clip((y1 - meta.pad_top) / meta.scale, 0.0, float(meta.orig_h))
     x2 = np.clip((x2 - meta.pad_left) / meta.scale, 0.0, float(meta.orig_w))
@@ -339,6 +364,27 @@ class BatchInferenceBackend(ABC):
         finally:
             self._exit_call()
 
+    def infer_preprocessed_batch(
+        self,
+        chws: List[np.ndarray],
+        metas: List[LetterboxMeta],
+        conf_thresholds: List[float],
+        iou_thresholds: List[float],
+        max_dets: List[int],
+    ) -> List[List[Dict[str, Any]]]:
+        """Optional fast path when caller threads already computed letterbox_bgr."""
+        if not chws:
+            return []
+        if not (len(chws) == len(metas) == len(conf_thresholds) == len(iou_thresholds) == len(max_dets)):
+            raise ValueError("Preprocessed batch parameter lengths must match")
+        if len(chws) > self.max_batch:
+            raise ValueError(f"Batch size {len(chws)} exceeds max_batch={self.max_batch}")
+        self._enter_call()
+        try:
+            return self._infer_preprocessed_impl(chws, metas, conf_thresholds, iou_thresholds, max_dets)
+        finally:
+            self._exit_call()
+
     @abstractmethod
     def _infer_batch_impl(
         self,
@@ -348,6 +394,20 @@ class BatchInferenceBackend(ABC):
         max_dets: List[int],
     ) -> List[List[Dict[str, Any]]]:
         """Concrete batched inference implementation."""
+
+    def _infer_preprocessed_impl(
+        self,
+        chws: List[np.ndarray],
+        metas: List[LetterboxMeta],
+        conf_thresholds: List[float],
+        iou_thresholds: List[float],
+        max_dets: List[int],
+    ) -> List[List[Dict[str, Any]]]:
+        """Default fallback for custom test subclasses implementing only _infer_batch_impl."""
+        raise NotImplementedError
+
+    def supports_preprocessed_input(self) -> bool:
+        return False
 
     def close(self, timeout: float = 5.0) -> None:
         """Wait for all active infer_batch calls to finish before freeing native handles."""
@@ -372,12 +432,7 @@ class BatchInferenceBackend(ABC):
 
 
 class OpenVINOSharedBatchBackend(BatchInferenceBackend):
-    """Real OpenVINO CPU backend reusing a single InferRequest + preallocated shared tensor.
-
-    Supports batch sizes 1..max_batch (including partial batches on static B4 IR models).
-    All reads/writes on the shared input/output tensors occur strictly under self._infer_lock
-    and are decoded into independent Python dicts before unlocking.
-    """
+    """Real OpenVINO CPU backend reusing a single InferRequest + preallocated shared tensor."""
 
     def __init__(
         self,
@@ -386,6 +441,8 @@ class OpenVINOSharedBatchBackend(BatchInferenceBackend):
         imgsz: int = 640,
         num_threads: int = 0,
         num_streams: int = 1,
+        performance_hint: str = "LATENCY",
+        fast_letterbox: bool = False,
         class_names: Optional[Dict[int, str]] = None,
     ) -> None:
         super().__init__()
@@ -401,77 +458,120 @@ class OpenVINOSharedBatchBackend(BatchInferenceBackend):
             raise FileNotFoundError(f"OpenVINO IR XML not found: {xml_path}")
 
         self._ov = ov
+        self._fast_letterbox = bool(fast_letterbox)
         self._class_names = dict(class_names or DEFAULT_CLASS_NAMES)
         self._infer_lock = threading.Lock()
 
         core = ov.Core()
         model = core.read_model(str(xml_path))
-        in_shape = list(model.inputs[0].partial_shape.to_shape())
-        self._engine_batch = int(in_shape[0])
-        self.fixed_imgsz = int(in_shape[2]) if len(in_shape) >= 4 else int(imgsz)
-        self.max_batch = min(int(max_batch), self._engine_batch)
+        if len(model.inputs) != 1:
+            raise RuntimeError(f"Expected 1 OpenVINO input tensor, got {len(model.inputs)}")
+        pshape = model.inputs[0].partial_shape
+        if pshape.rank.is_dynamic or pshape.rank.get_length() != 4:
+            raise RuntimeError(f"Expected 4D OpenVINO input shape, got {pshape}")
+        if pshape[1].is_dynamic or pshape[1].get_length() != 3:
+            raise RuntimeError(f"Expected 3-channel RGB input, got {pshape}")
+        if pshape[2].is_dynamic or pshape[3].is_dynamic:
+            raise RuntimeError(f"Dynamic spatial shapes are unsupported in OpenVINO backend: {pshape}")
+
+        self.fixed_imgsz = int(pshape[2].get_length())
+        if int(pshape[3].get_length()) != self.fixed_imgsz:
+            raise RuntimeError(f"Square input required, got {pshape}")
+
+        if pshape[0].is_dynamic:
+            # Reshape dynamic batch IR explicitly to fixed max_batch for zero-allocation shared tensor
+            self._engine_batch = max(1, int(max_batch))
+            model.reshape([self._engine_batch, 3, self.fixed_imgsz, self.fixed_imgsz])
+        else:
+            self._engine_batch = int(pshape[0].get_length())
+
+        self.max_batch = min(max(1, int(max_batch)), self._engine_batch)
         self.backend_name = "openvino_cpu_shared_batch"
         self.device_target = "CPU"
 
+        n_slots = max(1, int(num_streams))
         ov_config: Dict[str, Any] = {
-            "PERFORMANCE_HINT": "LATENCY",
-            "NUM_STREAMS": str(max(1, int(num_streams))),
+            "PERFORMANCE_HINT": str(performance_hint),
+            "NUM_STREAMS": n_slots,
         }
         if int(num_threads) > 0:
-            ov_config["INFERENCE_NUM_THREADS"] = str(int(num_threads))
+            ov_config["INFERENCE_NUM_THREADS"] = int(num_threads)
 
         self._compiled_model = core.compile_model(model, "CPU", ov_config)
-        self._infer_request = self._compiled_model.create_infer_request()
-        self._shared_input = np.zeros(
-            (self._engine_batch, 3, self.fixed_imgsz, self.fixed_imgsz), dtype=np.float32
-        )
-        self._ov_input_tensor = ov.Tensor(self._shared_input, shared_memory=True)
-        self._infer_request.set_input_tensor(self._ov_input_tensor)
+        self._slot_cond = threading.Condition(self._infer_lock)
+        self._slots: Deque[Tuple[Any, np.ndarray]] = deque()
+        for _ in range(n_slots):
+            req = self._compiled_model.create_infer_request()
+            buf = np.zeros(
+                (self._engine_batch, 3, self.fixed_imgsz, self.fixed_imgsz), dtype=np.float32
+            )
+            self._slots.append((req, buf))
+
+    def _acquire_slot(self) -> Tuple[Any, np.ndarray]:
+        with self._slot_cond:
+            while not self._slots:
+                self._slot_cond.wait(timeout=0.05)
+            return self._slots.popleft()
+
+    def _release_slot(self, slot: Tuple[Any, np.ndarray]) -> None:
+        with self._slot_cond:
+            if self._compiled_model is not None:
+                self._slots.append(slot)
+            self._slot_cond.notify()
+
+    def supports_preprocessed_input(self) -> bool:
+        return True
 
     def infer_raw_tensor(self, chw_batch: np.ndarray) -> np.ndarray:
         """Run raw float32 NCHW tensor through shared InferRequest and return an independent copy."""
         self._enter_call()
         try:
             arr = np.asarray(chw_batch, dtype=np.float32)
-            if arr.ndim != 4 or arr.shape[0] > self._engine_batch:
+            if (
+                arr.ndim != 4
+                or arr.shape[0] < 1
+                or arr.shape[0] > self._engine_batch
+                or arr.shape[1:] != (3, self.fixed_imgsz, self.fixed_imgsz)
+            ):
                 raise ValueError(
-                    f"Expected (B<={self._engine_batch}, 3, {self.fixed_imgsz}, {self.fixed_imgsz}), got {arr.shape}"
+                    f"Expected (1..{self._engine_batch}, 3, {self.fixed_imgsz}, {self.fixed_imgsz}), got {arr.shape}"
                 )
             b = int(arr.shape[0])
-            with self._infer_lock:
-                self._shared_input[:b] = arr
+            slot = self._acquire_slot()
+            try:
+                req, buf = slot
+                buf[:b] = arr
                 if b < self._engine_batch:
-                    self._shared_input[b:] = 0.0
-                self._infer_request.infer()
-                raw_out = self._infer_request.get_output_tensor(0).data[:b].copy()
+                    buf[b:] = 0.0
+                res = req.infer({0: buf}, share_inputs=True, share_outputs=True)
+                raw_out = np.asarray(next(iter(res.values())))[:b].copy()
+            finally:
+                self._release_slot(slot)
             return raw_out
         finally:
             self._exit_call()
 
-    def _infer_batch_impl(
+    def _infer_preprocessed_impl(
         self,
-        frames_bgr: List[np.ndarray],
+        chws: List[np.ndarray],
+        metas: List[LetterboxMeta],
         conf_thresholds: List[float],
         iou_thresholds: List[float],
         max_dets: List[int],
     ) -> List[List[Dict[str, Any]]]:
-        b = len(frames_bgr)
-        metas: List[LetterboxMeta] = []
-        preprocessed: List[np.ndarray] = []
-        for frame in frames_bgr:
-            chw, meta = letterbox_bgr(frame, target_size=self.fixed_imgsz)
-            preprocessed.append(chw)
-            metas.append(meta)
-
-        with self._infer_lock:
-            for i, chw in enumerate(preprocessed):
-                self._shared_input[i] = chw
+        b = len(chws)
+        slot = self._acquire_slot()
+        try:
+            req, buf = slot
+            for i, chw in enumerate(chws):
+                buf[i] = chw
             if b < self._engine_batch:
-                self._shared_input[b:] = 0.0
-            self._infer_request.infer()
-            raw_out = self._infer_request.get_output_tensor(0).data[:b].copy()
+                buf[b:] = 0.0
+            res = req.infer({0: buf}, share_inputs=True, share_outputs=True)
+            raw_out = np.asarray(next(iter(res.values())))[:b].copy()
+        finally:
+            self._release_slot(slot)
 
-        # Decode into fresh independent dicts off the shared tensor
         return [
             decode_and_nms_single(
                 raw_out[i],
@@ -484,22 +584,59 @@ class OpenVINOSharedBatchBackend(BatchInferenceBackend):
             for i in range(b)
         ]
 
+    def _infer_batch_impl(
+        self,
+        frames_bgr: List[np.ndarray],
+        conf_thresholds: List[float],
+        iou_thresholds: List[float],
+        max_dets: List[int],
+    ) -> List[List[Dict[str, Any]]]:
+        metas: List[LetterboxMeta] = []
+        chws: List[np.ndarray] = []
+        for frame in frames_bgr:
+            chw, meta = letterbox_bgr(
+                frame, target_size=self.fixed_imgsz, fast_blob=self._fast_letterbox
+            )
+            chws.append(chw)
+            metas.append(meta)
+        return self._infer_preprocessed_impl(chws, metas, conf_thresholds, iou_thresholds, max_dets)
+
     def _release_resources(self) -> None:
-        with self._infer_lock:
-            self._infer_request = None
+        with self._slot_cond:
+            self._slots.clear()
             self._compiled_model = None
-            self._ov_input_tensor = None
-            self._shared_input = None
+            self._slot_cond.notify_all()
 
 
 class TensorRTNativeBatchBackend(BatchInferenceBackend):
-    """Real TensorRT 11 native backend (execute_async_v3) with fail-closed compatibility binding."""
+    """Real TensorRT 11 native CUDA backend with race-free single-stream execution.
+
+    CUDA Stream Safety Invariants:
+    1. Dedicated non-default CUDA stream (`self._stream`) + CUDA events (`_h2d_event`,
+       `_infer_event`, `_d2h_event`) on explicit `cuda:{device_index}`.
+    2. Page-locked (`pin_memory=True`) host staging buffers (`_h_input_pinned`, `_h_output_pinned`)
+       with explicit zeroing of unused batch slots and output slots before every launch.
+    3. H2D async copy, `context.execute_async_v3(self._stream.cuda_stream)`, and D2H async copy
+       are all enqueued onto THE EXACT SAME `self._stream`, guaranteeing strict FIFO dependency
+       ordering without default-stream races.
+    4. `self._d2h_event.synchronize()` + `self._stream.synchronize()` complete BEFORE CPU reads
+       `_h_output_pinned`, and outputs are copied into independent float32 numpy arrays BEFORE
+       releasing `self._infer_lock`.
+    5. All engine output tensors (including auxiliary multi-scale YOLO heads) are bound to
+       valid CUDA buffers; supports both static batch and dynamic batch optimization profiles
+       (while explicitly rejecting dynamic spatial dimensions).
+    """
 
     def __init__(
         self,
         engine_path: Path,
         meta_path: Path,
         expected_checkpoint_sha256: Optional[str] = None,
+        *,
+        require_checkpoint_binding: bool = True,
+        device_index: int = 0,
+        profile_index: int = 0,
+        fast_letterbox: bool = False,
         class_names: Optional[Dict[int, str]] = None,
     ) -> None:
         super().__init__()
@@ -515,9 +652,14 @@ class TensorRTNativeBatchBackend(BatchInferenceBackend):
             raise RuntimeError(
                 "TensorRT backend requested but CUDA is unavailable (no CPU fallback)"
             )
+        if device_index < 0 or device_index >= torch.cuda.device_count():
+            raise RuntimeError(
+                f"Invalid CUDA device_index={device_index} (device_count={torch.cuda.device_count()})"
+            )
 
-        gpu_name = torch.cuda.get_device_name(0)
-        cc_major, cc_minor = torch.cuda.get_device_capability(0)
+        self._device = torch.device("cuda", int(device_index))
+        gpu_name = torch.cuda.get_device_name(self._device)
+        cc_major, cc_minor = torch.cuda.get_device_capability(self._device)
         self.spec = verify_tensorrt_engine_binding(
             engine_path=Path(engine_path),
             meta_path=Path(meta_path),
@@ -525,88 +667,241 @@ class TensorRTNativeBatchBackend(BatchInferenceBackend):
             runtime_compute_cap=f"{cc_major}.{cc_minor}",
             runtime_trt_version=str(trt.__version__),
             expected_checkpoint_sha256=expected_checkpoint_sha256,
+            require_checkpoint_binding=require_checkpoint_binding,
         )
 
         self._trt = trt
         self._torch = torch
+        self._fast_letterbox = bool(fast_letterbox)
         self._class_names = dict(class_names or DEFAULT_CLASS_NAMES)
         self._infer_lock = threading.Lock()
         self.backend_name = f"tensorrt_{self.spec.precision}_native"
-        self.device_target = f"CUDA:{gpu_name}"
-        self.max_batch = int(self.spec.max_batch)
+        self.device_target = f"CUDA:{device_index}:{gpu_name}"
         self.fixed_imgsz = int(self.spec.imgsz)
 
-        logger = trt.Logger(trt.Logger.WARNING)
-        self._runtime = trt.Runtime(logger)
-        self._engine = self._runtime.deserialize_cuda_engine(Path(engine_path).read_bytes())
-        if self._engine is None:
-            raise RuntimeError(f"Failed to deserialize TensorRT engine: {engine_path}")
-        self._context = self._engine.create_execution_context()
-        if self._context is None:
-            raise RuntimeError("Failed to create TensorRT execution context")
+        trt_to_torch_dtype = {
+            trt.DataType.FLOAT: torch.float32,
+            trt.DataType.HALF: torch.float16,
+        }
 
-        self._input_name: Optional[str] = None
-        self._output_name: Optional[str] = None
-        for idx in range(self._engine.num_io_tensors):
-            tname = self._engine.get_tensor_name(idx)
-            mode = self._engine.get_tensor_mode(tname)
-            if mode == trt.TensorIOMode.INPUT:
-                self._input_name = tname
-            elif mode == trt.TensorIOMode.OUTPUT:
-                self._output_name = tname
+        with torch.cuda.device(self._device):
+            logger = trt.Logger(trt.Logger.WARNING)
+            self._runtime = trt.Runtime(logger)
+            self._engine = self._runtime.deserialize_cuda_engine(Path(engine_path).read_bytes())
+            if self._engine is None:
+                raise RuntimeError(f"Failed to deserialize TensorRT engine: {engine_path}")
 
-        if not self._input_name or not self._output_name:
-            raise RuntimeError("TensorRT engine missing required INPUT/OUTPUT tensor bindings")
+            num_profiles = int(self._engine.num_optimization_profiles)
+            if num_profiles < 1 or profile_index < 0 or profile_index >= num_profiles:
+                raise RuntimeError(
+                    f"Invalid TensorRT optimization profile_index={profile_index} "
+                    f"(num_optimization_profiles={num_profiles})"
+                )
+            self._profile_index = int(profile_index)
 
-        in_shape = tuple(int(x) for x in self._engine.get_tensor_shape(self._input_name))
-        out_shape = tuple(int(x) for x in self._engine.get_tensor_shape(self._output_name))
-        self._engine_batch = int(in_shape[0])
-        self.max_batch = min(self.max_batch, self._engine_batch)
+            self._context = self._engine.create_execution_context()
+            if self._context is None:
+                raise RuntimeError("Failed to create TensorRT execution context")
 
-        in_dtype = (
-            torch.float16
-            if self._engine.get_tensor_dtype(self._input_name) == trt.DataType.HALF
-            else torch.float32
-        )
-        out_dtype = (
-            torch.float16
-            if self._engine.get_tensor_dtype(self._output_name) == trt.DataType.HALF
-            else torch.float32
-        )
-        self._in_dtype = in_dtype
-        self._d_input = torch.zeros(in_shape, dtype=in_dtype, device="cuda")
-        self._d_output = torch.zeros(out_shape, dtype=out_dtype, device="cuda")
-        self._stream = torch.cuda.Stream()
-        self._context.set_tensor_address(self._input_name, int(self._d_input.data_ptr()))
-        self._context.set_tensor_address(self._output_name, int(self._d_output.data_ptr()))
+            self._stream = torch.cuda.Stream(device=self._device)
+            self._h2d_event = torch.cuda.Event()
+            self._infer_event = torch.cuda.Event()
+            self._d2h_event = torch.cuda.Event()
 
-    def _infer_batch_impl(
+            if num_profiles > 1 or self._profile_index != 0:
+                if not self._context.set_optimization_profile_async(
+                    self._profile_index, int(self._stream.cuda_stream)
+                ):
+                    raise RuntimeError(
+                        f"Failed to activate TensorRT optimization profile {self._profile_index}"
+                    )
+                self._stream.synchronize()
+
+            inputs: List[str] = []
+            outputs: List[str] = []
+            for idx in range(self._engine.num_io_tensors):
+                tname = self._engine.get_tensor_name(idx)
+                mode = self._engine.get_tensor_mode(tname)
+                if mode == trt.TensorIOMode.INPUT:
+                    inputs.append(tname)
+                elif mode == trt.TensorIOMode.OUTPUT:
+                    outputs.append(tname)
+
+            if len(inputs) != 1:
+                raise RuntimeError(
+                    f"TensorRT engine must have exactly 1 INPUT tensor, found {len(inputs)}: {inputs}"
+                )
+            if not outputs:
+                raise RuntimeError("TensorRT engine has 0 OUTPUT tensors")
+
+            self._input_name = inputs[0]
+            in_trt_dtype = self._engine.get_tensor_dtype(self._input_name)
+            if in_trt_dtype not in trt_to_torch_dtype:
+                raise RuntimeError(f"Unsupported TensorRT input dtype: {in_trt_dtype}")
+            self._in_dtype = trt_to_torch_dtype[in_trt_dtype]
+
+            raw_in_shape = tuple(int(x) for x in self._engine.get_tensor_shape(self._input_name))
+            if len(raw_in_shape) != 4:
+                raise RuntimeError(f"Expected 4D NCHW TensorRT input, got shape {raw_in_shape}")
+            if raw_in_shape[1] != 3:
+                raise RuntimeError(f"Expected 3-channel TensorRT input, got shape {raw_in_shape}")
+            if raw_in_shape[2] <= 0 or raw_in_shape[3] <= 0:
+                raise RuntimeError(
+                    f"Dynamic spatial dimensions are unsupported in TensorRTNativeBatchBackend: {raw_in_shape}"
+                )
+            if raw_in_shape[2] != self.fixed_imgsz or raw_in_shape[3] != self.fixed_imgsz:
+                raise RuntimeError(
+                    f"TensorRT input spatial size {raw_in_shape[2:]} != spec.imgsz {self.fixed_imgsz}"
+                )
+
+            if raw_in_shape[0] == -1:
+                self._is_dynamic_batch = True
+                min_s, _opt_s, max_s = self._engine.get_tensor_profile_shape(
+                    self._input_name, self._profile_index
+                )
+                self._min_batch = int(min_s[0])
+                self._engine_batch = int(max_s[0])
+                if self._min_batch < 1 or self._engine_batch < 1:
+                    raise RuntimeError(
+                        f"Invalid dynamic batch profile bounds: min={min_s}, max={max_s}"
+                    )
+                if not self._context.set_input_shape(
+                    self._input_name,
+                    (self._engine_batch, 3, self.fixed_imgsz, self.fixed_imgsz),
+                ):
+                    raise RuntimeError("Failed to set initial max input shape on dynamic TensorRT context")
+            elif raw_in_shape[0] > 0:
+                self._is_dynamic_batch = False
+                self._min_batch = int(raw_in_shape[0])
+                self._engine_batch = int(raw_in_shape[0])
+            else:
+                raise RuntimeError(f"Invalid TensorRT input batch dimension: {raw_in_shape}")
+
+            if int(self.spec.max_batch) > self._engine_batch:
+                raise RuntimeError(
+                    f"spec.max_batch ({self.spec.max_batch}) exceeds engine max batch ({self._engine_batch})"
+                )
+            self.max_batch = min(max(1, int(self.spec.max_batch)), self._engine_batch)
+
+            # Resolve all output shapes at max batch and select unique primary detection tensor
+            self._d_outputs: Dict[str, Any] = {}
+            det_candidates: List[str] = []
+            for oname in outputs:
+                odtype_trt = self._engine.get_tensor_dtype(oname)
+                if odtype_trt not in trt_to_torch_dtype:
+                    raise RuntimeError(f"Unsupported TensorRT output dtype for {oname}: {odtype_trt}")
+                oshape = tuple(int(x) for x in self._context.get_tensor_shape(oname))
+                if any(d <= 0 for d in oshape):
+                    raise RuntimeError(
+                        f"Unresolved dynamic output tensor shape for {oname}: {oshape}"
+                    )
+                buf = torch.zeros(oshape, dtype=trt_to_torch_dtype[odtype_trt], device=self._device)
+                self._d_outputs[oname] = buf
+                if len(oshape) == 3 and oshape[0] == self._engine_batch and 5 <= oshape[1] < oshape[2]:
+                    det_candidates.append(oname)
+
+            if "output0" in det_candidates:
+                self._det_output_name = "output0"
+            elif len(det_candidates) == 1:
+                self._det_output_name = det_candidates[0]
+            else:
+                raise RuntimeError(
+                    f"Could not uniquely identify primary 3D detection output tensor among "
+                    f"outputs={outputs}, candidates={det_candidates}"
+                )
+
+            self._d_det_output = self._d_outputs[self._det_output_name]
+            self._out_dtype = self._d_det_output.dtype
+            det_out_shape = tuple(int(x) for x in self._d_det_output.shape)
+
+            self._d_input = torch.zeros(
+                (self._engine_batch, 3, self.fixed_imgsz, self.fixed_imgsz),
+                dtype=self._in_dtype,
+                device=self._device,
+            )
+            self._h_input_pinned = torch.zeros(
+                (self._engine_batch, 3, self.fixed_imgsz, self.fixed_imgsz),
+                dtype=self._in_dtype,
+                pin_memory=True,
+            )
+            self._h_output_pinned = torch.zeros(
+                det_out_shape,
+                dtype=self._out_dtype,
+                pin_memory=True,
+            )
+
+            if not self._context.set_tensor_address(self._input_name, int(self._d_input.data_ptr())):
+                raise RuntimeError(f"Failed to bind TensorRT input tensor {self._input_name}")
+            for oname, obuf in self._d_outputs.items():
+                if not self._context.set_tensor_address(oname, int(obuf.data_ptr())):
+                    raise RuntimeError(f"Failed to bind TensorRT output tensor {oname}")
+
+    def supports_preprocessed_input(self) -> bool:
+        return True
+
+    def _execute_locked(self, b: int) -> np.ndarray:
+        """Execute strictly ordered H2D -> TRT -> D2H on self._stream under self._infer_lock."""
+        exec_b = max(self._min_batch, b) if self._is_dynamic_batch else self._engine_batch
+        if b < exec_b:
+            self._h_input_pinned[b:exec_b].zero_()
+        # Clear output staging slots before launch so stale output can never survive
+        self._h_output_pinned[:exec_b].zero_()
+
+        with self._torch.cuda.device(self._device), self._torch.cuda.stream(self._stream):
+            self._d_input[:exec_b].copy_(self._h_input_pinned[:exec_b], non_blocking=True)
+            self._h2d_event.record(self._stream)
+            if self._is_dynamic_batch:
+                if not self._context.set_input_shape(
+                    self._input_name, (exec_b, 3, self.fixed_imgsz, self.fixed_imgsz)
+                ):
+                    raise RuntimeError(f"Failed to set dynamic input batch={exec_b}")
+            ok = self._context.execute_async_v3(int(self._stream.cuda_stream))
+            if not ok:
+                raise RuntimeError("TensorRT execute_async_v3 returned False")
+            self._infer_event.record(self._stream)
+            self._h_output_pinned[:b].copy_(self._d_det_output[:b], non_blocking=True)
+            self._d2h_event.record(self._stream)
+
+        self._d2h_event.synchronize()
+        self._stream.synchronize()
+        return self._h_output_pinned[:b].float().numpy().copy()
+
+    def infer_raw_tensor(self, chw_batch: np.ndarray) -> np.ndarray:
+        """Run raw float32 NCHW tensor (1..max_batch) on TensorRT and return independent float32 copy."""
+        self._enter_call()
+        try:
+            arr = np.asarray(chw_batch, dtype=np.float32)
+            if (
+                arr.ndim != 4
+                or arr.shape[0] < 1
+                or arr.shape[0] > self.max_batch
+                or arr.shape[1:] != (3, self.fixed_imgsz, self.fixed_imgsz)
+            ):
+                raise ValueError(
+                    f"Expected (1..{self.max_batch}, 3, {self.fixed_imgsz}, {self.fixed_imgsz}), got {arr.shape}"
+                )
+            b = int(arr.shape[0])
+            src_t = self._torch.from_numpy(np.ascontiguousarray(arr))
+            with self._infer_lock:
+                self._h_input_pinned[:b].copy_(src_t.to(dtype=self._in_dtype), non_blocking=False)
+                return self._execute_locked(b)
+        finally:
+            self._exit_call()
+
+    def _infer_preprocessed_impl(
         self,
-        frames_bgr: List[np.ndarray],
+        chws: List[np.ndarray],
+        metas: List[LetterboxMeta],
         conf_thresholds: List[float],
         iou_thresholds: List[float],
         max_dets: List[int],
     ) -> List[List[Dict[str, Any]]]:
-        b = len(frames_bgr)
-        metas: List[LetterboxMeta] = []
-        host_batch = np.zeros(
-            (self._engine_batch, 3, self.fixed_imgsz, self.fixed_imgsz), dtype=np.float32
-        )
-        for i, frame in enumerate(frames_bgr):
-            chw, meta = letterbox_bgr(frame, target_size=self.fixed_imgsz)
-            host_batch[i] = chw
-            metas.append(meta)
-
+        b = len(chws)
         with self._infer_lock:
-            t_in = self._torch.from_numpy(host_batch).to(
-                device="cuda", dtype=self._in_dtype, non_blocking=False
-            )
-            self._d_input.copy_(t_in)
-            ok = self._context.execute_async_v3(int(self._stream.cuda_stream))
-            if not ok:
-                raise RuntimeError("TensorRT execute_async_v3 returned False")
-            self._stream.synchronize()
-            raw_out = self._d_output[:b].float().cpu().numpy().copy()
+            for i, chw in enumerate(chws):
+                src_t = self._torch.from_numpy(np.ascontiguousarray(chw))
+                self._h_input_pinned[i].copy_(src_t.to(dtype=self._in_dtype), non_blocking=False)
+            raw_out = self._execute_locked(b)
 
         return [
             decode_and_nms_single(
@@ -620,135 +915,488 @@ class TensorRTNativeBatchBackend(BatchInferenceBackend):
             for i in range(b)
         ]
 
+    def _infer_batch_impl(
+        self,
+        frames_bgr: List[np.ndarray],
+        conf_thresholds: List[float],
+        iou_thresholds: List[float],
+        max_dets: List[int],
+    ) -> List[List[Dict[str, Any]]]:
+        metas: List[LetterboxMeta] = []
+        chws: List[np.ndarray] = []
+        for frame in frames_bgr:
+            chw, meta = letterbox_bgr(
+                frame, target_size=self.fixed_imgsz, fast_blob=self._fast_letterbox
+            )
+            chws.append(chw)
+            metas.append(meta)
+        return self._infer_preprocessed_impl(chws, metas, conf_thresholds, iou_thresholds, max_dets)
+
     def _release_resources(self) -> None:
         with self._infer_lock:
+            if getattr(self, "_stream", None) is not None:
+                try:
+                    self._stream.synchronize()
+                except Exception:
+                    pass
             self._context = None
             self._engine = None
             self._runtime = None
+            self._d_outputs = {}
+            self._d_det_output = None
             self._d_input = None
-            self._d_output = None
+            self._h_input_pinned = None
+            self._h_output_pinned = None
+            self._h2d_event = None
+            self._infer_event = None
+            self._d2h_event = None
             self._stream = None
 
 
 @dataclass
 class _QueuedEntry:
     request: BatchRequest
+    submitted_generation: int
+    enqueue_ts: float
+    deadline: float
+    preprocessed_chw: Optional[np.ndarray] = None
+    letterbox_meta: Optional[LetterboxMeta] = None
     done_event: threading.Event = field(default_factory=threading.Event)
     result: Optional[BatchDetectionItem] = None
 
 
-class MicroBatchBackendScheduler:
-    """Thread-safe micro-batch scheduler wrapping any BatchInferenceBackend.
+class BatchFuture:
+    """Lightweight handle returned by MicroBatchBackendScheduler.submit_async()."""
 
-    Guarantees:
-    - Exact 1-to-1 (camera_id, frame_seq) result mapping across concurrent camera threads.
-    - Batch sizes 1..max_batch (including partial batches).
-    - Per-camera cancel_camera() and reconnect_camera() without disrupting other cameras.
-    - Mid-batch preprocessing error isolation (bad frame fails only its own request).
-    - Safe shutdown(): drains worker thread before calling backend.close().
+    def __init__(
+        self,
+        scheduler: "MicroBatchBackendScheduler",
+        entry: Optional[_QueuedEntry] = None,
+        immediate: Optional[BatchDetectionItem] = None,
+    ) -> None:
+        self._scheduler = scheduler
+        self._entry = entry
+        self._immediate = immediate
+
+    def done(self) -> bool:
+        if self._immediate is not None:
+            return True
+        assert self._entry is not None
+        return self._entry.done_event.is_set()
+
+    def result(self) -> BatchDetectionItem:
+        if self._immediate is not None:
+            return self._immediate
+        assert self._entry is not None
+        return self._scheduler._await_entry(self._entry)
+
+
+class MicroBatchBackendScheduler:
+    """Thread-safe bounded micro-batch scheduler wrapping any BatchInferenceBackend.
+
+    Safety Guarantees:
+    - Bounded queue (`max_queue_size`) with explicit `overflow_policy` (`"reject_new"` or
+      `"drop_oldest_per_camera"`).
+    - Monotonic per-camera generation/session ID (`camera_generation`): `cancel_camera()` and
+      `reconnect_camera()` bump the camera's generation so BOTH queued AND currently in-flight
+      inferences from the old session are invalidated before returning, preventing stale boxes
+      from entering ByteTrack or TemporalVerifier even if `frame_seq` resets to 0/1.
+    - Pre-inference AND post-inference timeout validation (`timeout_before_infer_count`,
+      `timeout_during_infer_count`).
+    - Parallel caller-thread letterbox preprocessing when `preprocess_on_submit=True` and
+      backend supports preprocessed inputs.
+    - Idempotent, concurrency-safe `shutdown()` that drains the worker thread before closing
+      the underlying backend.
     """
+
+    VALID_OVERFLOW_POLICIES = {"reject_new", "drop_oldest_per_camera"}
 
     def __init__(
         self,
         backend: BatchInferenceBackend,
         max_batch_wait_ms: float = 4.0,
+        max_queue_size: int = 32,
+        overflow_policy: str = "reject_new",
+        preprocess_on_submit: bool = True,
+        fast_letterbox: bool = False,
+        num_workers: int = 1,
     ) -> None:
+        if int(max_queue_size) < 1:
+            raise ValueError(f"max_queue_size must be >= 1, got {max_queue_size}")
+        if int(num_workers) < 1:
+            raise ValueError(f"num_workers must be >= 1, got {num_workers}")
+        if overflow_policy not in self.VALID_OVERFLOW_POLICIES:
+            raise ValueError(
+                f"Invalid overflow_policy={overflow_policy!r}; expected one of {self.VALID_OVERFLOW_POLICIES}"
+            )
+
         self.backend = backend
         self.max_batch_wait_sec = max(0.0, float(max_batch_wait_ms) / 1000.0)
+        self.max_queue_size = int(max_queue_size)
+        self.overflow_policy = overflow_policy
+        self.preprocess_on_submit = bool(preprocess_on_submit and backend.supports_preprocessed_input())
+        self.fast_letterbox = bool(fast_letterbox)
+        self.num_workers = int(num_workers)
+
         self._lock = threading.Lock()
         self._cond = threading.Condition(self._lock)
+        self._shutdown_lock = threading.Lock()
         self._queue: Deque[_QueuedEntry] = deque()
+        self._camera_generations: Dict[str, int] = {}
         self._stop_requested = False
-        self._worker = threading.Thread(
-            target=self._worker_loop,
-            name=f"fw-microbatch-{backend.backend_name}",
-            daemon=True,
+        self._shutdown_complete = False
+
+        # Telemetry counters (protected by self._lock)
+        self._submitted_total = 0
+        self._completed_ok = 0
+        self._queue_overflow_count = 0
+        self._dropped_frames_count = 0
+        self._timeout_before_infer_count = 0
+        self._timeout_during_infer_count = 0
+        self._cancelled_queued_count = 0
+        self._cancelled_inflight_count = 0
+        self._error_count = 0
+        self._high_water_queue_depth = 0
+
+        self._workers = [
+            threading.Thread(
+                target=self._worker_loop,
+                name=f"fw-microbatch-{backend.backend_name}-{idx}",
+                daemon=True,
+            )
+            for idx in range(self.num_workers)
+        ]
+        for w in self._workers:
+            w.start()
+
+    def get_camera_generation(self, camera_id: str) -> int:
+        with self._lock:
+            return int(self._camera_generations.get(camera_id, 0))
+
+    def get_metrics(self) -> Dict[str, int]:
+        with self._lock:
+            return {
+                "submitted_total": self._submitted_total,
+                "completed_ok": self._completed_ok,
+                "queue_overflow_count": self._queue_overflow_count,
+                "dropped_frames_count": self._dropped_frames_count,
+                "timeout_before_infer_count": self._timeout_before_infer_count,
+                "timeout_during_infer_count": self._timeout_during_infer_count,
+                "timeout_total": self._timeout_before_infer_count + self._timeout_during_infer_count,
+                "cancelled_queued_count": self._cancelled_queued_count,
+                "cancelled_inflight_count": self._cancelled_inflight_count,
+                "cancelled_total": self._cancelled_queued_count + self._cancelled_inflight_count,
+                "error_count": self._error_count,
+                "current_queue_depth": len(self._queue),
+                "high_water_queue_depth": self._high_water_queue_depth,
+                "max_queue_size": self.max_queue_size,
+            }
+
+    def _validate_frame_shape(self, frame: Any) -> bool:
+        return (
+            isinstance(frame, np.ndarray)
+            and frame.ndim == 3
+            and frame.shape[2] == 3
+            and frame.shape[0] > 0
+            and frame.shape[1] > 0
         )
-        self._worker.start()
 
     def submit(self, request: BatchRequest) -> BatchDetectionItem:
-        if request.cancel_event is not None and request.cancel_event.is_set():
-            return BatchDetectionItem(
-                camera_id=request.camera_id,
-                frame_seq=request.frame_seq,
-                status=BackendStatus.CANCELLED,
-                backend_name=self.backend.backend_name,
-            )
+        return self.submit_async(request).result()
 
-        entry = _QueuedEntry(request=request)
-        with self._cond:
-            if self._stop_requested:
-                return BatchDetectionItem(
+    def submit_async(self, request: BatchRequest) -> BatchFuture:
+        t_start = time.monotonic()
+        timeout_sec = max(0.001, float(request.timeout_sec))
+        deadline = t_start + timeout_sec
+
+        # Quick pre-checks before touching shared lock
+        if not self._validate_frame_shape(request.frame_bgr):
+            with self._lock:
+                self._submitted_total += 1
+                self._error_count += 1
+                gen = int(self._camera_generations.get(request.camera_id, 0))
+            return BatchFuture(
+                self,
+                immediate=BatchDetectionItem(
                     camera_id=request.camera_id,
                     frame_seq=request.frame_seq,
-                    status=BackendStatus.CANCELLED,
-                    error="Scheduler is shutting down",
+                    status=BackendStatus.ERROR,
+                    error="Invalid BGR frame shape",
                     backend_name=self.backend.backend_name,
-                )
-            self._queue.append(entry)
-            self._cond.notify_all()
+                    camera_generation=gen,
+                    latency_ms=(time.monotonic() - t_start) * 1000.0,
+                ),
+            )
 
-        finished = entry.done_event.wait(timeout=max(0.001, float(request.timeout_sec)))
+        pre_chw: Optional[np.ndarray] = None
+        pre_meta: Optional[LetterboxMeta] = None
+        if self.preprocess_on_submit:
+            if request.cancel_event is not None and request.cancel_event.is_set():
+                with self._lock:
+                    self._submitted_total += 1
+                    self._cancelled_queued_count += 1
+                    self._dropped_frames_count += 1
+                    gen = int(self._camera_generations.get(request.camera_id, 0))
+                return BatchFuture(
+                    self,
+                    immediate=BatchDetectionItem(
+                        camera_id=request.camera_id,
+                        frame_seq=request.frame_seq,
+                        status=BackendStatus.CANCELLED,
+                        error="Cancelled before submit",
+                        backend_name=self.backend.backend_name,
+                        camera_generation=gen,
+                        latency_ms=(time.monotonic() - t_start) * 1000.0,
+                    ),
+                )
+            pre_chw, pre_meta = letterbox_bgr(
+                request.frame_bgr,
+                target_size=self.backend.fixed_imgsz,
+                fast_blob=self.fast_letterbox,
+            )
+
+        with self._cond:
+            self._submitted_total += 1
+            cur_gen = int(self._camera_generations.get(request.camera_id, 0))
+
+            if self._stop_requested:
+                self._cancelled_queued_count += 1
+                self._dropped_frames_count += 1
+                return BatchFuture(
+                    self,
+                    immediate=BatchDetectionItem(
+                        camera_id=request.camera_id,
+                        frame_seq=request.frame_seq,
+                        status=BackendStatus.CANCELLED,
+                        error="Scheduler is shutting down",
+                        backend_name=self.backend.backend_name,
+                        camera_generation=cur_gen,
+                        latency_ms=(time.monotonic() - t_start) * 1000.0,
+                    ),
+                )
+
+            if request.cancel_event is not None and request.cancel_event.is_set():
+                self._cancelled_queued_count += 1
+                self._dropped_frames_count += 1
+                return BatchFuture(
+                    self,
+                    immediate=BatchDetectionItem(
+                        camera_id=request.camera_id,
+                        frame_seq=request.frame_seq,
+                        status=BackendStatus.CANCELLED,
+                        error="Request cancel_event set",
+                        backend_name=self.backend.backend_name,
+                        camera_generation=cur_gen,
+                        latency_ms=(time.monotonic() - t_start) * 1000.0,
+                    ),
+                )
+
+            if request.camera_generation is not None and int(request.camera_generation) != cur_gen:
+                self._cancelled_queued_count += 1
+                self._dropped_frames_count += 1
+                return BatchFuture(
+                    self,
+                    immediate=BatchDetectionItem(
+                        camera_id=request.camera_id,
+                        frame_seq=request.frame_seq,
+                        status=BackendStatus.CANCELLED,
+                        error=(
+                            f"Stale camera_generation={request.camera_generation} "
+                            f"(active={cur_gen})"
+                        ),
+                        backend_name=self.backend.backend_name,
+                        camera_generation=int(request.camera_generation),
+                        latency_ms=(time.monotonic() - t_start) * 1000.0,
+                    ),
+                )
+
+            if time.monotonic() >= deadline:
+                self._timeout_before_infer_count += 1
+                self._dropped_frames_count += 1
+                return BatchFuture(
+                    self,
+                    immediate=BatchDetectionItem(
+                        camera_id=request.camera_id,
+                        frame_seq=request.frame_seq,
+                        status=BackendStatus.TIMEOUT,
+                        error="Timed out before enqueue",
+                        backend_name=self.backend.backend_name,
+                        camera_generation=cur_gen,
+                        latency_ms=(time.monotonic() - t_start) * 1000.0,
+                    ),
+                )
+
+            if len(self._queue) >= self.max_queue_size:
+                if self.overflow_policy == "drop_oldest_per_camera":
+                    evicted: Optional[_QueuedEntry] = None
+                    for idx, q_entry in enumerate(self._queue):
+                        if q_entry.request.camera_id == request.camera_id:
+                            evicted = q_entry
+                            del self._queue[idx]
+                            break
+                    if evicted is None:
+                        self._queue_overflow_count += 1
+                        self._dropped_frames_count += 1
+                        return BatchFuture(
+                            self,
+                            immediate=BatchDetectionItem(
+                                camera_id=request.camera_id,
+                                frame_seq=request.frame_seq,
+                                status=BackendStatus.OVERFLOW,
+                                error=f"Queue full (max_queue_size={self.max_queue_size})",
+                                backend_name=self.backend.backend_name,
+                                camera_generation=cur_gen,
+                                latency_ms=(time.monotonic() - t_start) * 1000.0,
+                            ),
+                        )
+                    self._queue_overflow_count += 1
+                    self._dropped_frames_count += 1
+                    evicted.result = BatchDetectionItem(
+                        camera_id=evicted.request.camera_id,
+                        frame_seq=evicted.request.frame_seq,
+                        status=BackendStatus.OVERFLOW,
+                        error="Evicted oldest queued frame for same camera due to backpressure",
+                        backend_name=self.backend.backend_name,
+                        camera_generation=evicted.submitted_generation,
+                        latency_ms=(time.monotonic() - evicted.enqueue_ts) * 1000.0,
+                    )
+                    evicted.done_event.set()
+                else:
+                    self._queue_overflow_count += 1
+                    self._dropped_frames_count += 1
+                    return BatchFuture(
+                        self,
+                        immediate=BatchDetectionItem(
+                            camera_id=request.camera_id,
+                            frame_seq=request.frame_seq,
+                            status=BackendStatus.OVERFLOW,
+                            error=f"Queue full (max_queue_size={self.max_queue_size})",
+                            backend_name=self.backend.backend_name,
+                            camera_generation=cur_gen,
+                            latency_ms=(time.monotonic() - t_start) * 1000.0,
+                        ),
+                    )
+
+            entry = _QueuedEntry(
+                request=request,
+                submitted_generation=cur_gen,
+                enqueue_ts=t_start,
+                deadline=deadline,
+                preprocessed_chw=pre_chw,
+                letterbox_meta=pre_meta,
+            )
+            self._queue.append(entry)
+            if len(self._queue) > self._high_water_queue_depth:
+                self._high_water_queue_depth = len(self._queue)
+            self._cond.notify_all()
+            return BatchFuture(self, entry=entry)
+
+    def _await_entry(self, entry: _QueuedEntry) -> BatchDetectionItem:
+        request = entry.request
+        rem_wait = max(0.0005, entry.deadline - time.monotonic())
+        finished = entry.done_event.wait(timeout=rem_wait)
         if not finished:
             with self._cond:
+                if entry.result is not None:
+                    return entry.result
+                was_queued = False
                 try:
                     self._queue.remove(entry)
+                    was_queued = True
                 except ValueError:
-                    pass
-            return BatchDetectionItem(
-                camera_id=request.camera_id,
-                frame_seq=request.frame_seq,
-                status=BackendStatus.TIMEOUT,
-                error=f"Timed out after {request.timeout_sec:.3f}s",
-                backend_name=self.backend.backend_name,
-            )
+                    was_queued = False
+                if was_queued:
+                    self._timeout_before_infer_count += 1
+                else:
+                    self._timeout_during_infer_count += 1
+                self._dropped_frames_count += 1
+                entry.result = BatchDetectionItem(
+                    camera_id=request.camera_id,
+                    frame_seq=request.frame_seq,
+                    status=BackendStatus.TIMEOUT,
+                    error=f"Timed out after {request.timeout_sec:.3f}s",
+                    backend_name=self.backend.backend_name,
+                    camera_generation=entry.submitted_generation,
+                    latency_ms=(time.monotonic() - entry.enqueue_ts) * 1000.0,
+                )
+                entry.done_event.set()
+                return entry.result
+
         assert entry.result is not None
         return entry.result
 
-    def cancel_camera(self, camera_id: str) -> int:
+    def _invalidate_camera_locked(self, camera_id: str, reason: str) -> Tuple[int, int]:
+        new_gen = int(self._camera_generations.get(camera_id, 0)) + 1
+        self._camera_generations[camera_id] = new_gen
         cancelled = 0
-        with self._cond:
-            kept: Deque[_QueuedEntry] = deque()
-            while self._queue:
-                entry = self._queue.popleft()
-                if entry.request.camera_id == camera_id:
-                    entry.result = BatchDetectionItem(
-                        camera_id=entry.request.camera_id,
-                        frame_seq=entry.request.frame_seq,
-                        status=BackendStatus.CANCELLED,
-                        error="Camera cancelled",
-                        backend_name=self.backend.backend_name,
-                    )
-                    entry.done_event.set()
-                    cancelled += 1
-                else:
-                    kept.append(entry)
-            self._queue = kept
-        return cancelled
-
-    def reconnect_camera(self, camera_id: str) -> int:
-        """Clear stale queued frames for a reconnecting camera without interrupting others."""
-        return self.cancel_camera(camera_id)
-
-    def shutdown(self, timeout: float = 5.0) -> None:
-        with self._cond:
-            self._stop_requested = True
-            while self._queue:
-                entry = self._queue.popleft()
+        now = time.monotonic()
+        kept: Deque[_QueuedEntry] = deque()
+        while self._queue:
+            entry = self._queue.popleft()
+            if entry.request.camera_id == camera_id:
+                self._cancelled_queued_count += 1
+                self._dropped_frames_count += 1
                 entry.result = BatchDetectionItem(
                     camera_id=entry.request.camera_id,
                     frame_seq=entry.request.frame_seq,
                     status=BackendStatus.CANCELLED,
-                    error="Scheduler shutdown",
+                    error=reason,
                     backend_name=self.backend.backend_name,
+                    camera_generation=entry.submitted_generation,
+                    latency_ms=(now - entry.enqueue_ts) * 1000.0,
                 )
                 entry.done_event.set()
-            self._cond.notify_all()
+                cancelled += 1
+            else:
+                kept.append(entry)
+        self._queue = kept
+        return new_gen, cancelled
 
-        self._worker.join(timeout=timeout)
-        if self._worker.is_alive():
-            raise TimeoutError("MicroBatchBackendScheduler worker did not stop in time")
-        self.backend.close(timeout=timeout)
+    def cancel_camera(self, camera_id: str) -> int:
+        """Advance camera generation (invalidating in-flight results too) and cancel queued frames."""
+        with self._cond:
+            _new_gen, cancelled = self._invalidate_camera_locked(camera_id, "Camera cancelled")
+            return cancelled
+
+    def reconnect_camera(self, camera_id: str) -> int:
+        """Bump camera session generation and purge stale frames; returns the new generation ID."""
+        with self._cond:
+            new_gen, _cancelled = self._invalidate_camera_locked(camera_id, "Camera reconnected")
+            return new_gen
+
+    def shutdown(self, timeout: float = 5.0) -> None:
+        """Idempotent, thread-safe shutdown draining active worker before backend.close()."""
+        with self._shutdown_lock:
+            with self._cond:
+                if self._shutdown_complete:
+                    return
+                self._stop_requested = True
+                now = time.monotonic()
+                while self._queue:
+                    entry = self._queue.popleft()
+                    self._cancelled_queued_count += 1
+                    self._dropped_frames_count += 1
+                    entry.result = BatchDetectionItem(
+                        camera_id=entry.request.camera_id,
+                        frame_seq=entry.request.frame_seq,
+                        status=BackendStatus.CANCELLED,
+                        error="Scheduler shutdown",
+                        backend_name=self.backend.backend_name,
+                        camera_generation=entry.submitted_generation,
+                        latency_ms=(now - entry.enqueue_ts) * 1000.0,
+                    )
+                    entry.done_event.set()
+                self._cond.notify_all()
+
+            cur_t = threading.current_thread()
+            for w in self._workers:
+                if cur_t is not w:
+                    w.join(timeout=timeout)
+                    if w.is_alive():
+                        raise TimeoutError("MicroBatchBackendScheduler worker did not stop in time")
+            self.backend.close(timeout=timeout)
+            with self._lock:
+                self._shutdown_complete = True
 
     def _collect_batch(self) -> List[_QueuedEntry]:
         max_b = max(1, int(self.backend.max_batch))
@@ -757,16 +1405,34 @@ class MicroBatchBackendScheduler:
                 self._cond.wait(timeout=0.05)
             if self._stop_requested and not self._queue:
                 return []
-            batch: List[_QueuedEntry] = [self._queue.popleft()]
+
+            first = self._queue.popleft()
+            batch: List[_QueuedEntry] = [first]
+            seen_cams = {first.request.camera_id}
             deadline = time.monotonic() + self.max_batch_wait_sec
+
             while len(batch) < max_b and not self._stop_requested:
-                if self._queue:
-                    batch.append(self._queue.popleft())
+                # Pass 1: prioritize queued entries from cameras not yet in this batch
+                picked_distinct = False
+                for idx, q_entry in enumerate(self._queue):
+                    if q_entry.request.camera_id not in seen_cams:
+                        del self._queue[idx]
+                        batch.append(q_entry)
+                        seen_cams.add(q_entry.request.camera_id)
+                        picked_distinct = True
+                        break
+                if picked_distinct:
                     continue
+
                 rem = deadline - time.monotonic()
-                if rem <= 0:
-                    break
-                self._cond.wait(timeout=rem)
+                if rem > 0:
+                    self._cond.wait(timeout=rem)
+                    continue
+
+                # Batch wait window expired: fill any remaining capacity FIFO
+                while len(batch) < max_b and self._queue:
+                    batch.append(self._queue.popleft())
+                break
             return batch
 
     def _worker_loop(self) -> None:
@@ -782,76 +1448,167 @@ class MicroBatchBackendScheduler:
     def _process_batch(self, batch: List[_QueuedEntry]) -> None:
         valid_entries: List[_QueuedEntry] = []
         valid_frames: List[np.ndarray] = []
+        valid_chws: List[np.ndarray] = []
+        valid_metas: List[LetterboxMeta] = []
         valid_confs: List[float] = []
         valid_ious: List[float] = []
         valid_mdets: List[int] = []
+        use_pre = self.preprocess_on_submit
 
-        # Validate per-item so a corrupt frame cannot poison healthy cameras in the same batch
-        for entry in batch:
-            req = entry.request
-            if req.cancel_event is not None and req.cancel_event.is_set():
-                entry.result = BatchDetectionItem(
-                    camera_id=req.camera_id,
-                    frame_seq=req.frame_seq,
-                    status=BackendStatus.CANCELLED,
-                    backend_name=self.backend.backend_name,
-                )
-                entry.done_event.set()
-                continue
-            if (
-                not isinstance(req.frame_bgr, np.ndarray)
-                or req.frame_bgr.ndim != 3
-                or req.frame_bgr.shape[2] != 3
-                or req.frame_bgr.shape[0] <= 0
-                or req.frame_bgr.shape[1] <= 0
-            ):
-                entry.result = BatchDetectionItem(
-                    camera_id=req.camera_id,
-                    frame_seq=req.frame_seq,
-                    status=BackendStatus.ERROR,
-                    error="Invalid BGR frame shape",
-                    backend_name=self.backend.backend_name,
-                )
-                entry.done_event.set()
-                continue
+        now = time.monotonic()
+        with self._lock:
+            for entry in batch:
+                if entry.result is not None:
+                    # Caller thread already finalized via wait-timeout
+                    continue
+                req = entry.request
+                cur_gen = int(self._camera_generations.get(req.camera_id, 0))
+                if self._stop_requested:
+                    self._cancelled_queued_count += 1
+                    self._dropped_frames_count += 1
+                    entry.result = BatchDetectionItem(
+                        camera_id=req.camera_id,
+                        frame_seq=req.frame_seq,
+                        status=BackendStatus.CANCELLED,
+                        error="Scheduler stopping",
+                        backend_name=self.backend.backend_name,
+                        camera_generation=entry.submitted_generation,
+                        latency_ms=(now - entry.enqueue_ts) * 1000.0,
+                    )
+                    entry.done_event.set()
+                    continue
+                if (req.cancel_event is not None and req.cancel_event.is_set()) or (
+                    cur_gen != entry.submitted_generation
+                ):
+                    self._cancelled_queued_count += 1
+                    self._dropped_frames_count += 1
+                    entry.result = BatchDetectionItem(
+                        camera_id=req.camera_id,
+                        frame_seq=req.frame_seq,
+                        status=BackendStatus.CANCELLED,
+                        error="Cancelled or camera session invalidated before inference",
+                        backend_name=self.backend.backend_name,
+                        camera_generation=entry.submitted_generation,
+                        latency_ms=(now - entry.enqueue_ts) * 1000.0,
+                    )
+                    entry.done_event.set()
+                    continue
+                if now >= entry.deadline:
+                    self._timeout_before_infer_count += 1
+                    self._dropped_frames_count += 1
+                    entry.result = BatchDetectionItem(
+                        camera_id=req.camera_id,
+                        frame_seq=req.frame_seq,
+                        status=BackendStatus.TIMEOUT,
+                        error="Timed out in queue before inference",
+                        backend_name=self.backend.backend_name,
+                        camera_generation=entry.submitted_generation,
+                        latency_ms=(now - entry.enqueue_ts) * 1000.0,
+                    )
+                    entry.done_event.set()
+                    continue
 
-            valid_entries.append(entry)
-            valid_frames.append(req.frame_bgr)
-            valid_confs.append(req.conf_thresh)
-            valid_ious.append(req.iou_thresh)
-            valid_mdets.append(req.max_det)
+                valid_entries.append(entry)
+                if use_pre and entry.preprocessed_chw is not None and entry.letterbox_meta is not None:
+                    valid_chws.append(entry.preprocessed_chw)
+                    valid_metas.append(entry.letterbox_meta)
+                else:
+                    use_pre = False
+                    valid_frames.append(req.frame_bgr)
+                valid_confs.append(req.conf_thresh)
+                valid_ious.append(req.iou_thresh)
+                valid_mdets.append(req.max_det)
 
         if not valid_entries:
             return
 
         try:
-            outputs = self.backend.infer_batch(
-                valid_frames,
-                valid_confs,
-                iou_thresholds=valid_ious,
-                max_dets=valid_mdets,
-            )
+            if use_pre:
+                outputs = self.backend.infer_preprocessed_batch(
+                    valid_chws,
+                    valid_metas,
+                    valid_confs,
+                    valid_ious,
+                    valid_mdets,
+                )
+            else:
+                if not valid_frames:
+                    valid_frames = [e.request.frame_bgr for e in valid_entries]
+                outputs = self.backend.infer_batch(
+                    valid_frames,
+                    valid_confs,
+                    iou_thresholds=valid_ious,
+                    max_dets=valid_mdets,
+                )
             if len(outputs) != len(valid_entries):
                 raise RuntimeError(
                     f"Backend returned {len(outputs)} outputs for {len(valid_entries)} requests"
                 )
-            for entry, dets in zip(valid_entries, outputs):
-                entry.result = BatchDetectionItem(
-                    camera_id=entry.request.camera_id,
-                    frame_seq=entry.request.frame_seq,
-                    status=BackendStatus.OK,
-                    detections=tuple(dets),
-                    backend_name=self.backend.backend_name,
-                )
-                entry.done_event.set()
+
+            done_ts = time.monotonic()
+            with self._lock:
+                for entry, dets in zip(valid_entries, outputs):
+                    if entry.result is not None:
+                        # Caller thread timed out while inference was running
+                        continue
+                    req = entry.request
+                    cur_gen = int(self._camera_generations.get(req.camera_id, 0))
+                    if cur_gen != entry.submitted_generation or (
+                        req.cancel_event is not None and req.cancel_event.is_set()
+                    ):
+                        self._cancelled_inflight_count += 1
+                        self._dropped_frames_count += 1
+                        entry.result = BatchDetectionItem(
+                            camera_id=req.camera_id,
+                            frame_seq=req.frame_seq,
+                            status=BackendStatus.CANCELLED,
+                            detections=(),
+                            error="Invalidated during in-flight inference by cancel/reconnect",
+                            backend_name=self.backend.backend_name,
+                            camera_generation=entry.submitted_generation,
+                            latency_ms=(done_ts - entry.enqueue_ts) * 1000.0,
+                        )
+                    elif done_ts > entry.deadline:
+                        self._timeout_during_infer_count += 1
+                        self._dropped_frames_count += 1
+                        entry.result = BatchDetectionItem(
+                            camera_id=req.camera_id,
+                            frame_seq=req.frame_seq,
+                            status=BackendStatus.TIMEOUT,
+                            detections=(),
+                            error="Timed out during inference execution",
+                            backend_name=self.backend.backend_name,
+                            camera_generation=entry.submitted_generation,
+                            latency_ms=(done_ts - entry.enqueue_ts) * 1000.0,
+                        )
+                    else:
+                        self._completed_ok += 1
+                        entry.result = BatchDetectionItem(
+                            camera_id=req.camera_id,
+                            frame_seq=req.frame_seq,
+                            status=BackendStatus.OK,
+                            detections=tuple(dets),
+                            backend_name=self.backend.backend_name,
+                            camera_generation=entry.submitted_generation,
+                            latency_ms=(done_ts - entry.enqueue_ts) * 1000.0,
+                        )
+                    entry.done_event.set()
         except Exception as exc:
             err_msg = f"{type(exc).__name__}: {exc}"
-            for entry in valid_entries:
-                entry.result = BatchDetectionItem(
-                    camera_id=entry.request.camera_id,
-                    frame_seq=entry.request.frame_seq,
-                    status=BackendStatus.ERROR,
-                    error=err_msg,
-                    backend_name=self.backend.backend_name,
-                )
-                entry.done_event.set()
+            done_ts = time.monotonic()
+            with self._lock:
+                for entry in valid_entries:
+                    if entry.result is not None:
+                        continue
+                    self._error_count += 1
+                    entry.result = BatchDetectionItem(
+                        camera_id=entry.request.camera_id,
+                        frame_seq=entry.request.frame_seq,
+                        status=BackendStatus.ERROR,
+                        detections=(),
+                        error=err_msg,
+                        backend_name=self.backend.backend_name,
+                        camera_generation=entry.submitted_generation,
+                        latency_ms=(done_ts - entry.enqueue_ts) * 1000.0,
+                    )
+                    entry.done_event.set()

@@ -1,0 +1,95 @@
+{
+  "generated_utc": "2026-12-19T12:47:07.873192+00:00",
+  "branch": "week6/technical-closure-20261208",
+  "baseline_head_sha": "438f1423946c40835bc5c1c0d0631f6408a9219f",
+  "scientific_gate": "BLOCKED",
+  "phase_3_eligible": false,
+  "file_count": 17,
+  "files": [
+    {
+      "path": "raw/V10_4_CPU_BENCHMARK_ROWS.json",
+      "size_bytes": 3230,
+      "sha256": "ecbdab754ed7997714d93a9f4cd692b9d28a0b04d81a74b1cb9bb30afa97ae11"
+    },
+    {
+      "path": "raw/V10_4_FULL_PARITY_AND_BENCHMARK.exit",
+      "size_bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "raw/V10_4_FULL_PARITY_AND_BENCHMARK.log",
+      "size_bytes": 5472,
+      "sha256": "d85c6e398510b3ebeb3232dbf8de327a32fad4164f1b8425a09c9eb57ddafa61"
+    },
+    {
+      "path": "raw/V10_4_NATIVE_PARITY_ONLY.exit",
+      "size_bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "raw/V10_4_NATIVE_PARITY_ONLY.log",
+      "size_bytes": 2414,
+      "sha256": "e96916342027117621f81480084eac8517f644326a330853f9d2e0e2aa181796"
+    },
+    {
+      "path": "raw/V10_4_NATIVE_TENSORRT_PARITY_AND_STREAM_SAFETY.json",
+      "size_bytes": 66153,
+      "sha256": "8d6c833cfc030e873e381f2c910eca3eeb56f998d1d5b8f202830df45893e1f6"
+    },
+    {
+      "path": "raw/V10_4_NEW_BACKEND_4STREAM_BENCHMARK.json",
+      "size_bytes": 11561,
+      "sha256": "8dd6dda0d7e6427cb24963537815db7caa1fddbb6664ffe1640f25be7b662847"
+    },
+    {
+      "path": "raw/V10_4_TARGETED_REGRESSION.exit",
+      "size_bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "raw/V10_4_TARGETED_REGRESSION.log",
+      "size_bytes": 37526,
+      "sha256": "ccc83b4a9fc49c3d90d98bfc937d5ea91a64cec21029bad45285b4eecc9bcb57"
+    },
+    {
+      "path": "raw/V10_4_UNIT_CONCURRENCY_TRAINER_TESTS.exit",
+      "size_bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "raw/V10_4_UNIT_CONCURRENCY_TRAINER_TESTS.log",
+      "size_bytes": 17550,
+      "sha256": "d4403de7685c261d426e931bab82e60fa4bd77dfd7a881b43047bed2e633e369"
+    },
+    {
+      "path": "WEEK6_V10_4_EXECUTION_REPORT.md",
+      "size_bytes": 7374,
+      "sha256": "74d4a6a34971749fbca11b6ebb97dae644d79874290ec12bcb9bbeb78364d0cc"
+    },
+    {
+      "path": "src/detector_backends.py",
+      "size_bytes": 67575,
+      "sha256": "de1ea9f3692de06fb15fb6df0139b7870d621de68741999c11de4b1e4f5a2576"
+    },
+    {
+      "path": "src/domain_adaptation/train_da.py",
+      "size_bytes": 22970,
+      "sha256": "0baa700191ca682695e1a23d29782b527831aece801a7bd3f83ada526a58d174"
+    },
+    {
+      "path": "scripts/week6/verify_and_benchmark_v10_4_backends.py",
+      "size_bytes": 40227,
+      "sha256": "a592b14112de6bd58254d71cb0f2dc4593fd1b67d1485ff1784fee7c5eabdfde"
+    },
+    {
+      "path": "tests/test_week6_training_matrix_and_freeze.py",
+      "size_bytes": 13150,
+      "sha256": "4e3daec25d930fbae14635c88d193d64aa5cf6f28dd9f45471145560e51e2af3"
+    },
+    {
+      "path": "tests/test_week6_detector_backends.py",
+      "size_bytes": 28417,
+      "sha256": "3ff754fe68b233dc51f7ab73d6a17edc8989ce5a96015979b9de3be69713c870"
+    }
+  ]
+}

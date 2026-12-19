@@ -136,6 +136,122 @@ def build_trainable_optimizer(model: Any, lr: float = 1e-3) -> torch.optim.Optim
     return torch.optim.SGD(trainable, lr=lr)
 
 
+def register_trainer_freeze_callbacks(
+    model: Any,
+    resolved_freeze: Optional[int],
+) -> Dict[str, Any]:
+    """Gắn callbacks vào Ultralytics trainer để bảo chứng đóng băng thực tế trong vòng lặp huấn luyện.
+
+    Khắc phục điểm mù của Ultralytics BaseTrainer.build_optimizer() vốn đưa cả tham số
+    requires_grad=False vào optimizer.param_groups, đồng thời giữ toàn bộ module chuẩn hóa
+    (BatchNorm/Norm) trong backbone ở chế độ .eval() ngay cả sau khi trainer gọi model.train().
+    """
+    from ultralytics.utils.torch_utils import unwrap_model
+    from src.domain_adaptation.contracts import (
+        freeze_backbone_statistics,
+        restrict_optimizer,
+        state_digest,
+    )
+
+    audit: Dict[str, Any] = {
+        "resolved_freeze": resolved_freeze,
+        "callbacks_triggered": [],
+        "optimizer_restricted": False,
+        "optimizer_frozen_leak_count": None,
+        "backbone_digest_before": None,
+        "backbone_digest_after": None,
+        "backbone_invariant": None,
+        "neck_head_digest_before": None,
+        "neck_head_digest_after": None,
+        "neck_head_updated": None,
+        "backbone_norm_all_eval": None,
+    }
+    if resolved_freeze is None or int(resolved_freeze) <= 0:
+        return audit
+
+    prefixes = tuple(f"model.{i}." for i in range(int(resolved_freeze)))
+
+    def _neck_head_digest(raw_model: torch.nn.Module) -> str:
+        import hashlib as _hl
+
+        h = _hl.sha256()
+        for name, param in sorted(raw_model.named_parameters()):
+            if not name.startswith(prefixes) and ".dfl." not in name:
+                arr = param.detach().cpu().contiguous()
+                h.update(name.encode("utf-8"))
+                h.update(arr.reshape(-1).view(torch.uint8).numpy().tobytes())
+        return h.hexdigest()
+
+    def _enforce_bn_eval_and_verify(raw_model: torch.nn.Module) -> bool:
+        freeze_backbone_statistics(raw_model, prefixes)
+        all_eval = True
+        for name, mod in raw_model.named_modules():
+            if any(name == pfx.rstrip(".") or name.startswith(pfx) for pfx in prefixes):
+                if mod.training:
+                    all_eval = False
+        return all_eval
+
+    def _on_train_start(trainer: Any) -> None:
+        raw_model = unwrap_model(trainer.model)
+        # 1) Khóa chặt requires_grad: backbone + .dfl -> False, neck/head -> True
+        for name, param in raw_model.named_parameters():
+            should_freeze = name.startswith(prefixes) or (".dfl." in name)
+            param.requires_grad_(not should_freeze)
+            if should_freeze:
+                param.grad = None
+
+        # 2) Loại bỏ 100% tham số đóng băng khỏi trainer.optimizer.param_groups & state
+        if getattr(trainer, "optimizer", None) is not None:
+            restrict_optimizer(trainer.optimizer, raw_model)
+            frozen_ids = {id(p) for p in raw_model.parameters() if not p.requires_grad}
+            leaked = sum(
+                1
+                for grp in trainer.optimizer.param_groups
+                for p in grp["params"]
+                if id(p) in frozen_ids
+            )
+            audit["optimizer_restricted"] = True
+            audit["optimizer_frozen_leak_count"] = leaked
+            if leaked != 0:
+                raise RuntimeError(f"Optimizer still contains {leaked} frozen parameters")
+
+        # 3) Đóng băng BatchNorm / running buffers trong backbone & chụp SHA-256 trước step
+        audit["backbone_norm_all_eval"] = _enforce_bn_eval_and_verify(raw_model)
+        audit["backbone_digest_before"] = state_digest(raw_model, prefixes)
+        audit["neck_head_digest_before"] = _neck_head_digest(raw_model)
+        # Đồng bộ EMA nếu đã khởi tạo
+        if getattr(trainer, "ema", None) is not None and getattr(trainer.ema, "ema", None) is not None:
+            freeze_backbone_statistics(unwrap_model(trainer.ema.ema), prefixes)
+        audit["callbacks_triggered"].append("on_train_start")
+
+    def _on_epoch_or_batch_start(trainer: Any) -> None:
+        raw_model = unwrap_model(trainer.model)
+        ok_eval = _enforce_bn_eval_and_verify(raw_model)
+        audit["backbone_norm_all_eval"] = bool(audit["backbone_norm_all_eval"] and ok_eval)
+
+    def _on_train_end(trainer: Any) -> None:
+        raw_model = unwrap_model(trainer.model)
+        ok_eval = _enforce_bn_eval_and_verify(raw_model)
+        audit["backbone_norm_all_eval"] = bool(audit["backbone_norm_all_eval"] and ok_eval)
+        after_bb = state_digest(raw_model, prefixes)
+        after_nh = _neck_head_digest(raw_model)
+        audit["backbone_digest_after"] = after_bb
+        audit["neck_head_digest_after"] = after_nh
+        audit["backbone_invariant"] = (after_bb == audit["backbone_digest_before"])
+        audit["neck_head_updated"] = (after_nh != audit["neck_head_digest_before"])
+        audit["callbacks_triggered"].append("on_train_end")
+        if not audit["backbone_invariant"]:
+            raise RuntimeError(
+                "FROZEN_BACKBONE_MUTATION_DETECTED: backbone weights or BatchNorm buffers drifted!"
+            )
+
+    model.add_callback("on_train_start", _on_train_start)
+    model.add_callback("on_train_epoch_start", _on_epoch_or_batch_start)
+    model.add_callback("on_train_batch_start", _on_epoch_or_batch_start)
+    model.add_callback("on_train_end", _on_train_end)
+    return audit
+
+
 def verify_freeze_layers(model: Any, freeze_count: Optional[Any]) -> Dict[str, Any]:
     """Kiểm tra và báo cáo trạng thái đóng băng layer của mô hình."""
     inner = getattr(model, "model", model)
@@ -269,6 +385,7 @@ def train_single_strategy(
 
     if resolved_freeze is not None:
         train_args["freeze"] = resolved_freeze
+    trainer_freeze_audit = register_trainer_freeze_callbacks(model, resolved_freeze)
 
     results = model.train(**train_args)
     elapsed_minutes = (time.time() - t0) / 60.0
@@ -291,6 +408,7 @@ def train_single_strategy(
         "trained_best_pt": str(trained_best_pt) if trained_best_pt.exists() else None,
         "final_output_pt": str(final_output_pt) if final_output_pt.exists() else None,
         "freeze_info": freeze_info,
+        "trainer_freeze_audit": trainer_freeze_audit,
         "results_dict": getattr(results, "results_dict", {})
     }
     del model
