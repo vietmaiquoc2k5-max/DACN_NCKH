@@ -1,5 +1,7 @@
 # FireWatch
 
+**Bàn giao V7.2** · [Báo cáo và cập nhật tài liệu bảo vệ](reports/audits/final_closure_v7_2/FINAL_V7_2_REPORT.md) · [Cài đặt và tái lập](reports/audits/final_closure_v7_2/POST_GATE_EXPERIMENT_RUNBOOK.md) · [Demo 03:10 với RTSP tổng hợp và box giả lập](reports/audits/final_closure_v7_2/DEMO_READINESS.md) · [Điều kiện còn thiếu](reports/audits/final_closure_v7_2/REMAINING_BLOCKERS.md). Scientific Gate BLOCKED, OP PROVISIONAL.
+
 FireWatch xem camera trực tiếp, phát hiện lửa/khói bằng mô hình AI, ghi sự kiện vào SQLite và hỗ trợ gửi cảnh báo Telegram. Ứng dụng web chính dùng Streamlit (`web_app.py`); giao diện desktop riêng dùng CustomTkinter (`app.py`). Hai giao diện dùng chung một số module nhưng có cách chạy riêng.
 
 Phạm vi bàn giao Tuần 8 ghi Telegram `DEFERRED_BY_USER`. Các bước chạy và kiểm chứng trong gói này dùng môi trường staging với cảnh báo ra ngoài tắt.

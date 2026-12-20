@@ -1,0 +1,158 @@
+{
+  "FINAL_SCIENTIFIC_REPORT": [
+    {
+      "page": 1,
+      "words": 198,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 2,
+      "words": 248,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 3,
+      "words": 261,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 4,
+      "words": 236,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 5,
+      "words": 229,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 6,
+      "words": 240,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 7,
+      "words": 241,
+      "replacement": 0,
+      "outside": 0
+    }
+  ],
+  "IEEE_MANUSCRIPT": [
+    {
+      "page": 1,
+      "words": 691,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 2,
+      "words": 853,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 3,
+      "words": 767,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 4,
+      "words": 855,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 5,
+      "words": 911,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 6,
+      "words": 763,
+      "replacement": 0,
+      "outside": 0
+    }
+  ],
+  "v72slides": [
+    {
+      "page": 1,
+      "words": 46,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 2,
+      "words": 56,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 3,
+      "words": 57,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 4,
+      "words": 57,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 5,
+      "words": 71,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 6,
+      "words": 62,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 7,
+      "words": 60,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 8,
+      "words": 65,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 9,
+      "words": 50,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 10,
+      "words": 68,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 11,
+      "words": 70,
+      "replacement": 0,
+      "outside": 0
+    },
+    {
+      "page": 12,
+      "words": 65,
+      "replacement": 0,
+      "outside": 0
+    }
+  ]
+}

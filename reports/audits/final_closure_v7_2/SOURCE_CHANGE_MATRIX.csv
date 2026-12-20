@@ -1,0 +1,10 @@
+﻿group,commit,root_cause,scope,verification,exit
+A,af321c0f,old inventory and parallel commits,reconcile.py and scan_splits.py,CHECKOUT.log and SPLITS.json,0
+B,5ff72404,no exact R18 runner,scripts/rtdetr_r18.py and requirements-r18.txt,R18.log and TARGET.log,0
+D,5ff72404,default dataset absent,tests/test_domain_adaptation.py,TARGET.log,0
+E,9ec755ba,missing fixed batch four comparison,batch4.py,PARITY_B4.json,0
+QA,9ec755ba,Windows symlink privilege,.github/workflows/ci.yml,Actions run 50587517715,see Actions
+F,6f96f6ae,SMTP provider stub,scripts/dispatch_email.py and tests/test_email_dispatch.py,SYSTEM.log,0
+G,6f96f6ae,no recording and exhausted reconnect budget,scripts/record_fixture_demo.py,DEMO.json,0
+G,delivery,PowerPoint only structurally checked,render.py and documentation,RENDER.json,0
+QA,delivery,final regression,all collected tests,PYTEST.log,0

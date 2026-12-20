@@ -1,0 +1,8 @@
+﻿target,criteria,status,evidence,missing
+MT1,20 positive videos and 5h eligible negatives and 1000 manual VN frames,BLOCKED,SPLITS.json,0 eligible seconds and independent review
+MT2,4 or more detectors plus B1 B2 and D-Fire test mAP50 >=0.75 across three seeds,PARTIAL,RTDETR_R18_READINESS.md,manifest lineage rights and official metrics
+MT3,FAR reduction >=50% and recall drop <=5pp and mean delay <=10s,BLOCKED,TARGET.log,undefined FAR and CI with zero exposure
+MT4,VN gain >=5pp and D-Fire loss <=2pp,BLOCKED,BASELINE_READINESS.md,three authorized strategies and video comparison
+MT5-GPU,4 synthetic RTSP >=15 FPS per stream,PASS_STAGING,../final_closure_v7_1/SOAK_V71.json,field validation
+MT5-CPU,>=5 FPS per stream,PARTIAL,TENSORRT_REPORT.md,separate AVI scheduler and integrated RTSP scopes
+MT5-alert,photo on phone <=5s,UNVERIFIED,SYSTEM_ACCEPTANCE_REPORT.md,permission and field receipt

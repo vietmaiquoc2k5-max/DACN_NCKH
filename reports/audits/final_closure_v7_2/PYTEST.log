@@ -1,0 +1,27 @@
+﻿.................................................................. [  7%]
+................................ [ 10%]
+........................................................................ [ 18%]
+.............................................................. [ 24%]
+........................................................................ [ 32%]
+........................................................................ [ 40%]
+........................................................................ [ 47%]
+........................................................................ [ 55%]
+........................................................................ [ 63%]
+............................................................. [ 69%]
+........................................................ [ 75%]
+........................................................................ [ 83%]
+.s............................s......................................... [ 90%]
+........................s........sss.................................... [ 98%]
+.............                                                            [100%]
+============================== warnings summary ===============================
+src\week7_api.py:72
+  <root>\src\week7_api.py:72: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    @validator("latitude", "longitude", pre=True)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_week6_cohort.py:222: Symlink fixture unavailable: [WinError 1314] A required privilege is not held by the client.
+SKIPPED [1] tests\test_week6_infrastructure.py:45: Winning model file missing on local disk (pending transfer from GPU machine): <root>\runs\benchmarks\week5_domain_adaptation\final_gpu_handoff\checkpoints\strategy_c_best.pt
+SKIPPED [1] tests\test_week7_integration.py:22: requires explicit four-stream RTSP integration opt-in
+SKIPPED [3] tests\test_week7_performance.py:22: requires explicit camera/model hardware benchmark opt-in
+932 passed, 6 skipped, 1 warning, 83 subtests passed in 163.00s (0:02:42)
