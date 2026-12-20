@@ -261,11 +261,27 @@ class TestDomainAdaptation(unittest.TestCase):
     def tearDown(self):
         self.tmp_dir.cleanup()
 
+    def replay_root(self) -> Path:
+        """Retain real coverage when available, otherwise exercise the same I/O on fixtures."""
+        root = PROJECT_ROOT / "datasets"
+        if (root / "dfire/train/images").is_dir() and (root / "vn_dataset/images/train").is_dir():
+            return root
+        from PIL import Image
+        for images, labels, count in (("dfire/train/images", "dfire/train/labels", 100),
+                                      ("vn_dataset/images/train", "vn_dataset/labels/train", 3)):
+            for folder in (images, labels):
+                (self.tmp_path / folder).mkdir(parents=True)
+            for i in range(count):
+                Image.new("RGB", (8, 8), (i, count, 0)).save(self.tmp_path / images / f"{i}.png")
+                (self.tmp_path / labels / f"{i}.txt").write_text("")
+        return self.tmp_path
+
     # --- Tests cho prepare_replay_data.py ---
 
     def test_sample_dfire_train_is_deterministic(self):
         """Kiểm tra việc lấy mẫu 20% D-Fire là tất định khi cùng seed."""
-        dfire_root = PROJECT_ROOT / "datasets" / "dfire"
+        root = self.replay_root()
+        dfire_root = root / "dfire"
         if not (dfire_root / "train" / "images").exists():
             self.skipTest("Thư mục datasets/dfire không tồn tại trên môi trường")
 
@@ -277,7 +293,8 @@ class TestDomainAdaptation(unittest.TestCase):
 
     def test_sample_dfire_train_different_seeds_differ(self):
         """Khác seed phải cho kết quả chọn mẫu khác nhau."""
-        dfire_root = PROJECT_ROOT / "datasets" / "dfire"
+        root = self.replay_root()
+        dfire_root = root / "dfire"
         if not (dfire_root / "train" / "images").exists():
             self.skipTest("Thư mục datasets/dfire không tồn tại trên môi trường")
 
@@ -288,8 +305,9 @@ class TestDomainAdaptation(unittest.TestCase):
 
     def test_create_replay_dataset_generates_valid_files(self):
         """Tạo tập replay và kiểm tra file txt, yaml và manifest được tạo đúng chuẩn."""
-        dfire_root = PROJECT_ROOT / "datasets" / "dfire"
-        vn_root = PROJECT_ROOT / "datasets" / "vn_dataset"
+        root = self.replay_root()
+        dfire_root = root / "dfire"
+        vn_root = root / "vn_dataset"
         if not (dfire_root / "train" / "images").exists() or not (vn_root / "images" / "train").exists():
             self.skipTest("Thiếu dữ liệu dfire hoặc vn_dataset để chạy test")
 

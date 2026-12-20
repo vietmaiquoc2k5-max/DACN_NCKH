@@ -1,0 +1,1 @@
+{"mode": "synthetic", "device": "cuda", "shape": [640, 640], "finite_loss": true, "validation_completed": true, "reload": true, "sha256": "090569c347d5eeef69dae402a0192effa7535b7c68a1ba649a0c2c8d21c0701a"}

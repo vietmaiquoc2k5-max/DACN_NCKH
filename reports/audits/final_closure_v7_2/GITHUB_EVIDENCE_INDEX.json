@@ -1,15 +1,22 @@
 {
   "branch": "integration/firewatch-final-closure-20261218",
-  "parent": "9fb6902157b1bc61a1aa210264f8bb2b11663d8d",
+  "parent": "af321c0fc89300fba05152a0b526b17883531f2d",
   "ci": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/actions?query=branch%3Aintegration%2Ffirewatch-final-closure-20261218",
   "sha256": {
     "reports/audits/final_closure_v7_2/ARTIFACT_PROVENANCE_MATRIX.csv": "e073173ee13389ea14f06090d16b8a6a64623c37cfd4e26d1d0bcd3e08c85753",
     "reports/audits/final_closure_v7_2/BRANCH_RECONCILIATION.md": "73dfe8fe6e45960b26cb4d2800b5a2884e838fc66419cfe4f7ffc344b6f91e68",
     "reports/audits/final_closure_v7_2/CHECKOUT.log": "b3a9f65d129a2759303a761c5640e5b99f6998ec462089b5a755c6f15ee06cb0",
+    "reports/audits/final_closure_v7_2/FIX4.log": "d1fd7027ba6c04e6fca0d72e34cf356bb49e63a4a765777b0bdbf1991448ee4c",
+    "reports/audits/final_closure_v7_2/R18.log": "1fd353f93133e8c9650fd1835f8370a4297ce7794a6c5891bec40c75537de739",
     "reports/audits/final_closure_v7_2/RUN_SEARCH.csv": "774651b201ac6317eb2d263419113495cc88db69179df85591857d2e3091a02f",
     "reports/audits/final_closure_v7_2/SPLITS.json": "16680d18245f998a656b80da546f4ae39a7da4dc83510d2d300b571031b6de7d",
+    "reports/audits/final_closure_v7_2/TARGET.log": "5a33f86bbdfd8b4998dc170d1f2dec34ac09a3386ce28a33466907cb79ae25f8",
     "reports/audits/final_closure_v7_2/index.py": "d929beebdb623a342cbca513693e98fa0e7cb23549beee512ba26109774ccd26",
     "reports/audits/final_closure_v7_2/reconcile.py": "f2960fdabe5fd66646eeadac5a426f968f93a785d45d12c7c8e9aeb20dabb757",
-    "reports/audits/final_closure_v7_2/scan_splits.py": "ccc6415bfa475dc1c914c5b12809628659a0553cf9a09ba013c222a07c9c4a5b"
+    "reports/audits/final_closure_v7_2/scan_splits.py": "ccc6415bfa475dc1c914c5b12809628659a0553cf9a09ba013c222a07c9c4a5b",
+    "requirements-r18.txt": "24e61ab798619f314d2bde820d34b7fb4af37fff832dd05b39cc0cd66280ba03",
+    "scripts/rtdetr_r18.py": "a3ce402a87f67789df9d2e745afc96c75e489f48c42c9bfbb01b3b4acb6218ee",
+    "tests/test_domain_adaptation.py": "a14c21fbc7d63bfdccd095b91efdbb84d337faa46a4aa4ec84577a50414f8b95",
+    "tests/test_rtdetr_r18.py": "59963dc37eb897d14c4e7a14f4bb4d4e98115d423e04fc0e574088c72f0092bb"
   }
 }

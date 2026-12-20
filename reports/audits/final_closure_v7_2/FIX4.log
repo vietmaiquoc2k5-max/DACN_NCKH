@@ -1,0 +1,8 @@
+false ('rev-parse', 'HEAD') b'30239cc18f07a963b97461e7191b8d11e2e70cbf' c7a0077cf26e1a50c517f02342be8180ced0f3c0bcbd4024ae16fdb0db788dc5
+false ('status', '--short', '-z', '-uall') Counter({b'D ': 29045}) 214ef1384d0c301f39b2f0fc5f061f43fb765c4d0274da40eb4c12b319438f31
+false ('diff', '--cached', '--name-status', '--no-renames') Counter({b'D': 29045}) 28fa0f1f2866313da1fbff00ce55fbc8ad06d02e1c54e40b864ce9300d66be01
+false ('diff', '--name-status', '--no-renames') Counter() e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+true ('rev-parse', 'HEAD') b'30239cc18f07a963b97461e7191b8d11e2e70cbf' c7a0077cf26e1a50c517f02342be8180ced0f3c0bcbd4024ae16fdb0db788dc5
+true ('status', '--short', '-z', '-uall') Counter({b'D ': 29045}) 214ef1384d0c301f39b2f0fc5f061f43fb765c4d0274da40eb4c12b319438f31
+true ('diff', '--cached', '--name-status', '--no-renames') Counter({b'D': 29045}) 28fa0f1f2866313da1fbff00ce55fbc8ad06d02e1c54e40b864ce9300d66be01
+true ('diff', '--name-status', '--no-renames') Counter() e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855

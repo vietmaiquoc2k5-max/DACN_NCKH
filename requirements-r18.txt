@@ -1,0 +1,11 @@
+﻿# Additional packages for the pinned FireWatch torch environment. Python 3.11.
+transformers==4.53.3
+huggingface-hub==0.33.4
+tokenizers==0.21.2
+safetensors==0.5.3
+regex==2024.11.6
+torchmetrics==1.7.4
+lightning-utilities==0.14.3
+pycocotools==2.0.10
+tqdm==4.67.1
+colorama==0.4.6
