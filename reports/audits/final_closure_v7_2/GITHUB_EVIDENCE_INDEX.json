@@ -1,0 +1,15 @@
+{
+  "branch": "integration/firewatch-final-closure-20261218",
+  "parent": "9fb6902157b1bc61a1aa210264f8bb2b11663d8d",
+  "ci": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/actions?query=branch%3Aintegration%2Ffirewatch-final-closure-20261218",
+  "sha256": {
+    "reports/audits/final_closure_v7_2/ARTIFACT_PROVENANCE_MATRIX.csv": "e073173ee13389ea14f06090d16b8a6a64623c37cfd4e26d1d0bcd3e08c85753",
+    "reports/audits/final_closure_v7_2/BRANCH_RECONCILIATION.md": "73dfe8fe6e45960b26cb4d2800b5a2884e838fc66419cfe4f7ffc344b6f91e68",
+    "reports/audits/final_closure_v7_2/CHECKOUT.log": "b3a9f65d129a2759303a761c5640e5b99f6998ec462089b5a755c6f15ee06cb0",
+    "reports/audits/final_closure_v7_2/RUN_SEARCH.csv": "774651b201ac6317eb2d263419113495cc88db69179df85591857d2e3091a02f",
+    "reports/audits/final_closure_v7_2/SPLITS.json": "16680d18245f998a656b80da546f4ae39a7da4dc83510d2d300b571031b6de7d",
+    "reports/audits/final_closure_v7_2/index.py": "d929beebdb623a342cbca513693e98fa0e7cb23549beee512ba26109774ccd26",
+    "reports/audits/final_closure_v7_2/reconcile.py": "f2960fdabe5fd66646eeadac5a426f968f93a785d45d12c7c8e9aeb20dabb757",
+    "reports/audits/final_closure_v7_2/scan_splits.py": "ccc6415bfa475dc1c914c5b12809628659a0553cf9a09ba013c222a07c9c4a5b"
+  }
+}

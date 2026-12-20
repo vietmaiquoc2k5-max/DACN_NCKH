@@ -1,0 +1,24 @@
+{
+  "files": {
+    "VN/train": 1868,
+    "DF/train": 14122,
+    "VN/val": 623,
+    "DF/val": 3099,
+    "VN/test": 630,
+    "DF/test": 4306
+  },
+  "unreadable": {},
+  "cross_split_pairs": {
+    "DF/VN:train-val:near_candidate": 120,
+    "VN/VN:train-val:near_candidate": 151,
+    "DF/DF:train-val:near_candidate": 50140,
+    "VN/VN:train-test:near_candidate": 65,
+    "DF/VN:train-test:near_candidate": 138,
+    "DF/VN:val-test:near_candidate": 16,
+    "VN/VN:val-test:near_candidate": 25,
+    "DF/DF:train-test:near_candidate": 67941,
+    "DF/DF:val-test:near_candidate": 14589
+  },
+  "vn_manifest_videos": 143,
+  "vn_multi_split": 0
+}
