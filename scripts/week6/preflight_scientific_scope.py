@@ -5,6 +5,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from src.scientific_gate_scope import EVENTS, SCOPE_SCHEMA, digest_file, pinned_json, timeline, windows
+from src.official_event_evidence import EVIDENCE_SCOPE, POLICY_ARTIFACT, SLOTS, verify_policy
 from src.trust_verifier import TrustVerifier
 
 
@@ -20,7 +21,7 @@ def inspect(scope, inputs, canonical, root, root_pin):
                          "reason": None if valid else reason, **evidence})
 
     record("trust_root", verifier.is_provisioned, "TRUST_ROOT_NOT_PROVISIONED", sha256=root_pin)
-    record("scope", scope.get("schema") == SCOPE_SCHEMA and scope.get("split") == "validation"
+    record("scope", scope.get("schema") in {SCOPE_SCHEMA, EVIDENCE_SCOPE} and scope.get("split") == "validation"
            and scope.get("trust_root_sha256") == root_pin, "SCOPE_OR_ROOT_MISMATCH")
     events, negative, media, artifacts = (scope[key] for key in
                                          ("positive_events", "negative_cohort", "media", "artifacts"))
@@ -44,6 +45,21 @@ def inspect(scope, inputs, canonical, root, root_pin):
             actual = None
         record(name, actual is not None and actual == pin, "ARTIFACT_MISSING_OR_PIN_MISMATCH",
                expected_sha256=pin, actual_sha256=actual)
+    official = {event for event, info in events.items()
+                if "official_evidence_sha256" in info or "official_statement_sha256" in info}
+    if official or scope.get("schema") == EVIDENCE_SCOPE:
+        try:
+            policy = verify_policy(verifier, pinned_json(inputs[POLICY_ARTIFACT], artifacts[POLICY_ARTIFACT],
+                                   "OFFICIAL_EVENT_POLICY_PIN_MISMATCH"), root_pin)
+            if (scope.get("schema") != EVIDENCE_SCOPE or not official
+                    or not official <= set(policy["event_adjudicators"])
+                    or any(set(events[event]["official_statement_sha256"]) != set(SLOTS)
+                           for event in official)):
+                raise ValueError("OFFICIAL_EVENT_POLICY_SCOPE_MISMATCH")
+        except (KeyError, OSError, TypeError, ValueError) as error:
+            record("official_event_policy", False, str(error))
+        else:
+            record("official_event_policy", True, None)
 
     clocks = {}
     for video, entry in sorted(media.items()):

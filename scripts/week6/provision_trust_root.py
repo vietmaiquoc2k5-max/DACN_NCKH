@@ -133,9 +133,10 @@ def cmd_prepare_operator(args):
     approval = verifier.verify_signed_receipt(scope, allowed_roles=("project_owner",))
     if not approval.valid or scope["payload"].get("trust_root_sha256") != args.root_sha256:
         raise PermissionError("OWNER_SCOPE_NOT_VERIFIED")
+    from src.official_event_evidence import EVIDENCE_SCOPE
     from src.scientific_gate_scope import SCOPE_SCHEMA
 
-    if scope["payload"].get("schema") != SCOPE_SCHEMA:
+    if scope["payload"].get("schema") not in {SCOPE_SCHEMA, EVIDENCE_SCOPE}:
         raise ValueError("INVALID_SCIENTIFIC_SCOPE_SCHEMA")
     paths = {}
     for item in args.input:
@@ -186,6 +187,7 @@ def cmd_verify_pts(args):
 def cmd_prepare_review(args):
     """Prepare an unsigned envelope payload from one approved-source locked export."""
     from fractions import Fraction
+    from src.official_event_evidence import EVIDENCE_SCOPE
     from src.scientific_gate_scope import SCOPE_SCHEMA, timeline, windows
 
     root = pinned_document(args.trust_root, args.root_sha256)
@@ -194,7 +196,7 @@ def cmd_prepare_review(args):
     if not checked.valid:
         raise PermissionError(checked.code)
     scope = envelope["payload"]
-    if scope.get("schema") != SCOPE_SCHEMA or scope.get("trust_root_sha256") != args.root_sha256:
+    if scope.get("schema") not in {SCOPE_SCHEMA, EVIDENCE_SCOPE} or scope.get("trust_root_sha256") != args.root_sha256:
         raise PermissionError("SCIENTIFIC_SCOPE_INVALID")
     statement = json.loads(Path(args.statement).read_text(encoding="utf-8-sig"))
     video = statement["video_id"]
@@ -210,6 +212,8 @@ def cmd_prepare_review(args):
         raise PermissionError("FULL_VIEW_ATTESTATION_REQUIRED")
     if args.event_id:
         event = scope["positive_events"][args.event_id]
+        if "official_evidence_sha256" in event:
+            raise PermissionError("USE_OFFICIAL_EVENT_RECEIPT_WORKFLOW")
         matches = [row for row in payload["events"] if row.get("event_id") == args.review_event_id]
         if len(matches) != 1 or event["video_id"] != video or matches[0].get("label") != event["label"]:
             raise ValueError("REVIEW_EVENT_MAPPING_REQUIRED")

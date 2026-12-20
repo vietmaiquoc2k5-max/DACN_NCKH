@@ -111,6 +111,8 @@ def evaluate_bound_scope(trust_root_path, bundle_path, *, scope_path, scope_sha2
                          artifact_paths, production_mode, required_positive_events,
                          required_exposure_sec, now_utc, expected_split="validation"):
     """The caller supplies the pins and paths through trusted operator configuration."""
+    from src.official_event_evidence import EVIDENCE_SCOPE, POLICY_ARTIFACT, verify_official_pair, verify_policy
+
     stage = "AUTHORITATIVE_SCIENTIFIC_SCOPE_NOT_BOUND"
     try:
         require(all(v is not None for v in (trust_root_path, bundle_path, scope_path, artifact_paths)), stage)
@@ -124,7 +126,8 @@ def evaluate_bound_scope(trust_root_path, bundle_path, *, scope_path, scope_sha2
         verified(verifier.verify_signed_receipt(envelope, allowed_roles=("project_owner",), now_utc=now_utc))
         scope = envelope["payload"]
         is_test = expected_split == "test"
-        require(expected_split in {"validation", "test"} and scope["schema"] == SCOPE_SCHEMA
+        require(expected_split in {"validation", "test"}
+                and (scope["schema"] == SCOPE_SCHEMA or (not is_test and scope["schema"] == EVIDENCE_SCOPE))
                 and scope["trust_root_sha256"] == trust_root_sha256
                 and scope["split"] == expected_split, "SCIENTIFIC_SCOPE_INVALID")
         stage = "SIGNED_EVIDENCE_BUNDLE_INVALID"
@@ -147,6 +150,11 @@ def evaluate_bound_scope(trust_root_path, bundle_path, *, scope_path, scope_sha2
         require(isinstance(artifacts, dict) and {"dataset_manifest", "experiment_config", "checkpoint:m0",
                                               "checkpoint:strategy_c"} <= set(artifacts),
                 "EXPERIMENT_ARTIFACTS_MISSING")
+        official_events = {name for name, info in events.items()
+                           if "official_evidence_sha256" in info or "official_statement_sha256" in info}
+        require((scope["schema"] == EVIDENCE_SCOPE) == bool(official_events)
+                and all(("official_event_evidence" in positive_rows[name]) == (name in official_events)
+                        for name in events), "OFFICIAL_EVENT_SCOPE_VERSION_MISMATCH")
         def verify_scoped_permit():
             permit = bundle["phase3_permit"]
             details = verified(verifier.verify_permit(permit,
@@ -171,6 +179,10 @@ def evaluate_bound_scope(trust_root_path, bundle_path, *, scope_path, scope_sha2
             require(isinstance(pin, str) and SHA256_RE.fullmatch(pin), "ARTIFACT_PIN_INVALID")
             if not name.startswith("timeline:"):
                 require(digest_file(artifact_paths[name]) == pin, "ARTIFACT_PIN_MISMATCH:" + name)
+        if official_events:
+            policy = verify_policy(verifier, pinned_json(artifact_paths[POLICY_ARTIFACT],
+                artifacts[POLICY_ARTIFACT], "OFFICIAL_EVENT_POLICY_PIN_MISMATCH"), trust_root_sha256, now_utc)
+            require(official_events <= set(policy["event_adjudicators"]), "OFFICIAL_EVENT_POLICY_SCOPE_MISMATCH")
         for video, info in media.items():
             clock = timeline(artifact_paths[f"timeline:{video}"], info["timeline_sha256"], info["source_sha256"])
             clocks[video] = clock
@@ -191,8 +203,14 @@ def evaluate_bound_scope(trust_root_path, bundle_path, *, scope_path, scope_sha2
             video = info["video_id"]
             clock = clocks[video]
             require(info["label"] in {"FIRE", "SMOKE"}, "POSITIVE_LABEL_INVALID")
-            reviewed = pair_claims(verifier, positive_rows[event], {**identity(video), "event_id": event},
-                                   clock, now_utc, info["label"])
+            claim_identity = {**identity(video), "event_id": event}
+            if event in official_events:
+                require(positive_rows[event]["official_event_evidence"]["policy_sha256"] == artifacts[POLICY_ARTIFACT],
+                        "OFFICIAL_EVENT_RECORD_POLICY_MISMATCH")
+                reviewed = verify_official_pair(verifier, policy, positive_rows[event], info,
+                                               claim_identity, clock, now_utc)
+            else:
+                reviewed = pair_claims(verifier, positive_rows[event], claim_identity, clock, now_utc, info["label"])
             require(reviewed == windows(info["intervals_pts"], clock), "POSITIVE_BOUNDARY_MISMATCH")
         groups = set()
         sources = {media[info["video_id"]]["source_sha256"] for info in events.values()}
