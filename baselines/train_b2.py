@@ -7,6 +7,7 @@ import sys
 import os
 import time
 import argparse
+import csv
 from pathlib import Path
 
 import torch
@@ -25,6 +26,34 @@ from baselines.baseline_b2_mobilenet import (
     MobileNetV3FireClassifier,
     DFireClassificationDataset
 )
+from scripts.week6.controlled_remediation_v9 import confined_file, digest
+from src.training_guard import require_training_permit
+
+
+def validate_b2_input(root, manifest):
+    """Verify exact train/val data before model or optimizer initialization."""
+    seen = {"train": set(), "val": set()}
+    identities = {}
+    with manifest.open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            split = row["original_split"]
+            if split not in seen:
+                continue
+            image = Path(row["image"])
+            label = image.with_suffix(".txt")
+            if (len(image.parts) != 3 or image.parts[:2] != (split, "images")
+                    or row["label"] != f"{split}/labels/{label.name}" or image in seen[split]
+                    or identities.setdefault(row["pixel_sha256"], split) != split):
+                raise ValueError("B2 manifest contains an invalid or cross-split image")
+            if (digest(confined_file(root, row["image"])) != row["image_sha256"]
+                    or digest(confined_file(root, row["label"])) != row["proposed_label_sha256"]):
+                raise ValueError("B2 dataset bytes do not match the approved manifest")
+            seen[split].add(image)
+    for split, images in seen.items():
+        actual = {p.relative_to(root) for p in (root / split / "images").iterdir()
+                  if p.suffix in {".jpg", ".jpeg", ".png"}}
+        if not images or images != actual:
+            raise ValueError("B2 train or val membership differs from manifest")
 
 
 def train_baseline_b2(
@@ -34,8 +63,18 @@ def train_baseline_b2(
     lr: float = 1e-3,
     device_str: str = "cpu",
     output_model: str = "models/mobilenetv3_b2.pt",
-    seed: int = 42
+    seed: int = 42,
+    *,
+    dataset_manifest: Path,
+    initial_weights: Path,
 ):
+    dfire_path = Path(dfire_dir).resolve(strict=True)
+    out_path = Path(output_model)
+    require_training_permit("baseline_b2_mobilenetv3", out_path,
+        {"dataset_manifest": dataset_manifest, "initial_weights": initial_weights},
+        {"epochs": epochs, "batch": batch_size, "lr": lr, "device": device_str,
+         "seed": seed, "dataset_root": str(dfire_path), "preprocessing": "imagenet_224_v1"})
+    validate_b2_input(dfire_path, dataset_manifest)
     print("=" * 65)
     print("🔥 HUẤN LUYỆN BASELINE B2: MOBILENETV3-SMALL TRÊN D-FIRE (MT2) 🔥")
     print("=" * 65)
@@ -49,11 +88,10 @@ def train_baseline_b2(
         device = torch.device("cpu")
         print("🍀 Sử dụng CPU cho huấn luyện.")
 
-    dfire_path = Path(dfire_dir)
     train_img_dir = dfire_path / "train" / "images"
     train_lbl_dir = dfire_path / "train" / "labels"
-    val_img_dir = dfire_path / "test" / "images"
-    val_lbl_dir = dfire_path / "test" / "labels"
+    val_img_dir = dfire_path / "val" / "images"
+    val_lbl_dir = dfire_path / "val" / "labels"
 
     if not train_img_dir.exists() or not val_img_dir.exists():
         print(f"❌ Không tìm thấy dữ liệu D-Fire tại {dfire_dir}")
@@ -98,7 +136,13 @@ def train_baseline_b2(
 
     # Khởi tạo mô hình
     print("⏳ Nạp mô hình MobileNetV3-Small (pretrained ImageNet)...")
-    model = MobileNetV3FireClassifier(num_classes=2, pretrained=True).to(device)
+    model = MobileNetV3FireClassifier(num_classes=2, pretrained=False)
+    backbone_state = torch.load(initial_weights, map_location="cpu", weights_only=True)
+    backbone = {k: v for k, v in backbone_state.items() if k.startswith("features.")}
+    missing, unexpected = model.backbone.load_state_dict(backbone, strict=False)
+    if unexpected or any(not name.startswith("classifier.") for name in missing):
+        raise ValueError("Initial ImageNet weights do not match MobileNetV3-Small")
+    model.to(device)
 
     # Tiêu chuẩn mất mát: BCEWithLogitsLoss cho multi-label
     criterion = nn.BCEWithLogitsLoss()
@@ -106,7 +150,6 @@ def train_baseline_b2(
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
 
     best_val_f1 = 0.0
-    out_path = Path(output_model)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     print(f"\n🚀 Bắt đầu quá trình huấn luyện {epochs} epochs...")
@@ -209,6 +252,8 @@ if __name__ == "__main__":
     parser.add_argument("--device", default="cpu", help="Thiết bị ('cpu' hoặc 'cuda:0')")
     parser.add_argument("--output", default="models/mobilenetv3_b2.pt", help="File lưu checkpoint")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
+    parser.add_argument("--dataset-manifest", type=Path, required=True)
+    parser.add_argument("--initial-weights", type=Path, required=True)
     args = parser.parse_args()
 
     train_baseline_b2(
@@ -218,5 +263,7 @@ if __name__ == "__main__":
         lr=args.lr,
         device_str=args.device,
         output_model=args.output,
-        seed=args.seed
+        seed=args.seed,
+        dataset_manifest=args.dataset_manifest,
+        initial_weights=args.initial_weights,
     )

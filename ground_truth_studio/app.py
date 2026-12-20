@@ -593,7 +593,7 @@ def main() -> None:
         if actor["role"] == "annotator_02":
             pages += ["Đề nghị chỉnh lý POS_08"]
         if actor["role"] == "admin":
-            pages += ["Tiếp nhận video âm tính"]
+            pages += ["Tiếp nhận video âm tính", "Điều phối PTS M0"]
         if actor["role"] in {"adjudicator", "admin"}:
             pages += ["Export Report", "Theo dõi chỉnh lý POS_08"]
         page = st.radio("Điều hướng", pages)
@@ -618,6 +618,9 @@ def main() -> None:
     elif page == "Error Catalog Review":
         from ground_truth_studio.m0_page import m0_review_page
         m0_review_page(repository, token, lambda: media_server(str(settings.repo), str(settings.private)))
+    elif page == "Điều phối PTS M0":
+        from ground_truth_studio.m0_page import m0_pts_coordination_page
+        m0_pts_coordination_page(repository, token)
     elif page.endswith("Review"):
         review_page(repository, videos, token, "positive_candidate" if page.startswith("VN_POS") else "positive" if page.startswith("Positive") else "negative")
     elif page == "Review Progress":

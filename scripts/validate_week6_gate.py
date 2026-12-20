@@ -1819,10 +1819,23 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, default=ROOT / "runs/audits/week6")
     parser.add_argument("--trust-root", type=Path, default=None, help="Provisioned Ed25519 trust root JSON")
     parser.add_argument("--signed-bundle", type=Path, default=None, help="Signed scientific evidence bundle JSON")
+    parser.add_argument("--scientific-scope", type=Path, help="Separately owner-signed scientific scope JSON")
+    parser.add_argument("--scientific-scope-sha256", help="Scope file SHA-256 from trusted operator configuration")
+    parser.add_argument("--trust-root-sha256", help="Trust root file SHA-256 from trusted operator configuration")
+    parser.add_argument("--gate-input", action="append", metavar="NAME=PATH", help="Operator-supplied input file")
     args = parser.parse_args()
+    inputs = None
+    if args.gate_input is not None:
+        inputs = {}
+        for value in args.gate_input:
+            name, sep, path = value.partition("=")
+            if not sep or not name or not path or name in inputs:
+                parser.error("--gate-input requires a unique NAME=PATH")
+            inputs[name] = Path(path)
 
     try:
-        if args.trust_root is not None or args.signed_bundle is not None:
+        if any(value is not None for value in (args.trust_root, args.signed_bundle, args.scientific_scope,
+                                               args.scientific_scope_sha256, args.trust_root_sha256, inputs)):
             import sys
             if str(ROOT) not in sys.path:
                 sys.path.insert(0, str(ROOT))
@@ -1832,6 +1845,10 @@ def main() -> int:
                 args.trust_root,
                 args.signed_bundle,
                 production_mode=True,
+                scope_path=args.scientific_scope,
+                scope_sha256=args.scientific_scope_sha256,
+                trust_root_sha256=args.trust_root_sha256,
+                artifact_paths=inputs,
             )
             args.output_dir.mkdir(parents=True, exist_ok=True)
             (args.output_dir / "trust_verifier_gate_result.json").write_text(

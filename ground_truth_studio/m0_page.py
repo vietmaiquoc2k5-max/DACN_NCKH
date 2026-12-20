@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 from collections import Counter
+import json
 
 import streamlit as st
 
 from ground_truth_studio.m0_catalog import evidence_paths, load_catalog
+from ground_truth_studio.m0_pts_approval import effective_cases, import_receipt, policy, verified_rows
 from ground_truth_studio.m0_reviews import CAUSES, DECISIONS, ROLES, M0Reviews, M0ReviewLocked, M0RevisionConflict
 
 
@@ -20,7 +22,7 @@ def m0_review_page(repository, token: str, media_server) -> None:
     reviews = M0Reviews(repository, token)
     own = reviews.own()
     try:
-        cases = load_catalog(repository.settings.repo)
+        cases = effective_cases(repository, load_catalog(repository.settings.repo))
     except FileNotFoundError:
         st.warning("M0 archive unavailable. Restore the pinned local manifest and evidence.")
         return
@@ -92,6 +94,8 @@ def m0_review_page(repository, token: str, media_server) -> None:
     if not blind:
         evidence.update(prediction=case["prediction"], confidence=case["peak_confidence"],
                         prediction_provenance="ORIGINAL_ARCHIVED_SUMMARY")
+    if "approved_native_pts_s" in case:
+        evidence["approved_native_pts_s"] = case["approved_native_pts_s"]
     st.write(evidence)
     st.caption("BBOX_UNAVAILABLE · ORIGINAL_BBOX_NOT_AVAILABLE")
     if st.button("Verify and open original evidence", key=f"m0_open_{case_id}"):
@@ -159,3 +163,28 @@ def m0_review_page(repository, token: str, media_server) -> None:
         action = "Submitted" if submit else "Draft saved"
         st.session_state["m0_notice"] = f"{action} · {case_id} · revision {saved['revision']}"
         st.rerun()
+
+
+def m0_pts_coordination_page(repository, token):
+    repository.actor(token, {"admin"})
+    st.header("Điều phối PTS M0")
+    try:
+        config = policy()
+        if not config:
+            st.info("Chưa provision policy PTS và pin độc lập.")
+            return
+        cases = load_catalog(repository.settings.repo)
+        rows = verified_rows(config, cases)
+        released = effective_cases(repository, cases)
+        group = st.selectbox("Video nguồn", ["Tất cả", *sorted({r["video_id"] for r in rows.values()})])
+        st.dataframe([{k: row[k] for k in ("case_id", "video_id", "split", "archived_frame", "archived_pts_s",
+                        "proposed_native_pts_s")} | {"released": not released[case]["pts_hold"]}
+                      for case, row in rows.items() if group in {"Tất cả", row["video_id"]}])
+        upload = st.file_uploader("Receipt PTS đã ký", type="json")
+        if st.button("Xác minh và nhập receipt PTS", disabled=upload is None):
+            if upload.size > 256 * 1024:
+                raise ValueError("Receipt quá lớn")
+            ids = import_receipt(repository, token, cases, json.loads(upload.getvalue()), config)
+            st.success(f"Đã nhập {len(ids)} phê duyệt; audit theo từng case đã lưu.")
+    except (OSError, ValueError, PermissionError) as error:
+        st.error(str(error))

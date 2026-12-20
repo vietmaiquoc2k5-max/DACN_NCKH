@@ -520,8 +520,19 @@ def evaluate_scientific_gate_bundle(
     required_positive_events: int = 5,
     required_exposure_sec: float = 18000.0,
     now_utc: Optional[datetime] = None,
+    scope_path: Optional[Path] = None,
+    scope_sha256: Optional[str] = None,
+    trust_root_sha256: Optional[str] = None,
+    artifact_paths: Optional[Dict[str, Path]] = None,
 ) -> Dict[str, Any]:
     """Fail-closed Scientific Gate verification against a provisioned Trust Root."""
+    if any(value is not None for value in (scope_path, scope_sha256, trust_root_sha256, artifact_paths)):
+        from src.scientific_gate_scope import evaluate_bound_scope
+
+        return evaluate_bound_scope(trust_root_path, bundle_path, scope_path=scope_path,
+            scope_sha256=scope_sha256, trust_root_sha256=trust_root_sha256, artifact_paths=artifact_paths,
+            production_mode=production_mode, required_positive_events=required_positive_events,
+            required_exposure_sec=required_exposure_sec, now_utc=now_utc)
     verifier = TrustVerifier.from_file(trust_root_path, production_mode=production_mode)
     blockers: List[str] = []
 
@@ -547,7 +558,19 @@ def evaluate_scientific_gate_bundle(
             "admissible_negative_exposure_sec": 0.0,
         }
 
-    bundle = json.loads(Path(bundle_path).read_text(encoding="utf-8-sig"))
+    try:
+        bundle = json.loads(Path(bundle_path).read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeError, ValueError):
+        bundle = None
+    if not isinstance(bundle, dict) or not isinstance(bundle.get("positive_reviews", []), list):
+        return {
+            "status": "BLOCKED",
+            "phase_3_eligible": False,
+            "trust_verification_status": "BLOCKED_BY_VERIFIER",
+            "blockers": ["SIGNED_EVIDENCE_BUNDLE_INVALID"],
+            "verified_positive_events": 0,
+            "admissible_negative_exposure_sec": 0.0,
+        }
 
     # 1. Verify positive signed review pairs + canonical source receipts
     verified_pos = 0
@@ -601,12 +624,17 @@ def evaluate_scientific_gate_bundle(
         if not p_res.valid:
             blockers.extend(p_res.errors)
 
-    passed = len(blockers) == 0
+    # A signed submission is evidence, not the authority for expected scope.
+    # Keep these checks diagnostic until evaluation is bound to an independently
+    # pinned event set, cohort timeline, and checkpoint/dataset/config scope.
+    blockers.append("AUTHORITATIVE_SCIENTIFIC_SCOPE_NOT_BOUND")
     return {
-        "status": "PASSED" if passed else "BLOCKED",
-        "phase_3_eligible": passed,
-        "trust_verification_status": "VERIFIED" if passed else "BLOCKED_BY_VERIFIER",
+        "status": "BLOCKED",
+        "phase_3_eligible": False,
+        "trust_verification_status": "BLOCKED_BY_VERIFIER",
         "blockers": blockers,
-        "verified_positive_events": verified_pos,
-        "admissible_negative_exposure_sec": exp_sec,
+        "verified_positive_events": 0,
+        "admissible_negative_exposure_sec": 0.0,
+        "diagnostic_positive_receipt_count": verified_pos,
+        "diagnostic_claimed_negative_exposure_sec": exp_sec,
     }

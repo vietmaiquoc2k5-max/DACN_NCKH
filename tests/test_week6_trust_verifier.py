@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+import hashlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
 
 from scripts.week6 import provision_trust_root as cli
+from src.scientific_gate_scope import SCOPE_SCHEMA
 from src.trust_verifier import (
     PERMIT_SCHEMA,
     TRUST_ROOT_SCHEMA,
@@ -68,11 +70,114 @@ def _sign(privs, kid: str, payload: dict, *, schema: str = "firewatch-signed-rec
     )
 
 
+def test_bound_scientific_gate(tmp_path):
+    root_path, _, keys = _make_trust_env(tmp_path, environment="test", is_test_key=True)
+    files = {}
+
+    def add(name, data):
+        path = tmp_path / name.replace(":", "_")
+        path.write_bytes(data)
+        files[name] = path
+        return hashlib.sha256(data).hexdigest()
+
+    def document(name, payload):
+        path = tmp_path / name
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        return path, hashlib.sha256(path.read_bytes()).hexdigest()
+
+    docs = {}
+    for video in ("P", "N"):
+        source = add("source:" + video, video.encode())
+        timeline = add("timeline:" + video, json.dumps({
+            "source_sha256": source, "frame_pts": [0, 1, 4, 8], "end_pts": 10, "time_base": [1, 1],
+        }).encode())
+        docs[video] = {"source_sha256": source, "timeline_sha256": timeline}
+    artifacts = {name: add(name, name.encode()) for name in (
+        "dataset_manifest", "experiment_config", "checkpoint:m0", "checkpoint:strategy_c",
+    )}
+    root_pin = hashlib.sha256(root_path.read_bytes()).hexdigest()
+    scope = _sign(keys, "kid_owner", {
+        "schema": SCOPE_SCHEMA, "trust_root_sha256": root_pin, "split": "validation",
+        "media": docs, "artifacts": artifacts,
+        "positive_events": {"E": {"video_id": "P", "label": "FIRE", "intervals_pts": [[1, 8]]}},
+        "negative_cohort": {"N": {"physical_source_group": "negative-camera", "split_isolated": True,
+                                 "eligible_windows_pts": [[0, 10]]}},
+    })
+    scope_path, scope_pin = document("scope.json", scope)
+    scope_payload_pin = scope["payload_sha256"]
+
+    def pair(video, event, decision, windows):
+        shared = {"video_id": video, **docs[video], "event_id": event,
+                  "scope_payload_sha256": scope_payload_pin, "blind_attestation": True,
+                  "full_view_attestation": True, "decision": decision, "intervals_pts": windows, "revision": 1}
+        return {f"reviewer_{slot}_receipt": _sign(keys, f"kid_rev_{slot}",
+                     {**shared, "review_id": video + slot, "reviewer_actor_id": keys[f"kid_rev_{slot}"][2],
+                      "reviewer_slot": reviewer_slot, "review_statement_sha256": "a" * 64})
+                for slot, reviewer_slot in (("a", "annotator_01"), ("b", "annotator_02"))}
+
+    permit_payload = {"permit_id": "FIXTURE", "operation": "phase3_evaluation", "split": "validation",
+                      "scope_payload_sha256": scope_payload_pin,
+                      "expires_utc": (datetime.now(timezone.utc) + timedelta(days=2)).isoformat(),
+                      "checkpoint_sha256": artifacts["checkpoint:strategy_c"],
+                      "dataset_manifest_sha256": artifacts["dataset_manifest"],
+                      "config_sha256": artifacts["experiment_config"]}
+    bundle = {
+        "scope_payload_sha256": scope_payload_pin,
+        "canonical_sources": {video: _sign(keys, "kid_owner", {
+            "video_id": video, **info, "eof_status": "NORMAL_EOF", "rights_verified": True,
+            "privacy_cleared": True, "split": "validation"}) for video, info in docs.items()},
+        "positive_reviews": {"E": pair("P", "E", "FIRE", [[1, 8]])},
+        "negative_reviews": {"N": pair("N", None, "VERIFIED_NEGATIVE", [[0, 8], [4, 10], [0, 8]])},
+        "phase3_permit": _sign(keys, "kid_permit", permit_payload, schema=PERMIT_SCHEMA),
+    }
+
+    def evaluate(payload, **options):
+        bundle_path, _ = document("bundle.json", payload)
+        args = dict(scope_path=scope_path, scope_sha256=scope_pin, trust_root_sha256=root_pin,
+                    artifact_paths=files, production_mode=False, required_positive_events=1,
+                    required_exposure_sec=10)
+        return evaluate_scientific_gate_bundle(root_path, bundle_path, **(args | options))
+
+    result = evaluate(bundle)
+    assert result["phase_3_eligible"] is True
+    assert result["verified_positive_events"] == 1
+    assert result["admissible_negative_exposure_sec"] == 10
+    assert evaluate(bundle, required_exposure_sec=11)["blockers"] == ["EXPOSURE_BELOW_TARGET"]
+    assert evaluate(bundle, production_mode=True)["phase_3_eligible"] is False
+    assert evaluate(bundle, scope_sha256="0" * 64)["blockers"] == ["SCIENTIFIC_SCOPE_PIN_MISMATCH"]
+    assert evaluate(bundle, trust_root_sha256="0" * 64)["blockers"] == ["TRUST_ROOT_PIN_MISMATCH"]
+    assert evaluate({**bundle, "expected_permit_scope": {}})["blockers"] == ["BUNDLE_SCOPE_MISMATCH"]
+    assert evaluate({**bundle, "positive_reviews": {}})["blockers"] == ["REVIEW_COHORT_MISMATCH"]
+
+    wrong = _sign(keys, "kid_permit", {**permit_payload, "scope_payload_sha256": "e" * 64}, schema=PERMIT_SCHEMA)
+    assert evaluate({**bundle, "phase3_permit": wrong})["blockers"] == ["PERMIT_SCIENTIFIC_SCOPE_MISMATCH"]
+    invalid_negative = pair("N", None, "VERIFIED_NEGATIVE", [[0, 9]])
+    assert evaluate({**bundle, "negative_reviews": {"N": invalid_negative}})["blockers"] == ["INVALID_NATIVE_INTERVALS"]
+    files["source:P"].write_bytes(b"changed")
+    assert evaluate(bundle)["blockers"] == ["ARTIFACT_PIN_MISMATCH:source:P"]
+    root = json.loads(root_path.read_bytes())
+    root["keys"][2]["public_key_pem"] = root["keys"][1]["public_key_pem"]
+    _, duplicated_pin = document("trust_root.json", root)
+    assert evaluate(bundle, trust_root_sha256=duplicated_pin)["blockers"] == ["DUPLICATE_TRUST_PUBLIC_KEY"]
+
+
+
 def test_missing_trust_root_fails_closed(tmp_path: Path):
     res = evaluate_scientific_gate_bundle(tmp_path / "missing_root.json", None, production_mode=True)
     assert res["status"] == "BLOCKED"
     assert res["phase_3_eligible"] is False
     assert res["trust_verification_status"] == "TRUST_VERIFIER_NOT_PROVISIONED"
+
+
+def test_pts_approval_payload_pins_exact_ledger_and_unique_cases(tmp_path):
+    ledger = tmp_path / "pts.csv"
+    ledger.write_text("case_id,proposed_native_pts_s\nERR_001,1\nERR_002,2\n")
+    pinned = cli.pts_approval_payload(ledger, ["ERR_002", "ERR_001"])
+    assert pinned["approved_case_ids"] == ["ERR_001", "ERR_002"]
+    with pytest.raises(ValueError, match="INVALID_PTS_APPROVAL_CASE_SET"):
+        cli.pts_approval_payload(ledger, ["ERR_001", "ERR_001"])
+    ledger.write_text("case_id,proposed_native_pts_s\nERR_001,3\nERR_002,2\n")
+    assert cli.pts_approval_payload(ledger, ["ERR_001", "ERR_002"]) != pinned
 
 
 def test_test_trust_root_and_test_keys_rejected_in_production(tmp_path: Path):
@@ -227,11 +332,24 @@ def test_gate_remains_blocked_when_evidence_incomplete(tmp_path: Path):
     res = evaluate_scientific_gate_bundle(root_path, bpath, production_mode=True)
     assert res["status"] == "BLOCKED"
     assert res["phase_3_eligible"] is False
-    assert res["verified_positive_events"] == 1
-    assert res["admissible_negative_exposure_sec"] == 1200.0
+    assert res["verified_positive_events"] == 0
+    assert res["admissible_negative_exposure_sec"] == 0.0
+    assert res["diagnostic_positive_receipt_count"] == 1
+    assert res["diagnostic_claimed_negative_exposure_sec"] == 1200.0
+    assert "AUTHORITATIVE_SCIENTIFIC_SCOPE_NOT_BOUND" in res["blockers"]
     assert any("INSUFFICIENT_POSITIVE_EVENTS" in b for b in res["blockers"])
     assert any("EXPOSURE_BELOW_TARGET" in b for b in res["blockers"])
     assert any("PHASE3_PERMIT_MISSING" in b for b in res["blockers"])
+
+
+def test_gate_rejects_malformed_bundle(tmp_path: Path):
+    root_path, _, _ = _make_trust_env(tmp_path)
+    bundle = tmp_path / "bundle.json"
+    for contents in ("[]", "{", '{"positive_reviews": {}}'):
+        bundle.write_text(contents, encoding="utf-8")
+        result = evaluate_scientific_gate_bundle(root_path, bundle)
+        assert result["phase_3_eligible"] is False
+        assert result["blockers"] == ["SIGNED_EVIDENCE_BUNDLE_INVALID"]
 
 
 def test_cli_refuses_private_key_inside_repo(tmp_path: Path):

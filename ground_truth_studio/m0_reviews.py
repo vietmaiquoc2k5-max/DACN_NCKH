@@ -9,6 +9,7 @@ import sqlite3
 
 from ground_truth_studio.config import confined
 from ground_truth_studio.m0_catalog import evidence_paths, load_catalog
+from ground_truth_studio.m0_pts_approval import effective_cases
 from scripts.week6.validate_failure_catalog import APPROVED_TAXONOMY, ARCHIVED_CAUSE_GROUPS
 
 ROLES = {"annotator_01", "annotator_02"}
@@ -64,7 +65,7 @@ class M0Reviews:
              notes: str, evidence_ref: str, independent_context: bool, *, submit: bool = False) -> dict:
         actor = self.repository.actor(self.token, ROLES)
         repo = self.repository.settings.repo
-        case = load_catalog(repo).get(case_id)
+        case = effective_cases(self.repository, load_catalog(repo)).get(case_id)
         if case is None:
             raise ValueError("Unknown M0 case")
         if decision not in ("", *DECISIONS) or cause not in CAUSES:
@@ -90,6 +91,9 @@ class M0Reviews:
             "bbox_status": "ORIGINAL_BBOX_NOT_AVAILABLE",
             "status": "SUBMITTED" if submit else "DRAFT",
         }
+        if "pts_approval_sha256" in case:
+            record.update(pts_approval_sha256=case["pts_approval_sha256"],
+                          approved_native_pts_s=case["approved_native_pts_s"])
         raw = json.dumps(record, sort_keys=True, ensure_ascii=False)
         digest = hashlib.sha256(raw.encode()).hexdigest()
         with closing(sqlite3.connect(self.path)) as db, db:

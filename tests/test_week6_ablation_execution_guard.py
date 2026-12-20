@@ -33,6 +33,39 @@ def test_passing_flags_are_insufficient_without_trusted_permit(tmp_path):
         require_phase3_authorization(gate, approved=True)
 
 
+def test_scoped_runner_rejects_an_alternate_plan_before_gate(tmp_path, monkeypatch):
+    from src import trust_verifier
+
+    pinned_plan, actual_plan = tmp_path / 'approved.json', tmp_path / 'other.json'
+    pinned_plan.write_text('{}')
+    actual_plan.write_text('{}')
+    operator = tmp_path / 'operator.json'
+    operator.write_text(json.dumps({'schema': 'firewatch-operator-scope-v1',
+        'artifact_paths': {'ablation_plan': str(pinned_plan)}}))
+    monkeypatch.setattr(trust_verifier, 'evaluate_scientific_gate_bundle',
+                        lambda *_a, **_kw: pytest.fail('Misbound input must not reach Gate'))
+    with pytest.raises(PermissionError, match='UNBOUND_ABLATION_INPUT: ablation_plan'):
+        ablation.authorize_scoped_ablation(operator, {'ablation_plan': actual_plan})
+
+
+def test_validation_snapshot_checks_pinned_label_bytes(tmp_path):
+    data = tmp_path / 'data.yaml'
+    data.write_text('val: images/val\n')
+    image, label = tmp_path / 'images/val/x.jpg', tmp_path / 'labels/val/x.txt'
+    for file, payload in ((image, b'fixture image'), (label, b'fixture label')):
+        file.parent.mkdir(parents=True)
+        file.write_bytes(payload)
+    manifest = tmp_path / 'manifest.csv'
+    manifest.write_text('original_split,image,label,image_sha256,proposed_label_sha256\n'
+                        'val,val/images/x.jpg,val/labels/x.txt,'
+                        f'{hashlib.sha256(image.read_bytes()).hexdigest()},'
+                        f'{hashlib.sha256(label.read_bytes()).hexdigest()}\n')
+    ablation.verify_validation_snapshot(data, manifest)
+    label.write_bytes(b'changed')
+    with pytest.raises(PermissionError, match='VALIDATION_SNAPSHOT_BYTES_MISMATCH'):
+        ablation.verify_validation_snapshot(data, manifest)
+
+
 def test_stale_legacy_eligibility_cannot_open_phase3(tmp_path):
     gate = tmp_path / "legacy-summary.json"
     gate.write_text(json.dumps({"gate_verdict": "PASSED", "phase_3_eligible": True, "far_eligible_duration_sec": 18000}))
