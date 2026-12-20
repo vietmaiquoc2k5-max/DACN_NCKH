@@ -355,7 +355,7 @@ def test_gate_rejects_malformed_bundle(tmp_path: Path):
 def test_cli_refuses_private_key_inside_repo(tmp_path: Path):
     root_path = tmp_path / "root.json"
     assert cli.main(["init-root", "--output", str(root_path), "--environment", "production"]) == 0
-    repo_priv = Path("D:/DACN_NCKH/temp_forbidden_priv.pem")
+    repo_priv = Path(__file__).resolve().parents[1] / "temp_forbidden_priv.pem"
     with pytest.raises(PermissionError, match="Refusing to write private key inside repository"):
         cli.main([
             "keygen",

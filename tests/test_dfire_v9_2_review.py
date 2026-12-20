@@ -13,6 +13,7 @@ import sys
 import time
 import urllib.request
 from contextlib import closing, contextmanager
+from unittest import skipUnless
 from unittest.mock import patch
 
 import cv2
@@ -273,7 +274,7 @@ class TestDFireReview(StudioCase):
         assert not service.history(self.tokens["second"])
         assert source.read_bytes() == before
 
-    @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
+    @skipUnless(os.environ.get("GT_DFIRE_BROWSER"), "Run the Studio browser acceptance job to enable D-Fire browser tests")
     def test_browser_geometry_clipping_explicit_save_next_and_refresh(self):
         from playwright.sync_api import expect, sync_playwright
 
@@ -381,7 +382,7 @@ class TestDFireReview(StudioCase):
             restarted.approve_rounding_batch(first, {two: (0, pin)}, 1, True)
         assert restarted.history(first) == initial
 
-    @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
+    @skipUnless(os.environ.get("GT_DFIRE_BROWSER"), "Run the Studio browser acceptance job to enable D-Fire browser tests")
     def test_browser_rounding_batch_requires_confirmation(self):
         from playwright.sync_api import expect, sync_playwright
 
@@ -429,7 +430,7 @@ class TestDFireReview(StudioCase):
             page.get_by_role("button", name="Tiếp tục bản nháp").click()
             expect(page.get_by_role("textbox", name="Ghi chú kiểm định")).to_have_value("keep this draft")
 
-    @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
+    @skipUnless(os.environ.get("GT_DFIRE_BROWSER"), "Run the Studio browser acceptance job to enable D-Fire browser tests")
     def test_browser_manual_confirm_next_and_restore_position(self):
         from playwright.sync_api import expect, sync_playwright
 
@@ -487,7 +488,7 @@ class TestDFireReview(StudioCase):
             "data-test-script-state", "notRunning", timeout=30000,
         )
 
-    @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
+    @skipUnless(os.environ.get("GT_DFIRE_BROWSER"), "Run the Studio browser acceptance job to enable D-Fire browser tests")
     def test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image(self):
         from playwright.sync_api import expect, sync_playwright
 
@@ -661,7 +662,7 @@ dfire_bbox_page(ReviewRepository(Settings(Path({str(self.root)!r}), Path({str(se
         assert service.history(first) == before
         assert service.history(second) == other_reviewer
 
-    @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
+    @skipUnless(os.environ.get("GT_DFIRE_BROWSER"), "Run the Studio browser acceptance job to enable D-Fire browser tests")
     def test_browser_reopen_draft_decide_and_preserve_test(self):
         from playwright.sync_api import expect, sync_playwright
 
@@ -745,7 +746,7 @@ dfire_bbox_page(ReviewRepository(Settings(Path({str(self.root)!r}), Path({str(se
         assert test_case not in final
         assert (self.sha(test_label), self.sha(test_image)) == test_source
 
-    @pytest.mark.skipif(not os.environ.get("GT_DFIRE_BROWSER"), reason="Set GT_DFIRE_BROWSER for D-Fire browser acceptance")
+    @skipUnless(os.environ.get("GT_DFIRE_BROWSER"), "Run the Studio browser acceptance job to enable D-Fire browser tests")
     def test_browser_save_next_skips_previous_draft_and_survives_restart(self):
         from playwright.sync_api import expect, sync_playwright
 

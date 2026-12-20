@@ -22,7 +22,7 @@ from ground_truth_studio.remediation_workflows import (
 from ground_truth_studio.review_repository import ConflictError, ReviewRepository
 from src.trust_verifier import evaluate_scientific_gate_bundle
 
-REPO_ROOT = Path("D:/DACN_NCKH")
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture
