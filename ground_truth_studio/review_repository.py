@@ -32,6 +32,10 @@ class ConflictError(ValueError):
     """A revision or external file changed; no data has been overwritten."""
 
 
+def _password_digest(password: str, salt: str) -> str:
+    return hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), 260_000).hex()
+
+
 class ReviewRepository:
     """Own private storage; all user-facing reads require an opaque login token."""
 
@@ -105,21 +109,47 @@ class ReviewRepository:
         if role not in {"annotator_01", "annotator_02", "adjudicator", "admin"} or len(password) < 12:
             raise ValueError("Fixed role and password of at least 12 characters required")
         salt = secrets.token_hex(16)
-        digest = hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), 260_000).hex()
+        digest = _password_digest(password, salt)
         with self.connection() as db:
             db.execute("INSERT INTO users VALUES(?,?,?,?,?,?)", (reviewer_id, person_id.strip(), role, identity_ref, salt, digest))
             self.log(db, "operator", "PROVISION_ACCOUNT", reviewer_id, {"role": role, "identity_ref": identity_ref})
+
+    @classmethod
+    def reset_password(cls, settings: Settings, reviewer_id: str, password: str) -> None:
+        """Rotate the credentials of an existing account as a local operator."""
+        if len(password) < 12 or not password.strip():
+            raise ValueError("New password must be at least 12 characters and not blank")
+        # The account-only operation must not initialize, migrate or refresh Studio data.
+        path = settings.private / "ground_truth_studio.sqlite3"
+        with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, timeout=10)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            current = db.execute("SELECT salt,password FROM users WHERE id=?", (reviewer_id,)).fetchone()
+            if current is None:
+                raise ValueError("Account does not exist")
+            if hmac.compare_digest(_password_digest(password, current[0]), current[1]):
+                raise ValueError("New password must differ from the current password")
+            salt = secrets.token_hex(16)
+            db.execute("UPDATE users SET salt=?,password=? WHERE id=?",
+                       (salt, _password_digest(password, salt), reviewer_id))
+            revoked = db.execute("DELETE FROM auth_sessions WHERE user_id=?", (reviewer_id,)).rowcount
+            cls.log(db, "operator", "RESET_PASSWORD", reviewer_id, {"revoked_sessions": revoked})
 
     def login(self, reviewer_id: str, password: str) -> str:
         """Authenticate a fixed-role account and return a time-limited capability."""
         with self.connection() as db:
             row = db.execute("SELECT * FROM users WHERE id=?", (reviewer_id,)).fetchone()
             salt = row["salt"] if row else "00" * 16
-            digest = hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), 260_000).hex()
+            digest = _password_digest(password, salt)
             if row is None or not hmac.compare_digest(digest, row["password"]):
                 raise PermissionError("Invalid credentials")
             token = secrets.token_urlsafe(32)
-            db.execute("INSERT INTO auth_sessions VALUES(?,?,?)", (hashlib.sha256(token.encode()).hexdigest(), reviewer_id, time.time() + 12 * 3600))
+            # A local reset can rotate these credentials while the login hash is being checked.
+            session = db.execute("""
+                INSERT INTO auth_sessions(token_hash,user_id,expires)
+                SELECT ?,id,? FROM users WHERE id=? AND salt=? AND password=?
+            """, (hashlib.sha256(token.encode()).hexdigest(), time.time() + 12 * 3600, reviewer_id, salt, digest))
+            if session.rowcount != 1:
+                raise PermissionError("Invalid credentials")
             self.log(db, reviewer_id, "LOGIN", reviewer_id, {})
             return token
 
