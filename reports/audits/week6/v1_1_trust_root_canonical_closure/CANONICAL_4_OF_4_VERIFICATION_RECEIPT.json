@@ -1,0 +1,67 @@
+{
+  "verified_utc": "2026-12-20T06:08:00.044205+00:00",
+  "trust_root_sha256": "48b2c1ff8ce99a350e05027923f62ea5600f7bea831bab454137524a5fa41fd3",
+  "canonical_policy_sha256": "94bc8dcc96228c61dcd294c1e34339552d6b91bad113dc00d5d1eb104f99526c",
+  "canonical_receipts_verified_count": 4,
+  "canonical_receipts": {
+    "POS_07": {
+      "verified": true,
+      "receipt_sha256": "6e2baa0565f15283773960cb2c14a3123c2cd87a377a76a7db37662479493752",
+      "source_sha256": "dd0461b4fc585efa27c7dd632b642a93cfbddced1acb25a6c3462618aa188454",
+      "timeline_sha256": "c2e87dbb88c93c04cf7defb792002d29fb2006ad6d0d41b86aec9dcecef70de1",
+      "key_id": "owner_2026",
+      "actor_id": "le_minh_thien",
+      "role": "project_owner",
+      "signed_utc": "2026-12-20T06:03:06.674279+00:00",
+      "payload_sha256": "cd0e38343cf8e5a0d93efbc614be103eab3fff7185782f21efc1931bd3f068ee"
+    },
+    "POS_08": {
+      "verified": true,
+      "receipt_sha256": "214436de606ffc5bc33ff48abe9715787a4a91ef0545f9e8ed791c8c90dfc62f",
+      "source_sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+      "timeline_sha256": "f6f945789000614fa3560e20fc2e4fe732402d0c44bde62c7e5890c6fa65e824",
+      "key_id": "owner_2026",
+      "actor_id": "le_minh_thien",
+      "role": "project_owner",
+      "signed_utc": "2026-12-20T05:52:34.903954+00:00",
+      "payload_sha256": "97b1fd35ff2b1670522232bb04971a2c64e60ecf01938c441dbb7ba5003318aa"
+    },
+    "POS_17": {
+      "verified": true,
+      "receipt_sha256": "32e1a0b4e34b0399d9f94f684a4b00924597a8f1a061df479652f871d22e3648",
+      "source_sha256": "fb28263a6215465aaa617ddc52e4f08d498f37dcbc7a80687282f0722fa4975b",
+      "timeline_sha256": "64256762ac92b359309e282edb2e0eaaa0e6a61458f7ecc63e89c5db26cb0b0a",
+      "key_id": "owner_2026",
+      "actor_id": "le_minh_thien",
+      "role": "project_owner",
+      "signed_utc": "2026-12-20T06:05:44.592064+00:00",
+      "payload_sha256": "b2831a865e91b899479b09ea5473ad4e8e6a197e13d88334e0f21b4d2a62454b"
+    },
+    "POS_18": {
+      "verified": true,
+      "receipt_sha256": "5107f1197242a401068ee475db9e792d2a754959db407f5ca6fc68f59e82ec9b",
+      "source_sha256": "f6d26e5c3a9552819590ece4e9acd1c7d160e6ab66ec3985d8999390b7d41c4f",
+      "timeline_sha256": "02c49c599cfff64365e378f6b9616779fe4af92ec720638ceb3db42deea1d842",
+      "key_id": "owner_2026",
+      "actor_id": "le_minh_thien",
+      "role": "project_owner",
+      "signed_utc": "2026-12-20T06:06:54.990101+00:00",
+      "payload_sha256": "a27d92626e0341744fe5de25b6b5ed4fdbade51ce5e5d59c6e2e1326967b1279"
+    }
+  },
+  "database_integrity": {
+    "pragma_integrity_check": "ok",
+    "users_count": 3,
+    "audit_log_count": 239
+  },
+  "scientific_gate_after_canonical_verification": {
+    "status": "BLOCKED",
+    "phase_3_eligible": false,
+    "trust_verification_status": "TRUST_ROOT_PROVISIONED_EVIDENCE_INCOMPLETE",
+    "blockers": [
+      "SIGNED_EVIDENCE_BUNDLE_MISSING"
+    ],
+    "verified_positive_events": 0,
+    "admissible_negative_exposure_sec": 0.0
+  }
+}

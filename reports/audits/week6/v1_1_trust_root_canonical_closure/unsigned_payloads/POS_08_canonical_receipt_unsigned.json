@@ -1,0 +1,9 @@
+{
+  "video_id": "POS_08",
+  "source_sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+  "timeline_sha256": "f6f945789000614fa3560e20fc2e4fe732402d0c44bde62c7e5890c6fa65e824",
+  "split": "validation",
+  "rights_verified": true,
+  "privacy_cleared": true,
+  "eof_status": "NORMAL_EOF"
+}

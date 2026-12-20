@@ -1,0 +1,53 @@
+{
+  "generated_utc": "2026-12-20T05:45:37.973213+00:00",
+  "timelines": {
+    "POS_07": {
+      "path": "D:\\DACN_NCKH\\reports\\audits\\week6\\v1_1_trust_root_canonical_closure\\timelines\\POS_07_native_timeline.json",
+      "rel_path": "reports/audits/week6/v1_1_trust_root_canonical_closure/timelines/POS_07_native_timeline.json",
+      "sha256": "c2e87dbb88c93c04cf7defb792002d29fb2006ad6d0d41b86aec9dcecef70de1",
+      "source_sha256": "dd0461b4fc585efa27c7dd632b642a93cfbddced1acb25a6c3462618aa188454",
+      "frame_count": 2406,
+      "time_base": [
+        1001,
+        30000
+      ],
+      "end_pts": 2406
+    },
+    "POS_08": {
+      "path": "D:\\DACN_NCKH\\reports\\audits\\week6\\v1_1_trust_root_canonical_closure\\timelines\\POS_08_native_timeline.json",
+      "rel_path": "reports/audits/week6/v1_1_trust_root_canonical_closure/timelines/POS_08_native_timeline.json",
+      "sha256": "f6f945789000614fa3560e20fc2e4fe732402d0c44bde62c7e5890c6fa65e824",
+      "source_sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+      "frame_count": 258,
+      "time_base": [
+        1,
+        10
+      ],
+      "end_pts": 258
+    },
+    "POS_17": {
+      "path": "D:\\DACN_NCKH\\reports\\audits\\week6\\v1_1_trust_root_canonical_closure\\timelines\\POS_17_native_timeline.json",
+      "rel_path": "reports/audits/week6/v1_1_trust_root_canonical_closure/timelines/POS_17_native_timeline.json",
+      "sha256": "64256762ac92b359309e282edb2e0eaaa0e6a61458f7ecc63e89c5db26cb0b0a",
+      "source_sha256": "fb28263a6215465aaa617ddc52e4f08d498f37dcbc7a80687282f0722fa4975b",
+      "frame_count": 201,
+      "time_base": [
+        1,
+        10
+      ],
+      "end_pts": 201
+    },
+    "POS_18": {
+      "path": "D:\\DACN_NCKH\\reports\\audits\\week6\\v1_1_trust_root_canonical_closure\\timelines\\POS_18_native_timeline.json",
+      "rel_path": "reports/audits/week6/v1_1_trust_root_canonical_closure/timelines/POS_18_native_timeline.json",
+      "sha256": "02c49c599cfff64365e378f6b9616779fe4af92ec720638ceb3db42deea1d842",
+      "source_sha256": "f6d26e5c3a9552819590ece4e9acd1c7d160e6ab66ec3985d8999390b7d41c4f",
+      "frame_count": 701,
+      "time_base": [
+        1,
+        10
+      ],
+      "end_pts": 701
+    }
+  }
+}
