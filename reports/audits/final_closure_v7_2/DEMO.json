@@ -1,0 +1,453 @@
+{
+  "synthetic": true,
+  "detector": "mock",
+  "seconds": 190,
+  "elapsed": 190.20300000000043,
+  "levels": [
+    "CONN_ERROR",
+    "FIRE",
+    "SAFE",
+    "SUSPECT"
+  ],
+  "lifecycle": [
+    "CONNECTING",
+    "ERROR",
+    "RECONNECTING",
+    "RUNNING",
+    "STOPPED"
+  ],
+  "unique_timed_frames": [
+    294,
+    370,
+    361,
+    367
+  ],
+  "render_ms": [
+    22.200000000186265,
+    34.60000000055879
+  ],
+  "capture_to_browser_ack_ms": [
+    94.00000000005093,
+    375.0
+  ],
+  "samples": [
+    [
+      0.0,
+      "CAM-10   /   STOPPED",
+      [
+        "SAFE  |  boxes 0  |  frames 0",
+        "SAFE  |  boxes 0  |  frames 0",
+        "SAFE  |  boxes 0  |  frames 0",
+        "SAFE  |  boxes 0  |  frames 0"
+      ],
+      0
+    ],
+    [
+      5.0,
+      "CAM-10   /   STOPPED",
+      [
+        "SAFE  |  boxes 0  |  frames 0",
+        "SAFE  |  boxes 0  |  frames 0",
+        "SAFE  |  boxes 0  |  frames 0",
+        "SAFE  |  boxes 0  |  frames 0"
+      ],
+      0
+    ],
+    [
+      10.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 1",
+        "SAFE  |  boxes 0  |  frames 0",
+        "SAFE  |  boxes 0  |  frames 0",
+        "SAFE  |  boxes 0  |  frames 0"
+      ],
+      0
+    ],
+    [
+      15.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 16",
+        "SAFE  |  boxes 0  |  frames 7",
+        "SAFE  |  boxes 0  |  frames 0",
+        "SAFE  |  boxes 0  |  frames 0"
+      ],
+      0
+    ],
+    [
+      20.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 31",
+        "SAFE  |  boxes 0  |  frames 22",
+        "SAFE  |  boxes 0  |  frames 4",
+        "SAFE  |  boxes 0  |  frames 13"
+      ],
+      0
+    ],
+    [
+      25.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 45",
+        "SAFE  |  boxes 0  |  frames 36",
+        "SAFE  |  boxes 0  |  frames 19",
+        "SAFE  |  boxes 0  |  frames 28"
+      ],
+      0
+    ],
+    [
+      30.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 60",
+        "SAFE  |  boxes 0  |  frames 51",
+        "SAFE  |  boxes 0  |  frames 33",
+        "SAFE  |  boxes 0  |  frames 42"
+      ],
+      0
+    ],
+    [
+      35.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SUSPECT  |  boxes 1  |  frames 74",
+        "SUSPECT  |  boxes 1  |  frames 65",
+        "SUSPECT  |  boxes 1  |  frames 48",
+        "SUSPECT  |  boxes 1  |  frames 57"
+      ],
+      0
+    ],
+    [
+      40.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SUSPECT  |  boxes 1  |  frames 89",
+        "SUSPECT  |  boxes 1  |  frames 80",
+        "SUSPECT  |  boxes 1  |  frames 63",
+        "SUSPECT  |  boxes 1  |  frames 71"
+      ],
+      1
+    ],
+    [
+      45.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SUSPECT  |  boxes 0  |  frames 103",
+        "SUSPECT  |  boxes 0  |  frames 95",
+        "SUSPECT  |  boxes 0  |  frames 77",
+        "SUSPECT  |  boxes 0  |  frames 86"
+      ],
+      1
+    ],
+    [
+      50.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 118",
+        "SAFE  |  boxes 0  |  frames 109",
+        "SAFE  |  boxes 0  |  frames 92",
+        "SAFE  |  boxes 0  |  frames 100"
+      ],
+      1
+    ],
+    [
+      55.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 133",
+        "SAFE  |  boxes 0  |  frames 124",
+        "SAFE  |  boxes 0  |  frames 106",
+        "SAFE  |  boxes 0  |  frames 115"
+      ],
+      1
+    ],
+    [
+      60.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 147",
+        "SAFE  |  boxes 0  |  frames 138",
+        "SAFE  |  boxes 0  |  frames 121",
+        "SAFE  |  boxes 0  |  frames 130"
+      ],
+      1
+    ],
+    [
+      65.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 162",
+        "SAFE  |  boxes 0  |  frames 153",
+        "SAFE  |  boxes 0  |  frames 135",
+        "SAFE  |  boxes 0  |  frames 144"
+      ],
+      1
+    ],
+    [
+      70.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 176",
+        "SAFE  |  boxes 0  |  frames 167",
+        "SAFE  |  boxes 0  |  frames 150",
+        "SAFE  |  boxes 0  |  frames 159"
+      ],
+      1
+    ],
+    [
+      75.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 191",
+        "SAFE  |  boxes 0  |  frames 182",
+        "SAFE  |  boxes 0  |  frames 164",
+        "SAFE  |  boxes 0  |  frames 173"
+      ],
+      1
+    ],
+    [
+      80.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 205",
+        "SAFE  |  boxes 0  |  frames 196",
+        "SAFE  |  boxes 0  |  frames 179",
+        "SAFE  |  boxes 0  |  frames 188"
+      ],
+      1
+    ],
+    [
+      85.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 220",
+        "SAFE  |  boxes 0  |  frames 211",
+        "SAFE  |  boxes 0  |  frames 194",
+        "SAFE  |  boxes 0  |  frames 202"
+      ],
+      1
+    ],
+    [
+      90.0,
+      "CAM-10   /   RECONNECTING",
+      [
+        "CONN_ERROR  |  boxes 0  |  frames 220",
+        "SAFE  |  boxes 0  |  frames 226",
+        "SAFE  |  boxes 0  |  frames 208",
+        "SAFE  |  boxes 0  |  frames 217"
+      ],
+      1
+    ],
+    [
+      95.0,
+      "CAM-10   /   RECONNECTING",
+      [
+        "CONN_ERROR  |  boxes 0  |  frames 220",
+        "SAFE  |  boxes 0  |  frames 240",
+        "SAFE  |  boxes 0  |  frames 223",
+        "SAFE  |  boxes 0  |  frames 231"
+      ],
+      1
+    ],
+    [
+      100.0,
+      "CAM-10   /   ERROR",
+      [
+        "CONN_ERROR  |  boxes 0  |  frames 220",
+        "SAFE  |  boxes 0  |  frames 255",
+        "SAFE  |  boxes 0  |  frames 237",
+        "SAFE  |  boxes 0  |  frames 246"
+      ],
+      1
+    ],
+    [
+      105.0,
+      "CAM-10   /   ERROR",
+      [
+        "CONN_ERROR  |  boxes 0  |  frames 220",
+        "SAFE  |  boxes 0  |  frames 269",
+        "SAFE  |  boxes 0  |  frames 252",
+        "SAFE  |  boxes 0  |  frames 260"
+      ],
+      1
+    ],
+    [
+      110.0,
+      "CAM-10   /   ERROR",
+      [
+        "CONN_ERROR  |  boxes 0  |  frames 220",
+        "SAFE  |  boxes 0  |  frames 284",
+        "SAFE  |  boxes 0  |  frames 266",
+        "SAFE  |  boxes 0  |  frames 275"
+      ],
+      1
+    ],
+    [
+      115.0,
+      "CAM-10   /   RECONNECTING",
+      [
+        "SAFE  |  boxes 0  |  frames 0",
+        "SAFE  |  boxes 0  |  frames 298",
+        "SAFE  |  boxes 0  |  frames 281",
+        "SAFE  |  boxes 0  |  frames 290"
+      ],
+      1
+    ],
+    [
+      120.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 14",
+        "SAFE  |  boxes 0  |  frames 313",
+        "SAFE  |  boxes 0  |  frames 295",
+        "SAFE  |  boxes 0  |  frames 304"
+      ],
+      1
+    ],
+    [
+      125.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 29",
+        "SAFE  |  boxes 0  |  frames 327",
+        "SAFE  |  boxes 0  |  frames 310",
+        "SAFE  |  boxes 0  |  frames 319"
+      ],
+      1
+    ],
+    [
+      130.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 43",
+        "SAFE  |  boxes 0  |  frames 342",
+        "SAFE  |  boxes 0  |  frames 325",
+        "SAFE  |  boxes 0  |  frames 333"
+      ],
+      1
+    ],
+    [
+      135.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 58",
+        "SAFE  |  boxes 0  |  frames 356",
+        "SAFE  |  boxes 0  |  frames 339",
+        "SAFE  |  boxes 0  |  frames 348"
+      ],
+      1
+    ],
+    [
+      140.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 72",
+        "SAFE  |  boxes 0  |  frames 371",
+        "SAFE  |  boxes 0  |  frames 354",
+        "SAFE  |  boxes 0  |  frames 362"
+      ],
+      1
+    ],
+    [
+      145.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 87",
+        "SAFE  |  boxes 0  |  frames 386",
+        "SAFE  |  boxes 0  |  frames 368",
+        "SAFE  |  boxes 0  |  frames 377"
+      ],
+      1
+    ],
+    [
+      150.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SUSPECT  |  boxes 1  |  frames 101",
+        "SUSPECT  |  boxes 1  |  frames 400",
+        "SUSPECT  |  boxes 1  |  frames 383",
+        "SUSPECT  |  boxes 1  |  frames 391"
+      ],
+      1
+    ],
+    [
+      155.0,
+      "CAM-10   /   RUNNING",
+      [
+        "FIRE  |  boxes 1  |  frames 116",
+        "SUSPECT  |  boxes 1  |  frames 415",
+        "SUSPECT  |  boxes 1  |  frames 397",
+        "SUSPECT  |  boxes 1  |  frames 406"
+      ],
+      2
+    ],
+    [
+      160.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 130",
+        "SAFE  |  boxes 0  |  frames 429",
+        "SAFE  |  boxes 0  |  frames 412",
+        "SAFE  |  boxes 0  |  frames 421"
+      ],
+      3
+    ],
+    [
+      165.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 145",
+        "SAFE  |  boxes 0  |  frames 444",
+        "SAFE  |  boxes 0  |  frames 426",
+        "SAFE  |  boxes 0  |  frames 435"
+      ],
+      3
+    ],
+    [
+      170.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 160",
+        "SAFE  |  boxes 0  |  frames 458",
+        "SAFE  |  boxes 0  |  frames 441",
+        "SAFE  |  boxes 0  |  frames 450"
+      ],
+      3
+    ],
+    [
+      175.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 174",
+        "SAFE  |  boxes 0  |  frames 473",
+        "SAFE  |  boxes 0  |  frames 456",
+        "SAFE  |  boxes 0  |  frames 464"
+      ],
+      3
+    ],
+    [
+      180.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 189",
+        "SAFE  |  boxes 0  |  frames 488",
+        "SAFE  |  boxes 0  |  frames 470",
+        "SAFE  |  boxes 0  |  frames 479"
+      ],
+      3
+    ],
+    [
+      185.0,
+      "CAM-10   /   RUNNING",
+      [
+        "SAFE  |  boxes 0  |  frames 203",
+        "SAFE  |  boxes 0  |  frames 502",
+        "SAFE  |  boxes 0  |  frames 485",
+        "SAFE  |  boxes 0  |  frames 494"
+      ],
+      3
+    ]
+  ]
+}
