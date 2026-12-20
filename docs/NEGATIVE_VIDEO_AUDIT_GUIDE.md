@@ -74,12 +74,16 @@ Các tùy chọn dòng lệnh:
 2. Mở từng video bằng trình phát video (VLC Media Player, Windows Media Player hoặc OpenCV viewer).
 3. Xem trọn vẹn từ giây đầu tiên đến giây cuối cùng:
    - Nếu tuyệt đối không có tia lửa, ngọn lửa, khói thuốc lá, khói cháy, tàn tro: Ghi nhận cột `content_decision` là `VERIFIED_NEGATIVE`.
-   - Nếu phát hiện có đám cháy hoặc khói thực: Ghi nhận `FIRE_PRESENT` hoặc `SMOKE_PRESENT`.
+   - Nếu phát hiện có đám cháy hoặc khói do cháy: Ghi nhận `FIRE_PRESENT` hoặc `SMOKE_PRESENT`.
    - Nếu không chắc chắn: Ghi nhận `UNCERTAIN`.
 4. Điền tên người thẩm định vào cột `reviewer_name` (ví dụ: `quocviet_mai`).
 5. Điền thời điểm thẩm định vào cột `review_timestamp` dạng ISO 8601 (ví dụ: `2026-11-17T18:00:00Z`).
 6. Đánh dấu `attest_full_video_viewed` thành `TRUE`.
 7. Chạy lại công cụ để tái kiểm tra tính hợp lệ và cập nhật mẫu số FAR.
+
+### C. Khí thải phương tiện giao thông
+
+Áp dụng [quy tắc khí thải phương tiện `vehicle-exhaust-v1.0`](../runs/benchmarks/week4_final_recovery/negative_annotation_guidelines.md#3-khí-thải-phương-tiện-giao-thông). Khí thải ống xả thông thường không có dấu hiệu cháy bất thường là nhiễu âm tính. Ghi loại nhiễu và khoảng quan sát trong ghi chú, không tạo event `FIRE` hoặc `SMOKE`. Khói và lửa do phương tiện cháy được ghi nhận theo nhãn tương ứng. Giữ `UNCERTAIN` khi chưa phân biệt được hai trường hợp. Chỉ xếp toàn bộ video là `VERIFIED_NEGATIVE` sau khi đã xem đủ nguồn và xác nhận các tiêu chí âm tính.
 
 ---
 
