@@ -1,0 +1,100 @@
+{
+  "schema": "firewatch.dfire-training-pilot/v1",
+  "created_at_utc": "2026-12-10T08:11:25.141183+00:00",
+  "preflight": {
+    "status": "PREFLIGHT_PASS",
+    "manifest_path": "D:\\workspace\\DACN_NCKH_opt_v2\\handoff\\week5\\manifests\\clean_dfire_manifest.json",
+    "manifest_sha256": "8ff32812724981b59d0f37d9d65a6260531eb3ed2c9c646a8046d1df2a0c6bc6",
+    "dfire_root": "D:\\workspace\\DACN_NCKH\\datasets\\dfire_author_linked_kaggle_v1\\data",
+    "train_count": 12409,
+    "val_count": 2547,
+    "reserved_test_count": 4306,
+    "leakage_checks": {
+      "train_val_exact_sha_overlap": 0,
+      "train_test_exact_sha_overlap": 0,
+      "val_test_exact_sha_overlap": 0
+    },
+    "locked_dataset_files": {
+      "train_txt_sha256": "dc099f67195763e5b0365e1e898f0d5b41fdc2ec99ed0c59cd439b4401aaa312",
+      "val_txt_sha256": "5a6dac0826857260a90a200a990a16f63ad1e96b45bb1bf57cdee527350ce0f2",
+      "data_yaml_path": "C:\\Users\\thien\\AppData\\Local\\Temp\\fw_dfire_pilot_a2nyi0v9\\stage\\data_dfire_locked.yaml",
+      "data_yaml_sha256": "48a3bf8cca10ca0c37723c0b3cee35a53c5457a5031797d6b30251b453b9fddf"
+    },
+    "parents": {
+      "yolov8n": {
+        "path": "D:\\workspace\\DACN_NCKH_opt_v2\\yolov8n.pt",
+        "bytes": 6549796,
+        "sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+        "verified_not_best_pt": true
+      },
+      "yolo11n": {
+        "path": "C:\\Users\\thien\\AppData\\Local\\Temp\\fw_parents\\yolo11n.pt",
+        "bytes": 5613764,
+        "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+        "verified_not_best_pt": true
+      }
+    },
+    "environment": {
+      "python": "3.11.9",
+      "torch": "2.7.1+cu126",
+      "cuda_version": "12.6",
+      "ultralytics": "8.4.198",
+      "numpy": "2.4.6",
+      "opencv": "5.0.0",
+      "gpu": {
+        "gpu_name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+        "driver_version": "621.24",
+        "device_vram_used_mib": 242.0,
+        "device_vram_total_mib": 6144.0,
+        "gpu_util_pct": 0.0
+      },
+      "drive_d_free_gb": 133.34
+    }
+  },
+  "pilots": [
+    {
+      "architecture": "yolov8n",
+      "seed": 42,
+      "epochs_run": 1,
+      "elapsed_seconds": 414.56,
+      "torch_vram_peak_allocated_mib": 977.33,
+      "torch_vram_peak_reserved_mib": 1554.0,
+      "device_vram_used_mib": 517.0,
+      "device_vram_total_mib": 6144.0,
+      "run_disk_mib": 28.01,
+      "weights_saved": "C:\\Users\\thien\\AppData\\Local\\Temp\\fw_dfire_pilot_a2nyi0v9\\runs\\pilot_yolov8n_seed42\\weights\\last.pt"
+    },
+    {
+      "architecture": "yolo11n",
+      "seed": 42,
+      "epochs_run": 1,
+      "elapsed_seconds": 313.78,
+      "torch_vram_peak_allocated_mib": 1130.05,
+      "torch_vram_peak_reserved_mib": 1922.0,
+      "device_vram_used_mib": 583.0,
+      "device_vram_total_mib": 6144.0,
+      "run_disk_mib": 24.19,
+      "weights_saved": "C:\\Users\\thien\\AppData\\Local\\Temp\\fw_dfire_pilot_a2nyi0v9\\runs\\pilot_yolo11n_seed42\\weights\\last.pt"
+    }
+  ],
+  "estimated_full_matrix_resources": {
+    "matrix": "2 architectures (yolov8n, yolo11n) x 3 seeds (42, 123, 456) x 50 epochs = 6 runs",
+    "estimated_wall_clock_hours": 30.35,
+    "estimated_disk_gb": 0.23,
+    "peak_vram_allocated_mib": 1130.05,
+    "peak_vram_reserved_mib": 1922.0
+  },
+  "best_pt_integrity": {
+    "before_sha256": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f",
+    "after_sha256": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f",
+    "unchanged": true
+  },
+  "gates": {
+    "scientific_gate": "BLOCKED",
+    "phase_3_eligible": false,
+    "operating_point": "PROVISIONAL",
+    "mt5": "PARTIAL",
+    "telegram": "DEFERRED_BY_USER",
+    "full_matrix_status": "AWAITING_USER_APPROVAL_AFTER_PILOT"
+  }
+}

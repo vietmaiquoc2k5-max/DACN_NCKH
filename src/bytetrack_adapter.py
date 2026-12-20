@@ -153,6 +153,8 @@ class ByteTrackAdapter:
         self,
         detections: List[DetectionBox],
         frame: Optional[np.ndarray] = None,
+        *,
+        strict: bool = False,
     ) -> List[DetectionBox]:
         """Cập nhật trạng thái theo dõi cho danh sách DetectionBox của khung hình hiện tại.
 
@@ -183,6 +185,8 @@ class ByteTrackAdapter:
                     tracker.update(empty_batch, img=frame)
                     self._retire_inactive_ids(key, tracker)
                 except Exception as exc:  # pragma: no cover
+                    if strict:
+                        raise
                     LOGGER.warning("Lỗi cập nhật rỗng trong BYTETracker: %s", exc)
             return detections
 
@@ -207,6 +211,8 @@ class ByteTrackAdapter:
                         tracker.update(empty_batch, img=frame)
                         self._retire_inactive_ids(key, tracker)
                     except Exception as exc:  # pragma: no cover
+                        if strict:
+                            raise
                         LOGGER.warning("Lỗi cập nhật tracker rỗng cho class %d: %s", key, exc)
 
             # Cập nhật từng nhóm detection vào tracker tương ứng
@@ -252,6 +258,8 @@ class ByteTrackAdapter:
                 self._retire_inactive_ids(key, tracker)
 
         except Exception as exc:
+            if strict:
+                raise
             LOGGER.error("Ngoại lệ khi thực thi ByteTrackAdapter.update: %s", exc, exc_info=True)
 
         return detections

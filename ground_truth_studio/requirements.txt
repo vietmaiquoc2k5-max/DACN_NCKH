@@ -2,3 +2,4 @@
 streamlit>=1.66,<2
 opencv-python>=4.8
 numpy>=1.24
+cryptography>=42

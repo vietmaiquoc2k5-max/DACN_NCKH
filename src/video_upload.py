@@ -79,13 +79,13 @@ def persist_test_video_bytes(file_name: str, data: Any, project_root: Path) -> s
     try:
         data_view = memoryview(data).cast("B")
     except (TypeError, ValueError) as exc:
-        raise ValueError("D\u1eef li\u1ec7u t\u1ea3i l\u00ean kh\u00f4ng h\u1ee3p l\u1ec7.") from exc
+        raise ValueError("D? li?u t?i l?n kh?ng h?p l?.") from exc
 
     data_size = data_view.nbytes
     if data_size == 0:
-        raise ValueError("T\u1ec7p video t\u1ea3i l\u00ean \u0111ang tr\u1ed1ng.")
+        raise ValueError("T?p video t?i l?n ?ang tr?ng.")
     if data_size > MAX_TEST_VIDEO_UPLOAD_BYTES:
-        raise ValueError("Video v\u01b0\u1ee3t gi\u1edbi h\u1ea1n t\u1ea3i l\u00ean 200 MiB.")
+        raise ValueError("Video v??t gi?i h?n t?i l?n 200 MiB.")
 
     digest = hashlib.sha256(data_view).hexdigest()
     safe_stem = re.sub(r"[^A-Za-z0-9_-]+", "_", source_name.stem).strip("_-.")[:64] or "video"

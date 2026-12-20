@@ -47,25 +47,218 @@ STRATEGIES_CONFIG = {
     },
     "freeze": {
         "name": "Strategy 2: Freeze Backbone",
-        "desc": "Đóng băng 10 layer backbone, chỉ fine-tune neck và head trên dữ liệu Việt Nam",
+        "desc": "Đóng băng động toàn bộ backbone theo kiến trúc mô hình, chỉ fine-tune neck và head trên dữ liệu Việt Nam",
         "data_yaml": "data_vn.yaml",
-        "freeze": 10,
+        "freeze": "auto_backbone",
         "output_model": "da_freeze.pt"
     },
     "replay": {
         "name": "Strategy 3: Freeze Backbone + Replay 20% D-Fire",
-        "desc": "Đóng băng backbone + trộn 20% D-Fire chống quên thảm khốc (Catastrophic Forgetting)",
+        "desc": "Đóng băng động toàn bộ backbone + trộn 20% D-Fire chống quên thảm khốc (Catastrophic Forgetting)",
         "data_yaml": "vn_replay_20.yaml",
-        "freeze": 10,
+        "freeze": "auto_backbone",
         "output_model": "da_replay.pt"
     }
 }
 
 
-def verify_freeze_layers(model: YOLO, freeze_count: Optional[int]) -> Dict[str, Any]:
+def resolve_backbone_freeze_count(model: Any, freeze_spec: Optional[Any]) -> Optional[int]:
+    """Xác định động số module backbone cần đóng băng từ kiến trúc model thực tế.
+
+    - YOLOv8n/s: 10 modules (model.0 .. model.9)
+    - YOLO11n/s: 11 modules (model.0 .. model.10, bao gồm khối C2PSA)
+    - RT-DETR-L: 10 modules (HGNetv2 backbone)
+    Không hardcode chung freeze=10 cho mọi kiến trúc.
+    """
+    if freeze_spec is None:
+        return None
+    if isinstance(freeze_spec, int):
+        if freeze_spec < 0:
+            raise ValueError(f"freeze_count phải >= 0, nhận được: {freeze_spec}")
+        return freeze_spec if freeze_spec > 0 else None
+    if isinstance(freeze_spec, str) and freeze_spec.lower() in {"auto_backbone", "backbone"}:
+        yaml_cfg = getattr(model, "yaml", None)
+        if not isinstance(yaml_cfg, dict):
+            inner = getattr(model, "model", None)
+            yaml_cfg = getattr(inner, "yaml", None) if inner is not None else None
+        if not isinstance(yaml_cfg, dict) or not yaml_cfg.get("backbone"):
+            raise ValueError(
+                "Không thể xác định số module backbone từ model.yaml['backbone']; "
+                "từ chối fallback cứng freeze=10."
+            )
+        backbone_count = len(yaml_cfg["backbone"])
+        if backbone_count <= 0:
+            raise ValueError(f"model.yaml['backbone'] rỗng: {backbone_count}")
+        return int(backbone_count)
+    raise ValueError(f"Giá trị freeze_spec không hợp lệ: {freeze_spec!r}")
+
+
+def apply_backbone_freeze(model: Any, freeze_spec: Optional[Any]) -> Dict[str, Any]:
+    """Áp dụng đóng băng requires_grad=False thực tế cho backbone và giữ neck/head trainable."""
+    inner = getattr(model, "model", model)
+    freeze_count = resolve_backbone_freeze_count(model, freeze_spec)
+    freeze_prefixes = tuple(f"model.{x}." for x in range(freeze_count or 0))
+
+    frozen_params = 0
+    trainable_params = 0
+    total_params = 0
+    for name, param in inner.named_parameters():
+        numel = param.numel()
+        total_params += numel
+        if freeze_prefixes and name.startswith(freeze_prefixes):
+            param.requires_grad = False
+            frozen_params += numel
+        else:
+            param.requires_grad = True
+            trainable_params += numel
+
+    # Đóng băng thống kê BatchNorm trong backbone để tránh trôi running_mean/running_var
+    if freeze_prefixes:
+        for mod_name, module in inner.named_modules():
+            if any(f"{mod_name}.".startswith(pfx) for pfx in freeze_prefixes):
+                if isinstance(module, torch.nn.modules.batchnorm._BatchNorm):
+                    module.eval()
+
+    return {
+        "freeze_count": int(freeze_count or 0),
+        "frozen_param_count": frozen_params,
+        "trainable_param_count": trainable_params,
+        "total_param_count": total_params,
+        "frozen_ratio": frozen_params / total_params if total_params > 0 else 0.0,
+    }
+
+
+def build_trainable_optimizer(model: Any, lr: float = 1e-3) -> torch.optim.Optimizer:
+    """Khởi tạo optimizer chỉ chứa các tham số requires_grad=True (loại trừ hoàn toàn backbone đóng băng)."""
+    inner = getattr(model, "model", model)
+    trainable = [p for p in inner.parameters() if p.requires_grad]
+    if not trainable:
+        raise ValueError("Không có tham số trainable nào sau khi áp dụng freeze mask")
+    return torch.optim.SGD(trainable, lr=lr)
+
+
+def register_trainer_freeze_callbacks(
+    model: Any,
+    resolved_freeze: Optional[int],
+) -> Dict[str, Any]:
+    """Gắn callbacks vào Ultralytics trainer để bảo chứng đóng băng thực tế trong vòng lặp huấn luyện.
+
+    Khắc phục điểm mù của Ultralytics BaseTrainer.build_optimizer() vốn đưa cả tham số
+    requires_grad=False vào optimizer.param_groups, đồng thời giữ toàn bộ module chuẩn hóa
+    (BatchNorm/Norm) trong backbone ở chế độ .eval() ngay cả sau khi trainer gọi model.train().
+    """
+    from ultralytics.utils.torch_utils import unwrap_model
+    from src.domain_adaptation.contracts import (
+        freeze_backbone_statistics,
+        restrict_optimizer,
+        state_digest,
+    )
+
+    audit: Dict[str, Any] = {
+        "resolved_freeze": resolved_freeze,
+        "callbacks_triggered": [],
+        "optimizer_restricted": False,
+        "optimizer_frozen_leak_count": None,
+        "backbone_digest_before": None,
+        "backbone_digest_after": None,
+        "backbone_invariant": None,
+        "neck_head_digest_before": None,
+        "neck_head_digest_after": None,
+        "neck_head_updated": None,
+        "backbone_norm_all_eval": None,
+    }
+    if resolved_freeze is None or int(resolved_freeze) <= 0:
+        return audit
+
+    prefixes = tuple(f"model.{i}." for i in range(int(resolved_freeze)))
+
+    def _neck_head_digest(raw_model: torch.nn.Module) -> str:
+        import hashlib as _hl
+
+        h = _hl.sha256()
+        for name, param in sorted(raw_model.named_parameters()):
+            if not name.startswith(prefixes) and ".dfl." not in name:
+                arr = param.detach().cpu().contiguous()
+                h.update(name.encode("utf-8"))
+                h.update(arr.reshape(-1).view(torch.uint8).numpy().tobytes())
+        return h.hexdigest()
+
+    def _enforce_bn_eval_and_verify(raw_model: torch.nn.Module) -> bool:
+        freeze_backbone_statistics(raw_model, prefixes)
+        all_eval = True
+        for name, mod in raw_model.named_modules():
+            if any(name == pfx.rstrip(".") or name.startswith(pfx) for pfx in prefixes):
+                if mod.training:
+                    all_eval = False
+        return all_eval
+
+    def _on_train_start(trainer: Any) -> None:
+        raw_model = unwrap_model(trainer.model)
+        # 1) Khóa chặt requires_grad: backbone + .dfl -> False, neck/head -> True
+        for name, param in raw_model.named_parameters():
+            should_freeze = name.startswith(prefixes) or (".dfl." in name)
+            param.requires_grad_(not should_freeze)
+            if should_freeze:
+                param.grad = None
+
+        # 2) Loại bỏ 100% tham số đóng băng khỏi trainer.optimizer.param_groups & state
+        if getattr(trainer, "optimizer", None) is not None:
+            restrict_optimizer(trainer.optimizer, raw_model)
+            frozen_ids = {id(p) for p in raw_model.parameters() if not p.requires_grad}
+            leaked = sum(
+                1
+                for grp in trainer.optimizer.param_groups
+                for p in grp["params"]
+                if id(p) in frozen_ids
+            )
+            audit["optimizer_restricted"] = True
+            audit["optimizer_frozen_leak_count"] = leaked
+            if leaked != 0:
+                raise RuntimeError(f"Optimizer still contains {leaked} frozen parameters")
+
+        # 3) Đóng băng BatchNorm / running buffers trong backbone & chụp SHA-256 trước step
+        audit["backbone_norm_all_eval"] = _enforce_bn_eval_and_verify(raw_model)
+        audit["backbone_digest_before"] = state_digest(raw_model, prefixes)
+        audit["neck_head_digest_before"] = _neck_head_digest(raw_model)
+        # Đồng bộ EMA nếu đã khởi tạo
+        if getattr(trainer, "ema", None) is not None and getattr(trainer.ema, "ema", None) is not None:
+            freeze_backbone_statistics(unwrap_model(trainer.ema.ema), prefixes)
+        audit["callbacks_triggered"].append("on_train_start")
+
+    def _on_epoch_or_batch_start(trainer: Any) -> None:
+        raw_model = unwrap_model(trainer.model)
+        ok_eval = _enforce_bn_eval_and_verify(raw_model)
+        audit["backbone_norm_all_eval"] = bool(audit["backbone_norm_all_eval"] and ok_eval)
+
+    def _on_train_end(trainer: Any) -> None:
+        raw_model = unwrap_model(trainer.model)
+        ok_eval = _enforce_bn_eval_and_verify(raw_model)
+        audit["backbone_norm_all_eval"] = bool(audit["backbone_norm_all_eval"] and ok_eval)
+        after_bb = state_digest(raw_model, prefixes)
+        after_nh = _neck_head_digest(raw_model)
+        audit["backbone_digest_after"] = after_bb
+        audit["neck_head_digest_after"] = after_nh
+        audit["backbone_invariant"] = (after_bb == audit["backbone_digest_before"])
+        audit["neck_head_updated"] = (after_nh != audit["neck_head_digest_before"])
+        audit["callbacks_triggered"].append("on_train_end")
+        if not audit["backbone_invariant"]:
+            raise RuntimeError(
+                "FROZEN_BACKBONE_MUTATION_DETECTED: backbone weights or BatchNorm buffers drifted!"
+            )
+
+    model.add_callback("on_train_start", _on_train_start)
+    model.add_callback("on_train_epoch_start", _on_epoch_or_batch_start)
+    model.add_callback("on_train_batch_start", _on_epoch_or_batch_start)
+    model.add_callback("on_train_end", _on_train_end)
+    return audit
+
+
+def verify_freeze_layers(model: Any, freeze_count: Optional[Any]) -> Dict[str, Any]:
     """Kiểm tra và báo cáo trạng thái đóng băng layer của mô hình."""
-    total_params = sum(p.numel() for p in model.model.parameters())
-    if freeze_count is None or freeze_count <= 0:
+    inner = getattr(model, "model", model)
+    resolved_count = resolve_backbone_freeze_count(model, freeze_count)
+    total_params = sum(p.numel() for p in inner.parameters())
+    if resolved_count is None or resolved_count <= 0:
         return {
             "freeze_count": 0,
             "frozen_param_count": 0,
@@ -74,22 +267,19 @@ def verify_freeze_layers(model: YOLO, freeze_count: Optional[int]) -> Dict[str, 
             "frozen_ratio": 0.0
         }
 
-    # Trong kiến trúc YOLOv8/11, model.model là nn.Sequential chứa các layers
     # Ultralytics freeze=N đóng băng model.0 đến model.(N-1)
     frozen_params = 0
     trainable_params = 0
-    running_total = 0
 
-    freeze_prefixes = [f"model.{x}." for x in range(freeze_count)]
-    for name, param in model.model.named_parameters():
-        running_total += param.numel()
-        if any(name.startswith(pfx) for pfx in freeze_prefixes):
+    freeze_prefixes = tuple(f"model.{x}." for x in range(resolved_count))
+    for name, param in inner.named_parameters():
+        if name.startswith(freeze_prefixes):
             frozen_params += param.numel()
         else:
             trainable_params += param.numel()
 
     return {
-        "freeze_count": freeze_count,
+        "freeze_count": resolved_count,
         "frozen_param_count": frozen_params,
         "trainable_param_count": trainable_params,
         "total_param_count": total_params,
@@ -139,12 +329,13 @@ def train_single_strategy(
     print(f"   Thiết bị: {resolved_device}")
     print("=" * 70)
 
-    # Nạp mô hình gốc
+    # Nạp mô hình gốc và xác định động số module backbone cần đóng băng
     model = YOLO(str(base_weights))
+    resolved_freeze = resolve_backbone_freeze_count(model, cfg["freeze"])
 
     # Kiểm tra phân bố layer đóng băng
-    freeze_info = verify_freeze_layers(model, cfg["freeze"])
-    print(f"📊 Thông số Freeze Backbone:")
+    freeze_info = apply_backbone_freeze(model, resolved_freeze)
+    print(f"📊 Thông số Freeze Backbone (resolved_freeze={resolved_freeze}):")
     print(f"   • Tổng số tham số: {freeze_info['total_param_count']:,}")
     print(f"   • Tham số đóng băng: {freeze_info['frozen_param_count']:,} ({freeze_info.get('frozen_ratio', 0.0)*100:.1f}%)")
     print(f"   • Tham số huấn luyện: {freeze_info['trainable_param_count']:,}")
@@ -193,8 +384,9 @@ def train_single_strategy(
         "mosaic": 0.5,
     }
 
-    if cfg["freeze"] is not None:
-        train_args["freeze"] = cfg["freeze"]
+    if resolved_freeze is not None:
+        train_args["freeze"] = resolved_freeze
+    trainer_freeze_audit = register_trainer_freeze_callbacks(model, resolved_freeze)
 
     results = model.train(**train_args)
     elapsed_minutes = (time.time() - t0) / 60.0
@@ -217,6 +409,7 @@ def train_single_strategy(
         "trained_best_pt": str(trained_best_pt) if trained_best_pt.exists() else None,
         "final_output_pt": str(final_output_pt) if final_output_pt.exists() else None,
         "freeze_info": freeze_info,
+        "trainer_freeze_audit": trainer_freeze_audit,
         "results_dict": getattr(results, "results_dict", {})
     }
     del model

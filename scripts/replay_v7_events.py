@@ -18,6 +18,7 @@ def evaluate_scope(rows: list[dict], truth: list[Event], config: dict, protocol:
     """Evaluate a lighting stratum without dropping empty frames or unseen videos."""
     scope = config["lighting"]
     observations, raw, tracked = [], [], []
+    coverage = {}
     for row in rows:
         if row["lighting"] not in ("day", "night") or row["split"] != "val":
             raise ValueError("Unreviewed lighting or invalid split")
@@ -25,6 +26,8 @@ def evaluate_scope(rows: list[dict], truth: list[Event], config: dict, protocol:
             continue
         obs = Observation(**row["observation"])
         observations.append(obs)
+        if "common_coverage" in row:
+            coverage[obs.video_id] = row["common_coverage"]
         previous = -1
         for frame in row["frames"]:
             t = frame["timestamp_sec"]
@@ -37,7 +40,7 @@ def evaluate_scope(rows: list[dict], truth: list[Event], config: dict, protocol:
         raise ValueError("Empty stratum")
     ids = {o.video_id for o in observations}
     return compare_pipelines(observations, [e for e in truth if e.video_id in ids],
-                             raw, tracked, config["detector"], protocol)
+                             raw, tracked, config["detector"], protocol, common_coverage=coverage)
 
 
 def replay(gate: Path, bundle: Path, expected: str, checkpoint: Path,
@@ -81,7 +84,8 @@ def replay(gate: Path, bundle: Path, expected: str, checkpoint: Path,
                 or row["label"].upper() != spec["label"] or row["verification_status"] != "cross_verified"):
             raise PermissionError("GT or split mismatch")
         truth.append(Event(vid, row["camera_id"], spec["label"], row["start_sec"], row["end_sec"]))
-    negatives = {r["video_id"]: r["duration_seconds"] for r in neg["records"] if r["counted_for_gate"]}
+    negatives = {r["video_id"]: r["duration_seconds"] for r in neg["records"]
+                 if r.get("counted_for_gate", r.get("admissible_far")) is True}
     expected_ids = {e.video_id for e in truth} | set(negatives)
     protocol = yaml.safe_load(protocol_path.read_bytes())["temporal_verifier_parameters"]
     results = []
@@ -89,7 +93,7 @@ def replay(gate: Path, bundle: Path, expected: str, checkpoint: Path,
     for p, config in zip(plan, configs):
         key = str(config["detector"]["imgsz"])
         samples = payload["by_imgsz"][key]
-        signature = {s["observation"]["video_id"]: (s["observation"], s["lighting"],
+        signature = {s["observation"]["video_id"]: (s["observation"], s["lighting"], s.get("common_coverage"),
                      [frame["timestamp_sec"] for frame in s["frames"]]) for s in samples}
         if sampling is not None and signature != sampling:
             raise ValueError("Sampling or lighting changed across image sizes")

@@ -50,6 +50,7 @@ DISALLOWED_REVIEWERS = {
 
 class EOFStatus(str, Enum):
     NORMAL_EOF = "NORMAL_EOF"
+    OPENCV_EOF_UNVERIFIED = "PROBED_OPENCV_OK_UNVERIFIED_EOF"
     TRUNCATED_STREAM = "TRUNCATED_STREAM"
     DECODE_ERROR = "DECODE_ERROR"
     UNKNOWN_EOF = "UNKNOWN_EOF"
@@ -366,30 +367,27 @@ class NegativeVideoIngestionPipeline:
 
         notes = list(decoder_errors)
 
-        # Strict EOF evaluation (independent of duration mismatch)
+        # OpenCV counts describe diagnostic coverage. Strict EOF needs native evidence.
         if can_read_tail:
             eof_status = EOFStatus.DECODE_ERROR.value
             tech_verdict = f"FAIL_MID_STREAM_CORRUPTION_AT_FRAME_{decoded_fc}"
         elif decoded_fc == 0:
             eof_status = EOFStatus.DECODE_ERROR.value
             tech_verdict = "FAIL_ZERO_FRAMES_DECODED"
-        elif diff < 0:
-            eof_status = EOFStatus.NORMAL_EOF.value
-            tech_verdict = "PASS_NORMAL_EOF_EXCEEDS_HEADER"
-        elif diff == 0:
-            eof_status = EOFStatus.NORMAL_EOF.value
-            tech_verdict = "PASS_NORMAL_EOF"
+        elif diff <= 0:
+            eof_status = EOFStatus.OPENCV_EOF_UNVERIFIED.value
+            tech_verdict = "PASS_OPENCV_PROBE_UNVERIFIED_EOF"
         else:
             # diff > 0: Some declared frames missing
-            # Only confirm NORMAL_EOF if verified genuine container timescale padding:
+            # Retain a small possible padding difference as diagnostic coverage only.
             is_genuine_padding = (
                 len(decoder_errors) == 0
                 and diff <= 2
                 and abs(header_dur - actual_dur) <= (2.0 / fps)
             )
             if is_genuine_padding:
-                eof_status = EOFStatus.NORMAL_EOF.value
-                tech_verdict = "PASS_NORMAL_EOF_CONTAINER_PADDING"
+                eof_status = EOFStatus.OPENCV_EOF_UNVERIFIED.value
+                tech_verdict = "PASS_OPENCV_PROBE_UNVERIFIED_EOF"
             elif diff <= 10 or diff_pct <= 0.5:
                 eof_status = EOFStatus.UNKNOWN_EOF.value
                 tech_verdict = f"FAIL_UNKNOWN_EOF_MISSING_{diff}_FRAMES"
@@ -407,7 +405,7 @@ class NegativeVideoIngestionPipeline:
                 f"Duration mismatch: declared {declared_dur:.2f}s vs decoded {actual_dur:.2f}s "
                 f"(delta: {duration_diff:.2f}s)"
             )
-            if tech_verdict.startswith("PASS"):
+            if tech_verdict == "PASS_OPENCV_PROBE_UNVERIFIED_EOF":
                 tech_verdict = f"FAIL_DURATION_MISMATCH_{declared_dur}s_vs_{actual_dur}s"
             else:
                 tech_verdict = f"{tech_verdict}; DURATION_MISMATCH_{declared_dur}s_vs_{actual_dur}s"
@@ -615,13 +613,12 @@ class NegativeVideoIngestionPipeline:
     def calculate_cohort_exposure_summary(
         self, records: list[VideoIngestionRecord]
     ) -> ValidationExposureSummary:
-        """Compute exact duration indices across all categories with strict duplicate exclusion."""
+        """Summarize legacy candidates without certifying scientific exposure."""
         tech_valid_sec = 0.0
         human_neg_sec = 0.0
         pending_sec = 0.0
         rejected_sec = 0.0
         leakage_sec = 0.0
-        far_eligible_sec = 0.0
         split_breakdown: dict[str, float] = {}
 
         seen_vids: set[str] = set()
@@ -660,7 +657,12 @@ class NegativeVideoIngestionPipeline:
                 continue
 
             # Technical integrity check
-            if not r.technical_verdict.startswith("PASS") or r.eof_status != EOFStatus.NORMAL_EOF.value:
+            if (r.eof_status, r.technical_verdict) not in {
+                (EOFStatus.NORMAL_EOF.value, "PASS_NORMAL_EOF"),
+                (EOFStatus.NORMAL_EOF.value, "PASS_NORMAL_EOF_EXCEEDS_HEADER"),
+                (EOFStatus.NORMAL_EOF.value, "PASS_NORMAL_EOF_CONTAINER_PADDING"),
+                (EOFStatus.OPENCV_EOF_UNVERIFIED.value, "PASS_OPENCV_PROBE_UNVERIFIED_EOF"),
+            }:
                 rejected_sec += dur
                 continue
 
@@ -687,12 +689,8 @@ class NegativeVideoIngestionPipeline:
                     and r.split_eligibility == SplitEligibility.ELIGIBLE_FOR_VALIDATION.value
                 ):
                     human_neg_sec += dur
-                    far_eligible_sec += dur
                 else:
                     pending_sec += dur
-
-        shortfall = max(0.0, self.target_exposure_sec - far_eligible_sec)
-        gate_status = "PASSED" if (far_eligible_sec >= self.target_exposure_sec and pending_sec == 0.0) else "BLOCKED"
 
         return ValidationExposureSummary(
             target_required_sec=self.target_exposure_sec,
@@ -702,12 +700,12 @@ class NegativeVideoIngestionPipeline:
             pending_review_duration_sec=round(pending_sec, 2),
             rejected_duration_sec=round(rejected_sec, 2),
             leakage_excluded_duration_sec=round(leakage_sec, 2),
-            far_eligible_duration_sec=round(far_eligible_sec, 2),
-            far_eligible_duration_hours=round(far_eligible_sec / 3600.0, 4),
-            remaining_shortfall_sec=round(shortfall, 2),
-            remaining_shortfall_hours=round(shortfall / 3600.0, 4),
-            gate_verdict=gate_status,
-            phase_3_eligible=(gate_status == "PASSED"),
+            far_eligible_duration_sec=0.0,
+            far_eligible_duration_hours=0.0,
+            remaining_shortfall_sec=round(self.target_exposure_sec, 2),
+            remaining_shortfall_hours=round(self.target_exposure_sec / 3600.0, 4),
+            gate_verdict="BLOCKED",
+            phase_3_eligible=False,
             breakdown_by_split=split_breakdown
         )
 
@@ -748,8 +746,18 @@ class NegativeVideoIngestionPipeline:
     def export_exposure_status_json(
         self, summary: ValidationExposureSummary, out_path: Path
     ) -> None:
-        """Export exposure status to JSON."""
+        """Export diagnostic counts, including when given an older summary."""
+        diagnostic = asdict(summary)
+        diagnostic.update(
+            summary_scope="LEGACY_DIAGNOSTIC",
+            gate_verdict="BLOCKED",
+            phase_3_eligible=False,
+            far_eligible_duration_sec=0.0,
+            far_eligible_duration_hours=0.0,
+            remaining_shortfall_sec=round(summary.target_required_sec, 2),
+            remaining_shortfall_hours=round(summary.target_required_sec / 3600.0, 4),
+        )
         out_path.parent.mkdir(parents=True, exist_ok=True)
         with open(out_path, "w", encoding="utf-8") as f:
-            json.dump(asdict(summary), f, indent=2, ensure_ascii=False)
+            json.dump(diagnostic, f, indent=2, ensure_ascii=False)
         LOG.info("Saved exposure status JSON to %s", out_path)

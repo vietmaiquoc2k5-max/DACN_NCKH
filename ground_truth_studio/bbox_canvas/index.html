@@ -1,16 +1,111 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><style>body{margin:0;color:#e3edea;background:#10231f;font:14px sans-serif}canvas{max-width:100%;cursor:crosshair}button,select{margin:6px;padding:6px}</style>
-<div>Kéo để vẽ bbox. Click để chọn. Class <select id="cls"><option value="0">SMOKE</option><option value="1">FIRE</option></select><button id="remove">Xóa box chọn</button><button id="clear">Xóa mọi box</button></div><canvas id="c"></canvas>
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<style>
+body { margin: 0; color: #e3edea; background: #10231f; color-scheme: dark; font: 14px sans-serif; }
+canvas { max-width: 100%; cursor: crosshair; display: block; touch-action: none; }
+button, select, label { margin: 6px; padding: 6px; }
+#viewport { overflow: auto; }
+#toolbar { display: flex; flex-wrap: wrap; align-items: center; }
+</style>
+<div id="toolbar">
+  <span id="edit-help">Kéo để vẽ bbox. Click để chọn.</span>
+  <label id="class-label">Class <select id="cls"><option value="0">SMOKE</option><option value="1">FIRE</option></select></label>
+  <button id="replace" hidden>Vẽ lại box chọn</button>
+  <button id="remove">Xóa box chọn</button><button id="clear">Xóa mọi box</button>
+  <label id="zoom-label" hidden>Thu phóng <input id="zoom" aria-label="Thu phóng" type="range" min="50" max="200" step="10" value="100"><output id="zoom-value">100%</output></label>
+</div>
+<div id="viewport"><canvas id="c" aria-label="Ảnh và bounding box"></canvas></div>
 <script>
-let identity=null,boxes=[],selected=-1,start=null,img=new Image();const c=document.getElementById('c'),ctx=c.getContext('2d'),cls=document.getElementById('cls');
-const send=(type,rest={})=>parent.postMessage({isStreamlitMessage:true,type,...rest},'*');
-function emit(){send('streamlit:setComponentValue',{value:{identity,boxes},dataType:'json'});draw()}
-function draw(){ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);boxes.forEach((b,i)=>{ctx.strokeStyle=i===selected?'#ffce45':b.class_id===0?'#65ccff':'#ff665e';ctx.lineWidth=2;let x=(b.x-b.w/2)*c.width,y=(b.y-b.h/2)*c.height;ctx.strokeRect(x,y,b.w*c.width,b.h*c.height);ctx.fillStyle=ctx.strokeStyle;ctx.fillText((b.class_id===0?'SMOKE':'FIRE')+' '+i,x+2,y+12)})}
-function point(e){let r=c.getBoundingClientRect();return {x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}}
-c.onpointerdown=e=>{start=point(e);c.setPointerCapture(e.pointerId)};
-c.onpointerup=e=>{if(!start)return;let p=point(e),w=Math.abs(p.x-start.x),h=Math.abs(p.y-start.y);if(w>.005&&h>.005){boxes.push({class_id:Number(cls.value),x:(p.x+start.x)/2,y:(p.y+start.y)/2,w,h});selected=boxes.length-1;emit()}else{selected=boxes.findIndex(b=>Math.abs(p.x-b.x)<=b.w/2&&Math.abs(p.y-b.y)<=b.h/2);if(selected>=0)cls.value=boxes[selected].class_id;draw()}start=null};
-cls.onchange=()=>{if(selected>=0){boxes[selected].class_id=Number(cls.value);emit()}};
-document.getElementById('remove').onclick=()=>{if(selected>=0)boxes.splice(selected,1);selected=-1;emit()};
-document.getElementById('clear').onclick=()=>{boxes=[];selected=-1;emit()};
-window.addEventListener('message',e=>{if(e.data.type!=='streamlit:render')return;let a=e.data.args;if(identity!==a.identity){identity=a.identity;boxes=JSON.parse(JSON.stringify(a.boxes));selected=-1;img.onload=()=>{c.width=Math.min(1000,img.width);c.height=Math.round(c.width*img.height/img.width);draw();send('streamlit:setFrameHeight',{height:c.height+60})};img.src=a.image}});
-send('streamlit:componentReady',{apiVersion:1});send('streamlit:setFrameHeight',{height:650});
-</script></html>
+let identity = null, boxes = [], original = [], selected = -1, start = null;
+let readonly = false, remediation = false, replacing = false;
+const img = new Image();
+const el = id => document.getElementById(id);
+const c = el('c'), ctx = c.getContext('2d'), cls = el('cls');
+const send = (type, rest={}) => parent.postMessage({isStreamlitMessage:true,type,...rest},'*');
+
+function resize() {
+    const scale = remediation ? Number(el('zoom').value) / 100 : 1;
+    c.style.maxWidth = remediation ? 'none' : '100%';
+    c.style.width = Math.round(Math.min(c.width, el('viewport').clientWidth) * scale) + 'px';
+    c.style.height = 'auto';
+    el('zoom-value').value = Math.round(scale * 100) + '%';
+    send('streamlit:setFrameHeight', {height:el('toolbar').offsetHeight + el('viewport').offsetHeight + 6});
+}
+function emit() {
+    send('streamlit:setComponentValue',{value:{identity,boxes},dataType:'json'});
+    draw();
+}
+function mark(b, title, color, dashed=false) {
+    const x = (b.x-b.w/2)*c.width, y = (b.y-b.h/2)*c.height;
+    ctx.strokeStyle = color;
+    ctx.setLineDash(dashed ? [6,4] : []);
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x,y,b.w*c.width,b.h*c.height);
+    ctx.fillStyle = color;
+    ctx.fillText(title,Math.max(x+2,2),Math.max(y+12,12));
+}
+function draw() {
+    if (!img.naturalWidth) return;
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.drawImage(img,0,0,c.width,c.height);
+    boxes.forEach((b,i) => mark(b,(b.class_id===0?'SMOKE':'FIRE')+' '+(i+1),
+        i===selected?'#ffce45':b.class_id===0?'#65ccff':'#ff665e'));
+    original.forEach((b,i) => mark(b,'Gốc '+(b.class_id===0?'SMOKE':'FIRE')+' '+(i+1),'#ffffff',true));
+    ctx.setLineDash([]);
+}
+function point(e) {
+    const r = c.getBoundingClientRect();
+    return {x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};
+}
+c.onpointerdown = e => {if(!readonly){start=point(e);c.setPointerCapture(e.pointerId);}};
+c.onpointercancel = () => {start=null;};
+c.onpointerup = e => {
+    if (!start || readonly) return;
+    const p = point(e), w = Math.abs(p.x-start.x), h = Math.abs(p.y-start.y);
+    if(w>.005 && h>.005) {
+        const box = {class_id:Number(cls.value),x:(p.x+start.x)/2,y:(p.y+start.y)/2,w,h};
+        if (replacing && selected>=0) boxes[selected]=box;
+        else {boxes.push(box);selected=boxes.length-1;}
+        replacing=false;
+        el('replace').setAttribute('aria-pressed','false');
+        emit();
+    } else {
+        selected=boxes.findIndex(b=>Math.abs(p.x-b.x)<=b.w/2&&Math.abs(p.y-b.y)<=b.h/2);
+        if(selected>=0) cls.value=boxes[selected].class_id;
+        draw();
+    }
+    start=null;
+};
+cls.onchange = () => {if(!readonly && selected>=0){boxes[selected].class_id=Number(cls.value);emit();}};
+el('replace').onclick = () => {
+    replacing=!readonly && selected>=0 && !replacing;
+    el('replace').setAttribute('aria-pressed',String(replacing));
+};
+el('remove').onclick = () => {if(!readonly && selected>=0){boxes.splice(selected,1);selected=-1;replacing=false;emit();}};
+el('clear').onclick = () => {if(!readonly){boxes=[];selected=-1;replacing=false;emit();}};
+el('zoom').oninput = resize;
+window.addEventListener('resize',resize);
+window.addEventListener('message',e => {
+    if (e.source!==parent || e.data.type!=='streamlit:render') return;
+    const a=e.data.args;
+    readonly=Boolean(a.readonly);remediation=Boolean(a.remediation);
+    for(const key of ['edit-help','class-label','remove','clear']) el(key).hidden=readonly;
+    el('replace').hidden=readonly||!remediation;
+    el('zoom-label').hidden=!remediation;
+    c.style.cursor=readonly?'default':'crosshair';
+    if(identity!==a.identity) {
+        identity=a.identity;boxes=JSON.parse(JSON.stringify(a.boxes));original=a.original||[];
+        selected=-1;start=null;replacing=false;
+        img.onload=()=>{
+            c.width=a.native_resolution ? img.width : Math.min(1100,img.width);
+            c.height=Math.round(c.width*img.height/img.width);
+            draw();resize();
+        };
+        img.src=a.image;
+    }
+});
+send('streamlit:componentReady',{apiVersion:1});
+send('streamlit:setFrameHeight',{height:650});
+</script>
+</html>

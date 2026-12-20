@@ -17,6 +17,9 @@ def test_paired_lighting_and_kn():
                          for t in (0, 1)]) for light in ("day", "night")]
     protocol = dict(merge_gap_sec=2, feature_threshold=.02, cooldown_sec=5)
     cfg = dict(lighting="day", detector=dict(conf=.35, k=2, n=8))
+    assert evaluate_scope(rows, [], cfg, protocol)["temporal"]["metrics"]["negative_observation_sec"] is None
+    for row in rows:
+        row["common_coverage"] = [(0, 10)]
     result = evaluate_scope(rows, [], cfg, protocol)
     assert result["temporal"]["metrics"]["negative_observation_sec"] == 10
     assert result["temporal"]["counts"]["negative_false_alarms"] == 1

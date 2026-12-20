@@ -1,0 +1,1611 @@
+{
+  "source_sha": "a613cad5d024bd7ae4b02fe2689cdd26de021a32",
+  "full_inventory_path": "D:\\workspace\\FIREWATCH_TRAINING_ARTIFACTS\\near_duplicate_inventory\\dfire_near_duplicate_inventory.csv",
+  "full_inventory_sha256": "980698d64d624ee45b6e99a84f282607057aeb1141378c6b29b169461ee33f78",
+  "total_input_images": 19262,
+  "hashed_images": 19262,
+  "decode_failures_count": 0,
+  "pending_human_review_count": 23587,
+  "clustering": {
+    "unique_affected_images": 5875,
+    "unique_train_images": 3394,
+    "unique_val_images": 752,
+    "unique_test_images": 1729,
+    "train_val_pairs": 5663,
+    "train_test_pairs": 15522,
+    "val_test_pairs": 2402,
+    "total_components": 790,
+    "largest_component_size": 486,
+    "component_size_distribution": {
+      "size_2": 285,
+      "size_3_5": 296,
+      "size_6_20": 171,
+      "size_21_100": 33,
+      "size_gt_100": 5
+    },
+    "top_components": [
+      {
+        "component_id": "ND_COMP_001",
+        "size": 486,
+        "splits": {
+          "train": 317,
+          "val": 66,
+          "test": 103
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF07741.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF07741.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07742.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07743.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07744.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07746.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07747.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07748.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07749.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07750.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07751.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_002",
+        "size": 422,
+        "splits": {
+          "train": 257,
+          "val": 28,
+          "test": 137
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF06764.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF06764.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06773.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06774.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06817.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06818.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06819.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06820.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06821.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06822.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06823.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_003",
+        "size": 295,
+        "splits": {
+          "train": 177,
+          "val": 27,
+          "test": 91
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF07081.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF07081.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07082.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07084.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07085.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07086.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07088.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07089.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07090.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07092.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07093.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_004",
+        "size": 149,
+        "splits": {
+          "train": 96,
+          "val": 16,
+          "test": 37
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF07878.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF07878.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07879.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07880.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07881.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07882.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07883.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07884.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07885.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07886.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07887.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_005",
+        "size": 113,
+        "splits": {
+          "train": 59,
+          "val": 13,
+          "test": 41
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF06927.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF06927.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06932.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06933.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06934.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06935.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06936.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06937.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06938.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06943.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06944.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_006",
+        "size": 66,
+        "splits": {
+          "train": 35,
+          "val": 2,
+          "test": 29
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF07311.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF07311.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07388.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07389.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07390.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07391.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07392.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07393.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07394.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07395.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07397.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_007",
+        "size": 65,
+        "splits": {
+          "train": 37,
+          "val": 7,
+          "test": 21
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF06791.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF06791.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06792.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06793.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06794.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06802.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06805.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06806.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06810.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06846.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06847.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_008",
+        "size": 65,
+        "splits": {
+          "train": 30,
+          "val": 5,
+          "test": 30
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF07673.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF07673.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07691.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08273.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08274.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08277.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08280.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08281.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08282.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08284.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08285.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_009",
+        "size": 60,
+        "splits": {
+          "train": 39,
+          "val": 8,
+          "test": 13
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF07294.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF07294.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07296.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07297.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07298.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07299.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07300.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07303.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07304.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07305.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07306.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_010",
+        "size": 51,
+        "splits": {
+          "train": 23,
+          "val": 6,
+          "test": 22
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF07341.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF07341.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07342.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07343.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07344.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07345.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07346.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07347.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07348.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07349.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07351.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_011",
+        "size": 47,
+        "splits": {
+          "train": 27,
+          "val": 3,
+          "test": 17
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF07260.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF07260.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07262.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07263.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07264.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07265.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07266.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07267.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07269.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07270.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07271.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_012",
+        "size": 45,
+        "splits": {
+          "train": 31,
+          "val": 8,
+          "test": 6
+        },
+        "representative": {
+          "split": "test",
+          "path": "PublicDataset01245.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "PublicDataset01245.jpg"
+          },
+          {
+            "split": "test",
+            "path": "PublicDataset01246.jpg"
+          },
+          {
+            "split": "test",
+            "path": "PublicDataset01247.jpg"
+          },
+          {
+            "split": "test",
+            "path": "PublicDataset01248.jpg"
+          },
+          {
+            "split": "test",
+            "path": "PublicDataset01249.jpg"
+          },
+          {
+            "split": "test",
+            "path": "PublicDataset01250.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/PublicDataset00665.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/PublicDataset00667.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/PublicDataset00668.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/PublicDataset00670.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_013",
+        "size": 42,
+        "splits": {
+          "train": 23,
+          "val": 7,
+          "test": 12
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF06759.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF06759.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07658.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07663.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07664.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07697.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07845.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07846.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07852.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07854.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07862.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_014",
+        "size": 39,
+        "splits": {
+          "train": 23,
+          "val": 3,
+          "test": 13
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF07815.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF07815.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07816.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07817.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07818.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07819.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07820.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07821.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07822.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07823.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07826.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_015",
+        "size": 38,
+        "splits": {
+          "train": 30,
+          "val": 6,
+          "test": 2
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF06733.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF06733.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06734.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00058.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00059.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00064.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00067.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00068.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00069.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00070.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00071.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_016",
+        "size": 34,
+        "splits": {
+          "train": 21,
+          "val": 4,
+          "test": 9
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF06738.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF06738.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06741.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06749.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07611.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07616.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07650.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07660.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07876.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07877.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF00086.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_017",
+        "size": 34,
+        "splits": {
+          "train": 20,
+          "val": 4,
+          "test": 10
+        },
+        "representative": {
+          "split": "test",
+          "path": "PublicDataset01318.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "PublicDataset01318.jpg"
+          },
+          {
+            "split": "test",
+            "path": "WEB10012.jpg"
+          },
+          {
+            "split": "test",
+            "path": "WEB10013.jpg"
+          },
+          {
+            "split": "test",
+            "path": "WEB10014.jpg"
+          },
+          {
+            "split": "test",
+            "path": "WEB10015.jpg"
+          },
+          {
+            "split": "test",
+            "path": "WEB10046.jpg"
+          },
+          {
+            "split": "test",
+            "path": "WEB10124.jpg"
+          },
+          {
+            "split": "test",
+            "path": "WEB10704.jpg"
+          },
+          {
+            "split": "test",
+            "path": "WEB10862.jpg"
+          },
+          {
+            "split": "test",
+            "path": "WEB10868.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_018",
+        "size": 32,
+        "splits": {
+          "train": 15,
+          "val": 2,
+          "test": 15
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF06753.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF06753.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06754.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06755.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06756.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06758.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06776.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06777.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06778.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06779.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06780.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_019",
+        "size": 32,
+        "splits": {
+          "train": 23,
+          "val": 0,
+          "test": 9
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF07661.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF07661.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07662.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08292.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08293.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08300.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08303.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08308.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08309.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08318.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF03744.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_020",
+        "size": 32,
+        "splits": {
+          "train": 17,
+          "val": 1,
+          "test": 14
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF07986.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF07986.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07987.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07988.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08012.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08016.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08032.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08034.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08060.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08063.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08076.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_021",
+        "size": 31,
+        "splits": {
+          "train": 19,
+          "val": 1,
+          "test": 11
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF08036.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF08036.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08038.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08041.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08042.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08043.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08049.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08050.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08054.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08055.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF08059.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_022",
+        "size": 30,
+        "splits": {
+          "train": 15,
+          "val": 2,
+          "test": 13
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF06926.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF06926.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06942.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06949.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06950.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF06951.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07141.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07142.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07143.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07144.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07149.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_023",
+        "size": 30,
+        "splits": {
+          "train": 20,
+          "val": 4,
+          "test": 6
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF07465.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF07465.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07466.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07468.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07469.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07470.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07471.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF02898.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF02902.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF02903.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF02904.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_024",
+        "size": 30,
+        "splits": {
+          "train": 21,
+          "val": 3,
+          "test": 6
+        },
+        "representative": {
+          "split": "test",
+          "path": "AoF07849.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "AoF07849.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07850.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07851.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07853.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07856.jpg"
+          },
+          {
+            "split": "test",
+            "path": "AoF07858.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF04498.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF04502.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF04503.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/AoF04505.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "component_id": "ND_COMP_025",
+        "size": 26,
+        "splits": {
+          "train": 15,
+          "val": 5,
+          "test": 6
+        },
+        "representative": {
+          "split": "test",
+          "path": "WEB09761.jpg"
+        },
+        "sample_members": [
+          {
+            "split": "test",
+            "path": "WEB09761.jpg"
+          },
+          {
+            "split": "test",
+            "path": "WEB09762.jpg"
+          },
+          {
+            "split": "test",
+            "path": "WEB09763.jpg"
+          },
+          {
+            "split": "test",
+            "path": "WEB09764.jpg"
+          },
+          {
+            "split": "test",
+            "path": "WEB09765.jpg"
+          },
+          {
+            "split": "test",
+            "path": "WEB09766.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB01164.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB01166.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB01167.jpg"
+          },
+          {
+            "split": "train",
+            "path": "datasets/dfire_author_linked_kaggle_v1/data/train/images/WEB01168.jpg"
+          }
+        ],
+        "review_categories": [
+          "CONFIRMED_DUPLICATE",
+          "CONFIRMED_SAME_SOURCE",
+          "CONFIRMED_SAME_SCENE",
+          "FALSE_CANDIDATE",
+          "UNCERTAIN"
+        ],
+        "review_status": "PENDING_HUMAN_REVIEW"
+      }
+    ],
+    "leakage_resolution_proposal": {
+      "status": "PROPOSED_PENDING_HUMAN_REVIEW",
+      "policy": "Keep Reserved Test (4306) immutable; review connected components by representative + priority edges; isolate confirmed cross-split leakage from Train/Val in a future approved cohort revision.",
+      "train_images_affected": 3394,
+      "val_images_affected": 752,
+      "reserved_test_untouched": true
+    }
+  }
+}

@@ -10,6 +10,21 @@ Phạm vi bàn giao Tuần 8 ghi Telegram `DEFERRED_BY_USER`. Các bước chạ
 
 ## Chạy nhanh trên Windows
 
+### Mở bộ ứng dụng tích hợp
+
+Nhấp đúp **`chay_firewatch.bat`** hoặc chạy `python firewatch.py`. Trình duyệt mở bảng giám sát. Hai liên kết trong thanh bên mở các công cụ duyệt dữ liệu. Giữ cửa sổ lệnh đang chạy và nhấn **Ctrl+C** để dừng cả bộ.
+
+| Lệnh chạy riêng | Chức năng | Địa chỉ mặc định |
+|---|---|---|
+| `python firewatch.py web` | Giám sát camera và API nhúng sau khi mở trang | 127.0.0.1:8501 và 127.0.0.1:8000 |
+| `python firewatch.py studio` | [Ground Truth Studio](ground_truth_studio/README.md) với tài khoản người duyệt | 127.0.0.1:8514 |
+| `python firewatch.py review` | [Duyệt dữ liệu và quyền sử dụng](docs/HUMAN_DATA_REVIEW_TOOL.md) | 127.0.0.1:8515 |
+| `python firewatch.py desktop` | Ứng dụng desktop | Cửa sổ riêng |
+
+Bộ tích hợp cần Python 3.10+ và Streamlit 1.66 đến dưới 2. Tệp BAT ưu tiên `.venv` tương thích, sau đó đến `.venv-firewatch` và cuối cùng là `python` trong PATH. Nếu `.venv` hiện có dùng Python cũ, trình cài tạo `.venv-firewatch` để giữ nguyên môi trường cũ. Thêm `--headless` khi cần chạy các máy chủ mà không bật trình duyệt.
+
+Studio giữ dữ liệu duyệt riêng theo `GT_STUDIO_PRIVATE_DIR`. Trang D-Fire đọc tệp do người dùng chọn hoặc `FIREWATCH_HUMAN_REVIEW_CSV`. Việc khởi động không tự gán nhãn, huấn luyện hay chuyển dữ liệu sang tập đánh giá chính thức. Các lệnh kiểm định và huấn luyện vẫn chạy riêng theo quy trình phê duyệt của dự án.
+
 ### 1. Cài môi trường một lần
 
 1. Cài Python **3.10, 64-bit** và bật tùy chọn **Add Python to PATH** trong bộ cài. Đây là phiên bản dùng trong workflow CI của dự án.
@@ -21,7 +36,7 @@ Cài thủ công trong PowerShell, tại thư mục dự án:
 ```powershell
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install --upgrade pip
-.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m pip install -r requirements.txt -r ground_truth_studio/requirements.txt
 ```
 
 ### 2. Mở ứng dụng web

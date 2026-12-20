@@ -66,6 +66,8 @@ def create_candidate(source: Path, output_dir: Path, receipt: Path | None = None
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--receipt", type=Path)
-    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
+    if args.output_dir is None:
+        parser.error("GT_APPROVAL_REQUIRED: only pending proposals can be exported with --output-dir")
     print(create_candidate(ROOT / "data/ground_truth/events.jsonl", args.output_dir, args.receipt))

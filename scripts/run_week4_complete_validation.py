@@ -532,7 +532,7 @@ def update_official_operating_point(
 ) -> None:
     """Reject summary-only promotion, even when claimed values meet all thresholds."""
     raise PermissionError(
-        "BLOCKED: summaries cannot prove gate authorization, 18000 eligible seconds, "
+        "BLOCKED: LOCKED_OP_RECEIPT_REQUIRED: summaries cannot prove gate authorization, 18000 eligible seconds, "
         "50% FAR reduction, <=5pp recall loss, <=10s delay, raw metrics, checkpoint, "
         "dataset lineage, validation selection or locked test membership."
     )

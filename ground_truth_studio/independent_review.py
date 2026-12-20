@@ -44,7 +44,7 @@ class IndependentReview:
     def comparison(self, token: str, video_id: str) -> dict[str, Any]:
         """Expose two real independent submissions only after both are locked."""
         repo = self.repository
-        actor = repo.actor(token, {"annotator_01","annotator_02","adjudicator","admin"})
+        actor = repo.actor(token, {"adjudicator"})
         with repo.connection() as db:
             rows = db.execute("SELECT r.*,u.person_id,u.identity_ref FROM review_heads h JOIN review_sessions r ON h.review_id=r.id JOIN users u ON u.id=r.user_id WHERE h.video_id=? ORDER BY r.slot", (video_id,)).fetchall()
             if len(rows) != 2 or any(row["status"] != "SUBMITTED" for row in rows) or len({row["person_id"] for row in rows}) != 2:
@@ -53,8 +53,8 @@ class IndependentReview:
                 action = "INDEPENDENT_REVIEW_ROUND_" + ("A" if row["slot"] == "annotator_01" else "B")
                 if not db.execute("SELECT 1 FROM audit_log WHERE action=? AND ref=?", (action,row["id"])).fetchone():
                     raise PermissionError("Prior consensus/submission is not an independent round")
-            if actor["role"].startswith("annotator_") and actor["id"] not in {row["user_id"] for row in rows}:
-                raise PermissionError("Not a reviewer of this pair")
+            if actor["person_id"] in {row["person_id"] for row in rows}:
+                raise PermissionError("Adjudicator must be independent of both reviewers")
         reviews = [repo.decode_review(row) for row in rows]
         if any(row['payload'].get('attest_independent') is not True or row['payload'].get('attest_full_view') is not True for row in reviews):
             raise PermissionError("Independent full-view attestations required")

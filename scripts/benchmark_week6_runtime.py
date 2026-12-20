@@ -82,12 +82,18 @@ class Backend:
         return tensor.div_(255.0)
 
     @torch.inference_mode()
-    def forward(self, tensor):
+    def timed_forward(self, tensor):
+        queued = time.perf_counter()
         with self.lock:
             start = time.perf_counter()
             pred = self.net(tensor)
             self.synchronize()
-            return pred[0] if isinstance(pred, (list, tuple)) else pred, (time.perf_counter() - start) * 1000
+            return (pred[0] if isinstance(pred, (list, tuple)) else pred,
+                    (time.perf_counter() - start) * 1000, (start - queued) * 1000)
+
+    def forward(self, tensor):
+        prediction, forward_ms, _ = self.timed_forward(tensor)
+        return prediction, forward_ms
 
     @torch.inference_mode()
     def postprocess(self, pred, frame, tensor):
@@ -177,7 +183,7 @@ def stream_worker(index, source, backend, warmup, barrier, clock):
             tensor = backend.preprocess(frame)
             backend.synchronize()
             prepared = time.perf_counter()
-            output, infer_ms = backend.forward(tensor)
+            output, infer_ms, lock_wait_ms = backend.timed_forward(tensor)
             inferred = time.perf_counter()
             detections = backend.postprocess(output, frame, tensor)
             postprocessed = time.perf_counter()
@@ -198,7 +204,7 @@ def stream_worker(index, source, backend, warmup, barrier, clock):
                 continue
             values = ((decoded-begin)*1000, (prepared-decoded)*1000, infer_ms,
                       (postprocessed-inferred)*1000, (verified-postprocessed)*1000,
-                      (verified-begin)*1000, max(0.0, (inferred-prepared)*1000-infer_ms))
+                      (verified-begin)*1000, lock_wait_ms)
             for stage, value in zip(durations_by_stage, values):
                 stage.append(value)
         elapsed = time.perf_counter() - start
@@ -235,14 +241,15 @@ def main():
     parser.add_argument("--warmup", type=int, default=30)
     parser.add_argument("--devices", nargs="+", default=["cpu", "cuda:0"])
     parser.add_argument("--streams", nargs="+", type=int, default=[1, 2, 4])
+    parser.add_argument("--torch-threads", type=int, default=4)
     args = parser.parse_args()
-    if (min(args.seconds, args.repeats, args.warmup) < 1
+    if (min(args.seconds, args.repeats, args.warmup, args.torch_threads) < 1
             or not all(1 <= count <= len(SOURCES) for count in args.streams)):
         parser.error("Positive protocol durations and 1–4 streams required")
     if sha256(CHECKPOINT) != EXPECTED_SHA:
         raise RuntimeError("Checkpoint hash mismatch")
     cv2.setNumThreads(1)
-    torch.set_num_threads(4)
+    torch.set_num_threads(args.torch_threads)
     torch.manual_seed(42)
     process = psutil.Process()
     profile = {"platform": platform.platform(), "processor": platform.processor(),
@@ -255,7 +262,10 @@ def main():
                "checkpoint": str(CHECKPOINT.relative_to(ROOT)), "checkpoint_sha256": EXPECTED_SHA,
                "seed": 42, "imgsz": IMGSZ, "batch_size": 1, "warmup_per_stream": args.warmup,
                "measurement_seconds": args.seconds, "repetitions": args.repeats,
-               "protocol": "EXPERIMENTAL_LOCAL_FILE", "torch_cpu_threads": torch.get_num_threads()}
+               "protocol": "EXPERIMENTAL_LOCAL_FILE", "torch_cpu_threads": torch.get_num_threads(),
+               "opencv_threads": cv2.getNumThreads(), "ffmpeg_decode_threads_per_stream": 1,
+               "inference_wait": "time between requesting and acquiring the shared forward lock",
+               "application_queue": None, "ui_serialization_in_pipeline": False}
     with (args.output / "week6_hardware_profile.json").open("x", encoding="utf-8") as profile_file:
         json.dump(profile, profile_file, indent=2)
     with (args.output / "week6_benchmark_raw_logs.jsonl").open("x", encoding="utf-8") as raw, \

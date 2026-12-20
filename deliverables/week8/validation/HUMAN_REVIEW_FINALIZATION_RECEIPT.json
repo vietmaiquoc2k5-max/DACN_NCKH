@@ -1,0 +1,66 @@
+{
+  "schema": "firewatch.human-review-finalization/v1",
+  "finalized_at_utc": "2026-12-10T07:57:56.829290+00:00",
+  "source_csv": "D:/workspace/DACN_NCKH/.tools/firewatch-final-human-review.local.csv",
+  "source_csv_sha256": "eeb7f2aac976e6cc27aab7cb4f67839943a5ba6511d280d16acaa48060e34c5b",
+  "total_cases": 39,
+  "candidate_pairs_covered": 2373,
+  "provisional_groups": [
+    "REVIEW-GROUP-01"
+  ],
+  "validation_sources": [
+    "testpos03.819"
+  ],
+  "train_sources": [
+    "posVideo7.876"
+  ],
+  "reviewer_a": {
+    "reviewer_id": "reviewer_a",
+    "file_sha256": "b9082048095e8d82bd96df179c5b9763346426ac66235a0e8f32796973d354ac",
+    "submitted_count": 39,
+    "missing_cases": [],
+    "decision_counts": {
+      "SAME_SOURCE": 39
+    },
+    "non_empty_evidence_ref_count": 4,
+    "non_empty_reason_count": 0,
+    "min_reviewed_at_utc": "2026-12-08T11:03:54.478269+00:00",
+    "max_reviewed_at_utc": "2026-12-08T11:13:46.204455+00:00"
+  },
+  "reviewer_b": {
+    "reviewer_id": "reviewer_b",
+    "file_sha256": "735d268c2e09754731d5f54ae7581bc637f82d377b0c556b02403679c16a60a4",
+    "submitted_count": 39,
+    "missing_cases": [],
+    "decision_counts": {
+      "SAME_SOURCE": 39
+    },
+    "non_empty_evidence_ref_count": 0,
+    "non_empty_reason_count": 0,
+    "min_reviewed_at_utc": "2026-12-08T11:15:50.081292+00:00",
+    "max_reviewed_at_utc": "2026-12-10T07:52:11.057000+00:00"
+  },
+  "dual_review_comparison": {
+    "agreed": 39,
+    "disagreed": 0,
+    "uncertain_or_missing": 0,
+    "consensus_breakdown": {
+      "SAME_SOURCE": 39
+    }
+  },
+  "leakage_status": "CONFIRMED_TRAIN_VAL_LEAKAGE",
+  "proposed_cohort_adjustment": "Exclude the 39 FireSmokeLabeler validation frames (testpos03.819) confirmed SAME_SOURCE with training source posVideo7.876; awaiting explicit user approval before modifying any split.",
+  "split_changes_applied": 0,
+  "data_rights_posture": {
+    "D-Fire": "PRIORITIZED_CC0_1_0_PENDING_THIRD_PARTY_CHECK",
+    "VN": "RIGHTS_UNVERIFIED",
+    "FireSmokeLabeler": "RIGHTS_UNVERIFIED"
+  },
+  "gates": {
+    "scientific_gate": "BLOCKED",
+    "phase_3_eligible": false,
+    "operating_point": "PROVISIONAL",
+    "mt5": "PARTIAL",
+    "telegram": "DEFERRED_BY_USER"
+  }
+}

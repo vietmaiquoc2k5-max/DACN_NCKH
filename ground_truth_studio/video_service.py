@@ -111,6 +111,18 @@ class VideoService:
         return max(0.0, seconds) + metadata.get("playback_time_offset_sec", 0.0)
 
     @staticmethod
+    def presented_index(metadata: dict[str, Any], seconds: float) -> int:
+        """Bind a presented browser frame to an indexed source PTS at probe precision."""
+        pts = metadata["source_pts"]
+        if not pts or not math.isfinite(seconds) or seconds < 0:
+            raise ValueError("Chưa xác nhận được PTS từ trình phát. Hãy dùng mốc trên frame nguồn.")
+        native = round(seconds - metadata.get("playback_time_offset_sec", 0.0) + pts[0], 6)
+        index = bisect.bisect_left(pts, native)
+        if index == len(pts) or pts[index] != native:
+            raise ValueError("Khung hình trình phát không khớp PTS nguồn. Hãy dùng mốc trên frame nguồn.")
+        return index
+
+    @staticmethod
     def index_at_time(metadata: dict[str, Any], seconds: float) -> int:
         """Select an actual decoded ordinal from source PTS, or label an estimate."""
         if not math.isfinite(seconds):
@@ -165,13 +177,16 @@ class VideoService:
         target = cache / (metadata["source_sha256"] + ".mp4")
         if not target.exists():
             temporary = cache / (metadata["source_sha256"] + "." + secrets.token_hex(6) + ".mp4")
-            result = subprocess.run([self.settings.ffmpeg, "-nostdin", "-v", "error", "-i", str(source),
-                                     "-map", "0:v:0", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
-                                     "-fps_mode", "passthrough", "-movflags", "+faststart", "-an", str(temporary)],
-                                    capture_output=True, timeout=600)
-            if result.returncode:
-                raise ValueError("BLOCKED_INPUT: FFmpeg cannot prepare playback; original remains intact")
-            temporary.replace(target)
+            try:
+                result = subprocess.run([self.settings.ffmpeg, "-nostdin", "-v", "error", "-i", str(source),
+                                         "-map", "0:v:0", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
+                                         "-fps_mode", "passthrough", "-movflags", "+faststart", "-an", str(temporary)],
+                                        capture_output=True, timeout=600)
+                if result.returncode:
+                    raise ValueError("BLOCKED_INPUT: FFmpeg cannot prepare playback; original remains intact")
+                temporary.replace(target)
+            finally:
+                temporary.unlink(missing_ok=True)
         return target
 
 

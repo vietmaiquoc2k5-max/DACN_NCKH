@@ -1935,6 +1935,9 @@ with st.sidebar:
         st.rerun()
 
     st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+    if os.getenv("FIREWATCH_SUITE") == "1":
+        st.link_button("Gán nhãn video · Ground Truth Studio", "http://127.0.0.1:8514")
+        st.link_button("Duyệt dữ liệu D-Fire", "http://127.0.0.1:8515")
     if sys_metrics["fire_cam_count"] > 0:
         sb_stt_col, sb_stt_txt = "#EF4444", "Có cảnh báo khẩn cấp"
     elif error_cams_count > 0:

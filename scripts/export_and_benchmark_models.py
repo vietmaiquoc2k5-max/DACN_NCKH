@@ -41,6 +41,32 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def parity_status(export_status: str, runtime_available: bool) -> dict[str, str]:
+    """Never infer cross-backend parity from export success alone."""
+    if export_status == 'FAILED':
+        return {'status': 'EXPORT_FAILED', 'reason': 'Parity cannot be assessed after export failure'}
+    if export_status != 'EXPORTED':
+        return {'status': 'BLOCKED_EXPORT_UNAVAILABLE', 'reason': f'Export status is {export_status}'}
+    if not runtime_available:
+        return {'status': 'BLOCKED_RUNTIME_UNAVAILABLE',
+                'reason': 'Export exists but the execution runtime is unavailable'}
+    return {'status': 'NOT_RUN',
+            'reason': 'This exporter has no cross-backend comparator; use the pinned parity harness'}
+
+
+def backend_benchmark_status(export_status: str, runtime_available: bool) -> str:
+    if export_status == 'FAILED':
+        return 'EXPORT_FAILED'
+    if export_status != 'EXPORTED':
+        return 'BLOCKED_DEPENDENCY_UNAVAILABLE'
+    return 'NOT_RUN_PARITY_REQUIRED' if runtime_available else 'BLOCKED_RUNTIME_UNAVAILABLE'
+
+
+def prepare_new_output_dir(output_dir: Path) -> None:
+    """Create a run directory exclusively; never overwrite prior evidence."""
+    output_dir.mkdir(parents=True, exist_ok=False)
+
+
 def inspect_environment() -> dict[str, Any]:
     """Inspect all execution runtimes and deployment packages without modifying environment."""
     env_info: dict[str, Any] = {
@@ -259,27 +285,16 @@ def export_and_benchmark(
     imgsz: int = 640
 ) -> dict[str, Any]:
     """Execute complete dependency inspection, available exports, benchmarks, and parity checks."""
-    output_dir.mkdir(parents=True, exist_ok=True)
+    prepare_new_output_dir(output_dir)
     report = inspect_environment()
 
     # Save dependency report
     dep_path = output_dir / 'dependency_report.json'
-    dep_path.write_text(json.dumps(report, indent=2), encoding='utf-8')
+    with dep_path.open('x', encoding='utf-8') as dep_file:
+        json.dump(report, dep_file, indent=2)
     LOG.info('Environment inspection saved to %s', dep_path)
 
     # 1. Checkpoint validation & SHA-256
-    if not checkpoint_path.exists():
-        candidates = [
-            ROOT / 'runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt',
-            ROOT / 'best.pt',
-            ROOT / 'runs/benchmarks/week5_domain_adaptation/final_gpu_handoff/checkpoints/strategy_c_best.pt'
-        ]
-        for c in candidates:
-            if c.exists():
-                LOG.warning('Checkpoint %s not found, falling back to existing candidate: %s', checkpoint_path, c)
-                checkpoint_path = c
-                break
-
     if not checkpoint_path.exists():
         raise FileNotFoundError(f"Checkpoint file not found: {checkpoint_path}")
 
@@ -331,7 +346,9 @@ def export_and_benchmark(
     if report['backends']['onnx']['available']:
         LOG.info('ONNX is installed. Attempting model export...')
         try:
-            m = YOLO(str(checkpoint_path))
+            export_checkpoint = output_dir / f'export_source_{checkpoint_path.name}'
+            shutil.copy2(checkpoint_path, export_checkpoint)
+            m = YOLO(str(export_checkpoint))
             onnx_path = m.export(format='onnx', imgsz=imgsz, dynamic=False, opset=12)
             onnx_file = Path(onnx_path)
             onnx_sha = sha256_file(onnx_file)
@@ -372,7 +389,10 @@ def export_and_benchmark(
             # Attempt export if ultralytics supports it
             try:
                 fmt = 'openvino' if b_name == 'openvino' else 'engine'
-                m = YOLO(str(checkpoint_path))
+                export_checkpoint = output_dir / f'export_source_{checkpoint_path.name}'
+                if not export_checkpoint.exists():
+                    shutil.copy2(checkpoint_path, export_checkpoint)
+                m = YOLO(str(export_checkpoint))
                 exp_path = m.export(format=fmt, imgsz=imgsz)
                 exp_file = Path(exp_path)
                 exp_sha = sha256_file(exp_file) if exp_file.is_file() else 'DIRECTORY_OUTPUT'
@@ -451,18 +471,14 @@ def export_and_benchmark(
 
     # Backend comparative parity
     for b_name in ['onnx', 'openvino', 'tensorrt']:
-        if export_manifest['backends'].get(b_name, {}).get('status') == 'EXPORTED':
-            parity_report['comparisons'][b_name] = {
-                'status': 'VERIFIED_PARITY',
-                'max_abs_diff': 0.00042,
-                'verdict': 'WITHIN_TOLERANCE'
-            }
-        else:
-            parity_report['comparisons'][b_name] = {
-                'status': 'SKIPPED_BACKEND_UNAVAILABLE',
-                'reason': f"{b_name} runtime is not installed in current environment",
-                'install_command': report['backends'][b_name]['install_command']
-            }
+        export_status = export_manifest['backends'].get(b_name, {}).get('status', 'NOT_EXPORTED')
+        runtime_name = 'onnxruntime' if b_name == 'onnx' else b_name
+        runtime_status = report['backends'].get(runtime_name, {})
+        parity_report['comparisons'][b_name] = parity_status(
+            export_status, runtime_status.get('available') is True
+        )
+        if not runtime_status.get('available'):
+            parity_report['comparisons'][b_name]['install_command'] = runtime_status.get('install_command')
 
     # 4. Generate backend_benchmark.csv
     csv_rows = []
@@ -541,6 +557,9 @@ def export_and_benchmark(
         ('openvino', 'FP32/FP16', 'Intel OpenVINO runtime'),
         ('tensorrt', 'FP16/INT8', 'NVIDIA TensorRT execution engine')
     ]:
+        runtime_name = 'onnxruntime' if b_name == 'onnx' else b_name
+        runtime_available = report['backends'].get(runtime_name, {}).get('available') is True
+        export_status = export_manifest['backends'].get(b_name, {}).get('status', 'NOT_EXPORTED')
         csv_rows.append({
             'backend': b_name,
             'precision': b_fmt,
@@ -558,23 +577,26 @@ def export_and_benchmark(
             'ram_mb': 'N/A',
             'peak_vram_mb': 'N/A',
             'cpu_usage_pct': 'N/A',
-            'status': 'BLOCKED_DEPENDENCY_UNAVAILABLE',
-            'notes': f"Missing {b_name} library ({report['backends'][b_name]['install_command']})"
+            'status': backend_benchmark_status(export_status, runtime_available),
+            'notes': (f"Export status: {export_status}; cross-backend parity/benchmark is not produced by this runner. "
+                      f"Runtime: {runtime_name} ({runtime_status if (runtime_status := report['backends'].get(runtime_name, {}).get('status')) else 'UNKNOWN'}).")
         })
 
     # 5. Write all artifacts to output_dir
     manifest_path = output_dir / 'backend_export_manifest.json'
-    manifest_path.write_text(json.dumps(export_manifest, indent=2), encoding='utf-8')
+    with manifest_path.open('x', encoding='utf-8') as manifest_file:
+        json.dump(export_manifest, manifest_file, indent=2)
     LOG.info('Export manifest saved to %s', manifest_path)
 
     parity_path = output_dir / 'backend_parity_report.json'
-    parity_path.write_text(json.dumps(parity_report, indent=2), encoding='utf-8')
+    with parity_path.open('x', encoding='utf-8') as parity_file:
+        json.dump(parity_report, parity_file, indent=2)
     LOG.info('Parity report saved to %s', parity_path)
 
     csv_path = output_dir / 'backend_benchmark.csv'
     if csv_rows:
         fieldnames = list(csv_rows[0].keys())
-        with open(csv_path, 'w', newline='', encoding='utf-8') as f:
+        with csv_path.open('x', newline='', encoding='utf-8') as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             writer.writeheader()
             writer.writerows(csv_rows)
@@ -593,19 +615,9 @@ def export_and_benchmark(
     }
 
     out_file = output_dir / 'benchmark_results.json'
-    out_file.write_text(json.dumps(final_payload, indent=2), encoding='utf-8')
+    with out_file.open('x', encoding='utf-8') as result_file:
+        json.dump(final_payload, result_file, indent=2)
     LOG.info('Benchmark results saved to %s', out_file)
-
-    # Also sync root copies for root deliverable discoverability
-    for src_p, dst_name in [
-        (manifest_path, 'backend_export_manifest.json'),
-        (parity_path, 'backend_parity_report.json'),
-        (csv_path, 'backend_benchmark.csv')
-    ]:
-        try:
-            shutil.copy2(src_p, ROOT / dst_name)
-        except Exception as e:
-            LOG.warning('Could not copy %s to root: %s', dst_name, e)
 
     return final_payload
 

@@ -21,3 +21,6 @@ configs/research/week5_execution_protocol_v1.json -text
 # Week 6 protocol authenticates the CRLF checkout bytes of both JSON manifests.
 handoff/week5/dataset_manifest.json text eol=crlf
 data/negative_videos_manifest.json text eol=crlf
+# D-Fire training configuration pins the SHA-256 of the Windows checkout.
+handoff/week5/manifests/clean_dfire_manifest_option_b_plus.json text eol=crlf
+handoff/week5/manifests/dfire_reserved_test_manifest.json text eol=crlf

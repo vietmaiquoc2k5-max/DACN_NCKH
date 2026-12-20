@@ -45,6 +45,8 @@ def export_single_reviewer(repository: ReviewRepository, token: str) -> Path:
         PermissionError: When the actor lacks the annotation role.
         ValueError: When no submissions or a source/provenance check fails.
     """
+    from ground_truth_studio.negative_exposure import review_context
+
     actor = repository.actor(token, {"annotator_01", "annotator_02"})
     frozen_hash, _ = frozen(repository.settings)
     reviews = [row for row in repository.own_review_history(token) if row["status"] == "SUBMITTED"]
@@ -107,6 +109,7 @@ def export_single_reviewer(repository: ReviewRepository, token: str) -> Path:
                                    "annotation_status": STATUS})
         if video["kind"] == "negative":
             negative.append({**base, "semantic_decision": payload.get("decision"),
+                             **review_context(review), "duration_seconds": source.get("duration"),
                              "events": payload.get("events", []),
                              "uncertain_intervals": payload.get("uncertain_intervals", []),
                              "verified_negative_exposure_sec": None,

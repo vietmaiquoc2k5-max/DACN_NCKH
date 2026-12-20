@@ -4,7 +4,7 @@ import ctypes
 
 import numpy as np
 
-from scripts.profile_firewatch_v2 import _process_memory_stats
+from scripts.profile_firewatch_v2 import _process_memory_stats, _windows_process_memory_reader
 from src.bytetrack_adapter import ByteTrackAdapter
 from src.config import ByteTrackSettings
 from src.temporal_features import TemporalFeatureExtractor
@@ -14,10 +14,14 @@ from src.temporal_verifier import DetectionBox
 def test_process_memory_samples_do_not_retain_ctypes_pointer_types():
     rss, _, reason = _process_memory_stats()
     assert rss is not None, reason
-    before = len(ctypes._pointer_type_cache)
+    cache = getattr(ctypes, "_pointer_type_cache", None)
+    before = len(cache) if hasattr(cache, "__len__") else None
+    misses = _windows_process_memory_reader.cache_info().misses
     for _ in range(80):
         assert _process_memory_stats()[0] is not None
-    assert len(ctypes._pointer_type_cache) == before
+    assert _windows_process_memory_reader.cache_info().misses == misses
+    if before is not None:
+        assert len(cache) == before
 
 
 def test_expired_track_ids_and_feature_histories_are_released():

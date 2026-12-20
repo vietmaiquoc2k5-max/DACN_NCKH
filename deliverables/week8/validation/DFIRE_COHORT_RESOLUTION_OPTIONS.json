@@ -1,0 +1,155 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-10T10:26:35.438167+00:00",
+  "status": "PROPOSED_AWAITING_USER_DECISION",
+  "inventory_verification": {
+    "path": "D:\\workspace\\FIREWATCH_TRAINING_ARTIFACTS\\near_duplicate_inventory\\dfire_near_duplicate_inventory.csv",
+    "sha256": "980698d64d624ee45b6e99a84f282607057aeb1141378c6b29b169461ee33f78",
+    "sha256_verified": true,
+    "total_rows": 23587,
+    "unique_pair_ids": 23587,
+    "total_components": 790,
+    "test_touching_components": 615,
+    "train_val_only_components": 175
+  },
+  "reserved_test_immutable": {
+    "count": 4306,
+    "manifest_sha256": "9bf5583612902a340f2bd587a41d1994473d4f7f60687149b943146f992bda65"
+  },
+  "baseline_cohort": {
+    "train": {
+      "images": 12409,
+      "smoke_bboxes": 7033,
+      "fire_bboxes": 8899,
+      "negative_images": 5514,
+      "prefixes": {
+        "AoF": 4079,
+        "PublicDataset": 812,
+        "WEB": 7518
+      }
+    },
+    "val": {
+      "images": 2547,
+      "smoke_bboxes": 1511,
+      "fire_bboxes": 1951,
+      "negative_images": 1071,
+      "prefixes": {
+        "AoF": 714,
+        "PublicDataset": 192,
+        "WEB": 1641
+      }
+    }
+  },
+  "option_a_cluster_human_review": {
+    "description": "Prioritized human review of 790 connected components (Test-touching components first, then Train-Val components) using multi-feature/source metadata before removing any images.",
+    "before": {
+      "train": {
+        "images": 12409,
+        "smoke_bboxes": 7033,
+        "fire_bboxes": 8899,
+        "negative_images": 5514,
+        "prefixes": {
+          "AoF": 4079,
+          "PublicDataset": 812,
+          "WEB": 7518
+        }
+      },
+      "val": {
+        "images": 2547,
+        "smoke_bboxes": 1511,
+        "fire_bboxes": 1951,
+        "negative_images": 1071,
+        "prefixes": {
+          "AoF": 714,
+          "PublicDataset": 192,
+          "WEB": 1641
+        }
+      }
+    },
+    "after_before_review": {
+      "train": {
+        "images": 12409,
+        "smoke_bboxes": 7033,
+        "fire_bboxes": 8899,
+        "negative_images": 5514,
+        "prefixes": {
+          "AoF": 4079,
+          "PublicDataset": 812,
+          "WEB": 7518
+        }
+      },
+      "val": {
+        "images": 2547,
+        "smoke_bboxes": 1511,
+        "fire_bboxes": 1951,
+        "negative_images": 1071,
+        "prefixes": {
+          "AoF": 714,
+          "PublicDataset": 192,
+          "WEB": 1641
+        }
+      }
+    },
+    "reserved_test_count": 4306,
+    "candidate_edges_remaining": 23587,
+    "estimated_human_review_workload": "790 connected components (615 Test-touching priority + 175 Train-Val)",
+    "scientific_limitations": "Requires manual adjudication of 790 clusters before training cohort can be locked; retains all 14,956 images until review completes."
+  },
+  "option_b_conservative_quarantine": {
+    "description": "Quarantine all Train/Val images in Test-touching connected components, plus Val images in remaining Train-Val components, keeping Reserved Test 100% untouched.",
+    "before": {
+      "train": {
+        "images": 12409,
+        "smoke_bboxes": 7033,
+        "fire_bboxes": 8899,
+        "negative_images": 5514,
+        "prefixes": {
+          "AoF": 4079,
+          "PublicDataset": 812,
+          "WEB": 7518
+        }
+      },
+      "val": {
+        "images": 2547,
+        "smoke_bboxes": 1511,
+        "fire_bboxes": 1951,
+        "negative_images": 1071,
+        "prefixes": {
+          "AoF": 714,
+          "PublicDataset": 192,
+          "WEB": 1641
+        }
+      }
+    },
+    "after": {
+      "train": {
+        "images": 9346,
+        "smoke_bboxes": 5801,
+        "fire_bboxes": 7973,
+        "negative_images": 3812,
+        "prefixes": {
+          "AoF": 1578,
+          "PublicDataset": 668,
+          "WEB": 7100
+        }
+      },
+      "val": {
+        "images": 1795,
+        "smoke_bboxes": 1221,
+        "fire_bboxes": 1725,
+        "negative_images": 627,
+        "prefixes": {
+          "AoF": 177,
+          "PublicDataset": 150,
+          "WEB": 1468
+        }
+      }
+    },
+    "quarantined_train_count": 3063,
+    "quarantined_val_count": 752,
+    "reserved_test_count": 4306,
+    "candidate_edges_remaining": 0,
+    "estimated_human_review_workload": "0 mandatory pair checks for quarantined cohort (optional spot-check of quarantined clusters)",
+    "scientific_limitations": "Reduces Train by 3063 images and Val by 752 images; some quarantined pairs may be distinct frames from the same burst/scene rather than exact duplicates."
+  }
+}

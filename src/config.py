@@ -7,7 +7,11 @@ from dataclasses import dataclass, field
 from typing import List, Dict, Tuple, Any, Optional
 from urllib.parse import urlsplit
 
-from dotenv import load_dotenv
+try:
+    from dotenv import load_dotenv
+except ImportError:  # pragma: no cover - optional runtime dependency
+    def load_dotenv(*_args: Any, **_kwargs: Any) -> bool:
+        return False
 
 PROJECT_ROOT = Path(os.path.abspath(__file__)).parent.parent
 load_dotenv(PROJECT_ROOT / ".env", override=False)

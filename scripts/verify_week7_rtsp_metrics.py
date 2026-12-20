@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import logging
 import os
@@ -72,7 +73,15 @@ def wait_readable(url: str, timeout: float) -> bool:
     return False
 
 
-def run(duration: float, output_root: Path) -> tuple[int, Path]:
+def run(
+    duration: float,
+    output_root: Path,
+    *,
+    server: Path = ROOT / ".tools/mediamtx/mediamtx.exe",
+    config: Path = ROOT / ".tools/mediamtx/mediamtx.yml",
+    video: Path = ROOT / "videovietnam/VN_POS_01.mp4",
+    checkpoint: Path = ROOT / "best.pt",
+) -> tuple[int, Path]:
     run_id = datetime.now().strftime("%Y%m%d_%H%M%S_") + uuid.uuid4().hex[:8]
     artifact_dir = output_root / f"rtsp_metrics_{run_id}"
     artifact_dir.mkdir(parents=True, exist_ok=False)
@@ -86,13 +95,16 @@ def run(duration: float, output_root: Path) -> tuple[int, Path]:
     camera_rows: list[dict[str, Any]] = []
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=5).stdout.strip()
     ffmpeg = shutil.which("ffmpeg")
-    server = ROOT / ".tools" / "mediamtx" / "mediamtx.exe"
-    config = ROOT / ".tools" / "mediamtx" / "mediamtx.yml"
-    video = ROOT / "videovietnam" / "VN_POS_01.mp4"
     try:
-        for path, label in ((server, "MediaMTX executable"), (config, "MediaMTX configuration"), (video, "test video")):
+        inputs = {}
+        for path, label in ((server, "MediaMTX executable"), (config, "MediaMTX configuration"), (video, "test video"), (checkpoint, "checkpoint")):
             if not path.is_file():
                 raise FileNotFoundError(f"Missing {label}: {path}")
+            digest = hashlib.sha256()
+            with path.open("rb") as source:
+                for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            inputs[label] = {"path": str(path), "sha256": digest.hexdigest()}
         if not ffmpeg:
             raise FileNotFoundError("ffmpeg is not available on PATH")
         for proc in ("ffprobe",):
@@ -116,7 +128,7 @@ def run(duration: float, output_root: Path) -> tuple[int, Path]:
 
         os.environ["FIREWATCH_RTSP_HOSTS"] = "127.0.0.1"
         db_path = Path(temp.name) / "metrics.db"
-        manager = MultiCameraManager(db_path=str(db_path), model_path=str(ROOT / "best.pt"), auto_assign_videos=False)
+        manager = MultiCameraManager(db_path=str(db_path), model_path=str(checkpoint), auto_assign_videos=False)
         model_info = manager.detector.get_model_info()
         if not model_info.get("loaded"):
             raise RuntimeError(f"Detector checkpoint failed to load: {model_info.get('error')}")
@@ -163,7 +175,9 @@ def run(duration: float, output_root: Path) -> tuple[int, Path]:
             "run_id": run_id, "commit": commit, "status": status, "failure_reasons": reasons,
             "started_at": started, "measurement_start": wall_start, "measurement_end": wall_end,
             "measurement_duration_seconds": elapsed,
-            "environment": {"platform": platform.platform(), "python": sys.version, "numpy": np.__version__, "torch": torch.__version__, "cuda_available": torch.cuda.is_available(), "opencv": cv2.__version__, "mediaMTX": "v1.21.3", "ffmpeg": subprocess.run([ffmpeg, "-version"], capture_output=True, text=True, timeout=5).stdout.splitlines()[0]},
+            "environment": {"platform": platform.platform(), "python": sys.version, "numpy": np.__version__, "torch": torch.__version__, "cuda_available": torch.cuda.is_available(), "opencv": cv2.__version__, "mediaMTX": subprocess.check_output([str(server), "--version"], text=True, timeout=5).strip(), "ffmpeg": subprocess.run([ffmpeg, "-version"], capture_output=True, text=True, timeout=5).stdout.splitlines()[0]},
+            "source_scope": "FILE_REPUBLISHED_OVER_LOOPBACK_RTSP",
+            "inputs": inputs,
             "model": model_info, "measurement_method": "counter deltas / time.monotonic; camera workers actual captured and inferred frame counters",
             "cameras": camera_rows,
         }, indent=2), encoding="utf-8")
@@ -185,11 +199,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--duration-seconds", type=float, default=15.0)
     parser.add_argument("--output-root", type=Path, default=ROOT / "runs" / "benchmarks" / "week7")
+    parser.add_argument("--server", type=Path, default=ROOT / ".tools/mediamtx/mediamtx.exe")
+    parser.add_argument("--config", type=Path, default=ROOT / ".tools/mediamtx/mediamtx.yml")
+    parser.add_argument("--video", type=Path, default=ROOT / "videovietnam/VN_POS_01.mp4")
+    parser.add_argument("--checkpoint", type=Path, default=ROOT / "best.pt")
     args = parser.parse_args()
     if args.duration_seconds <= 0 or args.duration_seconds > 3600:
         parser.error("duration must be greater than zero and at most one hour")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    code, path = run(args.duration_seconds, args.output_root)
+    code, path = run(args.duration_seconds, args.output_root, server=args.server.resolve(),
+                     config=args.config.resolve(), video=args.video.resolve(), checkpoint=args.checkpoint.resolve())
     print(f"status={'PASS_METRICS' if code == 0 else 'FAIL_METRICS'} artifact={path / 'camera_metrics.json'} exit_code={code}")
     return code
 
