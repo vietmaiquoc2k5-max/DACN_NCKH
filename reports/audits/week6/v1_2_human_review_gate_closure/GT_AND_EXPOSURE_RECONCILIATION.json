@@ -1,0 +1,20 @@
+{
+  "checked_utc": "2026-12-20T07:14:24.486003+00:00",
+  "positive_validation_pairs_submitted": 4,
+  "positive_validation_pairs_required": 4,
+  "positive_canonical_receipts_verified": 4,
+  "positive_adjudications_completed": 4,
+  "negative_adjudications_completed": 0,
+  "gate_accepted_negative_exposure_sec": 0.0,
+  "required_negative_exposure_sec": 18000.0,
+  "remaining_negative_exposure_sec": 18000.0,
+  "far_status": "UNDEFINED",
+  "distinct_person_ids": [
+    "123456789012",
+    "INDEPENDENT_ADJUDICATOR_2026",
+    "MAI_PERSON_01",
+    "OWNER_ADMIN_2026"
+  ],
+  "accounts_count": 4,
+  "person_id_independence_valid": true
+}

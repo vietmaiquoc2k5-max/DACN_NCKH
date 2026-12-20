@@ -1,0 +1,33 @@
+{
+  "generated_utc": "2026-12-20T07:14:24.486003+00:00",
+  "branch": "week6/technical-closure-20261208",
+  "head_sha": "311f8718937e3b768db7ee669feeb88775c7806c",
+  "db_integrity": "ok",
+  "db_audit_count": 261,
+  "accounts_non_sensitive": [
+    {
+      "id": "adjudicator_01",
+      "person_id": "INDEPENDENT_ADJUDICATOR_2026",
+      "role": "adjudicator",
+      "identity_ref": "INDEPENDENT_ADJUDICATOR_VERIFIED_2026"
+    },
+    {
+      "id": "admin_owner",
+      "person_id": "OWNER_ADMIN_2026",
+      "role": "admin",
+      "identity_ref": "PROJECT_OWNER_VERIFIED_2026"
+    },
+    {
+      "id": "reviewer01",
+      "person_id": "MAI_PERSON_01",
+      "role": "annotator_01",
+      "identity_ref": "HUMAN_ID_CHECK_2026"
+    },
+    {
+      "id": "reviewer02",
+      "person_id": "123456789012",
+      "role": "annotator_02",
+      "identity_ref": "123456789012"
+    }
+  ]
+}

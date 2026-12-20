@@ -1,0 +1,10 @@
+{
+  "status": "BLOCKED",
+  "phase_3_eligible": false,
+  "trust_verification_status": "TRUST_ROOT_PROVISIONED_EVIDENCE_INCOMPLETE",
+  "blockers": [
+    "SIGNED_EVIDENCE_BUNDLE_MISSING"
+  ],
+  "verified_positive_events": 0,
+  "admissible_negative_exposure_sec": 0.0
+}

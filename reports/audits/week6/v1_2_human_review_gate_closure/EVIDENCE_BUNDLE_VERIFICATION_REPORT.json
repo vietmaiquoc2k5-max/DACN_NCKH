@@ -1,0 +1,22 @@
+{
+  "checked_utc": "2026-12-20T07:14:24.486003+00:00",
+  "trust_root_provisioned": true,
+  "canonical_receipts_ready": 4,
+  "bundle_status": "INCOMPLETE_PENDING_ADJUDICATION_EXPOSURE_AND_SIGNED_PERMITS",
+  "missing_for_signed_bundle": [
+    "Adjudication decisions by adjudicator_01 for POS_07, POS_08 (including amendment #235), POS_17, POS_18 and disputed negatives (VN_NEG_42/43/50/52/53)",
+    "Ed25519 signed reviewer_a / reviewer_b / adjudicator receipts (requires reviewer & adjudicator keys in production_trust_root.json)",
+    "Signed >=18,000s held-out negative exposure eligibility receipt",
+    "Signed Phase 3 permit (permit_issuer / project_owner)"
+  ],
+  "gate_result": {
+    "status": "BLOCKED",
+    "phase_3_eligible": false,
+    "trust_verification_status": "TRUST_ROOT_PROVISIONED_EVIDENCE_INCOMPLETE",
+    "blockers": [
+      "SIGNED_EVIDENCE_BUNDLE_MISSING"
+    ],
+    "verified_positive_events": 0,
+    "admissible_negative_exposure_sec": 0.0
+  }
+}

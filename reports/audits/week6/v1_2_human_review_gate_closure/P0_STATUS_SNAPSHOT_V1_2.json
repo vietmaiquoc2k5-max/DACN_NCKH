@@ -1,0 +1,73 @@
+{
+  "audited_utc": "2026-12-20T06:23:16.588355+00:00",
+  "branch": "week6/technical-closure-20261208",
+  "head_sha": "311f8718937e3b768db7ee669feeb88775c7806c",
+  "git_status_clean": true,
+  "db_integrity": "ok",
+  "db_audit_count": 239,
+  "accounts": [
+    {
+      "id": "admin_owner",
+      "person_id": "OWNER_ADMIN_2026",
+      "role": "admin",
+      "identity_ref": "PROJECT_OWNER_VERIFIED_2026"
+    },
+    {
+      "id": "reviewer01",
+      "person_id": "MAI_PERSON_01",
+      "role": "annotator_01",
+      "identity_ref": "HUMAN_ID_CHECK_2026"
+    },
+    {
+      "id": "reviewer02",
+      "person_id": "123456789012",
+      "role": "annotator_02",
+      "identity_ref": "123456789012"
+    }
+  ],
+  "has_admin": true,
+  "has_adjudicator": false,
+  "canonical_4_of_4_signed_present": {
+    "POS_07": true,
+    "POS_08": true,
+    "POS_17": true,
+    "POS_18": true
+  },
+  "pos08_amendment_requests": [
+    {
+      "id": 235,
+      "actor": "reviewer02",
+      "action": "POS08_AMENDMENT_REQUESTED",
+      "ref": "eacd0ff8-b487-4406-872f-7f163000910e",
+      "created_at": "2026-12-20T05:01:19.216440+00:00"
+    }
+  ],
+  "reviewer01_positive_status_blind_safe": {
+    "POS_07": {
+      "has_session": true,
+      "latest_status": "DRAFT",
+      "latest_revision": 3,
+      "submitted_at": null
+    },
+    "POS_08": {
+      "has_session": true,
+      "latest_status": "DRAFT",
+      "latest_revision": 3,
+      "submitted_at": null
+    },
+    "POS_17": {
+      "has_session": true,
+      "latest_status": "DRAFT",
+      "latest_revision": 4,
+      "submitted_at": null
+    },
+    "POS_18": {
+      "has_session": true,
+      "latest_status": "DRAFT",
+      "latest_revision": 7,
+      "submitted_at": null
+    }
+  },
+  "adjudications_count": 0,
+  "negative_sessions_count": 35
+}
