@@ -1,0 +1,31 @@
+{
+  "generated_utc": "2026-12-19T18:52:01.547425+00:00",
+  "strict_manifest_path": "reports\\audits\\week6\\v11_1_scientific_closure_20261219\\DFIRE_CLEAN_V1_MANIFEST_PREVIEW.csv",
+  "strict_manifest_sha256": "c246458a7bf274b1c55ba06f578ef2125009e66d688b604e3f384045286ab3c2",
+  "strict_total_images": 12983,
+  "strict_split_counts": {
+    "test": 2153,
+    "train": 9037,
+    "val": 1793
+  },
+  "historical_unresolved_total_rows": 9060,
+  "historical_unresolved_columns": [
+    "pixel_sha256",
+    "group_id",
+    "status"
+  ],
+  "historical_unresolved_status_counts": {
+    "HUMAN_REVIEW_REQUIRED": 9060
+  },
+  "historical_unresolved_in_strict_count": 1743,
+  "historical_unresolved_excluded_from_strict_count": 7317,
+  "historical_unresolved_in_strict_by_split": {
+    "test": 991,
+    "train": 598,
+    "val": 154
+  },
+  "near_duplicate_queue_rows": 653,
+  "near_duplicate_unique_groups": 653,
+  "approval_scope_status": "PENDING_OWNER_GROUP_APPROVAL_AND_TRAINING_PERMIT",
+  "training_authorized": false
+}

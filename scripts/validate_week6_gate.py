@@ -1817,9 +1817,29 @@ def main() -> int:
     parser.add_argument("--split-manifest", type=Path, default=ROOT / "datasets/vn_dataset/split_manifest.csv")
     parser.add_argument("--far-recon", type=Path, default=ROOT / "runs/audits/week6/far_exposure_reconciliation.json")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "runs/audits/week6")
+    parser.add_argument("--trust-root", type=Path, default=None, help="Provisioned Ed25519 trust root JSON")
+    parser.add_argument("--signed-bundle", type=Path, default=None, help="Signed scientific evidence bundle JSON")
     args = parser.parse_args()
 
     try:
+        if args.trust_root is not None or args.signed_bundle is not None:
+            import sys
+            if str(ROOT) not in sys.path:
+                sys.path.insert(0, str(ROOT))
+            from src.trust_verifier import evaluate_scientific_gate_bundle
+
+            trust_res = evaluate_scientific_gate_bundle(
+                args.trust_root,
+                args.signed_bundle,
+                production_mode=True,
+            )
+            args.output_dir.mkdir(parents=True, exist_ok=True)
+            (args.output_dir / "trust_verifier_gate_result.json").write_text(
+                json.dumps(trust_res, indent=2) + "\n", encoding="utf-8"
+            )
+            print(f"Trust Verifier Gate status: {trust_res['status']} (phase_3_eligible={trust_res['phase_3_eligible']})")
+            return 0
+
         auditor = ValidationGateAuditor(
             gt_worksheet_path=args.gt_worksheet,
             events_jsonl_path=args.events_jsonl,

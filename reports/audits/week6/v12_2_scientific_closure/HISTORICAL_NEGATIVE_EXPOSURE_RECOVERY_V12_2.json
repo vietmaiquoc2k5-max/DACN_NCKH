@@ -1,0 +1,111 @@
+{
+  "generated_utc": "2026-12-19T18:52:42.473888+00:00",
+  "historical_ledger_v5_summary": {
+    "candidate_sources": 60,
+    "historically_normal_eof_and_live_hash_sources": 60,
+    "candidate_duration_sec": 19044.435984,
+    "technically_verified_duration_sec": 19044.435984,
+    "technical_qualification": "Historical A3 NORMAL_EOF receipt and V5 live source SHA-256. No fresh EOF claim.",
+    "human_reviewed_duration_sec": 8921.120001,
+    "human_accounting": "Bound full-view attestation and matching audit digest, keyed by unique source SHA; includes provisional drafts and non-negative decisions.",
+    "provisional_single_reviewer_negative_submitted_sec": 5071.393334,
+    "provisional_submitted_negative_scope": "Source-bound negative decisions before cohort and second-review acceptance.",
+    "consensus_approved_duration_sec": 0,
+    "admissible_negative_exposure_sec": 0,
+    "target_sec": 18000,
+    "remaining_sec": 18000,
+    "far_per_hour": null,
+    "amendment_review_only_sources": 48,
+    "current_cohort_ids": [
+      "VN_NEG_03",
+      "VN_NEG_42",
+      "VN_NEG_43",
+      "VN_NEG_44",
+      "VN_NEG_45",
+      "VN_NEG_46",
+      "VN_NEG_47",
+      "VN_NEG_48",
+      "VN_NEG_49",
+      "VN_NEG_50",
+      "VN_NEG_51",
+      "VN_NEG_52",
+      "VN_NEG_53"
+    ],
+    "amendment_proposal": "V4 NEGATIVE_AMENDMENT_CANDIDATES.csv remains a proposal; V5 rehashed the filtered source set.",
+    "changed_negative_ids_since_v4": [
+      "VN_NEG_01",
+      "VN_NEG_44",
+      "VN_NEG_45",
+      "VN_NEG_47",
+      "VN_NEG_49"
+    ],
+    "duplicate_policy": "One entry per source SHA-256; source intervals only count after approval and overlap validation.",
+    "interval_exposure": "No approved signed interval receipts.",
+    "blind_reviewer_queue_count": 11
+  },
+  "historical_summary_v6": {
+    "unique_candidate_sources": 60,
+    "candidate_seconds": 19044.435984,
+    "technically_verified_seconds": 19044.435984,
+    "attested_review_seconds": 8921.120001,
+    "independent_review_seconds": 0,
+    "consensus_seconds": 0,
+    "admissible_seconds": 0,
+    "deficit_seconds": 18000,
+    "far_per_hour": null,
+    "source_hash_matches": 60,
+    "day_night_metadata_source_counts": {
+      "DAY": 6,
+      "NIGHT": 0,
+      "MIXED": 7,
+      "UNKNOWN": 0,
+      "": 47
+    },
+    "candidate_scope": "A3 receipt reused, with V4 protected Test video and negative-exposure dedup by physical source hash. Fresh source hashes, no new EOF claims."
+  },
+  "local_negative_videos_dir_count": 177,
+  "local_test_neg_dir_count": 16,
+  "audited_eof_v11_2_keys": [
+    "head",
+    "rows",
+    "admissible_seconds_added"
+  ],
+  "problem_videos_local_copies": {
+    "VN_NEG_44": [
+      {
+        "rel_path": "datasets/negative_videos/VN_NEG_44.mp4",
+        "size_bytes": 115469312
+      }
+    ],
+    "VN_NEG_45": [
+      {
+        "rel_path": "datasets/negative_videos/VN_NEG_45.mp4",
+        "size_bytes": 45808826
+      }
+    ],
+    "VN_NEG_47": [
+      {
+        "rel_path": "datasets/negative_videos/VN_NEG_47.mp4",
+        "size_bytes": 438220610
+      }
+    ],
+    "VN_NEG_48": [
+      {
+        "rel_path": "datasets/negative_videos/VN_NEG_48.mp4",
+        "size_bytes": 48545679
+      }
+    ],
+    "VN_NEG_49": [
+      {
+        "rel_path": "datasets/negative_videos/VN_NEG_49.mp4",
+        "size_bytes": 18447363
+      }
+    ]
+  },
+  "gate_accepted_negative_exposure_seconds": 0.0,
+  "target_seconds": 18000.0,
+  "remaining_seconds": 18000.0,
+  "far_status": "UNDEFINED (accepted_negative_exposure_seconds == 0)",
+  "existing_validation_normal_eof_recoverable_seconds": 1197.36,
+  "net_new_acquisition_needed_even_if_existing_val_recovered_seconds": 16802.64
+}

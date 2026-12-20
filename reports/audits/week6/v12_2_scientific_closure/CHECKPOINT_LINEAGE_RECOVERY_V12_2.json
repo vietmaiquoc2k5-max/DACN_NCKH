@@ -1,0 +1,83 @@
+{
+  "generated_utc": "2026-12-19T18:52:44.763660+00:00",
+  "m0_checkpoint": {
+    "path": "runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt",
+    "sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+    "matches_expected": true,
+    "trained_on_dfire_clean_v1": false,
+    "note": "Historical YOLOv8n seed42 baseline trained on pre-clean D-Fire; NOT bound to DFIRE_CLEAN_V1 manifest c246458a."
+  },
+  "strategy_c_checkpoint": {
+    "rel_path": "runs/benchmarks/week5_domain_adaptation/gpu_training/run_replay_20_percent_seed42/fit/weights/best.pt",
+    "sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+    "has_args_yaml": true,
+    "has_results_csv": true
+  },
+  "replay_manifest": {
+    "path": "data/vn_replay_20_manifest.json",
+    "sha256": "8250616ad7b32a90dec46a8bca063ccec392dced25ad200ec6e5968bf9d8018c",
+    "pilot_note": "463/2312 (20.026%) is technical pilot evidence only; not bound to approved DFIRE_CLEAN_V1 split."
+  },
+  "discovered_checkpoints_count": 9,
+  "discovered_checkpoints": [
+    {
+      "rel_path": "runs/benchmarks/week5_domain_adaptation/gpu_training/run_freeze_backbone_seed42/fit/weights/best.pt",
+      "sha256": "0fa658c2f041175b36bf33f2fcf59c055b1c19a12e057baf3d079ce4c70546cc",
+      "has_args_yaml": true,
+      "has_results_csv": true
+    },
+    {
+      "rel_path": "runs/benchmarks/week5_domain_adaptation/gpu_training/run_full_finetune_seed42/fit/weights/best.pt",
+      "sha256": "11f460c7bc1408c3da9bd99fb9299da3d7b78c80ac3a36161b39a9652339050b",
+      "has_args_yaml": true,
+      "has_results_csv": true
+    },
+    {
+      "rel_path": "runs/benchmarks/week5_domain_adaptation/gpu_training/run_replay_20_percent_seed42/fit/weights/best.pt",
+      "sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+      "has_args_yaml": true,
+      "has_results_csv": true
+    },
+    {
+      "rel_path": "runs/da/S1_seed0/weights/best.pt",
+      "sha256": "2b20f3b2d800432fcda751e00f7fd90941c0f86a63ae00f2fc508280c40d172a",
+      "has_args_yaml": true,
+      "has_results_csv": true
+    },
+    {
+      "rel_path": "runs/detect/runs/benchmarks/yolo11n_seed123/weights/best.pt",
+      "sha256": "f3381f9b42a550f5238826d912913b633a2d7c5a78efbead1b42c69c5f468c49",
+      "has_args_yaml": true,
+      "has_results_csv": true
+    },
+    {
+      "rel_path": "runs/detect/runs/benchmarks/yolo11n_seed456/weights/best.pt",
+      "sha256": "0b96d6fc7aaad682644c72a09b57b8f83bbc7cca274d54559487241f24e2413a",
+      "has_args_yaml": true,
+      "has_results_csv": true
+    },
+    {
+      "rel_path": "runs/detect/runs/benchmarks/yolov8n_seed123/weights/best.pt",
+      "sha256": "620061ff1be61e550bb19430873b007efa2c863e4003cb3781b7b11003ca68cb",
+      "has_args_yaml": true,
+      "has_results_csv": true
+    },
+    {
+      "rel_path": "runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt",
+      "sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+      "has_args_yaml": true,
+      "has_results_csv": true
+    },
+    {
+      "rel_path": "runs/detect/runs/benchmarks/yolov8n_seed456/weights/best.pt",
+      "sha256": "4b01af752a09f96404c07a147824a34a965820f0ebe202d4513042059ba18208",
+      "has_args_yaml": true,
+      "has_results_csv": true
+    }
+  ],
+  "matrix_gaps": [
+    "Missing official DFIRE_CLEAN_V1-bound training runs (requires owner approval + Training Permit).",
+    "Missing complete 4-detector x 3-seed (YOLOv8n/s, YOLO11n/s, RT-DETR) + Baseline B2 MobileNetV3 lineage receipts."
+  ],
+  "retraining_authorized": false
+}
