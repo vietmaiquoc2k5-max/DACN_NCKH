@@ -146,20 +146,26 @@ def get_firewatch_station() -> MultiCameraManager:
     mgr._fw_version = "3.0"
     mgr._fw_api_instance_id = secrets.token_urlsafe(32)
     try:
-        from src.week7_api import start_embedded_api
+        from src.dashboard_api import dashboard_endpoint
+        from src.week7_api import app as _api_app, start_embedded_api
 
-        start_embedded_api(
-            mgr,
-            host=os.getenv("FIREWATCH_API_HOST", "127.0.0.1"),
-            port=int(os.getenv("FIREWATCH_API_PORT", "8000")),
-        )
-        from src.week7_api import app as _api_app
-
+        thread = getattr(_api_app.state, "embedded_thread", None)
+        active = _api_app.state.embedded_server if thread and thread.is_alive() else None
+        host, port, mgr._fw_api_url = dashboard_endpoint(active)
+        start_embedded_api(mgr, host=host, port=port)
+        if port != 8000:
+            mgr.add_log(f"FireWatch API port {port}")
         mgr._fw_api_thread = _api_app.state.embedded_thread
         mgr._fw_api_ready = True
     except Exception as exc:
         mgr._fw_api_ready = False
-        mgr.add_log(f"Shared camera API unavailable ({type(exc).__name__}); install requirements.txt.")
+        if isinstance(exc, OSError):
+            mgr._fw_api_error = "Không mở được cổng API. Kiểm tra FIREWATCH_API_PORT và các phiên đang chạy."
+        elif isinstance(exc, ValueError):
+            mgr._fw_api_error = "Kiểm tra FIREWATCH_API_PORT trong .env (1–65535)."
+        else:
+            mgr._fw_api_error = f"API chưa khởi động ({type(exc).__name__}). Chạy lại cai_dat_moi_truong.bat."
+        mgr.add_log(mgr._fw_api_error)
     return mgr
 
 
@@ -177,10 +183,13 @@ def _telegram_api_request(path: str, payload: Optional[Dict[str, Any]] = None,
     api_token = os.getenv("FIREWATCH_API_TOKEN", "")
     if not api_token:
         raise RuntimeError("FIREWATCH_API_TOKEN is not configured for dashboard administration")
-    base = os.getenv("FIREWATCH_API_INTERNAL_URL", "http://127.0.0.1:8000").rstrip("/")
+    station = get_firewatch_station()
+    if not station._fw_api_ready or not station._fw_api_thread.is_alive():
+        raise RuntimeError("API quản trị chưa sẵn sàng.")
+    base = station._fw_api_url
     response = requests.request(method.upper(), base + path, json=payload or {},
                                 headers={"Authorization": f"Bearer {api_token}",
-                                         "X-FireWatch-Instance-ID": get_firewatch_station()._fw_api_instance_id},
+                                         "X-FireWatch-Instance-ID": station._fw_api_instance_id},
                                 timeout=10)
     if not response.ok:
         detail = response.json().get("detail", {}) if response.headers.get("content-type", "").startswith("application/json") else {}
@@ -210,9 +219,10 @@ def _telegram_summary(manager: MultiCameraManager) -> Dict[str, Any]:
                 "SELECT status,acknowledged_at,used_service_credentials,error_category "
                 "FROM telegram_test_deliveries ORDER BY test_id DESC LIMIT 1"
             ).fetchone()
-    except Exception:
+    except Exception as exc:
         return {
             "state": "BACKEND UNAVAILABLE", "pending": 0, "failed": 0,
+            "diagnostic": f"Không đọc được dữ liệu Telegram ({type(exc).__name__}). Kiểm tra FIREWATCH_DB_PATH và quyền truy cập SQLite.",
             "last_ack": None, "configured": False, "missing": [],
             "api_ready": False, "service_credentials_tested": False,
             "worker_running": False, "last_test": None,
@@ -240,6 +250,7 @@ def _telegram_summary(manager: MultiCameraManager) -> Dict[str, Any]:
     else:
         state = "ENABLED"
     return {"state": state, "pending": int(pending or 0), "failed": int(failed or 0),
+            "diagnostic": None if api_ready else getattr(manager, "_fw_api_error", "API đã dừng. Khởi động lại FireWatch."),
             "last_ack": last_ack, "configured": configured, "missing": missing,
             "api_ready": api_ready, "service_credentials_tested": bool(dispatcher.service_credentials_tested),
             "worker_running": worker_running, "last_test": test}
@@ -555,10 +566,12 @@ render_html(
     section[data-testid="stSidebar"] div[role="radiogroup"] {
         gap: 4px !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label > div:first-child {
+    /* Base Web (1.50) and React Aria (1.67) wrap the radio indicator differently. */
+    section[data-testid="stSidebar"] div[role="radiogroup"] label > div:first-child,
+    section[data-testid="stSidebar"] label[data-testid="stRadioOption"] > span + div > div:first-child {
         display: none !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label {
+    section[data-testid="stSidebar"] div[role="radiogroup"] label {
         background: transparent !important;
         border-left: 3px solid transparent !important;
         border-radius: 6px !important;
@@ -567,19 +580,19 @@ render_html(
         width: 100% !important;
         transition: all 0.15s ease !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
         background: rgba(255, 255, 255, 0.04) !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) {
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
         background: linear-gradient(90deg, rgba(234, 88, 12, 0.72) 0%, rgba(234, 88, 12, 0.08) 100%) !important;
         border-left: 3px solid #F97316 !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label p {
+    section[data-testid="stSidebar"] div[role="radiogroup"] label p {
         font-size: 13.5px !important;
         font-weight: 600 !important;
         color: #CBD5E1 !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) p {
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p {
         color: #FFFFFF !important;
         font-weight: 800 !important;
     }
@@ -913,19 +926,19 @@ render_html(
     }
     section[data-testid="stSidebar"] > div:first-child { background: var(--bg-graphite) !important; }
     section[data-testid="stSidebar"] div[role="radiogroup"] { gap: 4px !important; }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label {
+    section[data-testid="stSidebar"] div[role="radiogroup"] label {
         background: transparent !important;
         border: 1px solid transparent !important;
         border-radius: 8px !important;
         padding: 8px 10px !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label:hover { background: #18263B !important; }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) {
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:hover { background: #18263B !important; }
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
         background: #1D3149 !important;
         border-color: #2B4966 !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label p { color: #CBD5E1 !important; }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) p {
+    section[data-testid="stSidebar"] div[role="radiogroup"] label p { color: #CBD5E1 !important; }
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p {
         color: #F1F5F9 !important;
         font-weight: 750 !important;
     }
@@ -1088,11 +1101,11 @@ render_html(
     .fw3-sidebar-status {
         position:fixed !important; left:14px !important; bottom:56px !important; width:208px !important; z-index:1004 !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) {
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
         background:#102D43 !important; border-left:3px solid #38BDF8 !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label p { color:#CBD5E1 !important; }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) p { color:#F1F5F9 !important; }
+    section[data-testid="stSidebar"] div[role="radiogroup"] label p { color:#CBD5E1 !important; }
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p { color:#F1F5F9 !important; }
     div.stButton > button[kind="primary"] {
         background:#087C59 !important; border:1px solid #22C55E !important; box-shadow:none !important;
     }
@@ -1210,19 +1223,19 @@ render_html(
     section[data-testid="stSidebar"] > div:first-child {
         padding: 14px 12px 12px !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label {
+    section[data-testid="stSidebar"] div[role="radiogroup"] label {
         border-radius: 8px !important;
         min-height: 40px;
         padding: 7px 10px !important;
         margin: 3px 0 !important;
         border-left: 3px solid transparent !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) {
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
         background: #102D43 !important;
         border-left-color: var(--fw-primary) !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label p,
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) p {
+    section[data-testid="stSidebar"] div[role="radiogroup"] label p,
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p {
         color: var(--fw-text) !important;
         font-size: 14px !important;
     }
@@ -1277,6 +1290,7 @@ render_html(
         background:#101B2B !important; border-color:#34445A !important; color:var(--fw-text) !important;
         border-radius:8px !important;
     }
+    .stApp [data-testid="stSidebar"] .stLinkButton a,
     .stApp div.stButton > button,
     .stApp [data-testid="stFormSubmitButton"] button,
     .stApp [data-testid="stDownloadButton"] button {
@@ -1284,6 +1298,7 @@ render_html(
         border-color:#34445A !important; background:#172438 !important; color:var(--fw-text) !important;
         box-shadow:none !important;
     }
+    .stApp [data-testid="stSidebar"] .stLinkButton a:hover,
     .stApp div.stButton > button:hover,
     .stApp [data-testid="stFormSubmitButton"] button:hover,
     .stApp [data-testid="stDownloadButton"] button:hover {
@@ -2871,6 +2886,8 @@ def render_summary_cards() -> None:
     )
     if telegram.get("failed"):
         telegram_note += f" · {telegram['failed']} giao nhận lỗi"
+    if telegram.get("diagnostic"):
+        telegram_note = telegram["diagnostic"]
     error_count = int(live_metrics.get("error_count") or 0)
     cards = [
         ("Camera đang giám sát", f"{live_running_count} / {live_metrics['total_cameras']}", "Kết nối thực tế", "#38BDF8"),
@@ -4269,7 +4286,7 @@ def render_telegram_page() -> None:
                 f'<b>{esc(label)}</b></span></div>'
             )
             if not summary["api_ready"]:
-                st.error("API quản trị chưa sẵn sàng.")
+                st.error(summary["diagnostic"])
             if not os.getenv("FIREWATCH_API_TOKEN", ""):
                 st.error("Thiếu FIREWATCH_API_TOKEN. Hãy cấu hình service API trước khi quản lý Telegram.")
 

@@ -21,13 +21,15 @@ Nhấp đúp **`chay_firewatch.bat`** hoặc chạy `python firewatch.py`. Trìn
 | `python firewatch.py review` | [Duyệt dữ liệu và quyền sử dụng](docs/HUMAN_DATA_REVIEW_TOOL.md) | 127.0.0.1:8515 |
 | `python firewatch.py desktop` | Ứng dụng desktop | Cửa sổ riêng |
 
-Bộ tích hợp cần Python 3.10+ và Streamlit 1.66 đến dưới 2. Tệp BAT ưu tiên `.venv` tương thích, sau đó đến `.venv-firewatch` và cuối cùng là `python` trong PATH. Nếu `.venv` hiện có dùng Python cũ, trình cài tạo `.venv-firewatch` để giữ nguyên môi trường cũ. Thêm `--headless` khi cần chạy các máy chủ mà không bật trình duyệt.
+Để đồng bộ sau khi pull, dừng phiên FireWatch cũ, chạy `cai_dat_moi_truong.bat` rồi mở `chay_firewatch.bat`. Bộ cài dùng Python 3.11+ và Streamlit 1.67.0. Nếu `.venv` dùng Python cũ, bộ cài giữ nguyên môi trường đó và tạo `.venv-firewatch`. Bảng giám sát vẫn hỗ trợ Streamlit 1.50.0 trên môi trường cũ. Thêm `--headless` để chạy máy chủ mà không bật trình duyệt.
+
+Khi cổng 8000 đang bận, API cục bộ tự chọn cổng trống nếu chưa đặt `FIREWATCH_API_PORT` và `FIREWATCH_API_INTERNAL_URL`. Xem cổng trong nhật ký FireWatch. Nếu cấu hình cổng cố định, hãy dừng phiên cũ hoặc đổi cổng và cập nhật URL tương ứng. Trang **Kết nối Telegram** hiển thị riêng lỗi khởi động API và lỗi đọc SQLite. Mỗi máy dùng tệp `.env` và cơ sở dữ liệu riêng.
 
 Studio giữ dữ liệu duyệt riêng theo `GT_STUDIO_PRIVATE_DIR`. Trang D-Fire đọc tệp do người dùng chọn hoặc `FIREWATCH_HUMAN_REVIEW_CSV`. Việc khởi động không tự gán nhãn, huấn luyện hay chuyển dữ liệu sang tập đánh giá chính thức. Các lệnh kiểm định và huấn luyện vẫn chạy riêng theo quy trình phê duyệt của dự án.
 
 ### 1. Cài môi trường một lần
 
-1. Cài Python **3.10, 64-bit** và bật tùy chọn **Add Python to PATH** trong bộ cài. Đây là phiên bản dùng trong workflow CI của dự án.
+1. Cài Python **3.11 trở lên, 64-bit** và bật tùy chọn **Add Python to PATH** trong bộ cài.
 2. Từ nguồn nội bộ đã được duyệt, checkout SHA ghi trong phiếu bàn giao và kiểm bằng `git rev-parse HEAD`. Giữ `best.pt` ở thư mục gốc dự án.
 3. Nhấp đúp `cai_dat_moi_truong.bat` và đợi cài xong. Cần kết nối Internet để tải thư viện; PyTorch và OpenCV có thể làm bước này mất thời gian.
 

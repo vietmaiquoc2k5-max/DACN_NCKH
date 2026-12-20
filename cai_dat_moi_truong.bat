@@ -11,7 +11,7 @@ echo.
 where python >nul 2>&1
 if errorlevel 1 (
     echo [LOI] Khong tim thay Python trong PATH.
-    echo Cai Python 3.10 64-bit va bat Add Python to PATH, sau do thu lai.
+    echo Cai Python 3.11 64-bit va bat Add Python to PATH, sau do thu lai.
     pause
     exit /b 1
 )
@@ -22,13 +22,13 @@ echo.
 
 set "ENV_DIR=.venv"
 if exist ".venv\Scripts\python.exe" (
-    ".venv\Scripts\python.exe" -c "import sys; sys.exit(sys.version_info < (3,10))"
+    ".venv\Scripts\python.exe" -c "import sys; sys.exit(sys.version_info < (3,11))"
     if errorlevel 1 set "ENV_DIR=.venv-firewatch"
 )
 if not exist "%ENV_DIR%\Scripts\python.exe" (
-    python -c "import sys; sys.exit(sys.version_info < (3,10))"
+    python -c "import sys; sys.exit(sys.version_info < (3,11))"
     if errorlevel 1 (
-        echo Can Python 3.10 tro len.
+        echo Can Python 3.11 tro len cho bo tich hop. Python cu van chay duoc dashboard rieng.
         goto :failed
     )
     echo Dang tao moi truong ao %ENV_DIR%...
@@ -36,6 +36,11 @@ if not exist "%ENV_DIR%\Scripts\python.exe" (
     if errorlevel 1 goto :failed
 )
 
+"%ENV_DIR%\Scripts\python.exe" -c "import sys; sys.exit(sys.version_info < (3,11))"
+if errorlevel 1 (
+    echo %ENV_DIR% can Python 3.11 tro len. Hay tao moi truong tuong thich.
+    goto :failed
+)
 echo Dang cap nhat pip...
 "%ENV_DIR%\Scripts\python.exe" -m pip install --upgrade pip
 if errorlevel 1 goto :failed
@@ -43,6 +48,8 @@ if errorlevel 1 goto :failed
 echo.
 echo Dang cai cac goi trong requirements.txt...
 "%ENV_DIR%\Scripts\python.exe" -m pip install -r requirements.txt -r ground_truth_studio/requirements.txt
+if errorlevel 1 goto :failed
+"%ENV_DIR%\Scripts\python.exe" -c "import streamlit, fastapi, uvicorn, src.week7_api; print('Streamlit',streamlit.__version__)"
 if errorlevel 1 goto :failed
 
 echo.
