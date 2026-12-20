@@ -38,7 +38,17 @@ def submitted_statement(repository, token: str, review_id: str) -> dict:
     from ground_truth_studio.integrity_service import sha256
 
     source_sha = (review["source"] or {}).get("source_sha256")
-    if source_sha != video.get("expected_sha256") or not source_sha or sha256(
+    expected_sha = video.get("expected_sha256")
+    if expected_sha is None and video["kind"] == "positive":
+        # Historical positives can resolve through a different path than the pinned
+        # inventory entry. Bind the alias by the pinned bytes, not by its filename.
+        inventory = confined(repository.settings.repo, "data/video_catalog_local_v2.json")
+        if inventory.is_file():
+            entries = [entry for entry in json.loads(inventory.read_text(encoding="utf-8"))["videos"]
+                       if entry["video_id"] == review["video_id"]]
+            if len(entries) == 1:
+                expected_sha = entries[0].get("sha256")
+    if not isinstance(source_sha, str) or not HASH.fullmatch(source_sha) or source_sha != expected_sha or sha256(
         confined(repository.settings.repo, video["relative_path"])
     ) != source_sha:
         raise ValueError("Submitted source differs from verified catalog bytes")
