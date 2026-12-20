@@ -210,7 +210,8 @@ def test_independent_test_signed_fixture_and_wrong_scope(tmp_path, monkeypatch):
         independent.check_independence(registry,validation["canonical_media"],media)
 
 
-def test_b2_manifest_uses_val_and_requires_permit(tmp_path, monkeypatch):
+@pytest.mark.parametrize("materialized", [False, True], ids=["split-first", "materialized-yolo"])
+def test_b2_manifest_uses_val_and_requires_permit(tmp_path, monkeypatch, materialized):
     from PIL import Image
     from baselines.baseline_b2_mobilenet import DFireClassificationDataset
     from baselines.train_b2 import train_baseline_b2, validate_b2_input
@@ -218,20 +219,25 @@ def test_b2_manifest_uses_val_and_requires_permit(tmp_path, monkeypatch):
     rows = []
     for split, color in (("train","red"),("val","gray")):
         image, label = f"{split}/images/a.png", f"{split}/labels/a.txt"
-        for name in (image,label):
-            (tmp_path/name).parent.mkdir(parents=True,exist_ok=True)
-        Image.new("RGB",(12,12),color).save(tmp_path/image)
-        (tmp_path/label).write_text("1 .5 .5 .5 .5\n" if split=="train" else "")
-        rows.append(dict(original_split=split,image=image,label=label,image_sha256=digest_file(tmp_path/image),
-                         proposed_label_sha256=digest_file(tmp_path/label),pixel_sha256=digest_file(tmp_path/image)))
+        image_path = tmp_path / (f"images/{split}/a.png" if materialized else image)
+        label_path = tmp_path / (f"labels/{split}/a.txt" if materialized else label)
+        for path in (image_path,label_path):
+            path.parent.mkdir(parents=True,exist_ok=True)
+        Image.new("RGB",(12,12),color).save(image_path)
+        label_path.write_text("1 .5 .5 .5 .5\n" if split=="train" else "")
+        rows.append(dict(original_split=split,image=image,label=label,image_sha256=digest_file(image_path),
+                         proposed_label_sha256=digest_file(label_path),pixel_sha256=digest_file(image_path)))
     manifest = tmp_path/"manifest.csv"
     with manifest.open("w",newline="") as stream:
         writer = csv.DictWriter(stream,fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-    validate_b2_input(tmp_path,manifest)
-    assert DFireClassificationDataset(tmp_path/"train/images",tmp_path/"train/labels")[0][1].tolist() == [0,1]
-    assert DFireClassificationDataset(tmp_path/"val/images",tmp_path/"val/labels")[0][1].tolist() == [0,0]
+    folders = validate_b2_input(tmp_path,manifest)
+    assert DFireClassificationDataset(*folders["train"])[0][1].tolist() == [0,1]
+    assert DFireClassificationDataset(*folders["val"])[0][1].tolist() == [0,0]
+    label_path.write_text("0 .5 .5 .5 .5\n")
+    with pytest.raises(ValueError,match="bytes do not match"):
+        validate_b2_input(tmp_path,manifest)
     monkeypatch.delenv("FIREWATCH_TRAINING_PERMIT",raising=False)
     with pytest.raises(PermissionError,match="operator-pinned"):
         train_baseline_b2(str(tmp_path),output_model=str(tmp_path/"b2.pt"),dataset_manifest=manifest,

@@ -1,0 +1,77 @@
+{
+  "state": "UNSIGNED_NO_HOLD_RELEASE",
+  "next_workflow": "Technical authority reviews receipt; content and reviewer independence remain separate.",
+  "vn_neg_48_source_request": "Original clean recording for VN_NEG_48, capture/source ID, SHA-256 and recording timeline. Preserve existing broken source.",
+  "videos": [
+    {
+      "video_id": "VN_NEG_44",
+      "source_sha256": "f258e18b51540801e26ac2e8053aa92a34db8c8daf66ae16f965db83d53bcc4e",
+      "technical_evidence_sha256": "c6ebf8af59c3c8a2876418e6e396d11538f111e2b1bf7f819c0928ccfb71e3bc",
+      "technical_seconds": 322.0,
+      "software_eof": true,
+      "packet_count": 8050,
+      "native_start_pts": 512,
+      "native_end_pts": 4122112,
+      "time_base": "1/12800",
+      "status": "PENDING_TECHNICAL_AUTHORITY",
+      "independent_decoder": "TWO_DECODERS_AGREE_FRAME_COUNT",
+      "rights_or_semantic_acceptance": "NOT_INFERRED_FROM_DECODE"
+    },
+    {
+      "video_id": "VN_NEG_45",
+      "source_sha256": "0e6a343c81cea59e54551cee61d30df97d921b9e9c98cf674db91fea57649c28",
+      "technical_evidence_sha256": "7c4ca782cf5fddbdfe235c58c9d1a26121d8ce1cd4f906a0fcf63acf61ef15f8",
+      "technical_seconds": 187.8,
+      "software_eof": true,
+      "packet_count": 4695,
+      "native_start_pts": 512,
+      "native_end_pts": 2404352,
+      "time_base": "1/12800",
+      "status": "PENDING_TECHNICAL_AUTHORITY",
+      "independent_decoder": "TWO_DECODERS_AGREE_FRAME_COUNT",
+      "rights_or_semantic_acceptance": "NOT_INFERRED_FROM_DECODE"
+    },
+    {
+      "video_id": "VN_NEG_47",
+      "source_sha256": "3b6f4e6cda8b6662072408828e020dc9818f76f394a613e5f810b54f120e9bad",
+      "technical_evidence_sha256": "38b1c97fa14066344c52418d41bc9c4656bf1e28986008e93b59e23c2d9c46ab",
+      "technical_seconds": 3286.766666666667,
+      "software_eof": true,
+      "packet_count": 98603,
+      "native_start_pts": 512,
+      "native_end_pts": 50485248,
+      "time_base": "1/15360",
+      "status": "PENDING_TECHNICAL_AUTHORITY",
+      "independent_decoder": "NVDEC_TIMED_OUT_SOFTWARE_RECEIPT_AVAILABLE",
+      "rights_or_semantic_acceptance": "NOT_INFERRED_FROM_DECODE"
+    },
+    {
+      "video_id": "VN_NEG_48",
+      "source_sha256": "d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942",
+      "technical_evidence_sha256": "3e7b4744b07f5181c7fa4105a1a138e81a235e853110abc94077dd3ac4fc1949",
+      "technical_seconds": 0,
+      "software_eof": false,
+      "packet_count": 2597,
+      "native_start_pts": 512,
+      "native_end_pts": 1297408,
+      "time_base": "1/15360",
+      "status": "BLOCKED_SOURCE_REQUIRED",
+      "independent_decoder": "DECODE_INVALID",
+      "rights_or_semantic_acceptance": "NOT_INFERRED_FROM_DECODE"
+    },
+    {
+      "video_id": "VN_NEG_49",
+      "source_sha256": "e0a2599f06c7a9774a1ff391b38828e09d36464d58fe8131eb35a27cfaf75b74",
+      "technical_evidence_sha256": "6e4eeff4f8d3815ff9445919be750794f5f714066f0c26a80c9bf4b8f24dbfb9",
+      "technical_seconds": 52.96,
+      "software_eof": true,
+      "packet_count": 1324,
+      "native_start_pts": 512,
+      "native_end_pts": 678400,
+      "time_base": "1/12800",
+      "status": "PENDING_TECHNICAL_AUTHORITY",
+      "independent_decoder": "TWO_DECODERS_AGREE_FRAME_COUNT",
+      "rights_or_semantic_acceptance": "NOT_INFERRED_FROM_DECODE"
+    }
+  ]
+}

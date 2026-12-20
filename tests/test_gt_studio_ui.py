@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
+from ground_truth_studio.independent_review import IndependentReview
 from gt_studio_fixtures import StudioCase
 
 
@@ -74,6 +75,42 @@ class TestStudioUI(StudioCase):
         self.settle(app)
         self.assertFalse(app.exception)
         self.assertFalse(app.error)
+
+    def test_locked_pos08_shows_amendment_only_to_annotator_02(self):
+        first = self.submit("first", "POS_08", [self.event("POS_08")])
+        fire = self.submit("second", "POS_08", [self.event("POS_08")])
+        other_positive = self.submit("second", "POS_01", [self.event("POS_01")])
+        token = self.tokens["second"]
+        draft = IndependentReview(self.repository).start(token, "POS_08")
+        payload = dict(draft["payload"], events=[self.event("POS_08", "SMOKE")],
+                       attest_full_view=True, attest_independent=True, evidence_ref="fixture")
+        draft = self.annotations.save(token, draft["id"], draft["revision"], payload, submit=False)
+        smoke = self.annotations.save(token, draft["id"], draft["revision"], payload, submit=True)
+        assert smoke["revision"] == 2
+        before = self.draft_snapshot()
+
+        app = self.fixture_editor()
+        app.session_state["fixture_kind"] = "positive"
+        app.session_state["active_review"] = smoke["id"]
+        app.run()
+        assert not app.exception
+        form = next(expander for expander in app.expander if expander.label == "Đề nghị chỉnh lý POS_08")
+        assert self.draft_snapshot() == before
+        form.text_area[0].set_value("Đối chiếu hai bản khóa trong fixture.")
+        form.button[0].click().run()
+        assert not app.exception
+        assert any("Đã lưu yêu cầu" in item.value for item in app.success)
+        records, heads, audits = self.draft_snapshot()
+        assert (records, heads, audits) == (before[0], before[1], before[2] + 1)
+        assert self.repository.review(token, fire["id"]) == fire
+        assert self.repository.review(token, smoke["id"]) == smoke
+
+        for reviewer, review in (("first", first), ("second", other_positive)):
+            app.session_state["fixture_token"] = self.tokens[reviewer]
+            app.session_state["active_review"] = review["id"]
+            app.run()
+            assert not app.exception
+            assert not any(expander.label == "Đề nghị chỉnh lý POS_08" for expander in app.expander)
 
     def test_review_session_resume_without_payload(self):
         draft = self.draft_fixture()

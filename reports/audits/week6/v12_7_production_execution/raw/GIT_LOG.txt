@@ -1,0 +1,3 @@
+﻿12904b48cd1c3df16748de9d8e44537004672f4b 2026-12-20T11:34:36+07:00 docs(week6): publish V12.2 to V12.6 evidence and regression logs
+d7ca07fee0b32ae3af1aed53bf785b7a45c89011 2026-12-20T11:34:13+07:00 feat(week6): finalize scoped scientific recovery and event runners
+6712714cc8b5078e17577a858578ac6be965ee32 2026-12-20T08:47:49+07:00 feat(week6): add Ed25519 Trust Verifier, provisioning CLI, 3/3 browser regression PASS, and V12.2 scientific closure evidence

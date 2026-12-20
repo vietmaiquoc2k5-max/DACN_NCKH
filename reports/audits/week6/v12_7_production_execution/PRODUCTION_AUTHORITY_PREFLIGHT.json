@@ -1,0 +1,14 @@
+{
+  "current_shell_has_configured_values": {
+    "GT_M0_PTS_POLICY": false,
+    "GT_M0_PTS_POLICY_SHA256": false,
+    "FIREWATCH_TRAINING_PERMIT": false,
+    "FIREWATCH_TRAINING_PERMIT_SHA256": false
+  },
+  "studio_process_environment": "NOT_VERIFIED_SEPARATE_EXISTING_PROCESS",
+  "production_owner_scope": "NOT_PROVISIONED_IN_VERIFIED_INPUTS",
+  "applied_production_training_permit": false,
+  "applied_production_evaluation_permit": false,
+  "applied_production_test_permit": false,
+  "official_experiments": "NOT_RUN"
+}

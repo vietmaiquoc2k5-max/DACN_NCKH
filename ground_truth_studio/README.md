@@ -35,6 +35,48 @@ python -m ground_truth_studio.admin create-account --reviewer-id REVIEWER02 --pe
 python -m ground_truth_studio.admin create-account --reviewer-id ADJUDICATOR --person-id REAL_PERSON_03 --role adjudicator --identity-evidence HUMAN_IDENTITY_CHECK_REFERENCE
 ```
 
+### Cấp tài khoản điều phối và kiểm tra nguồn canonical
+
+Người vận hành được chủ dự án ủy quyền chạy lệnh trên máy đang lưu kho review.
+Đối chiếu trước đường dẫn kho của tiến trình Studio. Giữ nguyên cấu hình repo
+và private directory khi chạy CLI. Dùng hai danh tính thật đã xác minh và
+tham chiếu hồ sơ ủy quyền riêng. Mỗi `person-id` chỉ thuộc một tài khoản
+trong Studio. Nếu người được chỉ định đã có tài khoản reviewer, dừng và làm rõ
+việc ủy quyền với chủ dự án trước khi tạo tài khoản khác.
+
+```powershell
+Set-Location -LiteralPath 'D:\DACN_NCKH'
+$env:GT_STUDIO_PRIVATE_DIR = 'D:\week4_private_human_review'
+
+$adminId = Read-Host 'Reviewer ID cho Admin đã được ủy quyền'
+$adminPerson = Read-Host 'Person ID thật của Admin'
+$adminRef = Read-Host 'Mã tham chiếu hồ sơ ủy quyền Admin'
+& '.\.venv\Scripts\python.exe' -B -m ground_truth_studio.admin create-account --role admin --reviewer-id $adminId --person-id $adminPerson --identity-evidence $adminRef
+
+$judgeId = Read-Host 'Reviewer ID cho Adjudicator đã được ủy quyền'
+$judgePerson = Read-Host 'Person ID thật của Adjudicator'
+$judgeRef = Read-Host 'Mã tham chiếu hồ sơ ủy quyền Adjudicator'
+& '.\.venv\Scripts\python.exe' -B -m ground_truth_studio.admin create-account --role adjudicator --reviewer-id $judgeId --person-id $judgePerson --identity-evidence $judgeRef
+```
+
+CLI yêu cầu nhập và xác nhận mật khẩu trực tiếp, tối thiểu 12 ký tự.
+Nếu hệ thống báo trùng tài khoản, dùng quy trình quản trị nội bộ để xác minh
+người sở hữu trước khi xử lý. CLI này chỉ tạo tài khoản mới.
+
+Mở http://127.0.0.1:8514 trong tab riêng, đăng nhập với tài khoản được cấp,
+rồi chọn **Điều hướng → Theo dõi chỉnh lý POS_08**. Chọn **Phê duyệt nguồn
+canonical** để xem hồ sơ AVI của POS_07, POS_08, POS_17 và POS_18.
+
+Để bật xác minh receipt trong màn hình canonical, người vận hành đặt
+`GT_CANONICAL_REVIEW_POLICY` và `GT_CANONICAL_REVIEW_POLICY_SHA256` trong
+môi trường khởi động Studio. Policy JSON chứa `trust_root_path`,
+`trust_root_sha256` và bảng `timelines` theo video ID, mỗi mục có `path`
+và `sha256` của JSON native timeline. Người có thẩm quyền chuyển pin qua
+kênh độc lập. Công cụ nhận receipt từ role ký `project_owner` hoặc
+`trust_admin` theo trust root production. Quyền điều phối trong Studio
+cho phép xem hồ sơ và xác minh receipt đã ký. Việc xác minh không ghi phiếu
+phê duyệt, sửa review hay thay đổi Scientific Gate.
+
 Mỗi người thật có một `person_id` ổn định, một tài khoản/vai trò. SQLite từ chối dùng cùng person ID cho hai tên đăng nhập. Không cấp alias để một người tự hoàn thành hai lượt độc lập. Adjudicator cần là người khác với hai annotator. Role `admin` chỉ xem overview/export, không tự trở thành annotator hay adjudicator.
 
 Tài khoản dùng salted PBKDF2; opaque token hết hạn sau 12 giờ và được thu hồi khi logout. Server kiểm tra quyền, không dựa vào menu ẩn. Annotator không có API để xem người kia hoặc Ground Truth lịch sử, kể cả sau khi mình submit. Adjudicator chỉ xem được cả hai và lịch sử sau khi hai phiên đã submit.

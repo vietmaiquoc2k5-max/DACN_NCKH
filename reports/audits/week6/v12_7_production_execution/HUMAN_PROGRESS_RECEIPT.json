@@ -1,0 +1,62 @@
+{
+  "studio_store": {
+    "state": "STABLE_READ_ONLY",
+    "sha256": "c1f692e22af74c27c9da4d4154b1e67d721f065effc60802a10cb32222a5a711",
+    "submitted_count": 32,
+    "submitted_with_matching_audit": 32
+  },
+  "m0_store": {
+    "state": "STABLE_READ_ONLY",
+    "sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+    "revisions": 64,
+    "submitted_cases": 22
+  },
+  "pts_audit_store": {
+    "state": "UNAVAILABLE_OR_ACTIVE_SIDECAR",
+    "committed_receipts_verified": false
+  },
+  "same_as_v126": {
+    "studio": false,
+    "m0": true
+  },
+  "changed_known_review_heads": [],
+  "pos08_amendments": [],
+  "focus_drafts": [
+    {
+      "video_id": "POS_07",
+      "role": "annotator_01",
+      "revision": 3,
+      "events": 0,
+      "full_view": true
+    },
+    {
+      "video_id": "POS_08",
+      "role": "annotator_01",
+      "revision": 3,
+      "events": 0,
+      "full_view": true
+    },
+    {
+      "video_id": "POS_17",
+      "role": "annotator_01",
+      "revision": 4,
+      "events": 0,
+      "full_view": true
+    },
+    {
+      "video_id": "POS_18",
+      "role": "annotator_01",
+      "revision": 7,
+      "events": 0,
+      "full_view": true
+    },
+    {
+      "video_id": "VN_NEG_46",
+      "role": "annotator_02",
+      "revision": 0,
+      "events": 0,
+      "full_view": false
+    }
+  ],
+  "no_workspace_review_write": true
+}

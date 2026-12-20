@@ -34,6 +34,14 @@ def validate_b2_input(root, manifest):
     """Verify exact train/val data before model or optimizer initialization."""
     seen = {"train": set(), "val": set()}
     identities = {}
+    layouts = (
+        {split: (root / split / "images", root / split / "labels") for split in seen},
+        {split: (root / "images" / split, root / "labels" / split) for split in seen},
+    )
+    available = [layout for layout in layouts if all(p.is_dir() for pair in layout.values() for p in pair)]
+    if len(available) != 1:
+        raise ValueError("B2 requires one unambiguous Train/Val dataset layout")
+    folders = available[0]
     with manifest.open(encoding="utf-8-sig", newline="") as stream:
         for row in csv.DictReader(stream):
             split = row["original_split"]
@@ -45,15 +53,19 @@ def validate_b2_input(root, manifest):
                     or row["label"] != f"{split}/labels/{label.name}" or image in seen[split]
                     or identities.setdefault(row["pixel_sha256"], split) != split):
                 raise ValueError("B2 manifest contains an invalid or cross-split image")
-            if (digest(confined_file(root, row["image"])) != row["image_sha256"]
-                    or digest(confined_file(root, row["label"])) != row["proposed_label_sha256"]):
+            images_dir, labels_dir = folders[split]
+            image_file = (images_dir / image.name).relative_to(root).as_posix()
+            label_file = (labels_dir / label.name).relative_to(root).as_posix()
+            if (digest(confined_file(root, image_file)) != row["image_sha256"]
+                    or digest(confined_file(root, label_file)) != row["proposed_label_sha256"]):
                 raise ValueError("B2 dataset bytes do not match the approved manifest")
             seen[split].add(image)
     for split, images in seen.items():
-        actual = {p.relative_to(root) for p in (root / split / "images").iterdir()
+        actual = {p.name for p in folders[split][0].iterdir()
                   if p.suffix in {".jpg", ".jpeg", ".png"}}
-        if not images or images != actual:
+        if not images or {p.name for p in images} != actual:
             raise ValueError("B2 train or val membership differs from manifest")
+    return folders
 
 
 def train_baseline_b2(
@@ -74,7 +86,7 @@ def train_baseline_b2(
         {"dataset_manifest": dataset_manifest, "initial_weights": initial_weights},
         {"epochs": epochs, "batch": batch_size, "lr": lr, "device": device_str,
          "seed": seed, "dataset_root": str(dfire_path), "preprocessing": "imagenet_224_v1"})
-    validate_b2_input(dfire_path, dataset_manifest)
+    folders = validate_b2_input(dfire_path, dataset_manifest)
     print("=" * 65)
     print("🔥 HUẤN LUYỆN BASELINE B2: MOBILENETV3-SMALL TRÊN D-FIRE (MT2) 🔥")
     print("=" * 65)
@@ -88,14 +100,8 @@ def train_baseline_b2(
         device = torch.device("cpu")
         print("🍀 Sử dụng CPU cho huấn luyện.")
 
-    train_img_dir = dfire_path / "train" / "images"
-    train_lbl_dir = dfire_path / "train" / "labels"
-    val_img_dir = dfire_path / "val" / "images"
-    val_lbl_dir = dfire_path / "val" / "labels"
-
-    if not train_img_dir.exists() or not val_img_dir.exists():
-        print(f"❌ Không tìm thấy dữ liệu D-Fire tại {dfire_dir}")
-        return False
+    train_img_dir, train_lbl_dir = folders["train"]
+    val_img_dir, val_lbl_dir = folders["val"]
 
     # Pipeline tăng cường dữ liệu cho tập huấn luyện
     train_transform = transforms.Compose([
@@ -117,7 +123,7 @@ def train_baseline_b2(
     val_dataset = DFireClassificationDataset(val_img_dir, val_lbl_dir, transform=val_transform)
 
     print(f"  • Số lượng ảnh Train: {len(train_dataset):,} ảnh")
-    print(f"  • Số lượng ảnh Validation/Test: {len(val_dataset):,} ảnh")
+    print(f"  • Số lượng ảnh Validation: {len(val_dataset):,} ảnh")
 
     train_loader = DataLoader(
         train_dataset,

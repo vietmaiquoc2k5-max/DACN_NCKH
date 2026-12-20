@@ -1,0 +1,37 @@
+{
+  "technical_outside_48_sec": 13997.549316666667,
+  "outside_excluded_exact_train_test_sec": 7920.167866666667,
+  "outside_pending_owner_sec": 6077.38145,
+  "outside_proposable_sec": 0,
+  "new_cohort_approved_sec": 0,
+  "official_cohort_membership_inherited": 13,
+  "existing_non_hold_technical_sec": 1197.36,
+  "held_technical_receipts_sec": 3849.526666666667,
+  "all_current_cohort_technical_screen_sec": 5046.886666666667,
+  "human_reviewed_locked_ids_existing_cohort": [
+    "VN_NEG_03",
+    "VN_NEG_42",
+    "VN_NEG_43",
+    "VN_NEG_44",
+    "VN_NEG_45",
+    "VN_NEG_46",
+    "VN_NEG_47",
+    "VN_NEG_49",
+    "VN_NEG_50",
+    "VN_NEG_51",
+    "VN_NEG_52",
+    "VN_NEG_53"
+  ],
+  "human_audit_pair_readback_status": "STABLE_READ_ONLY",
+  "preliminary_dual_negative_attestation_ids": [
+    "VN_NEG_03",
+    "VN_NEG_51"
+  ],
+  "preliminary_dual_negative_sec_non_hold": 102.58,
+  "scientifically_verified_human_review_exposure_sec": 0.0,
+  "gate_accepted_sec": 0.0,
+  "gate_shortfall_sec": 18000.0,
+  "net_new_acquisition_sec": "PENDING_OWNER_DECISIONS_ON_RECOVERABLE_SOURCES",
+  "same_bytes_checks_do_not_establish_physical_independence": true,
+  "far": null
+}

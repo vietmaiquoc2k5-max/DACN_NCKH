@@ -1,0 +1,30 @@
+{
+  "local_head": "12904b48cd1c3df16748de9d8e44537004672f4b",
+  "remote_head": "12904b48cd1c3df16748de9d8e44537004672f4b",
+  "remote_method": "git ls-remote origin refs/heads/week6/technical-closure-20261208",
+  "source_commit": "d7ca07fee0b32ae3af1aed53bf785b7a45c89011",
+  "v126_zip_sha256": "09dcade803df797fc41d01e165a43e4c176b9ddf62f5d879fddadc576456d24a",
+  "zip_git_blob_matches": 62,
+  "sha256_entries": 61,
+  "source_pins": {
+    "baselines/train_b2.py": "LINE_ENDINGS_ONLY",
+    "ground_truth_studio/app.py": "LINE_ENDINGS_ONLY",
+    "ground_truth_studio/m0_page.py": "BYTES_MATCH",
+    "ground_truth_studio/m0_pts_approval.py": "BYTES_MATCH",
+    "ground_truth_studio/m0_reviews.py": "BYTES_MATCH",
+    "scripts/run_week6_ablation.py": "LINE_ENDINGS_ONLY",
+    "scripts/run_week6_event_validation.py": "BYTES_MATCH",
+    "scripts/run_week6_independent_test.py": "BYTES_MATCH",
+    "scripts/validate_week6_gate.py": "LINE_ENDINGS_ONLY",
+    "scripts/week6/provision_trust_root.py": "BYTES_MATCH",
+    "src/bytetrack_adapter.py": "LINE_ENDINGS_ONLY",
+    "src/scientific_gate_scope.py": "BYTES_MATCH",
+    "src/trust_verifier.py": "BYTES_MATCH",
+    "src/week6_native_trace.py": "BYTES_MATCH",
+    "tests/test_dfire_v9_2_review.py": "LINE_ENDINGS_ONLY",
+    "tests/test_week6_ablation_execution_guard.py": "LINE_ENDINGS_ONLY",
+    "tests/test_week6_trust_verifier.py": "BYTES_MATCH",
+    "tests/test_week6_v125_execution.py": "BYTES_MATCH",
+    "tests/test_week6_v126_execution.py": "BYTES_MATCH"
+  }
+}

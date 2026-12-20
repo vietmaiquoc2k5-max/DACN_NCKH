@@ -1,0 +1,43 @@
+﻿{
+    "head":  "12904b48cd1c3df16748de9d8e44537004672f4b",
+    "python":  "D:\\DACN_NCKH/.venv/Scripts/python.exe",
+    "targeted":  [
+                     "-B",
+                     "-m",
+                     "pytest",
+                     "--noconftest",
+                     "-p",
+                     "no:cacheprovider",
+                     "-q",
+                     "-ra",
+                     "--tb=short",
+                     "--basetemp=D:\\DACN_NCKH\\.tools\\v127-regression-1072ef854a3e499880aa5ce4119a0c20/target",
+                     "tests/test_week6_v126_execution.py",
+                     "tests/test_week6_training_matrix_and_freeze.py",
+                     "tests/test_week6_trust_verifier.py",
+                     "tests/test_week6_ablation_execution_guard.py"
+                 ],
+    "full":  [
+                 "-B",
+                 "-m",
+                 "pytest",
+                 "--noconftest",
+                 "-p",
+                 "no:cacheprovider",
+                 "-q",
+                 "-ra",
+                 "--tb=short",
+                 "--basetemp=D:\\DACN_NCKH\\.tools\\v127-regression-1072ef854a3e499880aa5ce4119a0c20/full",
+                 "tests"
+             ],
+    "hashes":  [
+                   {
+                       "Path":  "D:\\DACN_NCKH\\baselines\\train_b2.py",
+                       "Hash":  "1DB67D5310E9D0C967DB3977A7054A26171A35715154B4900355C3B90B5825C3"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\tests\\test_week6_v126_execution.py",
+                       "Hash":  "DF19C2606A5F1226CCDDA43E960EEF46CC2D397689B8F2332545C1CB9EA4665D"
+                   }
+               ]
+}

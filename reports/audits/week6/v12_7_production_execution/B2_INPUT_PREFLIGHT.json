@@ -1,0 +1,30 @@
+﻿{
+  "status": "B2_INPUT_PREFLIGHT_PASS",
+  "dataset": "D:\\DACN_NCKH\\.tools\\datasets\\dfire_clean_v1",
+  "manifest": "reports\\audits\\week6\\v11_1_scientific_closure_20261219\\DFIRE_CLEAN_V1_MANIFEST_PREVIEW.csv",
+  "manifest_sha256": "c246458a7bf274b1c55ba06f578ef2125009e66d688b604e3f384045286ab3c2",
+  "checked_images": {
+    "train": 9037,
+    "val": 1793
+  },
+  "test_files_opened": 0,
+  "initial_weights_filename": "mobilenet_v3_small-047dcff4.pth",
+  "initial_weights_origin": "https://download.pytorch.org/models/mobilenet_v3_small-047dcff4.pth",
+  "initial_weights_sha256": "047dcff4addef86ea5bc2eff13c9614dc11f47ab1160d0a71a25e7db994f4e1f",
+  "initial_weights_source": "TORCHVISION_LOCAL_CACHE",
+  "feature_weights_loaded": true,
+  "synthetic_output_shape": [
+    1,
+    2
+  ],
+  "config_candidate": {
+    "model": "MobileNetV3-Small",
+    "seed": 42,
+    "epochs": 15,
+    "batch": 32,
+    "learning_rate": 0.001,
+    "device": "cpu",
+    "input_size": 224
+  },
+  "production_training": "NOT_RUN_PENDING_PERMIT"
+}

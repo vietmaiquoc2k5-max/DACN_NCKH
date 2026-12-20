@@ -128,6 +128,25 @@ def accept_player_mark(action: Any, bridge: str, seek_nonce: int, previous: tupl
                 and type(action.get("timestamp")) in (int, float) and math.isfinite(action["timestamp"]))
 
 
+POS08_AMENDMENT_PAGE = "Đề nghị chỉnh lý POS_08"
+CANONICAL_SOURCE_PAGE = "Phê duyệt nguồn canonical"
+
+
+def pos08_amendment_form(repository: ReviewRepository, token: str) -> None:
+    from ground_truth_studio.remediation_workflows import request_pos08_amendment
+
+    st.caption("Ghi yêu cầu xem xét hai bản đã khóa. Việc gửi yêu cầu không tạo nhãn hoặc bản Submit mới.")
+    with st.form("pos08_amendment"):
+        reason = st.text_area("Lý do đề nghị", max_chars=1000)
+        if st.form_submit_button("Gửi yêu cầu"):
+            try:
+                request_pos08_amendment(repository, token, reason)
+            except (PermissionError, ValueError) as error:
+                st.error(str(error))
+            else:
+                st.success("Đã lưu yêu cầu. Chờ phê duyệt nguồn và người có thẩm quyền xác nhận.")
+
+
 def review_page(repository: ReviewRepository, videos: VideoService, token: str, kind: str) -> None:
     if not callable(getattr(repository, "own_saved_drafts", None)):
         LOGGER.warning("Studio review page blocked: loaded ReviewRepository lacks own_saved_drafts")
@@ -273,6 +292,9 @@ def review_page(repository: ReviewRepository, videos: VideoService, token: str, 
             st.session_state.pop("editing_review", None)
             st.rerun()
         st.success("Review đã khóa. Chỉ bản ghi của ngài được hiển thị ở đây; chờ phân xử hoặc yêu cầu review lại.")
+        if kind == "positive" and selected == "POS_08" and repository.actor(token)["role"] == "annotator_02":
+            with st.expander(POS08_AMENDMENT_PAGE, expanded=True):
+                pos08_amendment_form(repository, token)
         from ground_truth_studio.v6_review_staging import canonical_bytes, submitted_statement
         st.download_button(
             "Tải bản review để ký độc lập",
@@ -591,11 +613,11 @@ def main() -> None:
         if actor["role"].startswith("annotator_") or actor["role"] == "adjudicator":
             pages += ["Kiểm định bbox D-Fire"]
         if actor["role"] == "annotator_02":
-            pages += ["Đề nghị chỉnh lý POS_08"]
+            pages += [POS08_AMENDMENT_PAGE]
         if actor["role"] == "admin":
             pages += ["Tiếp nhận video âm tính", "Điều phối PTS M0"]
         if actor["role"] in {"adjudicator", "admin"}:
-            pages += ["Export Report", "Theo dõi chỉnh lý POS_08"]
+            pages += ["Export Report", "Theo dõi chỉnh lý POS_08", CANONICAL_SOURCE_PAGE]
         page = st.radio("Điều hướng", pages)
         if st.button("Đăng xuất", disabled=editor_dirty()):
             repository.logout(token)
@@ -640,20 +662,9 @@ def main() -> None:
             st.success(f"Đã tạo bundle riêng, không sửa CSV hay GT frozen: {destination}")
     elif page == "Adjudication":
         adjudication_page(repository, videos, token)
-    elif page == "Đề nghị chỉnh lý POS_08":
-        from ground_truth_studio.remediation_workflows import request_pos08_amendment
-
+    elif page == POS08_AMENDMENT_PAGE:
         st.subheader(page)
-        st.caption("Ghi yêu cầu xem xét hai bản đã khóa. Việc gửi yêu cầu không tạo nhãn hoặc bản Submit mới.")
-        with st.form("pos08_amendment"):
-            reason = st.text_area("Lý do đề nghị", max_chars=1000)
-            if st.form_submit_button("Gửi yêu cầu"):
-                try:
-                    request_pos08_amendment(repository, token, reason)
-                except (PermissionError, ValueError) as error:
-                    st.error(str(error))
-                else:
-                    st.success("Đã lưu yêu cầu. Chờ phê duyệt nguồn và người có thẩm quyền xác nhận.")
+        pos08_amendment_form(repository, token)
     elif page == "Theo dõi chỉnh lý POS_08":
         from ground_truth_studio.remediation_workflows import pending_pos08_amendments
 
@@ -661,8 +672,13 @@ def main() -> None:
         requests = pending_pos08_amendments(repository, token)
         if requests:
             st.json(requests, expanded=False)
+            st.caption(f"Mở mục «{CANONICAL_SOURCE_PAGE}» trong Điều hướng để đối chiếu nguồn AVI.")
         else:
             st.info("Chưa có yêu cầu chỉnh lý.")
+    elif page == CANONICAL_SOURCE_PAGE:
+        from ground_truth_studio.canonical_page import canonical_source_page
+
+        canonical_source_page(repository, token)
     elif page == "Tiếp nhận video âm tính":
         from ground_truth_studio.remediation_workflows import IntakeDuplicate, intake_candidate, intake_receipts
 

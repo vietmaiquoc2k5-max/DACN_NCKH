@@ -1,0 +1,82 @@
+[
+  {
+    "video_id": "POS_07",
+    "path": "datasets/test_videos/pos/posVideo5.874.avi",
+    "source_sha256": "dd0461b4fc585efa27c7dd632b642a93cfbddced1acb25a6c3462618aa188454",
+    "approved_candidate_pin": "dd0461b4fc585efa27c7dd632b642a93cfbddced1acb25a6c3462618aa188454",
+    "bytes_match": true,
+    "ffprobe_exit": 0,
+    "metadata": {
+      "streams": [
+        {
+          "avg_frame_rate": "30000/1001",
+          "time_base": "1001/30000",
+          "start_pts": 0,
+          "duration": "80.280200",
+          "nb_frames": "2406"
+        }
+      ]
+    },
+    "approval": "PENDING_OWNER_RIGHTS_AND_CANONICAL"
+  },
+  {
+    "video_id": "POS_08",
+    "path": "datasets/test_videos/pos/posVideo6.875.avi",
+    "source_sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+    "approved_candidate_pin": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+    "bytes_match": true,
+    "ffprobe_exit": 0,
+    "metadata": {
+      "streams": [
+        {
+          "avg_frame_rate": "10/1",
+          "time_base": "1/10",
+          "start_pts": 0,
+          "duration": "25.800000",
+          "nb_frames": "258"
+        }
+      ]
+    },
+    "approval": "PENDING_OWNER_RIGHTS_AND_CANONICAL"
+  },
+  {
+    "video_id": "POS_17",
+    "path": "datasets/test_videos/pos/testpos06.822.avi",
+    "source_sha256": "fb28263a6215465aaa617ddc52e4f08d498f37dcbc7a80687282f0722fa4975b",
+    "approved_candidate_pin": "fb28263a6215465aaa617ddc52e4f08d498f37dcbc7a80687282f0722fa4975b",
+    "bytes_match": true,
+    "ffprobe_exit": 0,
+    "metadata": {
+      "streams": [
+        {
+          "avg_frame_rate": "10/1",
+          "time_base": "1/10",
+          "start_pts": 0,
+          "duration": "20.100000",
+          "nb_frames": "201"
+        }
+      ]
+    },
+    "approval": "PENDING_OWNER_RIGHTS_AND_CANONICAL"
+  },
+  {
+    "video_id": "POS_18",
+    "path": "datasets/test_videos/pos/testpos07.823.avi",
+    "source_sha256": "f6d26e5c3a9552819590ece4e9acd1c7d160e6ab66ec3985d8999390b7d41c4f",
+    "approved_candidate_pin": "f6d26e5c3a9552819590ece4e9acd1c7d160e6ab66ec3985d8999390b7d41c4f",
+    "bytes_match": true,
+    "ffprobe_exit": 0,
+    "metadata": {
+      "streams": [
+        {
+          "avg_frame_rate": "10/1",
+          "time_base": "1/10",
+          "start_pts": 0,
+          "duration": "70.100000",
+          "nb_frames": "701"
+        }
+      ]
+    },
+    "approval": "PENDING_OWNER_RIGHTS_AND_CANONICAL"
+  }
+]

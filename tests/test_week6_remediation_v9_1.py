@@ -4,7 +4,9 @@ import json
 from zipfile import ZipFile
 
 import pytest
+from streamlit.testing.v1 import AppTest
 
+from ground_truth_studio.canonical_page import DOSSIER, VIDEO_IDS, canonical_source_page, verify_canonical_candidate
 from ground_truth_studio.independent_review import IndependentReview
 from ground_truth_studio.remediation_workflows import (
     intake_candidate, pending_pos08_amendments, request_pos08_amendment,
@@ -17,6 +19,55 @@ from src.training_guard import require_training_permit
 
 
 class TestAmendmentAndIntake(StudioCase):
+    def test_canonical_workspace_is_limited_to_coordinators(self):
+        path = self.root / DOSSIER
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps([dict(video_id=vid, path="fixture.avi", source_sha256="a" * 64,
+                                        metadata={}) for vid in VIDEO_IDS]))
+        for reviewer in ("first", "second"):
+            with pytest.raises(PermissionError):
+                canonical_source_page(self.repository, self.tokens[reviewer])
+        app = AppTest.from_string(
+            "import streamlit as st\n"
+            "from ground_truth_studio.canonical_page import canonical_source_page\n"
+            "canonical_source_page(st.session_state.repo, st.session_state.token)\n")
+        app.session_state["repo"] = self.repository
+        for reviewer in ("owner", "judge"):
+            app.session_state["token"] = self.tokens[reviewer]
+            app.run()
+            assert not app.exception
+            assert app.selectbox[0].options == list(VIDEO_IDS)
+            assert any("cấu hình pin trust root" in item.value for item in app.info)
+
+    def test_canonical_receipt_checks_scope_and_leaves_catalog_unchanged(self):
+        from src.trust_verifier import TRUST_ROOT_SCHEMA, generate_ed25519_keypair, sign_payload
+
+        path = self.negative.relative_to(self.root).as_posix()
+        source = hashlib.sha256(self.negative.read_bytes()).hexdigest()
+        clock = self.private / "timeline.json"
+        clock.write_text(json.dumps(dict(source_sha256=source, frame_pts=[0, 1], end_pts=2, time_base=[1, 10])))
+        clock_pin = hashlib.sha256(clock.read_bytes()).hexdigest()
+        root = self.private / "trust.json"
+        private, public = generate_ed25519_keypair()
+        root.write_text(json.dumps(dict(schema=TRUST_ROOT_SCHEMA, environment="production", keys=[
+            dict(key_id="fixture-owner", actor_id="fixture-owner", role="project_owner", public_key_pem=public.decode())
+        ])))
+        policy = dict(trust_root_path=str(root), trust_root_sha256=hashlib.sha256(root.read_bytes()).hexdigest(),
+                      timelines={"POS_08": {"path":str(clock), "sha256":clock_pin}})
+        candidate = dict(video_id="POS_08", path=path, source_sha256=source)
+        expected = dict(video_id="POS_08", source_sha256=source, timeline_sha256=clock_pin, split="validation",
+                        eof_status="NORMAL_EOF", rights_verified=True, privacy_cleared=True)
+        before = self.repository.video("POS_08")
+        for split in ("validation", "test"):
+            receipt = sign_payload(dict(expected, split=split), private_key_pem=private, key_id="fixture-owner",
+                                   role="project_owner", actor_id="fixture-owner")
+            if split == "test":
+                with pytest.raises(PermissionError, match="timeline, split Validation"):
+                    verify_canonical_candidate(self.root, candidate, receipt, policy)
+            else:
+                verify_canonical_candidate(self.root, candidate, receipt, policy)
+        assert self.repository.video("POS_08") == before
+
     def test_pos08_request_preserves_locked_fire_and_smoke(self):
         tok = self.tokens["second"]
         fire = self.submit("second", "POS_08", [self.event("POS_08")])

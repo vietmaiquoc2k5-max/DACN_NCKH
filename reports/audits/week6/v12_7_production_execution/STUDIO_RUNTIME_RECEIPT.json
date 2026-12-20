@@ -1,0 +1,14 @@
+﻿{
+    "observed_utc":  "2026-12-20T04:49:45.4146175Z",
+    "check":  "Get-NetTCPConnection, PID entrypoint and HTTP health, followed by opening the existing listener",
+    "port":  8514,
+    "process_id":  32456,
+    "application_entrypoint":  "ground_truth_studio/app.py",
+    "health":  200,
+    "started_unix_ms":  1797706882037,
+    "app_last_write_utc":  "2026-12-20T03:08:10.2327569Z",
+    "host_app_matches_head":  true,
+    "runtime_loaded_source_sha":  "NOT_VERIFIED",
+    "production_process_policy_pins":  "NOT_VERIFIED",
+    "restart":  "NOT_RUN"
+}
