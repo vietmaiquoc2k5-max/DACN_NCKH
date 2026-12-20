@@ -27,6 +27,7 @@ from ground_truth_studio.config import Settings
 from ground_truth_studio.export_service import ExportService, summary
 from ground_truth_studio.models import Annotation, validate_events
 from ground_truth_studio.negative_exposure import LIGHTING, SCENES, candidate_queue, own_seconds, snapshot_progress
+from ground_truth_studio.positive_remediation_page import REMEDIATION_PAGE, SUPPLEMENT_PAGE
 from ground_truth_studio.review_repository import ReviewRepository
 from ground_truth_studio.single_reviewer import export_single_reviewer
 from ground_truth_studio.video_service import MediaServer, VideoService
@@ -607,9 +608,9 @@ def main() -> None:
         st.caption(actor["role"])
         pages = ["Overview"]
         if actor["role"].startswith("annotator_"):
-            pages += ["Positive Review", "VN_POS Candidate Review", "Negative Review", "Error Catalog Review", "BBox QA", "Single Reviewer Export", "Review Progress"]
+            pages += ["Positive Review", "VN_POS Candidate Review", "Negative Review", "Error Catalog Review", "BBox QA", "Single Reviewer Export", "Review Progress", SUPPLEMENT_PAGE]
         if actor["role"] == "adjudicator":
-            pages += ["Adjudication", "BBox QA"]
+            pages += ["Adjudication", "BBox QA", REMEDIATION_PAGE]
         if actor["role"].startswith("annotator_") or actor["role"] == "adjudicator":
             pages += ["Kiểm định bbox D-Fire"]
         if actor["role"] == "annotator_02":
@@ -631,6 +632,9 @@ def main() -> None:
     st.session_state["active_editor_page"] = page
     if page == "Overview":
         overview(repository)
+    elif page in {REMEDIATION_PAGE, SUPPLEMENT_PAGE}:
+        from ground_truth_studio.positive_remediation_page import positive_remediation_page
+        positive_remediation_page(repository, token, videos, lambda: media_server(str(settings.repo), str(settings.private)))
     elif page == "BBox QA":
         from ground_truth_studio.bbox_page import bbox_page
         bbox_page(repository, token)
