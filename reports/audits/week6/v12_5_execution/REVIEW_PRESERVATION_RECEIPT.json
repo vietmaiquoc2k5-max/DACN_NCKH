@@ -1,0 +1,29 @@
+﻿{
+    "method":  "Read-only file SHA-256 comparison with V12.4 receipts. Main-file hash alone does not cover any active sidecars.",
+    "utc":  "2026-12-20T03:26:50.7067583Z",
+    "inherited_locked_focus_heads":  19,
+    "inherited_backup_submissions_checked":  29,
+    "inherited_backup_submissions_missing":  0,
+    "records":  [
+                    {
+                        "database_role":  "studio",
+                        "current_sha256":  "e625d2bd1b57c84825da06a29b5cd27a18b5cce14af0f13f96bb455b51d42f8e",
+                        "v12_4_sha256":  "e625d2bd1b57c84825da06a29b5cd27a18b5cce14af0f13f96bb455b51d42f8e",
+                        "same_bytes":  true,
+                        "active_sidecar_count":  0,
+                        "v12_4_submissions":  32,
+                        "v12_4_m0_revisions":  null,
+                        "v12_4_m0_submissions":  null
+                    },
+                    {
+                        "database_role":  "m0",
+                        "current_sha256":  "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+                        "v12_4_sha256":  "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+                        "same_bytes":  true,
+                        "active_sidecar_count":  0,
+                        "v12_4_submissions":  null,
+                        "v12_4_m0_revisions":  64,
+                        "v12_4_m0_submissions":  22
+                    }
+                ]
+}

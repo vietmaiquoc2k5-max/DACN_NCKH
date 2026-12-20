@@ -1,0 +1,13 @@
+﻿{
+    "scope":  "Targeted fingerprint/preflight only; top-level approved evidence directories; no snapshot or credential scan",
+    "matches":  [
+
+                ],
+    "current_shell_variable_presence":  {
+                                            "GT_M0_PTS_POLICY":  false,
+                                            "GT_M0_PTS_POLICY_SHA256":  false,
+                                            "FIREWATCH_TRAINING_PERMIT":  false,
+                                            "FIREWATCH_TRAINING_PERMIT_SHA256":  false
+                                        },
+    "studio_server_environment":  "NOT_VERIFIED"
+}

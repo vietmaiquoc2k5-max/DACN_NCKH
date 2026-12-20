@@ -1,0 +1,21 @@
+﻿{
+    "args":  [
+                 "-B",
+                 "-m",
+                 "pytest",
+                 "--noconftest",
+                 "-p",
+                 "no:cacheprovider",
+                 "-q",
+                 "-ra",
+                 "--tb=short",
+                 "--basetemp=D:\\DACN_NCKH\\.tools\\v125-opt-7d1dd33d49be414d83e2ba9d33a300d6/pytest",
+                 "tests/test_dfire_v9_2_review.py",
+                 "tests/test_gt_studio_v61_browser.py",
+                 "tests/test_week6_v7_browser.py",
+                 "-k",
+                 "browser"
+             ],
+    "edge":  "159.0.4402.55",
+    "head":  "6712714cc8b5078e17577a858578ac6be965ee32"
+}

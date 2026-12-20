@@ -1,0 +1,18 @@
+﻿{
+    "args":  [
+                 "-B",
+                 "-m",
+                 "pytest",
+                 "--noconftest",
+                 "-p",
+                 "no:cacheprovider",
+                 "-q",
+                 "-ra",
+                 "--tb=short",
+                 "--basetemp=D:\\DACN_NCKH\\.tools\\v125-browser-retry-03fdce80a2f643f2994e3b96058e662f/pytest",
+                 "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_rounding_batch_requires_confirmation"
+             ],
+    "edge":  "159.0.4402.55",
+    "head":  "6712714cc8b5078e17577a858578ac6be965ee32",
+    "note":  "Retry of exact failing node on unchanged source in a fresh synthetic fixture; original result preserved."
+}

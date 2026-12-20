@@ -1,0 +1,22 @@
+﻿[
+    {
+        "name":  "TARGETED_INITIAL",
+        "finish_utc":  "2026-12-20T02:33:46.3100728Z",
+        "exit_code":  2
+    },
+    {
+        "name":  "TARGETED",
+        "finish_utc":  "2026-12-20T02:34:35.6252007Z",
+        "exit_code":  0
+    },
+    {
+        "name":  "FULL",
+        "finish_utc":  "2026-12-20T02:40:32.1146940Z",
+        "exit_code":  0
+    },
+    {
+        "name":  "GATE",
+        "finish_utc":  "2026-12-20T02:35:50.4832190Z",
+        "exit_code":  0
+    }
+]

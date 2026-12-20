@@ -1,0 +1,8 @@
+﻿[
+    "-B",
+    "scripts/validate_week6_gate.py",
+    "--output-dir",
+    "reports/audits/week6/v12_6_final_execution/raw/gate_scope",
+    "--scientific-scope",
+    "reports/audits/week6/v12_6_final_execution/raw/gate_scope/authoritative-scope-unprovisioned.json"
+]

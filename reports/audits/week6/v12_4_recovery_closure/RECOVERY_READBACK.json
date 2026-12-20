@@ -1,0 +1,65 @@
+{
+  "live": {
+    "status": "READ_ONLY_STABLE",
+    "wal_included": false,
+    "db_sha256": "e625d2bd1b57c84825da06a29b5cd27a18b5cce14af0f13f96bb455b51d42f8e",
+    "amendments": [],
+    "adjudications": [],
+    "blind_links": 0,
+    "historical_submissions": 32
+  },
+  "m0": {
+    "status": "READ_ONLY_STABLE",
+    "wal_included": false,
+    "db_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+    "head_count": 23,
+    "submissions": 22,
+    "revision_count": 64
+  },
+  "backup_count": 51,
+  "latest_three_backups": [
+    {
+      "modified_utc": "2026-12-18T04:40:18.485837+00:00",
+      "status": "READ_ONLY_STABLE",
+      "wal_included": false,
+      "db_sha256": "43e11c048fcb965ba9054a0a97babca673e5babba38dd76b8b7aadf254b171db",
+      "locked_submissions": 29
+    },
+    {
+      "modified_utc": "2026-12-18T03:17:59.030066+00:00",
+      "status": "READ_ONLY_STABLE",
+      "wal_included": false,
+      "db_sha256": "a7b1cb5621d74b5b19531145a669bc4cb446956cea07468194062c20a203d036",
+      "locked_submissions": 24
+    },
+    {
+      "modified_utc": "2026-12-18T01:47:18.867175+00:00",
+      "status": "READ_ONLY_STABLE",
+      "wal_included": false,
+      "db_sha256": "ae4e9d2fd35067d53d2f4cc2717d05dbcd8b7a7c4235efcf1a04dc4571e0f10b",
+      "locked_submissions": 16
+    }
+  ],
+  "v12_3_db_sha": "e625d2bd1b57c84825da06a29b5cd27a18b5cce14af0f13f96bb455b51d42f8e",
+  "head_rows_in_scope": 24,
+  "changed_focus_heads": 0,
+  "locked_focus_heads": 19,
+  "cohort_only_ids": [
+    "VN_NEG_48"
+  ],
+  "searched_media_roots": [
+    "datasets\\negative_videos",
+    "datasets\\test_videos",
+    "D:\\Validation_Negative_12_Videos",
+    "D:\\FIREWATCH_WEEK6_REVIEW_CENTER"
+  ],
+  "media_alternates": {
+    "VN_NEG_44": 0,
+    "VN_NEG_45": 0,
+    "VN_NEG_47": 0,
+    "VN_NEG_48": 0,
+    "VN_NEG_49": 0
+  },
+  "outside_cohort_present": 48,
+  "outside_cohort_locked_review": 2
+}

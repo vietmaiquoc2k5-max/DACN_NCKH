@@ -1,0 +1,11 @@
+item,status,evidence
+Scope-bound Gate,TESTED,"Owner-signed pin, exact evidence, native timeline and scoped permit checked; fixture PASS only"
+Production Gate,BLOCKED,"Missing approved operator configuration and signed human inputs, 0/5 positive"
+Exposure,BLOCKED,0/18000 s accepted; 1197.36 s technical candidates; 48 outside cohort
+Dataset,PARTIAL,12983 images and 19589 boxes existing; 752 Train/Val rows in 257 source groups pending
+M0 / Strategy C / B2,PARTIAL,Existing lineage receipts; authorized run/dataset linkage and B2 still missing
+FP/FN catalog,BLOCKED,0/50 accepted; 22 submitted; 38 PTS HOLD; 19 Test audit-only
+Browser,PASS (V12.2 reference),"3 passed, exit 0; no Studio UI/test source change"
+Targeted,PASS,"53 passed in 5.04s, exit 0"
+Full,PASS,"1327 passed, 15 skipped, 1 warning, 83 subtests passed in 353.18s (0:05:53), exit 0"
+Phase 3 / OP / ablation / metrics,NOT_RUN,No official execution or FAR/Delay plot at 0 accepted seconds

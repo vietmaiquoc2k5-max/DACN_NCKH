@@ -1,0 +1,71 @@
+﻿{
+    "head":  "6712714cc8b5078e17577a858578ac6be965ee32",
+    "python":  "D:\\DACN_NCKH/.venv/Scripts/python.exe",
+    "targeted":  [
+                     "-B",
+                     "-m",
+                     "pytest",
+                     "--noconftest",
+                     "-p",
+                     "no:cacheprovider",
+                     "-q",
+                     "-ra",
+                     "--tb=short",
+                     "--basetemp=D:\\DACN_NCKH\\.tools\\v126-snapshot-635124b8cdc0456ab56bac59e89ce4a9/target",
+                     "tests/test_week6_v126_execution.py",
+                     "tests/test_week6_v125_execution.py",
+                     "tests/test_week6_trust_verifier.py",
+                     "tests/test_week6_event_metrics.py",
+                     "tests/test_week6_training_matrix_and_freeze.py",
+                     "tests/test_week6_ablation_execution_guard.py",
+                     "tests/test_gt_studio_ui.py",
+                     "tests/test_gt_studio_independent_rounds.py"
+                 ],
+    "full":  [
+                 "-B",
+                 "-m",
+                 "pytest",
+                 "--noconftest",
+                 "-p",
+                 "no:cacheprovider",
+                 "-q",
+                 "-ra",
+                 "--tb=short",
+                 "--basetemp=D:\\DACN_NCKH\\.tools\\v126-snapshot-635124b8cdc0456ab56bac59e89ce4a9/full",
+                 "tests"
+             ],
+    "hashes":  [
+                   {
+                       "Path":  "D:\\DACN_NCKH\\baselines\\train_b2.py",
+                       "Hash":  "C65AC4918426D48EB208C74DBEA4DB71494F60A94D82BD4DEDA7F3555FFBEA9E"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\scripts\\run_week6_event_validation.py",
+                       "Hash":  "EC27F79A0FB7424F7C63870FDEA63BFAC4A23ED21BA81391B5358C3D959EFEC8"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\scripts\\run_week6_independent_test.py",
+                       "Hash":  "D1136A27EA3AB0BB0E3450B079757E4F9B12F6143E8DD0D3A0F430C82CF2BEFE"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\src\\bytetrack_adapter.py",
+                       "Hash":  "FF8124A41EB284249D5E4C28BFFB8FBDF68B38461F7BDE5C5F773F15D1C68FEF"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\src\\scientific_gate_scope.py",
+                       "Hash":  "9E67EB16F0580A31858BA2FCB56D0B004F600CD3FFC25CF24FFAD6177EF58547"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\src\\week6_native_trace.py",
+                       "Hash":  "93C5D10A0743904E25E8F707F069A6006D379B773E5C86828F0DD26C8FA592A0"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\tests\\test_week6_v126_execution.py",
+                       "Hash":  "A38178B7739F77366E480AA8D7266C10AF2FAAAEF18F4BBA6D567960B1D6569D"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\tests\\test_dfire_v9_2_review.py",
+                       "Hash":  "FD5E5071AFFE3D3E80FC94179880E37DE4A03425583F16BE5C536444DC8FFEF8"
+                   }
+               ]
+}

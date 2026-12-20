@@ -1,0 +1,12 @@
+{
+  "total": 60,
+  "test_audit_only": 19,
+  "verified": 0,
+  "positive_eligibility_cases": 41,
+  "existing_submitted_non_test_cases": 3,
+  "locked_submission_rows": 22,
+  "max_possible_existing_non_test": 41,
+  "additional_candidates_lower_bound": 9,
+  "eligible_submission_count_after_approval": "UNDETERMINED_PENDING_INDEPENDENCE_PTS_AND_ADJUDICATION",
+  "mining": "NOT_RUN_WITHOUT_SCOPE_PERMIT_AND_QUALIFIED_NON_TEST_SOURCES"
+}

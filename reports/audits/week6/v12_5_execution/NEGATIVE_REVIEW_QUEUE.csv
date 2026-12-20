@@ -1,0 +1,54 @@
+video_id,existing_review,release,owner_action,reviewer_action,accepted_seconds
+VN_NEG_01,True,BLOCKED,Resolve split provenance and rights before blind assignment,Reuse eligible locked review after clearance,0
+VN_NEG_06,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_07,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_08,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_09,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_11,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_12,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_13,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_14,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_15,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_16,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_17,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_18,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_19,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_20,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_21,True,BLOCKED,Resolve split provenance and rights before blind assignment,Reuse eligible locked review after clearance,0
+VN_NEG_22,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_23,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_24,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_25,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_26,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_27,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_28,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_29,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_30,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_31,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_32,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_33,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_34,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_35,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_36,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_37,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_38,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_39,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_40,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_41,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_44,True,BLOCKED,Resolve decode/source hash first,Reuse eligible locked review after clearance,0
+VN_NEG_45,True,BLOCKED,Resolve decode/source hash first,Reuse eligible locked review after clearance,0
+VN_NEG_47,True,BLOCKED,Resolve decode/source hash first,Reuse eligible locked review after clearance,0
+VN_NEG_48,False,BLOCKED,Resolve decode/source hash first,Assign human review only after candidate clearance,0
+VN_NEG_49,True,BLOCKED,Resolve decode/source hash first,Reuse eligible locked review after clearance,0
+VN_NEG_54,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_55,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_56,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_57,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_58,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_59,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_60,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_61,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_62,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_63,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_64,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0
+VN_NEG_65,False,BLOCKED,Resolve split provenance and rights before blind assignment,Assign human review only after candidate clearance,0

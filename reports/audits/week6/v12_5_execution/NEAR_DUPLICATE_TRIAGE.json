@@ -1,0 +1,8 @@
+{
+  "sampled": 76,
+  "issues": {
+    "VN_NEG_48": "INSUFFICIENT_SEEK_OR_VISUAL_VARIATION"
+  },
+  "pairs": [],
+  "scope": "Aligned 20/50/80% dHash triage over recovered cohort and local frozen Test reference; cannot clear structural leakage."
+}

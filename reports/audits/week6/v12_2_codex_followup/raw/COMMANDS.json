@@ -1,0 +1,42 @@
+﻿{
+    "source":  [
+                   {
+                       "Hash":  "0865465B772ED4E246F7C7356F2B5E094BCE1CAEC19AD12CFCE139BA1E631CF7",
+                       "Path":  "D:\\DACN_NCKH\\src\\trust_verifier.py"
+                   },
+                   {
+                       "Hash":  "29ADCBDF78767EC20B0081A47305A8A16DA644EDC0C6283D544A2313F75AAB9C",
+                       "Path":  "D:\\DACN_NCKH\\tests\\test_week6_trust_verifier.py"
+                   }
+               ],
+    "targeted":  [
+                     "-B",
+                     "-m",
+                     "pytest",
+                     "--noconftest",
+                     "-p",
+                     "no:cacheprovider",
+                     "-q",
+                     "-ra",
+                     "--tb=short",
+                     "--basetemp=D:\\DACN_NCKH\\.tools\\v122-final-cdf719e99fd24ec989ef06e375cf0c58/targeted",
+                     "tests/test_week6_trust_verifier.py",
+                     "tests/test_week6_gate_fail_closed.py",
+                     "tests/test_week6_v7_candidate.py"
+                 ],
+    "utc":  "2026-12-20T02:11:54.7096437Z",
+    "head":  "6712714cc8b5078e17577a858578ac6be965ee32",
+    "full":  [
+                 "-B",
+                 "-m",
+                 "pytest",
+                 "--noconftest",
+                 "-p",
+                 "no:cacheprovider",
+                 "-q",
+                 "-ra",
+                 "--tb=short",
+                 "--basetemp=D:\\DACN_NCKH\\.tools\\v122-final-cdf719e99fd24ec989ef06e375cf0c58/full",
+                 "tests"
+             ]
+}

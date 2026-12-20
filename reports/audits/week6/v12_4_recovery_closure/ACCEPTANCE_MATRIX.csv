@@ -1,0 +1,12 @@
+criterion,status,evidence
+Review preservation,VERIFIED,19 focus heads locked; 29 historical locked submissions matched backup
+POS_08 amendment,PENDING,0 receipts in current database; 5 existing drafts unchanged
+Exposure,BLOCKED,48 pinned sources still present outside cohort; 48 flagged for split provenance; 0 / 18000 s accepted
+Trust and permit evidence,BLOCKED,0 candidate envelopes/roots in searched production-form JSON
+Image ablation runner,IMPLEMENTED,Re-verifies Gate and permit from operator config; exact Validation input files and manifest checked
+PTS and reviewer tools,IMPLEMENTED,Unsigned preparation and pinned signed approval verification; no PTS HOLD released
+M0 FP/FN,BLOCKED,22 locked M0 submissions; 0/50 accepted
+Targeted,PASS,"56 passed in 5.02s, exit 0"
+Full,PASS,"1330 passed, 15 skipped, 1 warning, 83 subtests passed in 366.13s (0:06:06), exit 0"
+Scientific Gate,BLOCKED,"phase_3_eligible=false, exit 0; authoritative production scope missing"
+Official experiments,NOT_RUN,"OP, event ablation, official Test, FAR and Delay remain blocked"

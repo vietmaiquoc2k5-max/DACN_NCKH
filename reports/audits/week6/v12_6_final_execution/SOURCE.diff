@@ -1,0 +1,1076 @@
+diff --git a/baselines/train_b2.py b/baselines/train_b2.py
+--- a/baselines/train_b2.py
++++ b/baselines/train_b2.py
+@@ -7,6 +7,7 @@
+ import os
+ import time
+ import argparse
++import csv
+ from pathlib import Path
+ 
+ import torch
+@@ -25,6 +26,34 @@
+     MobileNetV3FireClassifier,
+     DFireClassificationDataset
+ )
++from scripts.week6.controlled_remediation_v9 import confined_file, digest
++from src.training_guard import require_training_permit
++
++
++def validate_b2_input(root, manifest):
++    """Verify exact train/val data before model or optimizer initialization."""
++    seen = {"train": set(), "val": set()}
++    identities = {}
++    with manifest.open(encoding="utf-8-sig", newline="") as stream:
++        for row in csv.DictReader(stream):
++            split = row["original_split"]
++            if split not in seen:
++                continue
++            image = Path(row["image"])
++            label = image.with_suffix(".txt")
++            if (len(image.parts) != 3 or image.parts[:2] != (split, "images")
++                    or row["label"] != f"{split}/labels/{label.name}" or image in seen[split]
++                    or identities.setdefault(row["pixel_sha256"], split) != split):
++                raise ValueError("B2 manifest contains an invalid or cross-split image")
++            if (digest(confined_file(root, row["image"])) != row["image_sha256"]
++                    or digest(confined_file(root, row["label"])) != row["proposed_label_sha256"]):
++                raise ValueError("B2 dataset bytes do not match the approved manifest")
++            seen[split].add(image)
++    for split, images in seen.items():
++        actual = {p.relative_to(root) for p in (root / split / "images").iterdir()
++                  if p.suffix in {".jpg", ".jpeg", ".png"}}
++        if not images or images != actual:
++            raise ValueError("B2 train or val membership differs from manifest")
+ 
+ 
+ def train_baseline_b2(
+@@ -34,8 +63,18 @@
+     lr: float = 1e-3,
+     device_str: str = "cpu",
+     output_model: str = "models/mobilenetv3_b2.pt",
+-    seed: int = 42
++    seed: int = 42,
++    *,
++    dataset_manifest: Path,
++    initial_weights: Path,
+ ):
++    dfire_path = Path(dfire_dir).resolve(strict=True)
++    out_path = Path(output_model)
++    require_training_permit("baseline_b2_mobilenetv3", out_path,
++        {"dataset_manifest": dataset_manifest, "initial_weights": initial_weights},
++        {"epochs": epochs, "batch": batch_size, "lr": lr, "device": device_str,
++         "seed": seed, "dataset_root": str(dfire_path), "preprocessing": "imagenet_224_v1"})
++    validate_b2_input(dfire_path, dataset_manifest)
+     print("=" * 65)
+     print("🔥 HUẤN LUYỆN BASELINE B2: MOBILENETV3-SMALL TRÊN D-FIRE (MT2) 🔥")
+     print("=" * 65)
+@@ -49,11 +88,10 @@
+         device = torch.device("cpu")
+         print("🍀 Sử dụng CPU cho huấn luyện.")
+ 
+-    dfire_path = Path(dfire_dir)
+     train_img_dir = dfire_path / "train" / "images"
+     train_lbl_dir = dfire_path / "train" / "labels"
+-    val_img_dir = dfire_path / "test" / "images"
+-    val_lbl_dir = dfire_path / "test" / "labels"
++    val_img_dir = dfire_path / "val" / "images"
++    val_lbl_dir = dfire_path / "val" / "labels"
+ 
+     if not train_img_dir.exists() or not val_img_dir.exists():
+         print(f"❌ Không tìm thấy dữ liệu D-Fire tại {dfire_dir}")
+@@ -98,7 +136,13 @@
+ 
+     # Khởi tạo mô hình
+     print("⏳ Nạp mô hình MobileNetV3-Small (pretrained ImageNet)...")
+-    model = MobileNetV3FireClassifier(num_classes=2, pretrained=True).to(device)
++    model = MobileNetV3FireClassifier(num_classes=2, pretrained=False)
++    backbone_state = torch.load(initial_weights, map_location="cpu", weights_only=True)
++    backbone = {k: v for k, v in backbone_state.items() if k.startswith("features.")}
++    missing, unexpected = model.backbone.load_state_dict(backbone, strict=False)
++    if unexpected or any(not name.startswith("classifier.") for name in missing):
++        raise ValueError("Initial ImageNet weights do not match MobileNetV3-Small")
++    model.to(device)
+ 
+     # Tiêu chuẩn mất mát: BCEWithLogitsLoss cho multi-label
+     criterion = nn.BCEWithLogitsLoss()
+@@ -106,7 +150,6 @@
+     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
+ 
+     best_val_f1 = 0.0
+-    out_path = Path(output_model)
+     out_path.parent.mkdir(parents=True, exist_ok=True)
+ 
+     print(f"\n🚀 Bắt đầu quá trình huấn luyện {epochs} epochs...")
+@@ -209,6 +252,8 @@
+     parser.add_argument("--device", default="cpu", help="Thiết bị ('cpu' hoặc 'cuda:0')")
+     parser.add_argument("--output", default="models/mobilenetv3_b2.pt", help="File lưu checkpoint")
+     parser.add_argument("--seed", type=int, default=42, help="Random seed")
++    parser.add_argument("--dataset-manifest", type=Path, required=True)
++    parser.add_argument("--initial-weights", type=Path, required=True)
+     args = parser.parse_args()
+ 
+     train_baseline_b2(
+@@ -218,5 +263,7 @@
+         lr=args.lr,
+         device_str=args.device,
+         output_model=args.output,
+-        seed=args.seed
++        seed=args.seed,
++        dataset_manifest=args.dataset_manifest,
++        initial_weights=args.initial_weights,
+     )
+diff --git a/scripts/run_week6_event_validation.py b/scripts/run_week6_event_validation.py
+--- a/scripts/run_week6_event_validation.py
++++ b/scripts/run_week6_event_validation.py
+@@ -4,30 +4,18 @@
+ import argparse
+ import hashlib
+ import json
+-from fractions import Fraction
++import math
+ from pathlib import Path
+ import sys
++from uuid import uuid4
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ sys.path.insert(0, str(ROOT))
+ from src.event_eval import Event, FrameDetection
+-from src.scientific_gate_scope import pinned_json, timeline
++from src.scientific_gate_scope import digest_file, pinned_json, timeline
+ from src.trust_verifier import evaluate_scientific_gate_bundle
+ from src.week6_event_metrics import Observation, compare_pipelines
+-
+-
+-def sample_grid(ticks, scale, rate):
+-    """Take the first actual frame at/after each elapsed sampling grid point."""
+-    fps = Fraction(str(rate))
+-    if fps <= 0:
+-        raise ValueError("Sampling frequency must be positive")
+-    step = 1 / fps
+-    next_grid = Fraction(0)
+-    for tick in ticks:
+-        elapsed = (tick - ticks[0]) * scale
+-        if elapsed >= next_grid:
+-            yield tick
+-            next_grid = (elapsed // step + 1) * step
++from src.week6_native_trace import capture_clip, frame_processor, sample_grid
+ 
+ 
+ def emissions(config, clips, truth, plan, clocks):
+@@ -106,15 +94,7 @@
+     return paths, gate, hashlib.sha256(raw_operator).hexdigest()
+ 
+ 
+-def run(operator_path, output_path, action):
+-    paths, gate, operator_digest = authorization(operator_path)
+-    pins = gate["artifact_sha256"]
+-    plan = pinned_json(paths["event_plan"], pins["event_plan"], "EVENT_PLAN_PIN_MISMATCH")
+-    trace = pinned_json(paths["event_frames"], pins["event_frames"], "EVENT_TRACE_PIN_MISMATCH")
+-    if (plan["split"] != "validation" or trace["split"] != "validation"
+-            or trace["checkpoint_sha256"] != pins["checkpoint:strategy_c"]
+-            or trace["sample_fps"] != plan["sample_fps"]):
+-        raise PermissionError("Validation trace/plan/checkpoint do not agree")
++def cohort_clocks(paths, gate):
+     clocks, truth = {}, {}
+     for video, entry in gate["canonical_media"].items():
+         ticks, end, scale = timeline(paths[f"timeline:{video}"],entry["timeline_sha256"],entry["source_sha256"])
+@@ -123,15 +103,124 @@
+             raise PermissionError("This full-video evaluator requires accepted exposure over the entire negative source")
+     for item in gate["positive_events"].values():
+         truth.setdefault(item["video_id"],[]).append(item)
++    return clocks, truth
++
++
++TRACE_SCHEMA = "firewatch-native-event-trace-v1"
++SAMPLING = "FIRST_NATIVE_FRAME_AT_OR_AFTER_ELAPSED_GRID"
++
++
++def verify_trace(trace, plan, pins, split):
++    if (plan["split"] != split or trace["split"] != split or trace.get("schema") != TRACE_SCHEMA
++            or trace["checkpoint_sha256"] != pins["checkpoint:strategy_c"]
++            or trace["config_sha256"] != pins["experiment_config"]
++            or trace["event_plan_sha256"] != pins["event_plan"]
++            or trace["sample_fps"] != plan["sample_fps"] or trace.get("sampling_policy") != SAMPLING):
++        raise PermissionError("Trace, plan, capture configuration and checkpoint do not agree")
++
++
++def score_variant(config, trace, paths, gate, plan, clocks, truth):
++    size = str(config["imgsz"])
++    if not 0 <= trace["capture_confidence"][size] <= config["conf"]:
++        raise ValueError("Detector capture confidence excludes evaluated detections")
++    capture = trace["captures"][size]
++    for video, clip in capture.items():
++        ticks, end, scale = clocks[video]
++        if (clip["source_sha256"] != gate["canonical_media"][video]["source_sha256"]
++                or clip["coverage_pts"] != [ticks[0],end] or clip["time_base"] != str(scale)
++                or any(type(frame["ordinal"]) is not int
++                       or not 0 <= frame["ordinal"] < len(ticks)
++                       or ticks[frame["ordinal"]] != frame["pts"] for frame in clip["frames"])):
++            raise ValueError("Trace source, coverage or frame ordinal differs from approved timeline")
++    return emissions(config, capture, truth, plan, clocks)
++
++
++def capture_authorized(paths, gate, split):
++    """Capture only scope-bound clips. The caller must complete authorization first."""
++    from src.detector import SharedFireSmokeDetector
++
++    pins = gate["artifact_sha256"]
++    plan = pinned_json(paths["event_plan"], pins["event_plan"], "EVENT_PLAN_PIN_MISMATCH")
++    if plan["split"] != split:
++        raise PermissionError("Capture plan split mismatch")
++    cfg = pinned_json(paths["experiment_config"], pins["experiment_config"], "CAPTURE_CONFIG_PIN_MISMATCH")
++    spec = cfg["native_trace_capture"]
++    class_map = {int(key): value for key, value in spec["class_mapping"].items()}
++    if (class_map != {0:"SMOKE", 1:"FIRE"} or spec["device"] == "auto"
++            or not math.isfinite(spec["decode_timeout_sec"]) or spec["decode_timeout_sec"] <= 0):
++        raise ValueError("Capture requires the D-Fire class map, an explicit device and bounded decode")
++    clocks, _ = cohort_clocks(paths, gate)
++    checkpoint = paths["checkpoint:strategy_c"].resolve(strict=True)
++    confidence = spec["confidence_floor"]
++    for config in plan["variants"].values():
++        if not 0 <= confidence <= config["conf"] <= 1:
++            raise ValueError("Capture floor does not cover the pinned confidence search space")
++    sizes = sorted({config["imgsz"] for config in plan["variants"].values()})
++    if not sizes or any(type(size) is not int or size <= 0 or size % 32 for size in sizes):
++        raise ValueError("Invalid approved image sizes")
++    detector = SharedFireSmokeDetector(str(checkpoint), conf_threshold=confidence, imgsz=sizes[0],
++               iou_threshold=spec["nms_iou"], device=spec["device"],
++               expected_sha256=pins["checkpoint:strategy_c"], expected_class_mapping=class_map)
++    if not detector.model_loaded or detector.checkpoint_sha256 != pins["checkpoint:strategy_c"]:
++        raise RuntimeError("Pinned detector failed to load")
++    captures = {}
++    for size in sizes:
++        detector.imgsz = size
++        clips = captures[str(size)] = {}
++        for video, clock in sorted(clocks.items()):
++            clip = capture_clip(paths[f"source:{video}"], gate["canonical_media"][video]["source_sha256"],
++                                clock, plan["sample_fps"], frame_processor(detector, spec["bytetrack"]),
++                                spec["decode_timeout_sec"])
++            if clip["eof"] != "NORMAL_EOF":
++                raise ValueError(f"{video}: {clip['eof']}; no full-duration trace was published")
++            strata = plan.get("strata", {})
++            clip.update(stratum=plan.get("video_strata", {}).get(video, "UNKNOWN"),
++                        stratum_evidence_sha256=strata.get(video))
++            clips[video] = clip
++    if digest_file(checkpoint) != pins["checkpoint:strategy_c"]:
++        raise ValueError("CHECKPOINT_CHANGED_DURING_CAPTURE")
++    return dict(schema=TRACE_SCHEMA, split=split, run_id=uuid4().hex, captures=captures,
++                checkpoint_sha256=pins["checkpoint:strategy_c"], config_sha256=pins["experiment_config"],
++                event_plan_sha256=pins["event_plan"], sampling_policy=SAMPLING, sample_fps=plan["sample_fps"],
++                capture_confidence={str(size): confidence for size in sizes}, class_mapping=class_map,
++                scope_payload_sha256=gate["scope_payload_sha256"], permit_id=gate["permit_id"],
++                device=detector.device, fp16=detector.use_half)
++
++
++def write_result(output_path, output):
++    payload = json.dumps(output, indent=2, allow_nan=False)
++    with output_path.open("x", encoding="utf-8") as stream:
++        stream.write(payload)
++    return output
++
++
++def load_or_capture_trace(paths, gate, plan, split, trace_output):
++    pins = gate["artifact_sha256"]
++    if trace_output is None:
++        trace_pin = pins["event_frames"]
++        trace = pinned_json(paths["event_frames"], trace_pin, "EVENT_TRACE_PIN_MISMATCH")
++    else:
++        if "event_frames" in pins:
++            raise PermissionError("The signed scope requires the already pinned trace")
++        trace = write_result(trace_output, capture_authorized(paths, gate, split))
++        trace_pin = digest_file(trace_output)
++    verify_trace(trace, plan, pins, split)
++    return trace, trace_pin
++
++
++def run(operator_path, output_path, action, *, trace_output=None):
++    paths, gate, operator_digest = authorization(operator_path)
++    if action == "capture":
++        return write_result(output_path, capture_authorized(paths, gate, "validation"))
++    pins = gate["artifact_sha256"]
++    plan = pinned_json(paths["event_plan"], pins["event_plan"], "EVENT_PLAN_PIN_MISMATCH")
++    trace, trace_pin = load_or_capture_trace(paths, gate, plan, "validation", trace_output)
++    clocks, truth = cohort_clocks(paths, gate)
+     variants = {}
+     for name, config in plan["variants"].items():
+         if action == "select-op" and config.get("stratum"):
+             continue
+-        capture = trace["captures"][str(config["imgsz"])]
+-        for video, clip in capture.items():
+-            if clip["source_sha256"] != gate["canonical_media"][video]["source_sha256"]:
+-                raise PermissionError("Trace source differs from Gate source")
+-        variants[name] = emissions(config,capture,truth,plan,clocks)
++        variants[name] = score_variant(config, trace, paths, gate, plan, clocks, truth)
+     selected = None
+     if action == "select-op":
+         rule = plan["selection_rule"]
+@@ -141,42 +230,48 @@
+     output = dict(split="validation",action=action,variants=variants,operating_point_locked=selected is not None,
+         selected=selected,selected_config=plan["variants"].get(selected),artifact_sha256=pins,
+         operator_configuration_sha256=operator_digest,scope_payload_sha256=gate["scope_payload_sha256"],
+-        permit_id=gate["permit_id"],selection_rule=plan.get("selection_rule"),input_kind="PINNED_FULL_DECODE_TRACE")
+-    with output_path.open("x", encoding="utf-8") as stream:
+-        json.dump(output, stream, indent=2, allow_nan=False)
+-    return output
++        permit_id=gate["permit_id"],selection_rule=plan.get("selection_rule"),
++        trace_sha256=trace_pin,input_kind="FULL_NATIVE_DECODE_TRACE")
++    return write_result(output_path, output)
++
++
++def plot_report(report, output):
++    import matplotlib.pyplot as plt
++
++    rows = [(name, side, values[side]["metrics"]) for name, values in report["variants"].items()
++            for side in ("baseline","temporal") if values[side]["metrics"]["far_per_hour"] is not None
++            and values[side]["metrics"]["mean_delay_sec"] is not None]
++    fig, ax = plt.subplots()
++    try:
++        for name, side, metrics in rows:
++            x,y = metrics["far_per_hour"],metrics["mean_delay_sec"]
++            ax.scatter(x,y)
++            ax.annotate(f"{name}/{side} ({metrics['event_recall']:.2f} recall)",(x,y),fontsize=7)
++        if not rows:
++            ax.text(.5, .5, "FAR or mean event delay undefined", ha="center", transform=ax.transAxes)
++        ax.set(xlabel="False alarms/hour",ylabel="Mean event delay (s)",title=f"{report['split'].title()} FAR vs delay")
++        fig.tight_layout()
++        with output.open("xb") as stream:
++            fig.savefig(stream, format="png")
++    finally:
++        plt.close(fig)
+ 
+ 
+ def plot(operator_path, report_path, report_pin, output):
+-    import matplotlib.pyplot as plt
+-
+     _, gate, _ = authorization(operator_path)
+     report = pinned_json(report_path, report_pin, "EVENT_REPORT_PIN_MISMATCH")
+     if report.get("scope_payload_sha256") != gate["scope_payload_sha256"] or report.get("artifact_sha256") != gate["artifact_sha256"]:
+         raise PermissionError("Plot report does not match approved experiment inputs")
+-    rows = [(name, side, values[side]["metrics"]) for name, values in report["variants"].items()
+-            for side in ("baseline","temporal") if values[side]["metrics"]["far_per_hour"] is not None
+-            and values[side]["metrics"]["mean_delay_sec"] is not None]
+-    if not rows:
+-        raise ValueError("No defined FAR and delay points")
+-    fig, ax = plt.subplots()
+-    for name, side, metrics in rows:
+-        x,y = metrics["far_per_hour"],metrics["mean_delay_sec"]
+-        ax.scatter(x,y)
+-        ax.annotate(f"{name}/{side} ({metrics['event_recall']:.2f} recall)",(x,y),fontsize=7)
+-    ax.set(xlabel="False alarms/hour",ylabel="Mean event delay (s)",title="Validation FAR vs delay")
+-    fig.tight_layout()
+-    with output.open("xb") as stream:
+-        fig.savefig(stream, format="png")
+-    plt.close(fig)
++    plot_report(report, output)
+ 
+ 
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+-    parser.add_argument("action", choices=("select-op","ablation","evaluate","plot"))
++    parser.add_argument("action", choices=("capture","select-op","ablation","evaluate","plot"))
+     parser.add_argument("--operator-scope", type=Path)
+     parser.add_argument("--report", type=Path)
+     parser.add_argument("--report-sha256")
++    parser.add_argument("--trace-output", type=Path, help="Capture a fresh paired trace before scoring")
+     parser.add_argument("--output", type=Path, required=True)
+     args = parser.parse_args()
+     if args.operator_scope is None:
+@@ -186,9 +281,9 @@
+             parser.error("--report and --report-sha256 are required for plot")
+         plot(args.operator_scope,args.report,args.report_sha256,args.output)
+     else:
+-        run(args.operator_scope,args.output,args.action)
++        run(args.operator_scope,args.output,args.action,trace_output=args.trace_output)
+ 
+ 
+ if __name__ == "__main__":
+     main()
+-+
+diff --git a/scripts/run_week6_independent_test.py b/scripts/run_week6_independent_test.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/run_week6_independent_test.py
+@@ -0,0 +1,136 @@
++"""Run one locked Validation operating point on independently authorized Test sources."""
++import argparse
++import json
++from datetime import datetime, timezone
++from pathlib import Path
++import sys
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++
++from scripts.run_week6_event_validation import (
++    authorization, capture_authorized, cohort_clocks, load_or_capture_trace, plot_report,
++    score_variant, select_operating_point, write_result,
++)
++from src.scientific_gate_scope import evaluate_bound_scope, pinned_json
++from src.trust_verifier import SHA256_RE, TrustVerifier
++
++
++def check_independence(registry, validation_media, test_media):
++    """Screen exact bytes and authority-certified physical source groups across splits."""
++    source_splits, group_splits, by_split = {}, {}, {}
++    for entry in registry["sources"]:
++        split, video = entry["split"], entry["video_id"]
++        source, group = entry["source_sha256"], entry["physical_source_group"]
++        if (split not in {"train", "validation", "test"} or not video or not group
++                or not SHA256_RE.fullmatch(source) or entry.get("provenance_verified") is not True):
++            raise PermissionError("Unverified split registry entry")
++        index = by_split.setdefault(split, {})
++        if (video in index or source_splits.setdefault(source, split) != split
++                or group_splits.setdefault(group, split) != split):
++            raise PermissionError("Cross-split source or physical group overlap")
++        index[video] = source
++    if not by_split.get("train"):
++        raise PermissionError("Split registry omits Train")
++    expected_test = {video: info["source_sha256"] for video, info in test_media.items()}
++    if by_split.get("test") != expected_test or len(set(expected_test.values())) != len(expected_test):
++        raise PermissionError("Test cohort differs from the immutable split registry")
++    if not all(by_split.get("validation", {}).get(video) == info["source_sha256"]
++               for video, info in validation_media.items()):
++        raise PermissionError("Validation scope differs from the split registry")
++
++
++def locked_variant(lock, validation, validation_plan, test_plan):
++    name = lock.get("selected")
++    cfg = test_plan["variants"].get(name)
++    rule = {"min_far_reduction": .50, "max_event_recall_loss": .05, "max_mean_delay_sec": 10}
++    if (lock.get("split") != "validation" or lock.get("action") != "select-op"
++            or lock.get("operating_point_locked") is not True or not name or cfg is None
++            or lock.get("selection_rule") != rule or validation_plan.get("selection_rule") != rule
++            or lock.get("scope_payload_sha256") != validation["scope_payload_sha256"]
++            or lock.get("permit_id") != validation["permit_id"]
++            or lock.get("artifact_sha256") != validation["artifact_sha256"]
++            or set(test_plan["variants"]) != {name} or cfg.get("stratum") is not None
++            or cfg != lock.get("selected_config") or cfg != validation_plan["variants"].get(name)
++            or any(test_plan[key] != validation_plan[key] for key in ("sample_fps", "event_policy"))
++            or select_operating_point(lock["variants"], rule) != name):
++        raise PermissionError("Test requires the exact Validation lock, sampling and event policy")
++    return name, cfg
++
++
++def authorize_test(validation_operator, test_operator):
++    val_paths, validation, _ = authorization(validation_operator)
++    val_pins = validation["artifact_sha256"]
++    val_plan = pinned_json(val_paths["event_plan"], val_pins["event_plan"], "VALIDATION_PLAN_PIN_MISMATCH")
++    operator = json.loads(test_operator.read_bytes())
++    if operator["schema"] != "firewatch-independent-test-operator-v1":
++        raise PermissionError("Invalid independent Test operator configuration")
++    root_path, scope_path = Path(operator["trust_root_path"]), Path(operator["scope_path"])
++    root_pin = operator["trust_root_sha256"]
++    if root_pin != json.loads(validation_operator.read_bytes())["trust_root_sha256"]:
++        raise PermissionError("Validation and Test trust roots differ")
++    verifier = TrustVerifier(pinned_json(root_path, root_pin, "TEST_TRUST_ROOT_PIN_MISMATCH"), production_mode=True)
++    scope = pinned_json(scope_path, operator["scope_sha256"], "TEST_SCOPE_PIN_MISMATCH")
++    signed = verifier.verify_signed_receipt(scope, allowed_roles=("project_owner",))
++    if not signed.valid:
++        raise PermissionError(signed.code)
++    payload = scope["payload"]
++    pins = payload["artifacts"]
++    paths = {key: Path(value) for key, value in operator["artifact_paths"].items()}
++    if (payload["split"] != "test" or payload.get("validation_scope_payload_sha256") != validation["scope_payload_sha256"]
++            or any(pins[name] != val_pins[name] for name in
++                   ("checkpoint:m0", "checkpoint:strategy_c", "experiment_config", "split_registry"))):
++        raise PermissionError("Test checkpoint, registry or experiment configuration differs from Validation")
++    # Only the signed plan/lock/registry are opened before authorization. No Test media or trace is read here.
++    plan = pinned_json(paths["event_plan"], pins["event_plan"], "TEST_PLAN_PIN_MISMATCH")
++    lock = pinned_json(paths["op_lock"], pins["op_lock"], "OP_LOCK_PIN_MISMATCH")
++    name, cfg = locked_variant(lock, validation, val_plan, plan)
++    if plan["split"] != "test":
++        raise PermissionError("Independent runner requires a Test-only plan")
++    registry = pinned_json(paths["split_registry"], pins["split_registry"], "SPLIT_REGISTRY_PIN_MISMATCH")
++    check_independence(registry, validation["canonical_media"], payload["media"])
++    gate = evaluate_bound_scope(root_path, Path(operator["bundle_path"]), scope_path=scope_path,
++        scope_sha256=operator["scope_sha256"], trust_root_sha256=root_pin, artifact_paths=paths,
++        production_mode=True, required_positive_events=1, required_exposure_sec=0,
++        now_utc=datetime.now(timezone.utc), expected_split="test")
++    if not gate["phase_3_eligible"]:
++        raise PermissionError(f"Independent Test blocked: {gate['blockers']}")
++    return paths, gate, plan, name, cfg
++
++
++def run(validation_operator, test_operator, output, *, action="evaluate", report=None, report_pin=None, trace_output=None):
++    paths, gate, plan, name, cfg = authorize_test(validation_operator, test_operator)
++    pins = gate["artifact_sha256"]
++    if action == "capture":
++        return write_result(output, capture_authorized(paths, gate, "test"))
++    if action == "plot":
++        result = pinned_json(report, report_pin, "TEST_REPORT_PIN_MISMATCH")
++        if (result.get("split") != "test" or result.get("scope_payload_sha256") != gate["scope_payload_sha256"]
++                or result.get("artifact_sha256") != pins or set(result["variants"]) != {name}):
++            raise PermissionError("Plot must use the independently scoped raw Test output")
++        return plot_report(result, output)
++    trace, trace_pin = load_or_capture_trace(paths, gate, plan, "test", trace_output)
++    clocks, truth = cohort_clocks(paths, gate)
++    result = score_variant(cfg, trace, paths, gate, plan, clocks, truth)
++    return write_result(output, dict(split="test", action="evaluate", locked_variant=name, locked_config=cfg,
++        scope_payload_sha256=gate["scope_payload_sha256"], permit_id=gate["permit_id"],
++        artifact_sha256=pins, trace_sha256=trace_pin, variants={name: result}))
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("action", choices=("capture", "evaluate", "plot"))
++    parser.add_argument("--validation-operator", type=Path, required=True)
++    parser.add_argument("--test-operator", type=Path, required=True)
++    parser.add_argument("--output", type=Path, required=True)
++    parser.add_argument("--report", type=Path)
++    parser.add_argument("--report-sha256")
++    parser.add_argument("--trace-output", type=Path, help="Capture the locked Test variant before scoring")
++    args = parser.parse_args()
++    if args.action == "plot" and (args.report is None or args.report_sha256 is None):
++        parser.error("plot requires --report and --report-sha256")
++    run(args.validation_operator, args.test_operator, args.output, action=args.action,
++        report=args.report, report_pin=args.report_sha256, trace_output=args.trace_output)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/src/bytetrack_adapter.py b/src/bytetrack_adapter.py
+--- a/src/bytetrack_adapter.py
++++ b/src/bytetrack_adapter.py
+@@ -135,6 +135,8 @@
+         self,
+         detections: List[DetectionBox],
+         frame: Optional[np.ndarray] = None,
++        *,
++        strict: bool = False,
+     ) -> List[DetectionBox]:
+         """Cập nhật trạng thái theo dõi cho danh sách DetectionBox của khung hình hiện tại.
+ 
+@@ -163,6 +165,8 @@
+                     )
+                     tracker.update(empty_batch, img=frame)
+                 except Exception as exc:  # pragma: no cover
++                    if strict:
++                        raise
+                     LOGGER.warning("Lỗi cập nhật rỗng trong BYTETracker: %s", exc)
+             return detections
+ 
+@@ -185,6 +189,8 @@
+                         )
+                         self._trackers[key].update(empty_batch, img=frame)
+                     except Exception as exc:  # pragma: no cover
++                        if strict:
++                            raise
+                         LOGGER.warning("Lỗi cập nhật tracker rỗng cho class %d: %s", key, exc)
+ 
+             # Cập nhật từng nhóm detection vào tracker tương ứng
+@@ -229,6 +235,8 @@
+                             box_obj.track_id = tid
+ 
+         except Exception as exc:
++            if strict:
++                raise
+             LOGGER.error("Ngoại lệ khi thực thi ByteTrackAdapter.update: %s", exc, exc_info=True)
+ 
+         return detections
+diff --git a/src/scientific_gate_scope.py b/src/scientific_gate_scope.py
+--- a/src/scientific_gate_scope.py
++++ b/src/scientific_gate_scope.py
+@@ -109,7 +109,7 @@
+ 
+ def evaluate_bound_scope(trust_root_path, bundle_path, *, scope_path, scope_sha256, trust_root_sha256,
+                          artifact_paths, production_mode, required_positive_events,
+-                         required_exposure_sec, now_utc):
++                         required_exposure_sec, now_utc, expected_split="validation"):
+     """The caller supplies the pins and paths through trusted operator configuration."""
+     stage = "AUTHORITATIVE_SCIENTIFIC_SCOPE_NOT_BOUND"
+     try:
+@@ -123,8 +123,10 @@
+         envelope = pinned_json(scope_path, scope_sha256, "SCIENTIFIC_SCOPE_PIN_MISMATCH")
+         verified(verifier.verify_signed_receipt(envelope, allowed_roles=("project_owner",), now_utc=now_utc))
+         scope = envelope["payload"]
+-        require(scope["schema"] == SCOPE_SCHEMA and scope["trust_root_sha256"] == trust_root_sha256
+-                and scope["split"] == "validation", "SCIENTIFIC_SCOPE_INVALID")
++        is_test = expected_split == "test"
++        require(expected_split in {"validation", "test"} and scope["schema"] == SCOPE_SCHEMA
++                and scope["trust_root_sha256"] == trust_root_sha256
++                and scope["split"] == expected_split, "SCIENTIFIC_SCOPE_INVALID")
+         stage = "SIGNED_EVIDENCE_BUNDLE_INVALID"
+         bundle = json.loads(Path(bundle_path).read_text(encoding="utf-8-sig"))
+         require(isinstance(bundle, dict) and bundle.get("scope_payload_sha256") == envelope["payload_sha256"]
+@@ -132,10 +134,10 @@
+         events, negative, media = (scope[key] for key in ("positive_events","negative_cohort","media"))
+         require(isinstance(events, dict) and isinstance(negative, dict) and isinstance(media, dict)
+                 and len(events) >= required_positive_events
+-                and (not production_mode or set(events) == EVENTS), "POSITIVE_COHORT_SCOPE_MISMATCH")
++                and (is_test or not production_mode or set(events) == EVENTS), "POSITIVE_COHORT_SCOPE_MISMATCH")
+         positive_rows, negative_rows = bundle["positive_reviews"], bundle["negative_reviews"]
+         require(isinstance(positive_rows, dict) and set(positive_rows) == set(events)
+-                and isinstance(negative_rows, dict) and negative and set(negative_rows) == set(negative),
++                and isinstance(negative_rows, dict) and (is_test or negative) and set(negative_rows) == set(negative),
+                 "REVIEW_COHORT_MISMATCH")
+         require(isinstance(bundle["canonical_sources"], dict)
+                 and set(bundle["canonical_sources"]) == set(media), "CANONICAL_COHORT_MISMATCH")
+@@ -145,6 +147,20 @@
+         require(isinstance(artifacts, dict) and {"dataset_manifest", "experiment_config", "checkpoint:m0",
+                                               "checkpoint:strategy_c"} <= set(artifacts),
+                 "EXPERIMENT_ARTIFACTS_MISSING")
++        def verify_scoped_permit():
++            permit = bundle["phase3_permit"]
++            details = verified(verifier.verify_permit(permit,
++                expected_operation="phase3_independent_test" if is_test else "phase3_evaluation",
++                expected_checkpoint_sha256=artifacts["checkpoint:strategy_c"],
++                expected_dataset_sha256=artifacts["dataset_manifest"], expected_config_sha256=artifacts["experiment_config"],
++                now_utc=now_utc))
++            require(permit["payload"].get("scope_payload_sha256") == envelope["payload_sha256"]
++                    and permit["payload"].get("split") == expected_split, "PERMIT_SCIENTIFIC_SCOPE_MISMATCH")
++            return details
++
++        if is_test:
++            stage = "PHASE3_PERMIT_INVALID"
++            details = verify_scoped_permit()
+         expected = dict(artifacts)
+         expected.update({f"source:{video}": info["source_sha256"] for video, info in media.items()})
+         expected.update({f"timeline:{video}": info["timeline_sha256"] for video, info in media.items()})
+@@ -162,7 +178,7 @@
+             verified(verifier.verify_canonical_source_receipt(canonical, expected_video_id=video,
+                       expected_source_sha256=info["source_sha256"], now_utc=now_utc))
+             p = canonical["payload"]
+-            require(p.get("timeline_sha256") == info["timeline_sha256"] and p.get("split") == "validation"
++            require(p.get("timeline_sha256") == info["timeline_sha256"] and p.get("split") == expected_split
+                     and p.get("privacy_cleared") is True, "CANONICAL_TIMELINE_OR_PRIVACY_UNVERIFIED")
+ 
+         def identity(video):
+@@ -196,16 +212,11 @@
+                     "NEGATIVE_EXPOSURE_OUTSIDE_COHORT_WINDOWS")
+             accepted_windows[video] = reviewed
+             seconds += sum((end - start) * clock[2] for start, end in reviewed)
+-        threshold = max(18000 if production_mode else 0, required_exposure_sec)
++        threshold = max(18000 if production_mode and not is_test else 0, required_exposure_sec)
+         require(seconds >= Fraction(str(threshold)), "EXPOSURE_BELOW_TARGET")
+-        stage = "PHASE3_PERMIT_INVALID"
+-        permit = bundle["phase3_permit"]
+-        details = verified(verifier.verify_permit(permit, expected_operation="phase3_evaluation",
+-            expected_checkpoint_sha256=artifacts["checkpoint:strategy_c"],
+-            expected_dataset_sha256=artifacts["dataset_manifest"], expected_config_sha256=artifacts["experiment_config"],
+-            now_utc=now_utc))
+-        require(permit["payload"].get("scope_payload_sha256") == envelope["payload_sha256"]
+-                and permit["payload"].get("split") == "validation", "PERMIT_SCIENTIFIC_SCOPE_MISMATCH")
++        if not is_test:
++            stage = "PHASE3_PERMIT_INVALID"
++            details = verify_scoped_permit()
+     except ScopeError as error:
+         blocker = str(error)
+     except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
+@@ -221,4 +232,4 @@
+     return {"status": "BLOCKED", "validation_gate_status": "BLOCKED", "phase_3_eligible": False,
+             "trust_verification_status": "BLOCKED_BY_VERIFIER", "blockers": [blocker],
+             "verified_positive_events": 0, "admissible_negative_exposure_sec": 0.0}
+-+
+diff --git a/src/week6_native_trace.py b/src/week6_native_trace.py
+new file mode 100644
+--- /dev/null
++++ b/src/week6_native_trace.py
+@@ -0,0 +1,146 @@
++"""Capture paired detector and ByteTrack samples against an approved source clock."""
++import json
++import re
++import subprocess
++from dataclasses import replace
++from fractions import Fraction
++from pathlib import Path
++from tempfile import TemporaryFile
++from threading import Timer
++
++import numpy as np
++
++from src.scientific_gate_scope import digest_file
++
++
++FRAME = re.compile(r"\bn:\s*(\d+)\s+pts:\s*(-?\d+)\s+pts_time:\S+\s+duration:\s*(\d+).*?\bs:(\d+)x(\d+)\b")
++TIME_BASE = re.compile(r"config in time_base:\s*(\d+/\d+)")
++
++
++def sample_grid(ticks, scale, rate):
++    """Take the first actual frame at or after each elapsed sampling boundary."""
++    fps = Fraction(str(rate))
++    if fps <= 0:
++        raise ValueError("Sampling frequency must be positive")
++    step = 1 / fps
++    next_grid = Fraction(0)
++    for tick in ticks:
++        elapsed = (tick - ticks[0]) * scale
++        if elapsed >= next_grid:
++            yield tick
++            next_grid = (elapsed // step + 1) * step
++
++
++def decode_verdict(code, timed_out, warnings, decoded, dimensions, clock, bases):
++    ticks, end, scale = clock
++    if timed_out or warnings or code:
++        return "DECODE_ERROR"
++    if len(decoded) < len(ticks):
++        return "TRUNCATED_STREAM"
++    if (len(decoded) != len(ticks) or bases != {scale}
++            or any((n, pts, width, height) != (i, ticks[i], *dimensions)
++                   or duration != (ticks[i + 1] if i + 1 < len(ticks) else end) - pts
++                   for i, (n, pts, duration, width, height) in enumerate(decoded))):
++        return "DECODE_ERROR"
++    return "NORMAL_EOF"
++
++
++def capture_clip(source, source_pin, clock, sample_fps, process_frame, timeout_sec):
++    """Verify all decoded bytes and timestamps before publishing sampled detections."""
++    source = Path(source)
++    if digest_file(source) != source_pin:
++        raise ValueError("SOURCE_SHA256_MISMATCH")
++    probe = subprocess.run(
++        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
++         "stream=width,height", "-of", "json", str(source.resolve())],
++        capture_output=True, check=True, timeout=min(timeout_sec, 60),
++    )
++    if probe.stderr:
++        raise ValueError("Source probe reported diagnostics")
++    stream, = json.loads(probe.stdout)["streams"]
++    width, height = stream["width"], stream["height"]
++    if min(width, height) < 1:
++        raise ValueError("Invalid frame dimensions")
++    ticks, end, scale = clock
++    selected = set(sample_grid(ticks, scale, sample_fps))
++    frames, decoded, bases = [], [], set()
++    frame_bytes = width * height * 3
++    saw_warning = partial_frame = False
++    count = 0
++    command = ["ffmpeg", "-nostdin", "-nostats", "-hide_banner", "-loglevel", "level+info",
++               "-xerror", "-err_detect", "explode", "-copyts", "-noautorotate", "-i", str(source.resolve()),
++               "-map", "0:v:0", "-map_metadata:s:v:0", "-1", "-an", "-sn", "-dn", "-filter_threads", "1",
++               "-vf", "format=bgr24,showinfo=checksum=0", "-fps_mode", "passthrough",
++               "-threads:v", "1", "-f", "rawvideo", "pipe:1"]
++    with TemporaryFile() as diagnostics:
++        with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=diagnostics) as decoder:
++            def abort():
++                if decoder.poll() is None:
++                    decoder.kill()
++
++            watch = Timer(timeout_sec, abort)
++            watch.start()
++            try:
++                while data := decoder.stdout.read(frame_bytes):
++                    if len(data) != frame_bytes:
++                        partial_frame = True
++                        break
++                    if count < len(ticks) and ticks[count] in selected:
++                        image = np.frombuffer(data, dtype=np.uint8).reshape(height, width, 3)
++                        pts = ticks[count]
++                        raw, tracked = process_frame(image, float((pts - ticks[0]) * scale))
++                        frames.append(dict(ordinal=count, pts=pts, raw=raw, tracked=tracked))
++                    count += 1
++                    if count > len(ticks):
++                        abort()
++                        break
++                code = decoder.wait()
++            finally:
++                watch.cancel()
++                abort()
++                watch.join()
++        diagnostics.seek(0)
++        for data in diagnostics:
++            line = data.decode(errors="replace")
++            saw_warning |= bool(re.search(r"\[(warning|error|fatal|panic)\]", line))
++            if match := FRAME.search(line):
++                decoded.append(tuple(map(int, match.groups())))
++            if match := TIME_BASE.search(line):
++                bases.add(Fraction(match[1]))
++    if digest_file(source) != source_pin:
++        raise ValueError("SOURCE_CHANGED_DURING_CAPTURE")
++    eof = decode_verdict(code, False, saw_warning, decoded, (width, height), clock, bases)
++    if partial_frame or count != len(decoded):
++        eof = "DECODE_ERROR"
++    return dict(source_sha256=source_pin, decoded_frames=count, dropped_frames=max(0, len(ticks) - count),
++                decode_errors=int(eof == "DECODE_ERROR"), eof=eof, frames=frames, time_base=str(scale),
++                coverage_pts=[ticks[0], end] if eof == "NORMAL_EOF" else None, decoder_exit=code)
++
++
++def frame_processor(detector, tracker_settings):
++    """Keep tracker and feature history local to one source and capture variant."""
++    from src.bytetrack_adapter import ByteTrackAdapter
++    from src.config import ByteTrackSettings
++    from src.detector import InferenceStatus
++    from src.temporal_features import TemporalFeatureExtractor
++    from src.temporal_verifier import compute_dynamic_feature_score
++
++    tracker = ByteTrackAdapter(ByteTrackSettings(**tracker_settings))
++    features = TemporalFeatureExtractor(history_size=12)
++
++    def process(frame, timestamp):
++        result = detector.detect_frame_result(frame)
++        if result.status != InferenceStatus.COMPLETED or result.detections is None:
++            raise RuntimeError(f"Detector failed at {timestamp}: {result.status}")
++        raw = [dict(label=box.label, confidence=float(box.confidence), xyxy=list(box.xyxy))
++               for box in result.detections]
++        tracked = []
++        for index, box in enumerate(tracker.update([replace(d) for d in result.detections], frame, strict=True)):
++            if box.track_id > 0:
++                score = features.update(track_id=box.track_id, frame_bgr=frame, xyxy=box.xyxy,
++                                        timestamp_sec=timestamp)
++                tracked.append({**raw[index], "track_id": box.track_id,
++                                "temporal_score": compute_dynamic_feature_score(score)})
++        return raw, tracked
++
++    return process
+diff --git a/tests/test_dfire_v9_2_review.py b/tests/test_dfire_v9_2_review.py
+--- a/tests/test_dfire_v9_2_review.py
++++ b/tests/test_dfire_v9_2_review.py
+@@ -399,8 +399,13 @@
+             page.get_by_role("textbox", name="Reviewer ID").fill("first")
+             page.get_by_label("Mật khẩu").fill("synthetic-password-123")
+             page.get_by_role("button", name="Đăng nhập").click()
+-            page.get_by_text("Kiểm định bbox D-Fire", exact=True).first.click()
+-            page.get_by_text("Phân tích làm tròn và duyệt theo lô", exact=True).click()
++            navigation = page.get_by_test_id("stSidebar").get_by_role("radio", name="Kiểm định bbox D-Fire", exact=True)
++            self.expect_review_rendered(page, navigation)
++            navigation.locator("xpath=ancestor::label[1]").click()
++            expect(navigation).to_be_checked()
++            rounding = page.get_by_text("Phân tích làm tròn và duyệt theo lô", exact=True)
++            self.expect_review_rendered(page, rounding)
++            rounding.click()
+             preview_button = page.get_by_role("button", name="Kiểm tra phạm vi lô")
+             page.get_by_role("button", name="Chọn tất cả ảnh đủ điều kiện").click()
+             expect(page.get_by_text("Đã chọn 2 ảnh.", exact=True)).to_be_visible()
+diff --git a/tests/test_week6_v126_execution.py b/tests/test_week6_v126_execution.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_week6_v126_execution.py
+@@ -0,0 +1,239 @@
++"""Native FFmpeg/ByteTrack and independent Test authorization on synthetic inputs."""
++import csv
++from datetime import datetime, timedelta, timezone
++from fractions import Fraction
++import json
++import shutil
++import subprocess
++from types import SimpleNamespace
++
++import pytest
++
++from scripts import run_week6_independent_test as independent
++from scripts.run_week6_event_validation import SAMPLING, TRACE_SCHEMA, emissions
++from src.scientific_gate_scope import SCOPE_SCHEMA, digest_file
++from src.trust_verifier import PERMIT_SCHEMA
++from src.week6_native_trace import capture_clip, decode_verdict, frame_processor
++from test_week6_trust_verifier import _make_trust_env, _sign
++
++
++def put(path, payload):
++    path.write_text(json.dumps(payload), encoding="utf-8")
++    return digest_file(path)
++
++
++def test_native_capture_real_decode_bytetrack_and_scoring(tmp_path):
++    from src.detector import InferenceStatus
++    from src.temporal_verifier import DetectionBox
++
++    assert shutil.which("ffmpeg") and shutil.which("ffprobe")
++    source = tmp_path / "fixture.mov"
++    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i",
++                    "testsrc2=size=64x48:rate=5:duration=2", "-c:v", "mpeg4",
++                    "-video_track_timescale", "1000", str(source)], check=True, timeout=20)
++    clock = (list(range(0, 2000, 200)), 2000, Fraction(1, 1000))
++
++    class FixtureDetector:
++        calls = 0
++
++        def detect_frame_result(self, image):
++            assert image.shape == (48, 64, 3)
++            self.calls += 1
++            return SimpleNamespace(status=InferenceStatus.COMPLETED,
++                detections=[DetectionBox(1, "FIRE", .95, (10, 12, 45, 38), (.4,.5,.5,.5))])
++
++    detector = FixtureDetector()
++    first = capture_clip(source, digest_file(source), clock, 2, frame_processor(detector, {}), 20)
++    second = capture_clip(source, digest_file(source), clock, 2, frame_processor(detector, {}), 20)
++    assert first["eof"] == second["eof"] == "NORMAL_EOF"
++    assert first["decoded_frames"] == 10 and first["dropped_frames"] == 0
++    assert detector.calls == 8
++    assert [r["ordinal"] for r in first["frames"]] == [0,3,5,8]
++    assert [r["pts"] for r in first["frames"]] == [0,600,1000,1600]
++    assert first["frames"] == second["frames"]
++    assert first["frames"][0]["tracked"][0]["track_id"] == 1
++    first["stratum"] = "UNKNOWN"
++    scored = emissions({"imgsz":640,"k":1,"n":1,"conf":.5}, {"P":first},
++                       {"P":[{"label":"FIRE","intervals_pts":[[0,2000]]}]},
++                       {"sample_fps":2,"event_policy":{"feature_threshold":0,"merge_gap_sec":2,"cooldown_sec":0}},
++                       {"P":clock})
++    assert scored["baseline"]["metrics"]["event_recall"] == 1
++    assert scored["temporal"]["metrics"]["far_per_hour"] is None
++    with pytest.raises(ValueError, match="SOURCE_SHA256_MISMATCH"):
++        capture_clip(source, "0"*64, clock, 2, frame_processor(detector, {}), 20)
++    rows = [(0,0,200,64,48)]
++    assert decode_verdict(0,False,False,rows,(64,48),clock,{clock[2]}) == "TRUNCATED_STREAM"
++    assert decode_verdict(1,False,True,rows,(64,48),clock,{clock[2]}) == "DECODE_ERROR"
++
++
++def test_official_capture_stops_before_loading_checkpoint(tmp_path):
++    from scripts.run_week6_event_validation import run
++
++    operator = tmp_path / "operator.json"
++    put(operator, {"schema":"firewatch-operator-scope-v1","artifact_paths": {},
++        "trust_root_path":str(tmp_path/"missing"),"bundle_path":str(tmp_path/"missing"),
++        "scope_path":str(tmp_path/"missing"),"scope_sha256":"0"*64,"trust_root_sha256":"0"*64})
++    out = tmp_path / "trace.json"
++    with pytest.raises(PermissionError, match="Scientific Gate blocked"):
++        run(operator, out, "capture")
++    assert not out.exists()
++
++
++def test_pinned_checkpoint_capture_real_detector(tmp_path):
++    import torch
++    from ultralytics.nn.tasks import DetectionModel
++    from scripts.run_week6_event_validation import load_or_capture_trace, score_variant
++
++    torch.set_num_threads(2)
++    model = DetectionModel("yolov8n.yaml", nc=2, verbose=False)
++    model.names = {0: "smoke", 1: "fire"}
++    paths = {key:tmp_path / key.replace(":", "-") for key in
++             ("source:P","timeline:P","checkpoint:strategy_c","experiment_config","event_plan")}
++    paths["source:P"] = tmp_path / "real-detector.mov"
++    paths["checkpoint:strategy_c"] = tmp_path / "synthetic-weights.pt"
++    torch.save({"model": model}, paths["checkpoint:strategy_c"])
++    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i",
++                    "color=size=64x64:rate=2:duration=1", "-c:v", "mpeg4",
++                    "-video_track_timescale", "1000", str(paths["source:P"])], check=True, timeout=20)
++    source = digest_file(paths["source:P"])
++    timeline_pin = put(paths["timeline:P"], dict(source_sha256=source,frame_pts=[0,500],end_pts=1000,time_base=[1,1000]))
++    config = {"imgsz":64,"conf":.8,"k":1,"n":1}
++    plan = dict(split="validation",sample_fps=2,variants={"fixture":config},event_policy={
++        "feature_threshold":0,"merge_gap_sec":1,"cooldown_sec":0})
++    pins = {"event_plan":put(paths["event_plan"],plan),
++            "checkpoint:strategy_c":digest_file(paths["checkpoint:strategy_c"]),
++            "experiment_config":put(paths["experiment_config"],{"native_trace_capture":{
++                "class_mapping":{0:"SMOKE",1:"FIRE"},"device":"cpu","decode_timeout_sec":20,
++                "confidence_floor":.8,"nms_iou":.45,"bytetrack":{}}})}
++    event = dict(video_id="P",label="FIRE",intervals_pts=[[0,1000]])
++    gate = dict(artifact_sha256=pins,canonical_media={"P":dict(source_sha256=source,timeline_sha256=timeline_pin)},
++        positive_events={"E":event},negative_windows_pts={},scope_payload_sha256="fixture",permit_id="fixture")
++    trace_file = tmp_path/"raw-trace.json"
++    result, trace_pin = load_or_capture_trace(paths,gate,plan,"validation",trace_file)
++    assert trace_pin == digest_file(trace_file)
++    clip = result["captures"]["64"]["P"]
++    assert result["checkpoint_sha256"] == pins["checkpoint:strategy_c"]
++    assert [r["pts"] for r in clip["frames"]] == [0,500]
++    assert clip["decoded_frames"] == 2 and clip["eof"] == "NORMAL_EOF"
++    scored = score_variant(config,result,paths,gate,plan,{"P":([0,500],1000,Fraction(1,1000))},{"P":[event]})
++    assert scored["coverage"]["complete_paired_video_ids"] == ["P"]
++
++
++def test_independent_test_signed_fixture_and_wrong_scope(tmp_path, monkeypatch):
++    root, _, keys = _make_trust_env(tmp_path / "trust")
++    root_pin = digest_file(root)
++    val_operator = tmp_path / "val-operator.json"
++    put(val_operator, {"trust_root_sha256":root_pin})
++    paths, pins = {}, {}
++
++    def artifact(key, payload):
++        filename = tmp_path / key.replace(":","-")
++        paths[key] = filename
++        pins[key] = put(filename, payload)
++
++    rule = {"min_far_reduction": .50, "max_event_recall_loss": .05, "max_mean_delay_sec": 10}
++    variant = {"imgsz":640,"conf":.4,"k":1,"n":1}
++    plan = dict(sample_fps=1, event_policy={"merge_gap_sec":1,"feature_threshold":0,"cooldown_sec":0},
++                variants={"v":variant}, selection_rule=rule)
++    artifact("split_registry", {"sources":[
++        dict(video_id="TRAIN",split="train",source_sha256="a"*64,physical_source_group="train-camera",provenance_verified=True),
++        dict(video_id="VAL",split="validation",source_sha256="b"*64,physical_source_group="val-camera",provenance_verified=True),
++    ]})
++    for key in ("dataset_manifest","experiment_config","checkpoint:m0","checkpoint:strategy_c"):
++        artifact(key, {"fixture":key})
++    artifact("source:T", {"synthetic":True})
++    source = pins.pop("source:T")
++    artifact("timeline:T", dict(source_sha256=source,frame_pts=[0,1,2],end_pts=3,time_base=[1,1]))
++    media = {"T":dict(source_sha256=source,timeline_sha256=pins.pop("timeline:T"))}
++    registry = json.loads(paths["split_registry"].read_bytes())
++    registry["sources"].append(dict(video_id="T",split="test",source_sha256=source,
++                                    physical_source_group="test-camera",provenance_verified=True))
++    artifact("split_registry", registry)
++    val_plan = tmp_path/"val-plan"
++    val_pins = {**pins, "event_plan":put(val_plan,{**plan,"split":"validation"})}
++    validation = dict(artifact_sha256=val_pins,canonical_media={"VAL":{"source_sha256":"b"*64}},
++                      scope_payload_sha256="c"*64,permit_id="validation-fixture")
++    monkeypatch.setattr(independent,"authorization",lambda _: ({"event_plan":val_plan},validation,"unused"))
++    artifact("event_plan", {**plan,"split":"test"})
++    artifact("op_lock", dict(split="validation",action="select-op",operating_point_locked=True,selected="v",
++        selection_rule=rule, selected_config=variant,artifact_sha256=val_pins,
++        scope_payload_sha256="c"*64,permit_id="validation-fixture",variants={"v":{
++            "baseline":{"metrics":{"event_recall":1.0}},"temporal":{"metrics":{
++                "event_recall":1.0,"mean_delay_sec":1.0,"far_per_hour":0.0}},
++            "comparison":{"far_reduction_fraction":1.0}}}))
++    artifact("event_frames",dict(schema=TRACE_SCHEMA,split="test",sample_fps=1,sampling_policy=SAMPLING,
++        checkpoint_sha256=pins["checkpoint:strategy_c"],config_sha256=pins["experiment_config"],
++        event_plan_sha256=pins["event_plan"],capture_confidence={"640":.1},
++        captures={"640":{"T":dict(source_sha256=source,stratum="UNKNOWN",decode_errors=0,dropped_frames=0,
++            decoded_frames=3,eof="NORMAL_EOF",time_base="1",coverage_pts=[0,3],frames=[
++                dict(pts=i,ordinal=i,raw=[{"label":"FIRE","confidence":.8}],
++                     tracked=[{"label":"FIRE","confidence":.8,"track_id":1,"temporal_score":1.0}])
++                for i in range(3)])}}))
++    scope = _sign(keys,"kid_owner",dict(schema=SCOPE_SCHEMA,split="test",trust_root_sha256=root_pin,
++        validation_scope_payload_sha256="c"*64,media=media,artifacts=pins,negative_cohort={},
++        positive_events={"E":{"video_id":"T","label":"FIRE","intervals_pts":[[0,3]]}}))
++    scope_path, bundle_path, operator = (tmp_path / part for part in ("scope","bundle","test-operator"))
++    scope_pin = put(scope_path,scope)
++    scope_hash = scope["payload_sha256"]
++    shared = {"video_id":"T",**media["T"],"event_id":"E","scope_payload_sha256":scope_hash,
++        "blind_attestation":True,"full_view_attestation":True,"decision":"FIRE","intervals_pts":[[0,3]],"revision":1}
++    bundle = dict(scope_payload_sha256=scope_hash,canonical_sources={"T":_sign(keys,"kid_owner",
++        {"video_id":"T",**media["T"],"split":"test","eof_status":"NORMAL_EOF","privacy_cleared":True,
++         "rights_verified":True})},negative_reviews={},positive_reviews={"E":{
++        f"reviewer_{slot}_receipt":_sign(keys,f"kid_rev_{slot}",{**shared,"review_id":slot,
++            "reviewer_actor_id":keys[f"kid_rev_{slot}"][2],"reviewer_slot":role,"review_statement_sha256":"d"*64})
++        for slot,role in (("a","annotator_01"),("b","annotator_02"))}})
++    permit = dict(permit_id="test-fixture",operation="phase3_independent_test",split="test",
++        scope_payload_sha256=scope_hash,expires_utc=(datetime.now(timezone.utc)+timedelta(days=1)).isoformat(),
++        checkpoint_sha256=pins["checkpoint:strategy_c"],dataset_manifest_sha256=pins["dataset_manifest"],
++        config_sha256=pins["experiment_config"])
++    bundle["phase3_permit"] = _sign(keys,"kid_permit",permit,schema=PERMIT_SCHEMA)
++    put(bundle_path,bundle)
++    put(operator,dict(schema="firewatch-independent-test-operator-v1", trust_root_path=str(root),
++        trust_root_sha256=root_pin,scope_path=str(scope_path),scope_sha256=scope_pin,bundle_path=str(bundle_path),
++        artifact_paths={k:str(v) for k,v in paths.items()}))
++    report_path = tmp_path/"report"
++    result = independent.run(val_operator,operator,report_path)
++    metrics = result["variants"]["v"]["temporal"]["metrics"]
++    assert metrics["far_per_hour"] is None and metrics["event_f1"] == 1 and metrics["p95_delay_sec"] == 0
++    plot = tmp_path/"plot.png"
++    independent.run(val_operator,operator,plot,action="plot",report=report_path,report_pin=digest_file(report_path))
++    assert plot.read_bytes().startswith(b"\x89PNG")
++    bundle["phase3_permit"] = _sign(keys,"kid_permit",{**permit,"split":"validation"},schema=PERMIT_SCHEMA)
++    put(bundle_path,bundle)
++    paths["source:T"].unlink()
++    with pytest.raises(PermissionError, match="PERMIT_SCIENTIFIC_SCOPE_MISMATCH"):
++        independent.run(val_operator,operator,tmp_path/"blocked")
++    assert not (tmp_path/"blocked").exists()
++    registry["sources"][-1]["physical_source_group"] = "val-camera"
++    with pytest.raises(PermissionError, match="Cross-split"):
++        independent.check_independence(registry,validation["canonical_media"],media)
++
++
++def test_b2_manifest_uses_val_and_requires_permit(tmp_path, monkeypatch):
++    from PIL import Image
++    from baselines.baseline_b2_mobilenet import DFireClassificationDataset
++    from baselines.train_b2 import train_baseline_b2, validate_b2_input
++
++    rows = []
++    for split, color in (("train","red"),("val","gray")):
++        image, label = f"{split}/images/a.png", f"{split}/labels/a.txt"
++        for name in (image,label):
++            (tmp_path/name).parent.mkdir(parents=True,exist_ok=True)
++        Image.new("RGB",(12,12),color).save(tmp_path/image)
++        (tmp_path/label).write_text("1 .5 .5 .5 .5\n" if split=="train" else "")
++        rows.append(dict(original_split=split,image=image,label=label,image_sha256=digest_file(tmp_path/image),
++                         proposed_label_sha256=digest_file(tmp_path/label),pixel_sha256=digest_file(tmp_path/image)))
++    manifest = tmp_path/"manifest.csv"
++    with manifest.open("w",newline="") as stream:
++        writer = csv.DictWriter(stream,fieldnames=list(rows[0]))
++        writer.writeheader()
++        writer.writerows(rows)
++    validate_b2_input(tmp_path,manifest)
++    assert DFireClassificationDataset(tmp_path/"train/images",tmp_path/"train/labels")[0][1].tolist() == [0,1]
++    assert DFireClassificationDataset(tmp_path/"val/images",tmp_path/"val/labels")[0][1].tolist() == [0,0]
++    monkeypatch.delenv("FIREWATCH_TRAINING_PERMIT",raising=False)
++    with pytest.raises(PermissionError,match="operator-pinned"):
++        train_baseline_b2(str(tmp_path),output_model=str(tmp_path/"b2.pt"),dataset_manifest=manifest,
++                          initial_weights=tmp_path/"missing.pt")
++    assert not (tmp_path/"b2.pt").exists()

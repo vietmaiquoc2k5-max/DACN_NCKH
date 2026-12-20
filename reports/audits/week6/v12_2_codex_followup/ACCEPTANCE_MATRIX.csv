@@ -1,0 +1,9 @@
+criterion,status,provenance,evidence
+Browser Edge,PASS,NEW_EXECUTION,"3 passed in 135.74s (0:02:15), exit 0"
+Trust verifier and candidate,PASS,NEW_EXECUTION,"40 passed in 13.94s, exit 0"
+Full regression,PASS,NEW_EXECUTION,"1326 passed, 15 skipped, 1 warning, 83 subtests passed in 373.93s (0:06:13), exit 0"
+D-Fire,VERIFIED,HISTORICAL_PLUS_MANIFEST_READBACK,"12983 images, 19589 bboxes. Internal materialization and preflight only"
+Exports / FPS,PASS,HISTORICAL,"OpenVINO CPU 7.704; TensorRT FP32 21.873; TensorRT FP16 42.394 FPS/stream, all 3/3"
+Scientific Gate,BLOCKED,NEW_EXECUTION,"0/5 positive, 0 s exposure, phase_3_eligible=false"
+Error catalog,BLOCKED,HISTORICAL,0/50 accepted; 22 submissions and 38 PTS HOLD
+Official experiment,NOT_RUN,N/A,"No official Operating Point, ablation, FAR or delay results"

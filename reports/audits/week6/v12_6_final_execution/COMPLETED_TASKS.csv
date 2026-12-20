@@ -1,0 +1,20 @@
+item,status,evidence
+Native detector capture,PASS,Real FFmpeg/ByteTrack and synthetic YOLO checkpoint; official NOT_RUN
+Independent Test,PASS,Signed synthetic Test scope; independent permit and prelocked Validation OP
+48 outside-cohort negatives,PARTIAL,"15 excluded by exact Train/Test identity; 33 pending owner provenance, 0 released"
+Five HOLD sources,PARTIAL,Four technical dossiers ready; VN_NEG_48 requires clean source; no HOLD removed
+M0,BLOCKED,22 submissions preserved; Test audit-only; production PTS pins and signed approvals pending
+Strategy C lineage,PARTIAL,"Historical run receipt, checkpoint, config and replay linked; source commit and permit unverified"
+B2,PARTIAL,Train/Val fixture and permit guard; no qualifying checkpoint or production training
+D-Fire,PARTIAL,752 rows in 257 groups; scope and source rights pending
+Studio,PARTIAL,Existing listener opened; no data changes from this task; signer handoff ready
+Scientific Gate,BLOCKED,New scope or valid production permit unavailable; exposure accepted 0
+Official experiments,NOT_RUN,Scientific Gate and production permits unavailable
+TARGETED,FAIL,"3 failed, 58 passed in 29.32s"
+TARGETED_FINAL,PASS,95 passed in 82.11s (0:01:22)
+TARGETED_SNAPSHOT,PASS,95 passed in 90.06s (0:01:30)
+FULL,PASS,"1338 passed, 15 skipped, 1 warning, 83 subtests passed in 393.45s (0:06:33)"
+FULL_SNAPSHOT,PASS,"1338 passed, 15 skipped, 1 warning, 83 subtests passed in 375.16s (0:06:15)"
+BROWSER,FAIL,"1 failed, 9 passed, 26 deselected in 337.87s (0:05:37)"
+BROWSER_FOCUSED,PASS,1 passed in 34.01s
+BROWSER_FINAL,PASS,"10 passed, 26 deselected in 352.96s (0:05:52)"

@@ -1,0 +1,20 @@
+﻿{
+    "args":  [
+                 "-B",
+                 "-m",
+                 "pytest",
+                 "--noconftest",
+                 "-p",
+                 "no:cacheprovider",
+                 "-q",
+                 "-ra",
+                 "--tb=short",
+                 "--basetemp=D:\\DACN_NCKH\\.tools\\v122-edge-2c428f8e381140b98817181c00062d65/pytest",
+                 "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_fast_gallery_requires_individual_decision_and_reopens_full_image",
+                 "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_reopen_draft_decide_and_preserve_test",
+                 "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_save_next_skips_previous_draft_and_survives_restart"
+             ],
+    "utc":  "2026-12-20T02:16:20.4921690Z",
+    "edge":  "159.0.4402.55",
+    "head":  "6712714cc8b5078e17577a858578ac6be965ee32"
+}

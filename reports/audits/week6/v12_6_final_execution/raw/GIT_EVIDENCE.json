@@ -1,0 +1,24 @@
+﻿{
+    "head":  "6712714cc8b5078e17577a858578ac6be965ee32",
+    "branch":  "week6/technical-closure-20261208",
+    "diff_check_exit":  0,
+    "tracked_worktree":  [
+                             " M baselines/train_b2.py",
+                             " M ground_truth_studio/app.py",
+                             " M ground_truth_studio/m0_page.py",
+                             " M ground_truth_studio/m0_reviews.py",
+                             " M scripts/run_week6_ablation.py",
+                             " M scripts/validate_week6_gate.py",
+                             " M scripts/week6/provision_trust_root.py",
+                             " M src/bytetrack_adapter.py",
+                             " M src/trust_verifier.py",
+                             " M tests/test_dfire_v9_2_review.py",
+                             " M tests/test_week6_ablation_execution_guard.py",
+                             " M tests/test_week6_trust_verifier.py"
+                         ],
+    "staged":  [
+
+               ],
+    "publication":  "LOCAL_UNCOMMITTED",
+    "studio":  "HTTP 200 on 127.0.0.1:8514; existing listener opened without restart"
+}

@@ -1,0 +1,176 @@
+{
+  "status": "STABLE_READ_ONLY",
+  "sha256": "e625d2bd1b57c84825da06a29b5cd27a18b5cce14af0f13f96bb455b51d42f8e",
+  "pos08_amendment_requests": [],
+  "heads_without_labels": [
+    {
+      "video_id": "POS_07",
+      "slot": "annotator_01",
+      "status": "DRAFT",
+      "revision": 3,
+      "submitted_at": null
+    },
+    {
+      "video_id": "POS_07",
+      "slot": "annotator_02",
+      "status": "SUBMITTED",
+      "revision": 2,
+      "submitted_at": "2026-12-18T04:33:05.740688+00:00"
+    },
+    {
+      "video_id": "POS_08",
+      "slot": "annotator_01",
+      "status": "DRAFT",
+      "revision": 3,
+      "submitted_at": null
+    },
+    {
+      "video_id": "POS_08",
+      "slot": "annotator_02",
+      "status": "SUBMITTED",
+      "revision": 2,
+      "submitted_at": "2026-12-18T04:41:46.379879+00:00"
+    },
+    {
+      "video_id": "POS_17",
+      "slot": "annotator_01",
+      "status": "DRAFT",
+      "revision": 4,
+      "submitted_at": null
+    },
+    {
+      "video_id": "POS_17",
+      "slot": "annotator_02",
+      "status": "SUBMITTED",
+      "revision": 2,
+      "submitted_at": "2026-12-18T04:43:43.193461+00:00"
+    },
+    {
+      "video_id": "POS_18",
+      "slot": "annotator_01",
+      "status": "DRAFT",
+      "revision": 7,
+      "submitted_at": null
+    },
+    {
+      "video_id": "POS_18",
+      "slot": "annotator_02",
+      "status": "SUBMITTED",
+      "revision": 2,
+      "submitted_at": "2026-12-18T04:45:27.784848+00:00"
+    },
+    {
+      "video_id": "VN_NEG_03",
+      "slot": "annotator_01",
+      "status": "SUBMITTED",
+      "revision": 6,
+      "submitted_at": "2026-12-16T16:44:04.522467+00:00"
+    },
+    {
+      "video_id": "VN_NEG_03",
+      "slot": "annotator_02",
+      "status": "SUBMITTED",
+      "revision": 2,
+      "submitted_at": "2026-12-18T01:42:39.419194+00:00"
+    },
+    {
+      "video_id": "VN_NEG_42",
+      "slot": "annotator_01",
+      "status": "SUBMITTED",
+      "revision": 4,
+      "submitted_at": "2026-12-16T16:53:27.681369+00:00"
+    },
+    {
+      "video_id": "VN_NEG_42",
+      "slot": "annotator_02",
+      "status": "SUBMITTED",
+      "revision": 1,
+      "submitted_at": "2026-12-18T01:56:23.013340+00:00"
+    },
+    {
+      "video_id": "VN_NEG_43",
+      "slot": "annotator_01",
+      "status": "SUBMITTED",
+      "revision": 4,
+      "submitted_at": "2026-12-16T16:46:26.460303+00:00"
+    },
+    {
+      "video_id": "VN_NEG_43",
+      "slot": "annotator_02",
+      "status": "SUBMITTED",
+      "revision": 2,
+      "submitted_at": "2026-12-18T03:16:51.606900+00:00"
+    },
+    {
+      "video_id": "VN_NEG_46",
+      "slot": "annotator_01",
+      "status": "SUBMITTED",
+      "revision": 6,
+      "submitted_at": "2026-12-16T16:52:22.766227+00:00"
+    },
+    {
+      "video_id": "VN_NEG_46",
+      "slot": "annotator_02",
+      "status": "DRAFT",
+      "revision": 0,
+      "submitted_at": null
+    },
+    {
+      "video_id": "VN_NEG_50",
+      "slot": "annotator_01",
+      "status": "SUBMITTED",
+      "revision": 7,
+      "submitted_at": "2026-12-16T16:54:35.722733+00:00"
+    },
+    {
+      "video_id": "VN_NEG_50",
+      "slot": "annotator_02",
+      "status": "SUBMITTED",
+      "revision": 2,
+      "submitted_at": "2026-12-18T03:18:32.839254+00:00"
+    },
+    {
+      "video_id": "VN_NEG_51",
+      "slot": "annotator_01",
+      "status": "SUBMITTED",
+      "revision": 6,
+      "submitted_at": "2026-12-16T16:50:50.083607+00:00"
+    },
+    {
+      "video_id": "VN_NEG_51",
+      "slot": "annotator_02",
+      "status": "SUBMITTED",
+      "revision": 2,
+      "submitted_at": "2026-12-18T03:13:55.220978+00:00"
+    },
+    {
+      "video_id": "VN_NEG_52",
+      "slot": "annotator_01",
+      "status": "SUBMITTED",
+      "revision": 5,
+      "submitted_at": "2026-12-16T16:55:56.232075+00:00"
+    },
+    {
+      "video_id": "VN_NEG_52",
+      "slot": "annotator_02",
+      "status": "SUBMITTED",
+      "revision": 1,
+      "submitted_at": "2026-12-18T02:42:47.958658+00:00"
+    },
+    {
+      "video_id": "VN_NEG_53",
+      "slot": "annotator_01",
+      "status": "SUBMITTED",
+      "revision": 7,
+      "submitted_at": "2026-12-16T16:57:22.057886+00:00"
+    },
+    {
+      "video_id": "VN_NEG_53",
+      "slot": "annotator_02",
+      "status": "SUBMITTED",
+      "revision": 1,
+      "submitted_at": "2026-12-18T02:50:16.605543+00:00"
+    }
+  ],
+  "scope": "Readback only; no acceptance or signatures inferred"
+}

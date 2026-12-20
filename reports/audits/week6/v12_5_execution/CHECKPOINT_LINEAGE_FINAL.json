@@ -1,0 +1,46 @@
+{
+  "M0": {
+    "checkpoint_path": "runs/detect/runs/benchmarks/yolov8n_seed42/weights/best.pt",
+    "actual_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+    "expected_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+    "run_id": "yolov8n_seed42",
+    "args_sha256": "b6ba46a20d06325a13e63ea958f7ea2bd1f40c0f71f8addf85a01bed2b1fbbc9",
+    "results_sha256": "c8ef85aeea619aa35a586d8a22e44f0d87696b8e94fbfd0522dfc68999d46993",
+    "seed": 42,
+    "initial_checkpoint_claim": "yolov8n.pt",
+    "dataset_config_claim": "data_dfire.yaml",
+    "freeze_config": null,
+    "logs": {},
+    "source_commit_and_approved_split_binding": "NOT_VERIFIED",
+    "training_permit": "NOT_FOUND",
+    "bytes_match": true,
+    "trained_on_dfire_clean_v1": false
+  },
+  "Strategy C": {
+    "checkpoint_path": "runs/benchmarks/week5_domain_adaptation/gpu_training/run_replay_20_percent_seed42/fit/weights/best.pt",
+    "actual_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+    "expected_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+    "run_id": "run_replay_20_percent_seed42",
+    "args_sha256": "58b5f235161bdd78272dd35c56d3f6fbfbeabf6fee9540cd943b8089023ea833",
+    "results_sha256": "dbccc3796f6de165f1e43cb20b0f7f5dbb5c30ebe73e062bcab863351173a045",
+    "seed": 42,
+    "initial_checkpoint_claim": "D:\\DACN_NCKH\\runs\\detect\\runs\\benchmarks\\yolov8n_seed42\\weights\\best.pt",
+    "dataset_config_claim": "D:\\DACN_NCKH\\runs\\benchmarks\\week5_domain_adaptation\\gpu_training\\run_replay_20_percent_seed42\\vn.yaml",
+    "freeze_config": 10,
+    "logs": {},
+    "source_commit_and_approved_split_binding": "NOT_VERIFIED",
+    "training_permit": "NOT_FOUND",
+    "bytes_match": true,
+    "status": "HISTORICAL_PILOT_ONLY"
+  },
+  "replay_manifest": {
+    "sha256": "8250616ad7b32a90dec46a8bca063ccec392dced25ad200ec6e5968bf9d8018c",
+    "path": "data/vn_replay_20_manifest.json",
+    "historical_loader_membership_ratio": "463/2312",
+    "checkpoint_to_approved_manifest_binding": "NOT_VERIFIED"
+  },
+  "B2": {
+    "candidate_named_checkpoints": [],
+    "status": "NO_VERIFIED_B2_CHECKPOINT"
+  }
+}

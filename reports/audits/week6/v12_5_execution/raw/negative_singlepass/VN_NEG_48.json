@@ -1,0 +1,41 @@
+{
+  "video_id": "VN_NEG_48",
+  "source_sha256": "d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942",
+  "expected_sha256": "d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942",
+  "bytes": 48545679,
+  "policy": "FFPROBE_PACKET_AND_FFMPEG_NATIVE_SHOWINFO_V1",
+  "container": "mov,mp4,m4a,3gp,3g2,mj2",
+  "codec": "h264",
+  "fps": "30/1",
+  "time_base": "1/15360",
+  "first_pts": 512,
+  "end_pts": 1297408,
+  "packet_count": 2597,
+  "decoded_frame_count": 2533,
+  "decoded_duration_seconds": 84.43333333333334,
+  "source_after_sha256": "d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942",
+  "packet_exit": 0,
+  "decoder_exit": 3199971767,
+  "diagnostics": [
+    "[error] Invalid NAL unit size (4356936 > 211708).",
+    "[error] missing picture in access unit with size 211712",
+    "[error] Invalid NAL unit size (943076661 > 9912).",
+    "[error] missing picture in access unit with size 9916",
+    "[error] Invalid NAL unit size (-706876214 > 4121).",
+    "[error] missing picture in access unit with size 4125"
+  ],
+  "reasons": [
+    "FULL_DECODE_TIMEOUT_OR_FAILURE",
+    "DECODER_OR_PROBE_DIAGNOSTICS",
+    "PACKET_FRAME_PTS_OR_CORRUPTION_MISMATCH",
+    "STREAM_DURATION_OR_TIMEBASE_MISMATCH"
+  ],
+  "artifact_sha256": {
+    "packets.json": "a7cb0a0e6a4cff9633c8d95f99bca52c487b7115796a5fe5c3d0c91603e45946",
+    "probe.stderr": "e06fa6fb6257fe6b573ab455719167ca1fa20086e444ce761401986673ef8944",
+    "progress.log": "c701c8e2b37fa2f39a3559559a946d4a5cd49dba27981c48799d27c4735405b5",
+    "decode.stderr": "14498df18c13b028211aba16a2ec99cb45172c80963bf279f8216b2811dea299"
+  },
+  "decode_status": "NEEDS_REVIEW",
+  "technical_seconds": 0
+}

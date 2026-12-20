@@ -1,0 +1,15 @@
+{
+  "historical_candidate_seconds": 19044.435984,
+  "outside_match_count": 48,
+  "present_outside_historical_seconds": 13997.549317,
+  "processed_attempt_count": 53,
+  "outside_technical_passes": 48,
+  "outside_technical_seconds": 13997.549316666667,
+  "current_cohort_inherited_technical_seconds": 1197.36,
+  "proposable_seconds": 0,
+  "accepted_seconds": 0,
+  "target_seconds": 18000,
+  "remaining_seconds": 18000,
+  "far": null,
+  "action": "Resolve existing cross-split references and provenance before acquisition."
+}

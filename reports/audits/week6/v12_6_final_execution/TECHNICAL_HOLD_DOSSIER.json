@@ -1,0 +1,85 @@
+[
+  {
+    "video_id": "VN_NEG_44",
+    "source_sha256": "f258e18b51540801e26ac2e8053aa92a34db8c8daf66ae16f965db83d53bcc4e",
+    "software_frames": 8050,
+    "packet_count": 8050,
+    "software_eof_verified": true,
+    "software_exit": 0,
+    "hardware_frames": 8050,
+    "hardware_exit": 0,
+    "hardware_terminal_progress": true,
+    "known_alternate_distinct_hashes": 0,
+    "diagnostics": [],
+    "disposition": "READY_FOR_AUTHORITY_TECHNICAL_REVIEW",
+    "change_to_hold": false
+  },
+  {
+    "video_id": "VN_NEG_45",
+    "source_sha256": "0e6a343c81cea59e54551cee61d30df97d921b9e9c98cf674db91fea57649c28",
+    "software_frames": 4695,
+    "packet_count": 4695,
+    "software_eof_verified": true,
+    "software_exit": 0,
+    "hardware_frames": 4695,
+    "hardware_exit": 0,
+    "hardware_terminal_progress": true,
+    "known_alternate_distinct_hashes": 0,
+    "diagnostics": [],
+    "disposition": "READY_FOR_AUTHORITY_TECHNICAL_REVIEW",
+    "change_to_hold": false
+  },
+  {
+    "video_id": "VN_NEG_47",
+    "source_sha256": "3b6f4e6cda8b6662072408828e020dc9818f76f394a613e5f810b54f120e9bad",
+    "software_frames": 98603,
+    "packet_count": 98603,
+    "software_eof_verified": true,
+    "software_exit": 0,
+    "hardware_frames": null,
+    "hardware_exit": null,
+    "hardware_terminal_progress": false,
+    "known_alternate_distinct_hashes": 0,
+    "diagnostics": [
+      "Timed out after 180 seconds"
+    ],
+    "disposition": "READY_FOR_AUTHORITY_TECHNICAL_REVIEW",
+    "change_to_hold": false
+  },
+  {
+    "video_id": "VN_NEG_48",
+    "source_sha256": "d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942",
+    "software_frames": 2533,
+    "packet_count": 2597,
+    "software_eof_verified": false,
+    "software_exit": 3199971767,
+    "hardware_frames": 2529,
+    "hardware_exit": 3199971767,
+    "hardware_terminal_progress": true,
+    "known_alternate_distinct_hashes": 0,
+    "diagnostics": [
+      "[h264 @ 0000022ba0e5b200] Invalid NAL unit size (4356936 > 211708).",
+      "[h264 @ 0000022ba0e5b200] missing picture in access unit with size 211712",
+      "[h264 @ 0000022ba0e5b200] Invalid NAL unit size (943076661 > 9912).",
+      "[h264 @ 0000022ba0e5b200] missing picture in access unit with size 9916",
+      "[h264 @ 0000022ba0e5b200] Invalid NAL unit size (-706876214 > 4121)."
+    ],
+    "disposition": "BLOCKED_SOURCE_REQUIRED",
+    "change_to_hold": false
+  },
+  {
+    "video_id": "VN_NEG_49",
+    "source_sha256": "e0a2599f06c7a9774a1ff391b38828e09d36464d58fe8131eb35a27cfaf75b74",
+    "software_frames": 1324,
+    "packet_count": 1324,
+    "software_eof_verified": true,
+    "software_exit": 0,
+    "hardware_frames": 1324,
+    "hardware_exit": 0,
+    "hardware_terminal_progress": true,
+    "known_alternate_distinct_hashes": 0,
+    "diagnostics": [],
+    "disposition": "READY_FOR_AUTHORITY_TECHNICAL_REVIEW",
+    "change_to_hold": false
+  }
+]

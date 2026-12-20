@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "scope": "synthetic files, real FFmpeg, real ByteTrack, fixture detector outputs and a separate real synthetic YOLO checkpoint",
+  "checks": [
+    "native timebase and exact frame/sample ordinals",
+    "paired detections from one inference",
+    "per-video tracker reset and full-coverage scoring",
+    "EOF classes and source pin",
+    "real pinned detector load and capture to scorer",
+    "missing production authorization blocks capture"
+  ],
+  "test_nodes": [
+    "test_native_capture_real_decode_bytetrack_and_scoring",
+    "test_pinned_checkpoint_capture_real_detector",
+    "test_official_capture_stops_before_loading_checkpoint"
+  ],
+  "run": {
+    "exit_code": 0,
+    "summary": "95 passed in 90.06s (0:01:30)",
+    "log": "raw/TARGETED_SNAPSHOT.log",
+    "log_sha256": "ae333f615a1e9da18952f3edfa4e858b90af1c203bc56dbe0c1758738edd1cc8"
+  },
+  "official": "NOT_RUN"
+}

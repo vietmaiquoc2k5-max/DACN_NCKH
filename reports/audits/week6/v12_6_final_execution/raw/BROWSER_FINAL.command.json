@@ -1,0 +1,36 @@
+﻿{
+    "focused":  [
+                    "-B",
+                    "-m",
+                    "pytest",
+                    "--noconftest",
+                    "-p",
+                    "no:cacheprovider",
+                    "-q",
+                    "-ra",
+                    "--tb=short",
+                    "--basetemp=D:\\DACN_NCKH\\.tools\\v126-browser-final-c2eb01213d8e4645b47fb75285246d8a/one",
+                    "tests/test_dfire_v9_2_review.py::TestDFireReview::test_browser_rounding_batch_requires_confirmation"
+                ],
+    "suite":  [
+                  "-B",
+                  "-m",
+                  "pytest",
+                  "--noconftest",
+                  "-p",
+                  "no:cacheprovider",
+                  "-q",
+                  "-ra",
+                  "--tb=short",
+                  "--basetemp=D:\\DACN_NCKH\\.tools\\v126-browser-final-c2eb01213d8e4645b47fb75285246d8a/all",
+                  "tests/test_dfire_v9_2_review.py",
+                  "tests/test_gt_studio_v61_browser.py",
+                  "tests/test_week6_v7_browser.py",
+                  "-k",
+                  "browser"
+              ],
+    "edge":  "159.0.4402.55",
+    "head":  "6712714cc8b5078e17577a858578ac6be965ee32",
+    "utc":  "2026-12-20T04:19:12.9449912Z",
+    "browser_test":  "FD5E5071AFFE3D3E80FC94179880E37DE4A03425583F16BE5C536444DC8FFEF8"
+}

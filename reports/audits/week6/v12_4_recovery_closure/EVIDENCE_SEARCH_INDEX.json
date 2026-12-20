@@ -1,0 +1,495 @@
+{
+  "searched_roots": [
+    "reports\\audits\\week6",
+    "runs\\audits\\week6",
+    "data\\ground_truth",
+    "FireSmokeLabeler",
+    "D:\\week4_private_human_review",
+    "D:\\FireWatch_Audit",
+    "D:\\FIREWATCH_REVIEW_PACKAGE",
+    "D:\\FIREWATCH_WEEK6_REVIEW_CENTER",
+    "D:\\FIREWATCH_WEEK6_EXECUTION",
+    "D:\\FIREWATCH_WEEK6_HANDOFF_20261129",
+    "D:\\DACN_NCKH_HumanReview"
+  ],
+  "matches_by_root": {
+    "reports\\audits\\week6": 17,
+    "D:\\FireWatch_Audit": 100,
+    "D:\\FIREWATCH_REVIEW_PACKAGE": 800
+  },
+  "candidates_with_production_form": [],
+  "proposal_or_blocked_count": 2,
+  "technical_hold_sources": {
+    "VN_NEG_44": [
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "f258e18b51540801e26ac2e8053aa92a34db8c8daf66ae16f965db83d53bcc4e"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      },
+      {
+        "archive_name": "VN_NEG_44.mp4",
+        "sha256": "4477a4abbfa355611f2cbd391335a5e1d8026e50d67c0b061f4e806e590e0735"
+      }
+    ],
+    "VN_NEG_45": [
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "0e6a343c81cea59e54551cee61d30df97d921b9e9c98cf674db91fea57649c28"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      },
+      {
+        "archive_name": "VN_NEG_45.mp4",
+        "sha256": "1a9c9cc029810b2b750492f31e4e8be2e4dab3a8b2e16940c7329ef31d667859"
+      }
+    ],
+    "VN_NEG_47": [
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "3b6f4e6cda8b6662072408828e020dc9818f76f394a613e5f810b54f120e9bad"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      },
+      {
+        "archive_name": "VN_NEG_47.mp4",
+        "sha256": "bbc7faa3b58829a671677135df3e0b8255dfd7c076948b3005d6e2abbf583a0a"
+      }
+    ],
+    "VN_NEG_48": [
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "d1d098b094d507acf1247a25af855d8ee2cd518cb27363f282b774de31354942"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      },
+      {
+        "archive_name": "VN_NEG_48.mp4",
+        "sha256": "847443e1d96d8bb7bde5f4b34f537f275f6bbf33a670056ebfa4487df49a4809"
+      }
+    ],
+    "VN_NEG_49": [
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "e0a2599f06c7a9774a1ff391b38828e09d36464d58fe8131eb35a27cfaf75b74"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      },
+      {
+        "archive_name": "VN_NEG_49.mp4",
+        "sha256": "4d9d797d7646feddccc5c43ce5789da18b161c0765fddb3fe2183dcf014497fc"
+      }
+    ]
+  },
+  "scope": "Private keys/credentials and fixture roots excluded. A filename alone is not proof of acceptance."
+}

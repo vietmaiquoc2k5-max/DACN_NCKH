@@ -1,0 +1,1 @@
+﻿Stopped only redundant initial multi-pass audit. Partial raw files retained; single-pass FFmpeg/FFprobe audit is the primary V12.5 decode evidence.

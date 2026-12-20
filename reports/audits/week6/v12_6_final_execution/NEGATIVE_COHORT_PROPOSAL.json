@@ -1,0 +1,12 @@
+{
+  "status": "HOLD_NO_COHORT_CHANGE",
+  "candidate_ids": [],
+  "released_blind_queue": [],
+  "all_sources": "NEGATIVE_SOURCE_ELIGIBILITY.csv",
+  "input_sha256": {
+    "datasets\\vn_dataset\\split_manifest.csv": "2e7567b16d0aa378bb700a52fbc18e025440bb8131083422baa908a86f7c5fd4",
+    "runs\\week6_m0_error_catalog_20261206_ebf22804\\human_review_manifest.csv": "f90ff33a6213c18e0bd84b1a457ad19ff38bc3e38331c17eac3ff4d49c66682d",
+    "data\\video_catalog_local_v2.json": "1c8facb8d2cfebb24602bbf7093c8b43770aacb6618f966d49d731acff9b7943",
+    "data\\negative_videos_manifest.json": "5ba1855d624f65339f60fcd741ed2edc874ac5e327529a0d2c99c8460592ef23"
+  }
+}

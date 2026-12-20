@@ -1,0 +1,1420 @@
+diff --git a/ground_truth_studio/app.py b/ground_truth_studio/app.py
+index 5e1bc9e3..734a3555 100644
+--- a/ground_truth_studio/app.py
++++ b/ground_truth_studio/app.py
+@@ -593,7 +593,7 @@ def main() -> None:
+         if actor["role"] == "annotator_02":
+             pages += ["Đề nghị chỉnh lý POS_08"]
+         if actor["role"] == "admin":
+-            pages += ["Tiếp nhận video âm tính"]
++            pages += ["Tiếp nhận video âm tính", "Điều phối PTS M0"]
+         if actor["role"] in {"adjudicator", "admin"}:
+             pages += ["Export Report", "Theo dõi chỉnh lý POS_08"]
+         page = st.radio("Điều hướng", pages)
+@@ -618,6 +618,9 @@ def main() -> None:
+     elif page == "Error Catalog Review":
+         from ground_truth_studio.m0_page import m0_review_page
+         m0_review_page(repository, token, lambda: media_server(str(settings.repo), str(settings.private)))
++    elif page == "Điều phối PTS M0":
++        from ground_truth_studio.m0_page import m0_pts_coordination_page
++        m0_pts_coordination_page(repository, token)
+     elif page.endswith("Review"):
+         review_page(repository, videos, token, "positive_candidate" if page.startswith("VN_POS") else "positive" if page.startswith("Positive") else "negative")
+     elif page == "Review Progress":
+diff --git a/ground_truth_studio/m0_page.py b/ground_truth_studio/m0_page.py
+index b76dcfe8..ca558c25 100644
+--- a/ground_truth_studio/m0_page.py
++++ b/ground_truth_studio/m0_page.py
+@@ -2,10 +2,12 @@
+ from __future__ import annotations
+ 
+ from collections import Counter
++import json
+ 
+ import streamlit as st
+ 
+ from ground_truth_studio.m0_catalog import evidence_paths, load_catalog
++from ground_truth_studio.m0_pts_approval import effective_cases, import_receipt, policy, verified_rows
+ from ground_truth_studio.m0_reviews import CAUSES, DECISIONS, ROLES, M0Reviews, M0ReviewLocked, M0RevisionConflict
+ 
+ 
+@@ -20,7 +22,7 @@ def m0_review_page(repository, token: str, media_server) -> None:
+     reviews = M0Reviews(repository, token)
+     own = reviews.own()
+     try:
+-        cases = load_catalog(repository.settings.repo)
++        cases = effective_cases(repository, load_catalog(repository.settings.repo))
+     except FileNotFoundError:
+         st.warning("M0 archive unavailable. Restore the pinned local manifest and evidence.")
+         return
+@@ -92,6 +94,8 @@ def m0_review_page(repository, token: str, media_server) -> None:
+     if not blind:
+         evidence.update(prediction=case["prediction"], confidence=case["peak_confidence"],
+                         prediction_provenance="ORIGINAL_ARCHIVED_SUMMARY")
++    if "approved_native_pts_s" in case:
++        evidence["approved_native_pts_s"] = case["approved_native_pts_s"]
+     st.write(evidence)
+     st.caption("BBOX_UNAVAILABLE · ORIGINAL_BBOX_NOT_AVAILABLE")
+     if st.button("Verify and open original evidence", key=f"m0_open_{case_id}"):
+@@ -159,3 +163,28 @@ def m0_review_page(repository, token: str, media_server) -> None:
+         action = "Submitted" if submit else "Draft saved"
+         st.session_state["m0_notice"] = f"{action} · {case_id} · revision {saved['revision']}"
+         st.rerun()
++
++
++def m0_pts_coordination_page(repository, token):
++    repository.actor(token, {"admin"})
++    st.header("Điều phối PTS M0")
++    try:
++        config = policy()
++        if not config:
++            st.info("Chưa provision policy PTS và pin độc lập.")
++            return
++        cases = load_catalog(repository.settings.repo)
++        rows = verified_rows(config, cases)
++        released = effective_cases(repository, cases)
++        group = st.selectbox("Video nguồn", ["Tất cả", *sorted({r["video_id"] for r in rows.values()})])
++        st.dataframe([{k: row[k] for k in ("case_id", "video_id", "split", "archived_frame", "archived_pts_s",
++                        "proposed_native_pts_s")} | {"released": not released[case]["pts_hold"]}
++                      for case, row in rows.items() if group in {"Tất cả", row["video_id"]}])
++        upload = st.file_uploader("Receipt PTS đã ký", type="json")
++        if st.button("Xác minh và nhập receipt PTS", disabled=upload is None):
++            if upload.size > 256 * 1024:
++                raise ValueError("Receipt quá lớn")
++            ids = import_receipt(repository, token, cases, json.loads(upload.getvalue()), config)
++            st.success(f"Đã nhập {len(ids)} phê duyệt; audit theo từng case đã lưu.")
++    except (OSError, ValueError, PermissionError) as error:
++        st.error(str(error))
+diff --git a/ground_truth_studio/m0_reviews.py b/ground_truth_studio/m0_reviews.py
+index e7f16158..a4f85004 100644
+--- a/ground_truth_studio/m0_reviews.py
++++ b/ground_truth_studio/m0_reviews.py
+@@ -9,6 +9,7 @@ import sqlite3
+ 
+ from ground_truth_studio.config import confined
+ from ground_truth_studio.m0_catalog import evidence_paths, load_catalog
++from ground_truth_studio.m0_pts_approval import effective_cases
+ from scripts.week6.validate_failure_catalog import APPROVED_TAXONOMY, ARCHIVED_CAUSE_GROUPS
+ 
+ ROLES = {"annotator_01", "annotator_02"}
+@@ -64,7 +65,7 @@ class M0Reviews:
+              notes: str, evidence_ref: str, independent_context: bool, *, submit: bool = False) -> dict:
+         actor = self.repository.actor(self.token, ROLES)
+         repo = self.repository.settings.repo
+-        case = load_catalog(repo).get(case_id)
++        case = effective_cases(self.repository, load_catalog(repo)).get(case_id)
+         if case is None:
+             raise ValueError("Unknown M0 case")
+         if decision not in ("", *DECISIONS) or cause not in CAUSES:
+@@ -90,6 +91,9 @@ class M0Reviews:
+             "bbox_status": "ORIGINAL_BBOX_NOT_AVAILABLE",
+             "status": "SUBMITTED" if submit else "DRAFT",
+         }
++        if "pts_approval_sha256" in case:
++            record.update(pts_approval_sha256=case["pts_approval_sha256"],
++                          approved_native_pts_s=case["approved_native_pts_s"])
+         raw = json.dumps(record, sort_keys=True, ensure_ascii=False)
+         digest = hashlib.sha256(raw.encode()).hexdigest()
+         with closing(sqlite3.connect(self.path)) as db, db:
+diff --git a/scripts/run_week6_ablation.py b/scripts/run_week6_ablation.py
+index 872c004c..ac883f52 100644
+--- a/scripts/run_week6_ablation.py
++++ b/scripts/run_week6_ablation.py
+@@ -62,6 +62,62 @@ def require_phase3_authorization(gate_path: Path | None, approved: bool) -> None
+     raise PermissionError("PHASE3_TRUSTED_PERMIT_REQUIRED: approved trust and run-input verification are not provisioned")
+ 
+ 
++def authorize_scoped_ablation(operator_path: Path, run_files: dict[str, Path]) -> dict:
++    """Verify live experiment inputs against operator configuration and signed evidence."""
++    from src.trust_verifier import evaluate_scientific_gate_bundle
++
++    operator_bytes = operator_path.read_bytes()
++    operator = json.loads(operator_bytes.decode('utf-8-sig'))
++    if not isinstance(operator, dict) or operator.get('schema') != 'firewatch-operator-scope-v1':
++        raise PermissionError('INVALID_OPERATOR_SCOPE_CONFIGURATION')
++    paths = {name: Path(value).resolve(strict=True) for name, value in operator['artifact_paths'].items()}
++    for name, actual in run_files.items():
++        if name not in paths or paths[name] != actual.resolve(strict=True):
++            raise PermissionError(f'UNBOUND_ABLATION_INPUT: {name}')
++    result = evaluate_scientific_gate_bundle(
++        Path(operator['trust_root_path']), Path(operator['bundle_path']), production_mode=True,
++        scope_path=Path(operator['scope_path']), scope_sha256=operator['scope_sha256'],
++        trust_root_sha256=operator['trust_root_sha256'], artifact_paths=paths,
++    )
++    if result.get('phase_3_eligible') is not True or result.get('validation_gate_status') != 'PASSED':
++        raise PermissionError(f"SCOPED_SCIENTIFIC_GATE_BLOCKED: {result.get('blockers', [])}")
++    verify_validation_snapshot(run_files['validation_data_yaml'], paths['dataset_manifest'])
++    return {**result, 'operator_configuration_sha256': hashlib.sha256(operator_bytes).hexdigest()}
++
++
++def verify_validation_snapshot(data_yaml: Path, manifest: Path) -> None:
++    """Check the exact file-backed Validation snapshot consumed by the image runner."""
++    data = yaml.safe_load(data_yaml.read_text(encoding='utf-8'))
++    root_field = data.get('path') if isinstance(data, dict) else None
++    if (not isinstance(data, dict) or data.get('val') != 'images/val' or 'download' in data
++            or (root_field is not None and (not isinstance(root_field, str) or not Path(root_field).is_absolute()))):
++        raise PermissionError('UNSUPPORTED_VALIDATION_DATA_LAYOUT')
++    root = Path(root_field).resolve(strict=True) if root_field else data_yaml.resolve().parent
++    dirs = {kind: root / kind / 'val' for kind in ('images', 'labels')}
++    if (not all(path.is_dir() and path.resolve() == path for path in dirs.values())
++            or (root / 'labels' / 'val.cache').exists()):
++        raise PermissionError('VALIDATION_SNAPSHOT_ALIAS_OR_UNVERIFIED_CACHE')
++    expected = {kind: {} for kind in dirs}
++    with manifest.open(encoding='utf-8-sig', newline='') as stream:
++        for row in csv.DictReader(stream):
++            if row['original_split'] != 'val':
++                continue
++            image, label = Path(row['image']), Path(row['label'])
++            if (image.parts != ('val', 'images', image.name) or label.parts != ('val', 'labels', label.name)
++                    or image.stem != label.stem or label.suffix != '.txt'
++                    or image.name in expected['images'] or label.name in expected['labels']):
++                raise PermissionError('VALIDATION_MANIFEST_PATH_INVALID')
++            expected['images'][image.name] = row['image_sha256']
++            expected['labels'][label.name] = row['proposed_label_sha256']
++    for kind, directory in dirs.items():
++        if not expected[kind] or {p.name for p in directory.iterdir()} != set(expected[kind]):
++            raise PermissionError('VALIDATION_SNAPSHOT_MEMBERSHIP_MISMATCH')
++        for name, pin in expected[kind].items():
++            path = directory / name
++            if not path.is_file() or path.resolve() != path or sha256_file(path) != pin:
++                raise PermissionError('VALIDATION_SNAPSHOT_BYTES_MISMATCH')
++
++
+ def check_validation_gt_status(gt_path: Path) -> dict[str, Any]:
+     """Inspect Ground Truth verification status for validation positive videos."""
+     if not gt_path.exists():
+@@ -100,13 +156,20 @@ def run_ablation_sweep(
+     dry_run: bool = False,
+     gate_result_path: Path | None = None,
+     phase3_approved: bool = False,
++    operator_scope_path: Path | None = None,
+ ) -> dict[str, Any]:
+     """Execute one-factor sensitivity ablation according to plan."""
+     check_split_protection(split)
+-    if not dry_run:
++    if not dry_run and operator_scope_path is None:
+         require_phase3_authorization(gate_result_path, phase3_approved)
+-    plan = json.loads(plan_path.read_text(encoding='utf-8'))
+-    protocol = yaml.safe_load(protocol_path.read_text(encoding='utf-8'))
++    elif not dry_run and not phase3_approved:
++        raise PermissionError('PHASE3_APPROVAL_REQUIRED')
++    elif not dry_run and gate_result_path is not None:
++        raise PermissionError('USE_OPERATOR_SCOPE_WITHOUT_STANDALONE_GATE_JSON')
++    plan_bytes = plan_path.read_bytes()
++    protocol_bytes = protocol_path.read_bytes()
++    plan = json.loads(plan_bytes.decode('utf-8'))
++    protocol = yaml.safe_load(protocol_bytes.decode('utf-8'))
+     matrix = plan.get('ablation_one_factor_matrix', [])
+     unsupported_axes = {item['axis'] for item in matrix} - {'imgsz', 'conf'}
+     if unsupported_axes and not dry_run:
+@@ -119,6 +182,15 @@ def run_ablation_sweep(
+         raise ValueError(f'CHECKPOINT_SHA_MISMATCH: {ckpt_sha} != {expected_sha}')
+ 
+     gt_path = ROOT / protocol['manifests']['ground_truth_events']['path']
++    authorization = None
++    if not dry_run and operator_scope_path is not None:
++        authorization = authorize_scoped_ablation(operator_scope_path, {
++            'experiment_config': protocol_path, 'checkpoint:strategy_c': checkpoint_path,
++            'ablation_plan': plan_path, 'validation_data_yaml': data_yaml, 'ground_truth_events': gt_path,
++        })
++        for name, data in (('ablation_plan', plan_bytes), ('experiment_config', protocol_bytes)):
++            if hashlib.sha256(data).hexdigest() != authorization['artifact_sha256'].get(name):
++                raise PermissionError(f'RUNTIME_CONFIGURATION_CHANGED: {name}')
+     gt_check = check_validation_gt_status(gt_path)
+     if not dry_run and gt_check['is_blocked']:
+         raise PermissionError(gt_check['reason'])
+@@ -131,8 +203,10 @@ def run_ablation_sweep(
+         'data_yaml': str(data_yaml.resolve()),
+         'data_yaml_sha256': sha256_file(data_yaml) if data_yaml.is_file() else None,
+         'ground_truth_sha256': sha256_file(gt_path) if gt_path.is_file() else None,
+-        'gate_receipt_sha256': sha256_file(gate_result_path) if not dry_run else None,
++        'gate_receipt_sha256': sha256_file(gate_result_path) if not dry_run and gate_result_path else None,
+     }
++    if authorization is not None:
++        inputs['scoped_authorization'] = authorization
+ 
+     existing_runs = {}
+     if results_json.exists() or results_csv.exists():
+@@ -205,7 +279,7 @@ def run_ablation_sweep(
+             try:
+                 metrics = model.val(
+                     data=str(data_yaml),
+-                    split=split,
++                    split='val',
+                     imgsz=eval_imgsz,
+                     conf=eval_conf,
+                     iou=protocol['inference_parameters']['iou_nms'],
+@@ -289,6 +363,7 @@ def main() -> int:
+     parser.add_argument('--dry-run', action='store_true', help='Validate setup and generate plan without running inference')
+     parser.add_argument('--gate-result', type=Path, help='Current Validation Gate receipt')
+     parser.add_argument('--phase3-approved', action='store_true', help='Phase 3 has received explicit approval')
++    parser.add_argument('--operator-scope', type=Path, help='Trusted local config with independent Gate pins and input paths')
+     args = parser.parse_args()
+ 
+     try:
+@@ -303,6 +378,7 @@ def main() -> int:
+             dry_run=args.dry_run,
+             gate_result_path=args.gate_result,
+             phase3_approved=args.phase3_approved,
++            operator_scope_path=args.operator_scope,
+         )
+         return 0
+     except Exception as err:
+diff --git a/scripts/validate_week6_gate.py b/scripts/validate_week6_gate.py
+index 4102a614..d3e93618 100644
+--- a/scripts/validate_week6_gate.py
++++ b/scripts/validate_week6_gate.py
+@@ -1819,10 +1819,23 @@ def main() -> int:
+     parser.add_argument("--output-dir", type=Path, default=ROOT / "runs/audits/week6")
+     parser.add_argument("--trust-root", type=Path, default=None, help="Provisioned Ed25519 trust root JSON")
+     parser.add_argument("--signed-bundle", type=Path, default=None, help="Signed scientific evidence bundle JSON")
++    parser.add_argument("--scientific-scope", type=Path, help="Separately owner-signed scientific scope JSON")
++    parser.add_argument("--scientific-scope-sha256", help="Scope file SHA-256 from trusted operator configuration")
++    parser.add_argument("--trust-root-sha256", help="Trust root file SHA-256 from trusted operator configuration")
++    parser.add_argument("--gate-input", action="append", metavar="NAME=PATH", help="Operator-supplied input file")
+     args = parser.parse_args()
++    inputs = None
++    if args.gate_input is not None:
++        inputs = {}
++        for value in args.gate_input:
++            name, sep, path = value.partition("=")
++            if not sep or not name or not path or name in inputs:
++                parser.error("--gate-input requires a unique NAME=PATH")
++            inputs[name] = Path(path)
+ 
+     try:
+-        if args.trust_root is not None or args.signed_bundle is not None:
++        if any(value is not None for value in (args.trust_root, args.signed_bundle, args.scientific_scope,
++                                               args.scientific_scope_sha256, args.trust_root_sha256, inputs)):
+             import sys
+             if str(ROOT) not in sys.path:
+                 sys.path.insert(0, str(ROOT))
+@@ -1832,6 +1845,10 @@ def main() -> int:
+                 args.trust_root,
+                 args.signed_bundle,
+                 production_mode=True,
++                scope_path=args.scientific_scope,
++                scope_sha256=args.scientific_scope_sha256,
++                trust_root_sha256=args.trust_root_sha256,
++                artifact_paths=inputs,
+             )
+             args.output_dir.mkdir(parents=True, exist_ok=True)
+             (args.output_dir / "trust_verifier_gate_result.json").write_text(
+diff --git a/scripts/week6/provision_trust_root.py b/scripts/week6/provision_trust_root.py
+index 025b77b6..6aa4183d 100644
+--- a/scripts/week6/provision_trust_root.py
++++ b/scripts/week6/provision_trust_root.py
+@@ -7,6 +7,7 @@ is explicitly passed for isolated unit tests.
+ from __future__ import annotations
+ 
+ import argparse
++import csv
+ import json
+ import sys
+ from datetime import datetime, timezone
+@@ -23,6 +24,7 @@ from src.trust_verifier import (
+     TRUST_ROOT_SCHEMA,
+     TrustVerifier,
+     generate_ed25519_keypair,
++    canonical_payload_sha256,
+     sign_payload,
+ )
+ 
+@@ -70,7 +72,8 @@ def cmd_keygen(args: argparse.Namespace) -> int:
+ 
+     priv_pem, pub_pem = generate_ed25519_keypair()
+     priv_out.parent.mkdir(parents=True, exist_ok=True)
+-    priv_out.write_bytes(priv_pem)
++    with priv_out.open("xb") as stream:
++        stream.write(priv_pem)
+ 
+     root_doc.setdefault("keys", []).append({
+         "key_id": args.key_id,
+@@ -90,6 +93,10 @@ def cmd_keygen(args: argparse.Namespace) -> int:
+ 
+ def cmd_sign(args: argparse.Namespace) -> int:
+     payload = json.loads(Path(args.payload).read_text(encoding="utf-8-sig"))
++    if isinstance(payload, dict) and "reviewer_actor_id" in payload:
++        role = {"annotator_01": "reviewer_a", "annotator_02": "reviewer_b"}.get(payload.get("reviewer_slot"))
++        if payload["reviewer_actor_id"] != args.actor or role != args.role or args.permit:
++            raise PermissionError("REVIEW_SIGNER_DOES_NOT_MATCH_EXPORT_OWNER")
+     priv_pem = Path(args.private_key).read_bytes()
+     schema = PERMIT_SCHEMA if args.permit else SIGNED_RECEIPT_SCHEMA
+     signed = sign_payload(
+@@ -102,11 +109,138 @@ def cmd_sign(args: argparse.Namespace) -> int:
+     )
+     out = Path(args.output)
+     out.parent.mkdir(parents=True, exist_ok=True)
+-    out.write_text(json.dumps(signed, indent=2) + "\n", encoding="utf-8")
++    write_new_json(out, signed)
+     print(f"Signed {schema} written to {out} (payload_sha256={signed['payload_sha256']})")
+     return 0
+ 
+ 
++def write_new_json(path, data):
++    with Path(path).open("x", encoding="utf-8", newline="\n") as stream:
++        json.dump(data, stream, indent=2)
++        stream.write("\n")
++
++
++def pinned_document(path, pin):
++    from src.scientific_gate_scope import pinned_json
++
++    return pinned_json(path, pin, "OPERATOR_DOCUMENT_PIN_MISMATCH")
++
++
++def cmd_prepare_operator(args):
++    root = pinned_document(args.trust_root, args.root_sha256)
++    scope = pinned_document(args.scope, args.scope_sha256)
++    verifier = TrustVerifier(root, production_mode=True)
++    approval = verifier.verify_signed_receipt(scope, allowed_roles=("project_owner",))
++    if not approval.valid or scope["payload"].get("trust_root_sha256") != args.root_sha256:
++        raise PermissionError("OWNER_SCOPE_NOT_VERIFIED")
++    from src.scientific_gate_scope import SCOPE_SCHEMA
++
++    if scope["payload"].get("schema") != SCOPE_SCHEMA:
++        raise ValueError("INVALID_SCIENTIFIC_SCOPE_SCHEMA")
++    paths = {}
++    for item in args.input:
++        role, sep, path = item.partition("=")
++        if not sep or not role or not path or role in paths:
++            raise ValueError("Each input requires a unique NAME=PATH")
++        paths[role] = str(Path(path).resolve(strict=True))
++    write_new_json(args.output, {
++        "schema": "firewatch-operator-scope-v1", "trust_root_path": str(Path(args.trust_root).resolve()),
++        "trust_root_sha256": args.root_sha256, "scope_path": str(Path(args.scope).resolve()),
++        "scope_sha256": args.scope_sha256, "bundle_path": str(Path(args.bundle).resolve()),
++        "artifact_paths": paths,
++    })
++    return 0
++
++
++def pts_approval_payload(ledger, cases):
++    from src.scientific_gate_scope import digest_file
++
++    with Path(ledger).open(encoding="utf-8-sig", newline="") as stream:
++        rows = list(csv.DictReader(stream))
++    identifiers = {row["case_id"] for row in rows}
++    if not cases or len(identifiers) != len(rows) or len(set(cases)) != len(cases) or not set(cases) <= identifiers:
++        raise ValueError("INVALID_PTS_APPROVAL_CASE_SET")
++    return {"kind": "firewatch-m0-pts-approval-v1", "ledger_sha256": digest_file(ledger),
++            "approved_case_ids": sorted(cases)}
++
++
++def cmd_prepare_pts(args):
++    write_new_json(args.output, pts_approval_payload(args.ledger, args.case))
++    return 0
++
++
++def cmd_verify_pts(args):
++    root = pinned_document(args.trust_root, args.root_sha256)
++    verifier = TrustVerifier(root, production_mode=True)
++    receipt = json.loads(Path(args.receipt).read_text(encoding="utf-8-sig"))
++    result = verifier.verify_signed_receipt(receipt, allowed_roles=("pts_approver",))
++    if not result.valid:
++        raise PermissionError(result.code)
++    payload = receipt["payload"]
++    if payload != pts_approval_payload(args.ledger, payload["approved_case_ids"]):
++        raise PermissionError("PTS_APPROVAL_LEDGER_MISMATCH")
++    print(json.dumps(payload, indent=2))
++    return 0
++
++
++def cmd_prepare_review(args):
++    """Prepare an unsigned envelope payload from one approved-source locked export."""
++    from fractions import Fraction
++    from src.scientific_gate_scope import SCOPE_SCHEMA, timeline, windows
++
++    root = pinned_document(args.trust_root, args.root_sha256)
++    envelope = pinned_document(args.scope, args.scope_sha256)
++    checked = TrustVerifier(root, production_mode=True).verify_signed_receipt(envelope, allowed_roles=("project_owner",))
++    if not checked.valid:
++        raise PermissionError(checked.code)
++    scope = envelope["payload"]
++    if scope.get("schema") != SCOPE_SCHEMA or scope.get("trust_root_sha256") != args.root_sha256:
++        raise PermissionError("SCIENTIFIC_SCOPE_INVALID")
++    statement = json.loads(Path(args.statement).read_text(encoding="utf-8-sig"))
++    video = statement["video_id"]
++    info = scope["media"][video]
++    if (statement.get("schema") != "firewatch-week6-review-v1" or statement.get("source_sha256") != info["source_sha256"]
++            or statement.get("slot") not in {"annotator_01", "annotator_02"} or not statement.get("submitted_at")):
++        raise PermissionError("LOCKED_REVIEW_EXPORT_SCOPE_MISMATCH")
++    clock = timeline(args.timeline, info["timeline_sha256"], info["source_sha256"])
++    ticks, end, scale = clock
++    ordinal_pts = sorted(ticks)
++    payload = statement["payload"]
++    if payload.get("attest_full_view") is not True:
++        raise PermissionError("FULL_VIEW_ATTESTATION_REQUIRED")
++    if args.event_id:
++        event = scope["positive_events"][args.event_id]
++        matches = [row for row in payload["events"] if row.get("event_id") == args.review_event_id]
++        if len(matches) != 1 or event["video_id"] != video or matches[0].get("label") != event["label"]:
++            raise ValueError("REVIEW_EVENT_MAPPING_REQUIRED")
++        row = matches[0]
++        if row.get("timestamp_provenance") != "SOURCE_PTS" or row.get("source_sha256") != info["source_sha256"]:
++            raise ValueError("REVIEW_NATIVE_PTS_REQUIRED")
++        bounds = []
++        for side in ("start", "end"):
++            index = row[f"frame_{side}"]
++            if type(index) is not int or not 0 <= index < len(ordinal_pts):
++                raise ValueError("INVALID_REVIEW_FRAME_ORDINAL")
++            tick = ordinal_pts[index]
++            seconds = Fraction(str(row[f"{side}_sec"]))
++            if abs((tick - ordinal_pts[0]) * scale - seconds) > Fraction("0.000001"):
++                raise ValueError("REVIEW_PTS_TIME_MISMATCH")
++            bounds.append(tick)
++        interval, decision = windows([bounds], clock), event["label"]
++    else:
++        if (video not in scope["negative_cohort"] or payload.get("decision") != "VERIFIED_NEGATIVE"
++                or payload.get("events") != [] or payload.get("uncertain_intervals") != []):
++            raise ValueError("EXACT_FULL_NEGATIVE_REVIEW_REQUIRED")
++        interval, decision = [[ordinal_pts[0], end]], "VERIFIED_NEGATIVE"
++    write_new_json(args.output, {"video_id": video, **info, "event_id": args.event_id,
++        "scope_payload_sha256": envelope["payload_sha256"], "review_id": statement["review_id"],
++        "revision": statement["revision"], "reviewer_actor_id": statement["reviewer_id"],
++        "reviewer_slot": statement["slot"], "review_statement_sha256": canonical_payload_sha256(statement),
++        "decision": decision, "intervals_pts": interval, "blind_attestation": True,
++        "full_view_attestation": True})
++    return 0
++
++
+ def cmd_verify(args: argparse.Namespace) -> int:
+     verifier = TrustVerifier.from_file(Path(args.trust_root), production_mode=not args.test_mode)
+     receipt = json.loads(Path(args.receipt).read_text(encoding="utf-8-sig"))
+@@ -184,6 +318,33 @@ def main(argv: list[str] | None = None) -> int:
+     p_rev.add_argument("--reason", required=True)
+     p_rev.set_defaults(func=cmd_revoke)
+ 
++    operator = sub.add_parser("prepare-operator")
++    review = sub.add_parser("prepare-review", help="Prepare an unsigned payload under the export owner's attestation")
++    for command in (operator, review):
++        for name in ("trust-root", "root-sha256", "scope", "scope-sha256", "output"):
++            command.add_argument("--" + name, required=True)
++    operator.add_argument("--bundle", required=True)
++    operator.add_argument("--input", action="append", required=True)
++    operator.set_defaults(func=cmd_prepare_operator)
++    review.add_argument("--statement", required=True)
++    review.add_argument("--timeline", required=True)
++    review.add_argument("--event-id")
++    review.add_argument("--review-event-id")
++    review.add_argument("--attest-independent", action="store_true", required=True,
++                        help="Only the real reviewer may attest their review was independent and blind")
++    review.set_defaults(func=cmd_prepare_review)
++
++    pts_prepare = sub.add_parser("prepare-pts-approval")
++    pts_verify = sub.add_parser("verify-pts-approval")
++    for command in (pts_prepare, pts_verify):
++        command.add_argument("--ledger", required=True)
++    pts_prepare.add_argument("--case", action="append", required=True)
++    pts_prepare.add_argument("--output", required=True)
++    pts_prepare.set_defaults(func=cmd_prepare_pts)
++    for name in ("trust-root", "root-sha256", "receipt"):
++        pts_verify.add_argument("--" + name, required=True)
++    pts_verify.set_defaults(func=cmd_verify_pts)
++
+     args = parser.parse_args(argv)
+     return int(args.func(args))
+ 
+diff --git a/src/trust_verifier.py b/src/trust_verifier.py
+index f7acf10e..6559f62c 100644
+--- a/src/trust_verifier.py
++++ b/src/trust_verifier.py
+@@ -520,8 +520,19 @@ def evaluate_scientific_gate_bundle(
+     required_positive_events: int = 5,
+     required_exposure_sec: float = 18000.0,
+     now_utc: Optional[datetime] = None,
++    scope_path: Optional[Path] = None,
++    scope_sha256: Optional[str] = None,
++    trust_root_sha256: Optional[str] = None,
++    artifact_paths: Optional[Dict[str, Path]] = None,
+ ) -> Dict[str, Any]:
+     """Fail-closed Scientific Gate verification against a provisioned Trust Root."""
++    if any(value is not None for value in (scope_path, scope_sha256, trust_root_sha256, artifact_paths)):
++        from src.scientific_gate_scope import evaluate_bound_scope
++
++        return evaluate_bound_scope(trust_root_path, bundle_path, scope_path=scope_path,
++            scope_sha256=scope_sha256, trust_root_sha256=trust_root_sha256, artifact_paths=artifact_paths,
++            production_mode=production_mode, required_positive_events=required_positive_events,
++            required_exposure_sec=required_exposure_sec, now_utc=now_utc)
+     verifier = TrustVerifier.from_file(trust_root_path, production_mode=production_mode)
+     blockers: List[str] = []
+ 
+@@ -547,7 +558,19 @@ def evaluate_scientific_gate_bundle(
+             "admissible_negative_exposure_sec": 0.0,
+         }
+ 
+-    bundle = json.loads(Path(bundle_path).read_text(encoding="utf-8-sig"))
++    try:
++        bundle = json.loads(Path(bundle_path).read_text(encoding="utf-8-sig"))
++    except (OSError, UnicodeError, ValueError):
++        bundle = None
++    if not isinstance(bundle, dict) or not isinstance(bundle.get("positive_reviews", []), list):
++        return {
++            "status": "BLOCKED",
++            "phase_3_eligible": False,
++            "trust_verification_status": "BLOCKED_BY_VERIFIER",
++            "blockers": ["SIGNED_EVIDENCE_BUNDLE_INVALID"],
++            "verified_positive_events": 0,
++            "admissible_negative_exposure_sec": 0.0,
++        }
+ 
+     # 1. Verify positive signed review pairs + canonical source receipts
+     verified_pos = 0
+@@ -601,12 +624,17 @@ def evaluate_scientific_gate_bundle(
+         if not p_res.valid:
+             blockers.extend(p_res.errors)
+ 
+-    passed = len(blockers) == 0
++    # A signed submission is evidence, not the authority for expected scope.
++    # Keep these checks diagnostic until evaluation is bound to an independently
++    # pinned event set, cohort timeline, and checkpoint/dataset/config scope.
++    blockers.append("AUTHORITATIVE_SCIENTIFIC_SCOPE_NOT_BOUND")
+     return {
+-        "status": "PASSED" if passed else "BLOCKED",
+-        "phase_3_eligible": passed,
+-        "trust_verification_status": "VERIFIED" if passed else "BLOCKED_BY_VERIFIER",
++        "status": "BLOCKED",
++        "phase_3_eligible": False,
++        "trust_verification_status": "BLOCKED_BY_VERIFIER",
+         "blockers": blockers,
+-        "verified_positive_events": verified_pos,
+-        "admissible_negative_exposure_sec": exp_sec,
++        "verified_positive_events": 0,
++        "admissible_negative_exposure_sec": 0.0,
++        "diagnostic_positive_receipt_count": verified_pos,
++        "diagnostic_claimed_negative_exposure_sec": exp_sec,
+     }
+diff --git a/tests/test_week6_ablation_execution_guard.py b/tests/test_week6_ablation_execution_guard.py
+index 01641037..5d65ed90 100644
+--- a/tests/test_week6_ablation_execution_guard.py
++++ b/tests/test_week6_ablation_execution_guard.py
+@@ -33,6 +33,39 @@ def test_passing_flags_are_insufficient_without_trusted_permit(tmp_path):
+         require_phase3_authorization(gate, approved=True)
+ 
+ 
++def test_scoped_runner_rejects_an_alternate_plan_before_gate(tmp_path, monkeypatch):
++    from src import trust_verifier
++
++    pinned_plan, actual_plan = tmp_path / 'approved.json', tmp_path / 'other.json'
++    pinned_plan.write_text('{}')
++    actual_plan.write_text('{}')
++    operator = tmp_path / 'operator.json'
++    operator.write_text(json.dumps({'schema': 'firewatch-operator-scope-v1',
++        'artifact_paths': {'ablation_plan': str(pinned_plan)}}))
++    monkeypatch.setattr(trust_verifier, 'evaluate_scientific_gate_bundle',
++                        lambda *_a, **_kw: pytest.fail('Misbound input must not reach Gate'))
++    with pytest.raises(PermissionError, match='UNBOUND_ABLATION_INPUT: ablation_plan'):
++        ablation.authorize_scoped_ablation(operator, {'ablation_plan': actual_plan})
++
++
++def test_validation_snapshot_checks_pinned_label_bytes(tmp_path):
++    data = tmp_path / 'data.yaml'
++    data.write_text('val: images/val\n')
++    image, label = tmp_path / 'images/val/x.jpg', tmp_path / 'labels/val/x.txt'
++    for file, payload in ((image, b'fixture image'), (label, b'fixture label')):
++        file.parent.mkdir(parents=True)
++        file.write_bytes(payload)
++    manifest = tmp_path / 'manifest.csv'
++    manifest.write_text('original_split,image,label,image_sha256,proposed_label_sha256\n'
++                        'val,val/images/x.jpg,val/labels/x.txt,'
++                        f'{hashlib.sha256(image.read_bytes()).hexdigest()},'
++                        f'{hashlib.sha256(label.read_bytes()).hexdigest()}\n')
++    ablation.verify_validation_snapshot(data, manifest)
++    label.write_bytes(b'changed')
++    with pytest.raises(PermissionError, match='VALIDATION_SNAPSHOT_BYTES_MISMATCH'):
++        ablation.verify_validation_snapshot(data, manifest)
++
++
+ def test_stale_legacy_eligibility_cannot_open_phase3(tmp_path):
+     gate = tmp_path / "legacy-summary.json"
+     gate.write_text(json.dumps({"gate_verdict": "PASSED", "phase_3_eligible": True, "far_eligible_duration_sec": 18000}))
+diff --git a/tests/test_week6_trust_verifier.py b/tests/test_week6_trust_verifier.py
+index 4694aefd..a1633f34 100644
+--- a/tests/test_week6_trust_verifier.py
++++ b/tests/test_week6_trust_verifier.py
+@@ -3,12 +3,14 @@
+ from __future__ import annotations
+ 
+ import json
++import hashlib
+ from datetime import datetime, timedelta, timezone
+ from pathlib import Path
+ 
+ import pytest
+ 
+ from scripts.week6 import provision_trust_root as cli
++from src.scientific_gate_scope import SCOPE_SCHEMA
+ from src.trust_verifier import (
+     PERMIT_SCHEMA,
+     TRUST_ROOT_SCHEMA,
+@@ -68,6 +70,98 @@ def _sign(privs, kid: str, payload: dict, *, schema: str = "firewatch-signed-rec
+     )
+ 
+ 
++def test_bound_scientific_gate(tmp_path):
++    root_path, _, keys = _make_trust_env(tmp_path, environment="test", is_test_key=True)
++    files = {}
++
++    def add(name, data):
++        path = tmp_path / name.replace(":", "_")
++        path.write_bytes(data)
++        files[name] = path
++        return hashlib.sha256(data).hexdigest()
++
++    def document(name, payload):
++        path = tmp_path / name
++        path.write_text(json.dumps(payload), encoding="utf-8")
++        return path, hashlib.sha256(path.read_bytes()).hexdigest()
++
++    docs = {}
++    for video in ("P", "N"):
++        source = add("source:" + video, video.encode())
++        timeline = add("timeline:" + video, json.dumps({
++            "source_sha256": source, "frame_pts": [0, 1, 4, 8], "end_pts": 10, "time_base": [1, 1],
++        }).encode())
++        docs[video] = {"source_sha256": source, "timeline_sha256": timeline}
++    artifacts = {name: add(name, name.encode()) for name in (
++        "dataset_manifest", "experiment_config", "checkpoint:m0", "checkpoint:strategy_c",
++    )}
++    root_pin = hashlib.sha256(root_path.read_bytes()).hexdigest()
++    scope = _sign(keys, "kid_owner", {
++        "schema": SCOPE_SCHEMA, "trust_root_sha256": root_pin, "split": "validation",
++        "media": docs, "artifacts": artifacts,
++        "positive_events": {"E": {"video_id": "P", "label": "FIRE", "intervals_pts": [[1, 8]]}},
++        "negative_cohort": {"N": {"physical_source_group": "negative-camera", "split_isolated": True,
++                                 "eligible_windows_pts": [[0, 10]]}},
++    })
++    scope_path, scope_pin = document("scope.json", scope)
++    scope_payload_pin = scope["payload_sha256"]
++
++    def pair(video, event, decision, windows):
++        shared = {"video_id": video, **docs[video], "event_id": event,
++                  "scope_payload_sha256": scope_payload_pin, "blind_attestation": True,
++                  "full_view_attestation": True, "decision": decision, "intervals_pts": windows, "revision": 1}
++        return {f"reviewer_{slot}_receipt": _sign(keys, f"kid_rev_{slot}",
++                     {**shared, "review_id": video + slot, "reviewer_actor_id": keys[f"kid_rev_{slot}"][2],
++                      "reviewer_slot": reviewer_slot, "review_statement_sha256": "a" * 64})
++                for slot, reviewer_slot in (("a", "annotator_01"), ("b", "annotator_02"))}
++
++    permit_payload = {"permit_id": "FIXTURE", "operation": "phase3_evaluation", "split": "validation",
++                      "scope_payload_sha256": scope_payload_pin,
++                      "expires_utc": (datetime.now(timezone.utc) + timedelta(days=2)).isoformat(),
++                      "checkpoint_sha256": artifacts["checkpoint:strategy_c"],
++                      "dataset_manifest_sha256": artifacts["dataset_manifest"],
++                      "config_sha256": artifacts["experiment_config"]}
++    bundle = {
++        "scope_payload_sha256": scope_payload_pin,
++        "canonical_sources": {video: _sign(keys, "kid_owner", {
++            "video_id": video, **info, "eof_status": "NORMAL_EOF", "rights_verified": True,
++            "privacy_cleared": True, "split": "validation"}) for video, info in docs.items()},
++        "positive_reviews": {"E": pair("P", "E", "FIRE", [[1, 8]])},
++        "negative_reviews": {"N": pair("N", None, "VERIFIED_NEGATIVE", [[0, 8], [4, 10], [0, 8]])},
++        "phase3_permit": _sign(keys, "kid_permit", permit_payload, schema=PERMIT_SCHEMA),
++    }
++
++    def evaluate(payload, **options):
++        bundle_path, _ = document("bundle.json", payload)
++        args = dict(scope_path=scope_path, scope_sha256=scope_pin, trust_root_sha256=root_pin,
++                    artifact_paths=files, production_mode=False, required_positive_events=1,
++                    required_exposure_sec=10)
++        return evaluate_scientific_gate_bundle(root_path, bundle_path, **(args | options))
++
++    result = evaluate(bundle)
++    assert result["phase_3_eligible"] is True
++    assert result["verified_positive_events"] == 1
++    assert result["admissible_negative_exposure_sec"] == 10
++    assert evaluate(bundle, required_exposure_sec=11)["blockers"] == ["EXPOSURE_BELOW_TARGET"]
++    assert evaluate(bundle, production_mode=True)["phase_3_eligible"] is False
++    assert evaluate(bundle, scope_sha256="0" * 64)["blockers"] == ["SCIENTIFIC_SCOPE_PIN_MISMATCH"]
++    assert evaluate(bundle, trust_root_sha256="0" * 64)["blockers"] == ["TRUST_ROOT_PIN_MISMATCH"]
++    assert evaluate({**bundle, "expected_permit_scope": {}})["blockers"] == ["BUNDLE_SCOPE_MISMATCH"]
++    assert evaluate({**bundle, "positive_reviews": {}})["blockers"] == ["REVIEW_COHORT_MISMATCH"]
++
++    wrong = _sign(keys, "kid_permit", {**permit_payload, "scope_payload_sha256": "e" * 64}, schema=PERMIT_SCHEMA)
++    assert evaluate({**bundle, "phase3_permit": wrong})["blockers"] == ["PERMIT_SCIENTIFIC_SCOPE_MISMATCH"]
++    invalid_negative = pair("N", None, "VERIFIED_NEGATIVE", [[0, 9]])
++    assert evaluate({**bundle, "negative_reviews": {"N": invalid_negative}})["blockers"] == ["INVALID_NATIVE_INTERVALS"]
++    files["source:P"].write_bytes(b"changed")
++    assert evaluate(bundle)["blockers"] == ["ARTIFACT_PIN_MISMATCH:source:P"]
++    root = json.loads(root_path.read_bytes())
++    root["keys"][2]["public_key_pem"] = root["keys"][1]["public_key_pem"]
++    _, duplicated_pin = document("trust_root.json", root)
++    assert evaluate(bundle, trust_root_sha256=duplicated_pin)["blockers"] == ["DUPLICATE_TRUST_PUBLIC_KEY"]
++
++
++
+ def test_missing_trust_root_fails_closed(tmp_path: Path):
+     res = evaluate_scientific_gate_bundle(tmp_path / "missing_root.json", None, production_mode=True)
+     assert res["status"] == "BLOCKED"
+@@ -75,6 +169,17 @@ def test_missing_trust_root_fails_closed(tmp_path: Path):
+     assert res["trust_verification_status"] == "TRUST_VERIFIER_NOT_PROVISIONED"
+ 
+ 
++def test_pts_approval_payload_pins_exact_ledger_and_unique_cases(tmp_path):
++    ledger = tmp_path / "pts.csv"
++    ledger.write_text("case_id,proposed_native_pts_s\nERR_001,1\nERR_002,2\n")
++    pinned = cli.pts_approval_payload(ledger, ["ERR_002", "ERR_001"])
++    assert pinned["approved_case_ids"] == ["ERR_001", "ERR_002"]
++    with pytest.raises(ValueError, match="INVALID_PTS_APPROVAL_CASE_SET"):
++        cli.pts_approval_payload(ledger, ["ERR_001", "ERR_001"])
++    ledger.write_text("case_id,proposed_native_pts_s\nERR_001,3\nERR_002,2\n")
++    assert cli.pts_approval_payload(ledger, ["ERR_001", "ERR_002"]) != pinned
++
++
+ def test_test_trust_root_and_test_keys_rejected_in_production(tmp_path: Path):
+     test_root, _, privs = _make_trust_env(tmp_path / "env_test", environment="test", is_test_key=False)
+     v = TrustVerifier.from_file(test_root, production_mode=True)
+@@ -227,13 +332,26 @@ def test_gate_remains_blocked_when_evidence_incomplete(tmp_path: Path):
+     res = evaluate_scientific_gate_bundle(root_path, bpath, production_mode=True)
+     assert res["status"] == "BLOCKED"
+     assert res["phase_3_eligible"] is False
+-    assert res["verified_positive_events"] == 1
+-    assert res["admissible_negative_exposure_sec"] == 1200.0
++    assert res["verified_positive_events"] == 0
++    assert res["admissible_negative_exposure_sec"] == 0.0
++    assert res["diagnostic_positive_receipt_count"] == 1
++    assert res["diagnostic_claimed_negative_exposure_sec"] == 1200.0
++    assert "AUTHORITATIVE_SCIENTIFIC_SCOPE_NOT_BOUND" in res["blockers"]
+     assert any("INSUFFICIENT_POSITIVE_EVENTS" in b for b in res["blockers"])
+     assert any("EXPOSURE_BELOW_TARGET" in b for b in res["blockers"])
+     assert any("PHASE3_PERMIT_MISSING" in b for b in res["blockers"])
+ 
+ 
++def test_gate_rejects_malformed_bundle(tmp_path: Path):
++    root_path, _, _ = _make_trust_env(tmp_path)
++    bundle = tmp_path / "bundle.json"
++    for contents in ("[]", "{", '{"positive_reviews": {}}'):
++        bundle.write_text(contents, encoding="utf-8")
++        result = evaluate_scientific_gate_bundle(root_path, bundle)
++        assert result["phase_3_eligible"] is False
++        assert result["blockers"] == ["SIGNED_EVIDENCE_BUNDLE_INVALID"]
++
++
+ def test_cli_refuses_private_key_inside_repo(tmp_path: Path):
+     root_path = tmp_path / "root.json"
+     assert cli.main(["init-root", "--output", str(root_path), "--environment", "production"]) == 0
+diff --git a/ground_truth_studio/m0_pts_approval.py b/ground_truth_studio/m0_pts_approval.py
+new file mode 100644
+--- /dev/null
++++ b/ground_truth_studio/m0_pts_approval.py
+@@ -0,0 +1,104 @@
++"""Import and recheck M0 PTS approvals without changing archived annotations."""
++import csv
++import hashlib
++import io
++import json
++import os
++import sqlite3
++from contextlib import closing
++from decimal import Decimal
++from pathlib import Path
++
++from ground_truth_studio.config import confined
++from src.scientific_gate_scope import pinned_json
++from src.trust_verifier import TrustVerifier
++
++KIND = "firewatch-m0-pts-approval-v1"
++
++
++def policy():
++    path = os.environ.get("GT_M0_PTS_POLICY")
++    if not path:
++        return None
++    return pinned_json(path, os.environ.get("GT_M0_PTS_POLICY_SHA256"), "M0_PTS_POLICY_PIN_MISMATCH")
++
++
++def verified_rows(config, cases):
++    raw = Path(config["ledger_path"]).read_bytes()
++    pin = hashlib.sha256(raw).hexdigest()
++    if pin != config["ledger_sha256"]:
++        raise ValueError("M0 PTS ledger hash mismatch")
++    entries = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
++    rows = {row["case_id"]: row for row in entries}
++    if len(rows) != len(entries) or set(rows) != {k for k, item in cases.items() if item["pts_hold"]}:
++        raise ValueError("M0 PTS ledger does not cover exactly the held catalog cases")
++    for case_id, row in rows.items():
++        case = cases[case_id]
++        original = Decimal(row["archived_pts_s"])
++        native = Decimal(row["proposed_native_pts_s"])
++        if (row["source_sha256"] != case["source_video_sha256"] or row["video_id"] != case["video_id"]
++                or row["split"] != case["split_at_archive"] or row["archived_frame"] != case["frame_index"]
++                or row["evidence_frame_sha256"] != case["evidence_frame_sha256"]
++                or original != Decimal(case["pts_seconds"])
++                or not native.is_finite() or native < 0):
++            raise ValueError(f"M0 PTS evidence mismatch: {case_id}")
++    return rows
++
++
++def approved_ids(config, receipt, rows):
++    trust = pinned_json(config["trust_root_path"], config["trust_root_sha256"], "M0_TRUST_ROOT_PIN_MISMATCH")
++    result = TrustVerifier(trust, production_mode=True).verify_signed_receipt(receipt, allowed_roles=("pts_approver",))
++    if not result.valid:
++        raise PermissionError(result.code)
++    payload = receipt["payload"]
++    ids = payload.get("approved_case_ids")
++    if (payload.get("kind") != KIND or payload.get("ledger_sha256") != config["ledger_sha256"]
++            or not isinstance(ids, list) or not ids or not all(isinstance(i, str) for i in ids)
++            or len(set(ids)) != len(ids) or not set(ids) <= rows.keys()):
++        raise PermissionError("M0 PTS approval scope or case set mismatch")
++    return ids
++
++
++def import_receipt(repository, token, cases, receipt, config):
++    actor = repository.actor(token, {"admin"})
++    rows = verified_rows(config, cases)
++    ids = approved_ids(config, receipt, rows)
++    raw = json.dumps(receipt, sort_keys=True)
++    digest = hashlib.sha256(raw.encode()).hexdigest()
++    path = confined(repository.settings.private, "m0_pts_approvals.sqlite3")
++    with closing(sqlite3.connect(path)) as db, db:
++        db.execute("BEGIN IMMEDIATE")
++        db.execute("""CREATE TABLE IF NOT EXISTS approval_audit (
++            ledger_sha TEXT, case_id TEXT, receipt_sha TEXT, receipt TEXT,
++            imported_by TEXT, imported_utc TEXT DEFAULT CURRENT_TIMESTAMP,
++            PRIMARY KEY (ledger_sha, case_id))""")
++        try:
++            db.executemany("INSERT INTO approval_audit (ledger_sha,case_id,receipt_sha,receipt,imported_by) VALUES (?,?,?,?,?)",
++                           [(config["ledger_sha256"], item, digest, raw, actor["id"]) for item in ids])
++        except sqlite3.IntegrityError as error:
++            raise ValueError("Receipt replay or already imported case; no approvals changed") from error
++    return ids
++
++
++def effective_cases(repository, cases):
++    config = policy()
++    path = confined(repository.settings.private, "m0_pts_approvals.sqlite3")
++    if not config or not path.is_file():
++        return cases
++    rows = verified_rows(config, cases)
++    effective = dict(cases)
++    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
++        approvals = db.execute("SELECT case_id,receipt_sha,receipt FROM approval_audit WHERE ledger_sha=?",
++                               (config["ledger_sha256"],)).fetchall()
++    for case, digest, raw in approvals:
++        try:
++            if hashlib.sha256(raw.encode()).hexdigest() != digest:
++                continue
++            if case not in approved_ids(config, json.loads(raw), rows):
++                continue
++        except (PermissionError, ValueError, OSError):
++            continue
++        effective[case] = {**cases[case], "pts_hold": False, "pts_approval_sha256": digest,
++                           "approved_native_pts_s": rows[case]["proposed_native_pts_s"]}
++    return effective
++
+diff --git a/src/scientific_gate_scope.py b/src/scientific_gate_scope.py
+new file mode 100644
+--- /dev/null
++++ b/src/scientific_gate_scope.py
+@@ -0,0 +1,224 @@
++"""Scientific acceptance against independently pinned, owner-approved inputs."""
++import hashlib
++import json
++from fractions import Fraction
++from pathlib import Path
++
++from cryptography.hazmat.primitives import serialization
++
++from src.trust_verifier import SHA256_RE, TrustVerifier
++
++SCOPE_SCHEMA = "firewatch-scientific-scope-v1"
++EVENTS = frozenset({"VAL_POS_07_FIRE", "VAL_POS_08_FIRE", "VAL_POS_08_SMOKE",
++                    "VAL_POS_17_SMOKE", "VAL_POS_18_SMOKE"})
++
++
++class ScopeError(ValueError):
++    """A scope pin, artifact or submitted receipt did not validate."""
++
++
++def require(condition, code):
++    if not condition:
++        raise ScopeError(code)
++
++
++def digest_file(path):
++    with Path(path).open("rb") as stream:
++        h = hashlib.sha256()
++        for data in iter(lambda: stream.read(1024 * 1024), b""):
++            h.update(data)
++        return h.hexdigest()
++
++
++def pinned_json(path, pin, code):
++    data = Path(path).read_bytes()
++    require(isinstance(pin, str) and SHA256_RE.fullmatch(pin)
++            and hashlib.sha256(data).hexdigest() == pin, code)
++    value = json.loads(data.decode("utf-8-sig"))
++    require(isinstance(value, dict), code)
++    return value
++
++
++def verified(result):
++    require(result.valid, result.code)
++    return result.details
++
++
++def timeline(path, sha256, source):
++    data = pinned_json(path, sha256, "NATIVE_TIMELINE_PIN_MISMATCH")
++    require(data["source_sha256"] == source, "NATIVE_TIMELINE_SOURCE_MISMATCH")
++    ticks, end = data["frame_pts"], data["end_pts"]
++    num, den = data["time_base"]
++    require(type(num) is int and type(den) is int and num > 0 and den > 0
++            and isinstance(ticks, list) and ticks and all(type(t) is int for t in ticks)
++            and all(a < b for a, b in zip(ticks, ticks[1:]))
++            and type(end) is int and end > ticks[-1], "INVALID_NATIVE_TIMELINE")
++    return set(ticks), end, Fraction(num, den)
++
++
++def windows(rows, clock):
++    require(isinstance(rows, list) and rows, "INVALID_NATIVE_INTERVALS")
++    ticks, last, _ = clock
++    for pair in rows:
++        require(isinstance(pair, list) and len(pair) == 2
++                and all(type(t) is int for t in pair)
++                and pair[0] in ticks and (pair[1] in ticks or pair[1] == last)
++                and pair[0] < pair[1], "INVALID_NATIVE_INTERVALS")
++    merged = []
++    for start, end in sorted(rows):
++        if merged and start <= merged[-1][1]:
++            merged[-1][1] = max(end, merged[-1][1])
++        else:
++            merged.append([start, end])
++    return merged
++
++
++def contained(inner, outer):
++    return all(any(start <= a and b <= end for start, end in outer) for a, b in inner)
++
++
++def pair_claims(verifier, item, identity, clock, now, expected):
++    a, b = item["reviewer_a_receipt"], item["reviewer_b_receipt"]
++    verified(verifier.verify_reviewer_independence(a, b, now_utc=now))
++    claims = []
++    for receipt, slot in ((a, "annotator_01"), (b, "annotator_02")):
++        p = receipt["payload"]
++        require(all(p.get(k) == v for k, v in identity.items()) and p.get("blind_attestation") is True
++                and p.get("full_view_attestation") is True
++                and p.get("reviewer_actor_id") == receipt["actor_id"] and p.get("reviewer_slot") == slot
++                and isinstance(p.get("review_statement_sha256"), str)
++                and SHA256_RE.fullmatch(p["review_statement_sha256"])
++                and isinstance(p.get("review_id"), str) and p["review_id"].strip()
++                and type(p.get("revision")) is int and p["revision"] >= 0, "REVIEW_SCOPE_MISMATCH")
++        claims.append((p["decision"], windows(p["intervals_pts"], clock)))
++    require(a["payload"]["review_id"] != b["payload"]["review_id"], "DUPLICATE_REVIEW_ID")
++    if claims[0] != claims[1]:
++        adj = item["adjudication_receipt"]
++        verified(verifier.verify_adjudication_receipt(adj, a, b, now_utc=now))
++        p = adj["payload"]
++        require(all(p.get(k) == v for k, v in identity.items()), "ADJUDICATION_SCOPE_MISMATCH")
++        decision, intervals = p["decision"], windows(p["intervals_pts"], clock)
++        require(any(decision == d for d, _ in claims)
++                and all(contained(intervals, bounds) for _, bounds in claims),
++                "ADJUDICATION_OUTSIDE_REVIEW_COVERAGE")
++    else:
++        decision, intervals = claims[0]
++    require(decision == expected, "REVIEW_DECISION_MISMATCH")
++    return intervals
++
++
++def evaluate_bound_scope(trust_root_path, bundle_path, *, scope_path, scope_sha256, trust_root_sha256,
++                         artifact_paths, production_mode, required_positive_events,
++                         required_exposure_sec, now_utc):
++    """The caller supplies the pins and paths through trusted operator configuration."""
++    stage = "AUTHORITATIVE_SCIENTIFIC_SCOPE_NOT_BOUND"
++    try:
++        require(all(v is not None for v in (trust_root_path, bundle_path, scope_path, artifact_paths)), stage)
++        root = pinned_json(trust_root_path, trust_root_sha256, "TRUST_ROOT_PIN_MISMATCH")
++        verifier = TrustVerifier(root, production_mode=production_mode)
++        require(verifier.is_provisioned, "TRUST_VERIFIER_NOT_PROVISIONED")
++        public_keys = {entry["_public_key"].public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
++                       for entry in verifier.keys.values()}
++        require(len(public_keys) == len(verifier.keys), "DUPLICATE_TRUST_PUBLIC_KEY")
++        envelope = pinned_json(scope_path, scope_sha256, "SCIENTIFIC_SCOPE_PIN_MISMATCH")
++        verified(verifier.verify_signed_receipt(envelope, allowed_roles=("project_owner",), now_utc=now_utc))
++        scope = envelope["payload"]
++        require(scope["schema"] == SCOPE_SCHEMA and scope["trust_root_sha256"] == trust_root_sha256
++                and scope["split"] == "validation", "SCIENTIFIC_SCOPE_INVALID")
++        stage = "SIGNED_EVIDENCE_BUNDLE_INVALID"
++        bundle = json.loads(Path(bundle_path).read_text(encoding="utf-8-sig"))
++        require(isinstance(bundle, dict) and bundle.get("scope_payload_sha256") == envelope["payload_sha256"]
++                and "expected_permit_scope" not in bundle, "BUNDLE_SCOPE_MISMATCH")
++        events, negative, media = (scope[key] for key in ("positive_events","negative_cohort","media"))
++        require(isinstance(events, dict) and isinstance(negative, dict) and isinstance(media, dict)
++                and len(events) >= required_positive_events
++                and (not production_mode or set(events) == EVENTS), "POSITIVE_COHORT_SCOPE_MISMATCH")
++        positive_rows, negative_rows = bundle["positive_reviews"], bundle["negative_reviews"]
++        require(isinstance(positive_rows, dict) and set(positive_rows) == set(events)
++                and isinstance(negative_rows, dict) and negative and set(negative_rows) == set(negative),
++                "REVIEW_COHORT_MISMATCH")
++        require(isinstance(bundle["canonical_sources"], dict)
++                and set(bundle["canonical_sources"]) == set(media), "CANONICAL_COHORT_MISMATCH")
++        require(set(media) == set(negative) | {p["video_id"] for p in events.values()}
++                and not (set(negative) & {p["video_id"] for p in events.values()}), "MEDIA_COHORT_MISMATCH")
++        artifacts = scope["artifacts"]
++        require(isinstance(artifacts, dict) and {"dataset_manifest", "experiment_config", "checkpoint:m0",
++                                              "checkpoint:strategy_c"} <= set(artifacts),
++                "EXPERIMENT_ARTIFACTS_MISSING")
++        expected = dict(artifacts)
++        expected.update({f"source:{video}": info["source_sha256"] for video, info in media.items()})
++        expected.update({f"timeline:{video}": info["timeline_sha256"] for video, info in media.items()})
++        require(set(artifact_paths) == set(expected), "ARTIFACT_PATH_SET_MISMATCH")
++        stage = "ARTIFACT_READ_FAILED"
++        clocks = {}
++        for name, pin in expected.items():
++            require(isinstance(pin, str) and SHA256_RE.fullmatch(pin), "ARTIFACT_PIN_INVALID")
++            if not name.startswith("timeline:"):
++                require(digest_file(artifact_paths[name]) == pin, "ARTIFACT_PIN_MISMATCH:" + name)
++        for video, info in media.items():
++            clock = timeline(artifact_paths[f"timeline:{video}"], info["timeline_sha256"], info["source_sha256"])
++            clocks[video] = clock
++            canonical = bundle["canonical_sources"][video]
++            verified(verifier.verify_canonical_source_receipt(canonical, expected_video_id=video,
++                      expected_source_sha256=info["source_sha256"], now_utc=now_utc))
++            p = canonical["payload"]
++            require(p.get("timeline_sha256") == info["timeline_sha256"] and p.get("split") == "validation"
++                    and p.get("privacy_cleared") is True, "CANONICAL_TIMELINE_OR_PRIVACY_UNVERIFIED")
++
++        def identity(video):
++            return {"video_id": video, "source_sha256": media[video]["source_sha256"],
++                    "timeline_sha256": media[video]["timeline_sha256"],
++                    "scope_payload_sha256": envelope["payload_sha256"]}
++
++        stage = "REVIEW_EVIDENCE_INVALID"
++        for event, info in events.items():
++            video = info["video_id"]
++            clock = clocks[video]
++            require(info["label"] in {"FIRE", "SMOKE"}, "POSITIVE_LABEL_INVALID")
++            reviewed = pair_claims(verifier, positive_rows[event], {**identity(video), "event_id": event},
++                                   clock, now_utc, info["label"])
++            require(reviewed == windows(info["intervals_pts"], clock), "POSITIVE_BOUNDARY_MISMATCH")
++        groups = set()
++        sources = {media[info["video_id"]]["source_sha256"] for info in events.values()}
++        seconds = Fraction()
++        accepted_windows = {}
++        for video, info in negative.items():
++            group = info["physical_source_group"]
++            source = media[video]["source_sha256"]
++            require(isinstance(group, str) and group.strip() and group not in groups and source not in sources
++                    and info.get("split_isolated") is True, "NEGATIVE_SOURCE_OVERLAP_OR_UNVERIFIED")
++            groups.add(group)
++            sources.add(source)
++            clock = clocks[video]
++            reviewed = pair_claims(verifier, negative_rows[video], {**identity(video), "event_id": None},
++                                   clock, now_utc, "VERIFIED_NEGATIVE")
++            require(contained(reviewed, windows(info["eligible_windows_pts"], clock)),
++                    "NEGATIVE_EXPOSURE_OUTSIDE_COHORT_WINDOWS")
++            accepted_windows[video] = reviewed
++            seconds += sum((end - start) * clock[2] for start, end in reviewed)
++        threshold = max(18000 if production_mode else 0, required_exposure_sec)
++        require(seconds >= Fraction(str(threshold)), "EXPOSURE_BELOW_TARGET")
++        stage = "PHASE3_PERMIT_INVALID"
++        permit = bundle["phase3_permit"]
++        details = verified(verifier.verify_permit(permit, expected_operation="phase3_evaluation",
++            expected_checkpoint_sha256=artifacts["checkpoint:strategy_c"],
++            expected_dataset_sha256=artifacts["dataset_manifest"], expected_config_sha256=artifacts["experiment_config"],
++            now_utc=now_utc))
++        require(permit["payload"].get("scope_payload_sha256") == envelope["payload_sha256"]
++                and permit["payload"].get("split") == "validation", "PERMIT_SCIENTIFIC_SCOPE_MISMATCH")
++    except ScopeError as error:
++        blocker = str(error)
++    except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
++        blocker = stage
++    else:
++        return {"status": "PASSED", "validation_gate_status": "PASSED", "phase_3_eligible": True,
++                "trust_verification_status": "VERIFIED", "blockers": [],
++                "scope_payload_sha256": envelope["payload_sha256"], "permit_id": details["permit_id"],
++                "artifact_sha256": dict(artifacts),
++                "positive_events": events, "negative_windows_pts": accepted_windows,
++                "canonical_media": media,
++                "verified_positive_events": len(events), "admissible_negative_exposure_sec": float(seconds)}
++    return {"status": "BLOCKED", "validation_gate_status": "BLOCKED", "phase_3_eligible": False,
++            "trust_verification_status": "BLOCKED_BY_VERIFIER", "blockers": [blocker],
++            "verified_positive_events": 0, "admissible_negative_exposure_sec": 0.0}
++
+diff --git a/scripts/run_week6_event_validation.py b/scripts/run_week6_event_validation.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/run_week6_event_validation.py
+@@ -0,0 +1,194 @@
++"""Scope-authorized Validation event evaluation from pinned native-PTS detector traces."""
++from __future__ import annotations
++
++import argparse
++import hashlib
++import json
++from fractions import Fraction
++from pathlib import Path
++import sys
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT))
++from src.event_eval import Event, FrameDetection
++from src.scientific_gate_scope import pinned_json, timeline
++from src.trust_verifier import evaluate_scientific_gate_bundle
++from src.week6_event_metrics import Observation, compare_pipelines
++
++
++def sample_grid(ticks, scale, rate):
++    """Take the first actual frame at/after each elapsed sampling grid point."""
++    fps = Fraction(str(rate))
++    if fps <= 0:
++        raise ValueError("Sampling frequency must be positive")
++    step = 1 / fps
++    next_grid = Fraction(0)
++    for tick in ticks:
++        elapsed = (tick - ticks[0]) * scale
++        if elapsed >= next_grid:
++            yield tick
++            next_grid = (elapsed // step + 1) * step
++
++
++def emissions(config, clips, truth, plan, clocks):
++    observations, events, raw, tracked = [], [], [], []
++    coverage = {}
++    if config.get("stratum") not in (None, "DAY", "NIGHT"):
++        raise ValueError("Invalid evaluation stratum")
++    if set(clips) != set(clocks):
++        raise ValueError("Full official cohort trace coverage required")
++    for vid, clip in sorted(clips.items()):
++        ticks, end, scale = clocks[vid]
++        camera = vid
++        duration = float((end - ticks[0]) * scale)
++        if clip.get("stratum") not in ("DAY", "NIGHT", "UNKNOWN"):
++            raise ValueError("Invalid trace stratum")
++        if clip.get("stratum") in ("DAY", "NIGHT") and clip.get("stratum_evidence_sha256") != plan.get("strata", {}).get(vid):
++            raise ValueError("Stratum requires its pinned source evidence")
++        if clip.get("stratum") in ("DAY", "NIGHT") and not clip.get("stratum_evidence_sha256"):
++            raise ValueError("Stratum evidence is missing")
++        if (clip.get("decode_errors") != 0 or clip.get("dropped_frames") != 0
++                or clip.get("decoded_frames") != len(ticks) or clip.get("eof") != "NORMAL_EOF"):
++            raise ValueError("Incomplete full-duration decode")
++        selected = list(sample_grid(ticks, scale, plan["sample_fps"]))
++        frames = clip["frames"]
++        if [f["pts"] for f in frames] != selected:
++            raise ValueError("Missing, duplicate, or misaligned native PTS samples")
++        if config.get("stratum") and clip["stratum"] != config["stratum"]:
++            continue
++        kind = "positive" if vid in truth else "negative"
++        observations.append(Observation(vid, camera, kind, duration))
++        coverage[vid] = [(0.0, duration)]
++        for item in truth.get(vid, []):
++            for a,b in item["intervals_pts"]:
++                events.append(Event(vid,camera,item["label"],float((a-ticks[0])*scale),float((b-ticks[0])*scale)))
++        for frame in frames:
++            at = float((frame["pts"] - ticks[0]) * scale)
++            raw.append(FrameDetection(vid, camera, at, tuple(frame["raw"])))
++            tracked.append(FrameDetection(vid, camera, at, tuple(frame["tracked"])))
++    if not observations:
++        raise ValueError("Requested stratum has no verified clips")
++    result = compare_pipelines(observations,events,raw,tracked,config,plan["event_policy"],common_coverage=coverage)
++    for side in ("baseline","temporal"):
++        delays = sorted(row["delay_sec"] for row in result[side]["matches"])
++        for p in (50, 95):
++            result[side]["metrics"][f"p{p}_delay_sec"] = delays[(len(delays)*p+99)//100-1] if delays else None
++    return result
++
++
++def select_operating_point(results, rule):
++    """Apply the predeclared constraints, then minimize FAR, delay, and stable ID."""
++    candidates = []
++    for config_id, result in results.items():
++        m = result["temporal"]["metrics"]
++        a = result["baseline"]["metrics"]
++        if (m["far_per_hour"] is None or m["event_recall"] is None or a["event_recall"] is None
++                or m["mean_delay_sec"] is None or result["comparison"]["far_reduction_fraction"] is None):
++            continue
++        if (result["comparison"]["far_reduction_fraction"] >= rule["min_far_reduction"]
++                and a["event_recall"] - m["event_recall"] <= rule["max_event_recall_loss"]
++                and m["mean_delay_sec"] <= rule["max_mean_delay_sec"]):
++            candidates.append((m["far_per_hour"], -m["event_recall"], m["mean_delay_sec"], config_id))
++    return min(candidates)[-1] if candidates else None
++
++
++def authorization(operator_path):
++    raw_operator = operator_path.read_bytes()
++    operator = json.loads(raw_operator)
++    if operator.get("schema") != "firewatch-operator-scope-v1":
++        raise PermissionError("Invalid trusted operator configuration")
++    paths = {key:Path(value) for key,value in operator["artifact_paths"].items()}
++    gate = evaluate_scientific_gate_bundle(Path(operator["trust_root_path"]),Path(operator["bundle_path"]),
++        scope_path=Path(operator["scope_path"]),scope_sha256=operator["scope_sha256"],
++        trust_root_sha256=operator["trust_root_sha256"],artifact_paths=paths,production_mode=True)
++    if gate.get("phase_3_eligible") is not True:
++        raise PermissionError(f"Scientific Gate blocked: {gate.get('blockers')}")
++    return paths, gate, hashlib.sha256(raw_operator).hexdigest()
++
++
++def run(operator_path, output_path, action):
++    paths, gate, operator_digest = authorization(operator_path)
++    pins = gate["artifact_sha256"]
++    plan = pinned_json(paths["event_plan"], pins["event_plan"], "EVENT_PLAN_PIN_MISMATCH")
++    trace = pinned_json(paths["event_frames"], pins["event_frames"], "EVENT_TRACE_PIN_MISMATCH")
++    if (plan["split"] != "validation" or trace["split"] != "validation"
++            or trace["checkpoint_sha256"] != pins["checkpoint:strategy_c"]
++            or trace["sample_fps"] != plan["sample_fps"]):
++        raise PermissionError("Validation trace/plan/checkpoint do not agree")
++    clocks, truth = {}, {}
++    for video, entry in gate["canonical_media"].items():
++        ticks, end, scale = timeline(paths[f"timeline:{video}"],entry["timeline_sha256"],entry["source_sha256"])
++        clocks[video] = sorted(ticks),end,scale
++        if video in gate["negative_windows_pts"] and gate["negative_windows_pts"][video] != [[min(ticks),end]]:
++            raise PermissionError("This full-video evaluator requires accepted exposure over the entire negative source")
++    for item in gate["positive_events"].values():
++        truth.setdefault(item["video_id"],[]).append(item)
++    variants = {}
++    for name, config in plan["variants"].items():
++        if action == "select-op" and config.get("stratum"):
++            continue
++        capture = trace["captures"][str(config["imgsz"])]
++        for video, clip in capture.items():
++            if clip["source_sha256"] != gate["canonical_media"][video]["source_sha256"]:
++                raise PermissionError("Trace source differs from Gate source")
++        variants[name] = emissions(config,capture,truth,plan,clocks)
++    selected = None
++    if action == "select-op":
++        rule = plan["selection_rule"]
++        if rule != {"min_far_reduction": .50, "max_event_recall_loss": .05, "max_mean_delay_sec": 10}:
++            raise PermissionError("Selection rule differs from the Week 6 thresholds")
++        selected = select_operating_point(variants, rule)
++    output = dict(split="validation",action=action,variants=variants,operating_point_locked=selected is not None,
++        selected=selected,selected_config=plan["variants"].get(selected),artifact_sha256=pins,
++        operator_configuration_sha256=operator_digest,scope_payload_sha256=gate["scope_payload_sha256"],
++        permit_id=gate["permit_id"],selection_rule=plan.get("selection_rule"),input_kind="PINNED_FULL_DECODE_TRACE")
++    with output_path.open("x", encoding="utf-8") as stream:
++        json.dump(output, stream, indent=2, allow_nan=False)
++    return output
++
++
++def plot(operator_path, report_path, report_pin, output):
++    import matplotlib.pyplot as plt
++
++    _, gate, _ = authorization(operator_path)
++    report = pinned_json(report_path, report_pin, "EVENT_REPORT_PIN_MISMATCH")
++    if report.get("scope_payload_sha256") != gate["scope_payload_sha256"] or report.get("artifact_sha256") != gate["artifact_sha256"]:
++        raise PermissionError("Plot report does not match approved experiment inputs")
++    rows = [(name, side, values[side]["metrics"]) for name, values in report["variants"].items()
++            for side in ("baseline","temporal") if values[side]["metrics"]["far_per_hour"] is not None
++            and values[side]["metrics"]["mean_delay_sec"] is not None]
++    if not rows:
++        raise ValueError("No defined FAR and delay points")
++    fig, ax = plt.subplots()
++    for name, side, metrics in rows:
++        x,y = metrics["far_per_hour"],metrics["mean_delay_sec"]
++        ax.scatter(x,y)
++        ax.annotate(f"{name}/{side} ({metrics['event_recall']:.2f} recall)",(x,y),fontsize=7)
++    ax.set(xlabel="False alarms/hour",ylabel="Mean event delay (s)",title="Validation FAR vs delay")
++    fig.tight_layout()
++    with output.open("xb") as stream:
++        fig.savefig(stream, format="png")
++    plt.close(fig)
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("action", choices=("select-op","ablation","evaluate","plot"))
++    parser.add_argument("--operator-scope", type=Path)
++    parser.add_argument("--report", type=Path)
++    parser.add_argument("--report-sha256")
++    parser.add_argument("--output", type=Path, required=True)
++    args = parser.parse_args()
++    if args.operator_scope is None:
++        parser.error("--operator-scope is required; a Gate JSON is insufficient")
++    if args.action == "plot":
++        if args.report is None or args.report_sha256 is None:
++            parser.error("--report and --report-sha256 are required for plot")
++        plot(args.operator_scope,args.report,args.report_sha256,args.output)
++    else:
++        run(args.operator_scope,args.output,args.action)
++
++
++if __name__ == "__main__":
++    main()
++
+diff --git a/tests/test_week6_v125_execution.py b/tests/test_week6_v125_execution.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_week6_v125_execution.py
+@@ -0,0 +1,83 @@
++from datetime import datetime, timezone
++from fractions import Fraction
++import hashlib
++import json
++from types import SimpleNamespace
++
++import pytest
++
++from ground_truth_studio import m0_pts_approval as pts
++from scripts.run_week6_event_validation import emissions, sample_grid, select_operating_point
++from src.trust_verifier import TRUST_ROOT_SCHEMA, generate_ed25519_keypair, sign_payload
++
++
++def put(path, payload):
++    path.write_bytes(json.dumps(payload).encode())
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def test_pts_approval_checks_signature_source_scope_and_replay(tmp_path, monkeypatch):
++    ledger = tmp_path / "ledger.csv"
++    ledger.write_text("case_id,video_id,split,source_sha256,archived_frame,archived_pts_s,"
++                      "proposed_native_pts_s,evidence_frame_sha256\nERR_001,N,test,P,2,1.0,1.04,F\n")
++    private, public = generate_ed25519_keypair()
++    root = tmp_path / "root.json"
++    pin = put(root, {"schema": TRUST_ROOT_SCHEMA, "environment": "production", "keys": [
++        {"role": "pts_approver","actor_id":"fixture","key_id":"fixture","public_key_pem":public.decode()}
++    ]})
++    config = dict(ledger_path=str(ledger),ledger_sha256=hashlib.sha256(ledger.read_bytes()).hexdigest(),
++                  trust_root_path=str(root),trust_root_sha256=pin)
++    source = dict(pts_hold=True,source_video_sha256="P",video_id="N",split_at_archive="test",frame_index="2",
++                  evidence_frame_sha256="F",pts_seconds="1.0")
++    cases = {"ERR_001":source}
++
++    def sign(**fields):
++        payload = dict(kind=pts.KIND,ledger_sha256=config["ledger_sha256"],approved_case_ids=["ERR_001"])
++        return sign_payload({**payload, **fields},private_key_pem=private,key_id="fixture",role="pts_approver",
++                            actor_id="fixture",signed_utc=datetime.now(timezone.utc).isoformat())
++    receipt = sign()
++    repository = SimpleNamespace(actor=lambda *_: {"id":"admin"}, settings=SimpleNamespace(private=tmp_path))
++    monkeypatch.setattr(pts,"policy",lambda:config)
++    assert pts.effective_cases(repository,cases)["ERR_001"]["pts_hold"]
++    incorrect = {**receipt,"signature_b64":"AA=="}
++    with pytest.raises(PermissionError,match="INVALID_SIGNATURE"):
++        pts.import_receipt(repository,"token",cases,incorrect,config)
++    with pytest.raises(PermissionError,match="scope or case set"):
++        pts.import_receipt(repository,"token",cases,sign(approved_case_ids=["ERR_002"]),config)
++    with pytest.raises(ValueError,match="evidence mismatch"):
++        pts.import_receipt(repository,"token",{"ERR_001":{**source,"source_video_sha256":"different"}},receipt,config)
++    assert pts.import_receipt(repository,"token",cases,receipt,config)==["ERR_001"]
++    with pytest.raises(ValueError,match="replay"):
++        pts.import_receipt(repository,"token",cases,receipt,config)
++    effective = pts.effective_cases(repository,cases)["ERR_001"]
++    assert effective["approved_native_pts_s"]=="1.04"
++    assert effective["split_at_archive"]=="test"
++    assert source["pts_hold"]
++
++
++def test_native_pts_coverage_and_zero_exposure():
++    ticks = [100, 105, 115, 120]
++    clock = (ticks,125,Fraction(1,10))
++    assert list(sample_grid(ticks, clock[2], 1)) == [100,115,120]
++    clip = {"stratum":"UNKNOWN","decode_errors":0,"dropped_frames":0,"decoded_frames":len(ticks),
++            "eof":"NORMAL_EOF","frames":[{"pts":p,"raw":[],"tracked":[]} for p in (100,115,120)]}
++    plan = {"sample_fps":1,"event_policy":{"merge_gap_sec":2,"feature_threshold":.02,"cooldown_sec":5}}
++    config = {"imgsz":640,"k":3,"n":8,"conf":.35}
++    ground = {"P":[{"label":"FIRE","intervals_pts":[[100,115]]}]}
++    result = emissions(config,{"P":clip},ground,plan,{"P":clock})
++    assert result["baseline"]["metrics"]["far_per_hour"] is None
++    assert select_operating_point({"v":result},{"min_far_reduction":.5,"max_event_recall_loss":.05,
++                                                  "max_mean_delay_sec":10}) is None
++    with pytest.raises(ValueError,match="misaligned native PTS"):
++        emissions(config,{"P":{**clip,"frames":clip["frames"][:-1]}},ground,plan,{"P":clock})
++    with pytest.raises(ValueError,match="Incomplete full-duration"):
++        emissions(config,{"P":{**clip,"decode_errors":1}},ground,plan,{"P":clock})
++
++
++def test_selection_rule_applies_before_lock():
++    result = {"baseline":{"metrics":{"event_recall":1.0}},
++              "temporal":{"metrics":{"event_recall":1.0,"far_per_hour":1.0,"mean_delay_sec":2.0}},
++              "comparison":{"far_reduction_fraction":.6}}
++    rule = {"min_far_reduction":.5,"max_event_recall_loss":.05,"max_mean_delay_sec":10}
++    assert select_operating_point({"b":result,"a":result},rule)=="a"
++

@@ -1,0 +1,29 @@
+{
+  "video_id": "VN_NEG_32",
+  "source_sha256": "2828f46f4aca2600082509da8240e407d215f0585fe440833dc84ace831b9f1a",
+  "expected_sha256": "2828f46f4aca2600082509da8240e407d215f0585fe440833dc84ace831b9f1a",
+  "bytes": 35465567,
+  "policy": "FFPROBE_PACKET_AND_FFMPEG_NATIVE_SHOWINFO_V1",
+  "container": "mov,mp4,m4a,3gp,3g2,mj2",
+  "codec": "h264",
+  "fps": "50/1",
+  "time_base": "1/12800",
+  "first_pts": 256,
+  "end_pts": 944896,
+  "packet_count": 3690,
+  "decoded_frame_count": 3690,
+  "decoded_duration_seconds": 73.8,
+  "source_after_sha256": "2828f46f4aca2600082509da8240e407d215f0585fe440833dc84ace831b9f1a",
+  "packet_exit": 0,
+  "decoder_exit": 0,
+  "diagnostics": [],
+  "reasons": [],
+  "artifact_sha256": {
+    "packets.json": "bfdc6d04c9ede8ca48e4c98ea70a67f39b1559f12ed3b920a55a17f3dc4fd09e",
+    "probe.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "progress.log": "b194a0d3c45cec51eb69c393b19a6683e44ec2c8eb8f1adffd5387ff8cf8964c",
+    "decode.stderr": "bc97c230ca7e7a518cbf7f5a038d32969f70632441eae0752c40d695a768a52e"
+  },
+  "decode_status": "TECHNICAL_PASS",
+  "technical_seconds": 73.8
+}

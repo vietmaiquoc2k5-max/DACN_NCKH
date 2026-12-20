@@ -1,0 +1,11 @@
+﻿{
+    "args":  [
+                 "-B",
+                 "scripts/validate_week6_gate.py",
+                 "--scientific-scope",
+                 ".tools/v123-production-scope-not-provisioned.json",
+                 "--output-dir",
+                 "reports/audits/week6/v12_3_final_gate/raw/production_final"
+             ],
+    "head":  "6712714cc8b5078e17577a858578ac6be965ee32"
+}

@@ -1,0 +1,62 @@
+﻿{
+    "source":  [
+                   {
+                       "Path":  "D:\\DACN_NCKH\\src\\scientific_gate_scope.py",
+                       "Hash":  "D91CE13F2C5F01D996F557EF0BC1428DC6FC00123B66FF71A1CBE34D604839C0"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\src\\trust_verifier.py",
+                       "Hash":  "6FF4C31FE0057676511C734071D849E8402D46B266E503F3188A4A56D9C784DD"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\scripts\\run_week6_ablation.py",
+                       "Hash":  "A1515A78D8E7CC58F1B475025F65F2E4F80DD433ABE8B27929C6B1458E771656"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\scripts\\week6\\provision_trust_root.py",
+                       "Hash":  "56379CDA102496811E40F238396072A8602731A86D11B5B3F97C98E156FED06C"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\scripts\\validate_week6_gate.py",
+                       "Hash":  "93F9A3B3C5C1D138A3C92A566CC61AE96B8AC585E4FA167EE8384CBF95DD208A"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\tests\\test_week6_trust_verifier.py",
+                       "Hash":  "73AB79AE271128348CC4357ADB7A389132BDA5E87F94A1EB05BB2BAC0E4A7AB5"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\tests\\test_week6_ablation_execution_guard.py",
+                       "Hash":  "92162AA08C9AFEB9B3097718FDB92F84EF15BB0E3FEB6D3CEAE5334D9E5E30BF"
+                   }
+               ],
+    "targeted":  [
+                     "-B",
+                     "-m",
+                     "pytest",
+                     "--noconftest",
+                     "-p",
+                     "no:cacheprovider",
+                     "-q",
+                     "-ra",
+                     "--tb=short",
+                     "--basetemp=D:\\DACN_NCKH\\.tools\\v124-4f7297dff9b94b008f920ff3d092a968/target",
+                     "tests/test_week6_trust_verifier.py",
+                     "tests/test_week6_ablation_execution_guard.py",
+                     "tests/test_week6_gate_fail_closed.py"
+                 ],
+    "utc":  "2026-12-20T02:55:49.3812251Z",
+    "head":  "6712714cc8b5078e17577a858578ac6be965ee32",
+    "full":  [
+                 "-B",
+                 "-m",
+                 "pytest",
+                 "--noconftest",
+                 "-p",
+                 "no:cacheprovider",
+                 "-q",
+                 "-ra",
+                 "--tb=short",
+                 "--basetemp=D:\\DACN_NCKH\\.tools\\v124-4f7297dff9b94b008f920ff3d092a968/full",
+                 "tests"
+             ]
+}

@@ -1,0 +1,16 @@
+﻿{
+    "args":  [
+                 "-B",
+                 "-m",
+                 "pytest",
+                 "--noconftest",
+                 "-p",
+                 "no:cacheprovider",
+                 "-q",
+                 "-ra",
+                 "--tb=short",
+                 "--basetemp=D:\\DACN_NCKH\\.tools\\v125-opt-9111baf83c354a6c94e2b543929af68f/pytest",
+                 "tests/test_week6_detector_backends.py::test_real_openvino_shared_batch_numerical_parity_against_locked_checkpoint"
+             ],
+    "head":  "6712714cc8b5078e17577a858578ac6be965ee32"
+}

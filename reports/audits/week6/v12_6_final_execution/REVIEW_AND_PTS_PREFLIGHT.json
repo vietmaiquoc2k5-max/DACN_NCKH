@@ -1,0 +1,27 @@
+{
+  "stores": [
+    {
+      "database_role": "studio",
+      "prior_sha256": "e625d2bd1b57c84825da06a29b5cd27a18b5cce14af0f13f96bb455b51d42f8e",
+      "current_sha256": "e625d2bd1b57c84825da06a29b5cd27a18b5cce14af0f13f96bb455b51d42f8e",
+      "same_bytes": true,
+      "sidecars_present": false,
+      "count_at_read": 32,
+      "stable_read": true
+    },
+    {
+      "database_role": "m0",
+      "prior_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "current_sha256": "768bd2a94364815afe284f2d8fe892b3817621a5609a05fa00a90ac9712f3e57",
+      "same_bytes": true,
+      "sidecars_present": false,
+      "count_at_read": 64,
+      "stable_read": true
+    }
+  ],
+  "audit_db_exists": false,
+  "audit_count": null,
+  "production_studio_environment_verified": false,
+  "policy_present_in_current_shell": false,
+  "production_import_status": "BLOCKED_PENDING_PRODUCTION_PINS_AND_SIGNER_RECEIPT"
+}

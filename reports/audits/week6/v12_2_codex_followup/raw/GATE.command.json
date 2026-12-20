@@ -1,0 +1,13 @@
+﻿{
+    "remote_head":  "6712714cc8b5078e17577a858578ac6be965ee32",
+    "command":  [
+                    "-B",
+                    "scripts/validate_week6_gate.py",
+                    "--signed-bundle",
+                    ".tools/v122-unprovisioned-signed-bundle.json",
+                    "--output-dir",
+                    "reports/audits/week6/v12_2_codex_followup/raw/gate"
+                ],
+    "head":  "6712714cc8b5078e17577a858578ac6be965ee32",
+    "utc":  "2026-12-20T02:12:47.3261651Z"
+}

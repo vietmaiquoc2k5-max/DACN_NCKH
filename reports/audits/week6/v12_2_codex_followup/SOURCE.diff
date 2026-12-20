@@ -1,0 +1,82 @@
+diff --git a/src/trust_verifier.py b/src/trust_verifier.py
+index f7acf10e..8d865f9b 100644
+--- a/src/trust_verifier.py
++++ b/src/trust_verifier.py
+@@ -547,7 +547,19 @@ def evaluate_scientific_gate_bundle(
+             "admissible_negative_exposure_sec": 0.0,
+         }
+ 
+-    bundle = json.loads(Path(bundle_path).read_text(encoding="utf-8-sig"))
++    try:
++        bundle = json.loads(Path(bundle_path).read_text(encoding="utf-8-sig"))
++    except (OSError, UnicodeError, ValueError):
++        bundle = None
++    if not isinstance(bundle, dict) or not isinstance(bundle.get("positive_reviews", []), list):
++        return {
++            "status": "BLOCKED",
++            "phase_3_eligible": False,
++            "trust_verification_status": "BLOCKED_BY_VERIFIER",
++            "blockers": ["SIGNED_EVIDENCE_BUNDLE_INVALID"],
++            "verified_positive_events": 0,
++            "admissible_negative_exposure_sec": 0.0,
++        }
+ 
+     # 1. Verify positive signed review pairs + canonical source receipts
+     verified_pos = 0
+@@ -601,12 +613,17 @@ def evaluate_scientific_gate_bundle(
+         if not p_res.valid:
+             blockers.extend(p_res.errors)
+ 
+-    passed = len(blockers) == 0
++    # A signed submission is evidence, not the authority for expected scope.
++    # Keep these checks diagnostic until evaluation is bound to an independently
++    # pinned event set, cohort timeline, and checkpoint/dataset/config scope.
++    blockers.append("AUTHORITATIVE_SCIENTIFIC_SCOPE_NOT_BOUND")
+     return {
+-        "status": "PASSED" if passed else "BLOCKED",
+-        "phase_3_eligible": passed,
+-        "trust_verification_status": "VERIFIED" if passed else "BLOCKED_BY_VERIFIER",
++        "status": "BLOCKED",
++        "phase_3_eligible": False,
++        "trust_verification_status": "BLOCKED_BY_VERIFIER",
+         "blockers": blockers,
+-        "verified_positive_events": verified_pos,
+-        "admissible_negative_exposure_sec": exp_sec,
++        "verified_positive_events": 0,
++        "admissible_negative_exposure_sec": 0.0,
++        "diagnostic_positive_receipt_count": verified_pos,
++        "diagnostic_claimed_negative_exposure_sec": exp_sec,
+     }
+diff --git a/tests/test_week6_trust_verifier.py b/tests/test_week6_trust_verifier.py
+index 4694aefd..245f68d4 100644
+--- a/tests/test_week6_trust_verifier.py
++++ b/tests/test_week6_trust_verifier.py
+@@ -227,13 +227,26 @@ def test_gate_remains_blocked_when_evidence_incomplete(tmp_path: Path):
+     res = evaluate_scientific_gate_bundle(root_path, bpath, production_mode=True)
+     assert res["status"] == "BLOCKED"
+     assert res["phase_3_eligible"] is False
+-    assert res["verified_positive_events"] == 1
+-    assert res["admissible_negative_exposure_sec"] == 1200.0
++    assert res["verified_positive_events"] == 0
++    assert res["admissible_negative_exposure_sec"] == 0.0
++    assert res["diagnostic_positive_receipt_count"] == 1
++    assert res["diagnostic_claimed_negative_exposure_sec"] == 1200.0
++    assert "AUTHORITATIVE_SCIENTIFIC_SCOPE_NOT_BOUND" in res["blockers"]
+     assert any("INSUFFICIENT_POSITIVE_EVENTS" in b for b in res["blockers"])
+     assert any("EXPOSURE_BELOW_TARGET" in b for b in res["blockers"])
+     assert any("PHASE3_PERMIT_MISSING" in b for b in res["blockers"])
+ 
+ 
++def test_gate_rejects_malformed_bundle(tmp_path: Path):
++    root_path, _, _ = _make_trust_env(tmp_path)
++    bundle = tmp_path / "bundle.json"
++    for contents in ("[]", "{", '{"positive_reviews": {}}'):
++        bundle.write_text(contents, encoding="utf-8")
++        result = evaluate_scientific_gate_bundle(root_path, bundle)
++        assert result["phase_3_eligible"] is False
++        assert result["blockers"] == ["SIGNED_EVIDENCE_BUNDLE_INVALID"]
++
++
+ def test_cli_refuses_private_key_inside_repo(tmp_path: Path):
+     root_path = tmp_path / "root.json"
+     assert cli.main(["init-root", "--output", str(root_path), "--environment", "production"]) == 0

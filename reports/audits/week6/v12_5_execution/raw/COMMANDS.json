@@ -1,0 +1,65 @@
+﻿{
+    "source":  [
+                   {
+                       "Path":  "D:\\DACN_NCKH\\ground_truth_studio\\m0_pts_approval.py",
+                       "Hash":  "634807545B22E1B5726966157528AA6FA6C366092E0ED0B9C46BFD1A0CC71DA5"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\ground_truth_studio\\m0_reviews.py",
+                       "Hash":  "E4A52443778C77967685A85FA089A6837279FB87AE6D9C1A8FCE62DC48B2542D"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\ground_truth_studio\\m0_page.py",
+                       "Hash":  "B1484B1FA7BC3AEBAC24F93741F4594248F4A63A21C9D553C853C600BAF3B76D"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\ground_truth_studio\\app.py",
+                       "Hash":  "CF1DAF29725B2EC9205E13EE51AB8BE3D313A03869497D83861A727349ED6D68"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\src\\scientific_gate_scope.py",
+                       "Hash":  "836A29F0A5417516AB657D46A854EE7EE4E96319B61BE3339A20FD3FBE653992"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\scripts\\run_week6_event_validation.py",
+                       "Hash":  "29D629CE8718F53E7DA5C8665C5C67CE464A22D87375ABF5FCC49FE48EF98E9F"
+                   },
+                   {
+                       "Path":  "D:\\DACN_NCKH\\tests\\test_week6_v125_execution.py",
+                       "Hash":  "E7E8F7690FB4BBC2729E8DAC16A129887F5AC3035F318076A9445F637739B2CC"
+                   }
+               ],
+    "targeted":  [
+                     "-B",
+                     "-m",
+                     "pytest",
+                     "--noconftest",
+                     "-p",
+                     "no:cacheprovider",
+                     "-q",
+                     "-ra",
+                     "--tb=short",
+                     "--basetemp=D:\\DACN_NCKH\\.tools\\v125-test-724d0db19c23422c80f2f7f5df74bf1c/target",
+                     "tests/test_week6_v125_execution.py",
+                     "tests/test_week6_event_metrics.py",
+                     "tests/test_week6_ablation_execution_guard.py",
+                     "tests/test_week6_trust_verifier.py",
+                     "tests/test_gt_studio_ui.py",
+                     "tests/test_gt_studio_independent_rounds.py"
+                 ],
+    "utc":  "2026-12-20T03:10:54.1054832Z",
+    "head":  "6712714cc8b5078e17577a858578ac6be965ee32",
+    "full":  [
+                 "-B",
+                 "-m",
+                 "pytest",
+                 "--noconftest",
+                 "-p",
+                 "no:cacheprovider",
+                 "-q",
+                 "-ra",
+                 "--tb=short",
+                 "--basetemp=D:\\DACN_NCKH\\.tools\\v125-test-724d0db19c23422c80f2f7f5df74bf1c/full",
+                 "tests"
+             ]
+}

@@ -1,0 +1,14 @@
+blocker_code,object,missing_evidence,owner,action
+CANONICAL_APPROVAL_REQUIRED,POS_07/08/17/18,approved source SHA and rights,project owner,approve AVI manifest and provenance
+POS08_AMENDMENT_PENDING,VAL_POS_08_FIRE/SMOKE,linked amendment and locked heads,annotator_02 and adjudicator,submit amendment request and confirm exact source
+INDEPENDENCE_NOT_VERIFIED,VN_NEG_03/51,signed independent reviewer attestations,review coordinator,verify both historical submissions
+INDEPENDENT_REVIEW_MISSING,VN_NEG_46,reviewer B submission,annotator_02,resume existing draft when appropriate
+ADJUDICATION_PENDING,VN_NEG_42/43/50/52/53,signed adjudication on original locked pair,adjudicator,resolve after independence check
+EOF_TECHNICAL_HOLD,VN_NEG_44/45/47/48/49,verified source or replacement with native PTS provenance,project owner,keep quarantine pending clean source receipt
+EXPOSURE_SHORTFALL,Validation negatives,18000 accepted unique seconds,review team,sign valid intervals and approve eligible held-out sources
+PTS_APPROVAL_PENDING,38 M0 mappings,independent approval and acceptance receipts,PTS approver,review pinned ledger
+CHECKPOINT_LINEAGE_UNBOUND,M0/Strategy C/B2,authorized split/config/run linkage,training artifact owner,recover source receipts or request scoped permit
+TRUST_VERIFIER_NOT_PROVISIONED,Scientific Gate,owner provisioned public key policy,trust administrator,provision authorized trust without sharing private keys
+AUTHORITATIVE_SCIENTIFIC_SCOPE_NOT_BOUND,Scientific Gate,independently pinned event set/cohort timelines/run scope,project owner and maintainer,approve and integrate scientific scope
+PHASE3_PERMIT_MISSING,official experiment scope,scoped verified run permit,permit issuer,issue after evidence acceptance
+

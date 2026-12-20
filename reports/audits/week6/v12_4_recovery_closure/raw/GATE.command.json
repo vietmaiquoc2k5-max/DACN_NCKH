@@ -1,0 +1,12 @@
+﻿{
+    "args":  [
+                 "-B",
+                 "scripts/validate_week6_gate.py",
+                 "--scientific-scope",
+                 ".tools/v124-production-scope-not-provisioned.json",
+                 "--output-dir",
+                 "reports/audits/week6/v12_4_recovery_closure/raw/gate"
+             ],
+    "head":  "6712714cc8b5078e17577a858578ac6be965ee32",
+    "finish":  "2026-12-20T02:59:08.6089840Z"
+}

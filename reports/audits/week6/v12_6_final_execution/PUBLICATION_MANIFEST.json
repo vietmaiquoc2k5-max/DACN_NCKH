@@ -1,0 +1,160 @@
+{
+  "branch": "week6/technical-closure-20261208",
+  "baseline": "6712714cc8b5078e17577a858578ac6be965ee32",
+  "status": "LOCAL_UNCOMMITTED",
+  "v125_evidence_sha256": "7d94421c4f75bbc8236994df71c538d4f507f02207f3e2309f6c1fd3d2ae2355",
+  "proposed_source": [
+    {
+      "path": "baselines/train_b2.py",
+      "sha256": "c65ac4918426d48eb208c74dbea4db71494f60a94d82bd4deda7f3555ffbea9e"
+    },
+    {
+      "path": "scripts/run_week6_event_validation.py",
+      "sha256": "ec27f79a0fb7424f7c63870fdea63bfac4a23ed21ba81391b5358c3d959efec8"
+    },
+    {
+      "path": "scripts/run_week6_independent_test.py",
+      "sha256": "d1136a27ea3ab0bb0e3450b079757e4f9b12f6143e8dd0d3a0f430c82cf2befe"
+    },
+    {
+      "path": "src/bytetrack_adapter.py",
+      "sha256": "ff8124a41eb284249d5e4c28bffb8fbdf68b38461f7bde5c5f773f15d1c68fef"
+    },
+    {
+      "path": "src/scientific_gate_scope.py",
+      "sha256": "9e67eb16f0580a31858ba2fcb56d0b004f600cd3ffc25cf24ffad6177ef58547"
+    },
+    {
+      "path": "src/week6_native_trace.py",
+      "sha256": "93c5d10a0743904e25e8f707f069a6006d379b773e5c86828f0dd26c8fa592a0"
+    },
+    {
+      "path": "tests/test_dfire_v9_2_review.py",
+      "sha256": "fd5e5071affe3d3e80fc94179880e37de4a03425583f16be5c536444dc8ffef8"
+    },
+    {
+      "path": "tests/test_week6_v126_execution.py",
+      "sha256": "a38178b7739f77366e480aa8d7266c10af2faaaef18f4bba6d567960b1d6569d"
+    }
+  ],
+  "inherited_local_source": [
+    {
+      "path": "ground_truth_studio/app.py",
+      "sha256": "cf1daf29725b2ec9205e13ee51ab8be3d313a03869497d83861a727349ed6d68"
+    },
+    {
+      "path": "ground_truth_studio/m0_page.py",
+      "sha256": "b1484b1fa7bc3aebac24f93741f4594248f4a63a21c9d553c853c600baf3b76d"
+    },
+    {
+      "path": "ground_truth_studio/m0_reviews.py",
+      "sha256": "e4a52443778c77967685a85fa089a6837279fb87ae6d9c1a8fce62dc48b2542d"
+    },
+    {
+      "path": "scripts/run_week6_ablation.py",
+      "sha256": "a1515a78d8e7cc58f1b475025f65f2e4f80dd433abe8b27929c6b1458e771656"
+    },
+    {
+      "path": "scripts/validate_week6_gate.py",
+      "sha256": "93f9a3b3c5c1d138a3c92a566cc61ae96b8ac585e4fa167ee8384cbf95dd208a"
+    },
+    {
+      "path": "scripts/week6/provision_trust_root.py",
+      "sha256": "56379cda102496811e40f238396072a8602731a86d11b5b3f97c98e156fed06c"
+    },
+    {
+      "path": "src/trust_verifier.py",
+      "sha256": "6ff4c31fe0057676511c734071d849e8402d46b266e503f3188a4a56d9c784dd"
+    },
+    {
+      "path": "tests/test_week6_ablation_execution_guard.py",
+      "sha256": "92162aa08c9afeb9b3097718fdb92f84ef15bb0e3feb6d3ceae5334d9e5e30bf"
+    },
+    {
+      "path": "tests/test_week6_trust_verifier.py",
+      "sha256": "73ab79ae271128348cc4357adb7a389132bda5e87f94a1eb05bb2bac0e4a7ab5"
+    },
+    {
+      "path": "ground_truth_studio/m0_pts_approval.py",
+      "sha256": "634807545b22e1b5726966157528aa6fa6c366092e0ed0b9c46bfd1a0cc71da5"
+    },
+    {
+      "path": "src/scientific_gate_scope.py",
+      "sha256": "836a29f0a5417516ab657d46a854ee7ee4e96319b61be3339a20fd3fbe653992"
+    },
+    {
+      "path": "scripts/run_week6_event_validation.py",
+      "sha256": "29d629ce8718f53e7da5c8665c5c67ce464a22d87375abf5fcc49fe48ef98e9f"
+    },
+    {
+      "path": "tests/test_week6_v125_execution.py",
+      "sha256": "e7e8f7690fb4bbc2729e8dac16a129887f5ac3035f318076a9445f637739b2cc"
+    }
+  ],
+  "evidence_paths": [
+    "ACCEPTANCE_MATRIX.csv",
+    "CANONICAL_AVI_DOSSIER.json",
+    "CHECKPOINT_LINEAGE_FINAL.json",
+    "COMPLETED_TASKS.csv",
+    "DFIRE_GROUP_RIGHTS_DOSSIER.csv",
+    "ERROR_CATALOG_CLOSURE.json",
+    "ERROR_CATALOG_STATUS.csv",
+    "HUMAN_ACTIONS_REMAINING_ONLY.md",
+    "HUMAN_RECEIPT_PREVIEW.json",
+    "INDEPENDENT_TEST_RUNNER_RESULTS.json",
+    "NEGATIVE_COHORT_PROPOSAL.json",
+    "NEGATIVE_EXPOSURE_SHORTFALL.json",
+    "NEGATIVE_REVIEW_QUEUE.json",
+    "NEGATIVE_SOURCE_ELIGIBILITY.csv",
+    "PACKAGE_V12_6.py",
+    "PRODUCTION_PROVISIONING_PREFLIGHT.json",
+    "PUBLICATION_MANIFEST.json",
+    "RECONCILE_V12_6.py",
+    "REVIEW_AND_PTS_PREFLIGHT.json",
+    "RUNBOOK.md",
+    "SCIENTIFIC_GATE_RESULT.json",
+    "SHA256SUMS.txt",
+    "SOURCE.diff",
+    "TECHNICAL_HOLD_DOSSIER.json",
+    "TRACE_CAPTURE_TEST_RESULTS.json",
+    "VN_NEG_47_NVDEC_PROFILE.json",
+    "WEEK6_V12_6_FINAL_EXECUTION_REPORT.md",
+    "raw/BROWSER.command.json",
+    "raw/BROWSER.exit",
+    "raw/BROWSER.log",
+    "raw/BROWSER_FINAL.command.json",
+    "raw/BROWSER_FINAL.exit",
+    "raw/BROWSER_FINAL.log",
+    "raw/BROWSER_FOCUSED.exit",
+    "raw/BROWSER_FOCUSED.log",
+    "raw/FINAL_REGRESSION.command.json",
+    "raw/FULL.exit",
+    "raw/FULL.log",
+    "raw/FULL_SNAPSHOT.exit",
+    "raw/FULL_SNAPSHOT.log",
+    "raw/GATE.command.json",
+    "raw/GATE.exit",
+    "raw/GATE.log",
+    "raw/GATE_SCOPE.command.json",
+    "raw/GATE_SCOPE.exit",
+    "raw/GATE_SCOPE.log",
+    "raw/GIT_EVIDENCE.json",
+    "raw/NVDEC_PROFILE.exit",
+    "raw/RECONCILE.exit",
+    "raw/RECONCILE.log",
+    "raw/RECONCILE_FINAL.exit",
+    "raw/RECONCILE_FINAL.log",
+    "raw/SNAPSHOT_REGRESSION.command.json",
+    "raw/TARGETED.command.json",
+    "raw/TARGETED.exit",
+    "raw/TARGETED.log",
+    "raw/TARGETED_FINAL.exit",
+    "raw/TARGETED_FINAL.log",
+    "raw/TARGETED_SNAPSHOT.exit",
+    "raw/TARGETED_SNAPSHOT.log",
+    "raw/gate/trust_verifier_gate_result.json",
+    "raw/gate_scope/trust_verifier_gate_result.json"
+  ],
+  "evidence_root": "reports/audits/week6/v12_6_final_execution",
+  "publication_note": "Approval required. Cumulative dependencies are listed separately; do not stage unrelated changes."
+}

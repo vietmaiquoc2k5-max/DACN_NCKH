@@ -1,0 +1,13 @@
+﻿{
+    "python":  "Python 3.10.11",
+    "ffmpeg":  "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "ffprobe":  "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers",
+    "technical_audit":  "python -B reports/audits/week6/v12_5_execution/AUDIT_NEGATIVES_SINGLEPASS.py",
+    "independent_decoder":  "python -B reports/audits/week6/v12_5_execution/COMPARE_HOLD_DECODER.py",
+    "technical_flags":  "Both decoder invocations and timeouts are recorded in AUDIT_NEGATIVES_SINGLEPASS.py. Interrupted redundant audit is recorded separately.",
+    "regression_commands":  [
+                                "COMMANDS.json",
+                                "BROWSER.command.json",
+                                "OPENVINO.command.json"
+                            ]
+}

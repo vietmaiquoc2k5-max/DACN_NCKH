@@ -1,0 +1,32 @@
+{
+  "historical_candidate_seconds": 19044.435984,
+  "outside_match_count": 48,
+  "present_outside_historical_seconds": 13997.549317,
+  "processed_attempt_count": 53,
+  "outside_technical_passes": 48,
+  "outside_technical_seconds": 13997.549316666667,
+  "current_cohort_inherited_technical_seconds": 1197.36,
+  "proposable_seconds": 0,
+  "accepted_seconds": 0,
+  "target_seconds": 18000,
+  "remaining_seconds": 18000,
+  "far": null,
+  "action": "Resolve existing cross-split references and provenance before acquisition.",
+  "groups": {
+    "EXCLUDED_EXACT_TRAIN_TEST_BINDING": {
+      "video_count": 15,
+      "technical_seconds": 7920.167866666667
+    },
+    "HOLD_OWNER_BINDING_AND_RIGHTS": {
+      "video_count": 33,
+      "technical_seconds": 6077.38145
+    },
+    "CANDIDATE_FOR_OWNER_APPROVAL": {
+      "video_count": 0,
+      "technical_seconds": 0.0
+    }
+  },
+  "eligible_review_queue_count": 0,
+  "no_additional_decode": true,
+  "physical_duplicate_screen": "exact SHA, catalog aliases and upstream archive membership; unresolved recompressions remain on HOLD"
+}

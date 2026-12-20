@@ -1,0 +1,12 @@
+﻿{
+    "args":  [
+                 "-B",
+                 "scripts/validate_week6_gate.py",
+                 "--output-dir",
+                 "reports/audits/week6/v12_6_final_execution/raw/gate",
+                 "--trust-root",
+                 "reports/audits/week6/v12_6_final_execution/raw/gate/production-root-unprovisioned.json"
+             ],
+    "mode":  "Production verifier with no provisioned authoritative scope/root",
+    "source":  "6712714cc8b5078e17577a858578ac6be965ee32"
+}

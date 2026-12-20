@@ -1,0 +1,17 @@
+﻿[
+    "-B",
+    "-m",
+    "pytest",
+    "--noconftest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "-ra",
+    "--tb=short",
+    "--basetemp=D:\\DACN_NCKH\\.tools\\v126-focused-0c0ddc94db8c45a7ab55824edc9eabbe/pytest",
+    "tests/test_week6_v126_execution.py",
+    "tests/test_week6_v125_execution.py",
+    "tests/test_week6_trust_verifier.py",
+    "tests/test_week6_event_metrics.py",
+    "tests/test_week6_training_matrix_and_freeze.py"
+]

@@ -1,0 +1,25 @@
+{
+  "historical_candidates": 60,
+  "historical_seconds": "19044.435984",
+  "official_sources": 13,
+  "official_technical_seconds": "1197.36",
+  "accepted_seconds": 0,
+  "required_seconds": 18000,
+  "remaining_seconds": 18000,
+  "dispositions": {
+    "OUTSIDE_CURRENT_COHORT": 48,
+    "INDEPENDENCE_03_51": 2,
+    "ADJUDICATION_AFTER_INDEPENDENCE": 5,
+    "TECHNICAL_HOLD": 5,
+    "REVIEWER_B_DRAFT": 1
+  },
+  "dataset_train_val_rows": 752,
+  "dataset_groups": 257,
+  "source_pins": {
+    "final_blocker_closure_v6_20261217T093711Z/NEGATIVE_EXPOSURE_LEDGER.csv": "7d9e37910218e9df1e1a1e3b396aefd8469ea232a790e06748d070c4c7498b5d",
+    "scientific_technical_closure/NEGATIVE_GT_BLOCKERS.csv": "cf7c8ff16e67a9e6ad74461f8c826451359868e29d86ee55352c4881cae08d5f",
+    "v11_2_blocker_closure/raw/NEGATIVE_EOF_RESULTS.json": "d3a2fbfe29632453c7c516f4828fd62dec9f9f3c0381b048221a547b9f53afb6",
+    "controlled_remediation_v9_20261218T085833Z/DFIRE_UNRESOLVED_SOURCE_GROUPS.csv": "202b4dd89cd868fd6e1a89be45b2715d4c471676938a88629c9d63b28e086a5a",
+    "v11_1_scientific_closure_20261219/DFIRE_CLEAN_V1_MANIFEST_PREVIEW.csv": "c246458a7bf274b1c55ba06f578ef2125009e66d688b604e3f384045286ab3c2"
+  }
+}

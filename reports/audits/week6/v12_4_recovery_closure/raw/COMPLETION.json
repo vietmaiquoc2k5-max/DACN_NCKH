@@ -1,0 +1,27 @@
+﻿[
+    {
+        "name":  "RECOVERY",
+        "finish_utc":  "2026-12-20T02:51:57.8771419Z",
+        "exit_code":  0
+    },
+    {
+        "name":  "EVIDENCE_SEARCH",
+        "finish_utc":  "2026-12-20T02:57:11.7177694Z",
+        "exit_code":  0
+    },
+    {
+        "name":  "GATE",
+        "finish_utc":  "2026-12-20T02:59:08.6089840Z",
+        "exit_code":  0
+    },
+    {
+        "name":  "TARGETED",
+        "finish_utc":  "2026-12-20T02:55:56.0928479Z",
+        "exit_code":  0
+    },
+    {
+        "name":  "FULL",
+        "finish_utc":  "2026-12-20T03:02:06.1914001Z",
+        "exit_code":  0
+    }
+]

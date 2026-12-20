@@ -1,0 +1,10 @@
+{
+  "private_backups_found": 51,
+  "external_snapshots_found": 2,
+  "snapshots_not_read": [],
+  "locked_submissions_in_backup": 29,
+  "locked_submissions_current": 32,
+  "missing_locked_submissions": 0,
+  "different_locked_revision_or_payload": 0,
+  "includes_personal_content": false
+}

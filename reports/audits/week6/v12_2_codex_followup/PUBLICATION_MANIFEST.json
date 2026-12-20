@@ -1,0 +1,33 @@
+{
+  "base_commit": "6712714cc8b5078e17577a858578ac6be965ee32",
+  "status": "LOCAL_UNCOMMITTED",
+  "candidate_paths": [
+    "src/trust_verifier.py",
+    "tests/test_week6_trust_verifier.py",
+    "reports/audits/week6/v12_2_codex_followup/ACCEPTANCE_MATRIX.csv",
+    "reports/audits/week6/v12_2_codex_followup/HUMAN_ACTIONS_REQUIRED.md",
+    "reports/audits/week6/v12_2_codex_followup/HUMAN_REVIEW_RESUME_COMMANDS.md",
+    "reports/audits/week6/v12_2_codex_followup/PACKAGE_CODEX_FOLLOWUP.py",
+    "reports/audits/week6/v12_2_codex_followup/raw/BROWSER.command.json",
+    "reports/audits/week6/v12_2_codex_followup/raw/BROWSER.exit",
+    "reports/audits/week6/v12_2_codex_followup/raw/BROWSER.log",
+    "reports/audits/week6/v12_2_codex_followup/raw/COMMANDS.json",
+    "reports/audits/week6/v12_2_codex_followup/raw/ENVIRONMENT.json",
+    "reports/audits/week6/v12_2_codex_followup/raw/FULL.exit",
+    "reports/audits/week6/v12_2_codex_followup/raw/FULL.log",
+    "reports/audits/week6/v12_2_codex_followup/raw/gate/trust_verifier_gate_result.json",
+    "reports/audits/week6/v12_2_codex_followup/raw/GATE.command.json",
+    "reports/audits/week6/v12_2_codex_followup/raw/GATE.exit",
+    "reports/audits/week6/v12_2_codex_followup/raw/GATE.log",
+    "reports/audits/week6/v12_2_codex_followup/raw/TARGETED.exit",
+    "reports/audits/week6/v12_2_codex_followup/raw/TARGETED.log",
+    "reports/audits/week6/v12_2_codex_followup/raw/TEST_COMPLETION.json",
+    "reports/audits/week6/v12_2_codex_followup/REMAINING_BLOCKERS.csv",
+    "reports/audits/week6/v12_2_codex_followup/SOURCE.diff",
+    "reports/audits/week6/v12_2_codex_followup/WEEK6_V12_2_FINAL_CLOSURE_REPORT.md",
+    "reports/audits/week6/v12_2_codex_followup/ARTIFACT_PROVENANCE_INDEX.csv",
+    "reports/audits/week6/v12_2_codex_followup/SHA256SUMS.txt",
+    "reports/audits/week6/v12_2_codex_followup/PUBLICATION_MANIFEST.json"
+  ],
+  "original_handoff_sha256": "a9a761668a999e9a107be5f7713de254c0875716da30181b26a2c69b318cdf5c"
+}

@@ -1,0 +1,8 @@
+{
+  "outside_cohort": {
+    "HOLD_TRAIN_OR_TEST_REFERENCE": 48
+  },
+  "frame_split_note": "Video-ID association is a screening signal, not a claim that frame extraction used identical source bytes.",
+  "catalog_split_note": "Matches identical source SHA; Test remains audit-only.",
+  "accepted": 0
+}

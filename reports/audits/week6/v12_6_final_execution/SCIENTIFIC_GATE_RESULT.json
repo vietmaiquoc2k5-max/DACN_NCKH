@@ -1,0 +1,11 @@
+{
+  "status": "BLOCKED",
+  "validation_gate_status": "BLOCKED",
+  "phase_3_eligible": false,
+  "trust_verification_status": "BLOCKED_BY_VERIFIER",
+  "blockers": [
+    "AUTHORITATIVE_SCIENTIFIC_SCOPE_NOT_BOUND"
+  ],
+  "verified_positive_events": 0,
+  "admissible_negative_exposure_sec": 0.0
+}
