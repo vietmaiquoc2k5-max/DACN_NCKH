@@ -95,12 +95,76 @@ def intake_candidate(repository, token, filename, metadata):
 
 
 def pending_pos08_amendments(repository, token):
-    """Expose request provenance only to authorized coordinators."""
+    """Expose request provenance, locked revisions and audit history to authorized coordinators."""
     repository.actor(token, {"admin", "adjudicator"})
+    try:
+        video_source = repository.video("POS_08").get("relative_path", "")
+    except ValueError:
+        video_source = ""
+    results = []
     with repository.connection() as db:
-        return [{"created_at": row["created_at"], **json.loads(row["data"])} for row in db.execute(
-            "SELECT created_at,data FROM audit_log WHERE action='POS08_AMENDMENT_REQUESTED' ORDER BY id DESC"
-        )]
+        rows = list(db.execute(
+            "SELECT id, actor, ref, created_at, data FROM audit_log "
+            "WHERE action='POS08_AMENDMENT_REQUESTED' ORDER BY id DESC"
+        ))
+        for row in rows:
+            data = json.loads(row["data"])
+            locks = data.get("locks") or {}
+            lock_ids = [
+                info["review_id"]
+                for info in locks.values()
+                if isinstance(info, dict) and info.get("review_id")
+            ]
+            locked_details = {}
+            for label, info in locks.items():
+                rid = info.get("review_id") if isinstance(info, dict) else None
+                if not rid:
+                    continue
+                srow = db.execute(
+                    "SELECT id, user_id, slot, status, revision, source, payload, submitted_at "
+                    "FROM review_sessions WHERE id=?",
+                    (rid,),
+                ).fetchone()
+                if srow is not None:
+                    locked_details[label] = {
+                        "review_id": srow["id"],
+                        "user_id": srow["user_id"],
+                        "slot": srow["slot"],
+                        "status": srow["status"],
+                        "revision": srow["revision"],
+                        "submitted_at": srow["submitted_at"],
+                        "source": json.loads(srow["source"] or "{}"),
+                        "payload": json.loads(srow["payload"] or "{}"),
+                    }
+            audit_refs = tuple(set(lock_ids + [row["ref"]]))
+            audit_history = []
+            if audit_refs:
+                placeholders = ",".join("?" for _ in audit_refs)
+                audit_history = [
+                    {
+                        "id": a["id"],
+                        "actor": a["actor"],
+                        "action": a["action"],
+                        "ref": a["ref"],
+                        "created_at": a["created_at"],
+                    }
+                    for a in db.execute(
+                        f"SELECT id, actor, action, ref, created_at FROM audit_log "
+                        f"WHERE ref IN ({placeholders}) ORDER BY id ASC",
+                        audit_refs,
+                    )
+                ]
+            results.append({
+                "request_id": row["id"],
+                "actor": row["actor"],
+                "ref": row["ref"],
+                "created_at": row["created_at"],
+                "video_source": video_source,
+                **data,
+                "locked_revisions_detail": locked_details,
+                "audit_history": audit_history,
+            })
+    return results
 
 
 def intake_receipts(repository, token):

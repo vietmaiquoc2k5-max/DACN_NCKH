@@ -1,0 +1,6 @@
+role,allowed_capabilities,denied_capabilities,status
+annotator_01,Positive/Negative/VN_POS/Error Catalog/BBox QA/D-Fire/Single Export,"Admin pages, Adjudication, Theo dõi chỉnh lý POS_08, Phê duyệt nguồn canonical",IMPLEMENTED_AND_TESTED
+annotator_02,Same as annotator_01 + Đề nghị chỉnh lý POS_08,"Admin pages, Adjudication, Theo dõi chỉnh lý POS_08, Phê duyệt nguồn canonical",IMPLEMENTED_AND_TESTED
+admin,"Overview, Tiếp nhận video âm tính, Điều phối PTS M0, Export Report, Theo dõi chỉnh lý POS_08, Phê duyệt nguồn canonical","Positive/Negative/Error review submission, Adjudication",IMPLEMENTED_AND_TESTED; HUMAN_ACTION_REQUIRED (provision real admin account)
+adjudicator,"Overview, Adjudication, BBox QA, Kiểm định bbox D-Fire, Export Report, Theo dõi chỉnh lý POS_08, Phê duyệt nguồn canonical","Admin intake/PTS pages, self-adjudication (enforced by unique person_id)",IMPLEMENTED_AND_TESTED; HUMAN_ACTION_REQUIRED (provision real independent adjudicator)
+project_owner / source_approver / pts_approver (Ed25519),"Sign canonical AVI receipts, PTS ledger approvals, Exposure receipts, Training/Phase 3 permits via provision_trust_root.py",Private keys barred from Git/ZIP; test keys rejected in production Gate,IMPLEMENTED_AND_TESTED; HUMAN_ACTION_REQUIRED (provision Ed25519 keys)

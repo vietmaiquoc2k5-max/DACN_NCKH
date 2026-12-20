@@ -1,0 +1,5 @@
+video_id,path,source_sha256,duration_sec,fps,nb_frames,approval_status,studio_page
+POS_07,datasets/test_videos/pos/posVideo5.874.avi,dd0461b4fc585efa27c7dd632b642a93cfbddced1acb25a6c3462618aa188454,80.280200,30000/1001,2406,PENDING_OWNER_RIGHTS_AND_CANONICAL,Phê duyệt nguồn canonical (admin/adjudicator)
+POS_08,datasets/test_videos/pos/posVideo6.875.avi,94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912,25.800000,10/1,258,PENDING_OWNER_RIGHTS_AND_CANONICAL,Phê duyệt nguồn canonical (admin/adjudicator)
+POS_17,datasets/test_videos/pos/testpos06.822.avi,fb28263a6215465aaa617ddc52e4f08d498f37dcbc7a80687282f0722fa4975b,20.100000,10/1,201,PENDING_OWNER_RIGHTS_AND_CANONICAL,Phê duyệt nguồn canonical (admin/adjudicator)
+POS_18,datasets/test_videos/pos/testpos07.823.avi,f6d26e5c3a9552819590ece4e9acd1c7d160e6ab66ec3985d8999390b7d41c4f,70.100000,10/1,701,PENDING_OWNER_RIGHTS_AND_CANONICAL,Phê duyệt nguồn canonical (admin/adjudicator)

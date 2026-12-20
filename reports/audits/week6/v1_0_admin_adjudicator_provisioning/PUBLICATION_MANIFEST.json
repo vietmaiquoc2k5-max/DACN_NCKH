@@ -1,0 +1,15 @@
+{
+  "generated_utc": "2026-12-20T05:27:08.876562+00:00",
+  "branch": "week6/technical-closure-20261208",
+  "baseline_head": "cad49fbc1573848607e366bf774b6eb0fa46cccd",
+  "zip_path": "D:\\DACN_NCKH\\week6_admin_adjudicator_closure_evidence.zip",
+  "auto_committed": false,
+  "files_to_commit_upon_approval": [
+    "ground_truth_studio/admin.py",
+    "ground_truth_studio/app.py",
+    "ground_truth_studio/remediation_workflows.py",
+    "tests/test_week6_admin_adjudicator_provisioning.py",
+    "reports/audits/week6/v1_0_admin_adjudicator_provisioning/"
+  ],
+  "deliverables_count": 14
+}

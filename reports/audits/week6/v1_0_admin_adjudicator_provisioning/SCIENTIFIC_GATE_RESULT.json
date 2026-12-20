@@ -1,0 +1,10 @@
+{
+  "status": "BLOCKED",
+  "phase_3_eligible": false,
+  "trust_verification_status": "TRUST_VERIFIER_NOT_PROVISIONED",
+  "blockers": [
+    "TRUST_VERIFIER_NOT_PROVISIONED: trust root file missing"
+  ],
+  "verified_positive_events": 0,
+  "admissible_negative_exposure_sec": 0.0
+}

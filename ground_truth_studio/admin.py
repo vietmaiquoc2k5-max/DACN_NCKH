@@ -18,6 +18,8 @@ def main() -> None:
     account.add_argument("--identity-evidence", required=True)
     refresh = actions.add_parser("snapshot-csv")
     refresh.add_argument("--accept-external-changes", action="store_true")
+    actions.add_parser("list-accounts", help="List non-sensitive account metadata (never outputs passwords or hashes)")
+    actions.add_parser("backup-db", help="Create a coherent SQLite backup before provisioning")
     arguments = parser.parse_args()
     repository = ReviewRepository(Settings.load())
     if arguments.action == "create-account":
@@ -26,6 +28,14 @@ def main() -> None:
             parser.error("Passwords differ")
         repository.provision(arguments.reviewer_id, arguments.person_id, arguments.role, password, arguments.identity_evidence)
         print("Đã tạo tài khoản. Không có human signoff/annotation nào được tạo.")
+    elif arguments.action == "list-accounts":
+        with repository.connection() as db:
+            rows = [dict(r) for r in db.execute("SELECT id, person_id, role, identity_ref FROM users ORDER BY role, id")]
+        for r in rows:
+            print(f"{r['id']}\trole={r['role']}\tperson_id={r['person_id']}\tidentity_ref={r['identity_ref']}")
+    elif arguments.action == "backup-db":
+        backup_path = repository.backup()
+        print(f"Đã sao lưu an toàn database tại: {backup_path}")
     else:
         conflicts = repository.snapshot_csv(accept_external_changes=arguments.accept_external_changes)
         print("CSV conflicts:", conflicts)

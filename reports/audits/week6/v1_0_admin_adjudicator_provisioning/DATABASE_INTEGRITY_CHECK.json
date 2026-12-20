@@ -1,0 +1,57 @@
+{
+  "checked_utc": "2026-12-20T05:27:08.876562+00:00",
+  "database_path": "D:\\week4_private_human_review\\ground_truth_studio.sqlite3",
+  "sqlite_integrity_check": "ok",
+  "database_modified_by_agent": false,
+  "accounts_count": 2,
+  "accounts_non_sensitive": [
+    {
+      "id": "reviewer01",
+      "person_id": "MAI_PERSON_01",
+      "role": "annotator_01",
+      "identity_ref": "HUMAN_ID_CHECK_2026"
+    },
+    {
+      "id": "reviewer02",
+      "person_id": "123456789012",
+      "role": "annotator_02",
+      "identity_ref": "123456789012"
+    }
+  ],
+  "has_admin_account": false,
+  "has_adjudicator_account": false,
+  "review_sessions_by_status": {
+    "DRAFT": 12,
+    "SUBMITTED": 32
+  },
+  "audit_log_total_rows": 235,
+  "pos08_review_sessions": [
+    {
+      "id": "102a12b2-df31-42ad-8f66-026076305e9d",
+      "video_id": "POS_08",
+      "user_id": "reviewer01",
+      "slot": "annotator_01",
+      "status": "DRAFT",
+      "revision": 3,
+      "submitted_at": null
+    },
+    {
+      "id": "0e30ea18-32bf-4b74-a645-6ad8a571e2a5",
+      "video_id": "POS_08",
+      "user_id": "reviewer02",
+      "slot": "annotator_02",
+      "status": "SUBMITTED",
+      "revision": 2,
+      "submitted_at": "2026-12-18T04:39:12.528711+00:00"
+    },
+    {
+      "id": "eacd0ff8-b487-4406-872f-7f163000910e",
+      "video_id": "POS_08",
+      "user_id": "reviewer02",
+      "slot": "annotator_02",
+      "status": "SUBMITTED",
+      "revision": 2,
+      "submitted_at": "2026-12-18T04:41:46.379879+00:00"
+    }
+  ]
+}

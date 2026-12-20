@@ -1,0 +1,141 @@
+diff --git a/ground_truth_studio/admin.py b/ground_truth_studio/admin.py
+index 9db8cddf..0a2118ce 100644
+--- a/ground_truth_studio/admin.py
++++ b/ground_truth_studio/admin.py
+@@ -18,6 +18,8 @@ def main() -> None:
+     account.add_argument("--identity-evidence", required=True)
+     refresh = actions.add_parser("snapshot-csv")
+     refresh.add_argument("--accept-external-changes", action="store_true")
++    actions.add_parser("list-accounts", help="List non-sensitive account metadata (never outputs passwords or hashes)")
++    actions.add_parser("backup-db", help="Create a coherent SQLite backup before provisioning")
+     arguments = parser.parse_args()
+     repository = ReviewRepository(Settings.load())
+     if arguments.action == "create-account":
+@@ -26,6 +28,14 @@ def main() -> None:
+             parser.error("Passwords differ")
+         repository.provision(arguments.reviewer_id, arguments.person_id, arguments.role, password, arguments.identity_evidence)
+         print("Đã tạo tài khoản. Không có human signoff/annotation nào được tạo.")
++    elif arguments.action == "list-accounts":
++        with repository.connection() as db:
++            rows = [dict(r) for r in db.execute("SELECT id, person_id, role, identity_ref FROM users ORDER BY role, id")]
++        for r in rows:
++            print(f"{r['id']}\trole={r['role']}\tperson_id={r['person_id']}\tidentity_ref={r['identity_ref']}")
++    elif arguments.action == "backup-db":
++        backup_path = repository.backup()
++        print(f"Đã sao lưu an toàn database tại: {backup_path}")
+     else:
+         conflicts = repository.snapshot_csv(accept_external_changes=arguments.accept_external_changes)
+         print("CSV conflicts:", conflicts)
+diff --git a/ground_truth_studio/app.py b/ground_truth_studio/app.py
+index f04e8ea5..98d83ea7 100644
+--- a/ground_truth_studio/app.py
++++ b/ground_truth_studio/app.py
+@@ -671,8 +671,21 @@ def main() -> None:
+         st.subheader(page)
+         requests = pending_pos08_amendments(repository, token)
+         if requests:
+-            st.json(requests, expanded=False)
+-            st.caption(f"Mở mục «{CANONICAL_SOURCE_PAGE}» trong Điều hướng để đối chiếu nguồn AVI.")
++            for req in requests:
++                st.markdown(f"**Yêu cầu #{req.get('request_id')}** — Trạng thái: `{req.get('status')}`")
++                st.write({
++                    "Người gửi (Actor)": req.get("actor"),
++                    "Thời điểm (UTC)": req.get("created_at"),
++                    "Video nguồn": req.get("video_source"),
++                    "Source SHA-256": req.get("source_sha256"),
++                    "Reference Review ID": req.get("ref"),
++                })
++                st.info(f"**Lý do chỉnh lý:** {req.get('reason', '')}")
++                with st.expander("Chi tiết hai bản khóa (FIRE & SMOKE) và bằng chứng Native PTS", expanded=True):
++                    st.json(req.get("locked_revisions_detail", {}), expanded=True)
++                with st.expander("Lịch sử Audit liên quan", expanded=False):
++                    st.dataframe(req.get("audit_history", []))
++            st.caption(f"Mở mục «{CANONICAL_SOURCE_PAGE}» trong Điều hướng để đối chiếu nguồn AVI. Giao diện chỉ hiển thị kiểm toán, không tự sửa nhãn hay duyệt thay người có thẩm quyền.")
+         else:
+             st.info("Chưa có yêu cầu chỉnh lý.")
+     elif page == CANONICAL_SOURCE_PAGE:
+diff --git a/ground_truth_studio/remediation_workflows.py b/ground_truth_studio/remediation_workflows.py
+index 2f0b62c0..6029ac32 100644
+--- a/ground_truth_studio/remediation_workflows.py
++++ b/ground_truth_studio/remediation_workflows.py
+@@ -95,12 +95,76 @@ def intake_candidate(repository, token, filename, metadata):
+ 
+ 
+ def pending_pos08_amendments(repository, token):
+-    """Expose request provenance only to authorized coordinators."""
++    """Expose request provenance, locked revisions and audit history to authorized coordinators."""
+     repository.actor(token, {"admin", "adjudicator"})
++    try:
++        video_source = repository.video("POS_08").get("relative_path", "")
++    except ValueError:
++        video_source = ""
++    results = []
+     with repository.connection() as db:
+-        return [{"created_at": row["created_at"], **json.loads(row["data"])} for row in db.execute(
+-            "SELECT created_at,data FROM audit_log WHERE action='POS08_AMENDMENT_REQUESTED' ORDER BY id DESC"
+-        )]
++        rows = list(db.execute(
++            "SELECT id, actor, ref, created_at, data FROM audit_log "
++            "WHERE action='POS08_AMENDMENT_REQUESTED' ORDER BY id DESC"
++        ))
++        for row in rows:
++            data = json.loads(row["data"])
++            locks = data.get("locks") or {}
++            lock_ids = [
++                info["review_id"]
++                for info in locks.values()
++                if isinstance(info, dict) and info.get("review_id")
++            ]
++            locked_details = {}
++            for label, info in locks.items():
++                rid = info.get("review_id") if isinstance(info, dict) else None
++                if not rid:
++                    continue
++                srow = db.execute(
++                    "SELECT id, user_id, slot, status, revision, source, payload, submitted_at "
++                    "FROM review_sessions WHERE id=?",
++                    (rid,),
++                ).fetchone()
++                if srow is not None:
++                    locked_details[label] = {
++                        "review_id": srow["id"],
++                        "user_id": srow["user_id"],
++                        "slot": srow["slot"],
++                        "status": srow["status"],
++                        "revision": srow["revision"],
++                        "submitted_at": srow["submitted_at"],
++                        "source": json.loads(srow["source"] or "{}"),
++                        "payload": json.loads(srow["payload"] or "{}"),
++                    }
++            audit_refs = tuple(set(lock_ids + [row["ref"]]))
++            audit_history = []
++            if audit_refs:
++                placeholders = ",".join("?" for _ in audit_refs)
++                audit_history = [
++                    {
++                        "id": a["id"],
++                        "actor": a["actor"],
++                        "action": a["action"],
++                        "ref": a["ref"],
++                        "created_at": a["created_at"],
++                    }
++                    for a in db.execute(
++                        f"SELECT id, actor, action, ref, created_at FROM audit_log "
++                        f"WHERE ref IN ({placeholders}) ORDER BY id ASC",
++                        audit_refs,
++                    )
++                ]
++            results.append({
++                "request_id": row["id"],
++                "actor": row["actor"],
++                "ref": row["ref"],
++                "created_at": row["created_at"],
++                "video_source": video_source,
++                **data,
++                "locked_revisions_detail": locked_details,
++                "audit_history": audit_history,
++            })
++    return results
+ 
+ 
+ def intake_receipts(repository, token):

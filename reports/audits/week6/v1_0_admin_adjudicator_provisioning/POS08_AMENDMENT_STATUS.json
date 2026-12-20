@@ -1,0 +1,32 @@
+{
+  "checked_utc": "2026-12-20T05:27:08.876562+00:00",
+  "request_present_in_production_db": true,
+  "request_count": 1,
+  "duplicate_requests": false,
+  "locked_revision2_preserved": true,
+  "requests": [
+    {
+      "request_id": 235,
+      "actor": "reviewer02",
+      "ref": "eacd0ff8-b487-4406-872f-7f163000910e",
+      "created_at": "2026-12-20T05:01:19.216440+00:00",
+      "reason": "Đề nghị xem xét chỉnh lý POS_08 do bản review đã khóa Revision 2 chỉ ghi nhận sự kiện SMOKE từ 0 đến 25,7 giây, trong khi ghi chú của tôi mô tả cả lửa và khói xuất hiện liên tục từ đầu đến cuối video. Đề nghị đối chiếu các bản review đã khóa với video nguồn posVideo6.875.avi và timestamp SOURCE_PTS để xác định nhãn FIRE và SMOKE chính xác. Giữ nguyên bản review gốc và lịch sử chỉnh lý.",
+      "source_sha256": "94bd37ea4a952fab0d76028c199607d0f42c2b58df312ab53bea5954599e7912",
+      "locks": {
+        "FIRE": {
+          "review_id": "0e30ea18-32bf-4b74-a645-6ad8a571e2a5",
+          "revision": 2,
+          "payload_sha256": "ffedd95554a5974d885e459031f3514d834f8147640774f044d8bb1f5986108d"
+        },
+        "SMOKE": {
+          "review_id": "eacd0ff8-b487-4406-872f-7f163000910e",
+          "revision": 2,
+          "payload_sha256": "0f35031ce144bec28077fd88385cb41384332162826230d6f09dbb1f2f3cb568"
+        }
+      },
+      "status": "AWAITING_CANONICAL_AND_HUMAN_APPROVAL"
+    }
+  ],
+  "coordinator_tracking_page": "Theo dõi chỉnh lý POS_08 (requires role admin or adjudicator)",
+  "auto_ground_truth_mutation": false
+}

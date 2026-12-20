@@ -671,8 +671,21 @@ def main() -> None:
         st.subheader(page)
         requests = pending_pos08_amendments(repository, token)
         if requests:
-            st.json(requests, expanded=False)
-            st.caption(f"Mở mục «{CANONICAL_SOURCE_PAGE}» trong Điều hướng để đối chiếu nguồn AVI.")
+            for req in requests:
+                st.markdown(f"**Yêu cầu #{req.get('request_id')}** — Trạng thái: `{req.get('status')}`")
+                st.write({
+                    "Người gửi (Actor)": req.get("actor"),
+                    "Thời điểm (UTC)": req.get("created_at"),
+                    "Video nguồn": req.get("video_source"),
+                    "Source SHA-256": req.get("source_sha256"),
+                    "Reference Review ID": req.get("ref"),
+                })
+                st.info(f"**Lý do chỉnh lý:** {req.get('reason', '')}")
+                with st.expander("Chi tiết hai bản khóa (FIRE & SMOKE) và bằng chứng Native PTS", expanded=True):
+                    st.json(req.get("locked_revisions_detail", {}), expanded=True)
+                with st.expander("Lịch sử Audit liên quan", expanded=False):
+                    st.dataframe(req.get("audit_history", []))
+            st.caption(f"Mở mục «{CANONICAL_SOURCE_PAGE}» trong Điều hướng để đối chiếu nguồn AVI. Giao diện chỉ hiển thị kiểm toán, không tự sửa nhãn hay duyệt thay người có thẩm quyền.")
         else:
             st.info("Chưa có yêu cầu chỉnh lý.")
     elif page == CANONICAL_SOURCE_PAGE:

@@ -1,0 +1,12 @@
+{
+  "targeted_tests": {
+    "exit_code": 0,
+    "summary": "49 passed in 114.34s (0:01:54)",
+    "log": "TARGETED_TEST.log"
+  },
+  "full_regression": {
+    "exit_code": 0,
+    "summary": "1367 passed, 15 skipped, 1 warning, 83 subtests passed in 383.84s (0:06:23)",
+    "log": "FULL_REGRESSION.log"
+  }
+}
