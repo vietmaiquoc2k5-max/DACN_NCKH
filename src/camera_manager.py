@@ -45,6 +45,7 @@ from src.config import (
 from src.detector import InferenceStatus, SharedFireSmokeDetector
 from src.runtime_config import RuntimeInferenceConfig, load_runtime_config
 from src.inference_admission import InferenceAdmission
+from src.incident_monitor import IncidentMonitor
 from src.temporal_verifier import TemporalVerifier, DetectionBox
 from src.bytetrack_adapter import ByteTrackAdapter
 from src.temporal_features import TemporalFeatureExtractor
@@ -480,6 +481,51 @@ class FramePacket:
     captured_monotonic: float
 
 
+class DemoAlerts:
+    """Station-wide, opt-in for the lifetime of the current backend only."""
+
+    def __init__(self, alarm, dispatcher):
+        self.alarm = alarm
+        self.dispatcher = dispatcher
+        self.lock = threading.Lock()
+        self.enabled_since = {}
+        self.last = {}
+
+    def set_enabled(self, channel, enabled):
+        if channel not in ("telegram", "siren"):
+            raise ValueError(channel)
+        with self.lock:
+            if enabled == (channel in self.enabled_since):
+                return
+            if enabled:
+                self.enabled_since[channel] = time.monotonic()
+            else:
+                self.enabled_since.pop(channel)
+            if channel == "telegram":
+                self.dispatcher.demo_session = time.time_ns() if enabled else None
+            elif not enabled:
+                self.alarm.stop_demos()
+
+    def notify(self, event, detected, telegram_allowed, muted):
+        camera = event["camera_name"]
+        with self.lock:
+            now = time.monotonic()
+            if now - detected >= 60:
+                return
+            for channel, since in self.enabled_since.items():
+                key = (camera, channel)
+                if detected < since or now - self.last.get(key, -float("inf")) < 60:
+                    continue
+                if channel == "siren":
+                    if muted:
+                        continue
+                    self.alarm.play_demo(event["id"], camera)
+                elif not (telegram_allowed and self.dispatcher.service_credentials_tested
+                          and self.dispatcher.enqueue(event)):
+                    continue
+                self.last[key] = now
+
+
 class CameraStreamWorker:
     """Quản lý vòng đời đọc luồng video/camera, suy luận YOLO, tự kết nối lại và xác minh thời gian."""
 
@@ -621,6 +667,7 @@ class CameraStreamWorker:
         self._last_temporal_timestamp: Optional[float] = None
 
         # Trạng thái phát hiện hiện tại
+        self._last_suspect_notice = -float("inf")
         self.alert_level: str = "SAFE"  # "SAFE" | "SUSPECT" | "FIRE" | "CONN_ERROR"
         self.primary_label: str = ""
         self.max_confidence: float = 0.0
@@ -721,8 +768,13 @@ class CameraStreamWorker:
             self.infer_thread = threading.Thread(
                 target=self._infer_loop, name=f"firewatch-inference-{self.config.cam_id}", daemon=True
             )
+            if getattr(self.event_db, "incidents", None):
+                self.event_db.alert_manager.begin_camera_session(self.config.cam_id)
             self.thread.start()
             self.infer_thread.start()
+        monitor = getattr(self.event_db, "incidents", None)
+        if monitor:
+            monitor.start()
         self._log(f"Đang kết nối nguồn [{self.config.source_type}]: {self.config.masked_source}")
 
     def pause(self):
@@ -1244,7 +1296,11 @@ class CameraStreamWorker:
                 self.last_boxes = valid_boxes
                 self._annotated_packet = FramePacket(infer_input, fid, captured_at) if valid_boxes else None
                 self.infer_ms = round(new_infer_ms, 1)
+                previous_level = self.alert_level
                 if self.status == "CONNECTED":
+                    if (self.alert_level in ("SUSPECT", "FIRE") and ver_res["alert_level"] == "SAFE"
+                            and getattr(self.event_db, "incidents", None)):
+                        self.event_db.alert_manager.begin_camera_session(self.config.cam_id)
                     self.alert_level = ver_res["alert_level"]
                 self.primary_label = ver_res["primary_label"]
                 self.max_confidence = ver_res["max_confidence"]
@@ -1258,69 +1314,106 @@ class CameraStreamWorker:
             if not self._accepts_inference(generation):
                 continue
 
-            if ver_res["should_trigger_db_alert"]:
-                with self.lock:
-                    self.pipeline_counters["confirmed_events"] += 1
-                lbl = ver_res["primary_label"] or "FIRE"
-                conf_val = ver_res["max_confidence"]
-                snap_bgr = SharedFireSmokeDetector.draw_annotations(
-                    frame=infer_input,
-                    boxes=valid_boxes,
-                    cam_name=f"{self.config.cam_id} ({self.config.name})",
-                    alert_level=ver_res["alert_level"],
-                    fps=curr_cap_fps,
-                    exclusion_zones=self.config.exclusion_zones,
-                    inplace=False,
-                )
-                if not self._accepts_inference(generation) or (pkt is not None and time.monotonic() - captured_at > self._ai_stale_seconds()):
-                    continue
-                saved_event = self.event_db.record_event(
-                    frame=snap_bgr,
-                    camera_name=self.config.cam_id,
-                    label=lbl,
-                    confidence=conf_val,
-                    alert_level=ver_res["alert_level"],
-                    is_demo=0,
-                    event_confirmed_at=utc_now(),
-                )
-                # Snapshot camera location associated with this confirmed event
-                loc_snapshot = None
-                if self.notification_manager is not None:
-                    try:
-                        loc_snapshot = self.notification_manager.queue.snapshot_location(
-                            saved_event["id"], self.config.cam_id
-                        )
-                    except Exception as exc:
-                        LOGGER.debug("NotificationManager location snapshot failed for %s: %s", self.config.cam_id, exc)
-                else:
-                    try:
-                        from src.notifications import NotificationQueue
-                        loc_snapshot = NotificationQueue(self.event_db.db_path).snapshot_location(
-                            saved_event["id"], self.config.cam_id
-                        )
-                    except Exception as exc:
-                        LOGGER.debug("Direct location snapshot fallback failed for %s: %s", self.config.cam_id, exc)
+            self._respond_to_detection(ver_res, previous_level, generation, captured_at,
+                                       infer_input, valid_boxes, curr_cap_fps)
 
-                saved_event["camera_display_name"] = self.config.name
-                saved_event["location"] = loc_snapshot
+    def _respond_to_detection(self, result, previous, generation, captured_at, frame, boxes, fps):
+        level = result["alert_level"]
+        if level not in ("FIRE", "SUSPECT"):
+            return
+        monitor = getattr(self.event_db, "incidents", None)
+        detected = time.monotonic()
+        with self.lock:
+            if (not self._accepts_inference(generation)
+                    or detected - captured_at > self._ai_stale_seconds()):
+                return
+            cfg = replace(self.config)
+            session = self.thread
+            label = result["primary_label"] or "FIRE"
+            test = cfg.source_type == "VIDEO_TEST"
+            if level == "SUSPECT":
+                if (previous not in ("SUSPECT", "FIRE") and not test and cfg.telegram_enabled
+                        and self.telegram_alerts and monitor and detected - self._last_suspect_notice >= 60):
+                    if monitor.try_notice(self._send_suspect, generation, cfg.cam_id, label, detected):
+                        self._last_suspect_notice = detected
+                return
+            if not result["should_trigger_db_alert"]:
+                return
+            self.pipeline_counters["confirmed_events"] += 1
+            # Issue the local alarm before image annotation, DB operations or message delivery.
+            ticket = None if test else self.event_db.alert_manager.trigger_live(
+                cfg.cam_id, label, audible=not self.settings.mute_audio, captured_at=captured_at)
+            confirmed_at = utc_now()
+        args = (cfg, session, label, result["max_confidence"], frame, boxes, fps,
+                ticket, detected, confirmed_at)
+        if monitor:
+            monitor.submit(self._persist_detection, *args)
+        else:
+            self._persist_detection(*args)
 
-                if self.telegram_alerts is not None and self.config.telegram_enabled:
-                    try:
-                        self.telegram_alerts.enqueue(saved_event)
-                    except Exception as exc:
-                        LOGGER.error("Failed to enqueue event %s to Telegram dispatcher: %s", saved_event.get("id"), exc)
+    def _send_suspect(self, generation, cid, label, detected):
+        if (self._accepts_inference(generation) and self.alert_level == "SUSPECT"
+                and time.monotonic() - detected < 15 and self.config.telegram_enabled
+                and self.config.source_type != "VIDEO_TEST"):
+            self.telegram_alerts.enqueue_suspect(cid, label)
 
-                if self.notification_manager is not None:
-                    try:
-                        self.notification_manager.enqueue_event(saved_event, self.config.cam_id)
-                    except Exception as exc:
-                        LOGGER.error("Failed to enqueue event %s to Web Push manager: %s", saved_event.get("id"), exc)
-                if not self.settings.mute_audio and self.config.cam_id not in self.event_db.alert_manager.acknowledged_cameras:
-                    self.event_db.alert_manager.play_alarm(camera_name=self.config.cam_id)
-                self._log(
-                    f"🚨 CẢNH BÁO [{lbl}] ({int(conf_val*100)}%) tại {self.config.name} "
-                    f"sau {ver_res['active_hits']}/{ver_res['window_size']} khung!"
-                )
+    def _persist_detection(self, cfg, session, label, confidence, frame, boxes, fps,
+                           ticket, detected, confirmed_at):
+        try:
+            snapshot = SharedFireSmokeDetector.draw_annotations(
+                frame=frame, boxes=boxes, cam_name=f"{cfg.cam_id} ({cfg.name})",
+                alert_level="FIRE", fps=fps, exclusion_zones=cfg.exclusion_zones, inplace=False,
+            )
+        except Exception:
+            LOGGER.exception("Annotation failed for %s, saving original frame", cfg.cam_id)
+            snapshot = frame
+        test = cfg.source_type == "VIDEO_TEST"
+        saved_event = self.event_db.record_event(
+            frame=snapshot, camera_name=cfg.cam_id, label=label, confidence=confidence,
+            alert_level="FIRE", is_demo=int(test), event_confirmed_at=confirmed_at, ticket=ticket,
+        )
+        key = saved_event.get("id")
+        if not key:
+            raise RuntimeError("Không lưu được sự kiện vào SQLite")
+        first = saved_event.get("incident_id", key) == key
+        monitor = getattr(self.event_db, "incidents", None)
+        if first and monitor:
+            try:
+                monitor.event(self, saved_event, config=cfg, session=session, detected=detected)
+            except Exception:
+                LOGGER.exception("Cannot schedule evidence for event %s", key)
+        if test:
+            self._log(f"Kiểm thử · {label} · #{key}")
+            demo = getattr(self.event_db, "demo_alerts", None)
+            if demo and self.config.source_type == "VIDEO_TEST" and session is self.thread:
+                saved_event["camera_display_name"] = cfg.name
+                demo.notify(saved_event, detected, cfg.telegram_enabled and self.config.telegram_enabled,
+                            self.settings.mute_audio)
+            return
+        try:
+            if self.notification_manager is not None:
+                queue = self.notification_manager.queue
+            else:
+                from src.notifications import NotificationQueue
+                queue = NotificationQueue(self.event_db.db_path)
+            saved_event["location"] = queue.snapshot_location(key, cfg.cam_id)
+        except Exception:
+            LOGGER.warning("Location unavailable for event %s", key)
+        if not first:
+            return
+        saved_event["camera_display_name"] = cfg.name
+        if self.telegram_alerts is not None and self.config.telegram_enabled:
+            try:
+                if cfg.telegram_enabled:
+                    self.telegram_alerts.enqueue(saved_event)
+            except Exception:
+                LOGGER.exception("Telegram enqueue failed for %s", key)
+        if self.notification_manager is not None:
+            try:
+                self.notification_manager.enqueue_event(saved_event, cfg.cam_id)
+            except Exception:
+                LOGGER.exception("Web Push enqueue failed for %s", key)
+        self._log(f"CẢNH BÁO [{label}] ({confidence:.0%}) tại {cfg.name} · #{key}")
 
     def _run_loop(self):
         """Vòng lặp đọc frame tốc độ cao (24-30 FPS), hoàn toàn không bị chặn bởi thời gian suy luận YOLO."""
@@ -1836,6 +1929,7 @@ class MultiCameraManager:
         self.alert_manager = AlertManager(db_path=db_path)
         self.event_db = EventDatabase(alert_manager=self.alert_manager, db_path=db_path)
         self.telegram_alerts = TelegramAlertDispatcher(db_path=db_path)
+        self.event_db.demo_alerts = DemoAlerts(self.alert_manager, self.telegram_alerts)
         self.notification_manager = NotificationManager(db_path=db_path)
         self._inference_admission = InferenceAdmission()
         self._model_switch_lock = threading.Lock()
@@ -1867,6 +1961,9 @@ class MultiCameraManager:
                 inference_admission=self._inference_admission,
             )
         self._restore_runtime_preferences()
+        self.telegram_alerts.suspect_check = self._suspect_is_current
+        self.incidents = IncidentMonitor(self)
+        self.event_db.incidents = self.incidents
 
         self.add_log("Khởi tạo trung tâm điều hành 9 Camera (3x3 Grid) thành công.")
         model_info = self.detector.get_model_info()
@@ -1876,6 +1973,12 @@ class MultiCameraManager:
             )
         else:
             self.add_log(f"⚠️ CẢNH BÁO MODEL: {model_info['error']}")
+
+    def _suspect_is_current(self, cid):
+        worker = self.workers.get(cid)
+        return bool(worker and worker.running and worker.config.telegram_enabled
+                    and worker.config.source_type != "VIDEO_TEST"
+                    and worker.get_snapshot()["alert_level"] == "SUSPECT")
 
     def _initialize_camera_config_table(self) -> None:
         """Create the additive camera configuration table without touching event history."""
@@ -2155,7 +2258,7 @@ class MultiCameraManager:
             w.infer_event.set()
         for w in self.workers.values():
             w.stop()
-        self.alert_manager.stop_alarm()
+        self.alert_manager.silence_current()
 
     def reconnect_all(self):
         """Kết nối lại tất cả các camera đang được bật (enabled)."""
@@ -2762,7 +2865,9 @@ class MultiCameraManager:
             close_detector = getattr(self.detector, "close", None)
             if callable(close_detector):
                 close_detector()
+            self.incidents.close()
             self.telegram_alerts.close(timeout=10.0)
+            self.notification_manager.close()
 
     def acknowledge_event(
         self,
@@ -2772,7 +2877,7 @@ class MultiCameraManager:
         is_dismiss: bool = False,
         clear_all_pending: bool = False,
     ) -> bool:
-        """Xác nhận hoặc bỏ qua sự kiện cảnh báo và tắt ngay âm báo còi hú."""
+        """Resolve the selected incident without silencing unrelated incidents."""
         if is_dismiss:
             ok = self.event_db.dismiss_event(event_id, note=note or "Đã bỏ qua (Báo động giả)")
             if clear_all_pending and hasattr(self.event_db, "acknowledge_all_pending"):
@@ -2788,14 +2893,8 @@ class MultiCameraManager:
                     note=note or "Xác nhận từ Trung tâm cảnh báo",
                 )
 
-        # Đánh dấu các camera đang trong trạng thái cảnh báo đã được trực ban tiếp nhận để không tự bật lại còi
-        for cid, w in self.workers.items():
-            if w.alert_level in ("FIRE", "SUSPECT"):
-                self.alert_manager.acknowledged_cameras.add(cid)
-
-        self.alert_manager.alarm_silenced_by_ack = True
-        self.alert_manager.stop_alarm()
-        self.add_log(f"🔕 Đã {'bỏ qua' if is_dismiss else 'xác nhận'} sự kiện #{event_id} và tắt âm báo còi hú.")
+        if ok:
+            self.add_log(f"Đã {'bỏ qua' if is_dismiss else 'xác nhận'} sự cố của sự kiện #{event_id}.")
         return ok
 
     def get_active_worker_count(self) -> int:

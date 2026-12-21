@@ -132,9 +132,16 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
 
     conf = float(event.get("confidence", 0.0))
     confirmed_at = str(event.get("event_confirmed_at") or event.get("timestamp") or "Chưa rõ")
+    if event.get("is_demo"):
+        return (
+            f"🧪 [KIỂM THỬ] FIREWATCH · Mô phỏng từ video #{event_id}\n"
+            f"{label_icon} {event_label}\n📷 Camera: {camera_str}\n"
+            f"🎯 Độ tin cậy: {conf:.1%}\n⏰ {confirmed_at}\n"
+            "Đây là cảnh báo mô phỏng."
+        )[:max_length]
     status_str = str(event.get("status") or "ĐÃ XÁC NHẬN").upper()
     if status_str in ("CONFIRMED", "UNREAD"):
-        status_str = "ĐÃ XÁC NHẬN"
+        status_str = "AI phát hiện · Chờ người trực tiếp nhận"
 
     loc = event.get("location")
     has_location_data = False
@@ -170,7 +177,7 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
         if loc_name or address or has_gps:
             has_location_data = True
 
-    header = f"{header_icon} FIREWATCH — CẢNH BÁO ĐÃ XÁC NHẬN #{event_id}\n\n"
+    header = f"{header_icon} FIREWATCH — CẢNH BÁO ĐÃ XÁC NHẬN #{event_id} (AI)\n\n"
     info = (
         f"{label_icon} Loại sự kiện: {event_label}\n"
         f"📷 Camera: {camera_str}\n"
@@ -238,6 +245,14 @@ class TelegramAlertDispatcher:
         self.db_path = str(db_path)
         self.token = os.getenv("TELEGRAM_BOT_TOKEN", "")
         self.chat_id = os.getenv("TELEGRAM_CHAT_ID", "")
+        self.suspect_check = None
+        self.demo_session = None
+        self.escalation_chat = os.getenv("FIREWATCH_ESCALATION_CHAT_ID", "").strip()
+        try:
+            self.escalation_delay = max(0, int(os.getenv("FIREWATCH_ESCALATE_SECONDS", "0")))
+        except ValueError:
+            self.escalation_delay = 0
+            LOGGER.warning("Invalid FIREWATCH_ESCALATE_SECONDS")
         self.enabled = os.getenv("ALERTS_ENABLED", "false").lower() in ("1", "true", "yes", "on")
         self.timeout = max(1.0, float(os.getenv("TELEGRAM_TIMEOUT_SEC", "8")))
         self.retries = max(0, min(8, int(os.getenv("TELEGRAM_RETRIES", "3"))))
@@ -340,6 +355,15 @@ class TelegramAlertDispatcher:
                     conn.execute(f"ALTER TABLE alert_deliveries ADD COLUMN {column} {sql_type}")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_alert_delivery_pending ON alert_deliveries(status,next_attempt_at,queued_at)")
             self._recover_interrupted(conn)
+            # Equipment incidents never enter the fire log or its counters.
+            conn.execute("""CREATE TABLE IF NOT EXISTS equipment_deliveries (
+                delivery_id TEXT PRIMARY KEY, status TEXT NOT NULL, queued_at TEXT NOT NULL,
+                payload_json TEXT NOT NULL, attempt_count INTEGER DEFAULT 0,
+                next_attempt_at TEXT, attempt_started_at TEXT, telegram_acknowledged_at TEXT,
+                error_category TEXT, error_message TEXT, telegram_message_id INTEGER,
+                delivery_method TEXT)""")
+            conn.execute("""UPDATE equipment_deliveries SET status='AMBIGUOUS',
+                error_category='PROCESS_INTERRUPTED' WHERE status='SENDING'""")
 
     def _start_worker(self) -> None:
         """Start the single delivery worker if it is not already running."""
@@ -466,7 +490,7 @@ class TelegramAlertDispatcher:
                 conn.execute("UPDATE alert_deliveries SET payload_json=?,event_confirmed_at=COALESCE(event_confirmed_at,?) WHERE delivery_id=?",
                              (json.dumps(payload, separators=(",", ":")), payload.get("timestamp"), delivery_id))
 
-    def enqueue(self, event: dict) -> bool:
+    def enqueue(self, event: dict, *, escalation: bool = False) -> bool:
         """Persist a confirmed event, or persist a visible failure.
 
         Returns true only when accepted into the durable pending queue. Duplicate
@@ -474,10 +498,16 @@ class TelegramAlertDispatcher:
         """
         if not self.configured or not self.accepting or not event or not event.get("id"):
             return False
+        if escalation and (not self.escalation_delay or not self.escalation_chat or event.get("is_demo")):
+            return False
+        demo_session = self.demo_session
+        if event.get("is_demo") and not (demo_session and self.service_credentials_tested):
+            return False
+        channel = "escalation" if escalation else "telegram"
         event_id = int(event["id"])
         image_path = Path(str(event.get("image_path") or ""))
         loc = event.get("location")
-        if loc is None and event_id:
+        if loc is None and event_id and not event.get("is_demo"):
             loc = self._lookup_event_location(event_id, str(event.get("camera_name", "")))
 
         payload_loc = None
@@ -507,22 +537,29 @@ class TelegramAlertDispatcher:
             "status": str(event.get("status", "UNREAD")),
             "location": payload_loc,
         }
+        if event.get("is_demo"):
+            payload.update(is_demo=True, demo_session=demo_session, expires=time.time() + 60)
+        if escalation:
+            payload["escalation"] = True
         confirmed_at = str(event.get("event_confirmed_at") or payload["timestamp"] or utc_now())
         queued_at = utc_now()
-        delivery_id = uuid.uuid4().hex
+        delivery_id = ("demo-" if event.get("is_demo") else "") + uuid.uuid4().hex
         with self._connection() as conn:
             conn.execute("BEGIN IMMEDIATE")
-            pending_count = conn.execute("SELECT COUNT(*) FROM alert_deliveries WHERE status IN ('QUEUED','SENDING','RETRY_PENDING')").fetchone()[0]
+            # Test traffic must not consume capacity reserved for real alerts.
+            pending_count = conn.execute("""SELECT COUNT(*) FROM alert_deliveries
+                WHERE status IN ('QUEUED','SENDING','RETRY_PENDING')
+                AND (? OR delivery_id NOT LIKE 'demo-%')""", (bool(event.get("is_demo")),)).fetchone()[0]
             if pending_count >= self.max_pending:
                 conn.execute("""INSERT OR IGNORE INTO alert_deliveries
                     (delivery_id,event_id,channel,status,queued_at,event_confirmed_at,payload_json,error_category,error_message)
-                    VALUES(?,?,'telegram','FAILED',?,?,?,'QUEUE_FULL','Persistent Telegram queue capacity reached')""",
-                    (delivery_id, event_id, queued_at, confirmed_at, json.dumps(payload, separators=(",", ":"))))
+                    VALUES(?,?,?,'FAILED',?,?,?,'QUEUE_FULL','Persistent Telegram queue capacity reached')""",
+                    (delivery_id, event_id, channel, queued_at, confirmed_at, json.dumps(payload, separators=(",", ":"))))
                 return False
             cursor = conn.execute("""INSERT OR IGNORE INTO alert_deliveries
                 (delivery_id,event_id,channel,status,queued_at,event_confirmed_at,payload_json)
-                VALUES(?,?,'telegram','QUEUED',?,?,?)""",
-                (delivery_id, event_id, queued_at, confirmed_at, json.dumps(payload, separators=(",", ":"))))
+                VALUES(?,?,?,'QUEUED',?,?,?)""",
+                (delivery_id, event_id, channel, queued_at, confirmed_at, json.dumps(payload, separators=(",", ":"))))
             if cursor.rowcount == 0:
                 return False
         self.wakeup.set()
@@ -552,24 +589,62 @@ class TelegramAlertDispatcher:
         except (OSError, cv2.error):
             return None
 
+    def equipment_history(self):
+        with self._connection() as conn:
+            records = conn.execute("""SELECT queued_at, payload_json, status FROM equipment_deliveries
+                ORDER BY queued_at DESC LIMIT 5""").fetchall()
+        return [(stamp, json.loads(payload).get("equipment", "").rsplit("\n", 1)[0], status)
+                for stamp, payload, status in records]
+
+    def enqueue_equipment(self, camera_id, reasons):
+        detail = ", ".join(reasons) if reasons else "Đã phục hồi tín hiệu và phân tích"
+        return self._enqueue_notice(f"FireWatch · Thiết bị {camera_id}\n{detail}")
+
+    def enqueue_suspect(self, camera_id, label):
+        kind = "khói" if "SMOKE" in str(label).upper() else "lửa"
+        return self._enqueue_notice(
+            f"🟡 FireWatch · NGHI VẤN · {camera_id}\nCó dấu hiệu {kind}. AI đang xác minh.",
+            expires=time.time() + 15, suspect_camera=camera_id,
+        )
+
+    def _enqueue_notice(self, text, expires=None, suspect_camera=None):
+        if not (self.configured and self.accepting and self.service_credentials_tested):
+            return False
+        stamp = utc_now()
+        payload = {"equipment": f"{text}\n{stamp}", "expires": expires, "suspect_camera": suspect_camera}
+        with self._connection() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            size = conn.execute("""SELECT COUNT(*) FROM equipment_deliveries
+                WHERE status IN ('QUEUED','SENDING','RETRY_PENDING')""").fetchone()[0]
+            if size >= self.max_pending:
+                return False
+            conn.execute("""INSERT INTO equipment_deliveries
+                (delivery_id,status,queued_at,payload_json) VALUES(?,'QUEUED',?,?)""",
+                ("equipment-" + uuid.uuid4().hex, stamp, json.dumps(payload)))
+        self.wakeup.set()
+        return True
+
     def _claim_next(self) -> tuple[str, dict, int] | None:
         """Atomically claim one eligible delivery from the persistent queue."""
         now = utc_now()
         with self._connection() as conn:
             conn.execute("BEGIN IMMEDIATE")
-            row = conn.execute("""SELECT delivery_id,payload_json,attempt_count FROM alert_deliveries
-                WHERE status IN ('QUEUED','RETRY_PENDING') AND (next_attempt_at IS NULL OR next_attempt_at<=?)
-                ORDER BY queued_at LIMIT 1""", (now,)).fetchone()
-            if row is None:
+            for table in ("alert_deliveries", "equipment_deliveries"):
+                row = conn.execute(f"""SELECT delivery_id,payload_json,attempt_count FROM {table}
+                    WHERE status IN ('QUEUED','RETRY_PENDING') AND (next_attempt_at IS NULL OR next_attempt_at<=?)
+                    ORDER BY (delivery_id LIKE 'demo-%'), queued_at LIMIT 1""", (now,)).fetchone()
+                if row is not None:
+                    break
+            else:
                 return None
             delivery_id, payload_json, attempts = row
             try:
                 payload = json.loads(payload_json)
             except (TypeError, json.JSONDecodeError):
-                conn.execute("UPDATE alert_deliveries SET status='FAILED',error_category='PAYLOAD_INVALID',error_message='Stored delivery payload is invalid' WHERE delivery_id=?", (delivery_id,))
+                conn.execute(f"UPDATE {table} SET status='FAILED',error_category='PAYLOAD_INVALID',error_message='Stored delivery payload is invalid' WHERE delivery_id=?", (delivery_id,))
                 return None
             attempts = int(attempts or 0) + 1
-            conn.execute("""UPDATE alert_deliveries SET status='SENDING',attempt_count=?,attempt_started_at=?,
+            conn.execute(f"""UPDATE {table} SET status='SENDING',attempt_count=?,attempt_started_at=?,
                 next_attempt_at=NULL,error_category=NULL,error_message=NULL WHERE delivery_id=?""",
                 (attempts, now, delivery_id))
             return delivery_id, payload, attempts
@@ -594,14 +669,32 @@ class TelegramAlertDispatcher:
 
     def _deliver(self, delivery_id: str, event: dict, attempt: int) -> None:
         """Send an event snapshot, falling back to text when it is unavailable."""
+        destination = self.chat_id
+        suspect = event.get("suspect_camera")
+        if ((event.get("is_demo") and (not self.demo_session or event.get("demo_session") != self.demo_session))
+                or (event.get("expires") and time.time() >= event["expires"])
+                or (suspect and (not self.suspect_check or not self.suspect_check(suspect)))):
+            self._update(delivery_id, "CANCELLED")
+            return
+        if event.get("escalation"):
+            destination = self.escalation_chat
+            with self._connection() as conn:
+                pending = conn.execute(
+                    "SELECT 1 FROM alert_logs WHERE id=? AND status='UNREAD' AND is_demo=0",
+                    (event["id"],),
+                ).fetchone()
+            if not pending or not destination or not self.escalation_delay or not self.service_credentials_tested:
+                self._update(delivery_id, "CANCELLED")
+                return
         image = Path(str(event.get("image_path") or ""))
-        snapshot = self._read_snapshot(image)
-        caption = format_telegram_alert(event, max_length=1024)
+        snapshot = None if event.get("equipment") else self._read_snapshot(image)
+        prefix = "CHUYỂN TIẾP · Chưa có người tiếp nhận\n" if event.get("escalation") else ""
+        caption = event.get("equipment") or prefix + format_telegram_alert(event, max_length=1024 - len(prefix))
         delivery_method = "sendPhoto" if snapshot is not None else "sendMessage"
         if snapshot is not None:
             boundary = "----firewatch" + uuid.uuid4().hex
             body = bytearray()
-            for key, value in (("chat_id", self.chat_id), ("caption", caption)):
+            for key, value in (("chat_id", destination), ("caption", caption)):
                 body.extend(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{key}\"\r\n\r\n{value}\r\n".encode())
             body.extend(f"--{boundary}\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"snapshot.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n".encode())
             body.extend(snapshot)
@@ -611,7 +704,7 @@ class TelegramAlertDispatcher:
         else:
             # The confirmed event remains useful when its snapshot was not saved,
             # was removed, or could not be decoded. Never lose the alert for that reason.
-            body = urlencode({"chat_id": self.chat_id, "text": caption}).encode("utf-8")
+            body = urlencode({"chat_id": destination, "text": caption}).encode("utf-8")
             request = Request(f"https://api.telegram.org/bot{self.token}/sendMessage", data=body,
                               headers={"Content-Type": "application/x-www-form-urlencoded"}, method="POST")
         try:
@@ -682,7 +775,8 @@ class TelegramAlertDispatcher:
                 telegram_message_id: Optional[int] = None, delivery_method: str = "") -> None:
         """Update one delivery state atomically."""
         with self._connection() as conn:
-            conn.execute("""UPDATE alert_deliveries SET status=?,telegram_acknowledged_at=?,
+            table = "equipment_deliveries" if delivery_id.startswith("equipment-") else "alert_deliveries"
+            conn.execute(f"""UPDATE {table} SET status=?,telegram_acknowledged_at=?,
                 error_category=?,error_message=?,next_attempt_at=?,
                 telegram_message_id=COALESCE(?, telegram_message_id),
                 delivery_method=COALESCE(?, delivery_method) WHERE delivery_id=?""",

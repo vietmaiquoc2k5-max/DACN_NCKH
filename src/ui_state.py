@@ -87,6 +87,7 @@ def event_operator_handling_label(event) -> str:
     status = str(event.get("status") or "").upper()
     return {
         "UNREAD": "Người xử lý: Chờ xử lý",
+        "RECEIVED": "Người xử lý: Đã tiếp nhận",
         "ACKNOWLEDGED": "Người xử lý: Đã xác nhận",
         "DISMISSED": "Người xử lý: Đã bỏ qua",
     }.get(status, "Người xử lý: Chưa rõ")

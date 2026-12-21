@@ -8,6 +8,8 @@ import cv2
 import sys
 import sqlite3
 import csv
+from contextlib import closing
+from dataclasses import dataclass
 from datetime import datetime, timezone
 
 # Import sound modules conditionally
@@ -21,6 +23,13 @@ except ImportError:
     pygame = None
 
 
+@dataclass
+class LiveIncident:
+    key: int
+    label: str
+    last_seen: float
+
+
 class AlertManager:
     def __init__(self, sound_path="alarm.wav", db_path="alerts.db", alerts_dir="alerts"):
         self.sound_path = sound_path
@@ -32,7 +41,15 @@ class AlertManager:
         self.alarm_silenced_by_ack = False
 
         # Lock for DB operations across threads
-        self.db_lock = threading.Lock()
+        self.db_lock = threading.RLock()
+        self.sounding_incidents = set()
+        self.live_incidents = {}
+        self.alarm_sources = {}
+        self.next_provisional = 0
+        self.last_alarm_ms = {}
+        self.group_floor = {}
+        self.audio_lock = threading.RLock()
+        self.audio_generation = 0
 
         # In-app notifications memory queue for live popups
         self.active_notifications = []
@@ -93,6 +110,10 @@ class AlertManager:
                     "ALTER TABLE alert_logs ADD COLUMN acknowledged_at TEXT",
                     "ALTER TABLE alert_logs ADD COLUMN dismissed_at TEXT",
                     "ALTER TABLE alert_logs ADD COLUMN dismissal_reason TEXT",
+                    "ALTER TABLE alert_logs ADD COLUMN incident_id INTEGER",
+                    "ALTER TABLE alert_logs ADD COLUMN recorded_at REAL",
+                    "ALTER TABLE alert_logs ADD COLUMN received_at TEXT",
+                    "ALTER TABLE alert_logs ADD COLUMN received_by TEXT",
                 ]
                 for sql in migrations:
                     try:
@@ -100,6 +121,8 @@ class AlertManager:
                     except Exception:
                         pass
 
+                cursor.execute("CREATE INDEX IF NOT EXISTS idx_incident ON alert_logs(incident_id)")
+                cursor.execute("CREATE INDEX IF NOT EXISTS idx_camera_event ON alert_logs(camera_name,is_demo,id)")
                 conn.commit()
                 conn.close()
             except Exception as e:
@@ -132,7 +155,7 @@ class AlertManager:
         """Update settings from GUI."""
         self.mute_alarm = mute_alarm
         if self.mute_alarm:
-            self.stop_alarm()
+            self.silence_current()
         else:
             self.alarm_silenced_by_ack = False
 
@@ -143,6 +166,97 @@ class AlertManager:
         else:
             self.acknowledged_cameras.clear()
             self.alarm_silenced_by_ack = False
+
+    def begin_camera_session(self, camera):
+        with self.audio_lock:
+            self.group_floor[camera] = time.time()
+            self.live_incidents.pop(camera, None)
+
+    def trigger_live(self, camera, label, audible=True, captured_at=None):
+        """Local first response. Never touch SQLite, image files or the network here."""
+        with self.audio_lock:
+            now = time.monotonic()
+            current = self.live_incidents.get(camera)
+            if current and current.label == label and now - current.last_seen <= 120:
+                current.last_seen = now
+                return current
+            self.next_provisional -= 1
+            current = LiveIncident(self.next_provisional, label, now)
+            self.live_incidents[camera] = current
+            if audible and not self.mute_alarm:
+                self._sound(current.key, camera)
+                if captured_at is not None:
+                    self.last_alarm_ms[camera] = round((now - captured_at) * 1000, 1)
+            return current
+
+    def _sound(self, key, camera):
+        if key is not None:
+            self.sounding_incidents.add(key)
+            self.alarm_sources[key] = camera
+        self.acknowledged_cameras.discard(camera)
+        self.alarm_silenced_by_ack = False
+        self.play_alarm(camera_name=camera)
+
+    def _bind_incident(self, ticket, key):
+        with self.audio_lock:
+            if ticket.key in self.sounding_incidents:
+                self.sounding_incidents.remove(ticket.key)
+                self.sounding_incidents.add(key)
+                self.alarm_sources[key] = self.alarm_sources.pop(ticket.key)
+            ticket.key = key
+
+    def silence_incident(self, key):
+        with self.audio_lock:
+            if key not in self.sounding_incidents:
+                return False
+            self.sounding_incidents.remove(key)
+            self.alarm_sources.pop(key, None)
+            if not self.sounding_incidents:
+                self.silence_current()
+            return True
+
+    def active_sirens(self):
+        with self.audio_lock:
+            return dict(self.alarm_sources)
+
+    def play_demo(self, event_id, camera):
+        with self.audio_lock:
+            if self.mute_alarm:
+                return
+            self._sound(event_id, f"[KIỂM THỬ] {camera}")
+            timer = threading.Timer(5, self.silence_incident, args=(event_id,))
+            timer.daemon = True
+            timer.start()
+
+    def stop_demos(self):
+        for key, source in self.active_sirens().items():
+            if source.startswith("[KIỂM THỬ] "):
+                self.silence_incident(key)
+
+    def start_incident_alarm(self, event):
+        """Re-arm on a new incident, including a new fire on a previously muted camera."""
+        with self.db_lock:
+            key = event.get("incident_id") or event.get("id")
+            if event.get("is_demo"):
+                return
+            if key:
+                try:
+                    with closing(sqlite3.connect(self.db_path)) as db:
+                        row = db.execute("SELECT status FROM alert_logs WHERE id=?", (key,)).fetchone()
+                    if row and row[0] != "UNREAD":
+                        return
+                except sqlite3.Error:
+                    # A storage fault must not block local audio.
+                    pass
+            with self.audio_lock:
+                self._sound(key, event["camera_name"])
+
+    def silence_current(self):
+        with self.audio_lock:
+            self.sounding_incidents.clear()
+            self.alarm_sources.clear()
+            self.alarm_silenced_by_ack = True
+            self.stop_alarm()
 
     def play_alarm(self, camera_name=None):
         """Starts playing the alarm sound in a loop if not muted and not already acknowledged."""
@@ -156,11 +270,13 @@ class AlertManager:
         if self.alarm_silenced_by_ack:
             return
 
-        if not self.alarm_playing:
-            self.alarm_playing = True
-            threading.Thread(target=self._play_loop, daemon=True).start()
+        with self.audio_lock:
+            if not self.alarm_playing:
+                self.audio_generation += 1
+                self.alarm_playing = True
+                threading.Thread(target=self._play_loop, args=(self.audio_generation,), daemon=True).start()
 
-    def _play_loop(self):
+    def _play_loop(self, generation):
         """Internal audio playback loop."""
         play_path = self.sound_path
         is_temp_file = False
@@ -186,41 +302,29 @@ class AlertManager:
 
             if pygame and pygame.mixer and pygame.mixer.get_init():
                 try:
-                    pygame.mixer.music.load(play_path)
-                    pygame.mixer.music.play(-1)
-                    while self.alarm_playing and not self.mute_alarm and not self.alarm_silenced_by_ack:
+                    with self.audio_lock:
+                        if generation != self.audio_generation:
+                            return
+                        pygame.mixer.music.load(play_path)
+                        pygame.mixer.music.play(-1)
+                    while generation == self.audio_generation and self.alarm_playing and not self.mute_alarm and not self.alarm_silenced_by_ack:
                         time.sleep(0.1)
                 except Exception as ex_pyg:
                     print(f"Pygame playback error, falling back to winsound: {ex_pyg}")
                     if IS_WINDOWS:
-                        winsound.PlaySound(
-                            play_path,
-                            winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_LOOP,
-                        )
-                        while self.alarm_playing and not self.mute_alarm and not self.alarm_silenced_by_ack:
+                        self._play_windows(play_path, generation)
+                        while generation == self.audio_generation and self.alarm_playing and not self.mute_alarm and not self.alarm_silenced_by_ack:
                             time.sleep(0.1)
             elif IS_WINDOWS:
-                winsound.PlaySound(
-                    play_path,
-                    winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_LOOP,
-                )
-                while self.alarm_playing and not self.mute_alarm and not self.alarm_silenced_by_ack:
+                self._play_windows(play_path, generation)
+                while generation == self.audio_generation and self.alarm_playing and not self.mute_alarm and not self.alarm_silenced_by_ack:
                     time.sleep(0.1)
         except Exception as e:
             print(f"Error in alarm audio loop: {e}")
         finally:
-            self.alarm_playing = False
-            try:
-                if pygame and pygame.mixer and pygame.mixer.get_init():
-                    pygame.mixer.music.stop()
-                    pygame.mixer.music.unload()
-            except Exception:
-                pass
-            try:
-                if IS_WINDOWS:
-                    winsound.PlaySound(None, winsound.SND_PURGE)
-            except Exception:
-                pass
+            with self.audio_lock:
+                if generation == self.audio_generation:
+                    self.stop_alarm()
 
             if is_temp_file and temp_path and os.path.exists(temp_path):
                 try:
@@ -228,9 +332,19 @@ class AlertManager:
                 except Exception:
                     pass
 
+    def _play_windows(self, path, generation):
+        with self.audio_lock:
+            if generation == self.audio_generation:
+                winsound.PlaySound(path, winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_LOOP)
+
     def stop_alarm(self):
-        """Stops the alarm audio immediately across both pygame and winsound."""
-        self.alarm_playing = False
+        """Retire the previous playback before another incident starts."""
+        with self.audio_lock:
+            self.audio_generation += 1
+            self.alarm_playing = False
+            self._stop_devices()
+
+    def _stop_devices(self):
         try:
             if pygame and pygame.mixer and pygame.mixer.get_init():
                 pygame.mixer.music.stop()
@@ -245,16 +359,6 @@ class AlertManager:
                 winsound.PlaySound(None, winsound.SND_PURGE)
         except Exception:
             pass
-        try:
-            import glob
-
-            for tmp_f in glob.glob("temp_alarm_*.mp3"):
-                try:
-                    os.remove(tmp_f)
-                except Exception:
-                    pass
-        except Exception:
-            pass
 
     def save_alert_event(
         self,
@@ -265,12 +369,13 @@ class AlertManager:
         alert_level="FIRE",
         is_demo=0,
         event_confirmed_at=None,
+        ticket=None,
     ):
         """Saves alert snapshot image to disk and inserts alert record into SQLite DB."""
         self.ensure_alerts_dir()
         timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
         confirmed_at = event_confirmed_at or datetime.now(timezone.utc).isoformat(timespec="microseconds")
-        file_timestamp = time.strftime("%Y%m%d_%H%M%S")
+        file_timestamp = time.strftime("%Y%m%d_%H%M%S") + f"_{time.time_ns()}"
         safe_cam = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in str(camera_name))
         image_filename = f"alert_{safe_cam}_{file_timestamp}_{int(float(confidence)*100)}.jpg"
         filepath = os.path.join(self.alerts_dir, image_filename)
@@ -278,7 +383,8 @@ class AlertManager:
         # Save snapshot
         if frame is not None:
             try:
-                cv2.imwrite(filepath, frame)
+                if not cv2.imwrite(filepath, frame):
+                    filepath = ""
             except Exception as e:
                 print(f"Lỗi khi lưu ảnh cảnh báo: {e}")
                 filepath = ""
@@ -286,7 +392,8 @@ class AlertManager:
             filepath = ""
 
         # Insert record into database
-        alert_id = None
+        alert_id = incident_id = None
+        state, action, note = "UNREAD", "Chưa xử lý", ""
         with self.db_lock:
             try:
                 conn = sqlite3.connect(self.db_path)
@@ -310,14 +417,43 @@ class AlertManager:
                         confirmed_at,
                     ),
                 )
-                conn.commit()
                 alert_id = cursor.lastrowid
+                recorded = time.time()
+                # Only group consecutive events from the same source and severity.
+                previous = cursor.execute("""
+                    SELECT incident_id,label,alert_level,status,recorded_at FROM alert_logs
+                    WHERE camera_name=? AND is_demo=? AND id<? ORDER BY id DESC LIMIT 1
+                """, (str(camera_name), int(bool(is_demo)), alert_id)).fetchone()
+                incident_id = alert_id
+                if ticket is not None:
+                    incident_id = ticket.key if ticket.key > 0 else alert_id
+                elif (previous and previous[0] and previous[1:3] == (str(label), str(alert_level))
+                        and previous[3] in ("UNREAD", "RECEIVED")
+                        and previous[4] is not None
+                        and previous[4] >= self.group_floor.get(str(camera_name), 0)
+                        and 0 <= recorded - previous[4] <= 120):
+                    incident_id = previous[0]
+                cursor.execute("UPDATE alert_logs SET incident_id=?,recorded_at=? WHERE id=?",
+                               (incident_id, recorded, alert_id))
+                if incident_id != alert_id:
+                    fields = ("status,action_taken,operator_note,received_at,received_by,"
+                              "acknowledged_at,dismissed_at,dismissal_reason")
+                    parent = cursor.execute(f"SELECT {fields} FROM alert_logs WHERE id=?", (incident_id,)).fetchone()
+                    if parent:
+                        state, action, note = parent[:3]
+                        cursor.execute(f"UPDATE alert_logs SET ({fields})=(?,?,?,?,?,?,?,?) WHERE id=?",
+                                       (*parent, alert_id))
+                conn.commit()
                 conn.close()
+                if ticket is not None and ticket.key < 0:
+                    self._bind_incident(ticket, incident_id)
             except Exception as e:
+                alert_id = incident_id = None
                 print(f"Lỗi khi lưu cảnh báo vào CSDL: {e}")
 
         noti_item = {
             "id": alert_id,
+            "incident_id": incident_id,
             "timestamp": timestamp,
             "event_confirmed_at": confirmed_at,
             "camera_name": str(camera_name),
@@ -325,9 +461,9 @@ class AlertManager:
             "confidence": float(confidence),
             "alert_level": str(alert_level),
             "image_path": filepath,
-            "status": "UNREAD",
-            "action_taken": "Chưa xử lý",
-            "operator_note": "",
+            "status": state,
+            "action_taken": action,
+            "operator_note": note,
             "is_demo": int(bool(is_demo)),
         }
 
@@ -344,45 +480,60 @@ class AlertManager:
         return noti_item
 
     def update_alert_action(
-        self, alert_id, action_taken="Đã xác nhận", operator_note="", status="ACKNOWLEDGED"
+        self, alert_id, action_taken="Đã xác nhận", operator_note="", status="ACKNOWLEDGED",
+        *, actor="", keep_audio=False,
     ):
-        """Updates the incident action outcome and operator response note for an alert, and stops the alarm sound."""
+        """Apply a single operator transition to all sightings of one incident."""
         cam_name = None
         with self.db_lock:
             try:
                 conn = sqlite3.connect(self.db_path)
                 cursor = conn.cursor()
-                cursor.execute("SELECT camera_name FROM alert_logs WHERE id = ?", (alert_id,))
+                cursor.execute("BEGIN IMMEDIATE")
+                cursor.execute("SELECT camera_name,COALESCE(incident_id,id),status,operator_note FROM alert_logs WHERE id = ?", (alert_id,))
                 row = cursor.fetchone()
-                if row and row[0]:
-                    cam_name = str(row[0])
-
+                if not row:
+                    conn.close()
+                    return False
+                cam_name, incident_id, old_status, old_note = row
                 normalized_status = str(status).upper()
+                if (old_status not in ("UNREAD", "RECEIVED")
+                        or normalized_status not in ("RECEIVED", "ACKNOWLEDGED", "DISMISSED")
+                        or old_status == normalized_status):
+                    conn.close()
+                    return False
+                operator_note = operator_note or old_note or ""
                 now_utc = datetime.now(timezone.utc).isoformat(timespec="microseconds")
                 cursor.execute(
                     """UPDATE alert_logs
                     SET action_taken=?, operator_note=?, status=?,
+                        received_at=COALESCE(received_at,?),
+                        received_by=COALESCE(received_by,?),
                         acknowledged_at=CASE WHEN ?='ACKNOWLEDGED' THEN ? ELSE acknowledged_at END,
                         dismissed_at=CASE WHEN ?='DISMISSED' THEN ? ELSE dismissed_at END,
                         dismissal_reason=CASE WHEN ?='DISMISSED' THEN ? ELSE dismissal_reason END
-                    WHERE id=?""",
-                    (action_taken, operator_note, normalized_status,
+                    WHERE COALESCE(incident_id,id)=?""",
+                    (action_taken, operator_note, normalized_status, now_utc, actor,
                      normalized_status, now_utc, normalized_status, now_utc,
-                     normalized_status, operator_note, alert_id),
+                     normalized_status, operator_note, incident_id),
                 )
                 updated = cursor.rowcount > 0
                 conn.commit()
                 conn.close()
                 for item in self.active_notifications:
-                    if item.get("id") == alert_id:
+                    if (item.get("incident_id") or item.get("id")) == incident_id:
                         item["action_taken"] = action_taken
                         item["operator_note"] = operator_note
                         item["status"] = status
-                if str(status).upper() == "ACKNOWLEDGED":
-                    if cam_name:
+                if updated and (normalized_status == "DISMISSED" or
+                                (normalized_status == "ACKNOWLEDGED" and not keep_audio)):
+                    with self.audio_lock:
+                        current = self.live_incidents.get(cam_name)
+                        if current and current.key == incident_id:
+                            self.live_incidents.pop(cam_name)
                         self.acknowledged_cameras.add(cam_name)
-                    self.alarm_silenced_by_ack = True
-                    self.stop_alarm()
+                        if not self.silence_incident(incident_id) and not self.sounding_incidents:
+                            self.silence_current()
                 return updated
             except Exception as e:
                 print(f"Lỗi cập nhật nhật ký xử lý vụ việc #{alert_id}: {e}")
@@ -392,14 +543,13 @@ class AlertManager:
         self, action_taken="Đã xác nhận cháy thật", operator_note="Xác nhận từ Trung tâm cảnh báo"
     ):
         """Đánh dấu tất cả cảnh báo đang chờ xử lý là ACKNOWLEDGED và ngắt ngay âm báo còi hú."""
-        self.alarm_silenced_by_ack = True
-        self.stop_alarm()
         with self.db_lock:
+            self.silence_current()
             try:
                 conn = sqlite3.connect(self.db_path)
                 cursor = conn.cursor()
                 cursor.execute(
-                    "SELECT DISTINCT camera_name FROM alert_logs WHERE status != 'ACKNOWLEDGED'"
+                    "SELECT DISTINCT camera_name FROM alert_logs WHERE status = 'UNREAD'"
                 )
                 for row in cursor.fetchall():
                     if row and row[0]:
@@ -411,7 +561,7 @@ class AlertManager:
                     SET status = 'ACKNOWLEDGED',
                         action_taken = ?,
                         operator_note = CASE WHEN operator_note = '' OR operator_note IS NULL THEN ? ELSE operator_note END
-                    WHERE status != 'ACKNOWLEDGED'
+                    WHERE status = 'UNREAD'
                     """,
                     (action_taken, operator_note),
                 )
@@ -438,6 +588,8 @@ class AlertManager:
         start_date="",
         end_date="",
         include_demo=True,
+        event_id=None,
+        demo_only=False,
     ):
         """Retrieves alert history from SQLite database with rich filtering."""
         results = []
@@ -448,6 +600,10 @@ class AlertManager:
 
                 conditions = []
                 params = []
+
+                if event_id is not None:
+                    conditions.append("id = ?")
+                    params.append(int(event_id))
 
                 if search_query:
                     conditions.append(
@@ -464,7 +620,9 @@ class AlertManager:
                     conditions.append("UPPER(label) LIKE ?")
                     params.append(f"%{label_filter.upper()}%")
 
-                if status_filter and str(status_filter).upper() in ("UNREAD", "ACKNOWLEDGED", "DISMISSED"):
+                if status_filter == "OPEN":
+                    conditions.append("status IN ('UNREAD','RECEIVED')")
+                elif status_filter and str(status_filter).upper() in ("UNREAD", "RECEIVED", "ACKNOWLEDGED", "DISMISSED"):
                     conditions.append("status = ?")
                     params.append(str(status_filter).upper())
                 elif status_filter and status_filter != "Tất cả":
@@ -484,7 +642,9 @@ class AlertManager:
                     conditions.append(" substr(timestamp, 1, 10) <= ? ")
                     params.append(str(end_date)[:10])
 
-                if not include_demo:
+                if demo_only:
+                    conditions.append("is_demo = 1")
+                elif not include_demo:
                     conditions.append("COALESCE(is_demo, 0) = 0")
 
                 where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
@@ -493,7 +653,7 @@ class AlertManager:
                            COALESCE(alert_level, 'FIRE'), image_path, status,
                            COALESCE(action_taken, 'Chưa xử lý'), COALESCE(operator_note, ''),
                            COALESCE(is_demo, 0), event_state, event_confirmed_at,
-                           acknowledged_at, dismissed_at, dismissal_reason
+                           acknowledged_at, dismissed_at, dismissal_reason, COALESCE(incident_id,id), received_at, received_by
                     FROM alert_logs
                     {where_clause}
                     ORDER BY id DESC LIMIT ?
@@ -525,6 +685,9 @@ class AlertManager:
                             "acknowledged_at": row[13],
                             "dismissed_at": row[14],
                             "dismissal_reason": row[15],
+                            "incident_id": row[16],
+                            "received_at": row[17],
+                            "received_by": row[18],
                         }
                     )
             except Exception as e:

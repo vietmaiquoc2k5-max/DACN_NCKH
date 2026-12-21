@@ -15,7 +15,7 @@ if not exist ".venv\Scripts\python.exe" (
     exit /b 1
 )
 
-".venv\Scripts\python.exe" -m streamlit run web_app.py
+".venv\Scripts\python.exe" firewatch.py web
 if errorlevel 1 (
     echo.
     echo FireWatch dung do co loi. Kiem tra thong bao o tren.

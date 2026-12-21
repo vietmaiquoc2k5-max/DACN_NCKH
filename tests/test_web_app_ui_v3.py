@@ -30,9 +30,11 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
     )
     project_root = Path(__file__).resolve().parents[1]
     monkeypatch.chdir(project_root)
+    monkeypatch.setattr("src.web_access.local_peer", lambda address: True)
     monkeypatch.setenv("FIREWATCH_DB_PATH", str(tmp_path / "ui_v3_alerts.db"))
     monkeypatch.setenv("FIREWATCH_MODEL_PATH", "best.pt")
     monkeypatch.setenv("WEB_PUSH_ENABLED", "false")
+    monkeypatch.delenv("FIREWATCH_START_CAMERAS", raising=False)
     captures = {index: Mock() for index in (7, 8)}
 
     def read_frame():
@@ -108,6 +110,49 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
     workers = {camera_id: id(worker) for camera_id, worker in manager.workers.items()}
     assert all(not worker.running for worker in manager.workers.values())
 
+    accounts = manager.web_accounts
+    secret = "test_credentials_1234"
+    accounts.save(None, True, "owner", secret, "admin")
+    owner = accounts.login("owner", secret)
+    app.session_state["_fw_auth"] = owner
+    app.radio(key="fw_navigation_v3").set_value("Quản trị trạm").run()
+    assert not app.exception
+    role_picker = next(widget for widget in app.selectbox if widget.label == "Vai trò")
+    assert role_picker.options == ["Admin", "Quản lý"]
+    assert role_picker.value == "manager"
+    sample = manager.event_db.record_event(None, "CAM-01", "SMOKE", .88)
+    accounts.save(owner, True, "supervisor", secret, "manager")
+    limited = AppTest.from_file(str(project_root / "web_app.py"), default_timeout=90)
+    limited.session_state["_fw_auth"] = accounts.login("supervisor", secret)
+    limited.run()
+    assert not limited.exception
+    assert limited.session_state["nav_page"] == "Tổng quan"
+    assert len(limited.radio(key="fw_navigation_v3").options) == 3
+    assert not any(btn.key in ("overview_start_all", "overview_open_telegram") for btn in limited.button)
+    limited.radio(key="fw_navigation_v3").set_value("Giám sát camera").run()
+    assert not limited.exception
+    assert not any(btn.key in ("monitor_start_all", "monitor_stop_all", "v3_test_assign")
+                   or "camera_action" in (btn.key or "") for btn in limited.button)
+    limited.radio(key="fw_navigation_v3").set_value("Cảnh báo & lịch sử").run()
+    assert not limited.exception
+    assert limited.button(key=f"pending_silence_{sample['id']}").disabled
+    limited.button(key=f"pending_receive_{sample['id']}").click().run()
+    assert not limited.exception
+    received = manager.alert_manager.get_all_alerts(event_id=sample["id"])[0]
+    assert received["status"] == "RECEIVED" and received["received_by"] == "supervisor"
+    assert any(btn.key == f"pending_ack_{sample['id']}" for btn in limited.button)
+    limited.button(key=f"pending_ack_{sample['id']}").click().run()
+    assert not limited.exception
+    assert manager.alert_manager.get_all_alerts(event_id=sample["id"])[0]["status"] == "ACKNOWLEDGED"
+    limited.radio(key="v3_event_view").set_value("Lịch sử sự kiện").run()
+    limited.button(key="generate_pdf").click().run()
+    assert not limited.exception and limited.session_state["_report_pdf"][1].startswith(b"%PDF")
+    accounts.save(owner, True, "supervisor", "", "manager", False, editing=True)
+    limited.run()
+    assert not limited.exception and any(w.key == "login_user" for w in limited.text_input)
+    event_queries.clear()
+    capture_open.assert_not_called()
+
     for page in navigation[1:]:
         if page == "Giám sát camera":
             app.session_state["preview_cams"] = []
@@ -145,6 +190,17 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
             app.run()
             assert not app.exception, [exception.message for exception in app.exception]
             assert len(event_queries) == 2
+            sample = manager.event_db.record_event(None, "CAM-01", "FIRE", .96, is_demo=1)
+            app.run()
+            assert any("video kiểm thử" in item.value and f"#{sample['id']}" in item.value for item in app.info)
+            assert not any(b.key == f"history_detail_{sample['id']}" for b in app.button)
+            app.button(key="history_show_demo").click().run()
+            assert not app.exception
+            assert any(b.key == f"test_video_detail_{sample['id']}" for b in app.button)
+            assert not any(b.key == f"test_video_ack_{sample['id']}" for b in app.button)
+            real = manager.event_db.record_event(None, "CAM-01", "SMOKE", .95, is_demo=0)
+            assert manager.event_db.query_events(limit=1, demo_only=True)[0]["id"] == sample["id"]
+            assert manager.event_db.latest_by_source()[False][0] == real["id"]
             event_view = next(widget for widget in app.radio if widget.label == "Khu vực sự kiện")
             event_view.set_value("Cảnh báo cần xử lý")
             app.run()
@@ -183,6 +239,18 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
                 )
                 settings_section.set_value(section)
                 app.run()
+                if section == "Thông báo":
+                    for channel in ("telegram", "siren"):
+                        toggle = "demo_" + channel
+                        assert not app.toggle(key=toggle).value
+                        app.toggle(key=toggle).set_value(True).run()
+                        assert channel in manager.event_db.demo_alerts.enabled_since
+                        app.toggle(key=toggle).set_value(False).run()
+                        assert channel not in manager.event_db.demo_alerts.enabled_since
+                if section == "Chẩn đoán hệ thống":
+                    app.button(key="station_self_check").click().run()
+                    assert app.session_state["station_report"][1]["SQLite"]
+                    capture_open.assert_not_called()
                 assert not app.exception, [exception.message for exception in app.exception]
 
     nav_widget = next(widget for widget in app.radio if widget.label == "Điều hướng hệ thống:")
@@ -237,5 +305,14 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
         captures[7].release.assert_called_once_with()
         captures[8].release.assert_not_called()
         assert cameras["CAM-02"].running
+        first = manager.event_db.record_event(None, "CAM-01", "FIRE", .95)
+        second = manager.event_db.record_event(None, "CAM-02", "SMOKE", .90)
+        app.radio(key="fw_navigation_v3").set_value("Cảnh báo & lịch sử").run()
+        app.button(key=f"pending_detail_{first['id']}").click().run()
+        assert not app.exception
+        app.button(key=f"dlg_ack_{first['id']}").click().run()
+        assert not app.exception
+        assert manager.alert_manager.get_all_alerts(event_id=first["id"])[0]["status"] == "ACKNOWLEDGED"
+        assert manager.alert_manager.get_all_alerts(event_id=second["id"])[0]["status"] == "UNREAD"
     finally:
         manager.close()
