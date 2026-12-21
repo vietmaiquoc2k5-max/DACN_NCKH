@@ -20,3 +20,10 @@ configs/research/week5_execution_protocol_v1.json -text
 # Preserve CRLF line endings verified by TestWeek6ExperimentProtocol::test_manifest_hashes_match on Linux checkouts.
 handoff/week5/dataset_manifest.json text eol=crlf
 data/negative_videos_manifest.json text eol=crlf
+# Preserve the exact SHA-256 of the Week 6 experiment protocol.
+configs/experiments/week6_protocol.yaml text eol=lf
+reports/audits/week6/WEEK6_M0_ERROR_CATALOG_REBUILD.md text eol=lf
+# Preserve the V19 bundle hashes and the verbatim regression log.
+reports/audits/week6/v19_final_completion/** -text
+reports/audits/week6/v19_final_completion/REGRESSION.log whitespace=-blank-at-eol,-blank-at-eof
+reports/audits/week6/v19_final_completion/*.csv whitespace=cr-at-eol,-blank-at-eof

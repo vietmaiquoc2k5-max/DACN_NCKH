@@ -197,14 +197,16 @@ def test_source_01_to_03_canonical_role_sha_and_gate_preservation(isolated_repo,
     with pytest.raises(PermissionError):
         repo.actor(tok_a, {"admin", "adjudicator"})
 
-    # SOURCE-02: Mismatched AVI SHA-256 is rejected
+    # SOURCE-02: Verify bytes before timeline parsing without private footage.
+    source = tmp_path / "canonical-fixture.avi"
+    source.write_bytes(b"synthetic source for the SHA-256 mismatch test")
     bad_candidate = {
         "video_id": "POS_08",
-        "path": "datasets/test_videos/pos/posVideo6.875.avi",
+        "path": source.name,
         "source_sha256": "0" * 64,
     }
     with pytest.raises(ValueError, match="SHA-256"):
-        verify_canonical_candidate(REPO_ROOT, bad_candidate, {}, {})
+        verify_canonical_candidate(tmp_path, bad_candidate, {}, {})
 
     # SOURCE-03 & GATE-01: Gate stays strictly fail-closed without provisioned production trust root
     gate = evaluate_scientific_gate_bundle(tmp_path / "nonexistent_trust_root.json", None, production_mode=True)

@@ -1,0 +1,158 @@
+{
+  "status": "BLOCKED",
+  "target_seconds": 18000,
+  "accepted_seconds": 0,
+  "remaining_seconds": 18000,
+  "remaining_minutes": 300,
+  "conditionally_recoverable_diagnostic_seconds": 534.94,
+  "conditional_seconds_after_primary_three_if_all_clear": 17465.06,
+  "exact_split_duplicate_sources_excluded": 15,
+  "rejected_credited_seconds": 0,
+  "exact_duplicate_historical_gross_video_seconds": "7920.167866",
+  "rejected_duration_scope": "Historical gross duration for the 15 exact split exclusions; zero credited and not a unique exposure total. Semantic and technical holds are not final rejections.",
+  "input_rows": 61,
+  "ledger_status_counts": {
+    "EXCLUDED_TRAIN_TEST_EXACT": 15,
+    "LOCKED_NEGATIVE_PAIR_PENDING_PROVENANCE_AND_SIGNATURE": 3,
+    "OUTSIDE_COHORT_RIGHTS_AND_GROUP_HOLD": 33,
+    "TECHNICAL_ONLY_SEMANTIC_HOLD": 5,
+    "PRESERVED_TECHNICAL_HOLD": 4,
+    "TECHNICAL_HOLD": 1
+  },
+  "v19_technical_diagnostics": {
+    "VN_NEG_03": {
+      "source_sha256": "25fda9ea2b1ca96ca51b74fa34b6b75e67ffb06daa0fc0cb4f7eeb1f840e6b94",
+      "pin_matches": true,
+      "admissible_seconds": 0,
+      "probe_exit": 0,
+      "packet_count": 1053,
+      "packets_with_pts_and_duration": 1053,
+      "time_base": "1/15360",
+      "native_span_ticks": 539136,
+      "diagnostic_seconds": 35.1,
+      "decode_status": "NORMAL_EOF",
+      "ffmpeg_exit": 0,
+      "diagnostic_line_count": 0
+    },
+    "VN_NEG_46": {
+      "source_sha256": "346db12914a5f2d51b8681bd33fb494f6f54e84543f071ac281e674d91f65b22",
+      "pin_matches": true,
+      "admissible_seconds": 0,
+      "probe_exit": 0,
+      "packet_count": 10809,
+      "packets_with_pts_and_duration": 10809,
+      "time_base": "1/12800",
+      "native_span_ticks": 5534208,
+      "diagnostic_seconds": 432.36,
+      "decode_status": "NORMAL_EOF",
+      "ffmpeg_exit": 0,
+      "diagnostic_line_count": 0,
+      "decoded_frames": 10809,
+      "decode_attempts": 2
+    },
+    "VN_NEG_51": {
+      "source_sha256": "90c0a880490c9c7219c366355ef46603c219db3c8479d070975d5029d8297339",
+      "pin_matches": true,
+      "admissible_seconds": 0,
+      "probe_exit": 0,
+      "packet_count": 1687,
+      "packets_with_pts_and_duration": 1687,
+      "time_base": "1/12800",
+      "native_span_ticks": 863744,
+      "diagnostic_seconds": 67.48,
+      "decode_status": "NORMAL_EOF",
+      "ffmpeg_exit": 0,
+      "diagnostic_line_count": 0
+    }
+  },
+  "v19_existing_hold_source_inventory": {
+    "VN_NEG_42": {
+      "source_present": true,
+      "matches_expected_pin": true,
+      "prior_technical_screen": "NORMAL_EOF",
+      "status": "TECHNICAL_ONLY_SEMANTIC_HOLD",
+      "accepted_seconds": 0
+    },
+    "VN_NEG_43": {
+      "source_present": true,
+      "matches_expected_pin": true,
+      "prior_technical_screen": "NORMAL_EOF",
+      "status": "TECHNICAL_ONLY_SEMANTIC_HOLD",
+      "accepted_seconds": 0
+    },
+    "VN_NEG_44": {
+      "source_present": true,
+      "matches_expected_pin": true,
+      "prior_technical_screen": "TECHNICAL_PASS",
+      "status": "PRESERVED_TECHNICAL_HOLD",
+      "accepted_seconds": 0
+    },
+    "VN_NEG_45": {
+      "source_present": true,
+      "matches_expected_pin": true,
+      "prior_technical_screen": "TECHNICAL_PASS",
+      "status": "PRESERVED_TECHNICAL_HOLD",
+      "accepted_seconds": 0
+    },
+    "VN_NEG_47": {
+      "source_present": true,
+      "matches_expected_pin": true,
+      "prior_technical_screen": "TECHNICAL_PASS",
+      "status": "PRESERVED_TECHNICAL_HOLD",
+      "accepted_seconds": 0
+    },
+    "VN_NEG_48": {
+      "source_present": true,
+      "matches_expected_pin": true,
+      "prior_technical_screen": "NEEDS_REVIEW",
+      "status": "TECHNICAL_HOLD",
+      "accepted_seconds": 0
+    },
+    "VN_NEG_49": {
+      "source_present": true,
+      "matches_expected_pin": true,
+      "prior_technical_screen": "TECHNICAL_PASS",
+      "status": "PRESERVED_TECHNICAL_HOLD",
+      "accepted_seconds": 0
+    },
+    "VN_NEG_50": {
+      "source_present": true,
+      "matches_expected_pin": true,
+      "prior_technical_screen": "NORMAL_EOF",
+      "status": "TECHNICAL_ONLY_SEMANTIC_HOLD",
+      "accepted_seconds": 0
+    },
+    "VN_NEG_52": {
+      "source_present": true,
+      "matches_expected_pin": true,
+      "prior_technical_screen": "NORMAL_EOF",
+      "status": "TECHNICAL_ONLY_SEMANTIC_HOLD",
+      "accepted_seconds": 0
+    },
+    "VN_NEG_53": {
+      "source_present": true,
+      "matches_expected_pin": true,
+      "prior_technical_screen": "NORMAL_EOF",
+      "status": "TECHNICAL_ONLY_SEMANTIC_HOLD",
+      "accepted_seconds": 0
+    }
+  },
+  "adjudication_ids": [
+    "VN_NEG_42",
+    "VN_NEG_43",
+    "VN_NEG_50",
+    "VN_NEG_52",
+    "VN_NEG_53"
+  ],
+  "hold_ids": [
+    "VN_NEG_47",
+    "VN_NEG_48",
+    "VN_NEG_49"
+  ],
+  "potential_positive_exclusions": [
+    "VN_NEG_44",
+    "VN_NEG_45"
+  ],
+  "cohort_changed": false,
+  "official_far": null
+}

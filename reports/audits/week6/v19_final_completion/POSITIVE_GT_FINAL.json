@@ -1,0 +1,31 @@
+{
+  "status": "BLOCKED",
+  "accepted": 0,
+  "required": 5,
+  "canonical_source_count_previously_verified": 4,
+  "canonical_source_native_pts_counts": {
+    "POS_07": 2406,
+    "POS_08": 258,
+    "POS_17": 201,
+    "POS_18": 701
+  },
+  "event_ids_awaiting_production_evidence": [
+    "VAL_POS_07_FIRE",
+    "VAL_POS_08_FIRE",
+    "VAL_POS_08_SMOKE",
+    "VAL_POS_17_SMOKE",
+    "VAL_POS_18_SMOKE"
+  ],
+  "prior_disposition_and_amendment_reference": "255f71fc / v1_2_human_review_gate_closure / amendment #235",
+  "v19_read_only_review_inventory": {
+    "db_integrity": "ok",
+    "database_pin_matches_v17": true,
+    "wal_present": true,
+    "aggregate_counts": {
+      "audit_log": 284,
+      "adjudications": 8
+    },
+    "source": "read-only active Studio default database"
+  },
+  "acceptance_evidence": "Prior locked reviews and adjudications reused as historical evidence. No current authorized event policy, adjudicator receipts, or separately signed scope bound for production acceptance."
+}

@@ -1,0 +1,199 @@
+{
+  "status": "REUSED_TECHNICAL_FILE_INPUT_RECEIPTS",
+  "local_artifact_sha256": {
+    "m0_fp16_b4_seed42.onnx": "50e78a2cfc2809e4c0dde782e68fc0aaa76fe04a0e7a4b63f3297e779fcb6878",
+    "m0_fp16_strongly_typed_b4_seed42.engine": "5b2456a4342af22595c38a53855a41f246aa43131194036da582861544b4132b",
+    "m0_fp16_strongly_typed_b4_seed42.engine.meta.json": "cecb3756275f50fd9a8674562c806738a0bec58005f65ec49cfe3644e2eda415",
+    "m0_fp32_b4_seed42.bin": "034100852269b243bbd9ec7eeb4e51bd692771a1aa7ac88892e6f1db3ded8793",
+    "m0_fp32_b4_seed42.engine": "ddb347407f7ee79932b5d24d12cd79baa4f74d343e393a6e843ec1d240a19881",
+    "m0_fp32_b4_seed42.engine.meta.json": "569f3eb5390be9a8d8c99a8829acd4616f5b5a0989c30bf6a20be76b836283f8",
+    "m0_fp32_b4_seed42.onnx": "b4717b2a4ebfa4b60268cd85b4c50fce7b358f9985cdf722e8ddad389e30eaaf",
+    "m0_fp32_b4_seed42.xml": "ecf905c751dd9151c5b3eb230c71739bef3b3da4f58675227a7fd448f418540b",
+    "m0_fp32_dyn_b1_4_seed42.engine": "ef6caced3e997ac1deb0fd5c47b16441efc4517f8ce536996b5063b83682fbd3",
+    "m0_fp32_dyn_b1_4_seed42.engine.meta.json": "8a65e51ddf3d164004deb6d8dcf8fca9f8a870e95db1d24d641ac9b2e369a56b",
+    "m0_fp32_dyn_b1_4_seed42.onnx": "19a491db686bd53545fa8914a2a15a16103cedeca285d666c587921c87b803cd"
+  },
+  "local_exports_match_archived_parity_pins": {
+    "m0_fp32_b4_seed42.xml": true,
+    "m0_fp32_b4_seed42.bin": true,
+    "m0_fp32_b4_seed42.engine": true,
+    "m0_fp32_dyn_b1_4_seed42.engine": true,
+    "m0_fp16_strongly_typed_b4_seed42.engine": true,
+    "m0_fp32_b4_seed42.onnx": true,
+    "m0_fp32_dyn_b1_4_seed42.onnx": true,
+    "m0_fp16_b4_seed42.onnx": true
+  },
+  "parity_receipt_sha256": "8d6c833cfc030e873e381f2c910eca3eeb56f998d1d5b8f202830df45893e1f6",
+  "pin_comparator": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+  "export_artifact_pins": {
+    "ov_b4_xml_sha256": "ecf905c751dd9151c5b3eb230c71739bef3b3da4f58675227a7fd448f418540b",
+    "ov_b4_bin_sha256": "034100852269b243bbd9ec7eeb4e51bd692771a1aa7ac88892e6f1db3ded8793",
+    "trt_fp32_b4_sha256": "ddb347407f7ee79932b5d24d12cd79baa4f74d343e393a6e843ec1d240a19881",
+    "trt_fp32_dyn_sha256": "ef6caced3e997ac1deb0fd5c47b16441efc4517f8ce536996b5063b83682fbd3",
+    "trt_fp16_b4_sha256": "5b2456a4342af22595c38a53855a41f246aa43131194036da582861544b4132b",
+    "onnx_fp32_b4_sha256": "b4717b2a4ebfa4b60268cd85b4c50fce7b358f9985cdf722e8ddad389e30eaaf",
+    "onnx_fp32_dyn_sha256": "19a491db686bd53545fa8914a2a15a16103cedeca285d666c587921c87b803cd",
+    "onnx_fp16_b4_sha256": "50e78a2cfc2809e4c0dde782e68fc0aaa76fe04a0e7a4b63f3297e779fcb6878"
+  },
+  "technical_parity": {
+    "tensorrt_fp32_static_b4": {
+      "raw_parity_pass": true,
+      "nms_parity_pass": true,
+      "total_class_mismatches": 0,
+      "partial_batch_isolation_pass": true,
+      "overall_pass": true
+    },
+    "tensorrt_fp32_dynamic_b1_4": {
+      "raw_parity_pass": true,
+      "nms_parity_pass": true,
+      "total_class_mismatches": 0,
+      "partial_batch_isolation_pass": true,
+      "overall_pass": true
+    },
+    "tensorrt_fp16_strongly_typed_b4": {
+      "raw_parity_pass": true,
+      "nms_parity_pass": true,
+      "total_class_mismatches": 0,
+      "partial_batch_isolation_pass": true,
+      "overall_pass": true
+    },
+    "openvino_cpu_fp32_shared_b4": {
+      "raw_parity_pass": true,
+      "nms_parity_pass": true,
+      "total_class_mismatches": 0,
+      "partial_batch_isolation_pass": true,
+      "overall_pass": true
+    }
+  },
+  "onnx_cpu_export_receipt_sha256": "1ea80e0fab45e0d9c71d6dcfb830c6041ab3fe4dfab1aaba7fbfd24fbca2f1ce",
+  "ort_cuda_prior_check": {
+    "batch_1": {
+      "frames_tested": 48,
+      "fully_matched_frames": 47,
+      "parity_pass_fp32": false,
+      "strict_cuda_no_cpu_fallback": false
+    },
+    "batch_4": {
+      "frames_tested": 48,
+      "fully_matched_frames": 47,
+      "parity_pass_fp32": false,
+      "strict_cuda_no_cpu_fallback": false
+    }
+  },
+  "ort_cuda_integration_reference": {
+    "sha": "9ec755ba",
+    "graph_sha256": "3df732bc2036a55ae5ca84a62f45743b4543a98f9e3dbcc8313da75446ac8d31",
+    "status": "TECHNICAL_ONLY_DIFFERENT_GRAPH_HARDWARE_AND_RUNTIME"
+  },
+  "pytorch_cpu_reference": {
+    "receipt": "backend_benchmark.csv",
+    "scope": "HISTORICAL_SINGLE_STREAM_MODEL_ONLY",
+    "fps": 15.67
+  },
+  "per_backend": {
+    "cpu_BENCHMARK": {
+      "source_commit": "c144fe52e77b1a5a15c632a528cab17dcc218738",
+      "checkout_head": "e7c1996b11ccd1db0d028b1db7422f21d98be713",
+      "environment": {
+        "platform": "Windows-10-10.0.26300-SP0",
+        "python": "3.10.11",
+        "torch": "2.5.1+cu121",
+        "openvino": "2024.6.0-17404-4c0f47d2335-releases/2024/6"
+      },
+      "protocol": {
+        "repeats": 3,
+        "duration_sec": 60.0,
+        "warmup_batches": 25,
+        "label": "openvino_cpu_fp32_shared_b4",
+        "target_fps_per_stream": 5.0,
+        "max_batch_wait_ms": 25.0,
+        "num_workers": 4,
+        "inflight_per_cam": 5
+      },
+      "artifact_bytes_match": {
+        "m0_fp32_b4_seed42.xml": true,
+        "m0_fp32_b4_seed42.bin": true
+      },
+      "source_paths_match": {
+        "src/detector_backends.py": true,
+        "scripts/week6/verify_and_benchmark_v10_4_backends.py": true
+      },
+      "benchmark_report_sha256": "059334564a62178bf35c93e35af805685ccca7b0add7f35cfae2a7a80e71f972",
+      "minimum_slowest_stream_fps": 7.599,
+      "scope": "LOCAL_AVI_DETECTOR_AND_SCHEDULER_TECHNICAL_ONLY"
+    },
+    "fp32_BENCHMARK": {
+      "source_commit": "c144fe52e77b1a5a15c632a528cab17dcc218738",
+      "checkout_head": "839105c01a8157c08ae184101e27518354742e02",
+      "environment": {
+        "platform": "Windows-10-10.0.26300-SP0",
+        "python": "3.10.11",
+        "torch": "2.5.1+cu121",
+        "tensorrt": "11.2.1.2",
+        "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+        "compute_capability": [
+          8,
+          9
+        ]
+      },
+      "protocol": {
+        "repeats": 3,
+        "duration_sec": 60.0,
+        "warmup_batches": 25,
+        "label": "tensorrt_gpu_fp32_native_b4",
+        "target_fps_per_stream": 15.0,
+        "max_batch_wait_ms": 3.0,
+        "num_workers": 1,
+        "inflight_per_cam": 2
+      },
+      "artifact_bytes_match": {
+        "m0_fp32_b4_seed42.engine": true,
+        "m0_fp32_b4_seed42.engine.meta.json": true
+      },
+      "source_paths_match": {
+        "src/detector_backends.py": true,
+        "scripts/week6/verify_and_benchmark_v10_4_backends.py": true
+      },
+      "benchmark_report_sha256": "340beda33e010e74f598d76569b02e822f73b4ad73553ad3846424dea32160c6",
+      "minimum_slowest_stream_fps": 15.693,
+      "scope": "LOCAL_AVI_DETECTOR_AND_SCHEDULER_TECHNICAL_ONLY"
+    },
+    "fp16_BENCHMARK": {
+      "source_commit": "c144fe52e77b1a5a15c632a528cab17dcc218738",
+      "checkout_head": "e7c1996b11ccd1db0d028b1db7422f21d98be713",
+      "environment": {
+        "platform": "Windows-10-10.0.26300-SP0",
+        "python": "3.10.11",
+        "torch": "2.5.1+cu121",
+        "tensorrt": "11.2.1.2",
+        "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+        "compute_capability": [
+          8,
+          9
+        ]
+      },
+      "protocol": {
+        "repeats": 3,
+        "duration_sec": 60.0,
+        "warmup_batches": 25,
+        "label": "tensorrt_gpu_fp16_strongly_typed_native_b4",
+        "target_fps_per_stream": 15.0,
+        "max_batch_wait_ms": 3.0,
+        "num_workers": 1,
+        "inflight_per_cam": 2
+      },
+      "artifact_bytes_match": {
+        "m0_fp16_strongly_typed_b4_seed42.engine": true,
+        "m0_fp16_strongly_typed_b4_seed42.engine.meta.json": true
+      },
+      "source_paths_match": {
+        "src/detector_backends.py": true,
+        "scripts/week6/verify_and_benchmark_v10_4_backends.py": true
+      },
+      "benchmark_report_sha256": "6479ee6c3e25ed767d4dd537ad8d43199a7c31d8a2373b3f1e8e63888d792e84",
+      "minimum_slowest_stream_fps": 41.733,
+      "scope": "LOCAL_AVI_DETECTOR_AND_SCHEDULER_TECHNICAL_ONLY"
+    }
+  },
+  "current_rtsp_full_pipeline_benchmark": "NOT_RUN"
+}

@@ -465,13 +465,22 @@ class TestDFireReview(StudioCase):
             self.expect_review_rendered(page, page.get_by_text(f"Ảnh đang kiểm định: {cases[0]}", exact=True))
             page.get_by_text("Giữ bản nháp", exact=True).click()
             expect(page.get_by_role("radio", name="Giữ bản nháp", exact=True)).to_be_checked()
+            # The choice remounts the canvas and form while the old form can
+            # still be visible. Wait for the read-only canvas before attesting.
+            frame = page.frame_locator('iframe[title*="human_bbox_canvas"]')
+            expect(frame.locator("#c")).to_have_css("cursor", "default", timeout=30000)
             form = page.get_by_test_id("stForm")
             self.expect_review_rendered(page, form)
+            note = form.get_by_role("textbox", name="Ghi chú kiểm định")
+            expect(note).to_have_value("original draft")
+            note.fill("Reviewed the saved draft")
             form.get_by_text("Tôi đã kiểm tra ảnh và các box", exact=True).click()
             expect(form.get_by_role("checkbox", name="Tôi đã kiểm tra ảnh và các box")).to_be_checked()
             form.get_by_role("button", name="Xác nhận và chuyển ảnh tiếp theo", exact=True).click()
             self.expect_review_rendered(page, page.get_by_text(f"Ảnh đang kiểm định: {cases[1]}", exact=True))
-            assert [r["decision"] for r in service.history(token)[cases[0]]] == ["DRAFT", "CONFIRM"]
+            first_history = service.history(token)[cases[0]]
+            assert [r["decision"] for r in first_history] == ["DRAFT", "CONFIRM"]
+            assert first_history[-1]["note"] == "Reviewed the saved draft"
             page.reload()
             login()
             self.expect_review_rendered(page, page.get_by_text(f"Ảnh đang kiểm định: {cases[1]}", exact=True))
