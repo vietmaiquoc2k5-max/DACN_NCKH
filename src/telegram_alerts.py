@@ -108,6 +108,7 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
     Respects the Telegram 1024-character caption limit for sendPhoto. Essential alert
     identifiers, event label, and the Google Maps link are prioritized and preserved.
     """
+    from src.evacuation import EXIT_GUIDE, EMERGENCY
     event_id = event.get("id", "?")
     raw_label = str(event.get("label", "unknown")).strip().upper()
     if "FIRE" in raw_label or raw_label in ("LỬA", "CHÁY"):
@@ -137,7 +138,7 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
             f"🧪 [KIỂM THỬ] FIREWATCH · Mô phỏng từ video #{event_id}\n"
             f"{label_icon} {event_label}\n📷 Camera: {camera_str}\n"
             f"🎯 Độ tin cậy: {conf:.1%}\n⏰ {confirmed_at}\n"
-            "Đây là cảnh báo mô phỏng."
+            f"Đây là cảnh báo mô phỏng.\nDiễn tập · {EXIT_GUIDE}"
         )[:max_length]
     status_str = str(event.get("status") or "ĐÃ XÁC NHẬN").upper()
     if status_str in ("CONFIRMED", "UNREAD"):
@@ -184,6 +185,7 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
         f"🎯 Độ tin cậy: {conf:.1%}\n"
         f"⏰ Thời điểm xác nhận: {confirmed_at}\n"
         f"📊 Trạng thái: {status_str}\n\n"
+        f"{EMERGENCY}\n{EXIT_GUIDE}\n\n"
     )
 
     if not has_location_data:

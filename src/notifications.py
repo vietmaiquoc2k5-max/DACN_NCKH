@@ -197,19 +197,24 @@ class NotificationQueue:
             }
 
     def get_event_location(self, event_id: int) -> Optional[Dict[str, Any]]:
+        return self.get_event_locations([event_id]).get(event_id)
+
+    def get_event_locations(self, event_ids):
+        """Read the immutable locations for one visible page in a single SQLite query."""
+        if not event_ids:
+            return {}
+        placeholders = ",".join("?" for _ in event_ids)
         with self.connect() as conn:
-            snapshot = conn.execute(
-                "SELECT camera_id,location_name,address,latitude,longitude,location_verified,accuracy_meters,location_source,verified_at,maps_url "
-                "FROM event_location_records WHERE event_id=?", (event_id,)
-            ).fetchone()
-            if not snapshot:
-                return None
-            return {
+            snapshots = conn.execute(
+                "SELECT camera_id,location_name,address,latitude,longitude,location_verified,accuracy_meters,location_source,verified_at,maps_url,event_id "
+                f"FROM event_location_records WHERE event_id IN ({placeholders})", tuple(event_ids)
+            ).fetchall()
+            return {snapshot[10]: {
                 "camera_id": snapshot[0], "location_name": snapshot[1], "address": snapshot[2],
                 "latitude": snapshot[3], "longitude": snapshot[4], "location_verified": bool(snapshot[5]),
                 "accuracy_meters": snapshot[6], "location_source": snapshot[7], "verified_at": snapshot[8],
                 "maps_url": snapshot[9]
-            }
+            } for snapshot in snapshots}
 
     @staticmethod
     def validate_subscription(data: Any):

@@ -1929,6 +1929,8 @@ class MultiCameraManager:
 
         self.alert_manager = AlertManager(db_path=db_path)
         self.event_db = EventDatabase(alert_manager=self.alert_manager, db_path=db_path)
+        from src.evacuation import FloorPlans
+        self.floor_plans = FloorPlans(db_path)
         self.telegram_alerts = TelegramAlertDispatcher(db_path=db_path)
         self.event_db.demo_alerts = DemoAlerts(self.alert_manager, self.telegram_alerts)
         self.notification_manager = NotificationManager(db_path=db_path)

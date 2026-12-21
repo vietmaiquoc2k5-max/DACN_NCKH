@@ -36,6 +36,27 @@ def station(tmp_path, monkeypatch):
     mgr.close()
 
 
+def test_overview_groups_live_alerts_and_excludes_simulation(station):
+    import sqlite3
+    from contextlib import closing
+    db = station.event_db
+    with closing(sqlite3.connect(db.db_path)) as conn, conn:
+        conn.executemany("""INSERT INTO alert_logs
+            (timestamp,camera_name,label,confidence,status,is_demo,incident_id,event_confirmed_at)
+            VALUES ('2026-01-01 01:00:00','CAM-01',?,0.9,?,?,?,?)""", [
+                ("FIRE", "UNREAD", 0, 1, "2026-01-01T02:59:00+00:00"),
+                ("FIRE", "RECEIVED", 0, 1, "2026-01-01T02:59:12+00:00"),
+                ("SMOKE", "ACKNOWLEDGED", 0, 3, None),
+                ("DEMO FIRE", "UNREAD", 0, 4, None),
+                ("FIRE", "UNREAD", 1, 5, None),
+            ])
+    pending, recent = db.overview_snapshot()
+    assert pending == 1
+    assert [(r["id"], r["sightings"]) for r in recent] == [(3, 1), (2, 2)]
+    start = 1767225600 // 3600
+    assert db.hourly_events(start, start + 3) == {"FIRE": [0, 0, 2], "SMOKE": [0, 1, 0]}
+
+
 def detect(mgr, cid="CAM-01", level="FIRE", previous="SAFE", age=0):
     worker = mgr.workers[cid]
     worker.alert_level = level

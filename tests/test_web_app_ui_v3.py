@@ -105,6 +105,11 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
     ]
     assert len(instances) == 1
     manager = instances[0]
+    app.button(key="overview_open_telegram").click().run()
+    assert not app.exception
+    assert app.session_state.nav_page == "Kết nối Telegram"
+    app.radio(key="fw_navigation_v3").set_value("Tổng quan").run()
+    assert app.session_state.nav_page == "Tổng quan"
     capture_open.assert_not_called()
     manager_id = id(manager)
     workers = {camera_id: id(worker) for camera_id, worker in manager.workers.items()}
@@ -130,6 +135,21 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
     assert len(limited.radio(key="fw_navigation_v3").options) == 3
     assert not any(btn.key in ("overview_start_all", "overview_open_telegram") for btn in limited.button)
     assert any('fw-building' in m.value for m in limited.markdown)
+    from io import BytesIO
+    from PIL import Image
+    plan = BytesIO()
+    Image.new("RGB", (120, 120)).save(plan, format="PNG")
+    manager.floor_plans.publish("Tầng 3", plan.getvalue())
+    with monkeypatch.context() as drill:
+        drill.setattr(manager.alert_manager, "active_sirens", lambda: {12: "[KIỂM THỬ] CAM-01"})
+        limited.run()
+        assert not limited.exception
+        assert any("DIỄN TẬP" in item.value for item in limited.markdown)
+        assert limited.selectbox(key="exit_floor_active").value is None
+        limited.selectbox(key="exit_floor_active").set_value("Tầng 3").run()
+        assert not limited.exception
+        assert any("Sơ đồ tĩnh" in item.value for item in limited.warning)
+    limited.run()
     limited.button(key="open_floor").click().run()
     assert limited.session_state["nav_page"] == "Giám sát camera"
     assert not limited.exception
@@ -200,8 +220,16 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
             assert not app.exception
             assert any(b.key == f"test_video_detail_{sample['id']}" for b in app.button)
             assert not any(b.key == f"test_video_ack_{sample['id']}" for b in app.button)
+            for _ in range(12):
+                newest_demo = manager.event_db.record_event(None, "CAM-01", "FIRE", .96, is_demo=1)
+            app.run()
+            assert not app.exception
+            assert len([b for b in app.button if (b.key or "").startswith("test_video_detail_")]) == 12
+            app.selectbox(key="test_video_page_number").set_value(2).run()
+            assert not app.exception
+            assert any(b.key == f"test_video_detail_{sample['id']}" for b in app.button)
             real = manager.event_db.record_event(None, "CAM-01", "SMOKE", .95, is_demo=0)
-            assert manager.event_db.query_events(limit=1, demo_only=True)[0]["id"] == sample["id"]
+            assert manager.event_db.query_events(limit=1, demo_only=True)[0]["id"] == newest_demo["id"]
             assert manager.event_db.latest_by_source()[False][0] == real["id"]
             event_view = next(widget for widget in app.radio if widget.label == "Khu vực sự kiện")
             event_view.set_value("Cảnh báo cần xử lý")
@@ -322,5 +350,21 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
         assert not app.exception
         assert manager.alert_manager.get_all_alerts(event_id=first["id"])[0]["status"] == "ACKNOWLEDGED"
         assert manager.alert_manager.get_all_alerts(event_id=second["id"])[0]["status"] == "UNREAD"
+        # A large spike must not create one SVG axis label per event on the overview.
+        import json
+        import sqlite3
+        from contextlib import closing
+        with closing(sqlite3.connect(manager.event_db.db_path)) as conn, conn:
+            conn.executemany("""INSERT INTO alert_logs(timestamp,camera_name,label,confidence,status,is_demo)
+                                VALUES(datetime('now'),'CAM-01','SMOKE',?,'UNREAD',0)""", [(0.93,)] * 5000)
+        # Exercise a cold page load with the same backend, independent of the closed dialog.
+        overview = AppTest.from_file(str(project_root / "web_app.py"), default_timeout=90)
+        overview.session_state["_fw_auth"] = owner
+        overview.run()
+        assert not overview.exception
+        axis = json.loads(overview.get("plotly_chart")[0].proto.spec)["layout"]["yaxis"]
+        assert axis["nticks"] <= 6 and "dtick" not in axis
+        overview.radio(key="fw_navigation_v3").set_value("Quản lý camera").run()
+        assert not overview.exception and overview.session_state.nav_page == "Quản lý camera"
     finally:
         manager.close()

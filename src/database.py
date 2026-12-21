@@ -55,6 +55,54 @@ class EventDatabase:
             return {bool(demo): (eid, camera, label, stamp)
                     for eid, camera, label, stamp, demo in rows}
 
+    def hourly_events(self, start, end):
+        """Return only hourly totals, including delayed writes in the requested interval."""
+        with closing(sqlite3.connect(self.db_path, timeout=0.5)) as conn:
+            rows = conn.execute("""
+                SELECT CAST(strftime('%s', COALESCE(NULLIF(event_confirmed_at,''),timestamp))
+                            AS INTEGER) / 3600 AS bucket, label, COUNT(*)
+                FROM alert_logs
+                WHERE COALESCE(is_demo,0)=0 AND bucket >= ? AND bucket < ?
+                GROUP BY bucket, label
+            """, (start, end))
+            counts = {"FIRE": [0] * (end - start), "SMOKE": [0] * (end - start)}
+            for bucket, label, total in rows:
+                label = str(label).upper()
+                if "MÔ PHỎNG" in label or "TEST" in label or "DEMO" in label:
+                    continue
+                if "FIRE" in label or "LỬA" in label:
+                    counts["FIRE"][bucket - start] += total
+                elif "SMOKE" in label or "KHÓI" in label:
+                    counts["SMOKE"][bucket - start] += total
+            return counts
+
+    def overview_snapshot(self):
+        """Keep live reads off the evidence writer's lock. Only fetch three full cards."""
+        with closing(sqlite3.connect(self.db_path, timeout=0.35)) as conn:
+            conn.row_factory = sqlite3.Row
+            conn.execute("BEGIN")
+            rows = conn.execute("""
+                SELECT id, COALESCE(incident_id,id), status, label FROM alert_logs
+                WHERE COALESCE(is_demo,0)=0 ORDER BY id DESC LIMIT 5000
+            """)
+            pending, recent = set(), {}
+            for eid, incident, status, label in rows:
+                label = str(label).upper()
+                if "MÔ PHỎNG" in label or "TEST" in label or "DEMO" in label:
+                    continue
+                if status in ("UNREAD", "RECEIVED"):
+                    pending.add(incident)
+                if len(recent) < 3 or incident in recent:
+                    recent.setdefault(incident, [eid, 0])[1] += 1
+            cards = []
+            for incident, (eid, sightings) in recent.items():
+                row = conn.execute("""
+                    SELECT id, timestamp, event_confirmed_at, camera_name, zone_name, label,
+                           image_path, status FROM alert_logs WHERE id=?
+                """, (eid,)).fetchone()
+                cards.append(dict(row, incident_id=incident, sightings=sightings))
+            return len(pending), cards
+
     def query_events(
         self,
         limit: int = 500,

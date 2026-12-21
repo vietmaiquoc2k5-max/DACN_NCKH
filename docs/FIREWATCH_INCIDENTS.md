@@ -59,3 +59,12 @@ Khởi động lại ứng dụng sau khi đổi cấu hình. Kiểm tra kết n
 
 Mỗi hồ sơ mới đủ điều kiện có một lịch chuyển tiếp, tính từ lần ghi nhận đầu. Cùng bot gửi sang nhóm dự phòng nếu trạng thái còn UNREAD. Tin gửi thành công tới nhóm chính không thay thế xác nhận của người trực. Lịch chờ có thể tiếp tục khi khởi động lại và bật lại Telegram. Hệ thống kiểm tra trạng thái trước mỗi lần gửi, không thể thu hồi yêu cầu đã chuyển sang Telegram. Đặt thời gian chờ bằng 0 và bỏ ID dự phòng để tắt. Hai nhóm dùng chung bot và đường truyền nên cùng chịu ảnh hưởng khi mất Internet.
 
+## Hướng dẫn thoát nạn theo tầng
+
+Trong **Quản lý camera → Sơ đồ thoát nạn theo tầng**, Admin chọn hoặc nhập tên tầng, tải ảnh PNG/JPEG (tối đa 8 MB, 16 triệu điểm ảnh) và đối chiếu ảnh với phương án đã duyệt trước khi đăng. Dùng tên tầng phân biệt được cả tòa nhà nếu trạm quản lý nhiều tòa. Gỡ hoặc thay ảnh khi mặt bằng thay đổi. Ảnh được lưu trong SQLite và có thể xem bởi cả Admin lẫn Quản lý.
+
+Trên **Tổng quan → Hướng dẫn thoát nạn và sơ đồ tầng**, chọn tầng người xem đang đứng. Khi AI báo cháy hoặc còi đang hoạt động, hướng dẫn cũng xuất hiện ở đầu trang. Có thể xem lại trong phần chi tiết sự kiện. Sơ đồ là ảnh tĩnh, không xác định vị trí người xem hoặc tình trạng từng lối thoát. Nếu thiếu ảnh, xem chỉ dẫn niêm yết tại chỗ.
+
+Thông báo Telegram có hướng dẫn ngắn. Hệ thống không tự gọi 114 hay phát thông báo qua loa tòa nhà. Video thử có nhãn diễn tập. Khi cùng xảy ra cảnh báo thật và diễn tập, hướng dẫn cho sự cố thật được ưu tiên.
+
+Tham khảo [khuyến cáo của Cục Cảnh sát PCCC và CNCH](https://hocvienpccc.bocongan.gov.vn/blog/an-toan-phong-chay-chua-chay-va-thoat-nan-doi-voi-nha-chung-cu_7654).
