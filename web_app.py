@@ -15,6 +15,7 @@ import os
 import random
 import re
 import secrets
+import sqlite3
 import sys
 import time
 from collections import defaultdict
@@ -43,6 +44,7 @@ from src.config import (
     normalize_droidcam_source,
 )
 from src.camera_manager import MultiCameraManager
+from src.ui_state import zone_status
 from src.incident_monitor import group_events
 from src.web_access import Accounts, PAGES, ROLES, local_peer
 from src.station_admin import admin_panel, exports, login
@@ -1406,6 +1408,21 @@ render_html(
     .fw-event .fw3-alert-meta { color:#C1CFE0; }
     .fw-table-scroll { overflow-x:auto; container-type:inline-size; }
     .fw-overview-table tbody tr:hover { background:#16263B; }
+    .fw-floor {display:grid;grid-template-columns:minmax(76px,18%) minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--fw-border)}
+    .fw-floor:first-child {border:0;padding-top:0}
+    .fw-floor aside {display:flex;flex-direction:column;justify-content:center;gap:4px;padding-left:10px;border-left:2px solid #365574;color:#bae6fd;font-size:14px;overflow-wrap:anywhere}
+    .fw-floor small {font-size:11px;color:#a7bad1;font-weight:500}
+    .fw-rooms {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px}
+    .fw-room {--signal:#9bafc5;border:1px solid #314156;border-radius:10px;padding:10px 12px;background:#152235;overflow-wrap:anywhere}
+    .fw-room.live {--signal:#5ee0b5}
+    .fw-room.danger {--signal:#ff9b98;background:#411e2d;border-color:#ee606b}
+    .fw-room.suspect {--signal:#ffcf70;background:#362b1e;border-color:#b98529}
+    .fw-room.fault {--signal:#fdba93;border-style:dashed}
+    .fw-room b {display:block;font-size:14px;color:#f1f5f9;margin:4px 0}
+    .fw-room em {font-size:10px;font-style:normal;color:#ddd6fe;background:#403961;border-radius:4px;padding:2px 5px;margin-left:5px}
+    .fw-room span {font-size:12px;color:var(--signal);font-weight:600}
+    .fw-room span:before {content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px}
+    @media(max-width:540px){.fw-floor {grid-template-columns:1fr}.fw-floor aside{flex-direction:row;justify-content:start;align-items:center;gap:10px}}
     .st-key-overview_actions .fw-hint { color:#B4C3D6; font-size:13px; line-height:1.4; }
     .st-key-overview_actions button:disabled { opacity:.56; }
     .st-key-overview_panels { margin-top:16px; }
@@ -1652,6 +1669,7 @@ def open_alert_modal(event_id: int) -> None:
                 <div style="font-size:13.5px; line-height:1.75; color:#E2E8F0;">
                     <div>• <b>Mã sự kiện:</b> <code>#{event_id}</code></div>
                     <div>• <b>Camera nguồn:</b> <b>{esc(ev.get('camera_name'))}</b></div>
+                    <div>• <b>Khu vực khi phát hiện:</b> {esc(ev.get("zone_name") or "Chưa ghi nhận")}</div>
                     <div>• <b>Thời gian:</b> <code>{esc(format_display_timestamp(ev.get('timestamp')))}</code></div>
                     <div>• <b>Phân loại:</b> <b>{esc(det_type)}</b></div>
                     <div>• <b>Độ tin cậy:</b> <b>{conf_pct:.1f}%</b></div>
@@ -2289,7 +2307,7 @@ def render_left_filter_bar() -> None:
     ]
     cam_label_map = {}
     for cfg in cam_system.camera_configs:
-        c_title = clean_camera_display_name(cfg.cam_id, cfg.name)
+        c_title = clean_camera_display_name(cfg.cam_id, cfg.zone_name)
         if cfg.cam_id in assigned_cam_ids:
             cam_label_map[cfg.cam_id] = f"🟢 {cfg.cam_id} – {c_title} [{cfg.masked_source}]"
         else:
@@ -2923,7 +2941,7 @@ def render_recent_alerts(limit: int = 3) -> None:
         accent = "#F59E0B" if is_smoke else "#EF4444"
         camera_id = str(event.get("camera_name") or "Chưa rõ camera").split()[0]
         worker = cam_system.workers.get(camera_id)
-        camera_name = clean_camera_display_name(camera_id, worker.config.name if worker else camera_id)
+        camera_name = clean_camera_display_name(camera_id, event.get("zone_name") or (worker.config.name if worker else camera_id))
         image_b64 = load_image_b64(event.get("image_path", ""))
         with st.container(border=True):
             thumb = (
@@ -3363,7 +3381,7 @@ def render_overview_camera_table() -> None:
             source_label = "Chưa gán"
         rows.append(
             "<tr>"
-            f'<td><span class="fw-camera-name">{esc(config.cam_id)} · {esc(config.name)}</span></td>'
+            f'<td><span class="fw-camera-name">{esc(config.cam_id)} · {esc(config.zone_name)}</span></td>'
             f'<td>{esc(area)}</td>'
             f'<td><span class="fw-table-muted">{esc(source_label)}</span></td>'
             f'<td><span class="fw-pill {esc(status_class)}">{esc(status_label)}</span></td>'
@@ -3470,6 +3488,73 @@ def render_overview_telegram_status() -> None:
         st.rerun()
 
 
+def _floor_groups():
+    groups = defaultdict(list)
+    for cfg in cam_system.camera_configs:
+        groups[cfg.floor].append(cfg)
+    def order(name):
+        number = re.search(r"\d+", name)
+        value = int(number.group()) if number else 1
+        if "hầm" in name.casefold():
+            value = -value
+        if "thượng" in name.casefold():
+            value = float("inf")
+        return (not name, -value, name.casefold())
+    return {name: groups[name] for name in sorted(groups, key=order)}
+
+
+@st.fragment(run_every=2.0)
+def render_floor_board():
+    check_access("admin", "manager")
+    sections = []
+    for floor, configs in _floor_groups().items():
+        rooms = []
+        for cfg in configs:
+            worker = cam_system.workers.get(cfg.cam_id)
+            if worker is None:
+                continue
+            tone, status = zone_status(cfg, worker.get_snapshot(), worker.running)
+            tag = "<em>Mô phỏng</em>" if cfg.source_type == "VIDEO_TEST" else ""
+            rooms.append(
+                f'<div class="fw-room {tone}"><small>{esc(cfg.cam_id)}</small>{tag}'
+                f'<b>{esc(cfg.name)}</b><span>{esc(status)}</span></div>'
+            )
+        sections.append(
+            f'<div class="fw-floor"><aside><strong>{esc(floor or "Chưa gán tầng")}</strong>'
+            f'<small>{len(rooms)} camera</small></aside><div class="fw-rooms">{"".join(rooms)}</div></div>'
+        )
+    render_html('<div class="fw-building">' + "".join(sections) + '</div>')
+
+
+def _open_floor(camera_ids):
+    check_access("admin", "manager")
+    _queue_preview_camera_selection(camera_ids)
+    st.session_state.preview_layout_count = next(size for size in PREVIEW_LAYOUTS if size >= len(camera_ids))
+    st.session_state.nav_page = st.session_state.fw_navigation_v3 = "Giám sát camera"
+
+
+def render_floor_controls():
+    groups = _floor_groups()
+    if not groups:
+        return
+    if not any(groups):
+        st.caption("Chưa chia tầng. Admin có thể gán camera trong Quản lý camera → Phân tầng tòa nhà.")
+    pages = {}
+    for floor, cameras in groups.items():
+        for start in range(0, len(cameras), 9):
+            page = cameras[start:start+9]
+            pages[(floor, start)] = [cfg.cam_id for cfg in page]
+    left, right = st.columns([1.35, 1])
+    with left:
+        choice = st.selectbox("Xem camera theo tầng", list(pages), key="floor_preview",
+                              format_func=lambda p: (p[0] or "Chưa gán tầng") +
+                              (f" · Nhóm {p[1]//9+1}" if len(groups[p[0]]) > 9 else ""),
+                              label_visibility="collapsed")
+    with right:
+        st.button("Mở camera tầng này", key="open_floor", use_container_width=True,
+                  on_click=_open_floor, args=(pages[choice],))
+
+
 def render_overview_page() -> None:
     render_summary_cards()
     with st.container(key="overview_actions"):
@@ -3477,9 +3562,14 @@ def render_overview_page() -> None:
     with st.container(key="overview_panels"):
         left, right = st.columns([1.65, 1.0], gap="medium")
     with left:
-        render_html('<div class="fw3-section-title">Trạng thái camera</div>')
+        view = st.radio("Trạng thái camera", ["Sơ đồ tầng", "Danh sách camera"],
+                        key="overview_view", horizontal=True, label_visibility="collapsed")
         with st.container(border=True):
-            render_overview_camera_table()
+            if view == "Sơ đồ tầng":
+                render_floor_board()
+                render_floor_controls()
+            else:
+                render_overview_camera_table()
         render_html('<div class="fw3-section-title" style="margin-top:18px;">Cháy và khói trong 24 giờ qua</div>')
         with st.container(border=True):
             render_overview_event_timeline()
@@ -3585,7 +3675,7 @@ def render_event_rows(events: List[Dict[str, Any]], prefix: str, allow_actions: 
         color = "#F59E0B" if is_smoke else "#EF4444"
         camera_id = str(event.get("camera_name") or "Chưa rõ camera").split()[0]
         worker = cam_system.workers.get(camera_id)
-        camera_name = worker.config.name if worker else camera_id
+        camera_name = event.get("zone_name") or (worker.config.name if worker else camera_id)
         location = _event_location(event_id)
         maps_url = (location or {}).get("maps_url")
         if not maps_url and location and location.get("latitude") is not None and location.get("longitude") is not None:
@@ -3775,6 +3865,31 @@ def _render_events_with_location_and_delivery(events: List[Dict[str, Any]], pref
 
 
 def render_camera_management_page() -> None:
+    check_access("admin")
+    with st.expander("Phân tầng tòa nhà"):
+        st.caption("Tên camera là tên khu vực trên sơ đồ. Thay đổi tầng không khởi động lại camera.")
+        with st.form("floor_editor"):
+            selected = st.multiselect("Camera cần gán tầng", all_cam_ids, key="floor_cameras",
+                                      format_func=lambda cid: f"{cid} · {cam_system.workers[cid].config.zone_name}")
+            floor = st.text_input("Tên tầng", max_chars=40, placeholder="Ví dụ: Tầng 2, Hầm 1, Sân thượng",
+                                  key="floor_name")
+            save, clear = st.columns(2)
+            apply_floor = save.form_submit_button("Lưu tầng", type="primary")
+            clear_floor = clear.form_submit_button("Bỏ gán tầng")
+        if apply_floor or clear_floor:
+            check_access("admin")
+            try:
+                if apply_floor and not floor.strip():
+                    raise ValueError("Vui lòng nhập tên tầng.")
+                target = "" if clear_floor else floor.strip()
+                cam_system.set_camera_floors(selected, target)
+                accounts.audit(actor, "Phân tầng camera", f"{', '.join(selected)} · {target or 'Bỏ gán'}")
+                st.toast(f"Đã cập nhật {len(selected)} camera.")
+                st.rerun()
+            except ValueError as exc:
+                st.error(str(exc))
+            except sqlite3.Error:
+                st.error("Không thể lưu phân tầng. Kiểm tra cơ sở dữ liệu của trạm.")
     location_by_camera = {
         location["camera_id"]: location
         for location in cam_system.notification_manager.queue.locations()
@@ -3782,7 +3897,7 @@ def render_camera_management_page() -> None:
     search_col, source_col, count_col = st.columns([1.5, 1.0, 0.8])
     with search_col:
         search_text = st.text_input(
-            "Tìm camera", placeholder="Mã camera hoặc tên khu vực", key="v4_camera_search"
+            "Tìm camera", placeholder="Mã camera, tầng hoặc khu vực", key="v4_camera_search"
         ).strip().casefold()
     with source_col:
         source_filter = st.selectbox(
@@ -3795,7 +3910,7 @@ def render_camera_management_page() -> None:
     filtered_configs = [
         config for config in cam_system.camera_configs
         if (source_filter == "Tất cả" or config.source_type == source_filter)
-        and (not search_text or search_text in f"{config.cam_id} {config.name}".casefold())
+        and (not search_text or search_text in f"{config.cam_id} {config.zone_name}".casefold())
     ]
     random_test_videos = get_available_random_test_videos()
     row_widths = [1.25, 1.05, 0.9, 0.9, 0.75, 0.65, 0.95, 1.05]
@@ -3827,7 +3942,7 @@ def render_camera_management_page() -> None:
             with columns[0]:
                 render_html(
                     f'<div class="fw3-alert-title">{esc(config.cam_id)}</div>'
-                    f'<div class="fw3-source">{esc(config.name)}</div>'
+                    f'<div class="fw3-source">{esc(config.zone_name)}</div>'
                 )
             with columns[1]:
                 st.caption(str(location.get("location_name") or location.get("address") or "Chưa cấu hình"))
@@ -4666,8 +4781,9 @@ def render_technical_faults():
         ids = [cid for cid in metrics.get(key, []) if cid in cam_system.workers
                and cam_system.workers[cid].config.source_type != "VIDEO_TEST"]
         if ids:
+            zones = [f"{cid} · {cam_system.workers[cid].config.zone_name}" for cid in ids]
             render_html(f'<div role="alert" class="fw-notice {severity}"><b>{title}</b> · '
-                        f'{esc(", ".join(ids))}</div>')
+                        f'{esc(" / ".join(zones))}</div>')
     for key, cid in cam_system.alert_manager.active_sirens().items():
         text, details, mute = st.columns([3, 1, 1])
         text.error(f"Còi cảnh báo · {cid} · " + (f"Hồ sơ #{key}" if key > 0 else "Chưa có mã hồ sơ"))

@@ -129,7 +129,9 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
     assert limited.session_state["nav_page"] == "Tổng quan"
     assert len(limited.radio(key="fw_navigation_v3").options) == 3
     assert not any(btn.key in ("overview_start_all", "overview_open_telegram") for btn in limited.button)
-    limited.radio(key="fw_navigation_v3").set_value("Giám sát camera").run()
+    assert any('fw-building' in m.value for m in limited.markdown)
+    limited.button(key="open_floor").click().run()
+    assert limited.session_state["nav_page"] == "Giám sát camera"
     assert not limited.exception
     assert not any(btn.key in ("monitor_start_all", "monitor_stop_all", "v3_test_assign")
                    or "camera_action" in (btn.key or "") for btn in limited.button)
@@ -206,6 +208,12 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
             app.run()
 
         if page == "Quản lý camera":
+            app.multiselect(key="floor_cameras").set_value(["CAM-01", "CAM-02"])
+            app.text_input(key="floor_name").set_value("Tầng 2")
+            next(b for b in app.button if b.label == "Lưu tầng").click().run()
+            assert not app.exception
+            assert manager.workers["CAM-01"].config.floor == "Tầng 2"
+            assert manager.workers["CAM-02"].config.floor == "Tầng 2"
             app.selectbox(key="v3_new_camera_type").set_value("WEBCAM").run()
             assert not app.exception, [exception.message for exception in app.exception]
             capture_open.assert_not_called()

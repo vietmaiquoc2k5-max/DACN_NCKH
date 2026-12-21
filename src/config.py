@@ -215,6 +215,11 @@ class CameraConfig:
     source_reference: str = ""
     telegram_enabled: bool = True
     custom_inference_fps: bool = False
+    floor: str = ""
+
+    @property
+    def zone_name(self) -> str:
+        return f"{self.floor} · {self.name}" if self.floor else self.name
 
     @property
     def masked_source(self) -> str:

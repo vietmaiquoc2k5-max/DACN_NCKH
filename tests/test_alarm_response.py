@@ -78,6 +78,16 @@ def test_audio_before_blocking_evidence_and_second_camera(station, monkeypatch):
     assert not station.incidents.alert_error
 
 
+def test_zone_saved_at_detection(station):
+    station.set_camera_floors(["CAM-01"], "Tầng 2")
+    original = station.workers["CAM-01"].config.zone_name
+    detect(station)
+    station.set_camera_floors(["CAM-01"], "Tầng 3")
+    station.incidents.events.join()
+    assert station.event_db.query_events()[0]["zone_name"] == original
+    assert station.telegram_alerts.enqueue.call_args.args[0]["camera_display_name"] == original
+
+
 def test_receive_confirm_and_mute_independent(station):
     tg = station.telegram_alerts
     tg.token, tg.chat_id = "test", "fake"

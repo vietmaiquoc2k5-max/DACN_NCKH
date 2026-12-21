@@ -1371,6 +1371,7 @@ class CameraStreamWorker:
         saved_event = self.event_db.record_event(
             frame=snapshot, camera_name=cfg.cam_id, label=label, confidence=confidence,
             alert_level="FIRE", is_demo=int(test), event_confirmed_at=confirmed_at, ticket=ticket,
+            zone_name=cfg.zone_name,
         )
         key = saved_event.get("id")
         if not key:
@@ -1386,7 +1387,7 @@ class CameraStreamWorker:
             self._log(f"Kiểm thử · {label} · #{key}")
             demo = getattr(self.event_db, "demo_alerts", None)
             if demo and self.config.source_type == "VIDEO_TEST" and session is self.thread:
-                saved_event["camera_display_name"] = cfg.name
+                saved_event["camera_display_name"] = cfg.zone_name
                 demo.notify(saved_event, detected, cfg.telegram_enabled and self.config.telegram_enabled,
                             self.settings.mute_audio)
             return
@@ -1401,7 +1402,7 @@ class CameraStreamWorker:
             LOGGER.warning("Location unavailable for event %s", key)
         if not first:
             return
-        saved_event["camera_display_name"] = cfg.name
+        saved_event["camera_display_name"] = cfg.zone_name
         if self.telegram_alerts is not None and self.config.telegram_enabled:
             try:
                 if cfg.telegram_enabled:
@@ -1945,6 +1946,12 @@ class MultiCameraManager:
         self._initialize_camera_config_table()
         self._initialize_runtime_preferences_table()
         self._restore_camera_configs()
+        self._floor_lock = threading.Lock()
+        with closing(sqlite3.connect(db_path)) as conn, conn:
+            conn.execute("CREATE TABLE IF NOT EXISTS camera_floors (camera_id TEXT PRIMARY KEY, floor TEXT NOT NULL)")
+            floors = dict(conn.execute("SELECT camera_id, floor FROM camera_floors"))
+        for cfg in self.camera_configs:
+            cfg.floor = floors.get(cfg.cam_id, "")
         for cfg in self.camera_configs:
             if getattr(cfg, "custom_inference_fps", False):
                 self._custom_fps_cameras.add(cfg.cam_id)
@@ -2178,6 +2185,20 @@ class MultiCameraManager:
     def get_model_switch_status(self) -> Dict[str, Any]:
         with self._model_switch_lock:
             return dict(self._model_switch_status)
+
+    def set_camera_floors(self, camera_ids, floor):
+        floor = " ".join(floor.split())
+        if len(floor) > 40 or not camera_ids:
+            raise ValueError("Chọn camera và nhập tên tầng tối đa 40 ký tự.")
+        with self._floor_lock:
+            configs = {cfg.cam_id: cfg for cfg in self.camera_configs}
+            if not set(camera_ids).issubset(configs):
+                raise ValueError("Danh sách camera đã thay đổi. Vui lòng chọn lại.")
+            with closing(sqlite3.connect(self.event_db.db_path)) as conn, conn:
+                conn.executemany("INSERT OR REPLACE INTO camera_floors VALUES (?, ?)",
+                                 [(cid, floor) for cid in camera_ids])
+            for cid in camera_ids:
+                configs[cid].floor = floor
 
     def set_camera_enabled(self, cam_id: str, enabled: bool):
         """Bật hoặc tắt quyền kích hoạt của một camera độc lập."""
@@ -2691,6 +2712,7 @@ class MultiCameraManager:
         self.camera_configs = [c for c in self.camera_configs if c.cam_id != cam_id]
         with closing(sqlite3.connect(self.event_db.db_path, timeout=10)) as conn, conn:
             conn.execute("DELETE FROM cameras WHERE camera_id=?", (cam_id,))
+            conn.execute("DELETE FROM camera_floors WHERE camera_id=?", (cam_id,))
         if cam_id in self.default_camera_ids:
             self.default_camera_ids = [c for c in self.default_camera_ids if c != cam_id]
             if not self.default_camera_ids and self.camera_configs:

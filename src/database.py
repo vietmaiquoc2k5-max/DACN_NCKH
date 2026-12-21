@@ -27,6 +27,7 @@ class EventDatabase:
         is_demo: int = 0,
         event_confirmed_at: Optional[str] = None,
         ticket=None,
+        zone_name: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Ghi nhận một sự kiện cảnh báo mới kèm ảnh chụp bằng chứng vào SQLite."""
         return self.alert_manager.save_alert_event(
@@ -38,6 +39,7 @@ class EventDatabase:
             is_demo=is_demo,
             event_confirmed_at=event_confirmed_at,
             ticket=ticket,
+            zone_name=zone_name,
         )
 
     def latest_by_source(self):

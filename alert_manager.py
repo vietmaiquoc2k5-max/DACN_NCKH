@@ -114,6 +114,7 @@ class AlertManager:
                     "ALTER TABLE alert_logs ADD COLUMN recorded_at REAL",
                     "ALTER TABLE alert_logs ADD COLUMN received_at TEXT",
                     "ALTER TABLE alert_logs ADD COLUMN received_by TEXT",
+                    "ALTER TABLE alert_logs ADD COLUMN zone_name TEXT",
                 ]
                 for sql in migrations:
                     try:
@@ -370,6 +371,7 @@ class AlertManager:
         is_demo=0,
         event_confirmed_at=None,
         ticket=None,
+        zone_name=None,
     ):
         """Saves alert snapshot image to disk and inserts alert record into SQLite DB."""
         self.ensure_alerts_dir()
@@ -402,9 +404,9 @@ class AlertManager:
                     """
                     INSERT INTO alert_logs (
                         timestamp, camera_name, label, confidence, alert_level,
-                        image_path, status, event_state, action_taken, operator_note, is_demo, event_confirmed_at
+                        image_path, status, event_state, action_taken, operator_note, is_demo, event_confirmed_at, zone_name
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, 'UNREAD', 'CONFIRMED', 'Chưa xử lý', '', ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, 'UNREAD', 'CONFIRMED', 'Chưa xử lý', '', ?, ?, ?)
                 """,
                     (
                         timestamp,
@@ -415,6 +417,7 @@ class AlertManager:
                         filepath,
                         int(bool(is_demo)),
                         confirmed_at,
+                        zone_name,
                     ),
                 )
                 alert_id = cursor.lastrowid
@@ -653,7 +656,7 @@ class AlertManager:
                            COALESCE(alert_level, 'FIRE'), image_path, status,
                            COALESCE(action_taken, 'Chưa xử lý'), COALESCE(operator_note, ''),
                            COALESCE(is_demo, 0), event_state, event_confirmed_at,
-                           acknowledged_at, dismissed_at, dismissal_reason, COALESCE(incident_id,id), received_at, received_by
+                           acknowledged_at, dismissed_at, dismissal_reason, COALESCE(incident_id,id), received_at, received_by, zone_name
                     FROM alert_logs
                     {where_clause}
                     ORDER BY id DESC LIMIT ?
@@ -688,6 +691,7 @@ class AlertManager:
                             "incident_id": row[16],
                             "received_at": row[17],
                             "received_by": row[18],
+                            "zone_name": row[19],
                         }
                     )
             except Exception as e:
