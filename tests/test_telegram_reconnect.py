@@ -31,6 +31,9 @@ def test_connect_tests_credentials_then_enables_runtime_delivery(tmp_path, monke
         assert conn.execute("SELECT enabled FROM telegram_settings WHERE setting_id=1").fetchone() == (1,)
         columns = {row[1] for row in conn.execute("PRAGMA table_info(telegram_test_deliveries)")}
         assert "token" not in columns and "chat_id" not in columns
+    monkeypatch.setattr("src.week7_api._telegram_last_test_at", 0.0)
+    telegram_connect(TelegramTestInput(token=TOKEN, chat_id="-100987654"), manager=manager, _=None, __=None)
+    assert dispatcher.chat_id == "-100987654"
     dispatcher.close()
 
 

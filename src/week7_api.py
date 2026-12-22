@@ -222,8 +222,9 @@ async def _lifespan(application: FastAPI):
         db_path = os.getenv("FIREWATCH_DB_PATH", "alerts.db")
         model_path = os.getenv("FIREWATCH_MODEL_PATH", "best.pt")
         manager = MultiCameraManager(db_path=db_path, model_path=model_path, auto_assign_videos=False)
-    # This is intentionally idempotent: a shared Streamlit manager is authoritative.
-    manager.stop_monitoring()
+    # Attaching the API must not cancel recovered alerts or stop the dashboard's cameras.
+    if owns_manager and any(worker.running for worker in manager.workers.values()):
+        manager.stop_monitoring()
     application.state.camera_restore_errors = manager.camera_restore_errors
     application.state.manager = manager
     try:
@@ -600,8 +601,8 @@ def telegram_connect(payload: TelegramTestInput, manager: MultiCameraManager = D
     dispatcher = manager.telegram_alerts
     token = (payload.token or dispatcher.token).strip()
     chat_id = (payload.chat_id or dispatcher.chat_id).strip()
-    if not dispatcher.service_credentials_tested:
-        dispatcher.set_runtime_credentials(token, chat_id)
+    # A previous destination may already have passed its test in this process.
+    dispatcher.set_runtime_credentials(token, chat_id)
     try:
         dispatcher.set_enabled(True)
     except (ValueError, RuntimeError) as exc:

@@ -141,6 +141,8 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
         guidance = route_text(floor, route) + "\n"
 
     conf = float(event.get("confidence", 0.0))
+    if event.get("alert_level") == "SUSPECT" and event.get("escalation_source") != "HUMAN":
+        event_label = "NGHI NGỜ · " + event_label
     confirmed_at = str(event.get("event_confirmed_at") or event.get("timestamp") or "Chưa rõ")
     def with_summary(text):
         extra = event.get("building_summary")
@@ -149,8 +151,10 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
         return text[:max_length]
 
     if event.get("is_demo"):
+        source = {"AUTO": "AI tự nâng cấp", "HUMAN": "Người trực xác nhận cháy"}.get(
+            event.get("escalation_source"), "Video kiểm thử")
         return with_summary(
-            f"🧪 [KIỂM THỬ] FIREWATCH · Mô phỏng từ video #{event_id}\n"
+            f"[DIỄN TẬP] FIREWATCH · VIDEO KIỂM THỬ #{event_id} · {source}\n"
             f"{label_icon} {event_label}\n📷 Camera: {camera_str}\n"
             f"🎯 Độ tin cậy: {conf:.1%}\n⏰ {confirmed_at}\n"
             f"Đây là cảnh báo mô phỏng.\nDiễn tập · {EXIT_GUIDE}\n{guidance}"
@@ -519,6 +523,11 @@ class TelegramAlertDispatcher:
                 payload = json.loads(payload_json or "{}")
             except (TypeError, json.JSONDecodeError):
                 payload = {}
+            if (isinstance(payload, dict) and payload.get("two_level")
+                    and isinstance(payload.get("expires"), (int, float)) and time.time() >= payload["expires"]):
+                conn.execute("""UPDATE alert_deliveries SET status='CANCELLED',error_category='EXPIRED',
+                                next_attempt_at=NULL WHERE delivery_id=?""", (delivery_id,))
+                continue
             if not payload:
                 row = conn.execute("SELECT timestamp,camera_name,label,confidence,alert_level,image_path,status FROM alert_logs WHERE id=?", (event_id,)).fetchone()
                 if row is None:
@@ -531,6 +540,17 @@ class TelegramAlertDispatcher:
                 conn.execute("UPDATE alert_deliveries SET payload_json=?,event_confirmed_at=COALESCE(event_confirmed_at,?) WHERE delivery_id=?",
                              (json.dumps(payload, separators=(",", ":")), payload.get("timestamp"), delivery_id))
 
+    def _eligible_video(self, event):
+        if not event.get("id") or event.get("escalation_source") not in ("AUTO", "HUMAN"):
+            return False
+        with self._connection() as conn:
+            return bool(conn.execute("""SELECT 1 FROM fw_cases c
+                JOIN two_level_incidents s ON s.incident_id=c.incident
+                JOIN alert_logs a ON a.id=c.incident
+                WHERE c.incident=? AND c.mode='VIDEO' AND c.telegram=1 AND a.is_demo=1
+                  AND s.state='ESCALATED' AND s.escalation_source=?""",
+                (event["id"], event["escalation_source"])).fetchone())
+
     def enqueue(self, event: dict, *, escalation: bool = False) -> bool:
         """Persist a confirmed event, or persist a visible failure.
 
@@ -541,7 +561,7 @@ class TelegramAlertDispatcher:
             return False
         if escalation and (not self.escalation_delay or not self.escalation_chat or event.get("is_demo")):
             return False
-        if event.get("is_demo"):
+        if event.get("is_demo") and not self._eligible_video(event):
             return False
         channel = "escalation" if escalation else "telegram"
         event_id = int(event["id"])
@@ -567,6 +587,7 @@ class TelegramAlertDispatcher:
 
         payload = {
             "id": event_id,
+            "is_demo": bool(event.get("is_demo")),
             "timestamp": str(event.get("timestamp", "")),
             "event_confirmed_at": event.get("event_confirmed_at"),
             "camera_name": str(event.get("camera_name", "unknown")),
@@ -717,7 +738,8 @@ class TelegramAlertDispatcher:
         """Send an event snapshot, falling back to text when it is unavailable."""
         destination = self.chat_id
         suspect = event.get("suspect_camera")
-        if (event.get("is_demo")
+        if ((event.get("is_demo") and not self._eligible_video(event))
+                or (delivery_id.startswith("demo-") and not event.get("is_demo"))
                 or (event.get("expires") and time.time() >= event["expires"])
                 or (suspect and (not self.suspect_check or not self.suspect_check(suspect)))):
             self._update(delivery_id, "CANCELLED")

@@ -101,7 +101,7 @@ def _controls(manager, session, admin):
             if st.button("Dừng nghe trước"):
                 _run(voice, session, "stop")
             with st.form("voice_options"):
-                enabled = st.checkbox("Bật loa FireWatch", opts.enabled)
+                enabled = st.checkbox("Bật loa FireWatch", not manager.settings.mute_audio)
                 approved = st.checkbox("Tôi đã nghe và duyệt nội dung thông báo thoát nạn", opts.approved)
                 auto = st.checkbox("Cho phép tự phát cảnh báo vận hành tại trạm này", opts.auto_operational_playback)
                 grant = st.checkbox("Cho phép Quản lý phát mẫu đã duyệt", opts.allow_manager)
@@ -112,7 +112,7 @@ def _controls(manager, session, admin):
                 timeout = st.number_input("Giới hạn phát (giây)", 20, 90, opts.playback_timeout_seconds)
                 if st.form_submit_button("Lưu cấu hình loa"):
                     try:
-                        settings = VoiceSettings(enabled, approved, auto, grant, capacity, timeout,
+                        settings = VoiceSettings(enabled, approved, enabled and auto, grant, capacity, timeout,
                                                  debounce, cooldown, repeat)
                         _run(voice, session, "configure", settings=settings)
                     except ValueError as exc:
@@ -131,8 +131,7 @@ def _controls(manager, session, admin):
             st.caption("Chỉ cập nhật danh sách điều phối. Không phát thông báo hết nguy hiểm.")
             if st.button("Kết thúc hồ sơ điều phối"):
                 _run(voice, session, "finish", case=key)
-    st.info(("Loa bật" if voice.settings.enabled else "Loa tắt") +
-            (" · Tự phát vận hành bật" if voice.settings.auto_operational_playback else " · Tự phát vận hành tắt"))
+    st.info("Loa tắt" if manager.settings.mute_audio else "Loa cảnh báo tại trạm đang bật")
 
 
 def _history(voice):

@@ -219,7 +219,8 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
             sample = manager.event_db.record_event(None, "CAM-01", "FIRE", .96, is_demo=1)
             app.run()
             assert any("video kiểm thử" in item.value and f"#{sample['id']}" in item.value for item in app.info)
-            assert not any(b.key == f"history_detail_{sample['id']}" for b in app.button)
+            assert any(b.key == f"history_detail_{sample['id']}" for b in app.button)
+            assert any("[DIỄN TẬP]" in item.value for item in app.markdown)
             app.button(key="history_show_demo").click().run()
             assert not app.exception
             assert any(b.key == f"test_video_detail_{sample['id']}" for b in app.button)

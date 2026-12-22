@@ -146,7 +146,8 @@ def get_firewatch_station() -> MultiCameraManager:
     db_path = os.getenv("FIREWATCH_DB_PATH", "alerts.db")
     model_path = os.getenv("FIREWATCH_MODEL_PATH", "best.pt")
     mgr = MultiCameraManager(db_path=db_path, model_path=model_path, auto_assign_videos=False)
-    mgr.stop_monitoring()
+    if any(worker.running for worker in mgr.workers.values()):
+        mgr.stop_monitoring()
     mgr.web_accounts = Accounts(db_path)
     import atexit
 
@@ -1652,11 +1653,11 @@ def open_alert_modal(event_id: int) -> None:
     if not event_maps_url and event_location and event_location.get("address"):
         event_maps_url = "https://www.google.com/maps/search/?api=1&query=" + quote_plus(str(event_location["address"]))
     incident_id = ev.get("incident_id") or event_id
-    delivery_key = event_id if ev.get("is_demo") else incident_id
+    delivery_key = incident_id
     telegram_detail = _telegram_delivery_details([delivery_key]).get(delivery_key)
     decision = cam_system.two_level.store.get(incident_id)
     if ev.get("is_demo"):
-        st.warning("Video kiểm thử · Sự kiện mô phỏng.")
+        st.warning("[DIỄN TẬP] · Video kiểm thử")
     elif decision:
         if decision["state"] == "PENDING":
             st.warning("Chờ người trực kiểm tra · Đã tiếp nhận không dừng đếm ngược 10 giây.")
@@ -2112,14 +2113,15 @@ page_updated_at = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).strftime("%H:%M:%S 
 
 
 def station_status(metrics):
+    from src.two_level_ui import current_case
     try:
-        cases = cam_system.two_level.active()
+        cases = [row for row in cam_system.two_level.active() if current_case(cam_system, row)]
     except sqlite3.Error:
         return "#EF4444", "Không đọc được trạng thái cảnh báo"
     emergencies = [r for r in cases if r["state"] == "ESCALATED"]
     if emergencies:
-        live = any(r["mode"] == "LIVE" for r in emergencies)
-        color, state = "#EF4444", "Cảnh báo cháy cấp 2" if live else "Diễn tập · Cảnh báo cấp 2"
+        prefix = "[DIỄN TẬP] · " if all(r["is_demo"] for r in emergencies) else ""
+        color, state = "#EF4444", prefix + "Cảnh báo cháy cấp 2"
     elif cases:
         color, state = "#F59E0B", "Cấp 1 · Chờ người trực kiểm tra"
     elif metrics["error_count"]:
@@ -2880,6 +2882,12 @@ def _telegram_delivery_details(event_ids: List[int]) -> Dict[int, Dict[str, Any]
                 f"WHERE channel='telegram' AND event_id IN ({placeholders})",
                 tuple(event_ids),
             ).fetchall()
+            rows += conn.execute(
+                "SELECT incident,status,'',NULL FROM fw_outbox WHERE channel='telegram' "
+                f"AND incident IN ({placeholders}) AND NOT EXISTS (SELECT 1 FROM alert_deliveries d "
+                "WHERE d.event_id=fw_outbox.incident AND d.channel='telegram')",
+                tuple(event_ids),
+            ).fetchall()
         return {
             int(event_id): {
                 "status": str(status or ""),
@@ -2916,6 +2924,15 @@ def _telegram_api_ack_label(detail: Optional[Dict[str, Any]]) -> str:
     if not detail:
         return "Telegram API: Chưa có bản ghi giao nhận"
     status = str(detail.get("status") or "")
+    reasons = {
+        "SIMULATED": "Chế độ tại trạm khi phát hiện, không gửi tin thật",
+        "HELD": "Tạm giữ vì chưa có phê duyệt vận hành",
+        "DISABLED": "Camera chưa bật gửi Telegram",
+        "UNAVAILABLE": "Kênh chưa sẵn sàng, kiểm tra kết nối Telegram",
+        "EXPIRED": "Đã hết hạn gửi",
+    }
+    if status in reasons:
+        return "Telegram · " + reasons[status]
     category = str(detail.get("error_category") or "")
     delivery = _telegram_delivery_label_vi(
         status if not category else f"{status} ({category})"
@@ -3736,7 +3753,7 @@ def render_event_rows(events: List[Dict[str, Any]], prefix: str, allow_actions: 
                             format_func=lambda n: f"Trang {n}/{pages} · {(n-1)*page_size+1}–{min(n*page_size, count)} / {count}")
         events = events[(page-1)*page_size:page*page_size]
     def delivery_id(event):
-        return event["id"] if event.get("is_demo") else event.get("incident_id") or event["id"]
+        return event.get("incident_id") or event["id"]
 
     delivery_details = _telegram_delivery_details([delivery_id(event) for event in events])
     try:
@@ -3749,6 +3766,8 @@ def render_event_rows(events: List[Dict[str, Any]], prefix: str, allow_actions: 
         raw_label = str(event.get("label") or "").upper()
         is_smoke = "SMOKE" in raw_label or "KHÓI" in raw_label
         label = "KHÓI (SMOKE)" if is_smoke else "CHÁY (FIRE)"
+        if event.get("is_demo"):
+            label = "[DIỄN TẬP] · " + label
         color = "#F59E0B" if is_smoke else "#EF4444"
         camera_id = str(event.get("camera_name") or "Chưa rõ camera").split()[0]
         worker = cam_system.workers.get(camera_id)
@@ -3807,7 +3826,7 @@ def _show_test_history():
 def _watch_history(test_view, displayed):
     check_access()
     latest = cam_system.event_db.latest_by_source()
-    if latest.get(test_view) != displayed:
+    if latest != displayed:
         if st.session_state.modal_event_id is None:
             st.rerun()
         st.caption("Danh sách đã thay đổi. Đóng chi tiết để cập nhật.")
@@ -3821,8 +3840,8 @@ def _watch_history(test_view, displayed):
         if not demo:
             st.caption(f"Camera thật gần nhất · {detail} (trước khi lọc)")
         elif not test_view and eid > latest.get(False, (0,))[0]:
-            st.info(f"Phát hiện mới nhất từ video kiểm thử · {detail}. "
-                    "Sự kiện này được lưu riêng trong Video kiểm thử.")
+            st.info(f"[DIỄN TẬP] Phát hiện mới nhất từ video kiểm thử · {detail}. "
+                    "Xem trong Lịch sử sự kiện hoặc Video kiểm thử.")
             st.button("Xem video kiểm thử", key="history_show_demo", on_click=_show_test_history)
 
 
@@ -3835,10 +3854,10 @@ def render_alert_history_page() -> None:
         key="v3_event_view",
     )
     test_view = active_view == "Video kiểm thử"
-    _watch_history(test_view, cam_system.event_db.latest_by_source().get(test_view))
+    _watch_history(test_view, cam_system.event_db.latest_by_source())
     if test_view:
         samples = cam_system.event_db.query_events(limit=50, demo_only=True)
-        st.caption("Video chỉ ghi lịch sử. Không phát còi, đọc loa hoặc gửi Telegram.")
+        st.caption("Video có nhãn [DIỄN TẬP]. Lửa đã xác nhận báo ngay. Nghi ngờ hoặc chỉ có khói chờ 10 giây.")
         render_event_rows(samples, "test_video", False)
         return
     if active_view == "Cảnh báo cần xử lý":
@@ -3861,7 +3880,7 @@ def render_alert_history_page() -> None:
                 ["Tất cả", "Đã gửi", "Đang chờ", "Thất bại", "Chưa có bản ghi giao nhận"],
                 key="pending_filter_delivery",
             )
-        st.caption("Hồ sơ hai cấp tự nâng cấp sau 10 giây nếu chưa xác nhận cháy hoặc báo giả. Đã tiếp nhận không dừng đồng hồ.")
+        st.caption("Lửa đã xác nhận báo ngay. Nghi ngờ hoặc chỉ có khói chờ 10 giây. Đã tiếp nhận không dừng đồng hồ.")
         events = cam_system.event_db.query_events(
             limit=200,
             camera_filter=cam_filter,
@@ -3907,7 +3926,7 @@ def render_alert_history_page() -> None:
             status_filter=status_filter,
             start_date=start_date.isoformat() if start_date else "",
             end_date=end_date.isoformat() if end_date else "",
-            include_demo=False,
+            include_demo=True,
         )
         events = _filter_events_by_telegram(events, delivery_filter)
         if events:
@@ -4539,7 +4558,7 @@ def render_system_settings_page() -> None:
         "Cấu hình chung": "Âm thanh cảnh báo và trạng thái vận hành thực tế của các camera.",
         "Mô hình AI": "Checkpoint đang dùng và các tham số nhận diện do hệ thống hỗ trợ.",
         "Hiệu năng": "Chế độ xử lý và chỉ số lấy từ cấu hình worker hiện tại.",
-        "Thông báo": "Chỉ camera trực tiếp phát cảnh báo. Video chỉ được lưu trong lịch sử.",
+        "Thông báo": "Chỉ cảnh báo từ video kiểm thử có nhãn [DIỄN TẬP]. Telegram được gửi khi lên cấp 2 nếu đã bật kênh.",
         "Chẩn đoán hệ thống": "Thông tin backend, worker camera và nhật ký đã lọc thông tin nhạy cảm.",
     }
     render_html(
@@ -4550,15 +4569,19 @@ def render_system_settings_page() -> None:
     )
     if active_section == "Cấu hình chung":
         st.markdown("#### Âm thanh cảnh báo")
-        muted = st.checkbox(
-            "Tắt âm thanh còi báo động",
-            value=cam_system.settings.mute_audio,
-            key="v3_mute_audio",
-        )
-        if muted != cam_system.settings.mute_audio:
+        def apply_station_mute():
+            check_access("admin")
+            muted = st.session_state.v3_mute_audio
             cam_system.settings.mute_audio = muted
             cam_system.alert_manager.update_config(muted)
-            st.toast("Đã cập nhật âm thanh cảnh báo.")
+            accounts.audit(actor, "station.mute", str(muted))
+
+        st.session_state.v3_mute_audio = cam_system.settings.mute_audio
+        st.checkbox(
+            "Tắt âm thanh cảnh báo, còi và giọng nói",
+            key="v3_mute_audio",
+            on_change=apply_station_mute,
+        )
         st.markdown("#### Trạng thái vận hành")
         st.caption("Mở trang hoặc chuyển trang không tự kết nối camera.")
         st.write(f"Camera đang chạy: {len(_running_camera_ids())} / {total_configured_cams}")
@@ -4723,6 +4746,12 @@ def render_system_settings_page() -> None:
 def render_telegram_page() -> None:
     telegram = cam_system.telegram_alerts
     summary = _telegram_summary(cam_system)
+    if cam_system.two_level.mode == "DRILL":
+        st.warning("Đang tạm dừng gửi Telegram từ camera trực tiếp.")
+    elif summary["state"] == "ENABLED":
+        st.success("Telegram đã kết nối. Camera đã bật gửi ảnh ngay khi xác nhận lửa. Nghi ngờ hoặc chỉ có khói chờ 10 giây.")
+    else:
+        st.warning("Telegram chưa sẵn sàng. Kiểm tra kết nối và bật cảnh báo.")
     label = TELEGRAM_STATE_LABELS_VI.get(summary["state"], summary["state"])
     left, right = st.columns([1.05, 0.95], gap="medium")
     with left:
@@ -4766,7 +4795,7 @@ def render_telegram_page() -> None:
                     payload["chat_id"] = chat_id.strip()
                 try:
                     result = _telegram_api_request("/api/telegram/connect", payload)
-                    st.success("Telegram đã xác nhận tin kiểm tra; dispatcher đã được bật.")
+                    st.success("Telegram đã nhận tin kiểm tra và bật gửi cảnh báo.")
                     st.caption(
                         f"Tin kiểm tra #{result.get('test_id')} · API xác nhận "
                         f"{format_display_timestamp(result.get('acknowledged_at'))}"
@@ -4959,7 +4988,7 @@ if st.session_state.modal_event_id is not None:
     open_alert_modal(int(st.session_state.modal_event_id))
 
 from src.two_level_ui import panel
-panel(cam_system, web_token)
+panel(cam_system, web_token, history=st.session_state.nav_page == "Cảnh báo & lịch sử")
 render_technical_faults()
 if st.session_state.nav_page == "Tổng quan":
     render_overview_page()

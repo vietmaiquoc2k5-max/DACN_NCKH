@@ -25,7 +25,8 @@ def service(station, users):
 
 def test_drill_gates_all_paths_and_receipt(station, service, users):
     admin, operator = users
-    assert service.mode == "DRILL"
+    assert service.mode == "ALERT"
+    service.configure(admin, "DRILL")
     detect(station, level="SUSPECT")
     detect(station)
     detect(station)
@@ -82,8 +83,8 @@ def test_access_and_live_mock(station, service, users):
     assert not service.active()
 
 
-@pytest.mark.parametrize("label", ["FIRE", "SMOKE"])
-def test_operator_only_then_automatic_broadcast(station, service, users, label):
+@pytest.mark.parametrize("level,label", [("SUSPECT", "FIRE"), ("SUSPECT", "SMOKE"), ("FIRE", "SMOKE")])
+def test_operator_only_then_automatic_broadcast(station, service, users, level, label):
     import numpy as np
     station.voice.settings = VoiceSettings(enabled=True, approved=True, auto_operational_playback=True)
     service.configure(users[0], "LIVE", b"mock-only")
@@ -91,7 +92,7 @@ def test_operator_only_then_automatic_broadcast(station, service, users, label):
     service.clock = service.store.clock = lambda: now[0]
     worker = station.workers["CAM-01"]
     worker._respond_to_detection(
-        dict(alert_level="FIRE", primary_label=label, should_trigger_db_alert=True, max_confidence=.95),
+        dict(alert_level=level, primary_label=label, should_trigger_db_alert=level == "FIRE", max_confidence=.95),
         "SAFE", worker._inference_generation(), time.monotonic(), np.zeros((96, 128, 3), dtype=np.uint8), [], 10)
     station.incidents.events.join()
     wait(lambda: station.alert_manager.operator_tone.called)
@@ -105,6 +106,33 @@ def test_operator_only_then_automatic_broadcast(station, service, users, label):
     wait(lambda: len(station.voice.backend.starts) == 2 and station.telegram_alerts.enqueue.called
          and station.notification_manager.enqueue_event.called)
     assert station.telegram_alerts.enqueue.call_args.args[0]["escalation_source"] == "AUTO"
+
+
+@pytest.mark.parametrize("suspect_first", [False, True])
+def test_default_fire_immediate_with_latest_photo(station, service, suspect_first):
+    import numpy as np
+    worker = station.workers["CAM-01"]
+    fixed = service.clock()
+    service.clock = service.store.clock = lambda: fixed
+    if suspect_first:
+        detect(station, level="SUSPECT")
+        station.incidents.events.join()
+        pending, = service.active()
+        assert pending["state"] == "PENDING" and not service.outcomes()
+    for previous in ("SUSPECT" if suspect_first else "SAFE", "FIRE"):
+        worker._respond_to_detection(
+            dict(alert_level="FIRE", primary_label="FIRE", should_trigger_db_alert=True, max_confidence=.96),
+            previous, worker._inference_generation(), time.monotonic(), np.zeros((96, 128, 3), dtype=np.uint8), [], 10)
+    station.incidents.events.join()
+    event, = service.active()
+    assert event["state"] == "ESCALATED" and event["label"] == "FIRE"
+    if suspect_first:
+        assert pending["id"] == event["id"] and pending["image_path"] != event["image_path"]
+    wait(lambda: station.telegram_alerts.enqueue.called and len(station.voice.backend.starts) == 2)
+    station.telegram_alerts.enqueue.assert_called_once()
+    photo = station.telegram_alerts.enqueue.call_args.args[0]["image_path"]
+    assert photo == event["image_path"] and Path(photo).is_file()
+    assert not service.store.escalate_due()
 
 
 def test_expiry_race_and_recovery(station, service, users):
@@ -127,7 +155,9 @@ def test_expiry_race_and_recovery(station, service, users):
         db.execute("UPDATE fw_outbox SET status='SENDING' WHERE channel='audio'")
     restarted = TwoLevel(station)
     try:
-        wait(lambda: sorted(r["status"] for r in restarted.outcomes()) == ["SIMULATED","SIMULATED","UNKNOWN"])
+        wait(lambda: {r["channel"]: r["status"] for r in restarted.outcomes()} ==
+             {"telegram": "QUEUED", "push": "SIMULATED", "audio": "UNKNOWN"})
+        station.telegram_alerts.enqueue.assert_called_once()
         assert not station.voice.backend.starts
     finally:
         restarted.close()
@@ -174,6 +204,93 @@ def test_v11_pcm_and_floor_list():
     for msg in (single, multi):
         assert prepare(msg.parts).startswith(b"RIFF")
         assert "cầu thang" not in msg.text
+
+
+def test_long_siren_stops_before_voice_without_timeout():
+    import os
+    import threading
+    from src.voice_audio import LocalAudioBackend
+    if os.getenv("SDL_AUDIODRIVER") != "dummy":
+        pytest.skip("Requires isolated dummy audio")
+    audio = LocalAudioBackend()
+    audio.initialize()
+    clip = (Path(__file__).resolve().parents[1] / "alarm.wav").read_bytes()
+    started = time.monotonic()
+    audio.play(clip, threading.Event(), 8, lambda: None, limit_ms=5000)
+    assert time.monotonic() - started < 7
+    assert not audio.mixer.get_busy()
+
+
+@pytest.mark.parametrize("operation,stage", [("mute", 1), ("stop_all", 2), ("button", 1), ("finish", 2),
+                                             ("disable_voice", 2)])
+def test_stop_interrupts_playback(station, service, users, operation, stage):
+    audio = station.voice.backend
+    audio.delay = .3 if stage == 2 else 5
+    detect(station)
+    station.incidents.events.join()
+    key = service.active()[0]["id"]
+    service.decide(users[1], key, "CONFIRM")
+    wait(lambda: len(audio.starts) == stage)
+    if operation == "mute":
+        station.alert_manager.update_config(True)
+    elif operation == "disable_voice":
+        station.voice.control(users[0], "configure", settings=VoiceSettings(enabled=False))
+        assert station.settings.mute_audio and station.alert_manager.mute_alarm
+    elif operation == "stop_all":
+        station.stop_monitoring()
+    elif operation == "finish":
+        service.finish(users[0], key)
+    else:
+        service.stop_audio(users[1])
+    wait(lambda: any(r["channel"] == "audio" and r["status"] == "CANCELLED" for r in service.outcomes()))
+    assert len(audio.starts) == stage and not audio.playing.locked()
+    wait(lambda: station.telegram_alerts.enqueue.called)
+
+
+def test_stop_camera_silences_its_countdown_only(station, service, users):
+    detect(station)
+    detect(station, "CAM-02")
+    station.incidents.events.join()
+    first, other = service.active()
+    station.stop_camera("CAM-01")
+    service.decide(users[1], first["id"], "CONFIRM")
+    wait(lambda: any(r["channel"] == "audio" and r["status"] == "CANCELLED" for r in service.outcomes()))
+    assert not station.voice.backend.starts
+    service.decide(users[1], other["id"], "CONFIRM")
+    wait(lambda: len(station.voice.backend.starts) == 2)
+
+
+def test_dashboard_separates_previous_sessions(station, service, users, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+    rows = [dict(id=i, camera_name="CAM-01", state="ESCALATED", created=station.start_time-60,
+                 is_demo=i > 8, detection_floor=f"Tầng {i}", detection_area="Kho",
+                 label="SMOKE", confidence=.95, event_confirmed_at="2026-12-22T16:49:52+00:00",
+                 escalation_source="AUTO", image_path="", mode="VIDEO" if i > 8 else "ALERT")
+            for i in range(1, 35)]
+    monkeypatch.setattr(service, "active", lambda: rows)
+    station.workers["CAM-01"].running = False
+    app = AppTest.from_string("""
+import streamlit as st
+from src.two_level_ui import panel
+panel(st.session_state.station, st.session_state.session, st.session_state.history)
+""")
+    app.session_state.station = station
+    app.session_state.session = users[0]
+    app.session_state.history = False
+    app.run()
+    assert not app.exception and not app.error and not app.warning and not app.button
+    assert "8 hồ sơ" in app.caption[0].value
+    app.session_state.history = True
+    app.run()
+    assert not app.exception and len(app.selectbox[0].options) == 34
+    app.selectbox[0].set_value(34).run()
+    assert not app.exception and len(app.error) == 1 and "#34" in app.error[0].value
+    assert not app.warning and "23:49:52" in app.text[0].value
+    station.workers["CAM-01"].running = True
+    rows[0]["created"] = rows[1]["created"] = station.start_time + 1
+    app.session_state.history = False
+    app.run()
+    assert not app.exception and len(app.error) == 1 and len(app.selectbox[0].options) == 2
 
 
 def test_dashboard_refresh_and_false_alarm(station, service, users):
@@ -225,8 +342,57 @@ def test_real_queues_isolated_from_network(station, service, users, monkeypatch)
     monkeypatch.setattr("src.telegram_alerts.urlopen", Mock(side_effect=TimeoutError()))
     delivery, payload, attempt = tg._claim_next()
     assert "Người trực xác nhận cháy" in format_telegram_alert(payload)
+    assert "[DIỄN TẬP]" not in format_telegram_alert(payload)
     tg._deliver(delivery, payload, attempt)
     with closing(service.store._connect()) as db:
         assert db.execute("SELECT status FROM alert_deliveries").fetchone()[0] == "AMBIGUOUS"
         tg._recover_interrupted(db)
     assert tg._claim_next() is None
+
+
+def test_video_timeout_sends_one_marked_photo_and_keeps_camera_separate(station, service, users, monkeypatch):
+    from unittest.mock import MagicMock
+    from src.telegram_alerts import TelegramAlertDispatcher
+    tg = station.telegram_alerts
+    tg.enabled, tg.token, tg.chat_id = True, "fixture", "fixture"
+    tg.enqueue = TelegramAlertDispatcher.enqueue.__get__(tg)
+    assert tg.thread is None
+    now = [service.clock()]
+    service.clock = service.store.clock = lambda: now[0]
+    worker = station.workers["CAM-01"]
+    worker.config.source_type = "VIDEO_TEST"
+    detect(station)
+    detect(station)
+    station.incidents.events.join()
+    video, = service.active()
+    assert video["is_demo"] and video["mode"] == "VIDEO"
+    assert service.decide(users[1], video["id"], "RECEIVED") == "PENDING"
+    now[0] += 9.99
+    service.tick()
+    assert tg._claim_next() is None and not station.voice.backend.starts
+    worker.config.source_type = "WEBCAM"
+    detect(station)
+    station.incidents.events.join()
+    camera = next(r for r in service.active() if not r["is_demo"])
+    assert camera["id"] != video["id"]
+    now[0] = video["deadline"]
+    wait(lambda: any(r["status"] == "QUEUED" for r in service.outcomes()))
+    wait(lambda: any(r["status"] == "COMPLETED" and "diễn tập" in r["detail"] for r in service.outcomes()))
+    assert service.store.get(camera["id"])["state"] == "PENDING"
+    key, payload, attempt = tg._claim_next()
+    assert payload["is_demo"] and payload["id"] == video["id"]
+    response = MagicMock()
+    response.__enter__.return_value.status = 200
+    response.__enter__.return_value.read.return_value = b'{"ok":true,"result":{"message_id":7}}'
+    send = Mock(return_value=response)
+    monkeypatch.setattr("src.telegram_alerts.urlopen", send)
+    tg._deliver(key, payload, attempt)
+    request = send.call_args.args[0]
+    assert request.full_url.endswith("/sendPhoto")
+    assert "[DIỄN TẬP]".encode() in request.data
+    assert any(r["channel"] == "telegram" and r["status"] == "DELIVERED" for r in service.outcomes())
+    assert tg._claim_next() is None
+    assert not station.notification_manager.enqueue_event.called
+    service.decide(users[1], camera["id"], "CONFIRM")
+    wait(lambda: sum(r["status"] == "COMPLETED" for r in service.outcomes()) == 2)
+    assert all("diễn tập" not in r["detail"] for r in service.outcomes() if r["incident"] == camera["id"])

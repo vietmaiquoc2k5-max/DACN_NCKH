@@ -41,7 +41,7 @@ BEGIN
  WHERE NEW.state='ESCALATED';
 END;
 """
-SELECT = """SELECT a.*,s.state,s.deadline,s.escalation_source,c.mode,c.telegram,c.closed
+SELECT = """SELECT a.*,s.state,s.created,s.deadline,s.escalation_source,c.mode,c.telegram,c.closed
  FROM fw_cases c JOIN two_level_incidents s ON c.incident=s.incident_id
  JOIN alert_logs a ON a.id=c.incident """
 
@@ -59,10 +59,14 @@ class TwoLevel:
         self.manager = manager
         self.clock = StationClock()
         self.store = TwoLevelStore(manager.event_db.db_path, self.clock)
-        self._mode = "DRILL"
+        self._mode = "ALERT"
         self.error = ""
         self.stop = threading.Event()
         self.bell = threading.Event()
+        self.audio_lock = threading.Lock()
+        self.audio_cancel = threading.Event()
+        self.playing = {}
+        self.silenced_until = {}
         self.threads = []
         with closing(self.store._connect()) as db:
             db.executescript(DDL)
@@ -81,7 +85,9 @@ class TwoLevel:
     @property
     def mode(self):
         settings = self.manager.voice.settings
-        return self._mode if settings.enabled and settings.approved and settings.auto_operational_playback else "DRILL"
+        if self._mode == "LIVE" and not (settings.enabled and settings.approved and settings.auto_operational_playback):
+            return "ALERT"
+        return self._mode
 
     def start(self):
         with self.lock:
@@ -104,9 +110,33 @@ class TwoLevel:
 
     def close(self):
         self.stop.set()
+        self.silence()
         self.bell.set()
         for t in self.threads:
             t.join(3)
+
+    def silence(self, camera=None):
+        """Stop playback and suppress already detected incidents, including late DB writes."""
+        with self.audio_lock:
+            self.silenced_until[camera] = self.clock()
+            if camera is None:
+                self.bell.clear()
+                self.playing.clear()
+            else:
+                self.playing = {k: cid for k, cid in self.playing.items() if cid != camera}
+            if not self.playing:
+                self.audio_cancel.set()
+
+    def _audible(self, row):
+        return row["created"] > max(self.silenced_until.get(None, 0),
+                                    self.silenced_until.get(row["camera_name"], 0))
+
+    def stop_audio(self, session):
+        actor = self.authorize(session)
+        self.silence()
+        self.manager.voice.silence()
+        self.manager.alert_manager.silence_current()
+        self.manager.web_accounts.audit(actor, "two_level.silence", "current")
 
     def authorize(self, session, admin=False):
         accounts = getattr(self.manager, "web_accounts", None)
@@ -119,7 +149,7 @@ class TwoLevel:
 
     def configure(self, session, mode, evidence=b""):
         actor = self.authorize(session, True)
-        if mode not in ("DRILL", "LIVE"):
+        if mode not in ("DRILL", "ALERT", "LIVE"):
             raise ValueError("MODE")
         reference = ""
         if mode == "LIVE":
@@ -141,6 +171,19 @@ class TwoLevel:
         db.execute("INSERT INTO fw_cases(incident,mode,telegram) VALUES(?,?,?)",
                    (key, ticket.mode, ticket.telegram))
         self.store.create_in(db, key, ticket.confirmed)
+
+    def confirm_fire(self, db, key, sighting):
+        """Promote under the same write lock as the verified frame and outbox."""
+        if not db.execute("SELECT 1 FROM two_level_incidents WHERE incident_id=? AND state='PENDING'",
+                          (key,)).fetchone():
+            return
+        if key != sighting:
+            db.execute("""UPDATE alert_logs AS parent SET (label,confidence,image_path,alert_level,event_state,event_confirmed_at)=
+                (SELECT label,confidence,COALESCE(NULLIF(image_path,''),parent.image_path),alert_level,event_state,event_confirmed_at
+                 FROM alert_logs WHERE id=?) WHERE id=?""", (sighting, key))
+        now = self.clock()
+        self.store._escalate(db, key, now, "AUTO", "system")
+        self.store._audit(db, key, now, "system", "FIRE_VERIFIED")
 
     def notify(self):
         if self.bell.wait(.25) and not self.stop.is_set():
@@ -178,6 +221,9 @@ class TwoLevel:
             self.store._audit(db, key, now, actor, "CLOSED")
             db.execute("UPDATE fw_outbox SET status='CANCELLED' WHERE incident=? AND status='READY' AND channel='audio'", (key,))
             db.commit()
+        with self.audio_lock:
+            if self.playing.pop(key, None) is not None and not self.playing:
+                self.audio_cancel.set()
 
     def active(self):
         with closing(self.store._connect()) as db:
@@ -186,8 +232,11 @@ class TwoLevel:
 
     def outcomes(self):
         with closing(self.store._connect()) as db:
-            return [dict(r) for r in db.execute("""SELECT incident,channel,status,detail
-                FROM fw_outbox ORDER BY changed DESC LIMIT 30""")]
+            return [dict(r) for r in db.execute("""SELECT o.incident,o.channel,
+                COALESCE(t.status,o.status) AS status,COALESCE(t.error_category,o.detail) AS detail
+                FROM fw_outbox o LEFT JOIN alert_deliveries t
+                ON o.channel='telegram' AND t.channel='telegram' AND t.event_id=o.incident
+                ORDER BY o.changed DESC LIMIT 30""")]
 
     def claim(self, audio):
         with closing(self.store._connect()) as db:
@@ -232,11 +281,11 @@ class TwoLevel:
 
     def send(self, rows):
         event = rows[0]
-        if event["mode"] == "DRILL":
+        if event["mode"] == "DRILL" or (event["mode"] != "LIVE" and event["channel"] != "telegram"):
             return "SIMULATED", ""
         camera = event["camera_name"]
         floors = dict.fromkeys(r["detection_floor"] or "Chưa xác định tầng" for r in self.active()
-                               if r["mode"] == "LIVE" and r["state"] == "ESCALATED")
+                               if r["mode"] == event["mode"] and r["state"] == "ESCALATED")
         event["building_summary"] = "Cấp 2 · " + ", ".join(floors)
         if event["channel"] == "telegram":
             worker = self.manager.workers.get(camera)
@@ -258,24 +307,29 @@ class TwoLevel:
         from .voice_policy import two_level_message
         voice = self.manager.voice
         alarm = self.manager.alert_manager
-        drill = rows[0]["mode"] == "DRILL"
-        if not drill and not (voice.settings.enabled and voice.settings.approved and voice.settings.auto_operational_playback):
+        live = rows[0]["mode"] == "LIVE"
+        if live and not (voice.settings.enabled and voice.settings.approved and voice.settings.auto_operational_playback):
             return "HELD", "VOICE_APPROVAL"
         limit = time.monotonic() + 65
         while not _DEVICE.acquire(timeout=.1):
             if self.stop.is_set() or time.monotonic() >= limit:
                 return "FAILED", "DEVICE_BUSY"
         try:
-            if self.stop.is_set() or (not drill and self.mode != "LIVE"):
+            if self.stop.is_set() or (live and self.mode != "LIVE"):
                 return "HELD", "STOPPED"
             with closing(self.store._connect()) as db:
                 active = [dict(r) for r in db.execute(SELECT + """
                     JOIN fw_outbox o ON o.incident=c.incident AND o.channel='audio'
                     WHERE c.closed IS NULL AND s.state='ESCALATED' AND c.mode=?
                     AND o.status!='READY' ORDER BY a.id""", (rows[0]["mode"],))]
-            if not {r["id"] for r in active}.intersection(r["id"] for r in rows):
-                return "CANCELLED", ""
-            message = two_level_message([r["detection_floor"] for r in active], drill)
+            with self.audio_lock:
+                active = [r for r in active if self._audible(r)]
+                ids = {r["id"] for r in rows}
+                self.playing = {r["id"]: r["camera_name"] for r in active if r["id"] in ids}
+                if self.stop.is_set() or not self.playing:
+                    return "CANCELLED", ""
+                cancel = self.audio_cancel = threading.Event()
+            message = two_level_message([r["detection_floor"] for r in active], bool(rows[0]["is_demo"]))
             if alarm.mute_alarm or self.manager.settings.mute_audio:
                 return "MUTED", message.text
             voice.backend.initialize()
@@ -284,15 +338,19 @@ class TwoLevel:
                 siren_error = ""
                 try:
                     with open(alarm.sound_path, "rb") as f:
-                        voice.backend.play(f.read(), self.stop, 8, lambda: None)
+                        voice.backend.play(f.read(), cancel, 8, lambda: None, limit_ms=5000)
                 except (OSError, ValueError) as exc:
                     siren_error = self.error = "SIREN_" + type(exc).__name__
-                if not self.stop.is_set():
-                    voice.backend.play(prepare(message.parts), self.stop, 60, lambda: None)
+                if not cancel.is_set():
+                    voice.backend.play(prepare(message.parts), cancel, 60, lambda: None)
             finally:
                 alarm.end_voice()
+            if cancel.is_set():
+                return "CANCELLED", "STOPPED"
             if siren_error:
                 return "PARTIAL", siren_error
             return ("UNKNOWN" if self.stop.is_set() else "COMPLETED"), message.text
         finally:
+            with self.audio_lock:
+                self.playing.clear()
             _DEVICE.release()

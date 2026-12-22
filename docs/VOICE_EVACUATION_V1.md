@@ -4,7 +4,7 @@ Tính năng hỗ trợ người trực trên máy trạm. Loa mặc định ch�
 
 ## Phạm vi cảnh báo
 
-Chỉ camera trực tiếp phát cảnh báo. Video ghi sẵn chỉ lưu kết quả ở **Cảnh báo & lịch sử → Video kiểm thử**. Video không phát còi, đọc loa, gửi Telegram hay tham gia danh sách sự cố trực tiếp. Dữ liệu cũ vẫn được giữ lại.
+Video kiểm thử và camera dùng cùng quy tắc. Lửa đã xác nhận báo ngay. Nghi ngờ hoặc chỉ có khói chờ 10 giây. Chỉ video có nhãn **[DIỄN TẬP]** trên Dashboard, lịch sử và Telegram, cùng lời mở đầu diễn tập trên loa. Khi lên cấp 2, trạm phát còi rồi đọc WAV và gửi ảnh qua Telegram nếu kênh đã kết nối và được bật cho camera. Web Push của video vẫn mô phỏng. Xem video trong **Lịch sử sự kiện** hoặc **Video kiểm thử**. Các bản ghi cũ không được phát lại. Trạm tách danh sách tầng của video khỏi camera thật.
 
 ## Chuẩn bị
 
@@ -17,9 +17,9 @@ Chỉ camera trực tiếp phát cảnh báo. Video ghi sẵn chỉ lưu kết q
 ## Bật có kiểm soát
 
 1. Vào **Tổng quan → Điều phối thoát nạn → Cấu hình loa và duyệt mẫu tiếng Việt** bằng tài khoản Admin. Chọn tầng rồi bấm **Nghe trước thông báo** tại nơi được phép thử âm thanh. Mẫu bắt đầu bằng câu kiểm tra thiết bị. Bấm **Dừng nghe trước** nếu cần ngắt.
-2. Trạm khởi động ở **Diễn tập**. Cấp 1 dùng tiếng báo ngắn tại trạm. Cấp 2 diễn tập dùng còi và WAV có lời mở đầu diễn tập trên laptop nếu không tắt âm. Telegram và Web Push cho sự cố này được mô phỏng. Video kiểm thử vẫn chỉ ghi lịch sử.
-3. Chỉ sau nghiệm thu, Admin đăng nhập, nghe mẫu một tầng, nhiều tầng và chưa xác định, duyệt loa và lưu cấu hình tự động. Mở **Phê duyệt cảnh báo hai cấp**, đính kèm biên bản và xác nhận. Trạm lưu tài liệu, SHA-256, mã bộ WAV, tài khoản và thời gian. Admin chịu trách nhiệm đối chiếu nội dung biên bản. Khi đổi cấu hình loa hoặc khởi động lại phải phê duyệt lại. Kiểm tra Telegram bằng thông tin dịch vụ và bật từng camera. Kiểm tra VAPID và đăng ký Web Push.
-4. Sau xác nhận của Temporal Verifier, người trực có 10 giây theo chính sách thử nghiệm của FireWatch. Đây không phải tiêu chuẩn PCCC được chứng nhận. Hệ thống báo cháy chuyên dụng hoạt động độc lập. V1.1 không kết nối loa IP hay điều khiển phần cứng tòa nhà.
+2. Mặc định ALERT phát loa tại trạm và gửi ảnh Telegram cho camera đã bật kênh. Sau khi khởi động trạm, vào **Kết nối Telegram → Kiểm tra kết nối và bật cảnh báo**. Nếu nhập bot và đích nhận qua giao diện, cần nhập lại sau khi khởi động vì trạm chỉ giữ thông tin trong bộ nhớ. Không phải nộp biên bản để gửi ảnh Telegram.
+3. Khi Temporal Verifier xác nhận lửa, FireWatch chuyển cấp 2 ngay trong giao dịch lưu sự kiện. Nếu chỉ có khói hoặc còn nghi ngờ, trạm báo riêng cho người trực và bắt đầu đếm 10 giây. Nếu xác nhận lửa trong thời gian chờ, hệ thống cập nhật ảnh trong cùng hồ sơ và báo ngay. Nếu hết hạn vẫn chưa quyết định, hệ thống tự nâng cấp.
+4. Chế độ LIVE nâng cao giữ bước duyệt của Admin để bật thêm Web Push. Thời gian 10 giây là chính sách thử nghiệm riêng của FireWatch. Hệ thống báo cháy chuyên dụng hoạt động độc lập. Loa laptop chỉ mô phỏng, không điều khiển phần cứng tòa nhà.
 
 ## Xử lý trên Dashboard
 

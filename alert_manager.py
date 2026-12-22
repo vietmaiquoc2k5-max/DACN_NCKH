@@ -167,6 +167,9 @@ class AlertManager:
         """Update settings from GUI."""
         self.mute_alarm = mute_alarm
         if self.mute_alarm:
+            if getattr(self, "two_level", None):
+                self.two_level.silence()
+                self.two_level.manager.voice.silence()
             self.silence_current()
         else:
             self.alarm_silenced_by_ack = False
@@ -195,24 +198,26 @@ class AlertManager:
             pygame.mixer.Sound(buffer=array.array("h", (int(6000*math.sin(7854*i/rate))
                                for i in range(rate//7) for _ in range(channels)))).play()
 
-    def trigger_live(self, camera, label, audible=True, captured_at=None, floor="", policy=None, telegram=False):
+    def trigger_live(self, camera, label, audible=True, captured_at=None, floor="", policy=None, telegram=False,
+                     video=False, immediate=False):
         """Local first response. Never touch SQLite, image files or the network here."""
         with self.audio_lock:
             now = time.monotonic()
             current = self.live_incidents.get(camera)
             if self.demo_cancel is not None:
                 self.demo_cancel.set()
-            if current and current.label == label and current.floor == floor and now - current.last_seen <= 120:
+            if (current and (current.mode == "VIDEO") == video and (policy or current.label == label)
+                    and current.floor == floor and now - current.last_seen <= 120):
                 current.last_seen = now
                 return current
             self.next_provisional -= 1
             current = LiveIncident(self.next_provisional, label, now, floor)
             self.live_incidents[camera] = current
             if policy:
-                current.mode = policy.mode
+                current.mode = "VIDEO" if video else policy.mode
                 current.confirmed = policy.clock()
                 current.telegram = telegram
-                if audible:
+                if audible and not immediate:
                     policy.bell.set()
                 return current
             if audible and not self.mute_alarm:
@@ -509,6 +514,11 @@ class AlertManager:
                                (incident_id, recorded, alert_id))
                 if ticket and ticket.mode and incident_id == alert_id:
                     self.two_level.register(conn, incident_id, ticket)
+                if ticket and ticket.mode:
+                    if alert_level == "SUSPECT":
+                        cursor.execute("UPDATE alert_logs SET event_state='SUSPECT' WHERE id=?", (alert_id,))
+                    elif alert_level == "FIRE" and label == "FIRE":
+                        self.two_level.confirm_fire(conn, incident_id, alert_id)
                 if incident_id != alert_id:
                     fields = ("status,action_taken,operator_note,received_at,received_by,"
                               "acknowledged_at,dismissed_at,dismissal_reason")

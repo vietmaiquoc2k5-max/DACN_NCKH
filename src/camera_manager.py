@@ -1287,24 +1287,29 @@ class CameraStreamWorker:
             label = result["primary_label"] or "FIRE"
             test = cfg.source_type == "VIDEO_TEST"
             policy = getattr(monitor, "two_level", None)
-            if level == "SUSPECT":
-                if policy:
-                    return
+            if level == "SUSPECT" and not policy:
                 if (previous not in ("SUSPECT", "FIRE") and not test and cfg.telegram_enabled
                         and self.telegram_alerts and monitor and detected - self._last_suspect_notice >= 60):
                     if monitor.try_notice(self._send_suspect, generation, cfg.cam_id, label, detected):
                         self._last_suspect_notice = detected
                 return
-            if not result["should_trigger_db_alert"]:
-                return
-            self.pipeline_counters["confirmed_events"] += 1
+            if level == "SUSPECT":
+                if previous in ("SUSPECT", "FIRE"):
+                    return
+            else:
+                if not result["should_trigger_db_alert"] and not (
+                        policy and previous == "SUSPECT" and label == "FIRE"):
+                    return
+                if result["should_trigger_db_alert"]:
+                    self.pipeline_counters["confirmed_events"] += 1
             # Issue the local alarm before image annotation, DB operations or message delivery.
-            ticket = None if test else self.event_db.alert_manager.trigger_live(
+            ticket = None if test and not policy else self.event_db.alert_manager.trigger_live(
                 cfg.cam_id, label, audible=not self.settings.mute_audio, captured_at=captured_at, floor=cfg.floor,
-                policy=policy, telegram=cfg.telegram_enabled)
+                policy=policy, telegram=cfg.telegram_enabled, video=test,
+                immediate=level == "FIRE" and label == "FIRE")
             confirmed_at = utc_now()
         args = (cfg, session, label, result["max_confidence"], frame, boxes, fps,
-                ticket, detected, confirmed_at)
+                ticket, detected, confirmed_at, level)
         if monitor:
             monitor.submit(self._persist_detection, *args)
         else:
@@ -1317,11 +1322,11 @@ class CameraStreamWorker:
             self.telegram_alerts.enqueue_suspect(cid, label)
 
     def _persist_detection(self, cfg, session, label, confidence, frame, boxes, fps,
-                           ticket, detected, confirmed_at):
+                           ticket, detected, confirmed_at, level="FIRE"):
         try:
             snapshot = SharedFireSmokeDetector.draw_annotations(
                 frame=frame, boxes=boxes, cam_name=f"{cfg.cam_id} ({cfg.name})",
-                alert_level="FIRE", fps=fps, exclusion_zones=cfg.exclusion_zones, inplace=False,
+                alert_level=level, fps=fps, exclusion_zones=cfg.exclusion_zones, inplace=False,
             )
         except Exception:
             LOGGER.exception("Annotation failed for %s, saving original frame", cfg.cam_id)
@@ -1329,7 +1334,7 @@ class CameraStreamWorker:
         test = cfg.source_type == "VIDEO_TEST"
         saved_event = self.event_db.record_event(
             frame=snapshot, camera_name=cfg.cam_id, label=label, confidence=confidence,
-            alert_level="FIRE", is_demo=int(test), event_confirmed_at=confirmed_at, ticket=ticket,
+            alert_level=level, is_demo=int(test), event_confirmed_at=confirmed_at, ticket=ticket,
             zone_name=cfg.zone_name,
             detection_floor=cfg.floor, detection_area=cfg.name,
         )
@@ -2224,6 +2229,7 @@ class MultiCameraManager:
 
     def stop_camera(self, cam_id: str):
         if cam_id in self.workers:
+            self.two_level.silence(cam_id)
             self.workers[cam_id].stop()
 
     def reconnect_camera(self, cam_id: str):
@@ -2253,12 +2259,16 @@ class MultiCameraManager:
 
     def stop_all(self):
         """Ngắt kết nối toàn bộ 9 camera và tắt còi báo động."""
+        self.two_level.silence()
+        self.voice.silence()
+        self.alert_manager.silence_current()
         for w in self.workers.values():
             w.running = False
             w.stop_event.set()
             w.infer_event.set()
         for w in self.workers.values():
             w.stop()
+        self.two_level.silence()
         self.alert_manager.silence_current()
 
     def reconnect_all(self):

@@ -1,0 +1,42 @@
+........                                                                 [100%]
+============================== warnings summary ===============================
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:64
+  F:\Dự án cá nhân\phan mem canh bao chay\.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:64: PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'
+    prop = Group((name + Suppress("=") + comma_separated(value)) | oneOf(_CONSTANTS))
+
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+  F:\Dự án cá nhân\phan mem canh bao chay\.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:85: PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+    parse = parser.parseString(pattern)
+
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+  F:\Dự án cá nhân\phan mem canh bao chay\.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:89: PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+    parser.resetCache()
+
+.venv\lib\site-packages\matplotlib\_mathtext.py:45
+  F:\Dự án cá nhân\phan mem canh bao chay\.venv\lib\site-packages\matplotlib\_mathtext.py:45: PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'
+    ParserElement.enablePackrat()
+
+src\week7_api.py:72
+  F:\Dự án cá nhân\phan mem canh bao chay\src\week7_api.py:72: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    @validator("latitude", "longitude", pre=True)
+
+tests/test_web_app_ui_v3.py::test_navigation_and_preview_layout_keep_camera_workers_unchanged
+  F:\Dự án cá nhân\phan mem canh bao chay\.venv\lib\site-packages\websockets\legacy\__init__.py:6: DeprecationWarning: websockets.legacy is deprecated; see https://websockets.readthedocs.io/en/stable/howto/upgrade.html for upgrade instructions
+    warnings.warn(  # deprecated in 14.0 - 2024-11-09
+
+tests/test_web_app_ui_v3.py::test_navigation_and_preview_layout_keep_camera_workers_unchanged
+  F:\Dự án cá nhân\phan mem canh bao chay\.venv\lib\site-packages\uvicorn\protocols\websockets\websockets_impl.py:17: DeprecationWarning: websockets.server.WebSocketServerProtocol is deprecated
+    from websockets.server import WebSocketServerProtocol
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 passed, 11 deselected, 17 warnings in 31.96s

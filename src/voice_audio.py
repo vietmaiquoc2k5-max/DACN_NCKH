@@ -53,7 +53,7 @@ def prepare(parts, directory=DIRECTORY):
 
 class AudioBackend(Protocol):
     def initialize(self): ...
-    def play(self, wav, cancel, timeout, started): ...
+    def play(self, wav, cancel, timeout, started, *, limit_ms=0): ...
     def close(self): ...
 
 
@@ -68,11 +68,14 @@ class LocalAudioBackend:
             self.mixer.init()
         self.health = "READY"
 
-    def play(self, wav, cancel, timeout, started):
+    def play(self, wav, cancel, timeout, started, *, limit_ms=0):
         sound = self.mixer.Sound(file=io.BytesIO(wav))
         if cancel.is_set():
             return
-        channel = sound.play()
+        duration = sound.get_length()
+        if limit_ms:
+            duration = min(duration, limit_ms / 1000)
+        channel = sound.play(maxtime=limit_ms)
         if channel is None:
             raise OSError("NO_CHANNEL")
         start = time.monotonic()
@@ -83,7 +86,7 @@ class LocalAudioBackend:
                     return
                 if time.monotonic() - start > timeout:
                     raise TimeoutError()
-            if time.monotonic() - start + .2 < sound.get_length():
+            if time.monotonic() - start + .2 < duration:
                 raise OSError("INTERRUPTED")
         finally:
             channel.stop()
@@ -105,7 +108,7 @@ class MockAudioBackend:
     def initialize(self):
         pass
 
-    def play(self, wav, cancel, timeout, started):
+    def play(self, wav, cancel, timeout, started, *, limit_ms=0):
         if not self.playing.acquire(False):
             raise RuntimeError("overlap")
         try:

@@ -257,8 +257,11 @@ class VoiceDispatcher:
                     prepare(tuple(WORDS))
                     self.assets = "HASH_OK"
                 self.manager.web_accounts.audit(actor, "voice.settings", str(settings) + " " + MANIFEST)
+                if getattr(self.manager, "two_level", None):
+                    self.manager.settings.mute_audio = not settings.enabled
+                    self.manager.alert_manager.update_config(not settings.enabled)
                 if getattr(self.manager, "two_level", None) and self.manager.two_level.mode == "LIVE":
-                    self.manager.two_level.configure(session, "DRILL")
+                    self.manager.two_level.configure(session, "ALERT")
             if action == "finish":
                 self.store.finish_case(int(case), actor)
                 self.transition(int(case), "CLOSED")
@@ -284,6 +287,8 @@ class VoiceDispatcher:
             self._cancel(DEMO, "CANCELLED")
             self._live_ids.difference_update(self.building.snapshot().select(DEMO).ids)
             return "STOPPED"
+        if self.manager.settings.mute_audio or self.manager.alert_manager.mute_alarm:
+            raise ValueError("Âm thanh đang tắt. Bật loa trước khi phát.")
         if action == "start" and not isinstance(self.backend, MockAudioBackend):
             raise PermissionError("Video chỉ được ghi lịch sử.")
         if not self.settings.enabled and action != "preview":
@@ -388,6 +393,11 @@ class VoiceDispatcher:
                 job.status = "COMPLETED" if job.started else "UNKNOWN"
         finally:
             _DEVICE.release()
+
+    def silence(self):
+        with self.condition:
+            for mode in (DEMO, REAL):
+                self._cancel(mode, "CANCELLED")
 
     def close(self):
         with self.condition:
