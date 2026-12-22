@@ -203,12 +203,16 @@ def test_camera_telegram_preference_persists_without_starting_worker(tmp_path, m
     first = MultiCameraManager(db_path=database, auto_assign_videos=False, detector=_detector(monkeypatch))
     camera_id = first.add_camera("Entry", "0", "WEBCAM", webcam_index=0, auto_start=False)
     first.set_camera_telegram_enabled(camera_id, False)
+    first.set_camera_floors([camera_id], "  Tầng   2 ")
     assert first.workers[camera_id].running is False
     first.close()
 
     restored = MultiCameraManager(db_path=database, auto_assign_videos=False, detector=_detector(monkeypatch))
     try:
         assert restored.workers[camera_id].config.telegram_enabled is False
+        assert restored.workers[camera_id].config.zone_name == "Tầng 2 · Entry"
+        restored.set_camera_floors([camera_id], "")
+        assert restored.workers[camera_id].config.zone_name == "Entry"
         assert restored.workers[camera_id].running is False
     finally:
         restored.close()

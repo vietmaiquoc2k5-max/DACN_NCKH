@@ -411,6 +411,8 @@ auto.crt
 /deliverables/week8/**/IEEE_MANUSCRIPT.log
 !/deliverables/week8/validation/regression.log
 
+/backups/
+
 # Unapproved ONNX exports must stay local unless explicitly promoted
 *.onnx
 

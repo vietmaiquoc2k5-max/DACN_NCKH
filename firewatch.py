@@ -18,6 +18,24 @@ APPS = {
 }
 
 
+def healthy(port):
+    try:
+        with urlopen(f"http://127.0.0.1:{port}/_stcore/health", timeout=2) as response:
+            return response.read().strip() == b"ok"
+    except (OSError, TimeoutError):
+        return False
+
+
+def stop_owned(child):
+    if child.poll() is None:
+        child.terminate()
+    try:
+        child.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        child.kill()
+        child.wait()
+
+
 def run(mode, headless):
     if mode == "desktop":
         return subprocess.call([sys.executable, "app.py"], cwd=ROOT)
@@ -29,38 +47,61 @@ def run(mode, headless):
             raise RuntimeError("Run cai_dat_moi_truong.bat to install dependencies.") from error
         if sys.version_info < (3, 10) or not (1, 66) <= streamlit < (2, 0):
             raise RuntimeError("Studio requires Python >=3.10 and Streamlit >=1.66,<2.")
+    open_after_restart = not headless and bool(os.getenv("FIREWATCH_START_CAMERAS", "").strip())
     names = list(APPS) if mode == "all" else [mode]
     env = dict(os.environ, FIREWATCH_SUITE="1" if mode == "all" else "0")
     if "web" in names:
         env["FIREWATCH_API_HOST"] = "127.0.0.1"
     children = {}
+    restarts = []
+    failures = 0
+    next_probe = 0
+    commands = {}
     try:
         for name in names:
             script, port = APPS[name]
             with socket.socket() as probe:
                 probe.bind(("127.0.0.1", port))
-            children[name] = subprocess.Popen([
+            commands[name] = [
                 sys.executable, "-m", "streamlit", "run", script,
                 "--server.address=127.0.0.1", f"--server.port={port}",
                 "--server.headless=true", "--browser.gatherUsageStats=false",
-            ], cwd=ROOT, env=env)
+            ]
+            children[name] = subprocess.Popen(commands[name], cwd=ROOT, env=env)
         pending = set(names)
         deadline = time.monotonic() + 60
         while True:
             for name, child in children.items():
-                if child.poll() is not None:
-                    raise RuntimeError(f"{name} exited ({child.returncode})")
-                if name not in pending:
+                now = time.monotonic()
+                exited = child.poll() is not None
+                if name == "web" and not exited and name not in pending and now >= next_probe:
+                    failures = 0 if healthy(port=APPS[name][1]) else failures + 1
+                    next_probe = now + 10
+                if exited or (name == "web" and (failures >= 3 or (name in pending and now > deadline))):
+                    if name != "web":
+                        raise RuntimeError(f"{name} exited ({child.returncode})")
+                    restarts = [t for t in restarts if now - t < 600]
+                    if len(restarts) >= 3:
+                        raise RuntimeError("Web unavailable after three restarts in ten minutes")
+                    stop_owned(child)
+                    restarts.append(now)
+                    print(f"FireWatch web restart {len(restarts)}/3", flush=True)
+                    time.sleep(2 ** len(restarts))
+                    with socket.socket() as probe:
+                        probe.bind(("127.0.0.1", APPS[name][1]))
+                    children[name] = subprocess.Popen(commands[name], cwd=ROOT, env=env)
+                    failures = 0
+                    pending.add(name)
+                    if open_after_restart:
+                        headless = False
+                    deadline = time.monotonic() + 60
                     continue
-                url = f"http://127.0.0.1:{APPS[name][1]}"
-                try:
-                    with urlopen(url + "/_stcore/health", timeout=1) as response:
-                        if response.read().strip() == b"ok":
-                            pending.remove(name)
-                            print(name, url, flush=True)
-                except OSError:
-                    pass
-            if pending and time.monotonic() > deadline:
+                if name in pending and healthy(APPS[name][1]):
+                    pending.remove(name)
+                    if name == "web":
+                        next_probe = now + 10
+                    print(name, f"http://127.0.0.1:{APPS[name][1]}", flush=True)
+            if pending - {"web"} and time.monotonic() > deadline:
                 raise RuntimeError(f"Timeout starting {sorted(pending)}")
             if not pending and not headless:
                 webbrowser.open(f"http://127.0.0.1:{APPS[names[0]][1]}")
@@ -70,14 +111,7 @@ def run(mode, headless):
         return 0
     finally:
         for child in children.values():
-            if child.poll() is None:
-                child.terminate()
-        for child in children.values():
-            try:
-                child.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                child.kill()
-                child.wait()
+            stop_owned(child)
 
 
 if __name__ == "__main__":

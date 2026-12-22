@@ -72,6 +72,30 @@ def camera_lifecycle_info(snap, is_monitoring: bool):
     return "STOPPED", "Chưa kết nối", "fw-pill-stopped"
 
 
+def zone_status(config, snapshot, running):
+    """A stopped stream may retain its last positive inference."""
+    if not config.enabled:
+        return "idle", "Đã tắt"
+    if config.source_type == "UNASSIGNED":
+        return "idle", "Chưa gán nguồn"
+    state, text, _ = camera_lifecycle_info(snapshot, running)
+    if not running or state != "RUNNING":
+        if not running and state == "RUNNING":
+            return "idle", "Đã dừng"
+        return ("fault" if state in ("ERROR", "RECONNECTING") else "idle"), text
+    if not snapshot.get("capture_healthy"):
+        return "fault", "Mất tín hiệu"
+    level = snapshot.get("alert_level")
+    if level == "FIRE":
+        label = snapshot.get("primary_label")
+        return "danger", {"SMOKE": "Phát hiện khói", "FIRE": "Phát hiện lửa"}.get(label, "Cảnh báo")
+    if level == "SUSPECT":
+        return "suspect", "Nghi vấn"
+    if level == "SAFE":
+        return "live", "Đang giám sát"
+    return "fault", "AI chưa sẵn sàng"
+
+
 def event_ai_confirmation_label(event) -> str:
     """Describe the recorded AI verification level independently of operator handling."""
     level = str(event.get("alert_level") or "").upper()
@@ -87,6 +111,7 @@ def event_operator_handling_label(event) -> str:
     status = str(event.get("status") or "").upper()
     return {
         "UNREAD": "Người xử lý: Chờ xử lý",
+        "RECEIVED": "Người xử lý: Đã tiếp nhận",
         "ACKNOWLEDGED": "Người xử lý: Đã xác nhận",
         "DISMISSED": "Người xử lý: Đã bỏ qua",
     }.get(status, "Người xử lý: Chưa rõ")

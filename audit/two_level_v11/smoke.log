@@ -1,0 +1,68 @@
+pygame 2.6.1 (SDL 2.28.4, Python 3.9.13)
+Hello from the pygame community. https://www.pygame.org/contribute.html
+Creating default alarm sound: alarm.wav
+1 11.297000000000025 9
+{'events': 9, 'elapsed': 11.297000000000025, 'median_ms': 0.08439999999998449, 'max_ms': 40.79619999999995}
+Cannot save incident clip 1
+Traceback (most recent call last):
+  File "F:\Dự án cá nhân\phan mem canh bao chay\src\incident_monitor.py", line 265, in _writer
+    save_clip(self.folder / f"{key}.webm", samples)
+  File "F:\Dự án cá nhân\phan mem canh bao chay\src\incident_monitor.py", line 84, in save_clip
+    raise ValueError("No captured frames")
+ValueError: No captured frames
+Cannot save incident clip 2
+Traceback (most recent call last):
+  File "F:\Dự án cá nhân\phan mem canh bao chay\src\incident_monitor.py", line 265, in _writer
+    save_clip(self.folder / f"{key}.webm", samples)
+  File "F:\Dự án cá nhân\phan mem canh bao chay\src\incident_monitor.py", line 84, in save_clip
+    raise ValueError("No captured frames")
+ValueError: No captured frames
+Cannot save incident clip 3
+Traceback (most recent call last):
+  File "F:\Dự án cá nhân\phan mem canh bao chay\src\incident_monitor.py", line 265, in _writer
+    save_clip(self.folder / f"{key}.webm", samples)
+  File "F:\Dự án cá nhân\phan mem canh bao chay\src\incident_monitor.py", line 84, in save_clip
+    raise ValueError("No captured frames")
+ValueError: No captured frames
+Cannot save incident clip 4
+Traceback (most recent call last):
+  File "F:\Dự án cá nhân\phan mem canh bao chay\src\incident_monitor.py", line 265, in _writer
+    save_clip(self.folder / f"{key}.webm", samples)
+  File "F:\Dự án cá nhân\phan mem canh bao chay\src\incident_monitor.py", line 84, in save_clip
+    raise ValueError("No captured frames")
+ValueError: No captured frames
+Cannot save incident clip 5
+Traceback (most recent call last):
+  File "F:\Dự án cá nhân\phan mem canh bao chay\src\incident_monitor.py", line 265, in _writer
+    save_clip(self.folder / f"{key}.webm", samples)
+  File "F:\Dự án cá nhân\phan mem canh bao chay\src\incident_monitor.py", line 84, in save_clip
+    raise ValueError("No captured frames")
+ValueError: No captured frames
+Cannot save incident clip 6
+Traceback (most recent call last):
+  File "F:\Dự án cá nhân\phan mem canh bao chay\src\incident_monitor.py", line 265, in _writer
+    save_clip(self.folder / f"{key}.webm", samples)
+  File "F:\Dự án cá nhân\phan mem canh bao chay\src\incident_monitor.py", line 84, in save_clip
+    raise ValueError("No captured frames")
+ValueError: No captured frames
+Cannot save incident clip 7
+Traceback (most recent call last):
+  File "F:\Dự án cá nhân\phan mem canh bao chay\src\incident_monitor.py", line 265, in _writer
+    save_clip(self.folder / f"{key}.webm", samples)
+  File "F:\Dự án cá nhân\phan mem canh bao chay\src\incident_monitor.py", line 84, in save_clip
+    raise ValueError("No captured frames")
+ValueError: No captured frames
+Cannot save incident clip 8
+Traceback (most recent call last):
+  File "F:\Dự án cá nhân\phan mem canh bao chay\src\incident_monitor.py", line 265, in _writer
+    save_clip(self.folder / f"{key}.webm", samples)
+  File "F:\Dự án cá nhân\phan mem canh bao chay\src\incident_monitor.py", line 84, in save_clip
+    raise ValueError("No captured frames")
+ValueError: No captured frames
+Cannot save incident clip 9
+Traceback (most recent call last):
+  File "F:\Dự án cá nhân\phan mem canh bao chay\src\incident_monitor.py", line 265, in _writer
+    save_clip(self.folder / f"{key}.webm", samples)
+  File "F:\Dự án cá nhân\phan mem canh bao chay\src\incident_monitor.py", line 84, in save_clip
+    raise ValueError("No captured frames")
+ValueError: No captured frames

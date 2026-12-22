@@ -2,9 +2,8 @@
 
 Hệ thống Giám sát, Phát hiện & Cảnh báo Cháy/Khói Thời Gian Thực bằng Computer Vision.
 Thiết kế theo chuẩn Industrial Command Center (Dark Professional Graphite/Slate):
-- Cơ chế vận hành MANUAL START bắt buộc: Khi mở ứng dụng hoặc refresh trang, tất cả camera ở trạng thái
-  STOPPED (Đang chờ kết nối), không tự mở camera/RTSP, không tạo luồng worker chạy ngầm, không tốn GPU.
-- Chỉ khi nhấn [ ▶ BẮT ĐẦU GIÁM SÁT ], hệ thống mới khởi tạo luồng xử lý cho đúng các camera được chọn.
+- Mặc định khởi động thủ công. Chỉ các nguồn thật được bật và liệt kê trong FIREWATCH_START_CAMERAS
+  mới tự kết nối khi tạo trạm. Tải lại trình duyệt không thay đổi các luồng đang chạy.
 - Khi nhấn [ ■ DỪNG GIÁM SÁT ], hệ thống dừng toàn bộ inference, giải phóng VideoCapture/RTSP và đưa về STOPPED.
 - Khi thay đổi số lượng/danh sách camera lúc đang chạy, hệ thống thông báo có thay đổi cấu hình và cung cấp nút
   [ ✓ ÁP DỤNG CẤU HÌNH MỚI ] để chỉ bật/tắt những camera thay đổi mà không reset camera đang chạy.
@@ -16,6 +15,7 @@ import os
 import random
 import re
 import secrets
+import sqlite3
 import sys
 import time
 from collections import defaultdict
@@ -44,6 +44,12 @@ from src.config import (
     normalize_droidcam_source,
 )
 from src.camera_manager import MultiCameraManager
+from src.ui_state import zone_status
+from src.evacuation import EXIT_GUIDE, EMERGENCY, TRAPPED, alert_mode, validate_plan, detection_text, route_text
+from src.incident_monitor import group_events
+from src.web_access import Accounts, PAGES, ROLES, local_peer
+from src.station_admin import admin_panel, exports, login
+from src.operations import expired_clips, inspect_station, resources, retention_days, startup_cameras
 from src.ui_state import (
     PREVIEW_LAYOUTS,
     camera_lifecycle_info,
@@ -91,6 +97,7 @@ def render_html(raw_html: str) -> None:
 
 def _save_test_video_upload_to_path(upload_key: str, path_key: str) -> None:
     """Save a validated video without connecting or replacing a camera source."""
+    check_access("admin")
     uploaded_file = st.session_state.get(upload_key)
     if uploaded_file is None:
         return
@@ -134,12 +141,13 @@ def force_stop_audio_alarm() -> None:
 @st.cache_resource
 def get_firewatch_station() -> MultiCameraManager:
     """Khởi tạo bộ điều phối trung tâm (Shared YOLO Detector + SQLite EventDatabase).
-    Mặc định toàn bộ camera ở trạng thái STOPPED và KHÔNG tự động gắn sẵn file video mẫu (`auto_assign_videos=False`).
+    Mặc định dừng. Cho phép cấu hình danh sách nguồn thật tự kết nối tại thời điểm tạo trạm.
     """
     db_path = os.getenv("FIREWATCH_DB_PATH", "alerts.db")
     model_path = os.getenv("FIREWATCH_MODEL_PATH", "best.pt")
     mgr = MultiCameraManager(db_path=db_path, model_path=model_path, auto_assign_videos=False)
     mgr.stop_monitoring()
+    mgr.web_accounts = Accounts(db_path)
     import atexit
 
     atexit.register(mgr.close)
@@ -166,6 +174,9 @@ def get_firewatch_station() -> MultiCameraManager:
         else:
             mgr._fw_api_error = f"API chưa khởi động ({type(exc).__name__}). Chạy lại cai_dat_moi_truong.bat."
         mgr.add_log(mgr._fw_api_error)
+    selected = startup_cameras(mgr)
+    if selected:
+        mgr.start_monitoring(selected)
     return mgr
 
 
@@ -175,6 +186,11 @@ def get_cached_event_summary(
 ) -> Dict[str, Any]:
     """Reuse the recent event summary across quick Streamlit reruns."""
     return _manager.event_db.get_summary_statistics()
+
+
+@st.cache_data(ttl=0.9, max_entries=8, show_spinner=False)
+def _overview_snapshot(_db, db_path):
+    return _db.overview_snapshot()
 
 
 def _telegram_api_request(path: str, payload: Optional[Dict[str, Any]] = None,
@@ -290,7 +306,8 @@ def _telegram_delivery_label_vi(value: Any) -> str:
 cam_system = get_firewatch_station()
 
 # Tự động nâng cấp Singleton nếu Streamlit Server đang giữ instance cũ trong bộ nhớ cache
-if getattr(cam_system, "_fw_version", None) != "3.0" or not hasattr(cam_system, "assign_test_video_to_camera"):
+if (getattr(cam_system, "_fw_version", None) != "3.0"
+        or not hasattr(cam_system, "assign_test_video_to_camera") or not hasattr(cam_system, "two_level")):
     try:
         cam_system.alert_manager.mute_alarm = True
         cam_system.alert_manager.alarm_playing = False
@@ -299,7 +316,7 @@ if getattr(cam_system, "_fw_version", None) != "3.0" or not hasattr(cam_system, 
         pass
     force_stop_audio_alarm()
     try:
-        cam_system.stop_all()
+        cam_system.close()
     except Exception:
         pass
     st.cache_resource.clear()
@@ -316,6 +333,23 @@ if getattr(cam_system, "_fw_version", None) != "3.0" or not hasattr(cam_system, 
     MultiCameraManager = _cm_mod.MultiCameraManager
     cam_system = get_firewatch_station()
     cam_system._fw_version = "3.0"
+
+accounts = cam_system.web_accounts
+local_session = local_peer(st.get_option("server.address"))
+web_role = login(accounts, local_session)
+web_token = st.session_state.get("_fw_auth")
+actor = web_token[0] if web_token else "local"
+is_admin = web_role == "admin"
+
+
+def check_access(*roles):
+    if accounts.role(st.session_state.get("_fw_auth"), local_session) != web_role:
+        st.session_state.clear()
+        st.rerun()
+    if roles and web_role not in roles:
+        st.error("Tài khoản không có quyền thực hiện thao tác này.")
+        st.stop()
+
 
 # A browser session must not change shared worker state at page startup. The
 # manager is shared by Streamlit sessions and the embedded FastAPI service.
@@ -358,68 +392,58 @@ if st.session_state.pop("_sync_camera_selector", False):
     st.session_state["ms_camera_selection_box"] = list(st.session_state.selected_cams)
 
 
-def handle_alert_acknowledge(
-    event_id: int,
-    action_taken: str = "Đã xác nhận cháy thật",
-    note: str = "",
-    is_dismiss: bool = False,
-    clear_all_pending: bool = False,
-) -> None:
-    """Xác nhận hoặc bỏ qua sự kiện cảnh báo an toàn 100%, ngắt ngay âm báo còi hú."""
-    force_stop_audio_alarm()
-    try:
-        cam_system.alert_manager.alarm_silenced_by_ack = True
-        cam_system.alert_manager.alarm_playing = False
-        cam_system.alert_manager.stop_alarm()
-    except Exception:
-        pass
+def silence_one(incident_id):
+    check_access("admin", "manager")
+    if cam_system.alert_manager.silence_incident(incident_id):
+        accounts.audit(actor, "Tắt còi", incident_id)
+        st.toast("Đã tắt còi của sự cố này. Trạng thái xử lý được giữ nguyên.")
+    st.rerun()
 
-    if hasattr(cam_system, "acknowledge_event"):
-        try:
-            cam_system.acknowledge_event(
-                int(event_id),
-                action_taken=action_taken,
-                note=note,
-                is_dismiss=is_dismiss,
-                clear_all_pending=clear_all_pending,
-            )
-        except TypeError:
-            cam_system.acknowledge_event(
-                int(event_id),
-                action_taken=action_taken,
-                note=note,
-                is_dismiss=is_dismiss,
-            )
-    else:
-        if is_dismiss:
-            cam_system.event_db.dismiss_event(int(event_id), note=note or "Đã bỏ qua (Báo động giả)")
-        else:
-            cam_system.event_db.confirm_event(int(event_id), action_taken=action_taken, note=note)
 
-    if clear_all_pending:
-        try:
-            import sqlite3
-
-            act_str = "Báo động giả (Đã bỏ qua)" if is_dismiss else action_taken
-            note_str = note or ("Đã bỏ qua (Báo động giả)" if is_dismiss else "Xác nhận từ Trung tâm cảnh báo")
-            conn = sqlite3.connect(cam_system.event_db.db_path)
-            cur = conn.cursor()
-            cur.execute(
-                "UPDATE alert_logs SET status = 'ACKNOWLEDGED', action_taken = ?, operator_note = ? WHERE status != 'ACKNOWLEDGED'",
-                (act_str, note_str),
-            )
-            conn.commit()
-            conn.close()
-        except Exception:
-            pass
-
-    for cid, w in getattr(cam_system, "workers", {}).items():
-        if getattr(w, "alert_level", "SAFE") in ("FIRE", "SUSPECT"):
-            if hasattr(cam_system.alert_manager, "acknowledged_cameras"):
-                cam_system.alert_manager.acknowledged_cameras.add(cid)
-
-    force_stop_audio_alarm()
-    st.session_state.hero_ack_state = "DISMISSED" if is_dismiss else "CONFIRMED"
+def render_incident_actions(event, prefix, note=""):
+    if event.get("is_demo"):
+        return
+    event_id = event["id"]
+    incident = event.get("incident_id") or event_id
+    if cam_system.two_level.store.get(incident):
+        st.caption("Xử lý hồ sơ hai cấp tại bảng cảnh báo đầu trang.")
+        return
+    status = event.get("status")
+    sounding = incident in cam_system.alert_manager.active_sirens()
+    if event.get("received_at"):
+        st.caption(f"Tiếp nhận · {event.get('received_by') or 'Trực ban'} · "
+                   f"{format_display_timestamp(event['received_at'])}")
+    if status not in ("UNREAD", "RECEIVED") and not sounding:
+        return
+    action = None
+    if status == "UNREAD" and st.button("Đã tiếp nhận", key=f"{prefix}_receive_{event_id}",
+                                        type="primary", use_container_width=True,
+                                        help="Dừng chuyển tiếp, giữ nguyên còi và tiếp tục xử lý."):
+        action = ("RECEIVED", "Đã tiếp nhận")
+    if st.button("Tắt còi", key=f"{prefix}_silence_{event_id}", disabled=not sounding,
+                 use_container_width=True, help="Chỉ tắt âm thanh của hồ sơ này."):
+        silence_one(incident)
+    if status in ("UNREAD", "RECEIVED"):
+        if st.button("Xác nhận cháy", key=f"{prefix}_ack_{event_id}", use_container_width=True,
+                     help="Ghi nhận cháy thật. Còi vẫn phát cho đến khi được tắt riêng."):
+            action = ("ACKNOWLEDGED", "Xác nhận cháy")
+        if st.button("Báo giả", key=f"{prefix}_dismiss_{event_id}", use_container_width=True,
+                     help="Đóng hồ sơ báo giả và tắt còi của hồ sơ này."):
+            action = ("DISMISSED", "Báo giả")
+    if action:
+        check_access("admin", "manager")
+        state, title = action
+        if not cam_system.alert_manager.update_alert_action(
+                event_id, action_taken=title, operator_note=note, status=state, actor=actor, keep_audio=True):
+            st.warning("Trạng thái đã thay đổi hoặc không thể ghi dữ liệu. Hãy mở lại hồ sơ.")
+            return
+        accounts.audit(actor, title, incident)
+        get_cached_event_summary.clear()
+        _overview_snapshot.clear()
+        if prefix == "dlg" and state != "RECEIVED":
+            st.session_state.modal_event_id = None
+        st.toast(f"{title} · Hồ sơ #{incident}")
+        st.rerun()
 
 
 # ==============================================================================
@@ -1099,11 +1123,8 @@ render_html(
     .stApp { background:#0B1120 !important; font-family:"Segoe UI", Arial, sans-serif; }
     .block-container { padding-top:4.25rem !important; padding-bottom:.75rem !important; }
     section[data-testid="stSidebar"] { background:#0F172A !important; border-right:1px solid #253449 !important; }
-    section[data-testid="stSidebar"] button[data-testid="stSidebarCollapseButton"] {
-        position:fixed !important; left:18px !important; top:auto !important; bottom:14px !important; z-index:1005 !important;
-    }
     .fw3-sidebar-status {
-        position:fixed !important; left:14px !important; bottom:56px !important; width:208px !important; z-index:1004 !important;
+        position:static; box-sizing:border-box; width:100%; margin:4px 0 12px;
     }
     section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
         background:#102D43 !important; border-left:3px solid #38BDF8 !important;
@@ -1225,13 +1246,16 @@ render_html(
         min-width: 228px !important;
     }
     section[data-testid="stSidebar"] > div:first-child {
-        padding: 14px 12px 12px !important;
+        padding: 4px 12px 12px !important;
+    }
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+        padding: 0 4px 12px !important;
     }
     section[data-testid="stSidebar"] div[role="radiogroup"] label {
         border-radius: 8px !important;
         min-height: 40px;
-        padding: 7px 10px !important;
-        margin: 3px 0 !important;
+        padding: 5px 10px !important;
+        margin: 1px 0 !important;
         border-left: 3px solid transparent !important;
     }
     section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
@@ -1366,9 +1390,103 @@ render_html(
         .block-container { padding:1.4rem .75rem 1rem !important; }
         .fw3-page-header { align-items:flex-start; flex-direction:column; padding-bottom:12px; }
         .fw3-page-title { font-size:23px; }
-        section[data-testid="stSidebar"] { width:100% !important; min-width:0 !important; }
+        section[data-testid="stSidebar"] { width:min(228px,85vw) !important; min-width:0 !important; }
         .fw3-stat-card { min-height:76px; padding:10px 11px; }
         .fw3-stat-value { font-size:22px; }
+    }
+    [data-testid="stAppDeployButton"], .stDeployButton { display:none !important; }
+    .fw-stats {
+        display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+        gap:12px; margin:12px 0 14px;
+    }
+    .fw-stats .fw3-stat-card {
+        padding:13px 16px; border-top:2px solid var(--accent);
+        display:flex; flex-direction:column; overflow-wrap:anywhere;
+    }
+    .fw-stats .fw3-stat-label { color:#D1DBE9; font-size:14px; }
+    .fw-stats .fw3-stat-value { color:var(--accent); margin:5px 0; }
+    .fw-stats .fw3-stat-note { color:#ACBDD2; margin-top:auto; font-size:13px; }
+    .fw-notice {
+        margin-top:10px; padding:12px 16px; border:1px solid;
+        border-radius:9px; color:#FECDD3; background:#491724; font-size:17px;
+    }
+    .fw-notice.suspect { background:#392910; color:#FDE68A; }
+    .fw-exit {background:#0c2929;border:1px solid #26766d;border-radius:12px;padding:15px 18px;color:#e5f8f4;font-size:15px;line-height:1.55;margin:8px 0}
+    .fw-exit strong {display:block;color:#7cf0cc;font-size:17px;margin-bottom:6px}
+    .fw-exit.drill {background:#22203c;border-color:#7464bd}
+    .fw-exit.drill strong {color:#d4c6ff}
+    .fw-exit div+div {margin-top:6px}
+    .fw-event {
+        display:grid; grid-template-columns:42% minmax(0,1fr); align-items:center;
+        gap:12px; margin-bottom:10px; overflow-wrap:anywhere;
+    }
+    .fw-evidence {
+        background:#070E1A; aspect-ratio:1.5; border-radius:8px; overflow:hidden;
+        display:grid; place-items:center; color:#BAC9DD; font-size:13px;
+    }
+    .fw-evidence img { width:100%; height:100%; object-fit:contain; min-height:0; }
+    .fw-event .fw3-alert-meta { color:#C1CFE0; }
+    .fw-table-scroll { overflow-x:auto; container-type:inline-size; }
+    .fw-overview-table tbody tr:hover { background:#16263B; }
+    .fw-floor {display:grid;grid-template-columns:minmax(76px,18%) minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--fw-border)}
+    .fw-floor:first-child {border:0;padding-top:0}
+    .fw-floor aside {display:flex;flex-direction:column;justify-content:center;gap:4px;padding-left:10px;border-left:2px solid #365574;color:#bae6fd;font-size:14px;overflow-wrap:anywhere}
+    .fw-floor small {font-size:11px;color:#a7bad1;font-weight:500}
+    .fw-rooms {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px}
+    .fw-room {--signal:#9bafc5;border:1px solid #314156;border-radius:10px;padding:10px 12px;background:#152235;overflow-wrap:anywhere}
+    .fw-room.live {--signal:#5ee0b5}
+    .fw-room.danger {--signal:#ff9b98;background:#411e2d;border-color:#ee606b}
+    .fw-room.suspect {--signal:#ffcf70;background:#362b1e;border-color:#b98529}
+    .fw-room.fault {--signal:#fdba93;border-style:dashed}
+    .fw-room b {display:block;font-size:14px;color:#f1f5f9;margin:4px 0}
+    .fw-room em {font-size:10px;font-style:normal;color:#ddd6fe;background:#403961;border-radius:4px;padding:2px 5px;margin-left:5px}
+    .fw-room span {font-size:12px;color:var(--signal);font-weight:600}
+    .fw-room span:before {content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px}
+    @media(max-width:540px){.fw-floor {grid-template-columns:1fr}.fw-floor aside{flex-direction:row;justify-content:start;align-items:center;gap:10px}}
+    .st-key-overview_actions .fw-hint { color:#B4C3D6; font-size:13px; line-height:1.4; }
+    .st-key-overview_actions button:disabled { opacity:.56; }
+    .st-key-overview_panels { margin-top:16px; }
+    @media (max-width:1100px) {
+        .fw-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+        .fw-stats .fw3-stat-card { padding:10px; }
+        .fw-stats .fw3-stat-value { font-size:21px; }
+    }
+    @media (max-width:1000px) {
+        .fw3-page-header { gap:6px; }
+        .fw3-page-header > div:last-child { text-align:left !important; }
+        .fw3-page-header .fw3-page-subtitle { font-size:13px; }
+        .st-key-overview_panels [data-testid="stHorizontalBlock"] {
+            flex-direction:column-reverse; gap:18px;
+        }
+        .st-key-overview_panels [data-testid="stColumn"] { width:100% !important; flex:auto !important; }
+    }
+    @media (max-width:1000px) {
+        .fw-stats .fw3-stat-label, .fw-stats .fw3-stat-note { font-size:12px; }
+        .fw-stats .fw3-stat-value { font-size:19px; }
+        .st-key-overview_actions [data-testid="stHorizontalBlock"] {
+            display:grid; grid-template-columns:1fr 1fr; gap:8px;
+        }
+        .st-key-overview_actions [data-testid="stColumn"] { width:100% !important; min-width:0 !important; }
+        .st-key-overview_actions [data-testid="stColumn"]:has(.fw-hint) { display:none; }
+        .st-key-overview_actions [data-testid="stColumn"]:last-child { grid-column:1/-1; }
+        .st-key-overview_actions button p { font-size:13px !important; }
+        .fw-event { gap:9px; }
+    }
+    @container (max-width:540px) {
+        .fw-overview-table thead { position:absolute; clip-path:inset(100%); }
+        .fw-overview-table, .fw-overview-table tbody { display:block; }
+        .fw-overview-table tr {
+            display:grid; grid-template-columns:minmax(0,1fr) auto;
+            padding:10px 0; border-bottom:1px solid var(--fw-border);
+        }
+        .fw-overview-table tr:last-child { border-bottom:0; }
+        .fw-overview-table tbody tr td {
+            border:0; padding:3px; font-size:13px; overflow-wrap:anywhere;
+        }
+        .fw-overview-table td:nth-child(4) { grid-column:2; grid-row:1; text-align:right; }
+        .fw-overview-table td:nth-child(2) { grid-column:1/-1; color:#ACBDD2; }
+        .fw-overview-table td:last-child { text-align:right; }
+        .fw-overview-table td:last-child::before { content:"Telegram · "; color:#ACBDD2; }
     }
 </style>
 """
@@ -1433,6 +1551,8 @@ def classify_event_category(ev: Dict[str, Any]) -> Tuple[str, str, str]:
             proc_state = "Đã bỏ qua"
         else:
             proc_state = "Đã xác nhận"
+    elif stt == "RECEIVED":
+        proc_state = "Đã tiếp nhận"
     elif stt == "DISMISSED":
         proc_state = "Đã bỏ qua"
     else:
@@ -1441,7 +1561,7 @@ def classify_event_category(ev: Dict[str, Any]) -> Tuple[str, str, str]:
     return det_type, proc_state, color
 
 
-def load_image_b64(img_path: str) -> Optional[str]:
+def load_image_b64(img_path: str, *, thumbnail=False) -> Optional[str]:
     """Đọc ảnh bằng chứng một lần cho mỗi phiên bản file."""
     if not img_path:
         return None
@@ -1449,7 +1569,7 @@ def load_image_b64(img_path: str) -> Optional[str]:
         resolved_path = os.path.abspath(img_path)
         stat = os.stat(resolved_path)
         return _load_cached_image_b64(
-            resolved_path, int(stat.st_mtime_ns), int(stat.st_size)
+            resolved_path, int(stat.st_mtime_ns), int(stat.st_size), thumbnail
         )
     except Exception:
         return None
@@ -1457,13 +1577,24 @@ def load_image_b64(img_path: str) -> Optional[str]:
 
 @st.cache_resource(ttl=3600, max_entries=64, show_spinner=False)
 def _load_cached_image_b64(
-    img_path: str, modified_ns: int, file_size: int
+    img_path: str, modified_ns: int, file_size: int, thumbnail: bool = False
 ) -> Optional[str]:
     """Cache immutable event snapshots so live panel refreshes avoid disk I/O."""
     try:
         with open(img_path, "rb") as image_file:
-            return base64.b64encode(image_file.read()).decode("ascii")
-    except OSError:
+            data = image_file.read()
+        if thumbnail and len(data) > 24000:
+            image = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_REDUCED_COLOR_2)
+            if image is None:
+                return None
+            height, width = image.shape[:2]
+            if width > 320:
+                image = cv2.resize(image, (320, max(1, round(320 * height / width))), interpolation=cv2.INTER_AREA)
+            ok, data = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 78])
+            if not ok:
+                return None
+        return base64.b64encode(data).decode("ascii")
+    except (OSError, cv2.error):
         return None
 
 
@@ -1500,10 +1631,15 @@ def on_manual_camera_selection_change() -> None:
 # ==============================================================================
 # 6. HỘP THOẠI MODAL XEM ẢNH BẰNG CHỨNG LỚN (@st.dialog)
 # ==============================================================================
-@st.dialog("🚨 CHI TIẾT SỰ KIỆN CẢNH BÁO & ẢNH BẰNG CHỨNG", width="large")
+def _close_event():
+    st.session_state.modal_event_id = None
+
+
+@st.dialog("🚨 CHI TIẾT SỰ KIỆN CẢNH BÁO & ẢNH BẰNG CHỨNG", width="large", on_dismiss=_close_event)
 def open_alert_modal(event_id: int) -> None:
     """Hiển thị Modal ảnh bằng chứng lớn (giữ nguyên tỷ lệ, hiển thị bounding box đã vẽ sẵn trên snapshot)."""
-    all_evs = cam_system.event_db.query_events(limit=500, include_demo=True)
+    check_access("admin", "manager")
+    all_evs = cam_system.alert_manager.get_all_alerts(event_id=event_id, limit=1, include_demo=True)
     ev = next((e for e in all_evs if e["id"] == event_id), None)
     if not ev:
         st.warning(f"Không tìm thấy sự kiện #{event_id}.")
@@ -1519,8 +1655,28 @@ def open_alert_modal(event_id: int) -> None:
     event_maps_url = (event_location or {}).get("maps_url")
     if not event_maps_url and event_location and event_location.get("address"):
         event_maps_url = "https://www.google.com/maps/search/?api=1&query=" + quote_plus(str(event_location["address"]))
-    telegram_detail = _telegram_delivery_details([int(event_id)]).get(int(event_id))
+    incident_id = ev.get("incident_id") or event_id
+    delivery_key = event_id if ev.get("is_demo") else incident_id
+    telegram_detail = _telegram_delivery_details([delivery_key]).get(delivery_key)
+    decision = cam_system.two_level.store.get(incident_id)
+    if ev.get("is_demo"):
+        st.warning("Video kiểm thử · Sự kiện mô phỏng.")
+    elif decision:
+        if decision["state"] == "PENDING":
+            st.warning("Chờ người trực kiểm tra · Đã tiếp nhận không dừng đếm ngược 10 giây.")
+        elif decision["state"] == "FALSE_ALARM":
+            st.caption("Báo giả · Đã hủy nâng cấp.")
+        else:
+            st.caption("Cấp 2 · " + ("AI tự nâng cấp" if decision["escalation_source"] == "AUTO"
+                                    else "Người trực xác nhận cháy"))
+    else:
+        st.caption(f"Hồ sơ #{incident_id}")
 
+    render_detection_locations([ev], bool(ev.get("is_demo")), historical=True)
+    if not ev.get("is_demo"):
+        with st.expander("Hướng dẫn thoát nạn và sơ đồ tầng"):
+            render_exit_guide()
+            render_plan_picker("detail")
     c_img, c_meta = st.columns([1.85, 1.15])
     with c_img:
         img_b64 = load_image_b64(ev.get("image_path", ""))
@@ -1534,6 +1690,23 @@ def open_alert_modal(event_id: int) -> None:
             )
         else:
             st.info("Sự kiện này không có ảnh chụp lưu trữ.")
+        detail = cam_system.incidents.detail(incident_id)
+        if detail:
+            state, due, forwarded = detail
+            clip = cam_system.incidents.folder / f"{incident_id}.webm"
+            if state == "ready" and clip.is_file():
+                st.video(str(clip), format="video/webm")
+                st.caption("Video lấy mẫu 4 khung hình/giây. Có thể thiếu đoạn đầu hoặc cuối nếu gián đoạn hình ảnh.")
+            elif state == "expired":
+                st.caption("Video đã hết hạn lưu. Ảnh và thông tin sự cố vẫn được giữ lại.")
+            elif state == "pending" and cam_system.incidents.is_recording(incident_id):
+                st.caption("Đang thu video. Mở lại sau khoảng 20 giây để xem.")
+            else:
+                st.warning("Không có video khả dụng cho sự cố này.")
+            if forwarded:
+                st.caption(f"Chuyển tiếp Telegram · {forwarded}")
+            elif due and ev["status"] == "UNREAD":
+                st.caption("Chờ chuyển tiếp nếu chưa có người xử lý.")
 
     with c_meta:
         render_html(
@@ -1545,6 +1718,7 @@ def open_alert_modal(event_id: int) -> None:
                 <div style="font-size:13.5px; line-height:1.75; color:#E2E8F0;">
                     <div>• <b>Mã sự kiện:</b> <code>#{event_id}</code></div>
                     <div>• <b>Camera nguồn:</b> <b>{esc(ev.get('camera_name'))}</b></div>
+                    <div>• <b>Khu vực khi phát hiện:</b> {esc(ev.get("zone_name") or "Chưa ghi nhận")}</div>
                     <div>• <b>Thời gian:</b> <code>{esc(format_display_timestamp(ev.get('timestamp')))}</code></div>
                     <div>• <b>Phân loại:</b> <b>{esc(det_type)}</b></div>
                     <div>• <b>Độ tin cậy:</b> <b>{conf_pct:.1f}%</b></div>
@@ -1559,24 +1733,17 @@ def open_alert_modal(event_id: int) -> None:
             </div>
             """
         )
+        if ev.get("is_demo"):
+            if st.button("Đóng cửa sổ", key=f"dlg_readonly_{event_id}", use_container_width=True):
+                st.session_state.modal_event_id = None
+                st.rerun()
+            return
         note_val = st.text_input(
             "Ghi chú xử lý của cán bộ trực ban:",
             value=ev.get("operator_note") or "",
             key=f"dlg_note_{event_id}",
         )
-        b1, b2 = st.columns(2)
-        with b1:
-            if st.button("✓ Xác nhận cháy thật", key=f"dlg_ack_{event_id}", type="primary", use_container_width=True):
-                handle_alert_acknowledge(event_id, action_taken="Đã xác nhận cháy thật", note=note_val, is_dismiss=False, clear_all_pending=True)
-                st.session_state.modal_event_id = None
-                st.toast("🔕 Đã xác nhận cảnh báo và tắt âm báo còi hú.")
-                st.rerun()
-        with b2:
-            if st.button("✕ Bỏ qua (Báo giả)", key=f"dlg_dis_{event_id}", use_container_width=True):
-                handle_alert_acknowledge(event_id, note=note_val or "Đã bỏ qua (Báo động giả)", is_dismiss=True, clear_all_pending=True)
-                st.session_state.modal_event_id = None
-                st.toast("🔕 Đã bỏ qua cảnh báo và tắt âm báo còi hú.")
-                st.rerun()
+        render_incident_actions(ev, "dlg", note_val)
 
         if st.button("Đóng cửa sổ", key=f"dlg_close_{event_id}", use_container_width=True):
             st.session_state.modal_event_id = None
@@ -1864,46 +2031,21 @@ st.session_state.is_monitoring = any(
 st.session_state.selected_cams = [c for c in st.session_state.selected_cams if c in all_cam_ids] or [all_cam_ids[0]]
 st.session_state.pending_cams = [c for c in st.session_state.pending_cams if c in all_cam_ids] or list(st.session_state.selected_cams)
 
-active_cam_ids = st.session_state.selected_cams
-active_snaps = cam_system.get_selected_snapshots(active_cam_ids)
-sys_metrics = cam_system.get_system_metrics(active_snaps)
-db_summary = get_cached_event_summary(cam_system, cam_system.event_db.db_path)
-
-running_cams_count = sys_metrics["connected_count"]
-error_cams_count = sum(1 for s in active_snaps if s["status"] == "ERROR")
-reconnecting_cams_count = sum(1 for s in active_snaps if s["status"] in ("CONNECTING", "RECONNECTING"))
-stopped_cams_count = max(0, total_configured_cams - running_cams_count)
-
-unack_count = db_summary["unconfirmed"]
-confirmed_count = db_summary["confirmed"]
-total_events_count = db_summary["total_real"]
-fire_events_count = db_summary["real_fire"]
-smoke_events_count = db_summary["real_smoke"]
-
-actual_total_fps = sys_metrics["total_fps"] if running_cams_count > 0 else 0.0
-actual_ai_fps = sys_metrics["avg_infer_fps"] if running_cams_count > 0 else 0.0
-actual_latency_ms = (
-    round(
-        sum(s["infer_ms"] for s in active_snaps if s["is_connected"]) / max(1, running_cams_count),
-        1,
-    )
-    if running_cams_count > 0
-    else 0.0
-)
-webpush_header_enabled = cam_system.notification_manager.enabled and cam_system.notification_manager.webpush.configured
-
-if st.session_state.is_monitoring and st.session_state.monitoring_started_ts > 0:
-    el_sec = max(0, int(time.time() - st.session_state.monitoring_started_ts))
-    u_h, u_r = divmod(el_sec, 3600)
-    u_m, u_s = divmod(u_r, 60)
-    uptime_display = f"{u_h:02d}:{u_m:02d}:{u_s:02d}"
-else:
-    uptime_display = "00:00:00"
-
 
 # ==============================================================================
 # 9. KHU VỰC A: SIDEBAR (6 MỤC ĐIỀU HƯỚNG + 3 KHỐI THÔNG TIN CUỐI SIDEBAR CHUẨN V2)
 # ==============================================================================
+def _navigate(page=None):
+    page = page or st.session_state.fw_navigation_v3
+    if page not in PAGES[web_role]:
+        return
+    if st.session_state.get("fw_navigation_v3") != page:
+        st.session_state.fw_navigation_v3 = page
+    st.session_state.nav_page = page
+    st.session_state.inspect_cam_id = None
+    st.session_state.modal_event_id = None
+
+
 with st.sidebar:
     render_html(
         """
@@ -1923,93 +2065,45 @@ with st.sidebar:
         """
     )
 
-    nav_pages = [
-        "Tổng quan",
-        "Giám sát camera",
-        "Cảnh báo & lịch sử",
-        "Quản lý camera",
-        "Kết nối Telegram",
-        "Cài đặt hệ thống",
-    ]
+    nav_pages = list(PAGES[web_role])
+    if st.session_state.nav_page not in nav_pages:
+        st.session_state.nav_page = nav_pages[0]
+        st.session_state.inspect_cam_id = None
+        st.session_state.modal_event_id = None
     nav_labels = {
-        "Tổng quan": "⌂  Tổng quan",
-        "Giám sát camera": "▣  Giám sát camera",
-        "Cảnh báo & lịch sử": "♢  Cảnh báo & lịch sử",
-        "Quản lý camera": "⌖  Quản lý camera",
-        "Kết nối Telegram": "↗  Kết nối Telegram",
-        "Cài đặt hệ thống": "⚙  Cài đặt hệ thống",
+        "Tổng quan": ":material/dashboard: Tổng quan",
+        "Giám sát camera": ":material/videocam: Giám sát camera",
+        "Cảnh báo & lịch sử": ":material/notifications: Cảnh báo & lịch sử",
+        "Quản lý camera": ":material/tune: Quản lý camera",
+        "Kết nối Telegram": ":material/send: Kết nối Telegram",
+        "Cài đặt hệ thống": ":material/settings: Cài đặt hệ thống",
+        "Quản trị trạm": ":material/admin_panel_settings: Quản trị trạm",
     }
 
-    picked_nav = st.radio(
+    if st.session_state.get("fw_navigation_v3") not in nav_pages:
+        st.session_state.fw_navigation_v3 = st.session_state.nav_page
+    st.radio(
         "Điều hướng hệ thống:",
         options=nav_pages,
-        index=nav_pages.index(st.session_state.nav_page) if st.session_state.nav_page in nav_pages else 0,
+        on_change=_navigate,
         format_func=lambda x: nav_labels.get(x, x),
         key="fw_navigation_v3",
         label_visibility="collapsed",
     )
-    if picked_nav != st.session_state.nav_page:
-        st.session_state.nav_page = picked_nav
-        st.session_state.inspect_cam_id = None
-        st.rerun()
-
-    st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
-    if os.getenv("FIREWATCH_SUITE") == "1":
+    if web_token:
+        st.caption(f"{actor} · {ROLES[web_role]}")
+        if st.button("Đăng xuất", key="logout_web", use_container_width=True):
+            accounts.logout(web_token)
+            st.session_state.clear()
+            st.rerun()
+    else:
+        st.caption("Admin cục bộ · Chưa bật đăng nhập")
+    if is_admin and os.getenv("FIREWATCH_SUITE") == "1":
         st.link_button("Gán nhãn video · Ground Truth Studio", "http://127.0.0.1:8514")
         st.link_button("Duyệt dữ liệu D-Fire", "http://127.0.0.1:8515")
-    if sys_metrics["fire_cam_count"] > 0:
-        sb_stt_col, sb_stt_txt = "#EF4444", "Có cảnh báo khẩn cấp"
-    elif error_cams_count > 0:
-        sb_stt_col, sb_stt_txt = "#EF4444", "Có camera lỗi kết nối"
-    elif reconnecting_cams_count > 0:
-        sb_stt_col, sb_stt_txt = "#F59E0B", "Camera đang kết nối lại"
-    elif sys_metrics.get("overall_level") == "UNKNOWN":
-        sb_stt_col, sb_stt_txt = "#F59E0B", "Giám sát thiếu kết quả AI"
-    elif running_cams_count > 0:
-        sb_stt_col, sb_stt_txt = "#22C55E", "Đang giám sát"
-    else:
-        sb_stt_col, sb_stt_txt = "#94A3B8", "Sẵn sàng"
-
-    render_html(
-        f"""
-        <div class="fw3-panel fw3-sidebar-status" style="padding:11px 12px;">
-            <div class="fw3-state"><span class="fw3-dot" style="background:{sb_stt_col};"></span><b>{esc(sb_stt_txt)}</b></div>
-            <div class="fw3-alert-meta" style="margin-top:6px;">{running_cams_count} / {total_configured_cams} camera đang chạy</div>
-        </div>
-        """
-    )
-
-
-# ==============================================================================
-# 10. KHU VỰC B: HEADER BAR
-# ==============================================================================
-
-if sys_metrics["fire_cam_count"] > 0:
-    hdr_led = "#F43F5E"
-    hdr_state = "Cảnh báo cháy đang hoạt động"
-    hdr_desc = f"Phát hiện cháy tại: {', '.join(sys_metrics['fire_cameras'])}"
-elif error_cams_count > 0:
-    hdr_led = "#EF4444"
-    hdr_state = "Lỗi kết nối camera"
-    hdr_desc = f"Có {error_cams_count} camera báo lỗi kết nối"
-elif reconnecting_cams_count > 0:
-    hdr_led = "#F59E0B"
-    hdr_state = "Đang kết nối lại"
-    hdr_desc = f"Có {reconnecting_cams_count} camera đang thử kết nối"
-elif sys_metrics.get("overall_level") == "UNKNOWN":
-    hdr_led = "#F59E0B"
-    hdr_state = "Giám sát chưa đầy đủ"
-    hdr_desc = "Kiểm tra trạng thái đọc khung hình và suy luận của từng camera"
-elif running_cams_count > 0:
-    hdr_led = "#22C55E"
-    hdr_state = "Đang giám sát"
-    hdr_desc = "Phát hiện cháy & khói theo thời gian thực"
-else:
-    hdr_led = "#94A3B8"
-    hdr_state = "Chưa kết nối camera"
-    hdr_desc = "Nhấn Bắt đầu giám sát để khởi động camera"
 
 page_subtitles = {
+    "Quản trị trạm": "Tài khoản, sao lưu dữ liệu và nhật ký thao tác",
     "Tổng quan": "Trung tâm giám sát cháy thông minh",
     "Giám sát camera": "Theo dõi các luồng camera đang được kích hoạt",
     "Cảnh báo & lịch sử": "Sự kiện cần xử lý và lịch sử đã ghi nhận",
@@ -2020,30 +2114,65 @@ page_subtitles = {
 current_page_title = st.session_state.nav_page
 page_updated_at = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).strftime("%H:%M:%S · %d/%m/%Y")
 
-render_html(
-    f"""
-    <div class="fw3-page-header">
-        <div>
-            <div class="fw3-page-title">{esc(current_page_title)}</div>
-            <div class="fw3-page-subtitle">{esc(page_subtitles.get(current_page_title, hdr_desc))}</div>
-        </div>
-        <div style="text-align:right;">
-            <div class="fw3-state"><span class="fw3-dot" style="background:{hdr_led};"></span>{esc(hdr_state)}</div>
-            <div class="fw3-page-subtitle">Cập nhật lúc {esc(page_updated_at)}</div>
-        </div>
-    </div>
-    """
-)
 
-# Mở Modal nếu người dùng vừa nhấn xem ảnh lớn
-if st.session_state.modal_event_id is not None:
-    open_alert_modal(int(st.session_state.modal_event_id))
+def station_status(metrics):
+    try:
+        cases = cam_system.two_level.active()
+    except sqlite3.Error:
+        return "#EF4444", "Không đọc được trạng thái cảnh báo"
+    emergencies = [r for r in cases if r["state"] == "ESCALATED"]
+    if emergencies:
+        live = any(r["mode"] == "LIVE" for r in emergencies)
+        color, state = "#EF4444", "Cảnh báo cháy cấp 2" if live else "Diễn tập · Cảnh báo cấp 2"
+    elif cases:
+        color, state = "#F59E0B", "Cấp 1 · Chờ người trực kiểm tra"
+    elif metrics["error_count"]:
+        color, state = "#EF4444", "Lỗi kết nối camera"
+    elif metrics["reconnecting_count"]:
+        color, state = "#F59E0B", "Đang kết nối lại"
+    elif metrics["overall_level"] == "UNKNOWN":
+        color, state = "#F59E0B", "Giám sát chưa đầy đủ"
+    elif metrics["connected_count"]:
+        color, state = "#22C55E", "Đang giám sát"
+    else:
+        color, state = "#FBBF24", "Chưa giám sát"
+
+    return color, state
+
+
+@st.fragment(run_every=3.0)
+def render_sidebar_status():
+    check_access()
+    metrics = cam_system.get_system_metrics()
+    color, state = station_status(metrics)
+    st.markdown(
+        f'<div class="fw3-panel fw3-sidebar-status" style="padding:11px 12px;">'
+        f'<div class="fw3-state"><span class="fw3-dot" style="background:{color};"></span><b>{state}</b></div>'
+        f'<div class="fw3-alert-meta" style="margin-top:6px;">{metrics["connected_count"]} / '
+        f'{metrics["total_cameras"]} camera đang chạy</div></div>', unsafe_allow_html=True)
+
+
+with st.sidebar:
+    render_sidebar_status()
+
+
+def render_station_status(metrics):
+    color, state = station_status(metrics)
+    st.markdown(
+        f'<div class="fw3-page-header"><div><div class="fw3-page-title">{esc(current_page_title)}</div>'
+        f'<div class="fw3-page-subtitle">{esc(page_subtitles.get(current_page_title, ""))}</div></div>'
+        f'<div style="text-align:right;"><div class="fw3-state">'
+        f'<span class="fw3-dot" style="background:{color};"></span>{state}</div>'
+        f'<div class="fw3-page-subtitle">Tải trang lúc {esc(page_updated_at)}</div></div></div>',
+        unsafe_allow_html=True)
+
 
 
 # ==============================================================================
 # 11. CHẾ ĐỘ PHÓNG TO TOÀN MÀN HÌNH 1 CAMERA & CẤU HÌNH ROI
 # ==============================================================================
-if st.session_state.inspect_cam_id:
+if is_admin and st.session_state.inspect_cam_id:
+    render_station_status(cam_system.get_system_metrics())
     insp_id = st.session_state.inspect_cam_id
     if insp_id in cam_system.workers:
         insp_snap = cam_system.workers[insp_id].get_snapshot()
@@ -2184,7 +2313,7 @@ def render_left_filter_bar() -> None:
     ]
     cam_label_map = {}
     for cfg in cam_system.camera_configs:
-        c_title = clean_camera_display_name(cfg.cam_id, cfg.name)
+        c_title = clean_camera_display_name(cfg.cam_id, cfg.zone_name)
         if cfg.cam_id in assigned_cam_ids:
             cam_label_map[cfg.cam_id] = f"🟢 {cfg.cam_id} – {c_title} [{cfg.masked_source}]"
         else:
@@ -2462,7 +2591,7 @@ def render_alert_center_right() -> None:
     """
     db_summary = get_cached_event_summary(cam_system, cam_system.event_db.db_path)
     real_evs = list(db_summary["real_records"])
-    unack_evs = [e for e in real_evs if e.get("status") == "UNREAD"]
+    unack_evs = [e for e in real_evs if e.get("status") in ("UNREAD", "RECEIVED")]
 
     if not real_evs:
         render_html(
@@ -2559,28 +2688,7 @@ def render_alert_center_right() -> None:
         """
     )
 
-    hb1, hb2 = st.columns(2)
-    with hb1:
-        if st.button("✓  Xác nhận", key="btn_hero_ack", type="primary", use_container_width=True, disabled=hero.get("status") != "UNREAD"):
-            handle_alert_acknowledge(
-                int(h_id),
-                action_taken="Đã xác nhận cháy thật",
-                note="Xác nhận từ Trung tâm cảnh báo",
-                is_dismiss=False,
-                clear_all_pending=True,
-            )
-            st.toast("🔕 Đã xác nhận cảnh báo và tắt âm báo còi hú.")
-            st.rerun()
-    with hb2:
-        if st.button("✕  Bỏ qua", key="btn_hero_dis", type="secondary", use_container_width=True, disabled=hero.get("status") != "UNREAD"):
-            handle_alert_acknowledge(
-                int(h_id),
-                note="Đã bỏ qua (Báo động giả)",
-                is_dismiss=True,
-                clear_all_pending=True,
-            )
-            st.toast("🔕 Đã bỏ qua cảnh báo và tắt âm báo còi hú.")
-            st.rerun()
+    render_incident_actions(hero, "hero")
 
     # 2. Khối Sự kiện gần đây (3 dòng chuẩn ảnh mẫu V2)
     recent_items: List[Dict[str, Any]] = []
@@ -2639,6 +2747,10 @@ def render_bottom_statistics_and_history() -> None:
     1. Thống kê tổng quan (5 thẻ dọc: Tổng camera, Đang hoạt động, Mất kết nối, Cảnh báo cháy, Cảnh báo khói).
     2. Lịch sử sự kiện (gần đây) (Bảng 5 cột).
     """
+    db_summary = get_cached_event_summary(cam_system, cam_system.event_db.db_path)
+    sys_metrics = cam_system.get_system_metrics()
+    running_cams_count = sys_metrics["connected_count"]
+    stopped_cams_count = max(0, total_configured_cams - running_cams_count)
     b1, b2 = st.columns([1.06, 1.34])
 
     with b1:
@@ -2820,9 +2932,13 @@ def _telegram_api_ack_label(detail: Optional[Dict[str, Any]]) -> str:
 
 def render_recent_alerts(limit: int = 3) -> None:
     """Compact overview list using only stored event and location snapshots."""
-    summary = get_cached_event_summary(cam_system, cam_system.event_db.db_path)
+    try:
+        _, cards = _overview_snapshot(cam_system.event_db, cam_system.event_db.db_path)
+    except sqlite3.Error:
+        st.warning("Chưa đọc được cảnh báo gần đây. Đang thử lại.")
+        return
     limit = min(max(int(limit), 0), 3)
-    events = [event for event in summary["real_records"] if not event.get("is_demo")][:limit]
+    events = cards[:limit]
     render_html('<div class="fw3-section-title">Cảnh báo gần đây</div>')
     if not events:
         render_html(
@@ -2839,27 +2955,26 @@ def render_recent_alerts(limit: int = 3) -> None:
         accent = "#F59E0B" if is_smoke else "#EF4444"
         camera_id = str(event.get("camera_name") or "Chưa rõ camera").split()[0]
         worker = cam_system.workers.get(camera_id)
-        camera_name = clean_camera_display_name(camera_id, worker.config.name if worker else camera_id)
-        image_b64 = load_image_b64(event.get("image_path", ""))
+        camera_name = clean_camera_display_name(camera_id, event.get("zone_name") or (worker.config.name if worker else camera_id))
+        image_b64 = load_image_b64(event.get("image_path", ""), thumbnail=True)
         with st.container(border=True):
-            thumb_col, detail_col = st.columns([0.8, 1.5], gap="small")
-            with thumb_col:
-                if image_b64:
-                    render_html(
-                        f'<img class="fw3-alert-thumb" src="data:image/jpeg;base64,{image_b64}" '
-                        f'alt="Ảnh sự kiện #{event_id}" />'
-                    )
-                else:
-                    render_html('<div class="fw3-alert-thumb" aria-label="Không có ảnh"></div>')
-            with detail_col:
-                render_html(
-                    f"""
-                    <div class="fw3-alert-title" style="color:{accent};">#{event_id} · {event_type}</div>
+            thumb = (
+                f'<img src="data:image/jpeg;base64,{image_b64}" alt="Ảnh sự kiện #{event_id}" />'
+                if image_b64 else '<span>Không có ảnh</span>'
+            )
+            render_html(
+                f"""
+                <div class="fw-event">
+                  <div class="fw-evidence">{thumb}</div>
+                  <div>
+                    <div class="fw3-alert-title" style="color:{accent};">{event_type} · #{event["incident_id"]}</div>
                     <div class="fw3-alert-meta">{esc(camera_id)} · {esc(camera_name)}</div>
                     <div class="fw3-alert-meta">{esc(format_display_timestamp(event.get('event_confirmed_at') or event.get('timestamp')))}</div>
-                    <div class="fw3-alert-meta">{esc(_operator_handling_label(event))}</div>
-                    """
-                )
+                    <div class="fw3-alert-meta">{event["sightings"]} lần · {esc(_operator_handling_label(event))}</div>
+                  </div>
+                </div>
+                """
+            )
             if st.button("Xem chi tiết", key=f"fw3_recent_detail_{event_id}", use_container_width=True):
                 st.session_state.modal_event_id = event_id
                 st.rerun()
@@ -2867,16 +2982,20 @@ def render_recent_alerts(limit: int = 3) -> None:
 
 @st.fragment(run_every=2.0)
 def render_summary_cards() -> None:
+    check_access("admin", "manager")
     live_metrics = cam_system.get_system_metrics()
-    live_summary = get_cached_event_summary(cam_system, cam_system.event_db.db_path)
+    try:
+        pending, _ = _overview_snapshot(cam_system.event_db, cam_system.event_db.db_path)
+        pending_label = f"{pending:,}".replace(",", ".")
+    except sqlite3.Error:
+        pending, pending_label = None, "Đang thử lại"
     live_running_count = live_metrics["connected_count"]
-    live_unacknowledged = live_summary["unconfirmed"]
     telegram = _telegram_summary(cam_system)
     tg_state = str(telegram.get("state") or "NOT CONFIGURED")
     tg_labels = {
-        "ENABLED": ("Dispatcher đang chạy", "#22C55E"),
+        "ENABLED": ("Đang bật", "#22C55E"),
         "ERROR": ("Có lỗi", "#EF4444"),
-        "BACKEND UNAVAILABLE": ("Backend không khả dụng", "#EF4444"),
+        "BACKEND UNAVAILABLE": ("Mất kết nối", "#EF4444"),
         "DISABLED": ("Đang tắt", "#F59E0B"),
         "WAITING TEST": ("Chờ kiểm tra", "#F59E0B"),
         "NOT CONFIGURED": ("Chưa cấu hình", "#94A3B8"),
@@ -2884,33 +3003,22 @@ def render_summary_cards() -> None:
     tg_text, tg_color = tg_labels.get(
         tg_state, (TELEGRAM_STATE_LABELS_VI.get(tg_state, tg_state), "#94A3B8")
     )
-    telegram_note = (
-        "API ACK " + format_display_timestamp(telegram["last_ack"])
-        if telegram.get("last_ack") else "Chưa có Telegram API acknowledgment"
-    )
-    if telegram.get("failed"):
-        telegram_note += f" · {telegram['failed']} giao nhận lỗi"
-    if telegram.get("diagnostic"):
-        telegram_note = telegram["diagnostic"]
+    telegram_note = f"{telegram.get('pending') or 0} chờ gửi · {telegram.get('failed') or 0} lỗi gửi"
     error_count = int(live_metrics.get("error_count") or 0)
     cards = [
-        ("Camera đang giám sát", f"{live_running_count} / {live_metrics['total_cameras']}", "Kết nối thực tế", "#38BDF8"),
-        ("Cảnh báo chưa xử lý", str(live_unacknowledged), "Sự kiện chưa được xác nhận", "#EF4444" if live_unacknowledged else "#94A3B8"),
-        ("Telegram dispatcher", tg_text, telegram_note, tg_color),
-        ("Camera lỗi kết nối", str(error_count), "Theo trạng thái worker", "#EF4444" if error_count else "#94A3B8"),
+        ("Camera kết nối", f"{live_running_count} / {live_metrics['total_cameras']}", "Đã kết nối / tổng số", "#38BDF8"),
+        ("Sự cố chờ xử lý", pending_label, "Trong lịch sử gần đây", "#FBBF24" if pending else "#CBD5E1"),
+        ("Camera lỗi kết nối", str(error_count), f"{live_metrics['reconnecting_count']} đang kết nối lại", "#FB7185" if error_count else "#CBD5E1"),
+        ("Thông báo Telegram", tg_text, telegram_note, tg_color),
     ]
-    columns = st.columns(4, gap="small")
-    for column, (label, value, note, color) in zip(columns, cards):
-        with column:
-            render_html(
-                f"""
-                <div class="fw3-stat-card">
-                    <div class="fw3-stat-label">{esc(label)}</div>
-                    <div class="fw3-stat-value" style="color:{color};">{esc(value)}</div>
-                    <div class="fw3-stat-note">{esc(note)}</div>
-                </div>
-                """
-            )
+    tiles = "".join(
+        f'<div class="fw3-stat-card" style="--accent:{color}">'
+        f'<div class="fw3-stat-label">{esc(label)}</div>'
+        f'<div class="fw3-stat-value">{esc(value)}</div>'
+        f'<div class="fw3-stat-note">{esc(note)}</div></div>'
+        for label, value, note, color in cards
+    )
+    render_html(f'<div class="fw-stats">{tiles}</div>')
 
 
 def _queue_preview_camera_selection(camera_ids: List[str]) -> None:
@@ -2960,6 +3068,8 @@ def render_preview_controls() -> None:
 
 
 def render_operational_controls(prefix: str, show_monitor_link: bool = False) -> None:
+    if not is_admin:
+        return
     enabled_configured = [
         cfg.cam_id for cfg in cam_system.camera_configs
         if cfg.enabled and _camera_has_source(cfg) and not cam_system.workers[cfg.cam_id].running
@@ -2998,15 +3108,18 @@ def render_operational_controls(prefix: str, show_monitor_link: bool = False) ->
             st.toast("Đã dừng các camera đang chạy.")
             st.rerun()
     with info:
-        if running_ids:
+        if show_monitor_link:
+            hint = (f"{len(running_ids)} camera đang chạy. Ẩn camera vẫn duy trì giám sát."
+                    if running_ids else "Chọn Bắt đầu để kết nối các camera đã bật và có nguồn.")
+            render_html(f'<div class="fw-hint">{hint}</div>')
+        elif running_ids:
             st.caption(f"Đang chạy {len(running_ids)} camera · Ẩn khỏi lưới không làm dừng giám sát.")
         else:
             st.caption("Camera chỉ kết nối sau khi bạn chọn Bắt đầu hoặc Kết nối riêng.")
     if show_monitor_link:
         with monitor_link:
-            if st.button("Mở camera", key=f"{prefix}_open_monitor", use_container_width=True):
-                st.session_state.nav_page = "Giám sát camera"
-                st.rerun()
+            st.button("Mở camera", key=f"{prefix}_open_monitor", use_container_width=True,
+                      on_click=_navigate, args=("Giám sát camera",))
 
 
 def render_camera_location_editor(camera_id: str) -> None:
@@ -3235,8 +3348,10 @@ def render_webpush_settings() -> None:
             st.info("Chưa có thông báo Web Push.")
 
 
+@st.fragment(run_every=2.0)
 def render_overview_camera_table() -> None:
     """Show current backend camera state without embedding or starting video feeds."""
+    check_access("admin", "manager")
     try:
         location_by_camera = {
             item["camera_id"]: item for item in cam_system.notification_manager.queue.locations()
@@ -3272,7 +3387,7 @@ def render_overview_camera_table() -> None:
             source_label = "Chưa gán"
         rows.append(
             "<tr>"
-            f'<td><span class="fw-camera-name">{esc(config.cam_id)} · {esc(config.name)}</span></td>'
+            f'<td><span class="fw-camera-name">{esc(config.cam_id)} · {esc(config.zone_name)}</span></td>'
             f'<td>{esc(area)}</td>'
             f'<td><span class="fw-table-muted">{esc(source_label)}</span></td>'
             f'<td><span class="fw-pill {esc(status_class)}">{esc(status_label)}</span></td>'
@@ -3285,49 +3400,27 @@ def render_overview_camera_table() -> None:
         return
 
     render_html(
-        '<table class="fw-overview-table"><thead><tr>'
+        '<div class="fw-table-scroll" tabindex="0" aria-label="Trạng thái camera"><table class="fw-overview-table"><thead><tr>'
         '<th>Camera</th><th>Khu vực</th><th>Nguồn</th><th>Kết nối</th><th>Telegram</th>'
-        '</tr></thead><tbody>' + "".join(rows) + '</tbody></table>'
+        '</tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>'
     )
 
 
 def render_overview_event_timeline() -> None:
     """Plot actual FIRE/SMOKE events recorded in SQLite during the previous 24 hours."""
-    import plotly.graph_objects as go
-
-    summary = get_cached_event_summary(cam_system, cam_system.event_db.db_path)
-    records = [event for event in summary.get("real_records", []) if not event.get("is_demo")]
-    if not records:
-        st.info("Biểu đồ sẽ xuất hiện khi SQLite có sự kiện FIRE hoặc SMOKE thực tế.")
+    end = int(time.time() // 3600) + 1
+    try:
+        totals = cam_system.event_db.hourly_events(end - 24, end)
+    except sqlite3.Error:
+        st.warning("Chưa tải được thống kê 24 giờ. Vui lòng thử lại.")
         return
-
-    frame = pd.DataFrame(records)
-    timestamps = pd.to_datetime(
-        frame.get("event_confirmed_at", pd.Series(index=frame.index, dtype="object"))
-        .fillna(frame.get("timestamp", pd.Series(index=frame.index, dtype="object"))),
-        errors="coerce",
-        utc=True,
-    )
-    now_local = pd.Timestamp.now(tz="Asia/Ho_Chi_Minh")
-    local_timestamps = timestamps.dt.tz_convert("Asia/Ho_Chi_Minh")
-    since = now_local - pd.Timedelta(hours=24)
-    event_types = []
-    for label in frame.get("label", pd.Series(index=frame.index, dtype="object")).fillna(""):
-        normalized = str(label).upper()
-        event_types.append(
-            "FIRE" if "FIRE" in normalized or "LỬA" in normalized
-            else "SMOKE" if "SMOKE" in normalized or "KHÓI" in normalized
-            else ""
-        )
-    plotted = pd.DataFrame({"hour": local_timestamps.dt.floor("h"), "type": event_types})
-    plotted = plotted[(plotted["hour"] >= since) & (plotted["type"].isin(["FIRE", "SMOKE"]))]
-    if plotted.empty:
+    if not any(map(sum, totals.values())):
         st.info("Không có sự kiện FIRE/SMOKE trong 24 giờ gần nhất.")
         return
 
-    hour_index = pd.date_range(end=now_local.floor("h"), periods=24, freq="h")
-    counts = plotted.groupby(["hour", "type"]).size().unstack(fill_value=0)
-    counts = counts.reindex(index=hour_index, columns=["FIRE", "SMOKE"], fill_value=0)
+    import plotly.graph_objects as go
+    hours = pd.to_datetime(range(end - 24, end), unit="h", utc=True).tz_convert("Asia/Ho_Chi_Minh")
+    counts = pd.DataFrame(totals, index=hours)
     figure = go.Figure()
     figure.add_bar(name="FIRE", x=counts.index, y=counts["FIRE"], marker_color="#EF4444")
     figure.add_bar(name="SMOKE", x=counts.index, y=counts["SMOKE"], marker_color="#38BDF8")
@@ -3337,7 +3430,9 @@ def render_overview_event_timeline() -> None:
         font=dict(color="#CBD5E1", size=12),
         legend=dict(orientation="h", y=1.12, x=0, bgcolor="rgba(0,0,0,0)"),
         xaxis=dict(title=None, showgrid=False, tickformat="%H:%M", nticks=8, color="#94A3B8"),
-        yaxis=dict(title=None, rangemode="tozero", gridcolor="#263449", color="#94A3B8", dtick=1),
+        # One SVG label per event can freeze the browser during a large spike.
+        yaxis=dict(title=None, rangemode="tozero", gridcolor="#263449", color="#94A3B8",
+                   dtick=1 if counts.sum(axis=1).max() <= 5 else None, nticks=6),
     )
     st.plotly_chart(figure, use_container_width=True, config={"displayModeBar": False})
 
@@ -3356,7 +3451,7 @@ def render_overview_telegram_status() -> None:
     state_label, state_color = labels.get(state, (TELEGRAM_STATE_LABELS_VI.get(state, "Không xác định"), "#94A3B8"))
     last_ack = (
         format_display_timestamp(summary["last_ack"])
-        if summary.get("last_ack") else "Chưa có API acknowledgment"
+        if summary.get("last_ack") else "Chưa có xác nhận"
     )
     render_html(
         '<div class="fw3-panel">'
@@ -3365,27 +3460,181 @@ def render_overview_telegram_status() -> None:
         f'<b>{esc(state_label)}</b></div>'
         f'<div class="fw3-alert-meta">Đang chờ: {int(summary.get("pending") or 0)} · '
         f'Lỗi: {int(summary.get("failed") or 0)}</div>'
-        f'<div class="fw3-alert-meta">API xác nhận gần nhất: {esc(last_ack)}</div>'
+        f'<div class="fw3-alert-meta">Telegram xác nhận gần nhất: {esc(last_ack)}</div>'
+        f'<div class="fw3-alert-meta">{esc(summary.get("diagnostic") or "")}</div>'
         '</div>'
     )
-    if st.button("Mở quản lý Telegram", key="overview_open_telegram"):
-        st.session_state.nav_page = "Kết nối Telegram"
-        st.rerun()
+    monitor = cam_system.incidents
+    if monitor.delay and cam_system.telegram_alerts.escalation_chat:
+        st.caption(f"Chuyển tiếp sau {monitor.delay} giây nếu chưa xử lý. Cần bật Telegram và kiểm tra kết nối thành công.")
+    else:
+        st.caption("Chuyển tiếp đang tắt. Chưa đặt thời gian chờ hoặc người nhận dự phòng.")
+    if is_admin:
+        st.button("Mở quản lý Telegram", key="overview_open_telegram",
+                  on_click=_navigate, args=("Kết nối Telegram",))
+
+
+def _floor_groups():
+    groups = defaultdict(list)
+    for cfg in cam_system.camera_configs:
+        groups[cfg.floor].append(cfg)
+    def order(name):
+        number = re.search(r"\d+", name)
+        value = int(number.group()) if number else 1
+        if "hầm" in name.casefold():
+            value = -value
+        if "thượng" in name.casefold():
+            value = float("inf")
+        return (not name, -value, name.casefold())
+    return {name: groups[name] for name in sorted(groups, key=order)}
+
+
+@st.fragment(run_every=2.0)
+def render_floor_board():
+    check_access("admin", "manager")
+    sections = []
+    for floor, configs in _floor_groups().items():
+        rooms = []
+        for cfg in configs:
+            worker = cam_system.workers.get(cfg.cam_id)
+            if worker is None:
+                continue
+            tone, status = zone_status(cfg, worker.get_snapshot(), worker.running)
+            tag = "<em>Video</em>" if cfg.source_type == "VIDEO_TEST" else ""
+            rooms.append(
+                f'<div class="fw-room {tone}"><small>{esc(cfg.cam_id)}</small>{tag}'
+                f'<b>{esc(cfg.name)}</b><span>{esc(status)}</span></div>'
+            )
+        sections.append(
+            f'<div class="fw-floor"><aside><strong>{esc(floor or "Chưa gán tầng")}</strong>'
+            f'<small>{len(rooms)} camera</small></aside><div class="fw-rooms">{"".join(rooms)}</div></div>'
+        )
+    render_html('<div class="fw-building">' + "".join(sections) + '</div>')
+
+
+def _open_floor(camera_ids):
+    check_access("admin", "manager")
+    _queue_preview_camera_selection(camera_ids)
+    st.session_state.preview_layout_count = next(size for size in PREVIEW_LAYOUTS if size >= len(camera_ids))
+    _navigate("Giám sát camera")
+
+
+def render_floor_controls():
+    groups = _floor_groups()
+    if not groups:
+        return
+    if not any(groups):
+        st.caption("Chưa chia tầng. Admin có thể gán camera trong Quản lý camera → Phân tầng tòa nhà.")
+    pages = {}
+    for floor, cameras in groups.items():
+        for start in range(0, len(cameras), 9):
+            page = cameras[start:start+9]
+            pages[(floor, start)] = [cfg.cam_id for cfg in page]
+    left, right = st.columns([1.35, 1])
+    with left:
+        choice = st.selectbox("Xem camera theo tầng", list(pages), key="floor_preview",
+                              format_func=lambda p: (p[0] or "Chưa gán tầng") +
+                              (f" · Nhóm {p[1]//9+1}" if len(groups[p[0]]) > 9 else ""),
+                              label_visibility="collapsed")
+    with right:
+        st.button("Mở camera tầng này", key="open_floor", use_container_width=True,
+                  on_click=_open_floor, args=(pages[choice],))
+
+
+def render_exit_guide(demo=False):
+    title = "DIỄN TẬP · Hướng dẫn thoát nạn" if demo else "Hướng dẫn thoát nạn khi có cháy"
+    first = "Tình huống mô phỏng. Không gọi 114 để kiểm thử." if demo else EMERGENCY
+    render_html(
+        f'<section class="fw-exit {"drill" if demo else ""}"><strong>{title}</strong>'
+        f'<div>{first}</div><div>{EXIT_GUIDE}</div><div>{TRAPPED}</div></section>'
+    )
+
+
+def render_detection_locations(events, demo, historical=False):
+    by_floor = defaultdict(list)
+    for event in events:
+        floor = event.get("detection_floor") or ""
+        area = event.get("detection_area") or event.get("zone_name") or "Chưa rõ khu vực"
+        by_floor[floor].append(
+            f'<div><b>{esc(detection_text(event.get("label")))}</b> · {esc(area)} · '
+            f'{esc(event.get("camera_name"))}</div>'
+        )
+    title = "MÔ PHỎNG · " if demo else ""
+    for floor, lines in by_floor.items():
+        render_html(
+            f'<div class="fw-notice {"suspect" if demo else "fire"}">'
+            f'<strong>{title}Vị trí phát hiện · {esc(floor or "Chưa gán tầng")}</strong>'
+            f'{"".join(lines)}</div>'
+        )
+        if not floor:
+            st.caption("Chưa xác định được tầng. Đối chiếu biển chỉ dẫn tại chỗ.")
+            continue
+        try:
+            route = cam_system.floor_plans.route(floor)
+        except sqlite3.Error:
+            st.warning("Chưa tải được phương án. Hãy theo biển EXIT tại chỗ.")
+            continue
+        if route:
+            if historical:
+                st.caption("Phương án hiện hành của tầng ghi trong hồ sơ.")
+            render_html(f'<div class="fw-exit {"drill" if demo else ""}">'
+                        f'<strong>{title}Hướng thoát theo phương án</strong>'
+                        f'{esc(route_text(floor, route)).replace(chr(10), "<br>")}</div>')
+        else:
+            st.caption(route_text(floor, None))
+
+
+def render_plan_picker(prefix):
+    try:
+        floors = cam_system.floor_plans.floors()
+        if not floors:
+            st.caption("Chưa có sơ đồ thoát nạn trên hệ thống. Xem biển EXIT và sơ đồ niêm yết tại chỗ.")
+            return
+        floor = st.selectbox("Bạn đang ở tầng nào?", floors, index=None,
+                             placeholder="Chọn tầng bạn đang đứng", key=f"exit_floor_{prefix}")
+        if floor:
+            route = cam_system.floor_plans.route(floor)
+            if route:
+                st.text(route_text(floor, route))
+            plan = cam_system.floor_plans.read(floor)
+            if plan:
+                st.warning("Sơ đồ tĩnh. Camera không xác định được lối nào còn đi được. "
+                           "Đối chiếu vị trí của bạn với biển chỉ dẫn tại chỗ.")
+                st.image(plan[0], caption=f"Sơ đồ thoát nạn · {floor} · Cập nhật {plan[1]} UTC",
+                         use_container_width=True)
+            elif not route:
+                st.warning("Sơ đồ đã được gỡ. Xem chỉ dẫn tại chỗ.")
+    except sqlite3.Error:
+        st.warning("Không tải được sơ đồ. Hãy theo biển chỉ dẫn tại chỗ.")
 
 
 def render_overview_page() -> None:
+    view = st.radio("Trạng thái camera", ["Sơ đồ tầng", "Danh sách camera", "Điều phối thoát nạn"],
+                    key="overview_view", horizontal=True, label_visibility="collapsed")
+    if view == "Điều phối thoát nạn":
+        from src.voice_ui import render_voice
+        render_voice(cam_system, web_token, is_admin)
+        return
     render_summary_cards()
-    render_operational_controls("overview", show_monitor_link=True)
-    left, right = st.columns([1.7, 1.0], gap="medium")
+    with st.container(key="overview_actions"):
+        render_operational_controls("overview", show_monitor_link=True)
+    with st.container(key="overview_panels"):
+        left, right = st.columns([1.65, 1.0], gap="medium")
     with left:
-        render_html('<div class="fw3-section-title">Trạng thái camera</div>')
         with st.container(border=True):
-            render_overview_camera_table()
-        render_html('<div class="fw3-section-title" style="margin-top:18px;">Sự kiện FIRE / SMOKE · 24 giờ</div>')
+            if view == "Sơ đồ tầng":
+                render_floor_board()
+                render_floor_controls()
+            else:
+                render_overview_camera_table()
+        with st.expander("Hướng dẫn thoát nạn và sơ đồ tầng"):
+            render_exit_guide()
+            render_plan_picker("overview")
+        render_html('<div class="fw3-section-title" style="margin-top:18px;">Cháy và khói trong 24 giờ qua</div>')
         with st.container(border=True):
             render_overview_event_timeline()
     with right:
-        render_recent_alerts(limit=3)
+        render_live_alert_panel_fragment()
         render_overview_telegram_status()
 
 
@@ -3462,7 +3711,8 @@ def render_monitoring_page() -> None:
     render_preview_controls()
     st.caption("Bố cục và lựa chọn này chỉ thay đổi phần hiển thị. Camera bị ẩn vẫn tiếp tục suy luận nếu đang chạy.")
     render_live_camera_feed_fragment()
-    render_test_video_tools()
+    if is_admin:
+        render_test_video_tools()
 
 
 def render_event_rows(events: List[Dict[str, Any]], prefix: str, allow_actions: bool) -> None:
@@ -3473,7 +3723,31 @@ def render_event_rows(events: List[Dict[str, Any]], prefix: str, allow_actions: 
         )
         return
 
-    delivery_details = _telegram_delivery_details([int(event["id"]) for event in events])
+    # Limit widget creation, location lookups and image payloads to the visible page.
+    page_size = 12
+    count = len(events)
+    if count > page_size:
+        pages = (count + page_size - 1) // page_size
+        key = f"{prefix}_page_number"
+        filters = tuple(sorted((k, str(v)) for k, v in st.session_state.items()
+                               if k.startswith(f"{prefix}_filter_")))
+        if st.session_state.get(f"_{prefix}_filters") != filters:
+            st.session_state[f"_{prefix}_filters"] = filters
+            st.session_state[key] = 1
+        if st.session_state.get(key, 1) > pages:
+            st.session_state[key] = pages
+        page = st.selectbox("Trang kết quả", range(1, pages + 1), key=key,
+                            format_func=lambda n: f"Trang {n}/{pages} · {(n-1)*page_size+1}–{min(n*page_size, count)} / {count}")
+        events = events[(page-1)*page_size:page*page_size]
+    def delivery_id(event):
+        return event["id"] if event.get("is_demo") else event.get("incident_id") or event["id"]
+
+    delivery_details = _telegram_delivery_details([delivery_id(event) for event in events])
+    try:
+        locations = cam_system.notification_manager.queue.get_event_locations([int(e["id"]) for e in events])
+    except sqlite3.Error:
+        locations = {}
+        st.warning("Không tải được vị trí đã lưu của các sự kiện.")
     for event in events:
         event_id = int(event["id"])
         raw_label = str(event.get("label") or "").upper()
@@ -3482,8 +3756,8 @@ def render_event_rows(events: List[Dict[str, Any]], prefix: str, allow_actions: 
         color = "#F59E0B" if is_smoke else "#EF4444"
         camera_id = str(event.get("camera_name") or "Chưa rõ camera").split()[0]
         worker = cam_system.workers.get(camera_id)
-        camera_name = worker.config.name if worker else camera_id
-        location = _event_location(event_id)
+        camera_name = event.get("zone_name") or (worker.config.name if worker else camera_id)
+        location = locations.get(event_id)
         maps_url = (location or {}).get("maps_url")
         if not maps_url and location and location.get("latitude") is not None and location.get("longitude") is not None:
             maps_url = (
@@ -3492,7 +3766,7 @@ def render_event_rows(events: List[Dict[str, Any]], prefix: str, allow_actions: 
             )
         if not maps_url and location and location.get("address"):
             maps_url = "https://www.google.com/maps/search/?api=1&query=" + quote_plus(str(location["address"]))
-        image_b64 = load_image_b64(event.get("image_path", ""))
+        image_b64 = load_image_b64(event.get("image_path", ""), thumbnail=True)
         with st.container(border=True):
             image_col, detail_col, action_col = st.columns([0.9, 2.5, 1.0], gap="small")
             with image_col:
@@ -3510,11 +3784,12 @@ def render_event_rows(events: List[Dict[str, Any]], prefix: str, allow_actions: 
                 )
                 render_html(
                     f"""
-                    <div class="fw3-alert-title" style="color:{color};">#{event_id} · {label}</div>
+                    <div class="fw3-alert-title" style="color:{color};">Hồ sơ #{event.get("incident_id") or event_id} · {label}</div>
+                    <div class="fw3-alert-meta">{event.get("sightings", 1)} lần trong danh sách · Bản ghi #{event_id}</div>
                     <div class="fw3-alert-meta">{esc(camera_id)} · {esc(camera_name)} · {esc(format_display_timestamp(event.get('event_confirmed_at') or event.get('timestamp')))}</div>
                     <div class="fw3-alert-meta">{esc(_ai_confirmation_label(event))} · Độ tin cậy {float(event.get('confidence') or 0.0):.1%}</div>
                     <div class="fw3-alert-meta">{esc(_operator_handling_label(event))} · {esc(event.get('action_taken') or 'Chưa có ghi chú xử lý')}</div>
-                    <div class="fw3-alert-meta">{esc(_telegram_api_ack_label(delivery_details.get(event_id)))}</div>
+                    <div class="fw3-alert-meta">{esc(_telegram_api_ack_label(delivery_details.get(delivery_id(event))))}</div>
                     <div class="fw3-alert-meta">{esc(_event_location_text(location))} {('· ' + map_link) if map_link else ''}</div>
                     <div class="fw3-alert-meta">GPS là vị trí camera đã cấu hình; với VIDEO_TEST, GPS không phải vị trí thực tế của vụ cháy trong video.</div>
                     <div class="fw3-alert-meta">Ghi chú: {esc(event.get('operator_note') or 'Chưa có')}</div>
@@ -3524,25 +3799,52 @@ def render_event_rows(events: List[Dict[str, Any]], prefix: str, allow_actions: 
                 if st.button("Xem chi tiết", key=f"{prefix}_detail_{event_id}", use_container_width=True):
                     st.session_state.modal_event_id = event_id
                     st.rerun()
-                if allow_actions and event.get("status") == "UNREAD":
-                    if st.button("Xác nhận", key=f"{prefix}_ack_{event_id}", type="primary", use_container_width=True):
-                        handle_alert_acknowledge(event_id, action_taken="Đã xác nhận cháy thật", note="Xác nhận từ trung tâm cảnh báo")
-                        st.toast("Đã xác nhận sự kiện.")
-                        st.rerun()
-                    if st.button("Bỏ qua", key=f"{prefix}_dismiss_{event_id}", use_container_width=True):
-                        handle_alert_acknowledge(event_id, note="Đã bỏ qua (Báo giả)", is_dismiss=True)
-                        st.toast("Đã bỏ qua sự kiện.")
-                        st.rerun()
+                if allow_actions:
+                    render_incident_actions(event, prefix)
+
+
+def _show_test_history():
+    st.session_state.v3_event_view = "Video kiểm thử"
+
+
+@st.fragment(run_every=3.0)
+def _watch_history(test_view, displayed):
+    check_access()
+    latest = cam_system.event_db.latest_by_source()
+    if latest.get(test_view) != displayed:
+        if st.session_state.modal_event_id is None:
+            st.rerun()
+        st.caption("Danh sách đã thay đổi. Đóng chi tiết để cập nhật.")
+
+    for demo in (False, True):
+        if demo not in latest:
+            continue
+        eid, camera, label, stamp = latest[demo]
+        kind = {"SMOKE": "Khói", "FIRE": "Lửa"}.get(label, label)
+        detail = f"#{eid} · {camera} · {kind} · {format_display_timestamp(stamp)}"
+        if not demo:
+            st.caption(f"Camera thật gần nhất · {detail} (trước khi lọc)")
+        elif not test_view and eid > latest.get(False, (0,))[0]:
+            st.info(f"Phát hiện mới nhất từ video kiểm thử · {detail}. "
+                    "Sự kiện này được lưu riêng trong Video kiểm thử.")
+            st.button("Xem video kiểm thử", key="history_show_demo", on_click=_show_test_history)
 
 
 def render_alert_history_page() -> None:
     active_view = st.radio(
         "Khu vực sự kiện",
-        ["Cảnh báo cần xử lý", "Lịch sử sự kiện"],
+        ["Cảnh báo cần xử lý", "Lịch sử sự kiện", "Video kiểm thử"],
         horizontal=True,
         label_visibility="collapsed",
         key="v3_event_view",
     )
+    test_view = active_view == "Video kiểm thử"
+    _watch_history(test_view, cam_system.event_db.latest_by_source().get(test_view))
+    if test_view:
+        samples = cam_system.event_db.query_events(limit=50, demo_only=True)
+        st.caption("Video chỉ ghi lịch sử. Không phát còi, đọc loa hoặc gửi Telegram.")
+        render_event_rows(samples, "test_video", False)
+        return
     if active_view == "Cảnh báo cần xử lý":
         filters = st.columns(5)
         with filters[0]:
@@ -3563,22 +3865,18 @@ def render_alert_history_page() -> None:
                 ["Tất cả", "Đã gửi", "Đang chờ", "Thất bại", "Chưa có bản ghi giao nhận"],
                 key="pending_filter_delivery",
             )
-        if st.button("Tắt còi báo động", key="pending_silence_alarm"):
-            force_stop_audio_alarm()
-            cam_system.alert_manager.alarm_silenced_by_ack = True
-            cam_system.alert_manager.stop_alarm()
-            st.toast("Đã tắt âm thanh cảnh báo.")
+        st.caption("Hồ sơ hai cấp tự nâng cấp sau 10 giây nếu chưa xác nhận cháy hoặc báo giả. Đã tiếp nhận không dừng đồng hồ.")
         events = cam_system.event_db.query_events(
             limit=200,
             camera_filter=cam_filter,
             label_filter=label_filter,
-            status_filter="UNREAD",
+            status_filter="OPEN",
             start_date=start_date.isoformat() if start_date else "",
             end_date=end_date.isoformat() if end_date else "",
             include_demo=False,
         )
         events = _filter_events_by_telegram(events, delivery_filter)
-        _render_events_with_delivery_filter(events, "pending", allow_actions=True)
+        _render_events_with_delivery_filter(group_events(events), "pending", allow_actions=True)
 
     else:
         filters = st.columns(5)
@@ -3588,7 +3886,10 @@ def render_alert_history_page() -> None:
             label_filter = st.selectbox("Loại", ["Tất cả", "FIRE", "SMOKE"], key="history_filter_label")
         with filters[2]:
             status_filter = st.selectbox(
-                "Trạng thái", ["Tất cả", "UNREAD", "ACKNOWLEDGED", "DISMISSED"], key="history_filter_status"
+                "Trạng thái", ["Tất cả", "UNREAD", "RECEIVED", "ACKNOWLEDGED", "DISMISSED"],
+                format_func=lambda s: {"UNREAD": "Chưa tiếp nhận", "RECEIVED": "Đã tiếp nhận",
+                                       "ACKNOWLEDGED": "Đã xác nhận", "DISMISSED": "Báo giả"}.get(s, s),
+                key="history_filter_status"
             )
         with filters[3]:
             start_date = st.date_input(
@@ -3614,29 +3915,23 @@ def render_alert_history_page() -> None:
         )
         events = _filter_events_by_telegram(events, delivery_filter)
         if events:
-            frame = pd.DataFrame(events)
-            csv_bytes = frame.to_csv(index=False).encode("utf-8-sig")
-            st.download_button(
-                "Xuất CSV",
-                data=csv_bytes,
-                file_name=f"firewatch_events_{int(time.time())}.csv",
-                mime="text/csv",
-                key="history_export_csv",
-            )
+            filters_text = (f"Camera {cam_filter} · {label_filter} · {status_filter} · Telegram {delivery_filter} · "
+                            f"{start_date or 'Đầu kỳ'} đến {end_date or 'hiện tại'}")
+            exports(events, filters_text, accounts, actor)
         _render_events_with_delivery_filter(events[:100], "history", allow_actions=True)
 
 
 def _filter_events_by_telegram(events: List[Dict[str, Any]], delivery_filter: str) -> List[Dict[str, Any]]:
     if delivery_filter == "Tất cả":
         return events
-    states = _telegram_delivery_states([int(event["id"]) for event in events])
+    states = _telegram_delivery_states([int(event.get("incident_id") or event["id"]) for event in events])
     if delivery_filter == "Chưa có bản ghi giao nhận":
-        return [event for event in events if int(event["id"]) not in states]
+        return [event for event in events if int(event.get("incident_id") or event["id"]) not in states]
     if delivery_filter == "Đã gửi":
-        return [event for event in events if states.get(int(event["id"]), "").startswith("Đã gửi")]
+        return [event for event in events if states.get(int(event.get("incident_id") or event["id"]), "").startswith("Đã gửi")]
     if delivery_filter == "Đang chờ":
-        return [event for event in events if states.get(int(event["id"]), "").startswith(("Đang chờ", "Chờ gửi lại"))]
-    return [event for event in events if states.get(int(event["id"]), "").startswith(("Thất bại", "Chưa rõ kết quả"))]
+        return [event for event in events if states.get(int(event.get("incident_id") or event["id"]), "").startswith(("Đang chờ", "Chờ gửi lại"))]
+    return [event for event in events if states.get(int(event.get("incident_id") or event["id"]), "").startswith(("Thất bại", "Chưa rõ kết quả"))]
 
 
 def _render_events_with_delivery_filter(events: List[Dict[str, Any]], prefix: str, allow_actions: bool) -> None:
@@ -3647,7 +3942,116 @@ def _render_events_with_location_and_delivery(events: List[Dict[str, Any]], pref
     render_event_rows(events, prefix, allow_actions)
 
 
+def render_plan_admin():
+    check_access("admin")
+    plans = cam_system.floor_plans
+    floors = list(dict.fromkeys([f for f in _floor_groups() if f] + plans.floors()))
+    st.caption("Gán tầng cho camera trước, sau đó chọn đúng tên tầng tại đây. "
+               "Hướng dẫn bằng chữ và ảnh sơ đồ được lưu riêng.")
+    floor = st.selectbox("Tầng của sơ đồ", floors, index=None, accept_new_options=True,
+                         placeholder="Chọn hoặc nhập tên tầng", key="plan_target")
+    if not floor or not floor.strip():
+        return
+    floor = " ".join(floor.split())
+    route = plans.route(floor)
+    draft = plans.route(floor, for_review=True)
+    if draft and not route:
+        st.warning("Bản cũ chưa được duyệt lại. Hãy sửa nội dung và xác nhận phương án trước khi sử dụng.")
+    st.markdown("#### Hướng thoát theo phương án đã duyệt")
+    st.caption("Nội dung sẽ hiển thị trên web và gửi đến nhóm Telegram khi phát hiện tại tầng này. "
+               "Ghi rõ khu vực xuất phát, lối ra và lối thay thế nếu bị chặn. Camera không xác minh đường đi.")
+    with st.form(f"route_form_{floor}", clear_on_submit=False):
+        directions = st.text_area("Hướng thoát và lối thay thế", max_chars=240,
+                                  value=draft["directions"] if draft else "", key=f"directions_{floor}")
+        assembly = st.text_input("Điểm tập kết", max_chars=70, value=draft["assembly"] if draft else "",
+                                 key=f"assembly_{floor}")
+        checked = st.checkbox("Tôi đã đối chiếu nội dung với phương án được duyệt của tầng này.",
+                              key=f"route_checked_{floor}")
+        save_route = st.form_submit_button("Lưu hướng thoát", type="primary")
+    if save_route:
+        check_access("admin")
+        try:
+            if not checked:
+                raise ValueError("Hãy đối chiếu phương án và đánh dấu xác nhận trước khi lưu.")
+            plans.set_route(floor, directions, assembly)
+            accounts.audit(actor, "Lưu hướng thoát", floor)
+            route = plans.route(floor)
+            st.success("Đã lưu hướng thoát và điểm tập kết.")
+        except ValueError as exc:
+            st.error(str(exc))
+    if route:
+        st.caption(f"Đang áp dụng · {floor} · Cập nhật {route['updated_at']} UTC")
+        st.text(route_text(floor, route))
+        if st.checkbox("Tôi muốn gỡ hướng thoát bằng chữ", key=f"remove_route_{floor}"):
+            if st.button("Gỡ hướng thoát", key=f"remove_route_button_{floor}"):
+                check_access("admin")
+                plans.remove_route(floor)
+                accounts.audit(actor, "Gỡ hướng thoát", floor)
+                st.rerun()
+    st.markdown("#### Ảnh sơ đồ")
+    current = plans.read(floor)
+    if current:
+        st.image(current[0], caption=f"Đang hiển thị · {floor} · {current[1]} UTC", width=360)
+        if st.checkbox("Tôi muốn gỡ sơ đồ đang hiển thị", key=f"withdraw_{floor}"):
+            if st.button("Gỡ sơ đồ", key="withdraw_plan"):
+                check_access("admin")
+                plans.withdraw(floor)
+                accounts.audit(actor, "Gỡ sơ đồ thoát nạn", floor)
+                st.rerun()
+    file = st.file_uploader("Sơ đồ thoát nạn · tối đa 8 MB", type=["png", "jpg", "jpeg"],
+                            key=f"plan_upload_{floor}")
+    if file:
+        raw = file.getvalue()
+        try:
+            validate_plan(raw)
+            st.image(raw, caption=f"Xem trước · {floor}", width=420)
+            approved = st.checkbox("Tôi đã đối chiếu đúng tầng và phương án thoát nạn đã duyệt.",
+                                   key=f"approve_plan_{floor}_{file.file_id}")
+            if st.button("Thay sơ đồ" if current else "Đăng sơ đồ", disabled=not approved) and approved:
+                check_access("admin")
+                plans.publish(floor, raw)
+                accounts.audit(actor, "Đăng sơ đồ thoát nạn", floor)
+                st.toast("Đã lưu sơ đồ thoát nạn.")
+                st.rerun()
+        except ValueError as exc:
+            st.error(str(exc))
+
+
 def render_camera_management_page() -> None:
+    check_access("admin")
+    missing = [cfg.cam_id for cfg in cam_system.camera_configs if not cfg.floor]
+    if missing:
+        st.warning("Camera chưa gán tầng · " + ", ".join(missing))
+    with st.expander("Sơ đồ thoát nạn theo tầng"):
+        try:
+            render_plan_admin()
+        except sqlite3.Error:
+            st.error("Không thể truy cập kho sơ đồ thoát nạn.")
+    with st.expander("Phân tầng tòa nhà"):
+        st.caption("Đặt tên camera theo phòng hoặc khu vực trong Chỉnh sửa → Tên camera. "
+                   "Nếu có nhiều tòa, nhập cả tên tòa và tầng. Gán tầng không khởi động lại camera.")
+        with st.form("floor_editor"):
+            selected = st.multiselect("Camera cần gán tầng", all_cam_ids, key="floor_cameras",
+                                      format_func=lambda cid: f"{cid} · {cam_system.workers[cid].config.zone_name}")
+            floor = st.text_input("Tên tầng", max_chars=40, placeholder="Ví dụ: Tầng 2, Hầm 1, Sân thượng",
+                                  key="floor_name")
+            save, clear = st.columns(2)
+            apply_floor = save.form_submit_button("Lưu tầng", type="primary")
+            clear_floor = clear.form_submit_button("Bỏ gán tầng")
+        if apply_floor or clear_floor:
+            check_access("admin")
+            try:
+                if apply_floor and not floor.strip():
+                    raise ValueError("Vui lòng nhập tên tầng.")
+                target = "" if clear_floor else floor.strip()
+                cam_system.set_camera_floors(selected, target)
+                accounts.audit(actor, "Phân tầng camera", f"{', '.join(selected)} · {target or 'Bỏ gán'}")
+                st.toast(f"Đã cập nhật {len(selected)} camera.")
+                st.rerun()
+            except ValueError as exc:
+                st.error(str(exc))
+            except sqlite3.Error:
+                st.error("Không thể lưu phân tầng. Kiểm tra cơ sở dữ liệu của trạm.")
     location_by_camera = {
         location["camera_id"]: location
         for location in cam_system.notification_manager.queue.locations()
@@ -3655,7 +4059,7 @@ def render_camera_management_page() -> None:
     search_col, source_col, count_col = st.columns([1.5, 1.0, 0.8])
     with search_col:
         search_text = st.text_input(
-            "Tìm camera", placeholder="Mã camera hoặc tên khu vực", key="v4_camera_search"
+            "Tìm camera", placeholder="Mã camera, tầng hoặc khu vực", key="v4_camera_search"
         ).strip().casefold()
     with source_col:
         source_filter = st.selectbox(
@@ -3668,7 +4072,7 @@ def render_camera_management_page() -> None:
     filtered_configs = [
         config for config in cam_system.camera_configs
         if (source_filter == "Tất cả" or config.source_type == source_filter)
-        and (not search_text or search_text in f"{config.cam_id} {config.name}".casefold())
+        and (not search_text or search_text in f"{config.cam_id} {config.zone_name}".casefold())
     ]
     random_test_videos = get_available_random_test_videos()
     row_widths = [1.25, 1.05, 0.9, 0.9, 0.75, 0.65, 0.95, 1.05]
@@ -3700,7 +4104,7 @@ def render_camera_management_page() -> None:
             with columns[0]:
                 render_html(
                     f'<div class="fw3-alert-title">{esc(config.cam_id)}</div>'
-                    f'<div class="fw3-source">{esc(config.name)}</div>'
+                    f'<div class="fw3-source">{esc(config.zone_name)}</div>'
                 )
             with columns[1]:
                 st.caption(str(location.get("location_name") or location.get("address") or "Chưa cấu hình"))
@@ -4066,6 +4470,67 @@ def render_camera_management_page() -> None:
                     st.rerun()
 
 
+@st.cache_data(ttl=5, show_spinner=False)
+def resource_sample(folder: str):
+    return resources(folder)
+
+
+@st.fragment(run_every=5.0)
+def render_station_health():
+    check_access("admin")
+    monitor = cam_system.incidents
+    st.markdown("#### Sức khỏe hệ thống")
+    usage = resource_sample(str(monitor.folder))
+    cpu, ram, gpu, disk = st.columns(4)
+    cpu.metric("CPU", f"{usage['cpu']:.0f}%" if usage["cpu"] is not None else "—")
+    ram.metric("RAM", f"{usage['memory']:.0f}%" if usage["memory"] is not None else "—")
+    gpu.metric("GPU NVIDIA · đầu tiên", usage["gpu"] or "—")
+    disk.metric("Ổ video còn trống", f"{usage['free']:.1f} GB")
+    if usage["low"]:
+        st.warning("Ổ lưu video sắp hết dung lượng.")
+    st.caption("Cập nhật mỗi 5 giây. Dấu gạch ngang cho biết chưa lấy được số liệu.")
+    if st.button("Kiểm tra hệ thống", key="station_self_check", type="primary"):
+        st.session_state["station_report"] = (datetime.now().strftime("%H:%M:%S"), inspect_station(cam_system))
+    if "station_report" in st.session_state:
+        stamp, report = st.session_state["station_report"]
+        st.caption(f"Kiểm tra lúc {stamp} · Không mở camera, phát âm thanh hoặc gửi tin thử.")
+        st.table(pd.DataFrame([{"Hạng mục": name, "Kết quả": "Đạt" if ok else "Cần kiểm tra"}
+                               for name, ok in report.items()]).set_index("Hạng mục"))
+    active = [s for s in cam_system.get_all_snapshots() if cam_system.workers[s["cam_id"]].running]
+    if active:
+        st.table(pd.DataFrame([{
+            "Camera": s["cam_id"], "Trạng thái": s["status"],
+            "FPS hình": format_camera_metric(s.get("actual_capture_fps")),
+            "FPS AI": format_camera_metric(s.get("actual_inference_fps")),
+            "AI": s["ai_health"],
+            "Lệnh còi gần nhất (ms)": cam_system.alert_manager.last_alarm_ms.get(s["cam_id"])
+        } for s in active]).set_index("Camera"))
+        st.caption("Độ trễ lệnh còi tính từ khung hình đủ điều kiện đến lúc phần mềm yêu cầu phát âm thanh. Chưa đo thời điểm loa thực sự phát.")
+    history = cam_system.telegram_alerts.equipment_history()
+    if history:
+        with st.expander("Thông báo thiết bị qua Telegram · 5 lần gần nhất"):
+            for created, message, state in history:
+                st.write(f"{format_display_timestamp(created)} · {_telegram_delivery_label_vi(state)}")
+                st.caption(message)
+    st.markdown("#### Lưu trữ video minh chứng")
+    days = retention_days()
+    st.caption(f"Tự dọn video đã xử lý sau {days} ngày." if days else "Tự dọn video đang tắt.")
+    if monitor.last_cleanup is not None:
+        count, size = monitor.last_cleanup
+        st.caption(f"Lần dọn gần nhất · {count} video · {size / 1048576:.1f} MB")
+    preview_days = st.number_input("Xem thử thời hạn lưu (ngày)", min_value=1, value=days or 30,
+                                   key="storage_preview_days")
+    if st.button("Ước tính dung lượng có thể dọn", key="storage_preview"):
+        count, size = expired_clips(monitor, preview_days)
+        st.session_state["storage_estimate"] = (preview_days, count, size)
+    if "storage_estimate" in st.session_state:
+        age, count, size = st.session_state["storage_estimate"]
+        st.info(f"{count} video đã xử lý quá {age} ngày · {size / 1048576:.1f} MB. Chưa xóa tệp nào.")
+    st.caption("Đặt FIREWATCH_CLIP_DAYS khi khởi chạy để bật dọn tự động. Video đang chờ xử lý được giữ lại.")
+    ids = startup_cameras(cam_system)
+    st.caption("Camera tự kết nối khi khởi động trạm · " + (", ".join(ids) if ids else "Đang tắt"))
+
+
 def render_system_settings_page() -> None:
     active_section = st.radio(
         "Khu vực cài đặt",
@@ -4078,7 +4543,7 @@ def render_system_settings_page() -> None:
         "Cấu hình chung": "Âm thanh cảnh báo và trạng thái vận hành thực tế của các camera.",
         "Mô hình AI": "Checkpoint đang dùng và các tham số nhận diện do hệ thống hỗ trợ.",
         "Hiệu năng": "Chế độ xử lý và chỉ số lấy từ cấu hình worker hiện tại.",
-        "Thông báo": "Web Push là kênh bổ sung; Telegram được quản lý riêng.",
+        "Thông báo": "Chỉ camera trực tiếp phát cảnh báo. Video chỉ được lưu trong lịch sử.",
         "Chẩn đoán hệ thống": "Thông tin backend, worker camera và nhật ký đã lọc thông tin nhạy cảm.",
     }
     render_html(
@@ -4250,20 +4715,10 @@ def render_system_settings_page() -> None:
         render_webpush_settings()
 
     else:
+        render_station_health()
         model_info = cam_system.detector.get_model_info()
-        info_left, info_right = st.columns(2)
-        with info_left:
-            st.markdown("#### Bộ phát hiện")
-            st.write(f"Thiết bị: {model_info.get('device', 'Chưa xác định')}")
-            st.write(f"Số worker đang chạy: {cam_system.get_active_worker_count()}")
-            st.write(f"Camera được cấu hình: {total_configured_cams}")
-        with info_right:
-            st.markdown("#### Luồng đang hoạt động")
-            for camera_id in _running_camera_ids():
-                snap = cam_system.workers[camera_id].get_snapshot()
-                st.write(f"{camera_id} · {snap['status']} · AI {format_camera_metric(snap.get('actual_inference_fps'))} FPS")
-            if not _running_camera_ids():
-                st.caption("Không có worker camera nào đang chạy.")
+        st.caption(f"Thiết bị suy luận · {model_info.get('device', 'Chưa xác định')} · "
+                   f"{total_configured_cams} camera được cấu hình.")
         with st.expander("Nhật ký vận hành", expanded=False):
             logs = cam_system.get_recent_logs(limit=50)
             st.text_area("Thông tin đã che thông tin đăng nhập RTSP", value="\n".join(logs), height=220, disabled=True)
@@ -4424,7 +4879,7 @@ _display_client_id = st.session_state.setdefault(
 _visible_preview_ids = visible_preview_ids(
     st.session_state.preview_cams,
     normalize_preview_layout_count(st.session_state.get("preview_layout_count")),
-)
+) if st.session_state.nav_page == "Giám sát camera" else []
 cam_system.set_displayed_cameras(_visible_preview_ids, client_id=_display_client_id)
 _selected_camera_count = len(_visible_preview_ids)
 _refresh_floor = {1: 0.10, 2: 0.15, 4: 0.30, 6: 0.40, 9: 0.50}.get(
@@ -4444,6 +4899,7 @@ _live_alert_interval = 1.0
 @st.fragment(run_every=_live_interval)
 def render_live_camera_feed_fragment() -> None:
     """Refresh visible previews without changing worker selection or lifecycle."""
+    check_access("admin", "manager")
     preview_ids = visible_preview_ids(
         st.session_state.preview_cams,
         normalize_preview_layout_count(st.session_state.get("preview_layout_count")),
@@ -4455,16 +4911,75 @@ def render_live_camera_feed_fragment() -> None:
     live_snaps = cam_system.get_selected_snapshots(preview_ids)
     render_camera_workspace_grid(
         live_snaps,
-        show_controls=(st.session_state.nav_page == "Giám sát camera"),
+        show_controls=(is_admin and st.session_state.nav_page == "Giám sát camera"),
     )
 
 
 @st.fragment(run_every=_live_alert_interval)
 def render_live_alert_panel_fragment() -> None:
     """Refresh only the compact recent alert panel."""
+    check_access("admin", "manager")
     render_recent_alerts(limit=4)
 
 
+@st.fragment(run_every=1.0)
+def render_technical_faults():
+    check_access()
+    metrics = cam_system.get_system_metrics()
+    render_station_status(metrics)
+    suspects = [cam_system.workers[cid].config for cid in metrics.get("suspect_cameras", [])
+                if cid in cam_system.workers and cam_system.workers[cid].config.source_type != "VIDEO_TEST"]
+    if suspects:
+        zones = [f"{cfg.cam_id} · {cfg.zone_name}" for cfg in suspects]
+        render_html(f'<div role="alert" class="fw-notice suspect"><b>Nghi vấn · AI đang xác minh</b> · '
+                    f'{esc(" / ".join(zones))}</div>')
+    sirens = cam_system.alert_manager.active_sirens()
+    # The two-level panel owns escalation. A raw verifier signal is private to the operator.
+    mode, affected = alert_mode([], cam_system.workers, sirens)
+    if mode == "live":
+        events = []
+        for cid in affected:
+            worker = cam_system.workers.get(cid)
+            if worker:
+                events.append(dict(camera_name=cid, detection_floor=worker.config.floor,
+                                   detection_area=worker.config.name, label=worker.get_snapshot()["primary_label"]))
+        # Keep the recorded location visible while the siren remains active after detection ends.
+        pending = {key: source.replace("[KIỂM THỬ] ", "", 1) for key, source in sirens.items()
+                   if source.startswith("[KIỂM THỬ] ") == (mode == "demo")
+                   and source.replace("[KIỂM THỬ] ", "", 1) not in affected}
+        try:
+            stored = cam_system.event_db.alarm_locations([key for key in pending if key > 0])
+        except sqlite3.Error:
+            stored = {}
+        for key, cid in pending.items():
+            events.append(stored.get(key) or dict(camera_name=cid))
+        render_detection_locations(events, mode == "demo")
+        render_exit_guide(mode == "demo")
+        render_plan_picker("active")
+    for key, cid in sirens.items():
+        text, details, mute = st.columns([3, 1, 1])
+        text.error(f"Còi cảnh báo · {cid} · " + (f"Hồ sơ #{key}" if key > 0 else "Chưa có mã hồ sơ"))
+        if key > 0 and details.button("Xử lý", key=f"live_detail_{key}", use_container_width=True):
+            st.session_state.modal_event_id = key
+            st.rerun()
+        if mute.button("Tắt còi", key=f"live_mute_{key}", use_container_width=True):
+            silence_one(key)
+    if cam_system.incidents.alert_error:
+        st.error(cam_system.incidents.alert_error)
+    if cam_system.incidents.disk_warning:
+        st.warning(cam_system.incidents.disk_warning)
+    for camera, reasons in cam_system.incidents.faults.items():
+        st.warning(f"Cảnh báo kỹ thuật · {camera} · " + " · ".join(reasons))
+
+
+if st.session_state.nav_page not in PAGES[web_role]:
+    st.stop()
+if st.session_state.modal_event_id is not None:
+    open_alert_modal(int(st.session_state.modal_event_id))
+
+from src.two_level_ui import panel
+panel(cam_system, web_token)
+render_technical_faults()
 if st.session_state.nav_page == "Tổng quan":
     render_overview_page()
 elif st.session_state.nav_page == "Giám sát camera":
@@ -4477,3 +4992,5 @@ elif st.session_state.nav_page == "Kết nối Telegram":
     render_telegram_page()
 elif st.session_state.nav_page == "Cài đặt hệ thống":
     render_system_settings_page()
+elif st.session_state.nav_page == "Quản trị trạm":
+    admin_panel(cam_system, accounts, local_session)

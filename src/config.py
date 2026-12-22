@@ -215,6 +215,11 @@ class CameraConfig:
     source_reference: str = ""
     telegram_enabled: bool = True
     custom_inference_fps: bool = False
+    floor: str = ""
+
+    @property
+    def zone_name(self) -> str:
+        return f"{self.floor} · {self.name}" if self.floor else self.name
 
     @property
     def masked_source(self) -> str:
@@ -364,6 +369,33 @@ class ByteTrackSettings:
     fuse_score: bool = False
 
 
+
+@dataclass(frozen=True)
+class VoiceSettings:
+    """Station lifetime only. Setting a flag never arms audio at startup."""
+    enabled: bool = False
+    approved: bool = False
+    auto_operational_playback: bool = False
+    allow_manager: bool = False
+    queue_capacity: int = 32
+    playback_timeout_seconds: int = 60
+    debounce_ms: int = 250
+    cooldown_seconds: int = 5
+    repeat_interval_seconds: int = 30
+
+    def __post_init__(self):
+        for flag in (self.enabled, self.approved, self.auto_operational_playback, self.allow_manager):
+            if type(flag) is not bool:
+                raise ValueError("Cấu hình bật/tắt không hợp lệ.")
+        for value, low, high in ((self.queue_capacity, 1, 64), (self.playback_timeout_seconds, 20, 90),
+                                 (self.debounce_ms, 0, 500), (self.cooldown_seconds, 1, 30),
+                                 (self.repeat_interval_seconds, 10, 300)):
+            if type(value) is not int or not low <= value <= high:
+                raise ValueError("Tham số âm thanh ngoài giới hạn.")
+        if self.auto_operational_playback and not (self.enabled and self.approved):
+            raise ValueError("Cần bật loa và duyệt toàn bộ mẫu trước khi phát tự động.")
+
+
 @dataclass
 class SystemSettings:
     """Tham số vận hành và tối ưu hóa phần cứng toàn hệ thống (Đồng bộ với Operating Point chuẩn hóa)."""
@@ -400,6 +432,7 @@ class SystemSettings:
     operating_point_version: str = "runtime-default-v1"
     operating_point_status: str = "PROVISIONAL"
     mute_audio: bool = False
+    voice_evacuation: VoiceSettings = field(default_factory=VoiceSettings)
     bytetrack: ByteTrackSettings = field(default_factory=ByteTrackSettings)
     per_class_settings: Optional[Dict[str, Dict[str, Any]]] = None
 

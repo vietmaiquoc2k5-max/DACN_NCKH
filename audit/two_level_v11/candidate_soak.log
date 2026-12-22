@@ -1,0 +1,13 @@
+pygame 2.6.1 (SDL 2.28.4, Python 3.9.13)
+Hello from the pygame community. https://www.pygame.org/contribute.html
+Creating default alarm sound: alarm.wav
+1 11.327999999999975 9
+2 41.577999999999975 9
+3 71.79700000000003 9
+4 101.98399999999992 9
+Traceback (most recent call last):
+  File "F:\Dự án cá nhân\phan mem canh bao chay\scripts\audit_two_level.py", line 110, in <module>
+    exercise(args.seconds, args.baseline)
+  File "F:\Dự án cá nhân\phan mem canh bao chay\scripts\audit_two_level.py", line 84, in exercise
+    assert counts == {"COMPLETED": cycle*9, "SIMULATED": cycle*18}, counts
+AssertionError: {'COMPLETED': 45, 'READY': 1, 'SIMULATED': 89}

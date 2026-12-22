@@ -1,0 +1,7 @@
+configs\runtime\week7_baseline_provisional.json 96bf7adf55e924f0b589a9a438d48c84f09b5e58de19cedc46ed5459f9d680c2
+deliverables\week8\validation\FINAL_RELEASE_GATE.json 2563749ca48a3c9bc24b6057f8d3eba94a59c5a1e4c7554379c414c51121af3d
+src\temporal_verifier.py a3d5bb0952e00c608adbe6710b15bfa32f7a3171dbe18baef56350a41acc4ed8
+runs\detect\runs\benchmarks\yolov8n_seed42\weights\best.pt f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6
+events.jsonl 8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3
+events_v1.1_snapshot.jsonl 8c6f30bbd057d5b5ae453feb64eb010387c2087ab9350ccea922ba04325bf7c3
+{'technical_integration_readiness': 'READY_FOR_PR_REVIEW', 'reproducibility_readiness': 'PARTIAL', 'scientific_acceptance': 'BLOCKED', 'public_release_readiness': 'BLOCKED', 'supervisor_acceptance': 'PENDING_SIGNATURE'}

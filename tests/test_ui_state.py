@@ -71,3 +71,15 @@ def test_naive_database_timestamp_is_treated_as_utc_and_invalid_value_is_preserv
 def test_ai_confirmation_and_operator_handling_are_independent(event, ai_label, operator_label):
     assert event_ai_confirmation_label(event) == ai_label
     assert event_operator_handling_label(event) == operator_label
+
+
+def test_floor_board_does_not_display_stale_fire():
+    from types import SimpleNamespace
+    from src.ui_state import zone_status
+
+    cfg = SimpleNamespace(enabled=True, source_type="VIDEO_TEST")
+    snap = dict(status="CONNECTED", alert_level="FIRE", primary_label="SMOKE", capture_healthy=True)
+    assert zone_status(cfg, snap, True) == ("danger", "Phát hiện khói")
+    assert zone_status(cfg, snap, False)[0] == "idle"
+    snap["capture_healthy"] = False
+    assert zone_status(cfg, snap, True)[0] == "fault"

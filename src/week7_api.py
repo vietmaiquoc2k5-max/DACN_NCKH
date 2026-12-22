@@ -413,7 +413,7 @@ def reconnect_camera(camera_id: str, manager: MultiCameraManager = Depends(_mana
 
 @app.get("/api/events")
 def list_events(limit: int = Query(100, ge=1, le=1000), camera: str = "", event_type: str = "", status: str = "", manager: MultiCameraManager = Depends(_manager), _: None = Depends(_authorized)):
-    allowed_statuses = {"", "UNREAD", "ACKNOWLEDGED", "DISMISSED"}
+    allowed_statuses = {"", "UNREAD", "RECEIVED", "ACKNOWLEDGED", "DISMISSED"}
     normalized_status = status.upper()
     if normalized_status not in allowed_statuses:
         raise HTTPException(422, detail={"code": "INVALID_STATUS", "message": "Unsupported event status"})
