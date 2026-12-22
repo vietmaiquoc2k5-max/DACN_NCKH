@@ -287,6 +287,46 @@
       "channels": 1,
       "peak": 24200,
       "sha256": "3a7c6a4ef3267b20a4a869e893e2c9d65385d40f838cf8bd71bbe1f9ffb5fca0"
+    },
+    "v11_single": {
+      "text": "Đề nghị mọi người tuân theo biển chỉ dẫn thoát nạn và hướng dẫn của lực lượng phòng cháy chữa cháy. Không sử dụng thang máy thông thường để thoát nạn.",
+      "spoken": "Đề nghị mọi người tuân theo biển chỉ dẫn thoát nạn và hướng dẫn của lực lượng phòng cháy chữa cháy. Không sử dụng thang máy thông thường để thoát nạn.",
+      "frames": 213443,
+      "seconds": 9.679954648526078,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "88a057f0b6287bc6f625cb5e904c129a887ed20a5ef071e0efcfe9c42b233ca3"
+    },
+    "v11_multi": {
+      "text": "Đề nghị mọi người thực hiện phương án thoát nạn của tòa nhà. Không đi vào khu vực có khói hoặc lửa.",
+      "spoken": "Đề nghị mọi người thực hiện phương án thoát nạn của tòa nhà. Không đi vào khu vực có khói hoặc lửa.",
+      "frames": 141119,
+      "seconds": 6.399954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "711b6e67c6ec20ec1c8c4125af610347271fd0b2755697ceefbdb2031790a239"
+    },
+    "v11_intro": {
+      "text": "Chú ý. Hệ thống ghi nhận cảnh báo cháy tại các",
+      "spoken": "Chú ý. Hệ thống ghi nhận cảnh báo cháy tại các",
+      "frames": 77615,
+      "seconds": 3.519954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "a13479dcb26d5d2ec2b856ec94b87402916fd8b2de0a4eef9f76b957487ac2aa"
+    },
+    "v11_unknown": {
+      "text": "Có thêm cảnh báo chưa xác định được tầng.",
+      "spoken": "Có thêm cảnh báo chưa xác định được tầng.",
+      "frames": 61739,
+      "seconds": 2.799954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "60dfd9106582d73c813b03f5f8af14d806c53af2976eee5a823f1d0aba988343"
     }
   }
 }

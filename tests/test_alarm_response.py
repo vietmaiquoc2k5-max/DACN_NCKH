@@ -21,6 +21,8 @@ def station(tmp_path, monkeypatch):
     detector = MagicMock()
     detector.get_model_info.return_value = {"loaded": False, "error": "fixture"}
     mgr = MultiCameraManager(db_path=str(tmp_path / "test.db"), detector=detector, auto_assign_videos=False)
+    # This suite exercises the legacy response path in isolation.
+    mgr.incidents.two_level = None
     mgr.alert_manager._play_loop = Mock()
     mgr.alert_manager._stop_devices = Mock()
     mgr.settings.mute_audio = False

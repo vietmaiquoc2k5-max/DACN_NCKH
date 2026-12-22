@@ -162,6 +162,8 @@ class IncidentMonitor:
 
     def submit(self, callback, *args):
         self.start()
+        if getattr(self, "two_level", None):
+            self.two_level.start()
         # Apply backpressure only after the immediate audio decision, never drop confirmed events.
         self.events.put((callback, args))
 
@@ -191,14 +193,15 @@ class IncidentMonitor:
         key = event["id"]
         now = detected if detected is not None else time.monotonic()
         voice = getattr(self.manager, "voice", None)
-        if voice:
+        managed = getattr(self, "two_level", None)
+        if voice and not managed:
             try:
                 voice.observe(event, now)
             except Exception:
                 LOG.exception("Voice coordination unavailable for %s", key)
         config = config or worker.config
         session = session if session is not None else worker.thread
-        forward = (self.delay and config.telegram_enabled and not event["is_demo"]
+        forward = (not managed and self.delay and config.telegram_enabled and not event["is_demo"]
                    and self.manager.telegram_alerts.enabled)
         due = (time.time() - (time.monotonic() - now) + self.delay
                if forward and self.manager.telegram_alerts.escalation_chat else None)

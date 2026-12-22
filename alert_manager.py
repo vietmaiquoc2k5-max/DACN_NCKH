@@ -30,6 +30,9 @@ class LiveIncident:
     last_seen: float
     floor: str = ""
     siren_until: float = 0.0
+    mode: str = ""
+    confirmed: float = 0
+    telegram: bool = False
 
 
 class AlertManager:
@@ -181,7 +184,18 @@ class AlertManager:
             self.group_floor[camera] = time.time()
             self.live_incidents.pop(camera, None)
 
-    def trigger_live(self, camera, label, audible=True, captured_at=None, floor=""):
+    def operator_tone(self):
+        if self.mute_alarm:
+            return
+        if IS_WINDOWS:
+            winsound.Beep(1250, 150)
+        elif pygame:
+            import array
+            rate, _, channels = pygame.mixer.get_init()
+            pygame.mixer.Sound(buffer=array.array("h", (int(6000*math.sin(7854*i/rate))
+                               for i in range(rate//7) for _ in range(channels)))).play()
+
+    def trigger_live(self, camera, label, audible=True, captured_at=None, floor="", policy=None, telegram=False):
         """Local first response. Never touch SQLite, image files or the network here."""
         with self.audio_lock:
             now = time.monotonic()
@@ -194,6 +208,13 @@ class AlertManager:
             self.next_provisional -= 1
             current = LiveIncident(self.next_provisional, label, now, floor)
             self.live_incidents[camera] = current
+            if policy:
+                current.mode = policy.mode
+                current.confirmed = policy.clock()
+                current.telegram = telegram
+                if audible:
+                    policy.bell.set()
+                return current
             if audible and not self.mute_alarm:
                 self._sound(current.key, camera)
                 current.siren_until = time.monotonic() + 5.0
@@ -486,6 +507,8 @@ class AlertManager:
                     incident_id = previous[0]
                 cursor.execute("UPDATE alert_logs SET incident_id=?,recorded_at=? WHERE id=?",
                                (incident_id, recorded, alert_id))
+                if ticket and ticket.mode and incident_id == alert_id:
+                    self.two_level.register(conn, incident_id, ticket)
                 if incident_id != alert_id:
                     fields = ("status,action_taken,operator_note,received_at,received_by,"
                               "acknowledged_at,dismissed_at,dismissal_reason")
@@ -549,6 +572,10 @@ class AlertManager:
                     conn.close()
                     return False
                 cam_name, incident_id, old_status, old_note = row
+                if getattr(self, "two_level", None) and cursor.execute(
+                        "SELECT 1 FROM fw_cases WHERE incident=?", (incident_id,)).fetchone():
+                    conn.close()
+                    return False
                 normalized_status = str(status).upper()
                 if (old_status not in ("UNREAD", "RECEIVED")
                         or normalized_status not in ("RECEIVED", "ACKNOWLEDGED", "DISMISSED")
@@ -599,6 +626,8 @@ class AlertManager:
     ):
         """Đánh dấu tất cả cảnh báo đang chờ xử lý là ACKNOWLEDGED và ngắt ngay âm báo còi hú."""
         with self.db_lock:
+            if getattr(self, "two_level", None) and self.two_level.active():
+                return False
             self.silence_current()
             try:
                 conn = sqlite3.connect(self.db_path)
@@ -760,6 +789,9 @@ class AlertManager:
     def delete_alert(self, alert_id):
         """Deletes a specific alert record and its image file."""
         with self.db_lock:
+            if getattr(self, "two_level", None) and any(
+                    r["id"] == alert_id for r in self.two_level.active()):
+                return False
             try:
                 conn = sqlite3.connect(self.db_path)
                 cursor = conn.cursor()
@@ -784,6 +816,8 @@ class AlertManager:
     def clear_all_alerts(self):
         """Clears all alert history and removes snapshot images."""
         with self.db_lock:
+            if getattr(self, "two_level", None) and self.two_level.active():
+                return False
             try:
                 conn = sqlite3.connect(self.db_path)
                 cursor = conn.cursor()

@@ -1,0 +1,95 @@
+
+=================================== ERRORS ====================================
+___________ ERROR collecting tests/test_final_scientific_guards.py ____________
+tests\test_final_scientific_guards.py:9: in <module>
+    from scripts import ablation_validation_recall as ablation
+scripts\ablation_validation_recall.py:204: in <module>
+    def validation_candidate(rows: List[Dict[str, Any]]) -> Dict[str, Any] | None:
+E   TypeError: unsupported operand type(s) for |: '_GenericAlias' and 'NoneType'
+__________________ ERROR collecting tests/test_v7_events.py ___________________
+tests\test_v7_events.py:4: in <module>
+    from scripts.replay_v7_events import evaluate_scope, replay
+scripts\replay_v7_events.py:14: in <module>
+    from src.week6_event_metrics import Observation, compare_pipelines
+src\week6_event_metrics.py:135: in <module>
+    common_coverage: Mapping[str, Sequence[tuple[float, float]]] | None = None,
+E   TypeError: unsupported operand type(s) for |: '_GenericAlias' and 'NoneType'
+_____________ ERROR collecting tests/test_week6_event_metrics.py ______________
+tests\test_week6_event_metrics.py:6: in <module>
+    from src.week6_event_metrics import Observation, compare_pipelines, score_events
+src\week6_event_metrics.py:135: in <module>
+    common_coverage: Mapping[str, Sequence[tuple[float, float]]] | None = None,
+E   TypeError: unsupported operand type(s) for |: '_GenericAlias' and 'NoneType'
+_______ ERROR collecting tests/test_week6_training_matrix_and_freeze.py _______
+tests\test_week6_training_matrix_and_freeze.py:25: in <module>
+    from scripts.train_benchmarks import DEFAULT_SEEDS, SUPPORTED_MODELS
+scripts\train_benchmarks.py:176: in <module>
+    project_dir: Path | None = None,
+E   TypeError: unsupported operand type(s) for |: 'type' and 'NoneType'
+_____________ ERROR collecting tests/test_week6_v125_execution.py _____________
+tests\test_week6_v125_execution.py:10: in <module>
+    from scripts.run_week6_event_validation import emissions, sample_grid, select_operating_point
+scripts\run_week6_event_validation.py:17: in <module>
+    from src.week6_event_metrics import Observation, compare_pipelines
+src\week6_event_metrics.py:135: in <module>
+    common_coverage: Mapping[str, Sequence[tuple[float, float]]] | None = None,
+E   TypeError: unsupported operand type(s) for |: '_GenericAlias' and 'NoneType'
+_____________ ERROR collecting tests/test_week6_v126_execution.py _____________
+tests\test_week6_v126_execution.py:12: in <module>
+    from scripts import run_week6_independent_test as independent
+<frozen importlib._bootstrap>:1007: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:986: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:680: in _load_unlocked
+    ???
+.venv\lib\site-packages\_pytest\assertion\rewrite.py:186: in exec_module
+    exec(co, module.__dict__)
+scripts\run_week6_independent_test.py:10: in <module>
+    from scripts.run_week6_event_validation import (
+scripts\run_week6_event_validation.py:17: in <module>
+    from src.week6_event_metrics import Observation, compare_pipelines
+src\week6_event_metrics.py:135: in <module>
+    common_coverage: Mapping[str, Sequence[tuple[float, float]]] | None = None,
+E   TypeError: unsupported operand type(s) for |: '_GenericAlias' and 'NoneType'
+============================== warnings summary ===============================
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:64
+  F:\Dự án cá nhân\phan mem canh bao chay\.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:64: PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'
+    prop = Group((name + Suppress("=") + comma_separated(value)) | oneOf(_CONSTANTS))
+
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+  F:\Dự án cá nhân\phan mem canh bao chay\.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:85: PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+    parse = parser.parseString(pattern)
+
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+  F:\Dự án cá nhân\phan mem canh bao chay\.venv\lib\site-packages\matplotlib\_fontconfig_pattern.py:89: PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+    parser.resetCache()
+
+.venv\lib\site-packages\matplotlib\_mathtext.py:45
+  F:\Dự án cá nhân\phan mem canh bao chay\.venv\lib\site-packages\matplotlib\_mathtext.py:45: PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'
+    ParserElement.enablePackrat()
+
+src\week7_api.py:72
+  F:\Dự án cá nhân\phan mem canh bao chay\src\week7_api.py:72: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    @validator("latitude", "longitude", pre=True)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+ERROR tests/test_final_scientific_guards.py - TypeError: unsupported operand ...
+ERROR tests/test_v7_events.py - TypeError: unsupported operand type(s) for |:...
+ERROR tests/test_week6_event_metrics.py - TypeError: unsupported operand type...
+ERROR tests/test_week6_training_matrix_and_freeze.py - TypeError: unsupported...
+ERROR tests/test_week6_v125_execution.py - TypeError: unsupported operand typ...
+ERROR tests/test_week6_v126_execution.py - TypeError: unsupported operand typ...
+!!!!!!!!!!!!!!!!!!! Interrupted: 6 errors during collection !!!!!!!!!!!!!!!!!!!
+15 warnings, 6 errors in 8.12s

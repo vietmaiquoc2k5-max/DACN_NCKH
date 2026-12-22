@@ -6,7 +6,7 @@ import streamlit as st
 
 from .config import VoiceSettings
 from .multi_floor_incident import REAL, DEMO, UNKNOWN
-from .voice_policy import NAMES, live_message
+from .voice_policy import NAMES, two_level_message
 
 
 def _clock(value):
@@ -85,13 +85,17 @@ def _controls(manager, session, admin):
     opts = voice.settings
     st.caption("Bật tự động chỉ áp dụng cho sự cố vận hành mới. Cấu hình hết hiệu lực khi trạm khởi động lại.")
     if admin:
+        from .two_level_ui import configure
+        configure(manager.two_level, session)
         with st.expander("Cấu hình loa và duyệt mẫu tiếng Việt"):
             st.caption("Mỹ Duyên · Nữ miền Nam · WAV vi-1 · Loa mặc định · Lưu lại sẽ dừng giọng nói hiện tại.")
             floor = st.selectbox("Nghe theo tầng", ["Tầng 2"] + [
                 name.capitalize() for name in NAMES if name != "tầng 2"] + ["Chưa xác định"])
-            sample = () if floor == "Chưa xác định" else (floor,)
-            st.text(live_message(sample).text)
-            st.caption("Còi 5 giây trước khi đọc. Loa chỉ dùng cho camera trực tiếp.")
+            extra = st.multiselect("Thêm tầng để nghe mẫu nhiều tầng",
+                                   [n.capitalize() for n in NAMES if n != floor.casefold()])
+            sample = (() if floor == "Chưa xác định" else (floor,)) + tuple(extra)
+            st.text(two_level_message(sample).text)
+            st.caption("Cấp 2 phát còi trước khi đọc trên loa tại trạm.")
             if st.button("Nghe trước thông báo", help="Mở đầu bằng câu kiểm tra thiết bị. Không gửi Telegram."):
                 _run(voice, session, "preview", floors=sample)
             if st.button("Dừng nghe trước"):

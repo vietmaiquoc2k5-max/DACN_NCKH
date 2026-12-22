@@ -1,0 +1,71 @@
+FFFF....F......                                                          [100%]
+================================== FAILURES ===================================
+_ TestValidationGateAuditor.test_symlink_resolution_is_checked_against_approved_root[symlink-within-root] _
+tests\test_validation_gate.py:1499: in test_symlink_resolution_is_checked_against_approved_root
+    link.symlink_to(target)
+C:\Python314\Lib\pathlib\__init__.py:1213: in symlink_to
+    os.symlink(target, self, target_is_directory)
+E   OSError: [WinError 1314] A required privilege is not held by the client: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-108\\test_symlink_resolution_is_che0\\datasets\\negative_videos\\target.mp4' -> 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-108\\test_symlink_resolution_is_che0\\datasets\\negative_videos\\link.mp4'
+
+During handling of the above exception, another exception occurred:
+tests\test_validation_gate.py:1501: in test_symlink_resolution_is_checked_against_approved_root
+    pytest.fail(f"symlink scenario not executed because this host cannot create symlinks: {exc}")
+E   Failed: symlink scenario not executed because this host cannot create symlinks: [WinError 1314] A required privilege is not held by the client: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-108\\test_symlink_resolution_is_che0\\datasets\\negative_videos\\target.mp4' -> 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-108\\test_symlink_resolution_is_che0\\datasets\\negative_videos\\link.mp4'
+_ TestValidationGateAuditor.test_symlink_resolution_is_checked_against_approved_root[symlink-escape] _
+tests\test_validation_gate.py:1499: in test_symlink_resolution_is_checked_against_approved_root
+    link.symlink_to(target)
+C:\Python314\Lib\pathlib\__init__.py:1213: in symlink_to
+    os.symlink(target, self, target_is_directory)
+E   OSError: [WinError 1314] A required privilege is not held by the client: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-108\\test_symlink_resolution_is_che1\\outside.mp4' -> 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-108\\test_symlink_resolution_is_che1\\datasets\\negative_videos\\link.mp4'
+
+During handling of the above exception, another exception occurred:
+tests\test_validation_gate.py:1501: in test_symlink_resolution_is_checked_against_approved_root
+    pytest.fail(f"symlink scenario not executed because this host cannot create symlinks: {exc}")
+E   Failed: symlink scenario not executed because this host cannot create symlinks: [WinError 1314] A required privilege is not held by the client: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-108\\test_symlink_resolution_is_che1\\outside.mp4' -> 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-108\\test_symlink_resolution_is_che1\\datasets\\negative_videos\\link.mp4'
+_________ TestValidationGateAuditor.test_symlink_loop_is_invalid_path _________
+tests\test_validation_gate.py:1511: in test_symlink_loop_is_invalid_path
+    loop.symlink_to(loop)
+C:\Python314\Lib\pathlib\__init__.py:1213: in symlink_to
+    os.symlink(target, self, target_is_directory)
+E   OSError: [WinError 1314] A required privilege is not held by the client: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-108\\test_symlink_loop_is_invalid_p0\\datasets\\negative_videos\\loop.mp4' -> 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-108\\test_symlink_loop_is_invalid_p0\\datasets\\negative_videos\\loop.mp4'
+
+During handling of the above exception, another exception occurred:
+tests\test_validation_gate.py:1513: in test_symlink_loop_is_invalid_path
+    pytest.fail(f"symlink-loop scenario not executed because this host cannot create symlinks: {exc}")
+E   Failed: symlink-loop scenario not executed because this host cannot create symlinks: [WinError 1314] A required privilege is not held by the client: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-108\\test_symlink_loop_is_invalid_p0\\datasets\\negative_videos\\loop.mp4' -> 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-108\\test_symlink_loop_is_invalid_p0\\datasets\\negative_videos\\loop.mp4'
+_ TestValidationGateAuditor.test_symlink_swap_to_outside_between_resolve_and_open_fails_closed _
+tests\test_validation_gate.py:1545: in test_symlink_swap_to_outside_between_resolve_and_open_fails_closed
+    pytest.fail(f"symlink-swap scenario not executed because this host cannot create symlinks: {symlink_error[0]}")
+E   Failed: symlink-swap scenario not executed because this host cannot create symlinks: [WinError 1314] A required privilege is not held by the client: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-108\\test_symlink_swap_to_outside_b0\\outside.mp4' -> 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-108\\test_symlink_swap_to_outside_b0\\datasets\\negative_videos\\target.mp4'
+___ TestValidationGateAuditor.test_relative_symlink_escape_is_invalid_path ____
+tests\test_validation_gate.py:2534: in test_relative_symlink_escape_is_invalid_path
+    link.symlink_to(Path("..") / ".." / ".." / "outside_rel.mp4")
+C:\Python314\Lib\pathlib\__init__.py:1213: in symlink_to
+    os.symlink(target, self, target_is_directory)
+E   OSError: [WinError 1314] A required privilege is not held by the client: '..\\..\\..\\outside_rel.mp4' -> 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-108\\test_relative_symlink_escape_i0\\datasets\\negative_videos\\sub\\link.mp4'
+
+During handling of the above exception, another exception occurred:
+tests\test_validation_gate.py:2536: in test_relative_symlink_escape_is_invalid_path
+    pytest.fail(f"relative-symlink scenario not executed because this host cannot create symlinks: {exc}")
+E   Failed: relative-symlink scenario not executed because this host cannot create symlinks: [WinError 1314] A required privilege is not held by the client: '..\\..\\..\\outside_rel.mp4' -> 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-108\\test_relative_symlink_escape_i0\\datasets\\negative_videos\\sub\\link.mp4'
+============================== warnings summary ===============================
+C:\Users\vietm\AppData\Roaming\Python\Python314\site-packages\pytest_asyncio\plugin.py:166: 2730 warnings
+  C:\Users\vietm\AppData\Roaming\Python\Python314\site-packages\pytest_asyncio\plugin.py:166: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    return asyncio.iscoroutinefunction(obj) or inspect.isasyncgenfunction(obj)
+
+C:\Users\vietm\AppData\Roaming\Python\Python314\site-packages\pytest_asyncio\plugin.py:429: 220 warnings
+  C:\Users\vietm\AppData\Roaming\Python\Python314\site-packages\pytest_asyncio\plugin.py:429: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    return asyncio.iscoroutinefunction(func)
+
+tests/test_validation_gate.py::TestValidationGateAuditor::test_symlink_resolution_is_checked_against_approved_root[symlink-within-root]
+  C:\Users\vietm\AppData\Roaming\Python\Python314\site-packages\pytest_asyncio\plugin.py:1001: DeprecationWarning: 'asyncio.get_event_loop_policy' is deprecated and slated for removal in Python 3.16
+    return asyncio.get_event_loop_policy()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_validation_gate.py::TestValidationGateAuditor::test_symlink_resolution_is_checked_against_approved_root[symlink-within-root]
+FAILED tests/test_validation_gate.py::TestValidationGateAuditor::test_symlink_resolution_is_checked_against_approved_root[symlink-escape]
+FAILED tests/test_validation_gate.py::TestValidationGateAuditor::test_symlink_loop_is_invalid_path
+FAILED tests/test_validation_gate.py::TestValidationGateAuditor::test_symlink_swap_to_outside_between_resolve_and_open_fails_closed
+FAILED tests/test_validation_gate.py::TestValidationGateAuditor::test_relative_symlink_escape_is_invalid_path
+5 failed, 10 passed, 205 deselected, 2951 warnings in 0.70s

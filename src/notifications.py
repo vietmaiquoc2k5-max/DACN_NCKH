@@ -253,9 +253,13 @@ class NotificationQueue:
         if not event or not event.get("id"):
             return False
         payload = {"event_id": int(event["id"]), "type": str(event.get("label", "FIRE")).upper(),
+                   "two_level": bool(event.get("escalation_source")),
+                   "escalation_source": event.get("escalation_source"),
                    "camera_name": str(event.get("camera_display_name") or event.get("camera_name") or "Camera"),
                    "camera_id": str(event.get("camera_name", "")), "confirmed_at": str(event.get("event_confirmed_at") or event.get("timestamp") or _now()),
                    "location": location or {}}
+        if payload["two_level"]:
+            payload["expires"] = time.time() + 60
         with self.connect() as conn:
             state = "QUEUED" if ready else "FAILED"
             error = None if ready else "VAPID_NOT_CONFIGURED"
@@ -282,7 +286,7 @@ class WebPushNotifier:
             raise RuntimeError("VAPID configuration is incomplete")
         from pywebpush import webpush
         return webpush(subscription_info=subscription, data=json.dumps(payload), vapid_private_key=self.private_key,
-                       vapid_claims={"sub": self.subject}, ttl=60)
+                       vapid_claims={"sub": self.subject}, ttl=60, timeout=8)
 
 
 class EmailNotifier:
@@ -298,6 +302,7 @@ class NotificationManager:
         self.email = EmailNotifier()
         self.enabled = os.getenv("WEB_PUSH_ENABLED", "false").lower() in ("1", "true", "yes", "on")
         with self.queue.connect() as conn:
+            conn.execute("UPDATE notification_jobs SET status='UNKNOWN' WHERE status='SENDING' AND provider='webpush'")
             if self.enabled:
                 conn.execute("INSERT OR IGNORE INTO notification_settings VALUES(1,1,?)", (_now(),))
             saved = conn.execute("SELECT enabled FROM notification_settings WHERE setting_id=1").fetchone()
@@ -312,7 +317,7 @@ class NotificationManager:
     def enqueue_event(self, event: Dict[str, Any], camera_id: str):
         location = self.queue.snapshot_location(int(event["id"]), camera_id)
         if self.enabled:
-            self.queue.enqueue(event, location, ready=self.webpush.configured)
+            return self.queue.enqueue(event, location, ready=self.webpush.configured)
 
     def set_enabled(self, enabled: bool):
         if enabled and not self.webpush.configured:
@@ -342,12 +347,17 @@ class NotificationManager:
         if not self.enabled or not self.webpush.configured:
             return
         with self.queue.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
             job = conn.execute("SELECT job_id,event_id,payload_json,attempt_count FROM notification_jobs WHERE provider='webpush' AND status IN ('QUEUED','RETRY_PENDING') AND (next_attempt_at IS NULL OR next_attempt_at<=?) ORDER BY created_at LIMIT 1", (_now(),)).fetchone()
             if not job:
                 return
             conn.execute("UPDATE notification_jobs SET status='SENDING',attempt_count=attempt_count+1,updated_at=? WHERE job_id=?", (_now(), job[0]))
             subs = conn.execute("SELECT subscription_id,subscription_json FROM push_subscriptions WHERE active=1").fetchall()
         payload = json.loads(job[2])
+        if payload.get("expires") and time.time() >= payload["expires"]:
+            with self.queue.connect() as conn:
+                conn.execute("UPDATE notification_jobs SET status='EXPIRED' WHERE job_id=?", (job[0],))
+            return
         errors = []
         delivered = 0
         for sid, raw in subs:
@@ -364,6 +374,8 @@ class NotificationManager:
                 LOGGER.warning("Web Push failed for subscription %s (%s)", sid, type(exc).__name__)
         tries = job[3] + 1
         state = "ACCEPTED_BY_PUSH_SERVICE" if delivered else ("RETRY_PENDING" if tries < self.queue.max_attempts else "FAILED")
+        if errors and payload.get("two_level"):
+            state = "UNKNOWN"
         retry = datetime.fromtimestamp(time.time() + min(300, 2 ** tries), timezone.utc).isoformat() if state == "RETRY_PENDING" else None
         with self.queue.connect() as conn:
             conn.execute("UPDATE notification_jobs SET status=?,next_attempt_at=?,updated_at=?,error_message=? WHERE job_id=?", (state, retry, _now(), ",".join(errors)[:300] or None, job[0]))

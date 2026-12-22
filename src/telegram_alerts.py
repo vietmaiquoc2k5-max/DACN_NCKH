@@ -194,6 +194,10 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
             has_location_data = True
 
     header = f"{header_icon} FIREWATCH — CẢNH BÁO ĐÃ XÁC NHẬN #{event_id} (AI)\n\n"
+    if event.get("escalation_source") in ("AUTO", "HUMAN"):
+        status_str = ("AI tự nâng cấp" if event["escalation_source"] == "AUTO"
+                      else "Người trực xác nhận cháy")
+        header = f"{header_icon} FIREWATCH · CẤP 2 #{event_id} · {status_str}\n\n"
     info = (
         f"{label_icon} Loại sự kiện: {event_label}\n"
         f"📷 Camera: {camera_str}\n"
@@ -508,7 +512,7 @@ class TelegramAlertDispatcher:
         if self.retry_ambiguous:
             conn.execute("""UPDATE alert_deliveries SET status='RETRY_PENDING', error_category='AMBIGUOUS_RETRY_OPT_IN',
                 error_message='Retrying an ambiguous outcome by explicit operator policy', next_attempt_at=?
-                WHERE status='AMBIGUOUS'""", (now,))
+                WHERE status='AMBIGUOUS' AND payload_json NOT LIKE '%"two_level":true%'""", (now,))
         pending = conn.execute("SELECT delivery_id,event_id,payload_json FROM alert_deliveries WHERE status IN ('QUEUED','RETRY_PENDING')").fetchall()
         for delivery_id, event_id, payload_json in pending:
             try:
@@ -569,6 +573,8 @@ class TelegramAlertDispatcher:
             "camera_display_name": str(event.get("camera_display_name") or event.get("zone_name") or ""),
             "detection_floor": event.get("detection_floor"),
             "building_summary": event.get("building_summary"),
+            "two_level": bool(event.get("escalation_source")),
+            "escalation_source": event.get("escalation_source"),
             "detection_area": event.get("detection_area"),
             "label": str(event.get("label", "unknown")),
             "confidence": float(event.get("confidence", 0.0)),
@@ -579,6 +585,8 @@ class TelegramAlertDispatcher:
         }
         if escalation:
             payload["escalation"] = True
+        if payload["two_level"]:
+            payload["expires"] = time.time() + 60
         confirmed_at = str(event.get("event_confirmed_at") or payload["timestamp"] or utc_now())
         queued_at = utc_now()
         delivery_id = ("demo-" if event.get("is_demo") else "") + uuid.uuid4().hex
@@ -758,6 +766,9 @@ class TelegramAlertDispatcher:
             if exc.code in (401, 403):
                 self._update(delivery_id, "FAILED", error_category="INVALID_CREDENTIALS",
                              error_message=f"Telegram HTTP {exc.code}", delivery_method=delivery_method)
+            elif exc.code >= 500 and event.get("two_level"):
+                self._update(delivery_id, "AMBIGUOUS", error_category="HTTP_OUTCOME_UNKNOWN",
+                             error_message=f"Telegram HTTP {exc.code}", delivery_method=delivery_method)
             elif exc.code == 429 or exc.code >= 500:
                 self._retry_or_fail(delivery_id, attempt, "HTTP_TRANSIENT", f"Telegram HTTP {exc.code}",
                                     delivery_method=delivery_method)
@@ -767,7 +778,7 @@ class TelegramAlertDispatcher:
             return
         except (TimeoutError, URLError, OSError) as exc:
             category = "NETWORK_TIMEOUT" if isinstance(exc, TimeoutError) or "timeout" in type(exc).__name__.lower() else "NETWORK_OUTCOME_UNKNOWN"
-            if self.retry_ambiguous and attempt <= self.retries:
+            if self.retry_ambiguous and not event.get("two_level") and attempt <= self.retries:
                 self._retry_or_fail(delivery_id, attempt, "AMBIGUOUS_RETRY_OPT_IN", category,
                                     ambiguous=True, delivery_method=delivery_method)
             else:

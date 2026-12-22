@@ -302,7 +302,8 @@ def _telegram_delivery_label_vi(value: Any) -> str:
 cam_system = get_firewatch_station()
 
 # Tự động nâng cấp Singleton nếu Streamlit Server đang giữ instance cũ trong bộ nhớ cache
-if getattr(cam_system, "_fw_version", None) != "3.0" or not hasattr(cam_system, "assign_test_video_to_camera"):
+if (getattr(cam_system, "_fw_version", None) != "3.0"
+        or not hasattr(cam_system, "assign_test_video_to_camera") or not hasattr(cam_system, "two_level")):
     try:
         cam_system.alert_manager.mute_alarm = True
         cam_system.alert_manager.alarm_playing = False
@@ -311,7 +312,7 @@ if getattr(cam_system, "_fw_version", None) != "3.0" or not hasattr(cam_system, 
         pass
     force_stop_audio_alarm()
     try:
-        cam_system.stop_all()
+        cam_system.close()
     except Exception:
         pass
     st.cache_resource.clear()
@@ -400,6 +401,9 @@ def render_incident_actions(event, prefix, note=""):
         return
     event_id = event["id"]
     incident = event.get("incident_id") or event_id
+    if cam_system.two_level.store.get(incident):
+        st.caption("Xử lý hồ sơ hai cấp tại bảng cảnh báo đầu trang.")
+        return
     status = event.get("status")
     sounding = incident in cam_system.alert_manager.active_sirens()
     if event.get("received_at"):
@@ -1650,10 +1654,19 @@ def open_alert_modal(event_id: int) -> None:
     incident_id = ev.get("incident_id") or event_id
     delivery_key = event_id if ev.get("is_demo") else incident_id
     telegram_detail = _telegram_delivery_details([delivery_key]).get(delivery_key)
+    decision = cam_system.two_level.store.get(incident_id)
     if ev.get("is_demo"):
         st.warning("Video kiểm thử · Sự kiện mô phỏng.")
+    elif decision:
+        if decision["state"] == "PENDING":
+            st.warning("Chờ người trực kiểm tra · Đã tiếp nhận không dừng đếm ngược 10 giây.")
+        elif decision["state"] == "FALSE_ALARM":
+            st.caption("Báo giả · Đã hủy nâng cấp.")
+        else:
+            st.caption("Cấp 2 · " + ("AI tự nâng cấp" if decision["escalation_source"] == "AUTO"
+                                    else "Người trực xác nhận cháy"))
     else:
-        st.caption(f"Hồ sơ #{incident_id} · Tiếp nhận sẽ dừng chuyển tiếp. Còi tự dừng sau 5 giây.")
+        st.caption(f"Hồ sơ #{incident_id}")
 
     render_detection_locations([ev], bool(ev.get("is_demo")), historical=True)
     if not ev.get("is_demo"):
@@ -2099,10 +2112,16 @@ page_updated_at = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).strftime("%H:%M:%S 
 
 
 def station_status(metrics):
-    live_fire = any(cid in cam_system.workers and cam_system.workers[cid].config.source_type != "VIDEO_TEST"
-                    for cid in metrics["fire_cameras"])
-    if live_fire:
-        color, state = "#EF4444", "Cảnh báo cháy đang hoạt động"
+    try:
+        cases = cam_system.two_level.active()
+    except sqlite3.Error:
+        return "#EF4444", "Không đọc được trạng thái cảnh báo"
+    emergencies = [r for r in cases if r["state"] == "ESCALATED"]
+    if emergencies:
+        live = any(r["mode"] == "LIVE" for r in emergencies)
+        color, state = "#EF4444", "Cảnh báo cháy cấp 2" if live else "Diễn tập · Cảnh báo cấp 2"
+    elif cases:
+        color, state = "#F59E0B", "Cấp 1 · Chờ người trực kiểm tra"
     elif metrics["error_count"]:
         color, state = "#EF4444", "Lỗi kết nối camera"
     elif metrics["reconnecting_count"]:
@@ -3842,7 +3861,7 @@ def render_alert_history_page() -> None:
                 ["Tất cả", "Đã gửi", "Đang chờ", "Thất bại", "Chưa có bản ghi giao nhận"],
                 key="pending_filter_delivery",
             )
-        st.caption("Tiếp nhận để dừng chuyển tiếp. Tắt còi chỉ ngắt âm thanh của hồ sơ được chọn.")
+        st.caption("Hồ sơ hai cấp tự nâng cấp sau 10 giây nếu chưa xác nhận cháy hoặc báo giả. Đã tiếp nhận không dừng đồng hồ.")
         events = cam_system.event_db.query_events(
             limit=200,
             camera_filter=cam_filter,
@@ -4896,7 +4915,8 @@ def render_technical_faults():
         render_html(f'<div role="alert" class="fw-notice suspect"><b>Nghi vấn · AI đang xác minh</b> · '
                     f'{esc(" / ".join(zones))}</div>')
     sirens = cam_system.alert_manager.active_sirens()
-    mode, affected = alert_mode(metrics.get("fire_cameras", []), cam_system.workers, sirens)
+    # The two-level panel owns escalation. A raw verifier signal is private to the operator.
+    mode, affected = alert_mode([], cam_system.workers, sirens)
     if mode == "live":
         events = []
         for cid in affected:
@@ -4938,6 +4958,8 @@ if st.session_state.nav_page not in PAGES[web_role]:
 if st.session_state.modal_event_id is not None:
     open_alert_modal(int(st.session_state.modal_event_id))
 
+from src.two_level_ui import panel
+panel(cam_system, web_token)
 render_technical_faults()
 if st.session_state.nav_page == "Tổng quan":
     render_overview_page()

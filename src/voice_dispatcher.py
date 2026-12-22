@@ -10,7 +10,7 @@ from uuid import uuid4
 from .config import VoiceSettings
 from .multi_floor_incident import Building, Camera, REAL, DEMO, Snapshot
 from .voice_audio import LocalAudioBackend, MockAudioBackend, digest, prepare, MANIFEST
-from .voice_policy import Message, WORDS, announcement, live_message
+from .voice_policy import Message, WORDS, announcement, live_message, two_level_message
 from .voice_store import VoiceStore
 
 LOG = logging.getLogger(__name__)
@@ -186,7 +186,7 @@ class VoiceDispatcher:
 
     def _schedule(self, view, mode, floors, priority, actor, auth, action="auto", confirmed_at=""):
         if action == "preview":
-            message = Message("PREVIEW", ("test_audio", *live_message(floors).parts))
+            message = Message("PREVIEW", ("test_audio", *two_level_message(floors).parts))
         elif mode == REAL:
             message = live_message(floors, bool(view.unlocated), priority == 2)
         else:
@@ -257,6 +257,8 @@ class VoiceDispatcher:
                     prepare(tuple(WORDS))
                     self.assets = "HASH_OK"
                 self.manager.web_accounts.audit(actor, "voice.settings", str(settings) + " " + MANIFEST)
+                if getattr(self.manager, "two_level", None) and self.manager.two_level.mode == "LIVE":
+                    self.manager.two_level.configure(session, "DRILL")
             if action == "finish":
                 self.store.finish_case(int(case), actor)
                 self.transition(int(case), "CLOSED")

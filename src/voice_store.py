@@ -39,11 +39,15 @@ class VoiceStore:
             db.executescript(DDL)
             db.execute("""UPDATE voice_announcements SET status='UNKNOWN',error='INTERRUPTED'
                           WHERE status IN ('QUEUED','PLAYING')""")
+            db.execute("CREATE TEMP TABLE excluded_cases(id INTEGER PRIMARY KEY)")
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='fw_cases'").fetchone():
+                db.execute("INSERT INTO excluded_cases SELECT incident FROM fw_cases")
             return [dict(r) for r in db.execute("""
                 SELECT id,incident_id,status,camera_name,detection_floor,detection_area,
                        is_demo,event_confirmed_at FROM alert_logs
                 WHERE id=incident_id AND alert_level='FIRE' AND COALESCE(is_demo,0)=0
                   AND status IN ('UNREAD','RECEIVED','ACKNOWLEDGED')
+                  AND id NOT IN (SELECT id FROM excluded_cases)
                   AND id NOT IN (SELECT incident FROM voice_case_closure) ORDER BY id""")]
 
     def finish_case(self, key, actor):

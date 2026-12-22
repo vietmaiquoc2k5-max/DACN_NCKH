@@ -1,4 +1,4 @@
-# FireWatch · Điều phối thoát nạn V1
+# FireWatch · Điều phối thoát nạn V1.1
 
 Tính năng hỗ trợ người trực trên máy trạm. Loa mặc định chỉ phát tại máy đó. FireWatch không thay thế hệ thống báo cháy, loa sơ tán chuyên dụng, phương án được duyệt hoặc người phụ trách. Không có điều khiển PCCC, cửa, thang máy, cuộc gọi hay loa IP.
 
@@ -17,13 +17,22 @@ Chỉ camera trực tiếp phát cảnh báo. Video ghi sẵn chỉ lưu kết q
 ## Bật có kiểm soát
 
 1. Vào **Tổng quan → Điều phối thoát nạn → Cấu hình loa và duyệt mẫu tiếng Việt** bằng tài khoản Admin. Chọn tầng rồi bấm **Nghe trước thông báo** tại nơi được phép thử âm thanh. Mẫu bắt đầu bằng câu kiểm tra thiết bị. Bấm **Dừng nghe trước** nếu cần ngắt.
-2. Mặc định loa tự động tắt. Sau khi nghe rõ và duyệt nội dung, chọn bật loa, xác nhận đã duyệt, cho phép tự phát và lưu cấu hình. Phải duyệt lại sau khi khởi động lại trạm. Phát thủ công cần hồ sơ vận hành còn mở và quyền tương ứng.
-3. Khi AI xác nhận sự cố mới, còi tại trạm kêu 5 giây nếu không bị tắt âm. Việc lưu ảnh, vị trí và gửi Telegram chạy song song với còi. Sau còi, loa đã duyệt mới đọc tầng và hướng dẫn theo biển chỉ dẫn, dùng thang bộ và không dùng thang máy. Tắt còi không đóng sự cố. Nếu lưu sự kiện lỗi, kiểm tra trạm ngay vì loa và Telegram phụ thuộc vào sự kiện đã lưu.
-4. Telegram cần kết nối và bật kênh cho từng camera. Tọa độ và Maps là vị trí camera theo cấu hình. Không có tọa độ thì dùng tầng và khu vực đã biết. Hướng thoát riêng trên web và Telegram chỉ hiển thị khi Admin xác nhận phương án. Phải kiểm tra và duyệt lại nội dung cũ. Loa không suy đoán đường đi cụ thể.
+2. Trạm khởi động ở **Diễn tập**. Cấp 1 dùng tiếng báo ngắn tại trạm. Cấp 2 diễn tập dùng còi và WAV có lời mở đầu diễn tập trên laptop nếu không tắt âm. Telegram và Web Push cho sự cố này được mô phỏng. Video kiểm thử vẫn chỉ ghi lịch sử.
+3. Chỉ sau nghiệm thu, Admin đăng nhập, nghe mẫu một tầng, nhiều tầng và chưa xác định, duyệt loa và lưu cấu hình tự động. Mở **Phê duyệt cảnh báo hai cấp**, đính kèm biên bản và xác nhận. Trạm lưu tài liệu, SHA-256, mã bộ WAV, tài khoản và thời gian. Admin chịu trách nhiệm đối chiếu nội dung biên bản. Khi đổi cấu hình loa hoặc khởi động lại phải phê duyệt lại. Kiểm tra Telegram bằng thông tin dịch vụ và bật từng camera. Kiểm tra VAPID và đăng ký Web Push.
+4. Sau xác nhận của Temporal Verifier, người trực có 10 giây theo chính sách thử nghiệm của FireWatch. Đây không phải tiêu chuẩn PCCC được chứng nhận. Hệ thống báo cháy chuyên dụng hoạt động độc lập. V1.1 không kết nối loa IP hay điều khiển phần cứng tòa nhà.
 
-- Tiếp nhận chưa phải xác nhận cháy. AI_CONFIRMED là kết quả AI. HUMAN_CONFIRMED tương ứng ACKNOWLEDGED của trạm. Hồ sơ báo giả được loại khỏi danh sách mở. Kết thúc hồ sơ điều phối cần Admin, mã hồ sơ và trạng thái đã xác nhận. Không có thông báo hết nguy hiểm. Không xóa hồ sơ gốc hoặc chỉnh trực tiếp SQLite để dừng âm thanh.
-- Sau khởi động, đối chiếu cả hồ sơ cũ. Hồ sơ còn mở được khôi phục để xem, không xếp lịch phát lại. Nếu hồ sơ cũ thiếu thông tin, kiểm tra lịch sử gốc và đối chiếu với người trực. Không phát thử khi còn hồ sơ vận hành. Tên tầng đã lưu không tự đổi theo camera. UNKNOWN_FLOOR là chưa gán. Tầng 1 đến Tầng 10, Tầng trệt, Tầng hầm, Nhà xe có đoạn đọc riêng. Các tên khác dùng lời chung. Mẫu nhiều tầng liệt kê các tầng có tệp đọc phù hợp. Xem vị trí chi tiết trên màn hình.
-- COMPLETED nghĩa là backend hoàn tất lệnh. Cần nghe kiểm tra tại máy để xác minh âm thanh thực tế. Trạng thái Telegram API ACK, điện thoại nhận, người trực tiếp nhận và giọng nói hoàn tất độc lập. Mất mạng không ảnh hưởng đường phát WAV. Thử loa với mạng vật lý bị ngắt cần người phụ trách tại chỗ.
+## Xử lý trên Dashboard
+
+- **Đã tiếp nhận** ghi nhận người xem và giữ nguyên hạn. **Xác nhận cháy** chuyển cấp ngay. **Báo giả** cần lý do và chỉ có hiệu lực khi giao dịch giành được quyền ghi trước hạn. Đúng hạn và sau hạn, nguồn nâng cấp là AUTO. Người trực phải đăng nhập với quyền Quản lý hoặc Admin.
+- Mỗi hồ sơ có một hạn riêng. Cấp 2 phân biệt HUMAN và AUTO. Chỉ Admin kết thúc hồ sơ. Kết thúc không phát thông báo an toàn. Đối chiếu các tầng trên bảng đầu trang và sơ đồ do Admin đăng sau khi duyệt. Không suy luận lối đi từ camera.
+- Trạm đọc các tầng có WAV tương ứng, gồm tầng 1 đến 10, trệt, hầm và nhà xe. Tên khác hoặc thiếu được thông báo là chưa xác định. Bảng hiển thị vẫn giữ tên đã lưu.
+- Tín hiệu âm thanh phụ thuộc thiết bị và chế độ tắt âm. Còi hoàn thành trước khi phát giọng nói. Xem kết quả chuyển cảnh báo trên bảng đầu trang. QUEUED chỉ ghi nhận bàn giao. Đối chiếu xác nhận của từng dịch vụ trong lịch sử.
+
+## Khôi phục
+
+Máy chủ cần tiếp tục chạy khi đóng trình duyệt. Đồng hồ đếm theo monotonic trong tiến trình, neo vào giờ UTC khi mở trạm. Sau khi khởi động lại dùng deadline SQLite và đồng hồ máy. Nếu đồng hồ lùi đến trước lúc tạo hồ sơ, trạm xử lý ngay. Không thể suy ra chính xác thời lượng mất điện khi giờ máy sai. Kiểm tra đồng hồ trước khi khởi động.
+
+Trạng thái và yêu cầu ba kênh cùng giao dịch. Khi gián đoạn, âm thanh đang phát chuyển UNKNOWN. Hàng đợi mạng dùng khóa duy nhất theo sự kiện và kênh. LIVE chưa bàn giao chuyển HELD khi mất phê duyệt. Yêu cầu quá 60 giây sau hạn chuyển EXPIRED. Kiểm tra HELD, UNKNOWN, EXPIRED, AMBIGUOUS và lỗi thiết bị tại trạm, đối chiếu dịch vụ trước khi can thiệp. Không có cam kết phát hoặc nhận đúng một lần ở thiết bị ngoài. Không chạy hai tiến trình chủ trạm cùng DB.
 
 ## Cấu hình và xử lý lỗi
 
@@ -41,7 +50,7 @@ Khi QUEUE_FULL, FAILED, UNKNOWN, SQLITE hoặc AUDIT_OVERFLOW xuất hiện, ki�
 
 ## Bảo trì và quay lui
 
-SQLite bổ sung voice_announcements, voice_case_closure và chỉ mục. Một dòng mỗi lần xếp lịch đã được worker xử lý. Lệnh đang chờ trong RAM có thể mất trước khi ghi nếu tiến trình bị dừng đột ngột. Tác vụ còn QUEUED/PLAYING trong DB khi mở lại được chuyển UNKNOWN. Không lưu nội dung bí mật hoặc dữ liệu đăng nhập trong bản ghi giọng nói.
+SQLite bổ sung two_level_incidents, two_level_audit, fw_cases, fw_outbox, fw_approvals cùng các bảng cũ voice_announcements, voice_case_closure và chỉ mục. Một dòng mỗi lần xếp lịch đã được worker xử lý. Lệnh đang chờ trong RAM có thể mất trước khi ghi nếu tiến trình bị dừng đột ngột. Tác vụ còn QUEUED/PLAYING trong DB khi mở lại được chuyển UNKNOWN. Không lưu nội dung bí mật hoặc dữ liệu đăng nhập trong bản ghi giọng nói.
 
 Quay lui bằng cách tắt tính năng, dừng trạm, sao lưu DB hiện tại và khôi phục ứng dụng cũ, giữ nguyên các bảng bổ sung. Chỉ khôi phục bản sao DB vào đường dẫn riêng sau khi kiểm tra integrity_check và đối chiếu sự kiện mới phát sinh. Không ghi đè DB đang chạy.
 

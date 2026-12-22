@@ -3,6 +3,12 @@ from dataclasses import dataclass
 from .multi_floor_incident import DEMO, POLICY
 
 WORDS = {
+    "v11_single": ("Đề nghị mọi người tuân theo biển chỉ dẫn thoát nạn và hướng dẫn của lực lượng "
+                   "phòng cháy chữa cháy. Không sử dụng thang máy thông thường để thoát nạn."),
+    "v11_multi": ("Đề nghị mọi người thực hiện phương án thoát nạn của tòa nhà. "
+                  "Không đi vào khu vực có khói hoặc lửa."),
+    "v11_intro": "Chú ý. Hệ thống ghi nhận cảnh báo cháy tại các",
+    "v11_unknown": "Có thêm cảnh báo chưa xác định được tầng.",
     "test_audio": "Đây là thông báo kiểm tra âm thanh của hệ thống FireWatch, không phải cảnh báo cháy.",
     "demo_intro": "Đây là tình huống diễn tập của hệ thống FireWatch.",
     "demo_prefix": "Hệ thống mô phỏng cảnh báo cháy tại",
@@ -48,6 +54,24 @@ class Message:
         for start in ("Đề nghị", "Bình tĩnh", "Có thêm"):
             text = text.replace(" " + start, ". " + start)
         return text.replace("..", ".")
+
+
+def two_level_message(floors, drill=False):
+    names = [NAMES.get((f or "").strip().casefold()) for f in floors]
+    known = list(dict.fromkeys(n for n in names if n))
+    parts = ["demo_intro"] if drill else []
+    if known:
+        parts.append("v11_intro" if len(known) > 1 else "warning_intro")
+        for i, name in enumerate(known):
+            if i and i == len(known)-1:
+                parts.append("and")
+            parts.append(name)
+        if None in names:
+            parts.append("v11_unknown")
+    else:
+        parts.append("no_floor")
+    parts.append("v11_multi" if len(known) > 1 else "v11_single")
+    return Message("TWO_LEVEL", tuple(parts))
 
 
 def live_message(floors, unknown=False, update=False):

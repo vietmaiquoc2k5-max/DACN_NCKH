@@ -1286,7 +1286,10 @@ class CameraStreamWorker:
             session = self.thread
             label = result["primary_label"] or "FIRE"
             test = cfg.source_type == "VIDEO_TEST"
+            policy = getattr(monitor, "two_level", None)
             if level == "SUSPECT":
+                if policy:
+                    return
                 if (previous not in ("SUSPECT", "FIRE") and not test and cfg.telegram_enabled
                         and self.telegram_alerts and monitor and detected - self._last_suspect_notice >= 60):
                     if monitor.try_notice(self._send_suspect, generation, cfg.cam_id, label, detected):
@@ -1297,7 +1300,8 @@ class CameraStreamWorker:
             self.pipeline_counters["confirmed_events"] += 1
             # Issue the local alarm before image annotation, DB operations or message delivery.
             ticket = None if test else self.event_db.alert_manager.trigger_live(
-                cfg.cam_id, label, audible=not self.settings.mute_audio, captured_at=captured_at, floor=cfg.floor)
+                cfg.cam_id, label, audible=not self.settings.mute_audio, captured_at=captured_at, floor=cfg.floor,
+                policy=policy, telegram=cfg.telegram_enabled)
             confirmed_at = utc_now()
         args = (cfg, session, label, result["max_confidence"], frame, boxes, fps,
                 ticket, detected, confirmed_at)
@@ -1353,7 +1357,7 @@ class CameraStreamWorker:
             saved_event["location"] = queue.snapshot_location(key, cfg.cam_id)
         except Exception:
             LOGGER.warning("Location unavailable for event %s", key)
-        if not first:
+        if not first or (ticket and ticket.mode):
             return
         saved_event["camera_display_name"] = cfg.zone_name
         if self.telegram_alerts is not None and self.config.telegram_enabled:
@@ -1941,6 +1945,9 @@ class MultiCameraManager:
         self.alert_manager.on_transition = self.voice.transition
         self.incidents = IncidentMonitor(self)
         self.event_db.incidents = self.incidents
+        from src.two_level import TwoLevel
+        self.two_level = TwoLevel(self)
+        self.incidents.two_level = self.alert_manager.two_level = self.two_level
 
         self.add_log("Khởi tạo trung tâm điều hành 9 Camera (3x3 Grid) thành công.")
         model_info = self.detector.get_model_info()
@@ -1952,6 +1959,8 @@ class MultiCameraManager:
             self.add_log(f"⚠️ CẢNH BÁO MODEL: {model_info['error']}")
 
     def _suspect_is_current(self, cid):
+        if getattr(getattr(self, "incidents", None), "two_level", None):
+            return False
         worker = self.workers.get(cid)
         return bool(worker and worker.running and worker.config.telegram_enabled
                     and worker.config.source_type != "VIDEO_TEST"
@@ -2859,6 +2868,7 @@ class MultiCameraManager:
             if callable(close_detector):
                 close_detector()
             self.incidents.close()
+            self.two_level.close()
             self.voice.close()
             self.telegram_alerts.close(timeout=10.0)
             self.notification_manager.close()

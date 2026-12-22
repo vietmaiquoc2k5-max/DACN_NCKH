@@ -1,4 +1,4 @@
-"""Experimental two-level incident state store; not wired to live alert delivery.
+"""Two-level incident state store.
 
 Times are UTC Unix seconds. Callers must authenticate and authorize operators before
 calling decide; this module records the resulting identity, not credentials.
@@ -42,13 +42,17 @@ class TwoLevelStore:
     def create(self, key):
         with closing(self._connect()) as db:
             db.execute('BEGIN IMMEDIATE')
-            now = self.clock()
-            result = db.execute("INSERT OR IGNORE INTO two_level_incidents VALUES(?,?,?,'PENDING',NULL,NULL,NULL,NULL,NULL,NULL)",
-                                (key, now, now + 10))
-            if result.rowcount:
-                self._audit(db, key, now, 'system', 'CREATED')
+            created = self.create_in(db, key, self.clock())
             db.commit()
-            return bool(result.rowcount)
+            return created
+
+    def create_in(self, db, key, now):
+        """Join the transaction that creates the parent alert."""
+        result = db.execute("""INSERT OR IGNORE INTO two_level_incidents
+            (incident_id,created,deadline,state) VALUES(?,?,?,'PENDING')""", (key, now, now + 10))
+        if result.rowcount:
+            self._audit(db, key, now, 'system', 'CREATED')
+        return bool(result.rowcount)
 
     def decide(self, key, action, actor, reason=''):
         if action not in ('RECEIVED', 'CONFIRM', 'FALSE_ALARM') or not actor or not actor.strip():
