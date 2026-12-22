@@ -29,6 +29,7 @@ class LiveIncident:
     label: str
     last_seen: float
     floor: str = ""
+    siren_until: float = 0.0
 
 
 class AlertManager:
@@ -195,9 +196,18 @@ class AlertManager:
             self.live_incidents[camera] = current
             if audible and not self.mute_alarm:
                 self._sound(current.key, camera)
+                current.siren_until = time.monotonic() + 5.0
+                timer = threading.Timer(5.0, self._finish_siren, args=(current,))
+                timer.daemon = True
+                timer.start()
                 if captured_at is not None:
                     self.last_alarm_ms[camera] = round((now - captured_at) * 1000, 1)
             return current
+
+    def _finish_siren(self, ticket):
+        # The provisional key may have been replaced by SQLite while sounding.
+        with self.audio_lock:
+            self.silence_incident(ticket.key)
 
     def _sound(self, key, camera):
         if key is not None:

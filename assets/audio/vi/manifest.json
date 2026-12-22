@@ -177,6 +177,116 @@
       "channels": 1,
       "peak": 24200,
       "sha256": "89f17228b019fce1cf48c5afbccd4eddd57b4592943c9025d0d4524f9fc20047"
+    },
+    "floor_04": {
+      "text": "tầng bốn",
+      "spoken": "tầng bốn",
+      "frames": 21167,
+      "seconds": 0.9599546485260771,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "1fce59472fc250f5737a4fd0648a2a453025866671a974b85934cf2ee3edcb82"
+    },
+    "floor_05": {
+      "text": "tầng năm",
+      "spoken": "tầng năm",
+      "frames": 24695,
+      "seconds": 1.1199546485260772,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "b2f2a1bd29e674953ea6667c76d9c99f83dd6719e8aa7c2879c400f591222537"
+    },
+    "floor_06": {
+      "text": "tầng sáu",
+      "spoken": "tầng sáu",
+      "frames": 26459,
+      "seconds": 1.199954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "6d52560398c9f7fb1b1eae56bea2df02a0b46b693480a33b34773e0c4e6828bf"
+    },
+    "floor_07": {
+      "text": "tầng bảy",
+      "spoken": "tầng bảy",
+      "frames": 29987,
+      "seconds": 1.3599546485260772,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "86a5d07046a00652b50168a9ca37d7549d103be14538b9b5fba439ac2278c059"
+    },
+    "floor_08": {
+      "text": "tầng tám",
+      "spoken": "tầng tám",
+      "frames": 21167,
+      "seconds": 0.9599546485260771,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "c30b5964bdb2ddb1944a8285b18090d2b486965e0322aaca27c78ed50f677453"
+    },
+    "floor_09": {
+      "text": "tầng chín",
+      "spoken": "tầng chín",
+      "frames": 22931,
+      "seconds": 1.039954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "3c6f53c2537db12430b937db7409bf8182ddadfc2f7562beed24cae0345e2608"
+    },
+    "floor_10": {
+      "text": "tầng mười",
+      "spoken": "tầng mười",
+      "frames": 31751,
+      "seconds": 1.439954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "abe4877fff2700bf6296f1a542ecefa6b7f172e55b65bbdb547ee77215ea43b0"
+    },
+    "parking": {
+      "text": "nhà xe",
+      "spoken": "nhà xe",
+      "frames": 22931,
+      "seconds": 1.039954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "0055bad5ac0f63e687197d1eb2fd11550adbd3fa045154842a21c488be34f0d9"
+    },
+    "exit_stairs": {
+      "text": "Bình tĩnh sơ tán theo biển chỉ dẫn lối thoát hiểm. Dùng cầu thang bộ thoát hiểm. Không sử dụng thang máy. Nếu có khói hoặc lửa chắn đường, hãy tìm lối thoát khác.",
+      "spoken": "Bình tĩnh sơ tán theo biển chỉ dẫn lối thoát hiểm. Dùng cầu thang bộ thoát hiểm. Không sử dụng thang máy. Nếu có khói hoặc lửa chắn đường, hãy tìm lối thoát khác.",
+      "frames": 254015,
+      "seconds": 11.519954648526078,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "d584d8234236c398968da94af273639f636c8d62c4cf86ad9978346eaf392e65"
+    },
+    "no_floor": {
+      "text": "Hệ thống ghi nhận cảnh báo cháy. Chưa xác định được tầng.",
+      "spoken": "Hệ thống ghi nhận cảnh báo cháy. Chưa xác định được tầng.",
+      "frames": 89963,
+      "seconds": 4.079954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "306404fa0d13c86ae8f1a1528d4f02f3a88c366d5fd6b56d23fc563759656b2f"
+    },
+    "additional": {
+      "text": "Có thêm cảnh báo ở vị trí chưa xác định rõ.",
+      "spoken": "Có thêm cảnh báo ở vị trí chưa xác định rõ.",
+      "frames": 75851,
+      "seconds": 3.439954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "3a7c6a4ef3267b20a4a869e893e2c9d65385d40f838cf8bd71bbe1f9ffb5fca0"
     }
   }
 }

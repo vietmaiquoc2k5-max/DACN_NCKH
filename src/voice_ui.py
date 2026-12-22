@@ -6,7 +6,7 @@ import streamlit as st
 
 from .config import VoiceSettings
 from .multi_floor_incident import REAL, DEMO, UNKNOWN
-from .voice_policy import WORDS
+from .voice_policy import NAMES, live_message
 
 
 def _clock(value):
@@ -29,11 +29,11 @@ def _run(voice, session, action, **args):
 @st.fragment(run_every=2)
 def _live(manager):
     voice = manager.voice
-    snap = voice.snapshot()
+    snap = voice.snapshot().select(REAL)
     state = voice.status()
     floors = sorted(({c.floor for c in snap.cameras} | set(snap.confirmed)) - {UNKNOWN},
                     key=lambda f: (len(f), f))
-    for mode, title in ((REAL, "Nguồn vận hành"), (DEMO, "Diễn tập · Video kiểm thử")):
+    for mode, title in ((REAL, "Nguồn vận hành"), (DEMO, "Video")):
         view = snap.select(mode)
         if view.ids:
             names = list(view.confirmed) + ([UNKNOWN] if view.unlocated else [])
@@ -45,7 +45,7 @@ def _live(manager):
         ("Tầng nghi vấn", len(snap.suspected)), ("Thiếu tín hiệu", len(snap.unknown)),
         ("Loa mặc định", state["health"]), ("Chờ phát", len(state["queue"])))):
         columns[i % 4].metric(label, value)
-    st.caption("Tổng hợp cả hai nguồn · Thiếu tín hiệu tính cả tầng mất một phần camera. "
+    st.caption("Camera trực tiếp · Thiếu tín hiệu tính cả tầng mất một phần camera. "
                "Giám sát không xác nhận an toàn. Loa chỉ phát tại máy trạm.")
     st.subheader("Trạng thái từng tầng")
     for floor in floors + ([UNKNOWN] if snap.unlocated or any(c.floor == UNKNOWN for c in snap.cameras) else []):
@@ -87,13 +87,20 @@ def _controls(manager, session, admin):
     if admin:
         with st.expander("Cấu hình loa và duyệt mẫu tiếng Việt"):
             st.caption("Mỹ Duyên · Nữ miền Nam · WAV vi-1 · Loa mặc định · Lưu lại sẽ dừng giọng nói hiện tại.")
-            for key, line in WORDS.items():
-                st.text(f"{key} · {line}")
+            floor = st.selectbox("Nghe theo tầng", ["Tầng 2"] + [
+                name.capitalize() for name in NAMES if name != "tầng 2"] + ["Chưa xác định"])
+            sample = () if floor == "Chưa xác định" else (floor,)
+            st.text(live_message(sample).text)
+            st.caption("Còi 5 giây trước khi đọc. Loa chỉ dùng cho camera trực tiếp.")
+            if st.button("Nghe trước thông báo", help="Mở đầu bằng câu kiểm tra thiết bị. Không gửi Telegram."):
+                _run(voice, session, "preview", floors=sample)
+            if st.button("Dừng nghe trước"):
+                _run(voice, session, "stop")
             with st.form("voice_options"):
                 enabled = st.checkbox("Bật loa FireWatch", opts.enabled)
-                approved = st.checkbox("Tôi đã duyệt toàn bộ nội dung và âm thanh vi-1", opts.approved)
+                approved = st.checkbox("Tôi đã nghe và duyệt nội dung thông báo thoát nạn", opts.approved)
                 auto = st.checkbox("Cho phép tự phát cảnh báo vận hành tại trạm này", opts.auto_operational_playback)
-                grant = st.checkbox("Cho phép Quản lý phát mẫu đã duyệt và dừng diễn tập", opts.allow_manager)
+                grant = st.checkbox("Cho phép Quản lý phát mẫu đã duyệt", opts.allow_manager)
                 debounce = st.number_input("Chờ gộp thông báo (ms)", 0, 500, opts.debounce_ms)
                 cooldown = st.number_input("Giãn cập nhật (giây)", 1, 30, opts.cooldown_seconds)
                 repeat = st.number_input("Chặn lặp (giây)", 10, 300, opts.repeat_interval_seconds)
@@ -106,20 +113,9 @@ def _controls(manager, session, admin):
                         _run(voice, session, "configure", settings=settings)
                     except ValueError as exc:
                         st.error(str(exc))
-        sample = st.selectbox("Mẫu nghe thử · luôn mở đầu bằng thông báo diễn tập",
-                              ["A", "B", "C", "D", "E", "F", "G", "Khác"])
-        a, b = st.columns(2)
-        if a.button("Kiểm tra loa", disabled=not voice.settings.enabled):
+        if st.button("Kiểm tra loa", disabled=not voice.settings.enabled):
             _run(voice, session, "test")
-        if b.button("Nghe thử mẫu", disabled=not voice.settings.enabled):
-            _run(voice, session, "preview", floors=(sample,))
-        floors = st.multiselect("Tầng diễn tập · Để trống để chờ sự kiện VIDEO_TEST",
-                                sorted({c.floor for c in manager.camera_configs if c.floor}))
-        if st.button("Bắt đầu diễn tập", disabled=not voice.settings.enabled):
-            _run(voice, session, "start", floors=floors)
     if admin or (session and opts.allow_manager):
-        if st.button("Dừng diễn tập"):
-            _run(voice, session, "stop")
         if st.button("Phát thông báo thủ công đã duyệt", disabled=not voice.settings.enabled):
             _run(voice, session, "manual")
     if admin:
@@ -132,7 +128,6 @@ def _controls(manager, session, admin):
             if st.button("Kết thúc hồ sơ điều phối"):
                 _run(voice, session, "finish", case=key)
     st.info(("Loa bật" if voice.settings.enabled else "Loa tắt") +
-            (" · Đang diễn tập" if voice.drill else "") +
             (" · Tự phát vận hành bật" if voice.settings.auto_operational_playback else " · Tự phát vận hành tắt"))
 
 

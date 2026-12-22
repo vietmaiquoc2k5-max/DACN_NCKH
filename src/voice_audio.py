@@ -11,7 +11,7 @@ import wave
 from .voice_policy import WORDS, POLICY
 
 DIRECTORY = Path(__file__).resolve().parents[1] / "assets" / "audio" / "vi"
-MANIFEST = "adec26f922487380c1528222fd912e23e792281ad729fdbd9669bf63d907a454"
+MANIFEST = "aeacf98bdd1adfde02c169d567dea613131f58fc8d4603c5e594f8b5f283f020"
 RATE = 22050
 
 

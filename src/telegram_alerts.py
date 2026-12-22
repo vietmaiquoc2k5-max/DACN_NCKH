@@ -210,7 +210,7 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
             info = f"{label_icon} {event_label}\n📷 {camera_str}\n{EMERGENCY}\n{EXIT_GUIDE}\n"
 
     if not has_location_data:
-        location_sec = "" if floor or area else "📍 Vị trí camera: Chưa cấu hình\n"
+        location_sec = "📍 Vị trí camera: Chưa cấu hình\n"
     else:
         verify_tag = " (Đã xác minh)" if verified else " (Chưa xác minh)"
         lines = ["📍 VỊ TRÍ CAMERA"]
@@ -224,6 +224,20 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
         location_sec = "\n".join(lines) + "\n"
 
     full_message = header + info + location_sec
+
+    if len(full_message) > max_length and has_gps:
+        # Keep the floor, timestamp and map together, never split an instruction.
+        essential = (f"{header}{label_icon} {event_label}\n📷 {camera_str}\n⏰ {confirmed_at}\n"
+                     f"🌐 GPS camera: {flat:.6f}, {flon:.6f}{verify_tag}\n🗺️ Google Maps:\n{maps_url}\n")
+        if len(essential) <= max_length:
+            for extra in (EMERGENCY, EXIT_GUIDE, guidance):
+                if extra and len(essential) + len(extra) + 1 <= max_length:
+                    essential += extra + "\n"
+            remaining = max_length - len(essential)
+            if address and remaining > 12:
+                line = "🏠 " + address
+                essential += line if len(line) <= remaining else line[:remaining-3] + "..."
+            return with_summary(essential.strip())
 
     # Safeguard against Telegram caption limit (1024 characters for sendPhoto)
     if len(full_message) > max_length:
@@ -269,7 +283,6 @@ class TelegramAlertDispatcher:
         self.token = os.getenv("TELEGRAM_BOT_TOKEN", "")
         self.chat_id = os.getenv("TELEGRAM_CHAT_ID", "")
         self.suspect_check = None
-        self.demo_session = None
         self.route_lookup = None
         self.escalation_chat = os.getenv("FIREWATCH_ESCALATION_CHAT_ID", "").strip()
         try:
@@ -524,8 +537,7 @@ class TelegramAlertDispatcher:
             return False
         if escalation and (not self.escalation_delay or not self.escalation_chat or event.get("is_demo")):
             return False
-        demo_session = self.demo_session
-        if event.get("is_demo") and not (demo_session and self.service_credentials_tested):
+        if event.get("is_demo"):
             return False
         channel = "escalation" if escalation else "telegram"
         event_id = int(event["id"])
@@ -552,6 +564,7 @@ class TelegramAlertDispatcher:
         payload = {
             "id": event_id,
             "timestamp": str(event.get("timestamp", "")),
+            "event_confirmed_at": event.get("event_confirmed_at"),
             "camera_name": str(event.get("camera_name", "unknown")),
             "camera_display_name": str(event.get("camera_display_name") or event.get("zone_name") or ""),
             "detection_floor": event.get("detection_floor"),
@@ -564,8 +577,6 @@ class TelegramAlertDispatcher:
             "status": str(event.get("status", "UNREAD")),
             "location": payload_loc,
         }
-        if event.get("is_demo"):
-            payload.update(is_demo=True, demo_session=demo_session, expires=time.time() + 60)
         if escalation:
             payload["escalation"] = True
         confirmed_at = str(event.get("event_confirmed_at") or payload["timestamp"] or utc_now())
@@ -698,7 +709,7 @@ class TelegramAlertDispatcher:
         """Send an event snapshot, falling back to text when it is unavailable."""
         destination = self.chat_id
         suspect = event.get("suspect_camera")
-        if ((event.get("is_demo") and (not self.demo_session or event.get("demo_session") != self.demo_session))
+        if (event.get("is_demo")
                 or (event.get("expires") and time.time() >= event["expires"])
                 or (suspect and (not self.suspect_check or not self.suspect_check(suspect)))):
             self._update(delivery_id, "CANCELLED")

@@ -1,6 +1,10 @@
 # FireWatch · Điều phối thoát nạn V1
 
-Tính năng hỗ trợ người trực và diễn tập trên máy trạm. Loa mặc định chỉ phát tại máy đó. FireWatch không thay thế hệ thống báo cháy, loa sơ tán chuyên dụng, phương án được duyệt hoặc người phụ trách. Không có điều khiển PCCC, cửa, thang máy, cuộc gọi hay loa IP.
+Tính năng hỗ trợ người trực trên máy trạm. Loa mặc định chỉ phát tại máy đó. FireWatch không thay thế hệ thống báo cháy, loa sơ tán chuyên dụng, phương án được duyệt hoặc người phụ trách. Không có điều khiển PCCC, cửa, thang máy, cuộc gọi hay loa IP.
+
+## Phạm vi cảnh báo
+
+Chỉ camera trực tiếp phát cảnh báo. Video ghi sẵn chỉ lưu kết quả ở **Cảnh báo & lịch sử → Video kiểm thử**. Video không phát còi, đọc loa, gửi Telegram hay tham gia danh sách sự cố trực tiếp. Dữ liệu cũ vẫn được giữ lại.
 
 ## Chuẩn bị
 
@@ -12,12 +16,13 @@ Tính năng hỗ trợ người trực và diễn tập trên máy trạm. Loa m
 
 ## Bật có kiểm soát
 
-- Kiểm tra quyền sử dụng loa, thông báo cho người ở gần và chọn môi trường thử phù hợp. Mở **Cấu hình loa và duyệt mẫu tiếng Việt**, chỉ bật loa rồi lưu. Giữ tự phát tắt. Kiểm tra loa phát G một lần. Nghe thử A–G và mẫu chung luôn có lời mở đầu diễn tập. Rà soát cả tên tầng trệt và tầng hầm trước khi duyệt. Nếu có sai phát âm, méo, cắt câu hoặc loa không hoạt động, giữ chế độ tự phát tắt.
-- Chỉ đánh dấu đã duyệt sau khi người có trách nhiệm duyệt **toàn bộ** nội dung và âm thanh. Chọn tầng thực sự đã gán rồi nhấn Bắt đầu diễn tập để phát một thông báo mô phỏng. Để trống để chờ hồ sơ VIDEO_TEST mới. Dừng diễn tập hủy giọng diễn tập, không tắt cảnh báo vận hành. Còi và Telegram thử nghiệm có công tắc riêng. V1 không tự mở camera hoặc gửi tin khi bật loa.
-- Tự phát vận hành cần Admin bật riêng và lưu. Chỉ sự kiện mới được AI xác nhận, lưu thành công, đủ mới và đến sau khi bật mới kích hoạt tiếng nói. Còi tại trạm được xử lý trước lưu theo thiết lập còi hiện có. Giọng nói tạm nhường hoặc giữ thiết bị, sau đó khôi phục còi còn hiệu lực. Hỏng giọng nói cần kiểm tra còi, màn hình và nhật ký ngay. Tắt giọng bằng cách bỏ bật loa và tự phát rồi lưu. Lưu cấu hình hủy tác vụ giọng hiện tại. Thay đổi áp dụng cho cả trạm và mất khi khởi động lại.
-- Phát thủ công chỉ đọc mẫu từ hồ sơ vận hành đang mở. Admin có thể ngắt và phát ưu tiên qua thao tác xác nhận riêng. Nếu được cấp quyền, Quản lý được phát thủ công và dừng diễn tập. Xem nhật ký thao tác tại Quản trị trạm. Khi thay đổi quyền, kiểm tra phiên đăng nhập và cấu hình tự phát của trạm.
+1. Vào **Tổng quan → Điều phối thoát nạn → Cấu hình loa và duyệt mẫu tiếng Việt** bằng tài khoản Admin. Chọn tầng rồi bấm **Nghe trước thông báo** tại nơi được phép thử âm thanh. Mẫu bắt đầu bằng câu kiểm tra thiết bị. Bấm **Dừng nghe trước** nếu cần ngắt.
+2. Mặc định loa tự động tắt. Sau khi nghe rõ và duyệt nội dung, chọn bật loa, xác nhận đã duyệt, cho phép tự phát và lưu cấu hình. Phải duyệt lại sau khi khởi động lại trạm. Phát thủ công cần hồ sơ vận hành còn mở và quyền tương ứng.
+3. Khi AI xác nhận sự cố mới, còi tại trạm kêu 5 giây nếu không bị tắt âm. Việc lưu ảnh, vị trí và gửi Telegram chạy song song với còi. Sau còi, loa đã duyệt mới đọc tầng và hướng dẫn theo biển chỉ dẫn, dùng thang bộ và không dùng thang máy. Tắt còi không đóng sự cố. Nếu lưu sự kiện lỗi, kiểm tra trạm ngay vì loa và Telegram phụ thuộc vào sự kiện đã lưu.
+4. Telegram cần kết nối và bật kênh cho từng camera. Tọa độ và Maps là vị trí camera theo cấu hình. Không có tọa độ thì dùng tầng và khu vực đã biết. Hướng thoát riêng trên web và Telegram chỉ hiển thị khi Admin xác nhận phương án. Phải kiểm tra và duyệt lại nội dung cũ. Loa không suy đoán đường đi cụ thể.
+
 - Tiếp nhận chưa phải xác nhận cháy. AI_CONFIRMED là kết quả AI. HUMAN_CONFIRMED tương ứng ACKNOWLEDGED của trạm. Hồ sơ báo giả được loại khỏi danh sách mở. Kết thúc hồ sơ điều phối cần Admin, mã hồ sơ và trạng thái đã xác nhận. Không có thông báo hết nguy hiểm. Không xóa hồ sơ gốc hoặc chỉnh trực tiếp SQLite để dừng âm thanh.
-- Sau khởi động, đối chiếu cả hồ sơ cũ. Hồ sơ còn mở được khôi phục để xem, không xếp lịch phát lại. Nếu hồ sơ cũ thiếu thông tin, kiểm tra lịch sử gốc và đối chiếu với người trực. Không phát thử khi còn hồ sơ vận hành. Tên tầng đã lưu không tự đổi theo camera. UNKNOWN_FLOOR là chưa gán. Tầng 1, Tầng 2, Tầng 3, Tầng trệt, Tầng hầm có đoạn đọc riêng. Các tên khác dùng lời chung. Mẫu nhiều tầng vận hành không liệt kê tên tầng. Xem vị trí chi tiết trên màn hình.
+- Sau khởi động, đối chiếu cả hồ sơ cũ. Hồ sơ còn mở được khôi phục để xem, không xếp lịch phát lại. Nếu hồ sơ cũ thiếu thông tin, kiểm tra lịch sử gốc và đối chiếu với người trực. Không phát thử khi còn hồ sơ vận hành. Tên tầng đã lưu không tự đổi theo camera. UNKNOWN_FLOOR là chưa gán. Tầng 1 đến Tầng 10, Tầng trệt, Tầng hầm, Nhà xe có đoạn đọc riêng. Các tên khác dùng lời chung. Mẫu nhiều tầng liệt kê các tầng có tệp đọc phù hợp. Xem vị trí chi tiết trên màn hình.
 - COMPLETED nghĩa là backend hoàn tất lệnh. Cần nghe kiểm tra tại máy để xác minh âm thanh thực tế. Trạng thái Telegram API ACK, điện thoại nhận, người trực tiếp nhận và giọng nói hoàn tất độc lập. Mất mạng không ảnh hưởng đường phát WAV. Thử loa với mạng vật lý bị ngắt cần người phụ trách tại chỗ.
 
 ## Cấu hình và xử lý lỗi
@@ -28,7 +33,7 @@ Tính năng hỗ trợ người trực và diễn tập trên máy trạm. Loa m
 | queue_capacity | 32 | 1–64, ưu tiên cao có thể thay việc chờ thấp hơn |
 | playback_timeout_seconds | 60 | 20–90 giây, kiểm tra theo chu kỳ khi mixer đang chạy |
 | debounce_ms | 250 | 0–500 ms, giữ hạn gom đầu tiên |
-| cooldown_seconds | 5 | 1–30 giây cho cập nhật hoặc diễn tập tự động |
+| cooldown_seconds | 5 | 1–30 giây cho thông báo cập nhật |
 | repeat_interval_seconds | 30 | 10–300 giây chống lặp cùng khóa. Không có vòng tự phát lại |
 | backend | local_audio | Thiết bị mặc định, tiếng Việt ngoại tuyến, cố định. Mock chỉ dùng trong kiểm thử |
 

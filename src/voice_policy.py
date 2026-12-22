@@ -22,10 +22,18 @@ WORDS = {
     "incident_update": ("Cập nhật cảnh báo. Hệ thống ghi nhận thêm cảnh báo tại khu vực khác của tòa nhà. "
                         "Đề nghị tiếp tục tuân theo phương án thoát nạn."),
     "floor_01": "tầng một", "floor_02": "tầng hai", "floor_03": "tầng ba",
+    "floor_04": "tầng bốn", "floor_05": "tầng năm", "floor_06": "tầng sáu",
+    "floor_07": "tầng bảy", "floor_08": "tầng tám", "floor_09": "tầng chín",
+    "floor_10": "tầng mười", "parking": "nhà xe",
+    "exit_stairs": ("Bình tĩnh sơ tán theo biển chỉ dẫn lối thoát hiểm. "
+                    "Dùng cầu thang bộ thoát hiểm. Không sử dụng thang máy. "
+                    "Nếu có khói hoặc lửa chắn đường, hãy tìm lối thoát khác."),
+    "no_floor": "Hệ thống ghi nhận cảnh báo cháy. Chưa xác định được tầng.",
+    "additional": "Có thêm cảnh báo ở vị trí chưa xác định rõ.",
     "ground": "tầng trệt", "basement": "tầng hầm", "and": "và",
 }
-NAMES = {"tầng 1": "floor_01", "tầng 2": "floor_02", "tầng 3": "floor_03",
-         "tầng trệt": "ground", "tầng hầm": "basement"}
+NAMES = {f"tầng {n}": f"floor_{n:02d}" for n in range(1, 11)}
+NAMES.update({"tầng trệt": "ground", "tầng hầm": "basement", "nhà xe": "parking"})
 
 
 @dataclass(frozen=True)
@@ -36,7 +44,27 @@ class Message:
 
     @property
     def text(self):
-        return " ".join(WORDS[key] for key in self.parts).replace(" Đề nghị", ". Đề nghị").replace("..", ".")
+        text = " ".join(WORDS[key] for key in self.parts)
+        for start in ("Đề nghị", "Bình tĩnh", "Có thêm"):
+            text = text.replace(" " + start, ". " + start)
+        return text.replace("..", ".")
+
+
+def live_message(floors, unknown=False, update=False):
+    """Only speak floor names from the pinned local vocabulary."""
+    names = [NAMES.get(f.casefold()) for f in floors]
+    known = list(dict.fromkeys(n for n in names if n))
+    if not known:
+        return Message("E", ("no_floor", "exit_stairs"))
+    parts = ["warning_intro"]
+    for i, name in enumerate(known):
+        if i and i == len(known) - 1:
+            parts.append("and")
+        parts.append(name)
+    if unknown or None in names:
+        parts.append("additional")
+    parts.append("exit_stairs")
+    return Message("F" if update else "D" if len(known) > 1 else "C", tuple(parts))
 
 
 def announcement(mode, floors=(), unknown=False, action="auto"):

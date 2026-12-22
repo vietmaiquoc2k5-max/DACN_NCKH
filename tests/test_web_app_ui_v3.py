@@ -144,7 +144,10 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
         drill.setattr(manager.alert_manager, "active_sirens", lambda: {12: "[KIỂM THỬ] CAM-01"})
         limited.run()
         assert not limited.exception
-        assert any("DIỄN TẬP" in item.value for item in limited.markdown)
+        assert not any("DIỄN TẬP" in item.value for item in limited.markdown)
+        assert not any(w.key == "exit_floor_active" for w in limited.selectbox)
+        drill.setattr(manager.alert_manager, "active_sirens", lambda: {12: "CAM-01"})
+        limited.run()
         assert limited.selectbox(key="exit_floor_active").value is None
         limited.selectbox(key="exit_floor_active").set_value("Tầng 3").run()
         assert not limited.exception
@@ -189,6 +192,7 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
         assert {camera_id: id(worker) for camera_id, worker in manager.workers.items()} == workers
 
         if page == "Giám sát camera":
+            assert not any(b.key in ("start_video_demo", "stop_video_demo") for b in app.button)
             source_mode = next(widget for widget in app.radio if widget.label == "Nguồn video thử")
             source_mode.set_value("Video có sẵn")
             app.run()
@@ -283,13 +287,8 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
                 settings_section.set_value(section)
                 app.run()
                 if section == "Thông báo":
-                    for channel in ("telegram", "siren"):
-                        toggle = "demo_" + channel
-                        assert not app.toggle(key=toggle).value
-                        app.toggle(key=toggle).set_value(True).run()
-                        assert channel in manager.event_db.demo_alerts.enabled_since
-                        app.toggle(key=toggle).set_value(False).run()
-                        assert channel not in manager.event_db.demo_alerts.enabled_since
+                    assert not any(w.key in ("demo_telegram", "demo_siren") for w in app.toggle)
+                    assert not any("Cảnh báo từ video kiểm thử" in m.value for m in app.markdown)
                 if section == "Chẩn đoán hệ thống":
                     app.button(key="station_self_check").click().run()
                     assert app.session_state["station_report"][1]["SQLite"]

@@ -42,7 +42,7 @@ class VoiceStore:
             return [dict(r) for r in db.execute("""
                 SELECT id,incident_id,status,camera_name,detection_floor,detection_area,
                        is_demo,event_confirmed_at FROM alert_logs
-                WHERE id=incident_id AND alert_level='FIRE'
+                WHERE id=incident_id AND alert_level='FIRE' AND COALESCE(is_demo,0)=0
                   AND status IN ('UNREAD','RECEIVED','ACKNOWLEDGED')
                   AND id NOT IN (SELECT incident FROM voice_case_closure) ORDER BY id""")]
 

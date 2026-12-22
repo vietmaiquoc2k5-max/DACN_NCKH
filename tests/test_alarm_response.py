@@ -163,35 +163,18 @@ def test_suspect_only_warns_once_and_no_demo_delivery(station):
     station.notification_manager.enqueue_event.assert_not_called()
 
 
-def test_demo_channels_are_independent_and_limited(station):
-    demo = station.event_db.demo_alerts
+def test_video_only_records_history_even_when_telegram_ready(station):
     tg = station.telegram_alerts
     tg.service_credentials_tested = True
     for cid in ("CAM-01", "CAM-02"):
         station.workers[cid].config.source_type = "VIDEO_TEST"
-    demo.set_enabled("telegram", True)
-    detect(station)
-    detect(station)
+        detect(station, cid)
     station.incidents.events.join()
-    assert tg.enqueue.call_count == 1 and tg.enqueue.call_args.args[0]["is_demo"]
+    assert len(station.event_db.query_events(demo_only=True)) == 2
+    assert not station.voice.building.snapshot().ids
     assert not station.alert_manager.active_sirens()
-    demo.set_enabled("siren", True)
-    detect(station)
-    detect(station)
-    detect(station, "CAM-02")
-    station.incidents.events.join()
-    assert len(station.alert_manager.active_sirens()) == 2
-    assert tg.enqueue.call_count == 2
-    demo.last["CAM-01", "telegram"] -= 61
-    detect(station)
-    station.incidents.events.join()
-    assert tg.enqueue.call_count == 3
+    tg.enqueue.assert_not_called()
     station.notification_manager.enqueue_event.assert_not_called()
-    station.workers["CAM-01"].config.source_type = "WEBCAM"
-    detect(station)
-    station.incidents.events.join()
-    demo.set_enabled("siren", False)
-    assert list(station.alert_manager.active_sirens().values()) == ["CAM-01"]
 
 
 def test_demo_telegram_payload_and_cancellation(station):
@@ -202,30 +185,23 @@ def test_demo_telegram_payload_and_cancellation(station):
     event = station.event_db.record_event(None, "CAM-01", "FIRE", .97, is_demo=1)
     enqueue = type(tg).enqueue
     assert not enqueue(tg, event)
-    station.event_db.demo_alerts.set_enabled("telegram", True)
-    assert enqueue(tg, event)
-    key, payload, attempt = tg._claim_next()
-    assert "[KIỂM THỬ]" in format_telegram_alert(payload)
-    assert not payload["location"]
-    station.event_db.demo_alerts.set_enabled("telegram", False)
+    key, payload, attempt = "old-video", dict(event, demo_session=12), 1
     tg._update = Mock()
     tg._read_snapshot = Mock(side_effect=AssertionError("cancel before sending"))
     tg._deliver(key, payload, attempt)
     tg._update.assert_called_once_with(key, "CANCELLED")
 
 
-def test_live_priority_and_demo_photo(station, monkeypatch):
+def test_live_photo_and_route_with_video_rejected(station, monkeypatch):
     tg = station.telegram_alerts
     tg.token, tg.chat_id = "fake", "fake"
     tg.enabled = tg.service_credentials_tested = True
     tg.max_pending = 1
-    station.event_db.demo_alerts.set_enabled("telegram", True)
     enqueue = type(tg).enqueue
     for demo in (1, 0):
         event = station.event_db.record_event(None, "CAM-01", "FIRE", .97, is_demo=demo,
                                               detection_floor="Tầng 2", detection_area="Kho")
-        assert enqueue(tg, event)
-    assert not tg._claim_next()[1].get("is_demo")
+        assert enqueue(tg, event) == (not demo)
     key, payload, attempt = tg._claim_next()
     response = MagicMock()
     response.__enter__.return_value.status = 200
@@ -237,7 +213,7 @@ def test_live_priority_and_demo_photo(station, monkeypatch):
     tg._deliver(key, payload, attempt)
     request = send.call_args.args[0]
     assert request.full_url.endswith("/sendPhoto")
-    assert b"test-photo" in request.data and "[KIỂM THỬ]".encode() in request.data
+    assert b"test-photo" in request.data and "[KIỂM THỬ]".encode() not in request.data
     assert all(s.encode() in request.data for s in ("Tầng 2", "Kho", "Lối A hoặc B", "Điểm C"))
 
 

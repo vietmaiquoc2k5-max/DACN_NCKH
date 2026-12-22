@@ -68,15 +68,22 @@ class FloorPlans:
                 floor TEXT PRIMARY KEY, directions TEXT NOT NULL, assembly TEXT NOT NULL,
                 updated_at TEXT NOT NULL)""")
 
+            db.execute("""CREATE TABLE IF NOT EXISTS evacuation_route_reviews (
+                floor TEXT PRIMARY KEY, directions TEXT NOT NULL, assembly TEXT NOT NULL)""")
+
     def floors(self):
         with closing(sqlite3.connect(self.db_path)) as db:
             return [r[0] for r in db.execute(
                 "SELECT floor FROM evacuation_plans UNION SELECT floor FROM evacuation_routes ORDER BY floor")]
 
-    def route(self, floor):
+    def route(self, floor, *, for_review=False):
         with closing(sqlite3.connect(self.db_path, timeout=0.25)) as db:
             db.row_factory = sqlite3.Row
             row = db.execute("SELECT * FROM evacuation_routes WHERE floor=?", (floor,)).fetchone()
+            if row and not for_review and not db.execute(
+                    "SELECT 1 FROM evacuation_route_reviews WHERE floor=? AND directions=? AND assembly=?",
+                    (floor, row["directions"], row["assembly"])).fetchone():
+                return None
             return dict(row) if row else None
 
     def set_route(self, floor, directions, assembly):
@@ -86,10 +93,13 @@ class FloorPlans:
         with closing(sqlite3.connect(self.db_path)) as db, db:
             db.execute("INSERT OR REPLACE INTO evacuation_routes VALUES (?,?,?,CURRENT_TIMESTAMP)",
                        (floor, directions, assembly))
+            db.execute("INSERT OR REPLACE INTO evacuation_route_reviews VALUES (?,?,?)",
+                       (floor, directions, assembly))
 
     def remove_route(self, floor):
         with closing(sqlite3.connect(self.db_path)) as db, db:
             db.execute("DELETE FROM evacuation_routes WHERE floor=?", (floor,))
+            db.execute("DELETE FROM evacuation_route_reviews WHERE floor=?", (floor,))
 
     def read(self, floor):
         with closing(sqlite3.connect(self.db_path)) as db:

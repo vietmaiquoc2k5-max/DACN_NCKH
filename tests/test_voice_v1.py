@@ -346,3 +346,68 @@ def test_history_filters_and_policy_update(voice):
     assert not voice.store.history(page=1)
     assert not voice.store.history(since=time.time()+60)
     assert not voice.store.history(actor="' OR 1=1 --")
+
+
+def test_live_siren_before_voice_and_video_is_silent(station, voice):
+    station.set_camera_floors(["CAM-01"], "Tầng 7")
+    worker = station.workers["CAM-02"]
+    worker.config.source_type = DEMO
+    detect(station, "CAM-02")
+    station.incidents.events.join()
+    assert not voice.thread and not station.alert_manager.active_sirens()
+    start = time.monotonic()
+    detect(station)
+    station.incidents.events.join()
+    assert station.alert_manager.active_sirens() and voice.depth() == 1
+    assert not voice.backend.starts
+    wait(lambda: voice.store.history(status="COMPLETED"))
+    assert time.monotonic() - start >= 5
+    assert not station.alert_manager.active_sirens()
+    row = voice.store.history()[0]
+    assert row["mode"] == REAL and "tầng bảy" in row["content"]
+    assert "Không sử dụng thang máy" in row["content"] and "thang bộ" in row["content"]
+    assert "diễn tập" not in row["content"]
+    assert station.telegram_alerts.enqueue.call_count == 1
+
+
+def test_old_video_events_stay_in_history(station):
+    saved = station.event_db.record_event(None, "CAM-03", "FIRE", .92, is_demo=1)
+    assert not station.voice.store.restore()
+    assert station.event_db.query_events(limit=1, demo_only=True)[0]["id"] == saved["id"]
+
+
+def test_admin_preview_required_before_arming(station, users):
+    owner, limited = users
+    v = station.voice
+    v.backend = MockAudioBackend()
+    settings = VoiceSettings(enabled=True, approved=True, auto_operational_playback=True)
+    with pytest.raises(ValueError):
+        v.control(owner, "configure", settings=settings)
+    with pytest.raises(PermissionError):
+        v.control(limited, "preview", floors=("Tầng 9",))
+    assert v.control(owner, "preview", floors=("Tầng 9",)) == "QUEUED"
+    wait(lambda: v.store.history(status="COMPLETED", kind="PREVIEW"))
+    content = v.store.history()[0]["content"]
+    assert content.startswith(WORDS["test_audio"]) and "tầng chín" in content
+    assert not v.settings.enabled
+    assert v.control(owner, "configure", settings=settings) == "CONFIGURED"
+    assert v.settings.auto_operational_playback
+
+
+def test_alert_without_approved_route_keeps_floor_and_gps(station):
+    from src.voice_policy import live_message
+    plan = station.floor_plans
+    with sqlite3.connect(plan.db_path) as db:
+        db.execute("INSERT INTO evacuation_routes VALUES ('Tầng 1','placeholder','X',CURRENT_TIMESTAMP)")
+    assert not plan.route("Tầng 1")
+    assert plan.route("Tầng 1", for_review=True)["directions"] == "placeholder"
+    text = format_telegram_alert(dict(event(1, False), location=dict(
+        latitude=10.1, longitude=106.2, address="X"*1500), timestamp="2026-01-01"))
+    for value in ("Tầng 1", "Zone 1", "CAM-01", "2026-01-01", "maps?q=10.100000,106.200000"):
+        assert value in text
+    assert len(text) <= 1024 and "placeholder" not in text
+    for floor in [f"Tầng {i}" for i in range(1, 11)] + ["Nhà xe"]:
+        msg = live_message((floor,))
+        assert msg.kind == "C" and "Không sử dụng thang máy" in msg.text
+        assert prepare(msg.parts).startswith(b"RIFF")
+    assert "Chưa xác định" in live_message(()).text

@@ -1653,12 +1653,13 @@ def open_alert_modal(event_id: int) -> None:
     if ev.get("is_demo"):
         st.warning("Video kiểm thử · Sự kiện mô phỏng.")
     else:
-        st.caption(f"Hồ sơ #{incident_id} · Tiếp nhận sẽ dừng chuyển tiếp. Xác nhận cháy vẫn giữ còi hoạt động.")
+        st.caption(f"Hồ sơ #{incident_id} · Tiếp nhận sẽ dừng chuyển tiếp. Còi tự dừng sau 5 giây.")
 
     render_detection_locations([ev], bool(ev.get("is_demo")), historical=True)
-    with st.expander("Hướng dẫn thoát nạn và sơ đồ tầng"):
-        render_exit_guide(bool(ev.get("is_demo")))
-        render_plan_picker("detail")
+    if not ev.get("is_demo"):
+        with st.expander("Hướng dẫn thoát nạn và sơ đồ tầng"):
+            render_exit_guide()
+            render_plan_picker("detail")
     c_img, c_meta = st.columns([1.85, 1.15])
     with c_img:
         img_b64 = load_image_b64(ev.get("image_path", ""))
@@ -2960,10 +2961,6 @@ def render_recent_alerts(limit: int = 3) -> None:
 def render_summary_cards() -> None:
     check_access("admin", "manager")
     live_metrics = cam_system.get_system_metrics()
-    tests = [cid for cid in live_metrics["fire_cameras"] + live_metrics["suspect_cameras"]
-             if cam_system.workers[cid].config.source_type == "VIDEO_TEST"]
-    if tests:
-        st.info("Phát hiện trên video kiểm thử · " + ", ".join(tests))
     try:
         pending, _ = _overview_snapshot(cam_system.event_db, cam_system.event_db.db_path)
         pending_label = f"{pending:,}".replace(",", ".")
@@ -3480,7 +3477,7 @@ def render_floor_board():
             if worker is None:
                 continue
             tone, status = zone_status(cfg, worker.get_snapshot(), worker.running)
-            tag = "<em>Mô phỏng</em>" if cfg.source_type == "VIDEO_TEST" else ""
+            tag = "<em>Video</em>" if cfg.source_type == "VIDEO_TEST" else ""
             rooms.append(
                 f'<div class="fw-room {tone}"><small>{esc(cfg.cam_id)}</small>{tag}'
                 f'<b>{esc(cfg.name)}</b><span>{esc(status)}</span></div>'
@@ -3822,10 +3819,7 @@ def render_alert_history_page() -> None:
     _watch_history(test_view, cam_system.event_db.latest_by_source().get(test_view))
     if test_view:
         samples = cam_system.event_db.query_events(limit=50, demo_only=True)
-        enabled = cam_system.event_db.demo_alerts.enabled_since
-        st.info(f"Video kiểm thử · Telegram {'bật' if 'telegram' in enabled else 'tắt'} · "
-                f"Còi thử {'bật' if 'siren' in enabled else 'tắt'} · Tối đa 1 lần/phút mỗi camera và mỗi kênh.")
-        st.caption("50 bản ghi mới nhất. Admin có thể bật cảnh báo thử trong Cài đặt hệ thống → Thông báo.")
+        st.caption("Video chỉ ghi lịch sử. Không phát còi, đọc loa hoặc gửi Telegram.")
         render_event_rows(samples, "test_video", False)
         return
     if active_view == "Cảnh báo cần xử lý":
@@ -3937,13 +3931,16 @@ def render_plan_admin():
         return
     floor = " ".join(floor.split())
     route = plans.route(floor)
+    draft = plans.route(floor, for_review=True)
+    if draft and not route:
+        st.warning("Bản cũ chưa được duyệt lại. Hãy sửa nội dung và xác nhận phương án trước khi sử dụng.")
     st.markdown("#### Hướng thoát theo phương án đã duyệt")
     st.caption("Nội dung sẽ hiển thị trên web và gửi đến nhóm Telegram khi phát hiện tại tầng này. "
                "Ghi rõ khu vực xuất phát, lối ra và lối thay thế nếu bị chặn. Camera không xác minh đường đi.")
     with st.form(f"route_form_{floor}", clear_on_submit=False):
         directions = st.text_area("Hướng thoát và lối thay thế", max_chars=240,
-                                  value=route["directions"] if route else "", key=f"directions_{floor}")
-        assembly = st.text_input("Điểm tập kết", max_chars=70, value=route["assembly"] if route else "",
+                                  value=draft["directions"] if draft else "", key=f"directions_{floor}")
+        assembly = st.text_input("Điểm tập kết", max_chars=70, value=draft["assembly"] if draft else "",
                                  key=f"assembly_{floor}")
         checked = st.checkbox("Tôi đã đối chiếu nội dung với phương án được duyệt của tầng này.",
                               key=f"route_checked_{floor}")
@@ -4511,13 +4508,6 @@ def render_station_health():
     st.caption("Camera tự kết nối khi khởi động trạm · " + (", ".join(ids) if ids else "Đang tắt"))
 
 
-def _toggle_demo_alert(channel):
-    check_access("admin")
-    enabled = st.session_state["demo_" + channel]
-    cam_system.event_db.demo_alerts.set_enabled(channel, enabled)
-    accounts.audit(actor, "Cảnh báo video kiểm thử", f"{channel}={enabled}")
-
-
 def render_system_settings_page() -> None:
     active_section = st.radio(
         "Khu vực cài đặt",
@@ -4530,7 +4520,7 @@ def render_system_settings_page() -> None:
         "Cấu hình chung": "Âm thanh cảnh báo và trạng thái vận hành thực tế của các camera.",
         "Mô hình AI": "Checkpoint đang dùng và các tham số nhận diện do hệ thống hỗ trợ.",
         "Hiệu năng": "Chế độ xử lý và chỉ số lấy từ cấu hình worker hiện tại.",
-        "Thông báo": "Web Push là kênh bổ sung; Telegram được quản lý riêng.",
+        "Thông báo": "Chỉ camera trực tiếp phát cảnh báo. Video chỉ được lưu trong lịch sử.",
         "Chẩn đoán hệ thống": "Thông tin backend, worker camera và nhật ký đã lọc thông tin nhạy cảm.",
     }
     render_html(
@@ -4699,24 +4689,6 @@ def render_system_settings_page() -> None:
         )
 
     elif active_section == "Thông báo":
-        if is_admin:
-            st.markdown("#### Cảnh báo từ video kiểm thử")
-            st.caption("Áp dụng cho tất cả video thử trên trạm. Mỗi kênh tối đa 1 lần/60 giây "
-                       "cho mỗi camera. Tự tắt khi khởi động lại máy chủ.")
-            enabled = cam_system.event_db.demo_alerts.enabled_since
-            st.toggle("Gửi Telegram khi kiểm thử", value="telegram" in enabled, key="demo_telegram",
-                      on_change=_toggle_demo_alert, args=("telegram",))
-            st.caption("Tin [KIỂM THỬ] sẽ gửi đến người hoặc nhóm nhận cảnh báo thật. "
-                       "Cần bật Telegram cho từng camera.")
-            tg = cam_system.telegram_alerts
-            if "telegram" in enabled and not (tg.configured and tg.service_credentials_tested):
-                st.warning("Chưa sẵn sàng gửi. Vào Kết nối Telegram → Kiểm tra kết nối và bật cảnh báo.")
-            st.toggle("Phát còi khi kiểm thử", value="siren" in enabled, key="demo_siren",
-                      on_change=_toggle_demo_alert, args=("siren",))
-            st.caption("Còi thử phát trong 5 giây trên máy chủ và tuân theo cài đặt tắt âm thanh chung.")
-            if "siren" in enabled and cam_system.settings.mute_audio:
-                st.warning("Âm thanh đang tắt trong Cấu hình chung.")
-            st.divider()
         render_webpush_settings()
 
     else:
@@ -4925,7 +4897,7 @@ def render_technical_faults():
                     f'{esc(" / ".join(zones))}</div>')
     sirens = cam_system.alert_manager.active_sirens()
     mode, affected = alert_mode(metrics.get("fire_cameras", []), cam_system.workers, sirens)
-    if mode:
+    if mode == "live":
         events = []
         for cid in affected:
             worker = cam_system.workers.get(cid)

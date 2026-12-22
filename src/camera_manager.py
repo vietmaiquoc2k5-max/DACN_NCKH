@@ -481,51 +481,6 @@ class FramePacket:
     captured_monotonic: float
 
 
-class DemoAlerts:
-    """Station-wide, opt-in for the lifetime of the current backend only."""
-
-    def __init__(self, alarm, dispatcher):
-        self.alarm = alarm
-        self.dispatcher = dispatcher
-        self.lock = threading.Lock()
-        self.enabled_since = {}
-        self.last = {}
-
-    def set_enabled(self, channel, enabled):
-        if channel not in ("telegram", "siren"):
-            raise ValueError(channel)
-        with self.lock:
-            if enabled == (channel in self.enabled_since):
-                return
-            if enabled:
-                self.enabled_since[channel] = time.monotonic()
-            else:
-                self.enabled_since.pop(channel)
-            if channel == "telegram":
-                self.dispatcher.demo_session = time.time_ns() if enabled else None
-            elif not enabled:
-                self.alarm.stop_demos()
-
-    def notify(self, event, detected, telegram_allowed, muted):
-        camera = event["camera_name"]
-        with self.lock:
-            now = time.monotonic()
-            if now - detected >= 60:
-                return
-            for channel, since in self.enabled_since.items():
-                key = (camera, channel)
-                if detected < since or now - self.last.get(key, -float("inf")) < 60:
-                    continue
-                if channel == "siren":
-                    if muted:
-                        continue
-                    self.alarm.play_demo(event["id"], camera)
-                elif not (telegram_allowed and self.dispatcher.service_credentials_tested
-                          and self.dispatcher.enqueue(event)):
-                    continue
-                self.last[key] = now
-
-
 class CameraStreamWorker:
     """Quản lý vòng đời đọc luồng video/camera, suy luận YOLO, tự kết nối lại và xác minh thời gian."""
 
@@ -1377,6 +1332,11 @@ class CameraStreamWorker:
         key = saved_event.get("id")
         if not key:
             raise RuntimeError("Không lưu được sự kiện vào SQLite")
+        if test:
+            self._log(f"Video · {label} · #{key}")
+            return
+        if ticket is not None:
+            saved_event["siren_until"] = ticket.siren_until
         first = saved_event.get("incident_id", key) == key
         monitor = getattr(self.event_db, "incidents", None)
         if first and monitor:
@@ -1384,14 +1344,6 @@ class CameraStreamWorker:
                 monitor.event(self, saved_event, config=cfg, session=session, detected=detected)
             except Exception:
                 LOGGER.exception("Cannot schedule evidence for event %s", key)
-        if test:
-            self._log(f"Kiểm thử · {label} · #{key}")
-            demo = getattr(self.event_db, "demo_alerts", None)
-            if demo and self.config.source_type == "VIDEO_TEST" and session is self.thread:
-                saved_event["camera_display_name"] = cfg.zone_name
-                demo.notify(saved_event, detected, cfg.telegram_enabled and self.config.telegram_enabled,
-                            self.settings.mute_audio)
-            return
         try:
             if self.notification_manager is not None:
                 queue = self.notification_manager.queue
@@ -1946,7 +1898,6 @@ class MultiCameraManager:
         self.floor_plans = FloorPlans(db_path)
         self.telegram_alerts = TelegramAlertDispatcher(db_path=db_path)
         self.telegram_alerts.route_lookup = self.floor_plans.route
-        self.event_db.demo_alerts = DemoAlerts(self.alert_manager, self.telegram_alerts)
         self.notification_manager = NotificationManager(db_path=db_path)
         self._inference_admission = InferenceAdmission()
         self._model_switch_lock = threading.Lock()
@@ -2996,8 +2947,9 @@ class MultiCameraManager:
         error_cams = [s for s in snaps if s["status"] == "ERROR"]
         disconnected_cams = [s for s in snaps if s["status"] in ("DISCONNECTED", "ERROR", "RECONNECTING")]
 
-        fire_cams = [s for s in connected_cams if s["alert_level"] == "FIRE"]
-        suspect_cams = [s for s in connected_cams if s["alert_level"] == "SUSPECT"]
+        live_cams = [s for s in connected_cams if s["source_type"] != "VIDEO_TEST"]
+        fire_cams = [s for s in live_cams if s["alert_level"] == "FIRE"]
+        suspect_cams = [s for s in live_cams if s["alert_level"] == "SUSPECT"]
 
         total_cap_fps = sum(s["capture_fps"] for s in connected_cams)
         avg_cap_fps = (total_cap_fps / len(connected_cams)) if connected_cams else 0.0

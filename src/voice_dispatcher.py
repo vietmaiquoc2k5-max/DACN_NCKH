@@ -10,7 +10,7 @@ from uuid import uuid4
 from .config import VoiceSettings
 from .multi_floor_incident import Building, Camera, REAL, DEMO, Snapshot
 from .voice_audio import LocalAudioBackend, MockAudioBackend, digest, prepare, MANIFEST
-from .voice_policy import Message, WORDS, announcement
+from .voice_policy import Message, WORDS, announcement, live_message
 from .voice_store import VoiceStore
 
 LOG = logging.getLogger(__name__)
@@ -67,6 +67,8 @@ class VoiceDispatcher:
         self.error = self.db_error = ""
         self.assets = "UNCHECKED"
         self.armed_at = self.drill_at = 0
+        self.siren_until = 0.0
+        self._previewed = set()
         self.ready = False
         try:
             for row in self.store.restore():
@@ -150,12 +152,15 @@ class VoiceDispatcher:
     def observe(self, event, detected):
         """Called only after commit by IncidentMonitor. No database/device work here."""
         with self.condition:
+            if event["is_demo"] and not isinstance(self.backend, MockAudioBackend):
+                return
             snap = self.building.add(event)
             if not snap:
                 return
             mode = DEMO if event["is_demo"] else REAL
             view = snap.select(mode)
             if mode == REAL:
+                self.siren_until = max(self.siren_until, event.get("siren_until", 0.0))
                 self.drill = False
                 self._cancel(DEMO, "PREEMPTED")
             if len(view.confirmed) > 1:
@@ -180,10 +185,12 @@ class VoiceDispatcher:
                            confirmed_at=event.get("event_confirmed_at", ""))
 
     def _schedule(self, view, mode, floors, priority, actor, auth, action="auto", confirmed_at=""):
-        message = announcement(mode, floors, bool(view.unlocated), action)
-        if (priority == 2 and self.current and self.current.started and not view.unlocated
-                and self.current.floors and set(floors) - set(self.current.floors)):
-            message = Message("F", ("incident_update",))
+        if action == "preview":
+            message = Message("PREVIEW", ("test_audio", *live_message(floors).parts))
+        elif mode == REAL:
+            message = live_message(floors, bool(view.unlocated), priority == 2)
+        else:
+            message = announcement(mode, floors, bool(view.unlocated), action)
         job = Job(view, message, () if action == "preview" else floors, mode, priority, actor, auth,
                   self.backend.destination, confirmed_at)
         now = time.monotonic()
@@ -206,6 +213,8 @@ class VoiceDispatcher:
                     self._retire(q, "CANCELLED")
             if self.recent and priority in (2, 5):
                 job.ready = max(job.ready, self.recent[-1][1] + opts.cooldown_seconds)
+        if mode == REAL and priority != 0:
+            job.ready = max(job.ready, self.siren_until)
         if len(self.pending) >= opts.queue_capacity:
             lowest = self.pending[-1]
             if lowest.priority <= priority:
@@ -242,6 +251,8 @@ class VoiceDispatcher:
             if action == "configure":
                 if type(settings) is not VoiceSettings:
                     raise ValueError("SETTINGS")
+                if settings.approved and not self.settings.approved and actor not in self._previewed:
+                    raise ValueError("Admin cần nghe hết mẫu trước khi duyệt.")
                 if settings.enabled:
                     prepare(tuple(WORDS))
                     self.assets = "HASH_OK"
@@ -271,7 +282,9 @@ class VoiceDispatcher:
             self._cancel(DEMO, "CANCELLED")
             self._live_ids.difference_update(self.building.snapshot().select(DEMO).ids)
             return "STOPPED"
-        if not self.settings.enabled:
+        if action == "start" and not isinstance(self.backend, MockAudioBackend):
+            raise PermissionError("Video chỉ được ghi lịch sử.")
+        if not self.settings.enabled and action != "preview":
             raise ValueError("Hãy bật loa trước.")
         snap = self.building.snapshot()
         real = snap.select(REAL)
@@ -326,6 +339,9 @@ class VoiceDispatcher:
                 continue
             try:
                 self._play(job)
+                if job.message.kind == "PREVIEW" and job.status == "COMPLETED":
+                    with self.condition:
+                        self._previewed.add(job.actor)
             except Exception as exc:
                 self.error = job.error = type(exc).__name__
                 self.backend.health = job.status = "FAILED"
