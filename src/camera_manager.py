@@ -461,7 +461,18 @@ def open_opencv_capture(
         return None, True, f"Không tìm thấy file video: {raw_src}"
 
     try:
-        cap = cv2.VideoCapture(str(p))
+        cap = None
+        decoder_threads = getattr(cv2, "CAP_PROP_N_THREADS", None)
+        if decoder_threads is not None:
+            # Keep concurrent video decoders from each creating a full CPU thread pool.
+            try:
+                cap = cv2.VideoCapture(str(p), cv2.CAP_FFMPEG, [decoder_threads, 2])
+            except cv2.error:
+                pass
+        if cap is None or not cap.isOpened():
+            if cap is not None:
+                cap.release()
+            cap = cv2.VideoCapture(str(p))
         if not cap or not cap.isOpened():
             if cap:
                 cap.release()

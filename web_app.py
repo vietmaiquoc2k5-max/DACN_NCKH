@@ -187,10 +187,14 @@ def _telegram_api_request(path: str, payload: Optional[Dict[str, Any]] = None,
     if not station._fw_api_ready or not station._fw_api_thread.is_alive():
         raise RuntimeError("API quản trị chưa sẵn sàng.")
     base = station._fw_api_url
+    timeout = 10
+    if path in ("/api/telegram/connect", "/api/telegram/test"):
+        # Telegram verifies bot identity before sending the test message.
+        timeout = 2 * station.telegram_alerts.timeout + 5
     response = requests.request(method.upper(), base + path, json=payload or {},
                                 headers={"Authorization": f"Bearer {api_token}",
                                          "X-FireWatch-Instance-ID": station._fw_api_instance_id},
-                                timeout=10)
+                                timeout=timeout)
     if not response.ok:
         detail = response.json().get("detail", {}) if response.headers.get("content-type", "").startswith("application/json") else {}
         if isinstance(detail, dict):
@@ -4268,6 +4272,10 @@ def render_system_settings_page() -> None:
 def render_telegram_page() -> None:
     telegram = cam_system.telegram_alerts
     summary = _telegram_summary(cam_system)
+    connection_result = st.session_state.pop("v3_telegram_connection_result", None)
+    if connection_result is not None:
+        st.session_state["v3_telegram_bot_token"] = ""
+        st.session_state["v3_telegram_chat_id"] = ""
     label = TELEGRAM_STATE_LABELS_VI.get(summary["state"], summary["state"])
     left, right = st.columns([1.05, 0.95], gap="medium")
     with left:
@@ -4290,13 +4298,15 @@ def render_telegram_page() -> None:
             if not os.getenv("FIREWATCH_API_TOKEN", ""):
                 st.error("Thiếu FIREWATCH_API_TOKEN. Hãy cấu hình service API trước khi quản lý Telegram.")
 
-            with st.form("v3_telegram_connect_form", clear_on_submit=True):
+            with st.form("v3_telegram_connect_form"):
                 st.markdown("#### Bot và đích nhận")
-                st.caption("Bot token được che khi nhập và không hiển thị lại sau khi gửi.")
-                token = st.text_input("Bot token", type="password", autocomplete="off")
+                st.caption("Bot token được che và sẽ được xóa khỏi biểu mẫu sau khi kết nối thành công.")
+                token = st.text_input("Bot token", type="password", autocomplete="off",
+                                      key="v3_telegram_bot_token")
                 chat_id = st.text_input(
                     "Chat ID hoặc group ID",
                     help="Group ID âm được hỗ trợ.",
+                    key="v3_telegram_chat_id",
                 )
                 connect = st.form_submit_button(
                     "Kiểm tra kết nối và bật cảnh báo",
@@ -4309,16 +4319,25 @@ def render_telegram_page() -> None:
                     payload["token"] = token.strip()
                 if chat_id.strip():
                     payload["chat_id"] = chat_id.strip()
-                try:
-                    result = _telegram_api_request("/api/telegram/connect", payload)
-                    st.success("Telegram đã xác nhận tin kiểm tra; dispatcher đã được bật.")
-                    st.caption(
-                        f"Tin kiểm tra #{result.get('test_id')} · API xác nhận "
-                        f"{format_display_timestamp(result.get('acknowledged_at'))}"
-                    )
-                    st.rerun()
-                except Exception as exc:
-                    st.error("Không kết nối được Telegram: " + str(exc))
+                if not (payload.get("token") or telegram.token):
+                    st.error("Nhập Bot token để kiểm tra kết nối Telegram.")
+                elif not (payload.get("chat_id") or telegram.chat_id):
+                    st.error("Nhập Chat ID hoặc group ID để kiểm tra kết nối Telegram.")
+                else:
+                    try:
+                        result = _telegram_api_request("/api/telegram/connect", payload)
+                    except Exception as exc:
+                        st.error("Không kết nối được Telegram: " + str(exc))
+                    else:
+                        st.session_state["v3_telegram_connection_result"] = result
+                        st.rerun()
+
+            if connection_result is not None:
+                st.success("Telegram đã xác nhận tin kiểm tra và cảnh báo đã được bật.")
+                st.caption(
+                    f"Tin kiểm tra #{connection_result.get('test_id')} · API xác nhận "
+                    f"{format_display_timestamp(connection_result.get('acknowledged_at'))}"
+                )
 
             if telegram.enabled:
                 if st.button("Tắt cảnh báo Telegram", key="v3_telegram_disable"):

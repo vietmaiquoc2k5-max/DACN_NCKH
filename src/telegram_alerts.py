@@ -6,7 +6,9 @@ import logging
 import math
 import os
 import sqlite3
+import ssl
 from contextlib import contextmanager
+from functools import partial
 import threading
 import time
 from typing import Any, Dict, Optional
@@ -15,12 +17,18 @@ from urllib.parse import urlencode
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request, urlopen as _urlopen
 
 import cv2
 import numpy as np
+from requests.certs import where as requests_ca_bundle
 
 LOGGER = logging.getLogger(__name__)
+
+# Keep the platform's trusted CAs and include the bundle used by Requests.
+_telegram_tls = ssl.create_default_context()
+_telegram_tls.load_verify_locations(cafile=requests_ca_bundle())
+urlopen = partial(_urlopen, context=_telegram_tls)
 
 
 class TelegramTestError(RuntimeError):
