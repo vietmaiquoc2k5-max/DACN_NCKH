@@ -175,6 +175,8 @@ def get_firewatch_station() -> MultiCameraManager:
         else:
             mgr._fw_api_error = f"API chưa khởi động ({type(exc).__name__}). Chạy lại cai_dat_moi_truong.bat."
         mgr.add_log(mgr._fw_api_error)
+    from src.station_resume import resume_telegram
+    resume_telegram(mgr.telegram_alerts)
     selected = startup_cameras(mgr)
     if selected:
         mgr.start_monitoring(selected)
@@ -3857,7 +3859,7 @@ def render_alert_history_page() -> None:
     _watch_history(test_view, cam_system.event_db.latest_by_source())
     if test_view:
         samples = cam_system.event_db.query_events(limit=50, demo_only=True)
-        st.caption("Video có nhãn [DIỄN TẬP]. Lửa đã xác nhận báo ngay. Nghi ngờ hoặc chỉ có khói chờ 10 giây.")
+        st.caption("Video có nhãn [DIỄN TẬP]. Lửa hoặc khói đã xác nhận báo ngay. Chỉ nghi ngờ mới chờ tối đa 10 giây.")
         render_event_rows(samples, "test_video", False)
         return
     if active_view == "Cảnh báo cần xử lý":
@@ -3880,7 +3882,7 @@ def render_alert_history_page() -> None:
                 ["Tất cả", "Đã gửi", "Đang chờ", "Thất bại", "Chưa có bản ghi giao nhận"],
                 key="pending_filter_delivery",
             )
-        st.caption("Lửa đã xác nhận báo ngay. Nghi ngờ hoặc chỉ có khói chờ 10 giây. Đã tiếp nhận không dừng đồng hồ.")
+        st.caption("Lửa hoặc khói đã xác nhận báo ngay. Chỉ nghi ngờ mới chờ tối đa 10 giây. Đã tiếp nhận không dừng đồng hồ.")
         events = cam_system.event_db.query_events(
             limit=200,
             camera_filter=cam_filter,
@@ -3932,7 +3934,18 @@ def render_alert_history_page() -> None:
         if events:
             filters_text = (f"Camera {cam_filter} · {label_filter} · {status_filter} · Telegram {delivery_filter} · "
                             f"{start_date or 'Đầu kỳ'} đến {end_date or 'hiện tại'}")
-            exports(events, filters_text, accounts, actor)
+            from src.incident_reports import incident_counts, with_handlers
+            with st.expander("Thống kê cháy, khói và báo giả"):
+                period = st.radio("Gộp theo", ["Ngày", "Tháng"], horizontal=True)
+                counts = incident_counts(events, monthly=period == "Tháng")
+                st.caption("Mỗi hồ sơ tính một lần theo giờ Việt Nam. Loại video kiểm thử. Áp dụng bộ lọc và giới hạn 500 bản ghi.")
+                if counts:
+                    st.bar_chart(pd.DataFrame.from_dict(counts, orient="index"),
+                                 color=["#EF4444", "#94A3B8", "#EAB308"])
+                else:
+                    st.info("Chưa có sự cố camera thực trong bộ lọc.")
+            exports(with_handlers(events, cam_system.event_db.db_path), filters_text, accounts, actor,
+                    cam_system.alert_manager.alerts_dir)
         _render_events_with_delivery_filter(events[:100], "history", allow_actions=True)
 
 
@@ -4278,6 +4291,22 @@ def render_camera_management_page() -> None:
         if st.button("Lưu danh sách mặc định", key="v3_save_defaults"):
             cam_system.set_default_cameras(defaults)
             st.success("Đã lưu danh sách mặc định.")
+
+        if is_admin:
+            from src.operations import save_startup
+            live_ids = [cid for cid, w in cam_system.workers.items()
+                        if w.config.enabled and w.config.source_type in ("IP_CAMERA", "WEBCAM", "DROIDCAM")]
+            fixed = {cid.strip() for cid in os.getenv("FIREWATCH_START_CAMERAS", "").split(",")}
+            choices = [cid for cid in live_ids if cid not in fixed]
+            if fixed.intersection(live_ids):
+                st.caption("Tự bật theo cấu hình trạm · " + ", ".join(sorted(fixed.intersection(live_ids))))
+            selected = st.multiselect("Tự kết nối khi mở trạm", choices,
+                                      default=[cid for cid in startup_cameras(cam_system) if cid in choices])
+            if st.button("Lưu chế độ tự kết nối"):
+                check_access("admin")
+                save_startup(cam_system, selected)
+                accounts.audit(actor, "Camera tự kết nối", ", ".join(selected))
+                st.success("Đã lưu. Áp dụng từ lần mở trạm tiếp theo.")
 
     edit_id = st.session_state.edit_camera_id
     if edit_id not in cam_system.workers:
@@ -4745,11 +4774,13 @@ def render_system_settings_page() -> None:
 
 def render_telegram_page() -> None:
     telegram = cam_system.telegram_alerts
+    if getattr(telegram, "resume_error", ""):
+        st.warning(telegram.resume_error)
     summary = _telegram_summary(cam_system)
     if cam_system.two_level.mode == "DRILL":
         st.warning("Đang tạm dừng gửi Telegram từ camera trực tiếp.")
     elif summary["state"] == "ENABLED":
-        st.success("Telegram đã kết nối. Camera đã bật gửi ảnh ngay khi xác nhận lửa. Nghi ngờ hoặc chỉ có khói chờ 10 giây.")
+        st.success("Telegram đã kết nối. Camera đã bật Telegram gửi ảnh ngay khi xác nhận lửa hoặc khói. Chỉ nghi ngờ mới chờ tối đa 10 giây.")
     else:
         st.warning("Telegram chưa sẵn sàng. Kiểm tra kết nối và bật cảnh báo.")
     label = TELEGRAM_STATE_LABELS_VI.get(summary["state"], summary["state"])
@@ -4782,6 +4813,8 @@ def render_telegram_page() -> None:
                     "Chat ID hoặc group ID",
                     help="Group ID âm được hỗ trợ.",
                 )
+                remember_bot = st.checkbox("Tự kết nối lại khi mở trạm · bảo vệ bằng tài khoản Windows",
+                                           value=os.name == "nt", disabled=os.name != "nt")
                 connect = st.form_submit_button(
                     "Kiểm tra kết nối và bật cảnh báo",
                     type="primary",
@@ -4795,6 +4828,12 @@ def render_telegram_page() -> None:
                     payload["chat_id"] = chat_id.strip()
                 try:
                     result = _telegram_api_request("/api/telegram/connect", payload)
+                    from src.station_resume import remember
+                    telegram.resume_error = ""
+                    try:
+                        remember(telegram, remember_bot)
+                    except (KeyError, OSError):
+                        telegram.resume_error = "Đã bật Telegram nhưng không lưu được cấu hình tự kết nối."
                     st.success("Telegram đã nhận tin kiểm tra và bật gửi cảnh báo.")
                     st.caption(
                         f"Tin kiểm tra #{result.get('test_id')} · API xác nhận "
@@ -4978,8 +5017,13 @@ def render_technical_faults():
         st.error(cam_system.incidents.alert_error)
     if cam_system.incidents.disk_warning:
         st.warning(cam_system.incidents.disk_warning)
+    tg = cam_system.telegram_alerts
+    if tg.enabled and getattr(tg, "resume_error", "") and not tg.service_credentials_tested:
+        st.warning(tg.resume_error)
     for camera, reasons in cam_system.incidents.faults.items():
-        st.warning(f"Cảnh báo kỹ thuật · {camera} · " + " · ".join(reasons))
+        critical = any(reason.startswith(("Mất tín hiệu", "AI ")) for reason in reasons)
+        show = st.error if critical else st.warning
+        show(f"Cảnh báo kỹ thuật · {camera} · " + " · ".join(reasons))
 
 
 if st.session_state.nav_page not in PAGES[web_role]:

@@ -1,0 +1,12 @@
+quick_check [('ok',)]
+SELECT mode,closed IS NULL,count(*) FROM fw_cases GROUP BY 1,2 [('ALERT', 1, 12), ('DRILL', 0, 3), ('DRILL', 1, 3), ('VIDEO', 1, 27)]
+SELECT o.channel,coalesce(t.status,o.status),count(*) FROM fw_outbox o
+           LEFT JOIN alert_deliveries t ON t.channel='telegram' AND o.channel='telegram'
+           AND t.event_id=o.incident GROUP BY 1,2 [('audio', 'CANCELLED', 1), ('audio', 'COMPLETED', 7), ('audio', 'PARTIAL', 23), ('audio', 'UNKNOWN', 14), ('push', 'SIMULATED', 45), ('telegram', 'AMBIGUOUS', 3), ('telegram', 'CANCELLED', 4), ('telegram', 'DELIVERED', 27), ('telegram', 'SIMULATED', 6), ('telegram', 'UNAVAILABLE', 5)]
+SELECT channel,status,count(*) FROM alert_deliveries GROUP BY 1,2 [('telegram', 'AMBIGUOUS', 93), ('telegram', 'CANCELLED', 4), ('telegram', 'DELIVERED', 995), ('telegram', 'FAILED', 18)]
+pygame 2.6.1 (SDL 2.28.4, Python 3.9.13)
+Hello from the pygame community. https://www.pygame.org/contribute.html
+Creating default alarm sound: alarm.wav
+default mode ALERT
+same session smoke dismissed then verified fire FALSE_ALARM active []
+new session B only running, mock Telegram summary Cấp 2 · Floor A, Floor B

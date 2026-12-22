@@ -70,7 +70,64 @@ def excel_report(events, filters):
     return result.getvalue()
 
 
-def pdf_report(events, filters):
+def incident_counts(events, monthly=False):
+    """Count each real incident once using Vietnam local dates."""
+    groups = {}
+    for event in events:
+        if event.get("is_demo") or "DEMO" in str(event.get("label", "")).upper():
+            continue
+        key = event.get("incident_id") or event["id"]
+        group = groups.setdefault(key, [event, False, False])
+        if event["id"] < group[0]["id"]:
+            group[0] = event
+        group[1] |= event.get("status") == "DISMISSED"
+        group[2] |= "FIRE" in event["label"].upper() or "LỬA" in event["label"].upper()
+    totals = {}
+    for event, dismissed, fire in groups.values():
+        stamp = format_display_timestamp(event.get("event_confirmed_at") or event.get("timestamp"))
+        try:
+            date = datetime.strptime(stamp[-10:], "%d/%m/%Y")
+        except ValueError:
+            continue
+        period = date.strftime("%Y-%m" if monthly else "%Y-%m-%d")
+        counts = totals.setdefault(period, {"Cháy": 0, "Khói": 0, "Báo giả": 0})
+        counts["Báo giả" if dismissed else "Cháy" if fire else "Khói"] += 1
+    return dict(sorted(totals.items()))
+
+
+def with_handlers(events, db_path):
+    import sqlite3
+    from contextlib import closing
+    keys = list({e.get("incident_id") or e["id"] for e in events})
+    if not keys:
+        return []
+    with closing(sqlite3.connect(db_path)) as db:
+        people = dict(db.execute("""
+            SELECT incident_id,decision_by FROM two_level_incidents
+            WHERE incident_id IN (""" + ",".join("?" for _ in keys) + ")", keys))
+    return [dict(e, decision_by=people.get(e.get("incident_id") or e["id"])) for e in events]
+
+
+def _thumbnail(event, folder):
+    from PIL import Image as PILImage
+    from reportlab.platypus import Image
+    try:
+        path = Path(event.get("image_path") or "").resolve()
+        if not path.is_relative_to(Path(folder).resolve()) or not path.is_file():
+            return "Thiếu ảnh"
+        with PILImage.open(path) as photo:
+            if photo.width * photo.height > 25000000:
+                return "Ảnh quá lớn"
+            photo.thumbnail((320, 200))
+            data = BytesIO()
+            photo.convert("RGB").save(data, "JPEG", quality=83)
+            data.seek(0)
+            return Image(data, width=105, height=70, kind="proportional")
+    except (OSError, ValueError, RuntimeError, PILImage.DecompressionBombError):
+        return "Lỗi ảnh"
+
+
+def pdf_report(events, filters, folder="alerts"):
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib.styles import ParagraphStyle
@@ -95,11 +152,22 @@ def pdf_report(events, filters):
     heading = ParagraphStyle("heading", parent=style, textColor=colors.white)
     body = [Paragraph("FIREWATCH  /  BÁO CÁO SỰ CỐ", title), Paragraph(summary(events), style),
             Paragraph(escape(clean(filters)), style), Spacer(1, 14)]
-    data = [[Paragraph(h, heading) for h in HEADERS]]
-    for row in rows(events):
+    data = [[Paragraph(h, heading) for h in HEADERS[:7] + ["Vị trí / Người xử lý / Ghi chú", "Ảnh"]]]
+    for event, row in zip(events, rows(events)):
+        location = " · ".join(dict.fromkeys(clean(event.get(k)) for k in
+                              ("detection_floor", "detection_area", "zone_name") if event.get(k)))
+        actor = event.get("decision_by")
+        if actor == "system":
+            actor = "Hệ thống tự nâng cấp"
+        if event.get("received_by") and event["received_by"] != actor:
+            actor = "\n".join(filter(None, (actor, "Tiếp nhận · " + event["received_by"])))
+        row[7] = "\n".join(filter(None, (location or "Chưa rõ vị trí", actor or "Chưa rõ người xử lý",
+                                         event.get("dismissal_reason"), row[7])))
+        if event.get("is_demo"):
+            row[4] = "[DIỄN TẬP] " + row[4]
         row[5] = f"{row[5]:.1%}"
-        data.append([Paragraph(escape(str(v)).replace("\n", "<br/>"), style) for v in row])
-    table = LongTable(data, colWidths=[44, 49, 112, 86, 72, 66, 88, 245], repeatRows=1, splitInRow=1)
+        data.append([Paragraph(escape(str(v)).replace("\n", "<br/>"), style) for v in row] + [_thumbnail(event, folder)])
+    table = LongTable(data, colWidths=[42, 44, 94, 68, 67, 60, 80, 197, 122], repeatRows=1, splitInRow=1)
     table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#126486")),
         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#EAF3FA")]),

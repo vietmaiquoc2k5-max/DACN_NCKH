@@ -503,6 +503,25 @@ class AlertManager:
                 incident_id = alert_id
                 if ticket is not None:
                     incident_id = ticket.key if ticket.key > 0 else alert_id
+                    # The verifier uses FIRE as the confirmed level for both labels.
+                    if ticket.mode and alert_level == "FIRE" and label in ("FIRE", "SMOKE"):
+                        if ticket.key > 0 and cursor.execute("""
+                                SELECT 1 FROM two_level_incidents s JOIN alert_logs a ON a.id=s.incident_id
+                                WHERE s.incident_id=? AND s.state='FALSE_ALARM' AND a.label!=?
+                            """, (ticket.key, label)).fetchone():
+                            incident_id = alert_id
+                            ticket.confirmed = self.two_level.clock()
+                        # A brief loss of detection can reset the in-memory ticket.
+                        elif (ticket.key < 0 and previous and previous[1:3] == (label, "FIRE")
+                              and previous[4] and 0 <= recorded - previous[4] <= 10
+                              and (previous[5] or "") == (detection_floor or "")
+                              and cursor.execute("""
+                                SELECT 1 FROM fw_cases c JOIN two_level_incidents s ON s.incident_id=c.incident
+                                JOIN alert_logs a ON a.id=c.incident
+                                WHERE c.incident=? AND c.closed IS NULL AND c.mode=? AND s.state='ESCALATED'
+                                AND COALESCE(a.detection_area,'')=? AND COALESCE(a.zone_name,'')=?
+                              """, (previous[0], ticket.mode, detection_area or "", zone_name or "")).fetchone()):
+                            incident_id = previous[0]
                 elif (previous and previous[0] and previous[1:3] == (str(label), str(alert_level))
                         and previous[3] in ("UNREAD", "RECEIVED")
                         and previous[4] is not None
@@ -517,8 +536,8 @@ class AlertManager:
                 if ticket and ticket.mode:
                     if alert_level == "SUSPECT":
                         cursor.execute("UPDATE alert_logs SET event_state='SUSPECT' WHERE id=?", (alert_id,))
-                    elif alert_level == "FIRE" and label == "FIRE":
-                        self.two_level.confirm_fire(conn, incident_id, alert_id)
+                    elif alert_level == "FIRE" and label in ("FIRE", "SMOKE"):
+                        self.two_level.confirm_detection(conn, incident_id, alert_id, label)
                 if incident_id != alert_id:
                     fields = ("status,action_taken,operator_note,received_at,received_by,"
                               "acknowledged_at,dismissed_at,dismissal_reason")
@@ -529,7 +548,7 @@ class AlertManager:
                                        (*parent, alert_id))
                 conn.commit()
                 conn.close()
-                if ticket is not None and ticket.key < 0:
+                if ticket is not None and ticket.key != incident_id:
                     self._bind_incident(ticket, incident_id)
             except Exception as e:
                 alert_id = incident_id = None

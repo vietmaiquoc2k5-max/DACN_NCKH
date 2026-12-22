@@ -1,0 +1,195 @@
+........................................................................ [  4%]
+......................................ssssss............................ [  8%]
+........................................................................ [ 12%]
+..................s...s................................................. [ 16%]
+............................s.................sss....................... [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 33%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+.......................................................FFFF............. [ 54%]
+..................................F..................................... [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 67%]
+........................................................................ [ 71%]
+........................................................................ [ 76%]
+s.........................................s............................. [ 80%]
+........................................................................ [ 84%]
+...................................s............................EEEEEEEE [ 88%]
+EF............s......................................................... [ 93%]
+............s............................................s........sss... [ 97%]
+..............................................                           [100%]
+=================================== ERRORS ====================================
+__________ ERROR at setup of test_01_m0_checkpoint_sha_exact_64_hex ___________
+tests\test_week6_m0_catalog_rebuild.py:33: in summary
+    return json.loads((RUN_DIR / "provenance_summary.json").read_text(encoding="utf-8"))
+C:\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+C:\Python314\Lib\pathlib\__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+E   FileNotFoundError: [Errno 2] No such file or directory: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\runs\\week6_m0_error_catalog_20261206_ebf22804\\provenance_summary.json'
+________ ERROR at setup of test_02_no_candidate_carries_strategy_c_sha ________
+tests\test_week6_m0_catalog_rebuild.py:38: in catalog_rows
+    with (RUN_DIR / "error_cases_catalog_m0.csv").open("r", encoding="utf-8", newline="") as fp:
+C:\Python314\Lib\pathlib\__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+E   FileNotFoundError: [Errno 2] No such file or directory: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\runs\\week6_m0_error_catalog_20261206_ebf22804\\error_cases_catalog_m0.csv'
+_____________ ERROR at setup of test_03_raw_events_sha_unchanged ______________
+tests\test_week6_m0_catalog_rebuild.py:33: in summary
+    return json.loads((RUN_DIR / "provenance_summary.json").read_text(encoding="utf-8"))
+C:\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+C:\Python314\Lib\pathlib\__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+E   FileNotFoundError: [Errno 2] No such file or directory: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\runs\\week6_m0_error_catalog_20261206_ebf22804\\provenance_summary.json'
+____________ ERROR at setup of test_04_source_video_shas_unchanged ____________
+tests\test_week6_m0_catalog_rebuild.py:33: in summary
+    return json.loads((RUN_DIR / "provenance_summary.json").read_text(encoding="utf-8"))
+C:\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+C:\Python314\Lib\pathlib\__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+E   FileNotFoundError: [Errno 2] No such file or directory: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\runs\\week6_m0_error_catalog_20261206_ebf22804\\provenance_summary.json'
+________ ERROR at setup of test_05_old_new_candidate_mapping_complete _________
+tests\test_week6_m0_catalog_rebuild.py:44: in mapping_rows
+    with (RUN_DIR / "candidate_mapping.csv").open("r", encoding="utf-8", newline="") as fp:
+C:\Python314\Lib\pathlib\__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+E   FileNotFoundError: [Errno 2] No such file or directory: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\runs\\week6_m0_error_catalog_20261206_ebf22804\\candidate_mapping.csv'
+_ ERROR at setup of test_06_timestamps_and_frame_indices_valid_against_actual_fps _
+tests\test_week6_m0_catalog_rebuild.py:44: in mapping_rows
+    with (RUN_DIR / "candidate_mapping.csv").open("r", encoding="utf-8", newline="") as fp:
+C:\Python314\Lib\pathlib\__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+E   FileNotFoundError: [Errno 2] No such file or directory: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\runs\\week6_m0_error_catalog_20261206_ebf22804\\candidate_mapping.csv'
+________ ERROR at setup of test_07_no_unexpected_duplicate_candidates _________
+tests\test_week6_m0_catalog_rebuild.py:38: in catalog_rows
+    with (RUN_DIR / "error_cases_catalog_m0.csv").open("r", encoding="utf-8", newline="") as fp:
+C:\Python314\Lib\pathlib\__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+E   FileNotFoundError: [Errno 2] No such file or directory: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\runs\\week6_m0_error_catalog_20261206_ebf22804\\error_cases_catalog_m0.csv'
+_______ ERROR at setup of test_08_all_reviewer_statuses_remain_pending ________
+tests\test_week6_m0_catalog_rebuild.py:38: in catalog_rows
+    with (RUN_DIR / "error_cases_catalog_m0.csv").open("r", encoding="utf-8", newline="") as fp:
+C:\Python314\Lib\pathlib\__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+E   FileNotFoundError: [Errno 2] No such file or directory: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\runs\\week6_m0_error_catalog_20261206_ebf22804\\error_cases_catalog_m0.csv'
+_____ ERROR at setup of test_09_dual_independent_reviewer_schema_present ______
+tests\test_week6_m0_catalog_rebuild.py:50: in review_rows
+    with (RUN_DIR / "human_review_manifest.csv").open("r", encoding="utf-8", newline="") as fp:
+C:\Python314\Lib\pathlib\__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+E   FileNotFoundError: [Errno 2] No such file or directory: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\runs\\week6_m0_error_catalog_20261206_ebf22804\\human_review_manifest.csv'
+================================== FAILURES ===================================
+_ TestValidationGateAuditor.test_symlink_resolution_is_checked_against_approved_root[symlink-within-root] _
+tests\test_validation_gate.py:1499: in test_symlink_resolution_is_checked_against_approved_root
+    link.symlink_to(target)
+C:\Python314\Lib\pathlib\__init__.py:1213: in symlink_to
+    os.symlink(target, self, target_is_directory)
+E   OSError: [WinError 1314] A required privilege is not held by the client: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-120\\test_symlink_resolution_is_che0\\datasets\\negative_videos\\target.mp4' -> 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-120\\test_symlink_resolution_is_che0\\datasets\\negative_videos\\link.mp4'
+
+During handling of the above exception, another exception occurred:
+tests\test_validation_gate.py:1501: in test_symlink_resolution_is_checked_against_approved_root
+    pytest.fail(f"symlink scenario not executed because this host cannot create symlinks: {exc}")
+E   Failed: symlink scenario not executed because this host cannot create symlinks: [WinError 1314] A required privilege is not held by the client: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-120\\test_symlink_resolution_is_che0\\datasets\\negative_videos\\target.mp4' -> 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-120\\test_symlink_resolution_is_che0\\datasets\\negative_videos\\link.mp4'
+_ TestValidationGateAuditor.test_symlink_resolution_is_checked_against_approved_root[symlink-escape] _
+tests\test_validation_gate.py:1499: in test_symlink_resolution_is_checked_against_approved_root
+    link.symlink_to(target)
+C:\Python314\Lib\pathlib\__init__.py:1213: in symlink_to
+    os.symlink(target, self, target_is_directory)
+E   OSError: [WinError 1314] A required privilege is not held by the client: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-120\\test_symlink_resolution_is_che1\\outside.mp4' -> 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-120\\test_symlink_resolution_is_che1\\datasets\\negative_videos\\link.mp4'
+
+During handling of the above exception, another exception occurred:
+tests\test_validation_gate.py:1501: in test_symlink_resolution_is_checked_against_approved_root
+    pytest.fail(f"symlink scenario not executed because this host cannot create symlinks: {exc}")
+E   Failed: symlink scenario not executed because this host cannot create symlinks: [WinError 1314] A required privilege is not held by the client: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-120\\test_symlink_resolution_is_che1\\outside.mp4' -> 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-120\\test_symlink_resolution_is_che1\\datasets\\negative_videos\\link.mp4'
+_________ TestValidationGateAuditor.test_symlink_loop_is_invalid_path _________
+tests\test_validation_gate.py:1511: in test_symlink_loop_is_invalid_path
+    loop.symlink_to(loop)
+C:\Python314\Lib\pathlib\__init__.py:1213: in symlink_to
+    os.symlink(target, self, target_is_directory)
+E   OSError: [WinError 1314] A required privilege is not held by the client: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-120\\test_symlink_loop_is_invalid_p0\\datasets\\negative_videos\\loop.mp4' -> 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-120\\test_symlink_loop_is_invalid_p0\\datasets\\negative_videos\\loop.mp4'
+
+During handling of the above exception, another exception occurred:
+tests\test_validation_gate.py:1513: in test_symlink_loop_is_invalid_path
+    pytest.fail(f"symlink-loop scenario not executed because this host cannot create symlinks: {exc}")
+E   Failed: symlink-loop scenario not executed because this host cannot create symlinks: [WinError 1314] A required privilege is not held by the client: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-120\\test_symlink_loop_is_invalid_p0\\datasets\\negative_videos\\loop.mp4' -> 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-120\\test_symlink_loop_is_invalid_p0\\datasets\\negative_videos\\loop.mp4'
+_ TestValidationGateAuditor.test_symlink_swap_to_outside_between_resolve_and_open_fails_closed _
+tests\test_validation_gate.py:1545: in test_symlink_swap_to_outside_between_resolve_and_open_fails_closed
+    pytest.fail(f"symlink-swap scenario not executed because this host cannot create symlinks: {symlink_error[0]}")
+E   Failed: symlink-swap scenario not executed because this host cannot create symlinks: [WinError 1314] A required privilege is not held by the client: 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-120\\test_symlink_swap_to_outside_b0\\outside.mp4' -> 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-120\\test_symlink_swap_to_outside_b0\\datasets\\negative_videos\\target.mp4'
+___ TestValidationGateAuditor.test_relative_symlink_escape_is_invalid_path ____
+tests\test_validation_gate.py:2534: in test_relative_symlink_escape_is_invalid_path
+    link.symlink_to(Path("..") / ".." / ".." / "outside_rel.mp4")
+C:\Python314\Lib\pathlib\__init__.py:1213: in symlink_to
+    os.symlink(target, self, target_is_directory)
+E   OSError: [WinError 1314] A required privilege is not held by the client: '..\\..\\..\\outside_rel.mp4' -> 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-120\\test_relative_symlink_escape_i0\\datasets\\negative_videos\\sub\\link.mp4'
+
+During handling of the above exception, another exception occurred:
+tests\test_validation_gate.py:2536: in test_relative_symlink_escape_is_invalid_path
+    pytest.fail(f"relative-symlink scenario not executed because this host cannot create symlinks: {exc}")
+E   Failed: relative-symlink scenario not executed because this host cannot create symlinks: [WinError 1314] A required privilege is not held by the client: '..\\..\\..\\outside_rel.mp4' -> 'F:\\Dự án cá nhân\\phan mem canh bao chay\\temp_pytest\\pytest-of-vietm\\pytest-120\\test_relative_symlink_escape_i0\\datasets\\negative_videos\\sub\\link.mp4'
+_____________ test_10_manifest_and_artifacts_have_verified_sha256 _____________
+tests\test_week6_m0_catalog_rebuild.py:143: in test_10_manifest_and_artifacts_have_verified_sha256
+    assert sha_file.exists()
+E   AssertionError: assert False
+E    +  where False = <bound method Path.exists of WindowsPath('F:/Dự án cá nhân/phan mem canh bao chay/runs/week6_m0_error_catalog_20261206_ebf22804/artifact_sha256.txt')>()
+E    +    where <bound method Path.exists of WindowsPath('F:/Dự án cá nhân/phan mem canh bao chay/runs/week6_m0_error_catalog_20261206_ebf22804/artifact_sha256.txt')> = WindowsPath('F:/Dự án cá nhân/phan mem canh bao chay/runs/week6_m0_error_catalog_20261206_ebf22804/artifact_sha256.txt').exists
+============================== warnings summary ===============================
+C:\Users\vietm\AppData\Roaming\Python\Python314\site-packages\pytest_asyncio\plugin.py:166: 204575 warnings
+  C:\Users\vietm\AppData\Roaming\Python\Python314\site-packages\pytest_asyncio\plugin.py:166: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    return asyncio.iscoroutinefunction(obj) or inspect.isasyncgenfunction(obj)
+
+C:\Users\vietm\AppData\Roaming\Python\Python314\site-packages\pytest_asyncio\plugin.py:429: 1242 warnings
+  C:\Users\vietm\AppData\Roaming\Python\Python314\site-packages\pytest_asyncio\plugin.py:429: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    return asyncio.iscoroutinefunction(func)
+
+src\week7_api.py:72
+  F:\Dự án cá nhân\phan mem canh bao chay\src\week7_api.py:72: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    @validator("latitude", "longitude", pre=True)
+
+tests/test_alarm_response.py::test_overview_groups_live_alerts_and_excludes_simulation
+  C:\Users\vietm\AppData\Roaming\Python\Python314\site-packages\pytest_asyncio\plugin.py:1001: DeprecationWarning: 'asyncio.get_event_loop_policy' is deprecated and slated for removal in Python 3.16
+    return asyncio.get_event_loop_policy()
+
+tests/test_web_app_ui_v3.py::test_navigation_and_preview_layout_keep_camera_workers_unchanged
+  C:\Users\vietm\AppData\Roaming\Python\Python314\site-packages\websockets\legacy\__init__.py:6: DeprecationWarning: websockets.legacy is deprecated; see https://websockets.readthedocs.io/en/stable/howto/upgrade.html for upgrade instructions
+    warnings.warn(  # deprecated in 14.0 - 2024-11-09
+
+tests/test_web_app_ui_v3.py::test_navigation_and_preview_layout_keep_camera_workers_unchanged
+  C:\Users\vietm\AppData\Roaming\Python\Python314\site-packages\uvicorn\protocols\websockets\websockets_impl.py:16: DeprecationWarning: websockets.server.WebSocketServerProtocol is deprecated
+    from websockets.server import WebSocketServerProtocol
+
+tests/test_web_app_ui_v3.py::test_navigation_and_preview_layout_keep_camera_workers_unchanged
+  C:\Users\vietm\AppData\Roaming\Python\Python314\site-packages\uvicorn\config.py:458: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    use_asgi_3 = asyncio.iscoroutinefunction(call)
+
+tests/test_web_app_ui_v3.py::test_navigation_and_preview_layout_keep_camera_workers_unchanged
+tests/test_web_app_ui_v3.py::test_navigation_and_preview_layout_keep_camera_workers_unchanged
+tests/test_web_app_ui_v3.py::test_navigation_and_preview_layout_keep_camera_workers_unchanged
+tests/test_web_app_ui_v3.py::test_navigation_and_preview_layout_keep_camera_workers_unchanged
+  F:\Dự án cá nhân\phan mem canh bao chay\src\station_admin.py:115: Pandas4Warning: For backward compatibility, 'str' dtypes are included by select_dtypes when 'object' dtype is specified. This behavior is deprecated and will be removed in a future version. Explicitly pass 'str' to `include` to select them, or to `exclude` to remove them and silence this warning.
+  See https://pandas.pydata.org/docs/user_guide/migration-3-strings.html#string-migration-select-dtypes for details on how to write code that works with pandas 2 and 3.
+    for col in frame.select_dtypes(include="object"):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_validation_gate.py::TestValidationGateAuditor::test_symlink_resolution_is_checked_against_approved_root[symlink-within-root]
+FAILED tests/test_validation_gate.py::TestValidationGateAuditor::test_symlink_resolution_is_checked_against_approved_root[symlink-escape]
+FAILED tests/test_validation_gate.py::TestValidationGateAuditor::test_symlink_loop_is_invalid_path
+FAILED tests/test_validation_gate.py::TestValidationGateAuditor::test_symlink_swap_to_outside_between_resolve_and_open_fails_closed
+FAILED tests/test_validation_gate.py::TestValidationGateAuditor::test_relative_symlink_escape_is_invalid_path
+FAILED tests/test_week6_m0_catalog_rebuild.py::test_10_manifest_and_artifacts_have_verified_sha256
+ERROR tests/test_week6_m0_catalog_rebuild.py::test_01_m0_checkpoint_sha_exact_64_hex
+ERROR tests/test_week6_m0_catalog_rebuild.py::test_02_no_candidate_carries_strategy_c_sha
+ERROR tests/test_week6_m0_catalog_rebuild.py::test_03_raw_events_sha_unchanged
+ERROR tests/test_week6_m0_catalog_rebuild.py::test_04_source_video_shas_unchanged
+ERROR tests/test_week6_m0_catalog_rebuild.py::test_05_old_new_candidate_mapping_complete
+ERROR tests/test_week6_m0_catalog_rebuild.py::test_06_timestamps_and_frame_indices_valid_against_actual_fps
+ERROR tests/test_week6_m0_catalog_rebuild.py::test_07_no_unexpected_duplicate_candidates
+ERROR tests/test_week6_m0_catalog_rebuild.py::test_08_all_reviewer_statuses_remain_pending
+ERROR tests/test_week6_m0_catalog_rebuild.py::test_09_dual_independent_reviewer_schema_present
+6 failed, 1666 passed, 21 skipped, 205826 warnings, 9 errors in 302.13s (0:05:02)

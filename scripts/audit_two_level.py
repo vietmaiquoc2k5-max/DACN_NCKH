@@ -69,7 +69,7 @@ def exercise(seconds, baseline):
                 for cid in mgr.workers:
                     mgr.alert_manager.begin_camera_session(cid)
                     t = time.perf_counter()
-                    detect(mgr, cid)
+                    detect(mgr, cid, level="SUSPECT" if seconds and not baseline else "FIRE")
                     samples.append((time.perf_counter()-t)*1000)
                 mgr.incidents.events.join()
                 assert not mgr.incidents.alert_error

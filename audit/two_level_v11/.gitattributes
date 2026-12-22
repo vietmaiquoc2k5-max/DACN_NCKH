@@ -1,0 +1,5 @@
+freeze_*.log -text
+freeze_*.json -text
+freeze_inspect.py text eol=lf
+FREEZE.md text eol=lf
+freeze_sha256.txt text eol=lf

@@ -28,9 +28,9 @@ def test_drill_gates_all_paths_and_receipt(station, service, users):
     assert service.mode == "ALERT"
     service.configure(admin, "DRILL")
     detect(station, level="SUSPECT")
-    detect(station)
-    detect(station)
-    detect(station, "CAM-02")
+    detect(station, level="SUSPECT")
+    detect(station, level="SUSPECT")
+    detect(station, "CAM-02", level="SUSPECT")
     station.incidents.events.join()
     rows = service.active()
     assert len(rows) == 2
@@ -66,7 +66,7 @@ def test_access_and_live_mock(station, service, users):
     with pytest.raises(PermissionError):
         service.configure(admin, "LIVE")
     service.configure(admin, "LIVE", b"mock-only")
-    detect(station)
+    detect(station, level="SUSPECT")
     station.incidents.events.join()
     key = service.active()[0]["id"]
     with pytest.raises(PermissionError):
@@ -83,7 +83,7 @@ def test_access_and_live_mock(station, service, users):
     assert not service.active()
 
 
-@pytest.mark.parametrize("level,label", [("SUSPECT", "FIRE"), ("SUSPECT", "SMOKE"), ("FIRE", "SMOKE")])
+@pytest.mark.parametrize("level,label", [("SUSPECT", "FIRE"), ("SUSPECT", "SMOKE")])
 def test_operator_only_then_automatic_broadcast(station, service, users, level, label):
     import numpy as np
     station.voice.settings = VoiceSettings(enabled=True, approved=True, auto_operational_playback=True)
@@ -109,7 +109,9 @@ def test_operator_only_then_automatic_broadcast(station, service, users, level, 
 
 
 @pytest.mark.parametrize("suspect_first", [False, True])
-def test_default_fire_immediate_with_latest_photo(station, service, suspect_first):
+@pytest.mark.parametrize("labels", [("FIRE",), ("SMOKE",), ("FIRE", "SMOKE")])
+def test_default_fire_immediate_with_latest_photo(station, service, suspect_first, labels):
+    label = labels[0]
     import numpy as np
     worker = station.workers["CAM-01"]
     fixed = service.clock()
@@ -119,15 +121,24 @@ def test_default_fire_immediate_with_latest_photo(station, service, suspect_firs
         station.incidents.events.join()
         pending, = service.active()
         assert pending["state"] == "PENDING" and not service.outcomes()
-    for previous in ("SUSPECT" if suspect_first else "SAFE", "FIRE"):
-        worker._respond_to_detection(
-            dict(alert_level="FIRE", primary_label="FIRE", should_trigger_db_alert=True, max_confidence=.96),
-            previous, worker._inference_generation(), time.monotonic(), np.zeros((96, 128, 3), dtype=np.uint8), [], 10)
+        fixed += 3
+    worker._respond_to_detection(
+        dict(alert_level="FIRE", primary_label=label, should_trigger_db_alert=not suspect_first,
+             triggered_labels=list(labels) if not suspect_first else [], max_confidence=.96),
+        "SUSPECT" if suspect_first else "SAFE", worker._inference_generation(),
+        time.monotonic(), np.zeros((96, 128, 3), dtype=np.uint8), [], 10)
     station.incidents.events.join()
     event, = service.active()
-    assert event["state"] == "ESCALATED" and event["label"] == "FIRE"
+    assert event["state"] == "ESCALATED" and event["label"] == label
+    assert service.store.get(event["id"])["decision_at"] == fixed
+    with closing(service.store._connect()) as db:
+        assert db.execute("SELECT action FROM two_level_audit WHERE action LIKE '%VERIFIED'").fetchall()[0][0] == label + "_VERIFIED"
     if suspect_first:
         assert pending["id"] == event["id"] and pending["image_path"] != event["image_path"]
+    worker._respond_to_detection(
+        dict(alert_level="FIRE", primary_label=label, should_trigger_db_alert=True, max_confidence=.96),
+        "FIRE", worker._inference_generation(), time.monotonic(), np.zeros((96, 128, 3), dtype=np.uint8), [], 10)
+    station.incidents.events.join()
     wait(lambda: station.telegram_alerts.enqueue.called and len(station.voice.backend.starts) == 2)
     station.telegram_alerts.enqueue.assert_called_once()
     photo = station.telegram_alerts.enqueue.call_args.args[0]["image_path"]
@@ -136,7 +147,7 @@ def test_default_fire_immediate_with_latest_photo(station, service, suspect_firs
 
 
 def test_expiry_race_and_recovery(station, service, users):
-    detect(station)
+    detect(station, level="SUSPECT")
     station.incidents.events.join()
     service.close()
     row = service.active()[0]
@@ -164,7 +175,7 @@ def test_expiry_race_and_recovery(station, service, users):
 
 
 def test_restart_without_browser(station, service, users):
-    detect(station)
+    detect(station, level="SUSPECT")
     station.incidents.events.join()
     service.close()
     row = service.active()[0]
@@ -226,7 +237,7 @@ def test_long_siren_stops_before_voice_without_timeout():
 def test_stop_interrupts_playback(station, service, users, operation, stage):
     audio = station.voice.backend
     audio.delay = .3 if stage == 2 else 5
-    detect(station)
+    detect(station, level="SUSPECT")
     station.incidents.events.join()
     key = service.active()[0]["id"]
     service.decide(users[1], key, "CONFIRM")
@@ -248,8 +259,8 @@ def test_stop_interrupts_playback(station, service, users, operation, stage):
 
 
 def test_stop_camera_silences_its_countdown_only(station, service, users):
-    detect(station)
-    detect(station, "CAM-02")
+    detect(station, level="SUSPECT")
+    detect(station, "CAM-02", level="SUSPECT")
     station.incidents.events.join()
     first, other = service.active()
     station.stop_camera("CAM-01")
@@ -295,7 +306,7 @@ panel(st.session_state.station, st.session_state.session, st.session_state.histo
 
 def test_dashboard_refresh_and_false_alarm(station, service, users):
     from streamlit.testing.v1 import AppTest
-    detect(station)
+    detect(station, level="SUSPECT")
     station.incidents.events.join()
     row = service.active()[0]
     app = AppTest.from_string("""
@@ -328,7 +339,7 @@ def test_real_queues_isolated_from_network(station, service, users, monkeypatch)
     push.enqueue_event = NotificationManager.enqueue_event.__get__(push)
     station.voice.settings = VoiceSettings(enabled=True, approved=True, auto_operational_playback=True)
     service.configure(users[0], "LIVE", b"mock-only")
-    detect(station)
+    detect(station, level="SUSPECT")
     station.incidents.events.join()
     row = service.active()[0]
     service.decide(users[1], row["id"], "CONFIRM")
@@ -361,8 +372,8 @@ def test_video_timeout_sends_one_marked_photo_and_keeps_camera_separate(station,
     service.clock = service.store.clock = lambda: now[0]
     worker = station.workers["CAM-01"]
     worker.config.source_type = "VIDEO_TEST"
-    detect(station)
-    detect(station)
+    detect(station, level="SUSPECT")
+    detect(station, level="SUSPECT")
     station.incidents.events.join()
     video, = service.active()
     assert video["is_demo"] and video["mode"] == "VIDEO"
@@ -371,7 +382,7 @@ def test_video_timeout_sends_one_marked_photo_and_keeps_camera_separate(station,
     service.tick()
     assert tg._claim_next() is None and not station.voice.backend.starts
     worker.config.source_type = "WEBCAM"
-    detect(station)
+    detect(station, level="SUSPECT")
     station.incidents.events.join()
     camera = next(r for r in service.active() if not r["is_demo"])
     assert camera["id"] != video["id"]

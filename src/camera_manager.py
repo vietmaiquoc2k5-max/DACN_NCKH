@@ -1298,7 +1298,7 @@ class CameraStreamWorker:
                     return
             else:
                 if not result["should_trigger_db_alert"] and not (
-                        policy and previous == "SUSPECT" and label == "FIRE"):
+                        policy and previous == "SUSPECT" and label in ("FIRE", "SMOKE")):
                     return
                 if result["should_trigger_db_alert"]:
                     self.pipeline_counters["confirmed_events"] += 1
@@ -1306,7 +1306,7 @@ class CameraStreamWorker:
             ticket = None if test and not policy else self.event_db.alert_manager.trigger_live(
                 cfg.cam_id, label, audible=not self.settings.mute_audio, captured_at=captured_at, floor=cfg.floor,
                 policy=policy, telegram=cfg.telegram_enabled, video=test,
-                immediate=level == "FIRE" and label == "FIRE")
+                immediate=level == "FIRE" and label in ("FIRE", "SMOKE"))
             confirmed_at = utc_now()
         args = (cfg, session, label, result["max_confidence"], frame, boxes, fps,
                 ticket, detected, confirmed_at, level)

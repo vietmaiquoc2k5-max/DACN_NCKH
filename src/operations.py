@@ -16,9 +16,20 @@ except ImportError:
 GIB = 1024 ** 3
 
 
+def save_startup(manager, cameras):
+    with closing(sqlite3.connect(manager.event_db.db_path)) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS station_startup(camera TEXT PRIMARY KEY)")
+        db.execute("DELETE FROM station_startup")
+        db.executemany("INSERT INTO station_startup VALUES(?)", [(cid,) for cid in set(cameras)])
+
+
 def startup_cameras(manager):
     """Explicit allow-list only, once at station creation, never per browser session."""
     requested = {x.strip() for x in os.getenv("FIREWATCH_START_CAMERAS", "").split(",") if x.strip()}
+    if getattr(manager, "event_db", None):
+        with closing(sqlite3.connect(manager.event_db.db_path)) as db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='station_startup'").fetchone():
+                requested.update(row[0] for row in db.execute("SELECT camera FROM station_startup"))
     return [cid for cid, worker in manager.workers.items()
             if cid in requested and worker.config.enabled
             and worker.config.source_type in ("WEBCAM", "IP_CAMERA", "DROIDCAM")

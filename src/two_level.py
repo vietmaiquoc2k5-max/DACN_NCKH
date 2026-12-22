@@ -172,7 +172,7 @@ class TwoLevel:
                    (key, ticket.mode, ticket.telegram))
         self.store.create_in(db, key, ticket.confirmed)
 
-    def confirm_fire(self, db, key, sighting):
+    def confirm_detection(self, db, key, sighting, label):
         """Promote under the same write lock as the verified frame and outbox."""
         if not db.execute("SELECT 1 FROM two_level_incidents WHERE incident_id=? AND state='PENDING'",
                           (key,)).fetchone():
@@ -183,7 +183,7 @@ class TwoLevel:
                  FROM alert_logs WHERE id=?) WHERE id=?""", (sighting, key))
         now = self.clock()
         self.store._escalate(db, key, now, "AUTO", "system")
-        self.store._audit(db, key, now, "system", "FIRE_VERIFIED")
+        self.store._audit(db, key, now, "system", f"{label}_VERIFIED")
 
     def notify(self):
         if self.bell.wait(.25) and not self.stop.is_set():

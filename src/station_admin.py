@@ -107,7 +107,7 @@ def admin_panel(manager, accounts, local):
                      hide_index=True, use_container_width=True)
 
 
-def exports(events, filters, accounts, actor):
+def exports(events, filters, accounts, actor, folder="alerts"):
     signature = hashlib.sha256(repr((events, filters)).encode()).hexdigest()
     st.caption(f"Xuất {len(events)} bản ghi phù hợp trong tối đa 500 bản ghi gần nhất theo bộ lọc trước khi lọc Telegram. Trang hiển thị tối đa 100 bản ghi.")
     csv_col, excel_col, pdf_col = st.columns(3)
@@ -124,7 +124,7 @@ def exports(events, filters, accounts, actor):
         key = "_report_" + ext
         if area.button(f"Tạo {label}", key="generate_" + ext):
             try:
-                data = create(events, filters)
+                data = create(events, filters, folder) if ext == "pdf" else create(events, filters)
                 accounts.audit(actor, f"Tạo {label}", f"{len(events)} bản ghi")
                 st.session_state[key] = signature, data, stamp
             except (ValueError, OSError) as error:

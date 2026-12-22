@@ -1,4 +1,8 @@
-# FireWatch Two-Level V1.1 · Candidate chờ duyệt
+# FireWatch Two-Level V1.1
+
+[Bản đóng băng 0b5ff42 và ma trận nghiệm thu mới](FREEZE.md) ghi nhận hai lỗi còn mở. Các kết quả bên dưới thuộc những bản trước khi đóng băng.
+
+## Lịch sử kiểm thử
 
 Mốc Git cục bộ và GitHub trước chỉnh sửa là `323fc98921dfe0d7aeebbad73e043d752215ee8f`. Thay đổi chưa commit. Mỗi cặp JSON và log cùng tên ghi run ID, lệnh con, mốc gốc, SHA-256 tệp nguồn được đo, thời điểm, exit code và SHA-256 log. Giữ cả những lần chạy lỗi để đối chiếu. Thời lượng soak lấy từ monotonic trong log vì đồng hồ máy và thời gian chạy liên tục có chênh lệch.
 

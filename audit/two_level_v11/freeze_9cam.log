@@ -1,0 +1,5 @@
+pygame 2.6.1 (SDL 2.28.4, Python 3.9.13)
+Hello from the pygame community. https://www.pygame.org/contribute.html
+Creating default alarm sound: alarm.wav
+1 11.313000000000102 9 max_lag_s 0.03099989891052246
+{'events': 9, 'elapsed': 11.313000000000102, 'median_ms': 0.1980000000001425, 'max_ms': 58.87329999999924}

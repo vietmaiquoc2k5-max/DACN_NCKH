@@ -326,7 +326,10 @@ class IncidentMonitor:
                 continue
             old, sent_at = self.notices.get(cid, ((), -float("inf")))
             reasons = self.faults.get(cid, ())
-            if reasons == old or now - sent_at < 60:
+            # A camera or AI outage must not wait behind a lens-quality advisory.
+            critical = ("Mất tín hiệu hình ảnh", "AI không trả kết quả ổn định")
+            urgent = any(reason in reasons and reason not in old for reason in critical)
+            if reasons == old or (not urgent and now - sent_at < 60):
                 continue
             if not reasons:
                 snap = worker.get_snapshot()
