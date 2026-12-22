@@ -2,6 +2,8 @@
 from contextlib import closing
 from ipaddress import ip_address
 import re
+import secrets
+import threading
 import sqlite3
 import time
 
@@ -28,6 +30,8 @@ def local_peer(address):
 class Accounts:
     def __init__(self, path):
         self.path = path
+        self._sessions = {}
+        self._session_lock = threading.Lock()
         with closing(sqlite3.connect(path)) as db, db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS fw_users(
@@ -57,7 +61,12 @@ class Accounts:
                 if local and not db.execute("SELECT 1 FROM fw_users LIMIT 1").fetchone():
                     return "admin"
                 return None
-            name, revision, expires = session
+            if not isinstance(session, tuple) or len(session) != 4 or not isinstance(session[3], str):
+                return None
+            name, revision, expires, key = session
+            with self._session_lock:
+                if self._sessions.get(key) != session:
+                    return None
             if time.time() >= expires:
                 return None
             row = db.execute("SELECT role FROM fw_users WHERE name=? AND revision=? AND enabled=1",
@@ -112,5 +121,14 @@ class Accounts:
                 return None
             db.execute("UPDATE fw_users SET attempts=0,blocked_until=0 WHERE name=? AND revision=?", (name, row[1]))
             db.execute("INSERT INTO fw_audit(actor,action,subject) VALUES(?,?,?)", (name, "Đăng nhập", "Web"))
-            return name, row[1], now + SESSION_SECONDS
+            session = (name, row[1], now + SESSION_SECONDS, secrets.token_urlsafe(32))
+            with self._session_lock:
+                self._sessions = {k: s for k, s in self._sessions.items() if s[2] > now}
+                self._sessions[session[3]] = session
+            return session
+
+    def logout(self, session):
+        if session and len(session) == 4:
+            with self._session_lock:
+                self._sessions.pop(session[3], None)
 

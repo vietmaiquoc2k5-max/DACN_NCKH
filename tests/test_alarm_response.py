@@ -106,6 +106,9 @@ def test_zone_saved_at_detection(station):
     station.set_camera_floors(["CAM-01"], "Tầng 3")
     station.incidents.events.join()
     assert station.event_db.query_events()[0]["zone_name"] == original
+    snapshot = station.event_db.alarm_locations(list(station.alert_manager.active_sirens()))
+    assert next(iter(snapshot.values()))["detection_floor"] == "Tầng 2"
+    assert station.telegram_alerts.enqueue.call_args.args[0]["detection_floor"] == "Tầng 2"
     assert station.telegram_alerts.enqueue.call_args.args[0]["camera_display_name"] == original
 
 
@@ -219,7 +222,8 @@ def test_live_priority_and_demo_photo(station, monkeypatch):
     station.event_db.demo_alerts.set_enabled("telegram", True)
     enqueue = type(tg).enqueue
     for demo in (1, 0):
-        event = station.event_db.record_event(None, "CAM-01", "FIRE", .97, is_demo=demo)
+        event = station.event_db.record_event(None, "CAM-01", "FIRE", .97, is_demo=demo,
+                                              detection_floor="Tầng 2", detection_area="Kho")
         assert enqueue(tg, event)
     assert not tg._claim_next()[1].get("is_demo")
     key, payload, attempt = tg._claim_next()
@@ -229,10 +233,12 @@ def test_live_priority_and_demo_photo(station, monkeypatch):
     send = Mock(return_value=response)
     monkeypatch.setattr("src.telegram_alerts.urlopen", send)
     tg._read_snapshot = Mock(return_value=b"test-photo")
+    station.floor_plans.set_route("Tầng 2", "Lối A hoặc B", "Điểm C")
     tg._deliver(key, payload, attempt)
     request = send.call_args.args[0]
     assert request.full_url.endswith("/sendPhoto")
     assert b"test-photo" in request.data and "[KIỂM THỬ]".encode() in request.data
+    assert all(s.encode() in request.data for s in ("Tầng 2", "Kho", "Lối A hoặc B", "Điểm C"))
 
 
 def test_cancel_outdated_suspect_and_reject_demo(station, monkeypatch):

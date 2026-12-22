@@ -1342,7 +1342,7 @@ class CameraStreamWorker:
             self.pipeline_counters["confirmed_events"] += 1
             # Issue the local alarm before image annotation, DB operations or message delivery.
             ticket = None if test else self.event_db.alert_manager.trigger_live(
-                cfg.cam_id, label, audible=not self.settings.mute_audio, captured_at=captured_at)
+                cfg.cam_id, label, audible=not self.settings.mute_audio, captured_at=captured_at, floor=cfg.floor)
             confirmed_at = utc_now()
         args = (cfg, session, label, result["max_confidence"], frame, boxes, fps,
                 ticket, detected, confirmed_at)
@@ -1372,6 +1372,7 @@ class CameraStreamWorker:
             frame=snapshot, camera_name=cfg.cam_id, label=label, confidence=confidence,
             alert_level="FIRE", is_demo=int(test), event_confirmed_at=confirmed_at, ticket=ticket,
             zone_name=cfg.zone_name,
+            detection_floor=cfg.floor, detection_area=cfg.name,
         )
         key = saved_event.get("id")
         if not key:
@@ -1489,6 +1490,9 @@ class CameraStreamWorker:
                     self.reconnect_attempts = 0
                     capture_ticks.clear()
                     with self.lock:
+                        # Opening a source may finish after pause/stop was requested.
+                        if self.paused or not self.running:
+                            continue
                         self._clear_capture_packet()
                         self._connected_at = time.monotonic()
                         self._inference_ticks.clear()
@@ -1509,6 +1513,8 @@ class CameraStreamWorker:
                 ret, frame = cap.read()
                 if not self.running or self.stop_event.is_set():
                     break
+                if self.paused:
+                    continue
 
                 if not ret or frame is None:
                     if is_file and self.config.loop_video:
@@ -1589,6 +1595,8 @@ class CameraStreamWorker:
                 skip_n = max(1, int(self.settings.frame_skip))
                 should_infer = (next_frame_count % skip_n == 0) or (next_frame_count == 1)
                 with self.lock:
+                    if self.paused or not self.running:
+                        continue
                     if should_infer and self._pending_infer_frame_id > self.last_inferred_frame_id:
                         self.pipeline_counters["capture_frames_overwritten"] += 1
                     self.frame_count = next_frame_count
@@ -1657,6 +1665,8 @@ class CameraStreamWorker:
                     self._last_display_encode_monotonic = now_perf
 
                     with self.lock:
+                        if self.paused or not self.running:
+                            continue
                         self.status = "CONNECTED"
                         self.lifecycle_state = "RUNNING"
                         self.capture_fps = round(actual_capture_fps, 1)
@@ -1669,6 +1679,8 @@ class CameraStreamWorker:
                         self.preview_rgb_frame = rgb_img
                 else:
                     with self.lock:
+                        if self.paused or not self.running:
+                            continue
                         self.status = "CONNECTED"
                         self.lifecycle_state = "RUNNING"
                         self.capture_fps = round(actual_capture_fps, 1)
@@ -1750,6 +1762,7 @@ class CameraStreamWorker:
             return {
                 "cam_id": self.config.cam_id,
                 "name": self.config.name,
+                "floor": self.config.floor,
                 "source_type": self.config.source_type,
                 "masked_source": self.config.masked_source,
                 "webcam_index": self.config.webcam_index,
@@ -1932,6 +1945,7 @@ class MultiCameraManager:
         from src.evacuation import FloorPlans
         self.floor_plans = FloorPlans(db_path)
         self.telegram_alerts = TelegramAlertDispatcher(db_path=db_path)
+        self.telegram_alerts.route_lookup = self.floor_plans.route
         self.event_db.demo_alerts = DemoAlerts(self.alert_manager, self.telegram_alerts)
         self.notification_manager = NotificationManager(db_path=db_path)
         self._inference_admission = InferenceAdmission()
@@ -1971,6 +1985,9 @@ class MultiCameraManager:
             )
         self._restore_runtime_preferences()
         self.telegram_alerts.suspect_check = self._suspect_is_current
+        from src.voice_dispatcher import VoiceDispatcher
+        self.voice = VoiceDispatcher(self)
+        self.alert_manager.on_transition = self.voice.transition
         self.incidents = IncidentMonitor(self)
         self.event_db.incidents = self.incidents
 
@@ -2200,7 +2217,8 @@ class MultiCameraManager:
                 conn.executemany("INSERT OR REPLACE INTO camera_floors VALUES (?, ?)",
                                  [(cid, floor) for cid in camera_ids])
             for cid in camera_ids:
-                configs[cid].floor = floor
+                with self.workers[cid].lock:
+                    configs[cid].floor = floor
 
     def set_camera_enabled(self, cam_id: str, enabled: bool):
         """Bật hoặc tắt quyền kích hoạt của một camera độc lập."""
@@ -2890,6 +2908,7 @@ class MultiCameraManager:
             if callable(close_detector):
                 close_detector()
             self.incidents.close()
+            self.voice.close()
             self.telegram_alerts.close(timeout=10.0)
             self.notification_manager.close()
 

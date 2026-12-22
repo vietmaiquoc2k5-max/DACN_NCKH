@@ -45,7 +45,7 @@ from src.config import (
 )
 from src.camera_manager import MultiCameraManager
 from src.ui_state import zone_status
-from src.evacuation import EXIT_GUIDE, EMERGENCY, TRAPPED, alert_mode, validate_plan
+from src.evacuation import EXIT_GUIDE, EMERGENCY, TRAPPED, alert_mode, validate_plan, detection_text, route_text
 from src.incident_monitor import group_events
 from src.web_access import Accounts, PAGES, ROLES, local_peer
 from src.station_admin import admin_panel, exports, login
@@ -1655,6 +1655,7 @@ def open_alert_modal(event_id: int) -> None:
     else:
         st.caption(f"Hồ sơ #{incident_id} · Tiếp nhận sẽ dừng chuyển tiếp. Xác nhận cháy vẫn giữ còi hoạt động.")
 
+    render_detection_locations([ev], bool(ev.get("is_demo")), historical=True)
     with st.expander("Hướng dẫn thoát nạn và sơ đồ tầng"):
         render_exit_guide(bool(ev.get("is_demo")))
         render_plan_picker("detail")
@@ -2074,6 +2075,7 @@ with st.sidebar:
     if web_token:
         st.caption(f"{actor} · {ROLES[web_role]}")
         if st.button("Đăng xuất", key="logout_web", use_container_width=True):
+            accounts.logout(web_token)
             st.session_state.clear()
             st.rerun()
     else:
@@ -3528,6 +3530,40 @@ def render_exit_guide(demo=False):
     )
 
 
+def render_detection_locations(events, demo, historical=False):
+    by_floor = defaultdict(list)
+    for event in events:
+        floor = event.get("detection_floor") or ""
+        area = event.get("detection_area") or event.get("zone_name") or "Chưa rõ khu vực"
+        by_floor[floor].append(
+            f'<div><b>{esc(detection_text(event.get("label")))}</b> · {esc(area)} · '
+            f'{esc(event.get("camera_name"))}</div>'
+        )
+    title = "MÔ PHỎNG · " if demo else ""
+    for floor, lines in by_floor.items():
+        render_html(
+            f'<div class="fw-notice {"suspect" if demo else "fire"}">'
+            f'<strong>{title}Vị trí phát hiện · {esc(floor or "Chưa gán tầng")}</strong>'
+            f'{"".join(lines)}</div>'
+        )
+        if not floor:
+            st.caption("Chưa xác định được tầng. Đối chiếu biển chỉ dẫn tại chỗ.")
+            continue
+        try:
+            route = cam_system.floor_plans.route(floor)
+        except sqlite3.Error:
+            st.warning("Chưa tải được phương án. Hãy theo biển EXIT tại chỗ.")
+            continue
+        if route:
+            if historical:
+                st.caption("Phương án hiện hành của tầng ghi trong hồ sơ.")
+            render_html(f'<div class="fw-exit {"drill" if demo else ""}">'
+                        f'<strong>{title}Hướng thoát theo phương án</strong>'
+                        f'{esc(route_text(floor, route)).replace(chr(10), "<br>")}</div>')
+        else:
+            st.caption(route_text(floor, None))
+
+
 def render_plan_picker(prefix):
     try:
         floors = cam_system.floor_plans.floors()
@@ -3537,27 +3573,34 @@ def render_plan_picker(prefix):
         floor = st.selectbox("Bạn đang ở tầng nào?", floors, index=None,
                              placeholder="Chọn tầng bạn đang đứng", key=f"exit_floor_{prefix}")
         if floor:
+            route = cam_system.floor_plans.route(floor)
+            if route:
+                st.text(route_text(floor, route))
             plan = cam_system.floor_plans.read(floor)
             if plan:
                 st.warning("Sơ đồ tĩnh. Camera không xác định được lối nào còn đi được. "
                            "Đối chiếu vị trí của bạn với biển chỉ dẫn tại chỗ.")
                 st.image(plan[0], caption=f"Sơ đồ thoát nạn · {floor} · Cập nhật {plan[1]} UTC",
                          use_container_width=True)
-            else:
+            elif not route:
                 st.warning("Sơ đồ đã được gỡ. Xem chỉ dẫn tại chỗ.")
     except sqlite3.Error:
         st.warning("Không tải được sơ đồ. Hãy theo biển chỉ dẫn tại chỗ.")
 
 
 def render_overview_page() -> None:
+    view = st.radio("Trạng thái camera", ["Sơ đồ tầng", "Danh sách camera", "Điều phối thoát nạn"],
+                    key="overview_view", horizontal=True, label_visibility="collapsed")
+    if view == "Điều phối thoát nạn":
+        from src.voice_ui import render_voice
+        render_voice(cam_system, web_token, is_admin)
+        return
     render_summary_cards()
     with st.container(key="overview_actions"):
         render_operational_controls("overview", show_monitor_link=True)
     with st.container(key="overview_panels"):
         left, right = st.columns([1.65, 1.0], gap="medium")
     with left:
-        view = st.radio("Trạng thái camera", ["Sơ đồ tầng", "Danh sách camera"],
-                        key="overview_view", horizontal=True, label_visibility="collapsed")
         with st.container(border=True):
             if view == "Sơ đồ tầng":
                 render_floor_board()
@@ -3886,13 +3929,46 @@ def render_plan_admin():
     check_access("admin")
     plans = cam_system.floor_plans
     floors = list(dict.fromkeys([f for f in _floor_groups() if f] + plans.floors()))
-    st.caption("Dùng sơ đồ thoát nạn đã được duyệt cho đúng tầng. Mọi người dùng đã đăng nhập "
-               "đều có thể xem ảnh này. Mỗi tầng lưu một sơ đồ.")
+    st.caption("Gán tầng cho camera trước, sau đó chọn đúng tên tầng tại đây. "
+               "Hướng dẫn bằng chữ và ảnh sơ đồ được lưu riêng.")
     floor = st.selectbox("Tầng của sơ đồ", floors, index=None, accept_new_options=True,
                          placeholder="Chọn hoặc nhập tên tầng", key="plan_target")
     if not floor or not floor.strip():
         return
     floor = " ".join(floor.split())
+    route = plans.route(floor)
+    st.markdown("#### Hướng thoát theo phương án đã duyệt")
+    st.caption("Nội dung sẽ hiển thị trên web và gửi đến nhóm Telegram khi phát hiện tại tầng này. "
+               "Ghi rõ khu vực xuất phát, lối ra và lối thay thế nếu bị chặn. Camera không xác minh đường đi.")
+    with st.form(f"route_form_{floor}", clear_on_submit=False):
+        directions = st.text_area("Hướng thoát và lối thay thế", max_chars=240,
+                                  value=route["directions"] if route else "", key=f"directions_{floor}")
+        assembly = st.text_input("Điểm tập kết", max_chars=70, value=route["assembly"] if route else "",
+                                 key=f"assembly_{floor}")
+        checked = st.checkbox("Tôi đã đối chiếu nội dung với phương án được duyệt của tầng này.",
+                              key=f"route_checked_{floor}")
+        save_route = st.form_submit_button("Lưu hướng thoát", type="primary")
+    if save_route:
+        check_access("admin")
+        try:
+            if not checked:
+                raise ValueError("Hãy đối chiếu phương án và đánh dấu xác nhận trước khi lưu.")
+            plans.set_route(floor, directions, assembly)
+            accounts.audit(actor, "Lưu hướng thoát", floor)
+            route = plans.route(floor)
+            st.success("Đã lưu hướng thoát và điểm tập kết.")
+        except ValueError as exc:
+            st.error(str(exc))
+    if route:
+        st.caption(f"Đang áp dụng · {floor} · Cập nhật {route['updated_at']} UTC")
+        st.text(route_text(floor, route))
+        if st.checkbox("Tôi muốn gỡ hướng thoát bằng chữ", key=f"remove_route_{floor}"):
+            if st.button("Gỡ hướng thoát", key=f"remove_route_button_{floor}"):
+                check_access("admin")
+                plans.remove_route(floor)
+                accounts.audit(actor, "Gỡ hướng thoát", floor)
+                st.rerun()
+    st.markdown("#### Ảnh sơ đồ")
     current = plans.read(floor)
     if current:
         st.image(current[0], caption=f"Đang hiển thị · {floor} · {current[1]} UTC", width=360)
@@ -3923,13 +3999,17 @@ def render_plan_admin():
 
 def render_camera_management_page() -> None:
     check_access("admin")
+    missing = [cfg.cam_id for cfg in cam_system.camera_configs if not cfg.floor]
+    if missing:
+        st.warning("Camera chưa gán tầng · " + ", ".join(missing))
     with st.expander("Sơ đồ thoát nạn theo tầng"):
         try:
             render_plan_admin()
         except sqlite3.Error:
             st.error("Không thể truy cập kho sơ đồ thoát nạn.")
     with st.expander("Phân tầng tòa nhà"):
-        st.caption("Tên camera là tên khu vực trên sơ đồ. Thay đổi tầng không khởi động lại camera.")
+        st.caption("Đặt tên camera theo phòng hoặc khu vực trong Chỉnh sửa → Tên camera. "
+                   "Nếu có nhiều tòa, nhập cả tên tòa và tầng. Gán tầng không khởi động lại camera.")
         with st.form("floor_editor"):
             selected = st.multiselect("Camera cần gán tầng", all_cam_ids, key="floor_cameras",
                                       format_func=lambda cid: f"{cid} · {cam_system.workers[cid].config.zone_name}")
@@ -4837,22 +4917,32 @@ def render_technical_faults():
     check_access()
     metrics = cam_system.get_system_metrics()
     render_station_status(metrics)
-    for key, title, severity in (
-        ("fire_cameras", "AI phát hiện lửa hoặc khói", "fire"),
-        ("suspect_cameras", "Nghi vấn · AI đang xác minh", "suspect"),
-    ):
-        ids = [cid for cid in metrics.get(key, []) if cid in cam_system.workers
-               and cam_system.workers[cid].config.source_type != "VIDEO_TEST"]
-        if ids:
-            zones = [f"{cid} · {cam_system.workers[cid].config.zone_name}" for cid in ids]
-            render_html(f'<div role="alert" class="fw-notice {severity}"><b>{title}</b> · '
-                        f'{esc(" / ".join(zones))}</div>')
+    suspects = [cam_system.workers[cid].config for cid in metrics.get("suspect_cameras", [])
+                if cid in cam_system.workers and cam_system.workers[cid].config.source_type != "VIDEO_TEST"]
+    if suspects:
+        zones = [f"{cfg.cam_id} · {cfg.zone_name}" for cfg in suspects]
+        render_html(f'<div role="alert" class="fw-notice suspect"><b>Nghi vấn · AI đang xác minh</b> · '
+                    f'{esc(" / ".join(zones))}</div>')
     sirens = cam_system.alert_manager.active_sirens()
     mode, affected = alert_mode(metrics.get("fire_cameras", []), cam_system.workers, sirens)
-    if mode == "demo" and affected:
-        zones = [f"{cid} · {cam_system.workers[cid].config.zone_name}" for cid in affected]
-        st.caption("Mô phỏng phát hiện lửa hoặc khói · " + " / ".join(zones))
     if mode:
+        events = []
+        for cid in affected:
+            worker = cam_system.workers.get(cid)
+            if worker:
+                events.append(dict(camera_name=cid, detection_floor=worker.config.floor,
+                                   detection_area=worker.config.name, label=worker.get_snapshot()["primary_label"]))
+        # Keep the recorded location visible while the siren remains active after detection ends.
+        pending = {key: source.replace("[KIỂM THỬ] ", "", 1) for key, source in sirens.items()
+                   if source.startswith("[KIỂM THỬ] ") == (mode == "demo")
+                   and source.replace("[KIỂM THỬ] ", "", 1) not in affected}
+        try:
+            stored = cam_system.event_db.alarm_locations([key for key in pending if key > 0])
+        except sqlite3.Error:
+            stored = {}
+        for key, cid in pending.items():
+            events.append(stored.get(key) or dict(camera_name=cid))
+        render_detection_locations(events, mode == "demo")
         render_exit_guide(mode == "demo")
         render_plan_picker("active")
     for key, cid in sirens.items():

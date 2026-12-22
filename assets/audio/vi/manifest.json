@@ -1,0 +1,182 @@
+{
+  "version": "vi-1",
+  "generator": "VieNeu 3.7.1 v3 Turbo FP32",
+  "voice": "Mỹ Duyên",
+  "source": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/tree/b5daee790bf7f94da74232259b4d8388dd2b80a7",
+  "codec": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/tree/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae",
+  "license": "Apache-2.0",
+  "text_source": "FireWatch V1",
+  "approval": "PENDING",
+  "files": {
+    "test_audio": {
+      "text": "Đây là thông báo kiểm tra âm thanh của hệ thống FireWatch, không phải cảnh báo cháy.",
+      "spoken": "Đây là thông báo kiểm tra âm thanh của hệ thống Fire Watch, không phải cảnh báo cháy.",
+      "frames": 136268,
+      "seconds": 6.179954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "4c00b659d4114dab2f0dbc97dd54995717e6428822ffcea41f5da1fc467fa25e"
+    },
+    "demo_intro": {
+      "text": "Đây là tình huống diễn tập của hệ thống FireWatch.",
+      "spoken": "Đây là tình huống diễn tập của hệ thống Fire Watch.",
+      "frames": 93932,
+      "seconds": 4.259954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "ee6cbbce1ef84b632f25dc889205841a753fd0f82aade30523f0417644a40384"
+    },
+    "demo_prefix": {
+      "text": "Hệ thống mô phỏng cảnh báo cháy tại",
+      "spoken": "Hệ thống mô phỏng cảnh báo cháy tại",
+      "frames": 61739,
+      "seconds": 2.799954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "8f95cb7ffe6d756b7f5f81a59117f6c6640c7d8c3dddb27ed51e56e19b47e899"
+    },
+    "demo_single": {
+      "text": "Đề nghị thực hiện phương án thoát nạn đã được hướng dẫn.",
+      "spoken": "Đề nghị thực hiện phương án thoát nạn đã được hướng dẫn.",
+      "frames": 84671,
+      "seconds": 3.839954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "4c07d2180efac472125b71d1a7178ba1123f1f11a718eb7477f1705762399a9b"
+    },
+    "demo_multi": {
+      "text": "Đề nghị thực hiện phương án thoát nạn của tòa nhà.",
+      "spoken": "Đề nghị thực hiện phương án thoát nạn của tòa nhà.",
+      "frames": 70559,
+      "seconds": 3.1999546485260772,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "fc3d48a3ca1a7c57a6667b147bf688d79688ef580a450aaf2bab7948e29b0412"
+    },
+    "warning_intro": {
+      "text": "Chú ý. Hệ thống ghi nhận cảnh báo cháy tại",
+      "spoken": "Chú ý. Hệ thống ghi nhận cảnh báo cháy tại",
+      "frames": 79820,
+      "seconds": 3.619954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "18f0fd566e85ae405cc56086b1cf04045ed7cce97e8b0cbcf78f32d967c5f2c3"
+    },
+    "evacuation_guidance": {
+      "text": "Đề nghị tránh khu vực có khói hoặc lửa, tuân theo biển chỉ dẫn thoát nạn và hướng dẫn của lực lượng phòng cháy chữa cháy. Không sử dụng thang máy thông thường để thoát nạn.",
+      "spoken": "Đề nghị tránh khu vực có khói hoặc lửa, tuân theo biển chỉ dẫn thoát nạn và hướng dẫn của lực lượng phòng cháy chữa cháy. Không sử dụng thang máy thông thường để thoát nạn.",
+      "frames": 252251,
+      "seconds": 11.439954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "7ebb1f76e7894d56e30657c64bbd944ab1bb5d54bf4ebac62c56c71f1486c215"
+    },
+    "multi_floor": {
+      "text": "Chú ý. Hệ thống ghi nhận cảnh báo cháy tại nhiều tầng của tòa nhà. Đề nghị thực hiện phương án thoát nạn đã được phê duyệt và tuân theo hướng dẫn của lực lượng phòng cháy chữa cháy.",
+      "spoken": "Chú ý. Hệ thống ghi nhận cảnh báo cháy tại nhiều tầng của tòa nhà. Đề nghị thực hiện phương án thoát nạn đã được phê duyệt và tuân theo hướng dẫn của lực lượng phòng cháy chữa cháy.",
+      "frames": 275624,
+      "seconds": 12.499954648526078,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "a3587c3c278782ddf67b36269d1d6e4258b9344511766b52c6db47bd945d5330"
+    },
+    "unknown_floor": {
+      "text": "Chú ý. Hệ thống ghi nhận cảnh báo cháy nhưng chưa xác định đầy đủ vị trí. Đề nghị tuân theo biển chỉ dẫn và hướng dẫn của người có trách nhiệm.",
+      "spoken": "Chú ý. Hệ thống ghi nhận cảnh báo cháy nhưng chưa xác định đầy đủ vị trí. Đề nghị tuân theo biển chỉ dẫn và hướng dẫn của người có trách nhiệm.",
+      "frames": 227996,
+      "seconds": 10.339954648526078,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "ca764b9f6fa261efd38cd46f88ad5956084fb73f975e1238fb04e9ab224a8690"
+    },
+    "general": {
+      "text": "Chú ý. Hệ thống ghi nhận cảnh báo cháy. Đề nghị tuân theo biển chỉ dẫn và hướng dẫn của người có trách nhiệm.",
+      "spoken": "Chú ý. Hệ thống ghi nhận cảnh báo cháy. Đề nghị tuân theo biển chỉ dẫn và hướng dẫn của người có trách nhiệm.",
+      "frames": 168020,
+      "seconds": 7.619954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "c5ac5436e6ef1d170e8fb6c9cd1929c6fc30317edfb2e37a2fe06596b7e253a7"
+    },
+    "incident_update": {
+      "text": "Cập nhật cảnh báo. Hệ thống ghi nhận thêm cảnh báo tại khu vực khác của tòa nhà. Đề nghị tiếp tục tuân theo phương án thoát nạn.",
+      "spoken": "Cập nhật cảnh báo. Hệ thống ghi nhận thêm cảnh báo tại khu vực khác của tòa nhà. Đề nghị tiếp tục tuân theo phương án thoát nạn.",
+      "frames": 219176,
+      "seconds": 9.939954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "85abbc172a2733084c32ae1f300e8295d91f97cb52587724faf142a3386833ca"
+    },
+    "floor_01": {
+      "text": "tầng một",
+      "spoken": "tầng một",
+      "frames": 19403,
+      "seconds": 0.8799546485260771,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "8b480325fd4ae9b88dcf9f76f8769d74144195e0cd808061fc97e272f81878c3"
+    },
+    "floor_02": {
+      "text": "tầng hai",
+      "spoken": "tầng hai",
+      "frames": 22931,
+      "seconds": 1.039954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "7949bc6db39fb8ae284e92b5ae59e176529b64b33e3d152f8c8caa10e9385299"
+    },
+    "floor_03": {
+      "text": "tầng ba",
+      "spoken": "tầng ba",
+      "frames": 22931,
+      "seconds": 1.039954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "6dcf94e7c4a153ea6547d3735f264d1885aab71ab4306f44f15dcde04e024416"
+    },
+    "ground": {
+      "text": "tầng trệt",
+      "spoken": "tầng trệt",
+      "frames": 22931,
+      "seconds": 1.039954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "0ae2022467f92c2570e83e29544586b245a659e3cd620dbcb76442126c5b952b"
+    },
+    "basement": {
+      "text": "tầng hầm",
+      "spoken": "tầng hầm",
+      "frames": 22931,
+      "seconds": 1.039954648526077,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "457c6951eb0a641169da25a10bc9f6d53617fe20be05ae61067398dee6e47c8e"
+    },
+    "and": {
+      "text": "và",
+      "spoken": "và",
+      "frames": 17639,
+      "seconds": 0.7999546485260771,
+      "hz": 22050,
+      "channels": 1,
+      "peak": 24200,
+      "sha256": "89f17228b019fce1cf48c5afbccd4eddd57b4592943c9025d0d4524f9fc20047"
+    }
+  }
+}

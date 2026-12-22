@@ -242,6 +242,13 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
             assert not app.exception
             assert manager.workers["CAM-01"].config.floor == "Tầng 2"
             assert manager.workers["CAM-02"].config.floor == "Tầng 2"
+            app.selectbox(key="plan_target").set_value("Tầng 2").run()
+            app.text_area(key="directions_Tầng 2").set_value("Lối A hoặc lối B")
+            app.text_input(key="assembly_Tầng 2").set_value("Điểm tập kết C")
+            app.checkbox(key="route_checked_Tầng 2").check()
+            next(b for b in app.button if b.label == "Lưu hướng thoát").click().run()
+            assert not app.exception
+            assert manager.floor_plans.route("Tầng 2")["assembly"] == "Điểm tập kết C"
             app.selectbox(key="v3_new_camera_type").set_value("WEBCAM").run()
             assert not app.exception, [exception.message for exception in app.exception]
             capture_open.assert_not_called()

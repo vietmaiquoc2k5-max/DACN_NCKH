@@ -28,6 +28,7 @@ class LiveIncident:
     key: int
     label: str
     last_seen: float
+    floor: str = ""
 
 
 class AlertManager:
@@ -36,6 +37,10 @@ class AlertManager:
         self.db_path = db_path
         self.alerts_dir = alerts_dir
         self.alarm_playing = False
+        self.on_transition = None
+        self.voice_active = False
+        self.demo_cancel = None
+        self.resume_alarm = False
         self.mute_alarm = False
         self.acknowledged_cameras = set()
         self.alarm_silenced_by_ack = False
@@ -115,6 +120,8 @@ class AlertManager:
                     "ALTER TABLE alert_logs ADD COLUMN received_at TEXT",
                     "ALTER TABLE alert_logs ADD COLUMN received_by TEXT",
                     "ALTER TABLE alert_logs ADD COLUMN zone_name TEXT",
+                    "ALTER TABLE alert_logs ADD COLUMN detection_floor TEXT",
+                    "ALTER TABLE alert_logs ADD COLUMN detection_area TEXT",
                 ]
                 for sql in migrations:
                     try:
@@ -173,16 +180,18 @@ class AlertManager:
             self.group_floor[camera] = time.time()
             self.live_incidents.pop(camera, None)
 
-    def trigger_live(self, camera, label, audible=True, captured_at=None):
+    def trigger_live(self, camera, label, audible=True, captured_at=None, floor=""):
         """Local first response. Never touch SQLite, image files or the network here."""
         with self.audio_lock:
             now = time.monotonic()
             current = self.live_incidents.get(camera)
-            if current and current.label == label and now - current.last_seen <= 120:
+            if self.demo_cancel is not None:
+                self.demo_cancel.set()
+            if current and current.label == label and current.floor == floor and now - current.last_seen <= 120:
                 current.last_seen = now
                 return current
             self.next_provisional -= 1
-            current = LiveIncident(self.next_provisional, label, now)
+            current = LiveIncident(self.next_provisional, label, now, floor)
             self.live_incidents[camera] = current
             if audible and not self.mute_alarm:
                 self._sound(current.key, camera)
@@ -259,6 +268,25 @@ class AlertManager:
             self.alarm_silenced_by_ack = True
             self.stop_alarm()
 
+    def begin_voice(self, demo_cancel):
+        with self.audio_lock:
+            self.voice_active = True
+            self.demo_cancel = demo_cancel
+            if demo_cancel is not None and any(not s.startswith("[KIỂM THỬ] ") for s in self.alarm_sources.values()):
+                demo_cancel.set()
+            resume = self.alarm_playing
+            if resume:
+                self.stop_alarm()
+            self.resume_alarm = resume
+
+    def end_voice(self):
+        with self.audio_lock:
+            self.voice_active = False
+            self.demo_cancel = None
+            if self.resume_alarm:
+                self.resume_alarm = False
+                self.play_alarm()
+
     def play_alarm(self, camera_name=None):
         """Starts playing the alarm sound in a loop if not muted and not already acknowledged."""
         if self.mute_alarm:
@@ -272,6 +300,9 @@ class AlertManager:
             return
 
         with self.audio_lock:
+            if self.voice_active:
+                self.resume_alarm = True
+                return
             if not self.alarm_playing:
                 self.audio_generation += 1
                 self.alarm_playing = True
@@ -343,6 +374,7 @@ class AlertManager:
         with self.audio_lock:
             self.audio_generation += 1
             self.alarm_playing = False
+            self.resume_alarm = False
             self._stop_devices()
 
     def _stop_devices(self):
@@ -372,6 +404,8 @@ class AlertManager:
         event_confirmed_at=None,
         ticket=None,
         zone_name=None,
+        detection_floor=None,
+        detection_area=None,
     ):
         """Saves alert snapshot image to disk and inserts alert record into SQLite DB."""
         self.ensure_alerts_dir()
@@ -404,9 +438,10 @@ class AlertManager:
                     """
                     INSERT INTO alert_logs (
                         timestamp, camera_name, label, confidence, alert_level,
-                        image_path, status, event_state, action_taken, operator_note, is_demo, event_confirmed_at, zone_name
+                        image_path, status, event_state, action_taken, operator_note, is_demo, event_confirmed_at, zone_name,
+                        detection_floor, detection_area
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, 'UNREAD', 'CONFIRMED', 'Chưa xử lý', '', ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, 'UNREAD', 'CONFIRMED', 'Chưa xử lý', '', ?, ?, ?, ?, ?)
                 """,
                     (
                         timestamp,
@@ -418,13 +453,15 @@ class AlertManager:
                         int(bool(is_demo)),
                         confirmed_at,
                         zone_name,
+                        detection_floor,
+                        detection_area,
                     ),
                 )
                 alert_id = cursor.lastrowid
                 recorded = time.time()
                 # Only group consecutive events from the same source and severity.
                 previous = cursor.execute("""
-                    SELECT incident_id,label,alert_level,status,recorded_at FROM alert_logs
+                    SELECT incident_id,label,alert_level,status,recorded_at,detection_floor FROM alert_logs
                     WHERE camera_name=? AND is_demo=? AND id<? ORDER BY id DESC LIMIT 1
                 """, (str(camera_name), int(bool(is_demo)), alert_id)).fetchone()
                 incident_id = alert_id
@@ -433,6 +470,7 @@ class AlertManager:
                 elif (previous and previous[0] and previous[1:3] == (str(label), str(alert_level))
                         and previous[3] in ("UNREAD", "RECEIVED")
                         and previous[4] is not None
+                        and (previous[5] or "") == (detection_floor or "")
                         and previous[4] >= self.group_floor.get(str(camera_name), 0)
                         and 0 <= recorded - previous[4] <= 120):
                     incident_id = previous[0]
@@ -460,6 +498,8 @@ class AlertManager:
             "timestamp": timestamp,
             "event_confirmed_at": confirmed_at,
             "camera_name": str(camera_name),
+            "detection_floor": detection_floor,
+            "detection_area": detection_area,
             "label": str(label),
             "confidence": float(confidence),
             "alert_level": str(alert_level),
@@ -528,6 +568,8 @@ class AlertManager:
                         item["action_taken"] = action_taken
                         item["operator_note"] = operator_note
                         item["status"] = status
+                if updated and self.on_transition:
+                    self.on_transition(incident_id, normalized_status)
                 if updated and (normalized_status == "DISMISSED" or
                                 (normalized_status == "ACKNOWLEDGED" and not keep_audio)):
                     with self.audio_lock:
@@ -552,9 +594,10 @@ class AlertManager:
                 conn = sqlite3.connect(self.db_path)
                 cursor = conn.cursor()
                 cursor.execute(
-                    "SELECT DISTINCT camera_name FROM alert_logs WHERE status = 'UNREAD'"
+                    "SELECT DISTINCT camera_name,COALESCE(incident_id,id) FROM alert_logs WHERE status = 'UNREAD'"
                 )
-                for row in cursor.fetchall():
+                affected = cursor.fetchall()
+                for row in affected:
                     if row and row[0]:
                         self.acknowledged_cameras.add(str(row[0]))
 
@@ -570,6 +613,9 @@ class AlertManager:
                 )
                 conn.commit()
                 conn.close()
+                if self.on_transition:
+                    for _, key in affected:
+                        self.on_transition(key, "ACKNOWLEDGED")
                 for item in self.active_notifications:
                     if item.get("status") != "ACKNOWLEDGED":
                         item["status"] = "ACKNOWLEDGED"
@@ -656,7 +702,8 @@ class AlertManager:
                            COALESCE(alert_level, 'FIRE'), image_path, status,
                            COALESCE(action_taken, 'Chưa xử lý'), COALESCE(operator_note, ''),
                            COALESCE(is_demo, 0), event_state, event_confirmed_at,
-                           acknowledged_at, dismissed_at, dismissal_reason, COALESCE(incident_id,id), received_at, received_by, zone_name
+                           acknowledged_at, dismissed_at, dismissal_reason, COALESCE(incident_id,id), received_at, received_by, zone_name,
+                           detection_floor, detection_area
                     FROM alert_logs
                     {where_clause}
                     ORDER BY id DESC LIMIT ?
@@ -692,6 +739,8 @@ class AlertManager:
                             "received_at": row[17],
                             "received_by": row[18],
                             "zone_name": row[19],
+                            "detection_floor": row[20],
+                            "detection_area": row[21],
                         }
                     )
             except Exception as e:

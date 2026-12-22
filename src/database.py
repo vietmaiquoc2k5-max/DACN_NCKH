@@ -28,6 +28,8 @@ class EventDatabase:
         event_confirmed_at: Optional[str] = None,
         ticket=None,
         zone_name: Optional[str] = None,
+        detection_floor: Optional[str] = None,
+        detection_area: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Ghi nhận một sự kiện cảnh báo mới kèm ảnh chụp bằng chứng vào SQLite."""
         return self.alert_manager.save_alert_event(
@@ -40,7 +42,19 @@ class EventDatabase:
             event_confirmed_at=event_confirmed_at,
             ticket=ticket,
             zone_name=zone_name,
+            detection_floor=detection_floor,
+            detection_area=detection_area,
         )
+
+    def alarm_locations(self, event_ids):
+        if not event_ids:
+            return {}
+        with closing(sqlite3.connect(self.db_path, timeout=0.25)) as db:
+            db.row_factory = sqlite3.Row
+            marks = ",".join("?" for _ in event_ids)
+            rows = db.execute(f"""SELECT id,label,camera_name,detection_floor,detection_area,zone_name
+                FROM alert_logs WHERE id IN ({marks})""", tuple(event_ids))
+            return {row["id"]: dict(row) for row in rows}
 
     def latest_by_source(self):
         """Read both high-water marks in one snapshot without loading evidence."""

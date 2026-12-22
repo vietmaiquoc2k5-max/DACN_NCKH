@@ -11,6 +11,20 @@ TRAPPED = ("Nếu bị kẹt, không mở cửa nóng hoặc có khói lùa vào
            "bịt khe cửa và ra hiệu từ cửa sổ hoặc ban công để cứu hộ tìm thấy bạn.")
 
 
+def detection_text(label):
+    return {"FIRE": "Phát hiện lửa", "SMOKE": "Phát hiện khói"}.get(
+        str(label).upper(), "Phát hiện lửa hoặc khói")
+
+
+def route_text(floor, route):
+    if not floor:
+        return "Chưa gán tầng cho camera. Xem biển EXIT tại chỗ."
+    if not route:
+        return f"{floor} chưa có hướng dẫn bằng chữ. Xem sơ đồ và biển EXIT tại chỗ."
+    return (f"Phương án cho người ở {floor} · Chỉ đi nếu lối còn thông, không có khói hoặc lửa.\n"
+            f"{route['directions']}\nĐiểm tập kết: {route['assembly']}")
+
+
 def alert_mode(fire_ids, workers, sirens):
     real, demo = [], []
     for cid in fire_ids:
@@ -50,10 +64,32 @@ class FloorPlans:
         with closing(sqlite3.connect(db_path)) as db, db:
             db.execute("""CREATE TABLE IF NOT EXISTS evacuation_plans (
                 floor TEXT PRIMARY KEY, image BLOB NOT NULL, updated_at TEXT NOT NULL)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS evacuation_routes (
+                floor TEXT PRIMARY KEY, directions TEXT NOT NULL, assembly TEXT NOT NULL,
+                updated_at TEXT NOT NULL)""")
 
     def floors(self):
         with closing(sqlite3.connect(self.db_path)) as db:
-            return [r[0] for r in db.execute("SELECT floor FROM evacuation_plans ORDER BY floor")]
+            return [r[0] for r in db.execute(
+                "SELECT floor FROM evacuation_plans UNION SELECT floor FROM evacuation_routes ORDER BY floor")]
+
+    def route(self, floor):
+        with closing(sqlite3.connect(self.db_path, timeout=0.25)) as db:
+            db.row_factory = sqlite3.Row
+            row = db.execute("SELECT * FROM evacuation_routes WHERE floor=?", (floor,)).fetchone()
+            return dict(row) if row else None
+
+    def set_route(self, floor, directions, assembly):
+        floor, directions, assembly = (" ".join(s.split()) for s in (floor, directions, assembly))
+        if not (0 < len(floor) <= 40 and 0 < len(directions) <= 240 and 0 < len(assembly) <= 70):
+            raise ValueError("Cần có tên tầng, hướng thoát và điểm tập kết trong giới hạn ký tự.")
+        with closing(sqlite3.connect(self.db_path)) as db, db:
+            db.execute("INSERT OR REPLACE INTO evacuation_routes VALUES (?,?,?,CURRENT_TIMESTAMP)",
+                       (floor, directions, assembly))
+
+    def remove_route(self, floor):
+        with closing(sqlite3.connect(self.db_path)) as db, db:
+            db.execute("DELETE FROM evacuation_routes WHERE floor=?", (floor,))
 
     def read(self, floor):
         with closing(sqlite3.connect(self.db_path)) as db:

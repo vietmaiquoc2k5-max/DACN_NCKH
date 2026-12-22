@@ -190,6 +190,12 @@ class IncidentMonitor:
     def event(self, worker, event, *, detected=None, session=None, config=None):
         key = event["id"]
         now = detected if detected is not None else time.monotonic()
+        voice = getattr(self.manager, "voice", None)
+        if voice:
+            try:
+                voice.observe(event, now)
+            except Exception:
+                LOG.exception("Voice coordination unavailable for %s", key)
         config = config or worker.config
         session = session if session is not None else worker.thread
         forward = (self.delay and config.telegram_enabled and not event["is_demo"]

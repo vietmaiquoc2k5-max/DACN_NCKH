@@ -61,6 +61,12 @@ Mỗi hồ sơ mới đủ điều kiện có một lịch chuyển tiếp, tín
 
 ## Hướng dẫn thoát nạn theo tầng
 
+Trong **Quản lý camera → Phân tầng tòa nhà**, gán tầng cho từng camera. Dùng tên camera để ghi tên phòng hoặc khu vực. Không suy ra số tầng từ mã camera. Với nhiều tòa, dùng tên tầng có cả mã tòa để tránh trùng phương án.
+
+Trong **Sơ đồ thoát nạn theo tầng**, chọn đúng tên tầng, nhập hướng thoát, lối thay thế và điểm tập kết, đối chiếu phương án đã duyệt rồi chọn **Lưu hướng thoát**. Có thể lưu hướng dẫn chữ độc lập với ảnh. Khi phương án thay đổi cần cập nhật cả hai phần. Gỡ ảnh không tự gỡ hướng dẫn chữ.
+
+Mỗi cảnh báo mới lưu tầng và khu vực camera tại thời điểm phát hiện. Telegram dùng hướng dẫn còn hiệu lực lúc gửi, kể cả khi chuyển tiếp. Người nhận cần đối chiếu tầng mình đang đứng và tình trạng thực tế của lối đi. Vị trí camera không xác định chính xác điểm bắt lửa.
+
 Trong **Quản lý camera → Sơ đồ thoát nạn theo tầng**, Admin chọn hoặc nhập tên tầng, tải ảnh PNG/JPEG (tối đa 8 MB, 16 triệu điểm ảnh) và đối chiếu ảnh với phương án đã duyệt trước khi đăng. Dùng tên tầng phân biệt được cả tòa nhà nếu trạm quản lý nhiều tòa. Gỡ hoặc thay ảnh khi mặt bằng thay đổi. Ảnh được lưu trong SQLite và có thể xem bởi cả Admin lẫn Quản lý.
 
 Trên **Tổng quan → Hướng dẫn thoát nạn và sơ đồ tầng**, chọn tầng người xem đang đứng. Khi AI báo cháy hoặc còi đang hoạt động, hướng dẫn cũng xuất hiện ở đầu trang. Có thể xem lại trong phần chi tiết sự kiện. Sơ đồ là ảnh tĩnh, không xác định vị trí người xem hoặc tình trạng từng lối thoát. Nếu thiếu ảnh, xem chỉ dẫn niêm yết tại chỗ.

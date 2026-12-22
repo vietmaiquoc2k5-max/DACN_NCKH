@@ -108,7 +108,7 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
     Respects the Telegram 1024-character caption limit for sendPhoto. Essential alert
     identifiers, event label, and the Google Maps link are prioritized and preserved.
     """
-    from src.evacuation import EXIT_GUIDE, EMERGENCY
+    from src.evacuation import EXIT_GUIDE, EMERGENCY, route_text
     event_id = event.get("id", "?")
     raw_label = str(event.get("label", "unknown")).strip().upper()
     if "FIRE" in raw_label or raw_label in ("LỬA", "CHÁY"):
@@ -131,15 +131,30 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
     else:
         camera_str = cam_id
 
+    floor = event.get("detection_floor") or ""
+    area = event.get("detection_area")
+    route = event.get("evacuation_route")
+    guidance = ""
+    if area or floor:
+        camera_str = (f"{cam_id}\n📍 Tầng phát hiện: {floor or 'Chưa gán tầng'}"
+                      f"\nKhu vực: {str(area or 'Chưa đặt tên')[:100]}")
+        guidance = route_text(floor, route) + "\n"
+
     conf = float(event.get("confidence", 0.0))
     confirmed_at = str(event.get("event_confirmed_at") or event.get("timestamp") or "Chưa rõ")
+    def with_summary(text):
+        extra = event.get("building_summary")
+        if extra and len(text) + len(extra) + 1 <= max_length:
+            return text + "\n" + extra
+        return text[:max_length]
+
     if event.get("is_demo"):
-        return (
+        return with_summary(
             f"🧪 [KIỂM THỬ] FIREWATCH · Mô phỏng từ video #{event_id}\n"
             f"{label_icon} {event_label}\n📷 Camera: {camera_str}\n"
             f"🎯 Độ tin cậy: {conf:.1%}\n⏰ {confirmed_at}\n"
-            f"Đây là cảnh báo mô phỏng.\nDiễn tập · {EXIT_GUIDE}"
-        )[:max_length]
+            f"Đây là cảnh báo mô phỏng.\nDiễn tập · {EXIT_GUIDE}\n{guidance}"
+        )
     status_str = str(event.get("status") or "ĐÃ XÁC NHẬN").upper()
     if status_str in ("CONFIRMED", "UNREAD"):
         status_str = "AI phát hiện · Chờ người trực tiếp nhận"
@@ -185,11 +200,17 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
         f"🎯 Độ tin cậy: {conf:.1%}\n"
         f"⏰ Thời điểm xác nhận: {confirmed_at}\n"
         f"📊 Trạng thái: {status_str}\n\n"
-        f"{EMERGENCY}\n{EXIT_GUIDE}\n\n"
+        f"{EMERGENCY}\n{EXIT_GUIDE}\n{guidance}\n"
     )
+    if route and len(header + info) > max_length:
+        # Never truncate the middle of an evacuation instruction.
+        info = (f"{label_icon} {event_label}\n📷 {camera_str}\n{EMERGENCY}\n"
+                "Theo biển EXIT. Dùng thang bộ, không dùng thang máy.\n" + guidance)
+        if len(header + info) > max_length:
+            info = f"{label_icon} {event_label}\n📷 {camera_str}\n{EMERGENCY}\n{EXIT_GUIDE}\n"
 
     if not has_location_data:
-        location_sec = "📍 Vị trí camera: Chưa cấu hình\n"
+        location_sec = "" if floor or area else "📍 Vị trí camera: Chưa cấu hình\n"
     else:
         verify_tag = " (Đã xác minh)" if verified else " (Chưa xác minh)"
         lines = ["📍 VỊ TRÍ CAMERA"]
@@ -232,7 +253,7 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
         else:
             full_message = full_message[:max_length - 3] + "..."
 
-    return full_message.strip()
+    return with_summary(full_message.strip())
 
 
 class TelegramAlertDispatcher:
@@ -249,6 +270,7 @@ class TelegramAlertDispatcher:
         self.chat_id = os.getenv("TELEGRAM_CHAT_ID", "")
         self.suspect_check = None
         self.demo_session = None
+        self.route_lookup = None
         self.escalation_chat = os.getenv("FIREWATCH_ESCALATION_CHAT_ID", "").strip()
         try:
             self.escalation_delay = max(0, int(os.getenv("FIREWATCH_ESCALATE_SECONDS", "0")))
@@ -531,7 +553,10 @@ class TelegramAlertDispatcher:
             "id": event_id,
             "timestamp": str(event.get("timestamp", "")),
             "camera_name": str(event.get("camera_name", "unknown")),
-            "camera_display_name": str(event.get("camera_display_name", "unknown")),
+            "camera_display_name": str(event.get("camera_display_name") or event.get("zone_name") or ""),
+            "detection_floor": event.get("detection_floor"),
+            "building_summary": event.get("building_summary"),
+            "detection_area": event.get("detection_area"),
             "label": str(event.get("label", "unknown")),
             "confidence": float(event.get("confidence", 0.0)),
             "alert_level": str(event.get("alert_level", "CONFIRMED")),
@@ -691,6 +716,11 @@ class TelegramAlertDispatcher:
         image = Path(str(event.get("image_path") or ""))
         snapshot = None if event.get("equipment") else self._read_snapshot(image)
         prefix = "CHUYỂN TIẾP · Chưa có người tiếp nhận\n" if event.get("escalation") else ""
+        if self.route_lookup and event.get("detection_floor"):
+            try:
+                event = dict(event, evacuation_route=self.route_lookup(event["detection_floor"]))
+            except sqlite3.Error:
+                LOGGER.warning("Evacuation plan unavailable; sending alert with general guidance")
         caption = event.get("equipment") or prefix + format_telegram_alert(event, max_length=1024 - len(prefix))
         delivery_method = "sendPhoto" if snapshot is not None else "sendMessage"
         if snapshot is not None:
