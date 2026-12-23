@@ -10,6 +10,13 @@ temp_pytest/
 htmlcov/
 .ipynb_checkpoints/
 
+# Local installer, test and Telegram diagnostics
+/lap_install.log
+/week7_dependencies_install.log
+/test_execution.log
+/telegram_test_error.txt
+/telegram_test_result.txt
+
 # Virtual environments
 .tools/
 # Human review, credentials and runtime Studio storage must never be committed.
