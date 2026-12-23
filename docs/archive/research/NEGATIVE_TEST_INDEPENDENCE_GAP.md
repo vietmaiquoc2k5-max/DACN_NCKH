@@ -17,4 +17,4 @@ Holdout NEG mới phải có source/camera/scene provenance, chống trùng/cắ
 
 Protocol mục tiêu >=5h là exposure test sau mọi exclusion/dedup, không phải tổng download/container duration hoặc ảnh tĩnh. Cần reserve validation/train NEG riêng nếu bổ sung, không lấy từ test sau khi xem kết quả. Khi test đủ điều kiện, tính FAR/giờ và exact Poisson CI95% trên cùng scope/pipeline; không đo mới hoặc tái chọn OP trong tác vụ này.
 
-Đã giữ nguyên GT/model/video/benchmarks; không tạo negative signoff, không inference mới, không giả số FAR. [Audit positive](VN_POS_PREANNOTATION_AUDIT_REPORT.md), [Week5 readiness](WEEK5_VN_POS_DATA_READINESS.md).
+Đã giữ nguyên GT/model/video/benchmarks; không tạo negative signoff, không inference mới, không giả số FAR. [Audit positive](VN_POS_PREANNOTATION_AUDIT_REPORT.md), [Week5 readiness](../week5/WEEK5_VN_POS_DATA_READINESS.md).

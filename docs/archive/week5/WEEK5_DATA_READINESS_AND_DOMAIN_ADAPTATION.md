@@ -26,7 +26,7 @@ Bbox đã duyệt không cần gán lại vì đổi format/storage. Với 78 �
 
 Corpus giữ tại `datasets/dfire_author_linked_kaggle_v1`, provenance **author-linked Kaggle mirror v1**, không tự nhận byte-identical archive OneDrive. Không tải lại. Rehash **43.055 file** khớp manifest trước; **21.527 images + 21.527 labels**; 0 corrupt image. Mapping `0=SMOKE, 1=FIRE` giữ theo source YAML và kiểm tra semantic trước, không remap.
 
-**21.187 ảnh có nhãn hợp lệ; 340 ảnh có lỗi**, gồm 397 dòng lỗi: 18 ZERO_OR_NEGATIVE_AREA, 379 OUT_OF_BOUNDS. Không clamp; [chi tiết từng dòng](../runs/benchmarks/week5_domain_adaptation/readiness_20261115_ed406cca_v2/dfire_bbox_issues.json). Không phát hiện class/parser/nonfinite lỗi ở lượt phân loại này.
+**21.187 ảnh có nhãn hợp lệ; 340 ảnh có lỗi**, gồm 397 dòng lỗi: 18 ZERO_OR_NEGATIVE_AREA, 379 OUT_OF_BOUNDS. Không clamp; [chi tiết từng dòng](../../../runs/benchmarks/week5_domain_adaptation/readiness_20261115_ed406cca_v2/dfire_bbox_issues.json). Không phát hiện class/parser/nonfinite lỗi ở lượt phân loại này.
 
 0 nhóm trùng SHA. **751 nhóm nghi trùng theo pHash+dHash**, tất cả chưa được tự động phân xử bằng exact decoded pixels. Đã tạo **766 contact sheets** phủ mọi member và [chỉ mục local](../.tools/week5_readiness_ed406cca/dfire_contacts_v2/index.html). Kiểm tra trực quan kỹ thuật nhóm DFIRE_0000 thấy cùng đường/cây/skyline/ban công ở train/test; giữ quarantine. Giữ thêm ví dụ Camera0001 val/test từ audit trước. Không gọi toàn bộ 751 nhóm là leakage đã xác nhận; còn 750 nhóm chưa được phân xử trực quan trong lượt này. Quan sát của agent không phải human bbox approval.
 
@@ -91,4 +91,4 @@ ACCEPTED: phần triển khai có bằng chứng test. Scientific training accep
 NEXT HUMAN ACTIONS: tiếp tục 22 ảnh ưu tiên còn chờ ở snapshot; phân xử bbox/same-scene trên contact sheets; cung cấp provenance extraction/anonymization và baseline training membership nếu còn. Không cần review lại 107 approval còn đúng SHA. Các số trực tiếp có thể tăng sau snapshot.
 NEXT CODEX ACTIONS sau khi có chứng cứ: nối approval/lineage mới vào manifest, hoàn tất scene grouping có test reservation, xác minh subset; chỉ khi đạt data gates mới pilot, baseline validation, ba strategy/seed theo giới hạn đo thực và video evaluation validation.
 
-Bằng chứng máy đọc tập trung ở [`runs/benchmarks/week5_domain_adaptation/readiness_20261115_ed406cca_v2/`](../runs/benchmarks/week5_domain_adaptation/readiness_20261115_ed406cca_v2/). Raw images, backups, review exports và logs ở local `.tools`; không commit/push trong lượt này.
+Bằng chứng máy đọc tập trung ở [`runs/benchmarks/week5_domain_adaptation/readiness_20261115_ed406cca_v2/`](../../../runs/benchmarks/week5_domain_adaptation/readiness_20261115_ed406cca_v2). Raw images, backups, review exports và logs ở local `.tools`; không commit/push trong lượt này.

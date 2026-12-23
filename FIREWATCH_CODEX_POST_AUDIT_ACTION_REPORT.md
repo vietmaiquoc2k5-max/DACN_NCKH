@@ -5,7 +5,7 @@
 
 ## Kết luận
 
-- **Validation Gate `BLOCKED`, `phase_3_eligible=false`.** Chạy lại logic gate trên đầu vào hiện tại và chặn xuất tệp trong tiến trình. Gate ghi 0/5 sự kiện dương tính đồng thuận, 0/13 âm tính được xác nhận, 1 lỗi kỹ thuật, 0/18.000 giây FAR hợp lệ. Provenance `VALID` theo phép kiểm tồn tại và băm tệp của auditor. [Kiểm toán trước](FIREWATCH_CODEX_FULL_PROGRESS_AUDIT.md) · [Gate](scripts/validate_week6_gate.py)
+- **Validation Gate `BLOCKED`, `phase_3_eligible=false`.** Chạy lại logic gate trên đầu vào hiện tại và chặn xuất tệp trong tiến trình. Gate ghi 0/5 sự kiện dương tính đồng thuận, 0/13 âm tính được xác nhận, 1 lỗi kỹ thuật, 0/18.000 giây FAR hợp lệ. Provenance `VALID` theo phép kiểm tồn tại và băm tệp của auditor. [Kiểm toán trước](docs/archive/audits/FIREWATCH_CODEX_FULL_PROGRESS_AUDIT.md) · [Gate](scripts/validate_week6_gate.py)
 - **Phát hiện mới ở tập dương tính.** Ba sự kiện trên POS_07/POS_08 có offset Annotator 01 ngoài thời lượng tệp worksheet. Các tệp đều khớp SHA-256 và giải mã đủ, nên cần phụ trách dữ liệu và adjudicator đối chiếu timeline hoặc provenance trước khi dùng cho đồng thuận.
 - **Đối soát âm tính hoàn tất ở cấp tệp.** Đã băm lại 79 video với tổng hơn 7,83 GB, kiểm chứng ba đường dẫn của Cohort 12 và tái lập lỗi kỹ thuật của VN_NEG_48. Tập 79 video không có khóa SHA trùng nhau. Thời lượng probe và nguồn gán split chưa đủ để công nhận cho FAR.
 - **AppTest import và render mẫu thành công**, collection 586 case. 34 test đạt là kết quả thực thi của phiên trước. Chưa chạy full suite, chưa sửa code hoặc thực hiện thí nghiệm mới.
@@ -32,7 +32,7 @@ Mỗi ô nguồn ghi **tên tệp · SHA-256 · byte · duration giây**. Ghép 
 **Nguồn chuẩn có thẩm quyền chờ xác nhận.** Bảng chứng minh nhận dạng byte và vị trí tham chiếu trong manifest. Quyết định chuẩn hóa đường dẫn, chấp nhận nguồn và gắn hồ sơ Human Review với SHA thuộc phụ trách dữ liệu. Worksheet review ngoài repo có 12 mục `PENDING_REVIEW`, 0 chữ ký đã xác thực. VN_NEG_44 và VN_NEG_45 tiếp tục `HOLD`; trường quyết định của hai hồ sơ vẫn `PENDING_REVIEW`.
 
 - **VN_NEG_44.** Tệp ứng viên trong repo dài 421,73 giây ở 30 FPS, trùng thời lượng/FPS của bản tải lên khác từng nêu trong hồ sơ nghi vấn. Đây là manh mối cho thủ tục xác minh. Không có bằng chứng người thẩm định thực sự đã xem đúng SHA nào. [Hồ sơ nguồn VN_NEG_44](VN_NEG_44_SOURCE_IDENTITY_CONFIRMATION_STATUS.md)
-- **VN_NEG_45.** Tệp đã pin trong worksheet dài danh nghĩa 187,92 giây. Tệp ứng viên cùng ID dài 383,23 giây. Việc đó không giải quyết nguồn gốc các timestamp ngoài dải. Hồ sơ vẫn cần xác minh nguồn và Reviewer 02 độc lập. [Hồ sơ VN_NEG_45](VN_NEG_45_SECOND_REVIEW_AUDIT_REPORT.md)
+- **VN_NEG_45.** Tệp đã pin trong worksheet dài danh nghĩa 187,92 giây. Tệp ứng viên cùng ID dài 383,23 giây. Việc đó không giải quyết nguồn gốc các timestamp ngoài dải. Hồ sơ vẫn cần xác minh nguồn và Reviewer 02 độc lập. [Hồ sơ VN_NEG_45](docs/archive/video-review/VN_NEG_45_SECOND_REVIEW_AUDIT_REPORT.md)
 - Tệp cùng ID khác SHA không được kế thừa Human Review. Tất cả video của bảng đang đóng góp 0 giây FAR.
 
 ## 2. Chuẩn bị dữ liệu Validation
@@ -46,7 +46,7 @@ Mỗi ô nguồn ghi **tên tệp · SHA-256 · byte · duration giây**. Ghép 
 
 - Đối chiếu từng ID theo [manifest âm tính](data/negative_videos_manifest.json) với [split ảnh VN](datasets/vn_dataset/split_manifest.csv). Tất cả 79 đường dẫn mở được để probe và 79 SHA/kích thước khớp khai báo. Không có ID ở nhiều split. Không có SHA giống nhau giữa 79 nguồn inventory, hoặc giữa 12 ứng viên khác bản trong repo và 79 nguồn inventory. Bản review ngoài repo là 12 bản trùng byte đã biết với các dòng manifest tương ứng. SHA-256 không phát hiện clip gần giống, bản encode khác hoặc trùng cảnh.
 - Manifest ghi `SURVEILLANCE_NEGATIVE_BATCH` cho 79 mục. Đây là nhãn nguồn hiện có. Nguồn tự quay, cảnh gây nhiễu và độc lập cảnh/camera cần người phụ trách xác nhận trước nghiệm thu MT1. Phép đối chiếu này giữ nguyên Train/Test, 16 Held-Out và các trạng thái review.
-- 60 video lệch hơn 0,015 giây giữa giá trị khai báo và probe. Hai cột dùng nguồn thời lượng khác nhau. Riêng VN_NEG_48, 281,50 giây là metadata và 84,43 giây là phần đầu ra OpenCV, cả hai đóng góp 0 giây FAR. [Báo cáo lỗi riêng VN_NEG_48](FIREWATCH_VN_NEG_48_TECHNICAL_FAILURE_REPORT.md)
+- 60 video lệch hơn 0,015 giây giữa giá trị khai báo và probe. Hai cột dùng nguồn thời lượng khác nhau. Riêng VN_NEG_48, 281,50 giây là metadata và 84,43 giây là phần đầu ra OpenCV, cả hai đóng góp 0 giây FAR. [Báo cáo lỗi riêng VN_NEG_48](docs/archive/audits/FIREWATCH_VN_NEG_48_TECHNICAL_FAILURE_REPORT.md)
 - VN_NEG_10 ở Train. Manifest lịch sử ghi `TRUNCATED_STREAM`, còn integrity ledger ghi `NORMAL_EOF` cho cùng SHA. Phiên này kiểm SHA và metadata của VN_NEG_10. Trạng thái giải mã của hai sổ chưa được phân xử, quyền tham gia FAR vẫn là 0.
 - Validation có 13 dòng nhưng chỉ 12 tệp có bằng chứng giải mã đầy đủ đã xác nhận trong kiểm toán trước. Shortfall hiện tại **18.000 giây**. Nếu duyệt đủ 12 và các tệp được chấp nhận đủ chuẩn MT1, cần thêm **12.953,11 giây**. Train/Test luôn tách khỏi mẫu số Validation. Held-Out tiếp tục cách ly cho đến khi có phê duyệt.
 

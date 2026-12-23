@@ -54,10 +54,10 @@ Chuyển trang hoặc bộ lọc không gọi submit. Mở ảnh đã xử lý d
 
 ## Bằng chứng và giới hạn
 
-- [Manifest 129 ảnh và trạng thái](../runs/benchmarks/week5_domain_adaptation/readiness_20261115_ed406cca_v2/suspicious_empty_labels.json).
-- [Manifest đủ 3.121 đường dẫn](../runs/benchmarks/week5_domain_adaptation/readiness_20261115_ed406cca_v2/vn_queue_reconciliation.json).
-- [Kiểm tra navigation trên catalog thật](../runs/benchmarks/week5_domain_adaptation/readiness_20261115_ed406cca_v2/actual_queue_navigation_check.json).
-- [Bảo toàn review](../runs/benchmarks/week5_domain_adaptation/readiness_20261115_ed406cca_v2/review_preservation.json).
-- [Test logs và exit codes](../runs/benchmarks/week5_domain_adaptation/readiness_20261115_ed406cca_v2/test_results.json).
+- [Manifest 129 ảnh và trạng thái](../../../runs/benchmarks/week5_domain_adaptation/readiness_20261115_ed406cca_v2/suspicious_empty_labels.json).
+- [Manifest đủ 3.121 đường dẫn](../../../runs/benchmarks/week5_domain_adaptation/readiness_20261115_ed406cca_v2/vn_queue_reconciliation.json).
+- [Kiểm tra navigation trên catalog thật](../../../runs/benchmarks/week5_domain_adaptation/readiness_20261115_ed406cca_v2/actual_queue_navigation_check.json).
+- [Bảo toàn review](../../../runs/benchmarks/week5_domain_adaptation/readiness_20261115_ed406cca_v2/review_preservation.json).
+- [Test logs và exit codes](../../../runs/benchmarks/week5_domain_adaptation/readiness_20261115_ed406cca_v2/test_results.json).
 
 Kiểm thử AppTest kiểm tra render, tìm kiếm và giữ filter; backend kiểm cả 129 ID thật và toàn bộ trang; SQLite concurrency test dùng dữ liệu tổng hợp. Chưa tuyên bố nghiệm thu thao tác chuột/canvas end-to-end trên trình duyệt thật của ngài. Event review, frozen GT và video gốc được giữ nguyên.

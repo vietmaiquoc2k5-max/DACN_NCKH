@@ -4,7 +4,7 @@ Phụ lục sau khi ngài cung cấp đường dẫn `dataset` và xác nhận l
 
 BRANCH `fix-4`, HEAD `730342623b5946f0eb9d25241eb4b8fc20488e79`. **WEEK5_STATUS=BLOCKED_DATA_READINESS**. Đã audit dữ liệu thật, tạo dataset version/queues, kiểm baseline và parameter policies, triển khai runner có cổng dữ liệu/tài nguyên, chạy tests và ba CLI gate checks. **0 training runs, 0 epoch, 0 adapted checkpoint**. Chưa có baseline mAP trên scope mới, ΔmAP, đo quên hoặc selected model.
 
-Artifacts phiên bản cuối: [run_20261114_73034262_v2](../runs/benchmarks/week5_domain_adaptation/run_20261114_73034262_v2/). Bản chuẩn bị v1 vẫn giữ local; PowerShell đã coi log stderr là NativeCommandError (outer exit 1 dù code tạo đủ artifacts). Đổi logging sang stdout và chạy lại hoàn toàn vào v2 mới: **exit 0**. Log `.tools/week45_closure_73034262/week5_prepare_v2.log`; không có training trong cả hai lần.
+Artifacts phiên bản cuối: [run_20261114_73034262_v2](../../../runs/benchmarks/week5_domain_adaptation/run_20261114_73034262_v2). Bản chuẩn bị v1 vẫn giữ local; PowerShell đã coi log stderr là NativeCommandError (outer exit 1 dù code tạo đủ artifacts). Đổi logging sang stdout và chạy lại hoàn toàn vào v2 mới: **exit 0**. Log `.tools/week45_closure_73034262/week5_prepare_v2.log`; không có training trong cả hai lần.
 
 ## D-Fire: dữ liệu chưa có
 
@@ -21,7 +21,7 @@ Artifacts phiên bản cuối: [run_20261114_73034262_v2](../runs/benchmarks/wee
 | `D:\workspace\DACN_NCKH\dfire` | Không | 0 |
 | `D:\workspace\dfire` | Không | 0 |
 
-`WEEK5_DFIRE=BLOCKED_DATASET_MISSING`. Các checkpoint/args còn có thể xác thực SHA, nhưng không thay thế original corpus và split provenance. Không tạo D-Fire từ FireSmokeLabeler/legacy dataset. Cần original images + YOLO labels + split train/val/test và nguồn annotation/split để audit hashes/counts/class mapping/leakage. [data_availability_recheck.json](../runs/benchmarks/week5_domain_adaptation/run_20261114_73034262_v2/data_availability_recheck.json) và `dfire_availability.json` giữ receipt; chưa có content manifest D-Fire, field là null.
+`WEEK5_DFIRE=BLOCKED_DATASET_MISSING`. Các checkpoint/args còn có thể xác thực SHA, nhưng không thay thế original corpus và split provenance. Không tạo D-Fire từ FireSmokeLabeler/legacy dataset. Cần original images + YOLO labels + split train/val/test và nguồn annotation/split để audit hashes/counts/class mapping/leakage. [data_availability_recheck.json](../../../runs/benchmarks/week5_domain_adaptation/run_20261114_73034262_v2/data_availability_recheck.json) và `dfire_availability.json` giữ receipt; chưa có content manifest D-Fire, field là null.
 
 ## Dataset Việt Nam: label đúng cú pháp chưa đủ là GT training
 
@@ -47,9 +47,9 @@ Resource estimate và baseline VN/D-Fire mAP đều **null** vì dữ liệu ch�
 
 ## Config, runner và giao thức đã chuẩn bị
 
-Giữ ba config plan cũ; config chung mới [week5_execution_protocol_v1.json](../configs/research/week5_execution_protocol_v1.json) khai báo trước: cùng baseline, mapping, scope VN, 640px, 30 epochs dự kiến, seeds 42/123/456, batch 8, SGD/lr0=.01/momentum=.937/weight_decay=.0005, deterministic, augmentation không trộn thêm image presentations (mosaic/mixup/copy-paste/cutmix=0). Seeds/budget có thể đổi chỉ qua protocol version mới trước thực nghiệm, không vì một strategy thắng/thua.
+Giữ ba config plan cũ; config chung mới [week5_execution_protocol_v1.json](../../../configs/research/week5_execution_protocol_v1.json) khai báo trước: cùng baseline, mapping, scope VN, 640px, 30 epochs dự kiến, seeds 42/123/456, batch 8, SGD/lr0=.01/momentum=.937/weight_decay=.0005, deterministic, augmentation không trộn thêm image presentations (mosaic/mixup/copy-paste/cutmix=0). Seeds/budget có thể đổi chỉ qua protocol version mới trước thực nghiệm, không vì một strategy thắng/thua.
 
-Runner [run_week5_domain_adaptation.py](../scripts/run_week5_domain_adaptation.py):
+Runner [run_week5_domain_adaptation.py](../../../scripts/run_week5_domain_adaptation.py):
 
 1. Fail closed trước NN nếu manifest chưa READY, bbox/source/scene lineage hoặc grouped-split/leakage signoff thiếu. Hash-check ảnh/label/source/native-frame receipt; không đưa reserved tests vào train/validation staging.
 2. Cần timed pilot + budget receipt thật; chưa có estimate thì dừng. Dữ liệu approved được copy sang run mới, originals không ghi đè; khóa manifest/config/budget/staged hashes trước training.
@@ -60,7 +60,7 @@ Runner [run_week5_domain_adaptation.py](../scripts/run_week5_domain_adaptation.p
 
 **Phạm vi kiểm chứng runner:** fail-closed CLI thật + unit tests cơ chế; nhánh huấn luyện/evaluation/resume trên dataset thật **chưa được chạy** vì blockers. Video inference mới cho adapted checkpoint **chưa chạy**; `verify_video_comparison` mới kiểm contract scope/GT/sampling/temporal/evaluator tương ứng. Không tuyên bố có video re-evaluation hoặc best model từ các contract này.
 
-Ba gate checks thực cho full/freeze/replay seed42 đều exit **2** theo thiết kế, receipt `training_executed=false`, epochs=0, không checkpoint. Đây là kiểm tra cổng, không phải ba training runs. [readiness_gate_checks.json](../runs/benchmarks/week5_domain_adaptation/run_20261114_73034262_v2/readiness_gate_checks.json) giữ lệnh, elapsed, log và exit thực.
+Ba gate checks thực cho full/freeze/replay seed42 đều exit **2** theo thiết kế, receipt `training_executed=false`, epochs=0, không checkpoint. Đây là kiểm tra cổng, không phải ba training runs. [readiness_gate_checks.json](../../../runs/benchmarks/week5_domain_adaptation/run_20261114_73034262_v2/readiness_gate_checks.json) giữ lệnh, elapsed, log và exit thực.
 
 ## mAP, delta và độ quên
 
@@ -99,7 +99,7 @@ Resource receipt phải có dataset_sha256, baseline_sha256, device (`cpu` hoặ
 | Scene relations unresolved | Clean split/independent test chưa chứng minh | Review 75 cặp và prior scene groups, giữ reservation; version nếu đổi | Disjoint source/scene/image groups; unresolved groups quarantine |
 | CPU-only, chưa timed pilot | Không có runtime estimate an toàn | Pilot sau khi có data hợp lệ trên thiết bị dự kiến | Log SHA/device/budget/estimated bound |
 
-Chi tiết máy đọc: [blockers.json](../runs/benchmarks/week5_domain_adaptation/run_20261114_73034262_v2/blockers.json). Không yêu cầu làm lại 79 event reviews; bbox/frame review là tác vụ khác với GT sự kiện.
+Chi tiết máy đọc: [blockers.json](../../../runs/benchmarks/week5_domain_adaptation/run_20261114_73034262_v2/blockers.json). Không yêu cầu làm lại 79 event reviews; bbox/frame review là tác vụ khác với GT sự kiện.
 
 ## Lệnh tái lập và kiểm chứng
 
@@ -115,7 +115,7 @@ python scripts/run_week5_domain_adaptation.py --dataset-manifest READY_DATASET.j
 
 Targeted pytest: **119 passed, 58 subtests passed**, exit **0**, thời gian wall **22.441s**. Full unittest: **350 tests, OK**, exit **0**, thời gian framework **148.664s**, wall **152.649s**. Không failed/skipped. Các fixture stream hỏng có thể in cảnh báo codec; không phải lỗi nguồn thực nghiệm. Report RTSP cũ được khôi phục đúng bytes trong `finally`.
 
-Lệnh thực tế, timestamps, count, SHA log: [test_results.json](../runs/benchmarks/week4_acceptance_closure/run_20261114_73034262/test_results.json). Raw logs local: `.tools/week45_closure_73034262/targeted_final.log`, `.tools/week45_closure_73034262/full_unittest_final.log`; không commit raw logs.
+Lệnh thực tế, timestamps, count, SHA log: [test_results.json](../../../runs/benchmarks/week4_acceptance_closure/run_20261114_73034262/test_results.json). Raw logs local: `.tools/week45_closure_73034262/targeted_final.log`, `.tools/week45_closure_73034262/full_unittest_final.log`; không commit raw logs.
 
 Synthetic tests chứng minh cơ chế freeze/BN/optimizer, replay ratios/train-only/determinism, bbox/leakage/source binding, resume contracts, AP aggregation/per-class/null/delta, paired video constraints và selection; không là bằng chứng metrics hoặc frozen checkpoint sau training thực. Các test/công cụ chỉ chạy Windows local; không tự khai PASS Linux/CI.
 

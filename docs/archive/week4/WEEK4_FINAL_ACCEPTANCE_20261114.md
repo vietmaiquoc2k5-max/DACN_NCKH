@@ -31,23 +31,23 @@ Protocol: **JOINT_HUMAN_CONSENSUS**, theo xác nhận của ngài trong phiên l
 
 Chín submission không đưa vào scope positive-event: VN_POS_24/60/61/71 không có event (vẫn là submission hợp lệ, không tự đổi thành NEG/FAR); VN_POS_50/51 cùng source SHA nhưng khác onset/offset (quarantine cả hai, không chọn/chép/trung bình nhãn); VN_POS_06/23/78 có ba cặp interval cùng lớp chồng lấn cần xác nhận quy ước sự kiện. Đây là vấn đề định nghĩa/boundary cục bộ, không phải source PTS lỗi. VN_POS_28 không có submission, giữ loại do TRUNCATED_STREAM. Tổng cộng 10 mục ngoài scope trong catalog 80, gồm 9 đã submit và một thiếu/truncated.
 
-Chỉ cần xử lý các boundary/alias được chỉ ra trong [localized_gt_review_issues.json](../runs/benchmarks/week4_acceptance_closure/run_20261114_73034262/localized_gt_review_issues.json); không yêu cầu xem/gán lại toàn bộ 79. Bản gốc không bị chỉnh sửa.
+Chỉ cần xử lý các boundary/alias được chỉ ra trong [localized_gt_review_issues.json](../../../runs/benchmarks/week4_acceptance_closure/run_20261114_73034262/localized_gt_review_issues.json); không yêu cầu xem/gán lại toàn bộ 79. Bản gốc không bị chỉnh sửa.
 
-Artifacts nghiên cứu mới ở [run closure](../runs/benchmarks/week4_acceptance_closure/run_20261114_73034262/): `week4_gt_bundle_audit.json`, `vn_pos_gt_events.jsonl`, `vn_pos_gt_scope.csv`, `vn_pos_gt_exclusions.csv`, `vn_pos_gt_provenance.json`, `week4_gt_lineage.json`. Không chứa danh tính, person/review/event UUID riêng hoặc private DB.
+Artifacts nghiên cứu mới ở [run closure](../../../runs/benchmarks/week4_acceptance_closure/run_20261114_73034262): `week4_gt_bundle_audit.json`, `vn_pos_gt_events.jsonl`, `vn_pos_gt_scope.csv`, `vn_pos_gt_exclusions.csv`, `vn_pos_gt_provenance.json`, `week4_gt_lineage.json`. Không chứa danh tính, person/review/event UUID riêng hoặc private DB.
 
-Đã re-audit bằng code cuối có guard conflict uncertainty/decision giữa các alias: **năm artifacts GT dẫn xuất khớp bytes hoàn toàn**, scope vẫn 70/242; [gt_current_code_recheck.json](../runs/benchmarks/week4_acceptance_closure/run_20261114_73034262/gt_current_code_recheck.json) giữ hash/code binding. Bản re-audit đọc DB chỉ đọc, không tạo submission hoặc sửa nhãn.
+Đã re-audit bằng code cuối có guard conflict uncertainty/decision giữa các alias: **năm artifacts GT dẫn xuất khớp bytes hoàn toàn**, scope vẫn 70/242; [gt_current_code_recheck.json](../../../runs/benchmarks/week4_acceptance_closure/run_20261114_73034262/gt_current_code_recheck.json) giữ hash/code binding. Bản re-audit đọc DB chỉ đọc, không tạo submission hoặc sửa nhãn.
 
 ## Split/scene sau annotation
 
 Giữ nguyên reservation **27 TRAIN_CANDIDATE / 11 VALIDATION_CANDIDATE / 13 INDEPENDENT_TEST_CANDIDATE / 29 BLOCKED_UNASSIGNED**. Manifest canonical SHA `24e3064daefd0d108da179caeeb35223966daec586321a6edd401f97c6513d08`; raw JSON SHA `8acd4311db47fe7e100a54e4503be12746fc82b7742f8e7ab9775baddc544e37`. Hai SHA có ý nghĩa khác nhau, không thay lẫn nhau. Không dùng nhãn hoặc model performance để phân lại split.
 
-Trong 70 video positive-event được nhận: **26 train candidate / 9 validation candidate / 11 test candidate / 24 blocked**. Đây là event GT và reservation, chưa là dataset bbox sẵn sàng. [Manifest sau annotation](../runs/benchmarks/week4_acceptance_closure/run_20261114_73034262/vn_pos_postannotation_reservations.json) dẫn về prior SHA, cập nhật completion dưới phiên bản mới, không sửa prior manifest. Scene/camera chưa có metadata xác nhận; giữ danh sách [scene cần review](../data/vn_pos_scene_review_required.csv). Các test candidate tiếp tục tách khỏi training; không gọi là independent test hợp lệ.
+Trong 70 video positive-event được nhận: **26 train candidate / 9 validation candidate / 11 test candidate / 24 blocked**. Đây là event GT và reservation, chưa là dataset bbox sẵn sàng. [Manifest sau annotation](../../../runs/benchmarks/week4_acceptance_closure/run_20261114_73034262/vn_pos_postannotation_reservations.json) dẫn về prior SHA, cập nhật completion dưới phiên bản mới, không sửa prior manifest. Scene/camera chưa có metadata xác nhận; giữ danh sách [scene cần review](../../../data/vn_pos_scene_review_required.csv). Các test candidate tiếp tục tách khỏi training; không gọi là independent test hợp lệ.
 
 ## Kiểm chứng thực nghiệm đã có
 
 Run lịch sử: `runs/benchmarks/week4_final_scientific/run_20261113_consensus_v1`. **292/292 artifacts** xác thực trước/sau; ba file code sealed khớp runtime bytes; checkpoint SHA `f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6`, class 0=SMOKE, 1=FIRE. Nguồn/hash/frame JSONL/completion/config binding/source PTS integer và rational đều được kiểm lại. **71/71 video, 107.805/107.805 mẫu 5 FPS**, không chạy lại NN. Mẫu 5 FPS không được mô tả là inference mọi native frame.
 
-Đã replay trực tiếp evaluator/verifier trên raw inference đã xác thực: **36/36 cấu hình validation**, so sánh toàn bộ counts/metrics với kết quả ghi lại, rồi replay holdout bằng cấu hình provisional đã chọn. Receipt: [existing_week4_evidence_verification.json](../runs/benchmarks/week4_acceptance_closure/run_20261114_73034262/existing_week4_evidence_verification.json). Mọi artifact run cũ giữ bytes. Log local `.tools/week45_closure_73034262/existing_evidence.log`.
+Đã replay trực tiếp evaluator/verifier trên raw inference đã xác thực: **36/36 cấu hình validation**, so sánh toàn bộ counts/metrics với kết quả ghi lại, rồi replay holdout bằng cấu hình provisional đã chọn. Receipt: [existing_week4_evidence_verification.json](../../../runs/benchmarks/week4_acceptance_closure/run_20261114_73034262/existing_week4_evidence_verification.json). Mọi artifact run cũ giữ bytes. Log local `.tools/week45_closure_73034262/existing_evidence.log`.
 
 Exposure âm tính hợp lệ toàn pool: **47 video / 5.749655097h**. Phân scope đo: validation 24 NEG / 0.524387273h; exploratory holdout 23 NEG / **5.225267824h**, cùng 12 POS / 14 GT events. Không lấy positive video hay bốn VN_POS không có event để tăng mẫu số FAR.
 
@@ -103,7 +103,7 @@ ROI là normalized rectangle, có pipeline/update/test thật. Benchmark measure
 
 Targeted pytest: **119 passed, 58 subtests passed**, exit **0**, thời gian wall **22.441s**. Full unittest: **350 tests, OK**, exit **0**, thời gian framework **148.664s**, wall **152.649s**. Không failed/skipped. Các fixture stream hỏng có thể in cảnh báo codec; không phải lỗi nguồn thực nghiệm. Report RTSP cũ được khôi phục đúng bytes trong `finally`.
 
-Lệnh thực tế, timestamps, count, SHA log: [test_results.json](../runs/benchmarks/week4_acceptance_closure/run_20261114_73034262/test_results.json). Raw logs local: `.tools/week45_closure_73034262/targeted_final.log`, `.tools/week45_closure_73034262/full_unittest_final.log`; không commit raw logs.
+Lệnh thực tế, timestamps, count, SHA log: [test_results.json](../../../runs/benchmarks/week4_acceptance_closure/run_20261114_73034262/test_results.json). Raw logs local: `.tools/week45_closure_73034262/targeted_final.log`, `.tools/week45_closure_73034262/full_unittest_final.log`; không commit raw logs.
 
 ```powershell
 New-Item -ItemType Directory -Force .tools/week45_closure_73034262/tmp | Out-Null
@@ -128,4 +128,4 @@ python scripts/verify_week4_closure_evidence.py --historical-run runs/benchmarks
 - OP provisional; event recall suy giảm; ROI ablation chưa đo; camera IDs logic không chứng minh camera vật lý độc lập.
 - Muốn nghiệm thu generalization: hoàn thiện scene/training provenance, giải quyết 5 video có vấn đề boundary/alias, thiết lập holdout mới chưa dùng và lock từ validation phù hợp trước test. Không sửa GT theo lỗi/miss của detector.
 
-Bắt đầu Tuần 5 theo [báo cáo thực thi và blocker](WEEK5_DOMAIN_ADAPTATION_20261114.md); không coi ba file config hoặc các lần dừng ở data gate là thí nghiệm huấn luyện đã hoàn thành.
+Bắt đầu Tuần 5 theo [báo cáo thực thi và blocker](../week5/WEEK5_DOMAIN_ADAPTATION_20261114.md); không coi ba file config hoặc các lần dừng ở data gate là thí nghiệm huấn luyện đã hoàn thành.

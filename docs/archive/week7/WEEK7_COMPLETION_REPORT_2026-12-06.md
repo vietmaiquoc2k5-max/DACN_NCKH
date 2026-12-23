@@ -48,24 +48,24 @@ soak result is inferred from unit tests or synthetic diagnostics.
   OpenCV 5 camera-backend tests; adjusted the Week 6 model-input fixture to use
   its own temporary protected root.
 
-Key files: [runtime configuration](../src/runtime_config.py),
-[detector](../src/detector.py), [camera manager](../src/camera_manager.py),
-[baseline profile](../configs/runtime/week7_baseline_provisional.json),
-[package schema](../configs/contracts/week6-model-package.schema.json), and
-[integration contract](WEEK7_WEEK6_INTEGRATION_CONTRACT.md).
+Key files: [runtime configuration](../../../src/runtime_config.py),
+[detector](../../../src/detector.py), [camera manager](../../../src/camera_manager.py),
+[baseline profile](../../../configs/runtime/week7_baseline_provisional.json),
+[package schema](../../../configs/contracts/week6-model-package.schema.json), and
+[integration contract](../../WEEK7_WEEK6_INTEGRATION_CONTRACT.md).
 
 ## Verification performed
 
 | Check | Result | Evidence |
 |---|---|---|
-| Full maintained pytest suite | **792 passed, 6 skipped**, exit 0, Python 3.14.3 / pytest 8.2.1 | [full regression log](../reports/week7_completion_2026-12-06/full-regression-python314.log) |
-| Week 7 target suite | **75 passed, 4 skipped**, exit 0, Python 3.9.13 / pytest 8.4.2 | [Week 7 test log](../reports/week7_completion_2026-12-06/targeted-week7-python39-final.log) |
-| JSON and JSON Schema | Both files parse; both pass Draft 2020-12 schema validation | [schema check log](../reports/week7_completion_2026-12-06/json-schema-check.log) |
-| Python compile check | `compileall` for changed runtime and test modules passed | [compile log](../reports/week7_completion_2026-12-06/compileall.log) |
-| Baseline model smoke check | Model loaded and warmed on CPU; SHA and class map matched; `ultralytics_pt`, 640, 0.35 confidence, 0.70 NMS | [model smoke log](../reports/week7_completion_2026-12-06/baseline-model-smoke.log) |
-| Local camera discovery | Four indices checked with OpenCV `CAP_MSMF`; all inactive / no signal | [camera scan log](../reports/week7_completion_2026-12-06/camera-scan.log) |
-| Docker Compose file syntax | YAML parser accepted both configured services; this is not Docker Compose validation | [static YAML parse log](../reports/week7_completion_2026-12-06/compose-static-check.log) |
-| `git diff --check` | Passed; Git emitted line-ending notices only | [diff check log](../reports/week7_completion_2026-12-06/diff-check.log) |
+| Full maintained pytest suite | **792 passed, 6 skipped**, exit 0, Python 3.14.3 / pytest 8.2.1 | [full regression log](../../../reports/week7_completion_2026-12-06/full-regression-python314.log) |
+| Week 7 target suite | **75 passed, 4 skipped**, exit 0, Python 3.9.13 / pytest 8.4.2 | [Week 7 test log](../../../reports/week7_completion_2026-12-06/targeted-week7-python39-final.log) |
+| JSON and JSON Schema | Both files parse; both pass Draft 2020-12 schema validation | [schema check log](../../../reports/week7_completion_2026-12-06/json-schema-check.log) |
+| Python compile check | `compileall` for changed runtime and test modules passed | [compile log](../../../reports/week7_completion_2026-12-06/compileall.log) |
+| Baseline model smoke check | Model loaded and warmed on CPU; SHA and class map matched; `ultralytics_pt`, 640, 0.35 confidence, 0.70 NMS | [model smoke log](../../../reports/week7_completion_2026-12-06/baseline-model-smoke.log) |
+| Local camera discovery | Four indices checked with OpenCV `CAP_MSMF`; all inactive / no signal | [camera scan log](../../../reports/week7_completion_2026-12-06/camera-scan.log) |
+| Docker Compose file syntax | YAML parser accepted both configured services; this is not Docker Compose validation | [static YAML parse log](../../../reports/week7_completion_2026-12-06/compose-static-check.log) |
+| `git diff --check` | Passed; Git emitted line-ending notices only | [diff check log](../../../reports/week7_completion_2026-12-06/diff-check.log) |
 
 The six full-suite skips were: the Windows symlink fixture (privilege
 unavailable), a Week 5 GPU handoff checkpoint absent from this machine, the
@@ -95,6 +95,6 @@ installed dependencies / existing Pydantic validator style; tests still pass.
   launched against cameras in this session.
 
 The test logs and smoke evidence are under
-[`reports/week7_completion_2026-12-06`](../reports/week7_completion_2026-12-06/).
+[`reports/week7_completion_2026-12-06`](../../../reports/week7_completion_2026-12-06).
 The Open Operating Point gate and Phase 3/Ablation eligibility are unchanged.
 This report does not approve deployment or scientific activation.

@@ -44,10 +44,10 @@ Syntax/import checks exit 0. Targeted pytest: **33 passed, 48 subtests passed in
 
 ## 7. File và bằng chứng
 
-- [candidate_audit.json](../runs/benchmarks/week5_domain_adaptation/dataset_candidate_20261114_73034262/candidate_audit.json): counts, duplicates, config SHA và blockers.
-- [image_label_inventory.csv](../runs/benchmarks/week5_domain_adaptation/dataset_candidate_20261114_73034262/image_label_inventory.csv): binding ảnh/nhãn hiện có, không cấp quyền training.
+- [candidate_audit.json](../../../runs/benchmarks/week5_domain_adaptation/dataset_candidate_20261114_73034262/candidate_audit.json): counts, duplicates, config SHA và blockers.
+- [image_label_inventory.csv](../../../runs/benchmarks/week5_domain_adaptation/dataset_candidate_20261114_73034262/image_label_inventory.csv): binding ảnh/nhãn hiện có, không cấp quyền training.
 - `source_files.csv`: snapshot SHA của toàn bộ file; không chứa raw ảnh.
-- [test_results.json](../runs/benchmarks/week5_domain_adaptation/dataset_candidate_20261114_73034262/test_results.json): lệnh/log/exit/thời gian thực.
+- [test_results.json](../../../runs/benchmarks/week5_domain_adaptation/dataset_candidate_20261114_73034262/test_results.json): lệnh/log/exit/thời gian thực.
 - Raw logs local `.tools/week5_candidate_73034262/candidate_audit.log`, `targeted.log`, `full.log`; không đưa raw data/cache lên Git.
 
 ## 8. Bước tiếp theo

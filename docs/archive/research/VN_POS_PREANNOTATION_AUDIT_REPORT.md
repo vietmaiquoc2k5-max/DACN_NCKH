@@ -86,7 +86,7 @@ Chrome sandbox từng bị chặn GPU process, không phải video hỏng; QA th
 
 NEGATIVE_INDEPENDENT_TEST=**BLOCKED**. 47 NEG hợp lệ/5.7496550970h là pool lịch sử đã có inference/evaluation exposure; **0 giờ independent negative test đã chứng minh**, cần bổ sung **>=5h test NEG mới** với full decode, GT/provenance/disjoint source/scene và lock trước test. Không dùng 80 VN_POS hoặc đổi nhãn chúng để bù FAR. Xem [gap report](NEGATIVE_TEST_INDEPENDENCE_GAP.md).
 
-VN corpus hiện có 3.121 ảnh/label pairs: SHA kiểm lại, 0 missing, 0 sai syntax, 0 exact-image SHA crossing trong legacy VN split. Các con số đó không xác nhận labels đúng semantic hoặc source/scene independence. 27 train candidates chỉ liên quan **691 legacy positive frame rows** trước review, không phải tập được phê duyệt train. Có **15 NEG video IDs /129 ảnh có label rỗng** cần review lại vì video hiện được human đánh dấu chứa khói/uncertain; không suy mọi frame đều sai và không tự thay labels. D-Fire/replay20% BLOCKED; chưa fine-tune/freeze/replay hoặc đo mAP/forgetting. [Readiness Week5](WEEK5_VN_POS_DATA_READINESS.md).
+VN corpus hiện có 3.121 ảnh/label pairs: SHA kiểm lại, 0 missing, 0 sai syntax, 0 exact-image SHA crossing trong legacy VN split. Các con số đó không xác nhận labels đúng semantic hoặc source/scene independence. 27 train candidates chỉ liên quan **691 legacy positive frame rows** trước review, không phải tập được phê duyệt train. Có **15 NEG video IDs /129 ảnh có label rỗng** cần review lại vì video hiện được human đánh dấu chứa khói/uncertain; không suy mọi frame đều sai và không tự thay labels. D-Fire/replay20% BLOCKED; chưa fine-tune/freeze/replay hoặc đo mAP/forgetting. [Readiness Week5](../week5/WEEK5_VN_POS_DATA_READINESS.md).
 
 ## Tests, artifacts và tái lập
 
@@ -94,7 +94,7 @@ Targeted: **75 passed**, exit 0; full unittest: **320 tests, OK**, exit 0. Cả 
 
 Lượt đầu có expectation một ảnh đơn quá mạnh và lỗi Windows spawn/DB readonly; đổi ca near-duplicate thành chuỗi tái encode (không nới thresholds), sửa entrypoint. Log initial failures vẫn giữ. Thiết lập TEMP/TMP QA trong .tools và FFmpeg trên PATH. Lượt delivery cuối 75/320 đều exit0 sau bản sửa clock, không lấy lượt cũ thay thế.
 
-Deliverables dữ liệu trong `data/`: inventory.csv/json; exact_duplicates.csv; near_duplicate_candidates.csv; scene_groups.csv; scene_review_required.csv; historical_exposure_audit.csv; preannotation_split_manifest.csv/json; split_provenance.json, tất cả prefix `vn_pos_`. [Run](../runs/benchmarks/vn_pos_preannotation/run_20261114_6942fa56/summary.json) giữ raw v2 records, fingerprints, pair evidence, contact sheets, tests/logs/checksum. Raw video frames/hashes/logs/plots tuân thủ .gitignore, không stage. 416 raw artifacts lịch sử còn chờ cleanup authorization được giữ nguyên.
+Deliverables dữ liệu trong `data/`: inventory.csv/json; exact_duplicates.csv; near_duplicate_candidates.csv; scene_groups.csv; scene_review_required.csv; historical_exposure_audit.csv; preannotation_split_manifest.csv/json; split_provenance.json, tất cả prefix `vn_pos_`. [Run](../../../runs/benchmarks/vn_pos_preannotation/run_20261114_6942fa56/summary.json) giữ raw v2 records, fingerprints, pair evidence, contact sheets, tests/logs/checksum. Raw video frames/hashes/logs/plots tuân thủ .gitignore, không stage. 416 raw artifacts lịch sử còn chờ cleanup authorization được giữ nguyên.
 
 ```powershell
 python -X utf8 scripts/audit_vn_pos_decode.py --run-dir runs/benchmarks/vn_pos_preannotation/NEW_RUN --workers 2
@@ -107,4 +107,4 @@ Allocation tái lập trên dữ liệu thật cả thứ tự input xuôi/đả
 
 `.gitattributes` bổ sung quy tắc `-text` chỉ cho các manifests/artifacts VN_POS mới để Git giữ nguyên byte CSV/JSON có checksum. Không normalize hoặc thay bytes catalog, legacy manifests hay GT cũ. Catalog vẫn được pin bằng SHA byte thực tế của lần chạy; nếu môi trường checkout làm đổi byte thì cần đối soát/khôi phục đúng input, không âm thầm cập nhật hash để bỏ qua guard. Kiểm thử thực tế của tác vụ là Windows, không tuyên bố đã chạy Linux CI.
 
-[Bắt đầu gán nhãn](VN_POS_ANNOTATION_START_GUIDE.md). Cần người thật xử lý quan hệ cảnh/provenance, gán nhãn và cung cấp negative holdout mới; không cần agent chạy inference mới hoặc giả lập chứng nhận để lấp các thiếu hụt này.
+[Bắt đầu gán nhãn](../../VN_POS_ANNOTATION_START_GUIDE.md). Cần người thật xử lý quan hệ cảnh/provenance, gán nhãn và cung cấp negative holdout mới; không cần agent chạy inference mới hoặc giả lập chứng nhận để lấp các thiếu hụt này.
