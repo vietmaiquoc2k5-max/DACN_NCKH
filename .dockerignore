@@ -1,6 +1,7 @@
 *
 !requirements.txt
-!requirements-onnx.txt
+!requirements/
+!requirements/onnx.txt
 !src
 !src/**
 !alert_manager.py

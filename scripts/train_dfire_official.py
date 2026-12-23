@@ -183,7 +183,7 @@ def run_preflight(
     )
 
     env_res = collect_environment_readiness(
-        requirements_training_path=PROJECT_ROOT / "requirements-training.txt",
+        requirements_training_path=PROJECT_ROOT / "requirements/training.txt",
         env_lock_path=env_lock_path,
     )
 

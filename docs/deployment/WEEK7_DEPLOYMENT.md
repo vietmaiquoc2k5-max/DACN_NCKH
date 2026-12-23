@@ -8,7 +8,7 @@
    Python entry points load this project-root `.env`; variables already present
    in the process environment take precedence. Docker Compose reads `.env` using
    its `env_file` setting.
-2. Install `requirements-dev.txt` when running tests.
+2. Install `requirements/dev.txt` when running tests.
 3. Launch the Streamlit dashboard with `streamlit run web_app.py`. It creates one
    shared `MultiCameraManager` and starts an embedded FastAPI service on
    `FIREWATCH_API_HOST:FIREWATCH_API_PORT` (default `127.0.0.1:8000`). The API and

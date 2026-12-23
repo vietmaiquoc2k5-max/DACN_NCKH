@@ -222,8 +222,8 @@ Bằng chứng tensor này khẳng định cơ chế bảo vệ backbone (`freez
 
 Các tệp được tạo lập và lưu trữ trong thư mục gốc của repository:
 1. `WEEK5_AUDIT_REPORT.md`: Báo cáo kiểm toán toàn văn chi tiết này.
-2. `WEEK5_AUDIT_RESULTS.json`: Toàn bộ kết quả đối chiếu máy đọc (machine-readable) định dạng JSON.
-3. `WEEK5_CHECKPOINT_HASHES.txt`: Bảng kê khai chi tiết mã SHA-256, dung lượng và xuất xứ của tất cả các checkpoint.
+2. `audit/week5/WEEK5_AUDIT_RESULTS.json`: Toàn bộ kết quả đối chiếu máy đọc (machine-readable) định dạng JSON.
+3. `audit/week5/WEEK5_CHECKPOINT_HASHES.txt`: Bảng kê khai chi tiết mã SHA-256, dung lượng và xuất xứ của tất cả các checkpoint.
 
 ---
 

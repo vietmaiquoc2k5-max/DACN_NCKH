@@ -242,7 +242,7 @@
       "description": "Execution protocol v2 configuration"
     },
     {
-      "path": "requirements-training.txt",
+      "path": "requirements/training.txt",
       "category": "CONFIGURATION",
       "status": "EXISTS",
       "size_bytes": 446,
@@ -266,7 +266,7 @@
       "description": "Auditor initial report"
     },
     {
-      "path": "WEEK5_AUDIT_RESULTS.json",
+      "path": "audit/week5/WEEK5_AUDIT_RESULTS.json",
       "category": "REPORT",
       "status": "EXISTS",
       "size_bytes": 4929,
@@ -274,7 +274,7 @@
       "description": "Auditor initial JSON results"
     },
     {
-      "path": "WEEK5_CHECKPOINT_HASHES.txt",
+      "path": "audit/week5/WEEK5_CHECKPOINT_HASHES.txt",
       "category": "REPORT",
       "status": "EXISTS",
       "size_bytes": 2109,

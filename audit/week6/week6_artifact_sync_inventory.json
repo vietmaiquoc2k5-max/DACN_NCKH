@@ -83,7 +83,7 @@
     },
     {
       "artifact_name": "backend_export_manifest_json",
-      "relative_path": "backend_export_manifest.json",
+      "relative_path": "audit/week6/backend_export_manifest.json",
       "mirror_path": "runs/benchmarks/week6_export_benchmarks/backend_export_manifest.json",
       "exists": true,
       "size_bytes": 1318,
@@ -95,7 +95,7 @@
     },
     {
       "artifact_name": "backend_parity_report_json",
-      "relative_path": "backend_parity_report.json",
+      "relative_path": "audit/week6/backend_parity_report.json",
       "mirror_path": "runs/benchmarks/week6_export_benchmarks/backend_parity_report.json",
       "exists": true,
       "size_bytes": 1147,
@@ -107,7 +107,7 @@
     },
     {
       "artifact_name": "backend_benchmark_csv",
-      "relative_path": "backend_benchmark.csv",
+      "relative_path": "audit/week6/backend_benchmark.csv",
       "mirror_path": "runs/benchmarks/week6_export_benchmarks/backend_benchmark.csv",
       "exists": true,
       "size_bytes": 991,

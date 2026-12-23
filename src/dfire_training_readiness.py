@@ -1654,7 +1654,7 @@ def collect_environment_readiness(
         req_text = requirements_training_path.read_text(encoding="utf-8")
         if "numpy>=1.24.0,<2.0.0" in req_text and int(np.__version__.split(".")[0]) >= 2:
             req_findings.append(
-                f"requirements-training.txt pins numpy<2.0.0, but active runtime has numpy=={np.__version__}"
+                f"requirements/training.txt pins numpy<2.0.0, but active runtime has numpy=={np.__version__}"
             )
 
     env_lock_sha: str | None = None

@@ -26,7 +26,7 @@ def sha256_file(path: Path) -> str:
 
 def test_inventory() -> None:
     LOG.info('Testing artifact inventory...')
-    inv_path = ROOT / 'WEEK5_ARTIFACT_INVENTORY.json'
+    inv_path = ROOT / 'audit/week5/WEEK5_ARTIFACT_INVENTORY.json'
     assert inv_path.exists(), 'WEEK5_ARTIFACT_INVENTORY.json not found'
     data = json.loads(inv_path.read_text(encoding='utf-8'))
     for item in data['artifacts']:

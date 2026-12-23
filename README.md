@@ -78,7 +78,7 @@ Get-FileHash .\best.pt -Algorithm SHA256
 # b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f
 
 # Tùy chọn ONNX CPU, dùng binary 416 đã xác minh
-.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-onnx.txt
+.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements/onnx.txt
 .venv\Scripts\python.exe -m pip check
 .venv\Scripts\python.exe scripts/export_verified_onnx.py --verify-only "<đường dẫn tới firewatch-best-416.onnx>"
 # 4b8db0e59711ae640703034b8431e6a0a874be18b93f8c3d51a1d192b1411b18
@@ -106,7 +106,7 @@ Kỳ vọng `status=ok`, `model.loaded=true` và backend đúng cấu hình. Tro
 
 Lần kiểm thử Docker trên Windows/WSL 2 đã chạy FireWatch với ONNX CPU và một rồi bốn luồng RTSP tổng hợp. Xem [biên nhận Docker staging](deliverables/week8/validation/DOCKER_ONNX_STAGING_RECEIPT.json) để đối chiếu kết quả, phạm vi và log thực thi. Hồ sơ bàn giao cũ lưu trạng thái Docker tại thời điểm bàn giao.
 
-Kiểm thử mã nguồn bằng `python -m pip install -r requirements-dev.txt -r requirements-onnx.txt`, rồi `python -m pytest -q tests -m "not hardware and not external_service and not stability"`. Xem [hồ sơ bàn giao](deliverables/week8/README.md) để đối chiếu phạm vi test và kết quả.
+Kiểm thử mã nguồn bằng `python -m pip install -r requirements/dev.txt -r requirements/onnx.txt`, rồi `python -m pytest -q tests -m "not hardware and not external_service and not stability"`. Xem [hồ sơ bàn giao](deliverables/week8/README.md) để đối chiếu phạm vi test và kết quả.
 
 ## Chạy bản desktop
 
@@ -130,7 +130,7 @@ Sau khi tạo `.venv` và cài `requirements.txt`, mở PowerShell tại thư m�
 powershell -ExecutionPolicy Bypass -File .\scripts\build_firewatch_exe.ps1
 ```
 
-Kết quả nằm tại `dist\FireWatch\FireWatch.exe`. Script cài PyInstaller theo `requirements-build.txt` vào `.venv` và dùng PyInstaller chế độ one-folder. Bản build có thể chiếm nhiều dung lượng do PyTorch; thư mục `build\` là file trung gian có thể tạo lại, còn `dist\` là gói EXE cần giữ nếu muốn chạy bản đã build.
+Kết quả nằm tại `dist\FireWatch\FireWatch.exe`. Script cài PyInstaller theo `requirements/build.txt` vào `.venv` và dùng PyInstaller chế độ one-folder. Bản build có thể chiếm nhiều dung lượng do PyTorch; thư mục `build\` là file trung gian có thể tạo lại, còn `dist\` là gói EXE cần giữ nếu muốn chạy bản đã build.
 
 ## Cấu hình riêng tư và dữ liệu
 
@@ -152,9 +152,9 @@ Mỗi requirements phục vụ một mục đích; không cài gộp tất cả 
 | Tệp | Dùng khi |
 |---|---|
 | `requirements.txt` | Chạy giao diện và backend FireWatch thông thường. |
-| `requirements-dev.txt` | Phát triển/chạy bộ kiểm thử; tệp này bao gồm `requirements.txt`. |
-| `requirements-build.txt` | Đóng gói EXE bằng PyInstaller; cài bổ sung vào `.venv` khi build. |
-| `requirements-training.txt` | Huấn luyện/nghiên cứu GPU Week 5; dùng môi trường riêng và cài PyTorch CUDA theo hướng dẫn trong tệp. |
+| `requirements/dev.txt` | Phát triển/chạy bộ kiểm thử; tệp này bao gồm `requirements.txt`. |
+| `requirements/build.txt` | Đóng gói EXE bằng PyInstaller; cài bổ sung vào `.venv` khi build. |
+| `requirements/training.txt` | Huấn luyện/nghiên cứu GPU Week 5; dùng môi trường riêng và cài PyTorch CUDA theo hướng dẫn trong tệp. |
 
 Script dựng môi trường GPU nghiên cứu là `scripts/setup_cuda_env.ps1`; không cần chạy script này để mở ứng dụng FireWatch. Tài liệu Docker/API chuyên biệt ở [docs/WEEK7_DEPLOYMENT.md](docs/deployment/WEEK7_DEPLOYMENT.md).
 

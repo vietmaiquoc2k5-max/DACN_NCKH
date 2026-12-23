@@ -18,7 +18,7 @@
 
 | Đường dẫn tệp / thư mục | Trạng thái Git | Kích thước | SHA256 | Vai trò & Tính an toàn công bố |
 |---|---|---|---|---|
-| `requirements-training.txt` | Mới tạo | 0.3 KB | *(tạo theo cam kết)* | Bắt buộc (pinned dependencies tương thích CUDA) |
+| `requirements/training.txt` | Mới tạo | 0.3 KB | *(tạo theo cam kết)* | Bắt buộc (pinned dependencies tương thích CUDA) |
 | `scripts/run_week5_handoff.py` | Mới tạo | 8.5 KB | *(tạo theo cam kết)* | Bắt buộc (Entry point điều phối duy nhất) |
 | `scripts/verify_week5_handoff.py`| Mới tạo | 10.2 KB| *(tạo theo cam kết)* | Bắt buộc (Bộ kiểm tra 13 tiêu chí chất lượng) |
 | `scripts/setup_cuda_env.ps1` | Mới tạo | 2.5 KB | *(tạo theo cam kết)* | Tiện ích (PowerShell script tự động cài CUDA) |
@@ -91,7 +91,7 @@ pip install --upgrade pip
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
 
 # 3. Cài đặt dependencies dự án
-pip install -r requirements-training.txt
+pip install -r requirements/training.txt
 ```
 
 ### Bước 3: Chạy bộ kiểm định 13 tiêu chí chất lượng

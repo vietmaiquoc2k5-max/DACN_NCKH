@@ -2,7 +2,7 @@
 
 ## Trước Gate
 
-Từ gốc repo với Python 3.11, tạo môi trường riêng. [Lock](windows-py311.lock) phản ánh phiên bản hiệu lực Windows cho regression và R18. ORT GPU parity dùng môi trường tách biệt theo [lệnh](COMMANDS_AND_EXIT_CODES.md). Không trộn numpy của lock với ràng buộc legacy requirements-training.txt.
+Từ gốc repo với Python 3.11, tạo môi trường riêng. [Lock](windows-py311.lock) phản ánh phiên bản hiệu lực Windows cho regression và R18. ORT GPU parity dùng môi trường tách biệt theo [lệnh](COMMANDS_AND_EXIT_CODES.md). Không trộn numpy của lock với ràng buộc legacy requirements/training.txt.
 
 ```powershell
 py -3.11 -m venv ..\fw72

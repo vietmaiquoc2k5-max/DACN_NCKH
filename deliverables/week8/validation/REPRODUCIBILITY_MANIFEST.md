@@ -68,7 +68,7 @@ Empirical test of `scripts/export_verified_onnx.py` on `best.pt`:
 - Original benchmark environments (`D:/workspace/DACN_NCKH/.venv` and `D:/workspace/DACN_NCKH_week8_final/.venv`) were **left untouched**.
 
 ### Locked Specifications
-- **ONNX CPU & CI (`requirements-onnx.txt`):**
+- **ONNX CPU & CI (`requirements/onnx.txt`):**
   - `onnxruntime==1.23.2`
   - `ultralytics==8.4.198`
   - `setuptools>=77.0.3`
@@ -86,4 +86,4 @@ Empirical test of `scripts/export_verified_onnx.py` on `best.pt`:
 - Tested in a temporary isolated Python 3.11.9 venv (`%TEMP%\fw_clean_repro_venv`, deleted after verification):
   - Installed `pip==26.3`, `setuptools==84.2.1` (`setuptools>=77.0.3`), `pytest==9.2.0`, `onnxruntime==1.23.2`.
   - `pip check` result: `No broken requirements found.` (exit code `0`).
-- `.github/workflows/ci.yml` updated to install `"setuptools>=77.0.3"`, `requirements.txt`, `requirements-onnx.txt`, and run `pip check` prior to test execution.
+- `.github/workflows/ci.yml` updated to install `"setuptools>=77.0.3"`, `requirements.txt`, `requirements/onnx.txt`, and run `pip check` prior to test execution.

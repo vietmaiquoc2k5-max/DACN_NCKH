@@ -9,10 +9,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 libglib2.0-0 libgomp1 ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt requirements-onnx.txt ./
+COPY requirements.txt requirements/onnx.txt ./
 ARG FIREWATCH_TORCH_INDEX_URL=https://download.pytorch.org/whl/cpu
 RUN python -m pip install --no-cache-dir --index-url "$FIREWATCH_TORCH_INDEX_URL" torch torchvision \
-    && python -m pip install --no-cache-dir -r requirements.txt -r requirements-onnx.txt \
+    && python -m pip install --no-cache-dir -r requirements.txt -r onnx.txt \
     && python -m pip check
 COPY src ./src
 COPY alert_manager.py ./alert_manager.py

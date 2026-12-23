@@ -2,7 +2,7 @@ $ErrorActionPreference = "Stop"
 
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $pythonPath = Join-Path $projectRoot ".venv\Scripts\python.exe"
-$requirementsPath = Join-Path $projectRoot "requirements-build.txt"
+$requirementsPath = Join-Path $projectRoot "requirements/build.txt"
 $specPath = Join-Path $projectRoot "packaging\FireWatch.spec"
 $distPath = Join-Path $projectRoot "dist"
 $workPath = Join-Path $projectRoot "build"

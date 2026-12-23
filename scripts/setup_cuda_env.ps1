@@ -57,8 +57,8 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # 6. Install Project Dependencies
-Write-Host "[6/6] Installing training dependencies from requirements-training.txt..." -ForegroundColor Yellow
-& $venvPip install -r requirements-training.txt
+Write-Host "[6/6] Installing training dependencies from requirements/training.txt..." -ForegroundColor Yellow
+& $venvPip install -r requirements/training.txt
 
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host "  RUNNING VERIFICATION SCRIPT" -ForegroundColor Cyan
