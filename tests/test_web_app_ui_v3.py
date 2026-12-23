@@ -300,6 +300,35 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
             assert "v3_test_connection_CAM-01" not in [button.key for button in app.button]
             capture_open.assert_not_called()
 
+        if page == "Kết nối Telegram":
+            monkeypatch.setenv("FIREWATCH_API_TOKEN", "test-admin-token")
+            app.run()
+            button_label = "Kiểm tra kết nối và bật cảnh báo"
+            token_key = "v3_telegram_bot_token"
+            chat_key = "v3_telegram_chat_id"
+            failed_response = Mock(ok=False, headers={"content-type": "application/json"})
+            failed_response.json.return_value = {
+                "detail": {"code": "NETWORK_ERROR", "message": "Test network failure"}
+            }
+            success_response = Mock(ok=True)
+            success_response.json.return_value = {"test_id": 1, "acknowledged_at": "2026-12-21T00:00:00Z"}
+            request = Mock(side_effect=[failed_response, success_response])
+            with monkeypatch.context() as telegram_test:
+                telegram_test.setattr("requests.request", request)
+                app.text_input(key=token_key).set_value("test-bot-token")
+                app.text_input(key=chat_key).set_value("-12345")
+                next(button for button in app.button if button.label == button_label).click().run()
+                assert any("NETWORK_ERROR" in error.value for error in app.error)
+                assert app.text_input(key=token_key).value == "test-bot-token"
+                assert app.text_input(key=chat_key).value == "-12345"
+                next(button for button in app.button if button.label == button_label).click().run()
+                assert not app.exception
+                assert any("Telegram đã xác nhận" in success.value for success in app.success)
+                assert app.text_input(key=token_key).value == ""
+                assert app.text_input(key=chat_key).value == ""
+                assert request.call_count == 2
+                assert request.call_args.kwargs["timeout"] > 2 * manager.telegram_alerts.timeout
+
         if page == "Cài đặt hệ thống":
             for section in (
                 "Mô hình AI", "Hiệu năng", "Thông báo", "Chẩn đoán hệ thống", "Cấu hình chung"

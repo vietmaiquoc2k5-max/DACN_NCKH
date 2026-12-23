@@ -415,3 +415,6 @@ auto.crt
 
 # Unapproved ONNX exports must stay local unless explicitly promoted
 *.onnx
+
+# Local portable training workspace (dataset images, venv, checkpoints)
+/FireWatch_Training/
