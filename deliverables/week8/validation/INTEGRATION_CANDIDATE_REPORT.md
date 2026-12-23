@@ -36,7 +36,7 @@ Graphify bản đồ fix-4 dùng để định vị `MultiCameraManager`; vị t
 
 Đã quét hai blob log Telegram đã thay đổi. Chỉ đếm pattern, không in giá trị. `telegram_test_error.txt` (4.048 byte), `telegram_test_result.txt` (145.420 byte) có 0 kết quả pattern token, URI có credential và nhãn chat/GPS đã kiểm. Kiểm tra mẫu này không thay thế kiểm duyệt toàn bộ blob hoặc quyền công bố. Log, DB và media bị loại khỏi danh sách commit tài liệu.
 
-Regression cục bộ chờ duyệt worktree và lớp test. Xem [môi trường](TEST_ENVIRONMENT_REPORT.md) và [receipt regression](REGRESSION_RESULTS.json).
+Regression cục bộ chờ duyệt worktree và lớp test. Xem [môi trường](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/8f66b2fa24265a4bd31d9cac1802459843f4b099/deliverables/week8/validation/TEST_ENVIRONMENT_REPORT.md) và [receipt regression](REGRESSION_RESULTS.json).
 
 **PASS cho CI của SHA 7d6cb0ac**, [run 46396331397 và job 141771159164](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/actions/runs/46396331397/job/141771159164). Đã đọc summary trong log. Bước audit/Poisson chạy 66 tests trong 6,385 s, OK. Bước `python -m unittest discover tests -p "test_*.py" -v` chạy 390 tests trong 92,544 s, OK với 3 skip. Hai bước có thể trùng test nên không cộng số. Đây là unittest trên Linux/Python 3.10. Pytest-only, mock safety trên Windows/Python 3.11 và staging chưa được xác nhận riêng.
 

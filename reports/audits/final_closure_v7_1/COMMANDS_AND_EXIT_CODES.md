@@ -4,7 +4,7 @@ Từ worktree tích hợp .tools/v7, đường dẫn tương đối phụ thuộ
 
 ## Git và nguồn
 
-git fetch --all --prune, git ls-remote --heads origin, git status -sb và git diff --check đều exit 0 trong các lần xác nhận. Đã kiểm tra năm tệp EOF sạch, sao lưu riêng, git diff --output=../v71eof-backup/changes.patch HEAD 2b206a7d với năm đường dẫn, git apply --check và git apply exit 0. Lệnh restore trước đó bị từ chối trước khi chạy. [Lệnh kiểm kê](ARTIFACT_COMMANDS.md), [parity và video](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/22b04818ce70c1990c3ec1a74b6f3bd82169c439/reports/audits/final_closure_v7_1/PARITY_REPORT.md), [kiểm tra khoa học](SCIENCE_READINESS.md).
+git fetch --all --prune, git ls-remote --heads origin, git status -sb và git diff --check đều exit 0 trong các lần xác nhận. Đã kiểm tra năm tệp EOF sạch, sao lưu riêng, git diff --output=../v71eof-backup/changes.patch HEAD 2b206a7d với năm đường dẫn, git apply --check và git apply exit 0. Lệnh restore trước đó bị từ chối trước khi chạy. [Lệnh kiểm kê](ARTIFACT_COMMANDS.md), [parity và video](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/22b04818ce70c1990c3ec1a74b6f3bd82169c439/reports/audits/final_closure_v7_1/PARITY_REPORT.md), [kiểm tra khoa học](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/8f66b2fa24265a4bd31d9cac1802459843f4b099/reports/audits/final_closure_v7_1/SCIENCE_READINESS.md).
 
 ## Hồi quy Windows
 

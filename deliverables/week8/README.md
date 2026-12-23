@@ -15,11 +15,11 @@ Nhánh nguồn `week8/final-integration-closure`, base `f07ce6838dfe420ce11df3a8
 
 Bản bàn giao nội bộ chuẩn bị ngày 30/11/2026 cho mốc 07–13/12/2026. Baseline kỹ thuật `fix-4@0275afeb5456428fe88ea9ca71021404f7ad8a67`. Trạng thái khoa học **PARTIAL**. Đọc [sổ bằng chứng](EVIDENCE_REGISTRY.md), [báo cáo](FINAL_SCIENTIFIC_REPORT.md) và [phiếu nghiệm thu](SUPERVISOR_ACCEPTANCE.md).
 
-- [Bản thảo tiếng Anh IEEEtran 6 trang](IEEE_MANUSCRIPT.pdf), [nguồn LaTeX](IEEE_MANUSCRIPT.tex) và [kiểm tra biên dịch](validation/IEEE_COMPLIANCE_REPORT.md). Bản đọc nội bộ tiếng Việt [PDF](IEEE_PAPER_DRAFT.pdf) và [HTML](IEEE_PAPER_DRAFT.html) được lưu để đối chiếu.
+- [Bản thảo tiếng Anh IEEEtran 6 trang](IEEE_MANUSCRIPT.pdf), [nguồn LaTeX](IEEE_MANUSCRIPT.tex) và [kiểm tra biên dịch](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/8f66b2fa24265a4bd31d9cac1802459843f4b099/deliverables/week8/validation/IEEE_COMPLIANCE_REPORT.md). Bản đọc nội bộ tiếng Việt [PDF](IEEE_PAPER_DRAFT.pdf) và [HTML](IEEE_PAPER_DRAFT.html) được lưu để đối chiếu.
 - [Slide bảo vệ](DEFENSE_PRESENTATION.html) và [kịch bản quay demo](DEMO_VIDEO_PLAN.md).
 - [Kế hoạch tích hợp](INTEGRATION_PLAN.md), [model card](MODEL_CARD.md) và [dataset card](DATASET_CARD.md).
 - [Readiness và kiểm chứng môi trường](validation/SKILL_READINESS_REPORT.md).
-- [Báo cáo hoàn thiện V3](WEEK8_COMPLETION_REPORT.md), [kiểm kê bàn giao](validation/WEEK8_DELIVERABLE_GAP_REPORT.md), [review ứng viên](validation/INTEGRATION_CANDIDATE_REPORT.md) và [manifest phát hành](RELEASE_FILE_MANIFEST.csv).
+- [Báo cáo hoàn thiện V3](WEEK8_COMPLETION_REPORT.md), [kiểm kê bàn giao](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/8f66b2fa24265a4bd31d9cac1802459843f4b099/deliverables/week8/validation/WEEK8_DELIVERABLE_GAP_REPORT.md), [review ứng viên](validation/INTEGRATION_CANDIDATE_REPORT.md) và [manifest phát hành](RELEASE_FILE_MANIFEST.csv).
 
 ## Tái lập tại máy đã có môi trường
 
@@ -40,7 +40,7 @@ Kiểm tra các test đơn vị liên quan theo nhánh đã pin trước khi th�
 
 ## Cài đặt và triển khai staging sau phê duyệt
 
-Pin candidate `7d6cb0ac38006d9028e0ce0fdc85c8297f766916` và dùng môi trường riêng. Từ checkout ứng viên, kiểm `requirements.txt`, `requirements-dev.txt`, `Dockerfile`, `docker-compose.yml` và `docs/WEEK7_DEPLOYMENT.md` cùng revision. Cấp môi trường Python có runtime đã duyệt, cài dependencies được pin cho backend cần đo, chạy `python -m pip check`, lưu `python -m pip freeze` cùng receipt. Với test, xem [lệnh và quyền cần có](validation/TEST_ENVIRONMENT_REPORT.md).
+Pin candidate `7d6cb0ac38006d9028e0ce0fdc85c8297f766916` và dùng môi trường riêng. Từ checkout ứng viên, kiểm `requirements.txt`, `requirements-dev.txt`, `Dockerfile`, `docker-compose.yml` và `docs/WEEK7_DEPLOYMENT.md` cùng revision. Cấp môi trường Python có runtime đã duyệt, cài dependencies được pin cho backend cần đo, chạy `python -m pip check`, lưu `python -m pip freeze` cùng receipt. Với test, xem [lệnh và quyền cần có](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/8f66b2fa24265a4bd31d9cac1802459843f4b099/deliverables/week8/validation/TEST_ENVIRONMENT_REPORT.md).
 
 Trước khi mở dashboard chỉ bind localhost, dùng DB staging riêng và notifier mock. Cấu hình secret qua môi trường, allowlist RTSP chỉ chứa host được cấp và xác minh bind API thực tế. Với Docker, kiểm `docker compose config --quiet` trên env staging khi CLI và cấu hình được cấp, rồi mới quyết định khởi động. Quản trị sao lưu DB trước migration và kiểm sự kiện cũ trước/sau. Gate khoa học vẫn theo biên nhận E02.
 

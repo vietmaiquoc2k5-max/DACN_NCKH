@@ -2,8 +2,8 @@
 
 **BLOCKED cho phát hành.** Ứng viên gốc 7d6cb0ac38006d9028e0ce0fdc85c8297f766916. Worktree D:/workspace/DACN_NCKH_week8_rc, nhánh cục bộ week8/rc-7d6cb0ac. Checkout gốc giữ nguyên. [Git provenance](validation/RC_GIT_PROVENANCE.json).
 
-- [Audit ignore](validation/GITIGNORE_AUDIT_REPORT.md), tracked review (chỉ lưu trong RC), phạm vi PR (chỉ lưu trong RC), [bảo mật](validation/PUBLICATION_SECURITY_REPORT.md).
-- [Môi trường](validation/RC_TEST_ENVIRONMENT.md), [targeted](validation/RC_TARGETED_TEST_RESULTS.json), [full gốc](validation/RC_FULL_REGRESSION_RESULTS.json), [bản vá](validation/RC_BUG_FIX_REPORT.md), [sau sửa](validation/RC_POST_FIX_RESULTS.json) và [smoke](validation/RC_SMOKE_TEST_REPORT.md).
+- [Audit ignore](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/8f66b2fa24265a4bd31d9cac1802459843f4b099/deliverables/week8/validation/GITIGNORE_AUDIT_REPORT.md), tracked review (chỉ lưu trong RC), phạm vi PR (chỉ lưu trong RC), [bảo mật](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/8f66b2fa24265a4bd31d9cac1802459843f4b099/deliverables/week8/validation/PUBLICATION_SECURITY_REPORT.md).
+- [Môi trường](validation/RC_TEST_ENVIRONMENT.md), [targeted](validation/RC_TARGETED_TEST_RESULTS.json), [full gốc](validation/RC_FULL_REGRESSION_RESULTS.json), [bản vá](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/8f66b2fa24265a4bd31d9cac1802459843f4b099/deliverables/week8/validation/RC_BUG_FIX_REPORT.md), [sau sửa](validation/RC_POST_FIX_RESULTS.json) và [smoke](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/8f66b2fa24265a4bd31d9cac1802459843f4b099/deliverables/week8/validation/RC_SMOKE_TEST_REPORT.md).
 - [Manifest](RELEASE_FILE_MANIFEST.csv), [blockers](RELEASE_BLOCKERS.md).
 
 Đề xuất nhóm commit riêng: hygiene, hai fixture test, tài liệu đã duyệt, bằng chứng khoa học được phép và nhóm hold nội bộ. Cần xử lý khóa lịch sử, phạm vi công khai và quyền dữ liệu trước PR merge. Nếu staging thất bại, dừng tiến trình, chuyển cấu hình sang bản mã đã duyệt trên checkout riêng, phục hồi bản sao DB staging và giữ receipts. Cài đặt theo README và RC_TEST_ENVIRONMENT, bind loopback và dùng fixtures khi xác minh.

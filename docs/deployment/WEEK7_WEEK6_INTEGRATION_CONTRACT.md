@@ -1,9 +1,9 @@
 # FireWatch Week 7 ↔ Week 6 integration contract
 
 **Protocol:** `firewatch.week6.model-package/v1`  
-**Package schema:** [week6-model-package.schema.json](../configs/contracts/week6-model-package.schema.json)  
-**Opt-in runtime profile:** [week7_baseline_provisional.json](../configs/runtime/week7_baseline_provisional.json)  
-**Runtime profile schema:** [runtime-config.schema.json](../configs/runtime/runtime-config.schema.json)
+**Package schema:** [week6-model-package.schema.json](../../configs/contracts/week6-model-package.schema.json)<br>
+**Opt-in runtime profile:** [week7_baseline_provisional.json](../../configs/runtime/week7_baseline_provisional.json)<br>
+**Runtime profile schema:** [runtime-config.schema.json](../../configs/runtime/runtime-config.schema.json)
 
 ## Activation boundary
 

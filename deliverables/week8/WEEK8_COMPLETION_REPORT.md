@@ -6,8 +6,8 @@
 
 **PARTIAL**, run `W8V3-20261130-7d6cb0ac`. Checkout `fix-4@0275afeb5456428fe88ea9ca71021404f7ad8a67`. Candidate thực tế `7d6cb0ac38006d9028e0ce0fdc85c8297f766916` chứa lịch sử cả main và fix-4. Dùng lại báo cáo, registry, card, slide, giấy nghiệm thu, hai bản đọc cũ và readiness. Không thực hiện lại broad audit.
 
-- [Kiểm kê và ma trận bàn giao](validation/WEEK8_DELIVERABLE_GAP_REPORT.md), [manifest commit đề xuất](RELEASE_FILE_MANIFEST.csv).
-- [Bản thảo IEEEtran tiếng Anh 6 trang](IEEE_MANUSCRIPT.pdf), [nguồn](IEEE_MANUSCRIPT.tex) và [kiểm tra định dạng](validation/IEEE_COMPLIANCE_REPORT.md).
+- [Kiểm kê và ma trận bàn giao](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/8f66b2fa24265a4bd31d9cac1802459843f4b099/deliverables/week8/validation/WEEK8_DELIVERABLE_GAP_REPORT.md), [manifest commit đề xuất](RELEASE_FILE_MANIFEST.csv).
+- [Bản thảo IEEEtran tiếng Anh 6 trang](IEEE_MANUSCRIPT.pdf), [nguồn](IEEE_MANUSCRIPT.tex) và [kiểm tra định dạng](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/8f66b2fa24265a4bd31d9cac1802459843f4b099/deliverables/week8/validation/IEEE_COMPLIANCE_REPORT.md).
 - [Review hợp nhất](validation/INTEGRATION_CANDIDATE_REPORT.md) và [receipt test](validation/REGRESSION_RESULTS.json).
 - [Đăng ký bằng chứng](EVIDENCE_REGISTRY.md) và [báo cáo khoa học](FINAL_SCIENTIFIC_REPORT.md).
 

@@ -82,7 +82,7 @@ def restore(archive: Path, manifest: Path, target: Path, *, apply: bool = False)
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, required=True)
-    parser.add_argument("--manifest", type=Path, default=Path("docs/artifact_storage_manifest.json"))
+    parser.add_argument("--manifest", type=Path, default=Path("docs/storage/artifact_storage_manifest.json"))
     parser.add_argument("--target-root", type=Path, default=Path(__file__).resolve().parent.parent)
     parser.add_argument("--apply", action="store_true", help="Restore missing files after all validation")
     args = parser.parse_args()

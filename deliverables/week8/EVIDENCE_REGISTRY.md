@@ -29,11 +29,11 @@ Khi nhận raw bundle, lưu ở kho nội bộ bằng manifest gồm artifact ID
 
 ## Cập nhật V4
 
-E11 [provenance CI](validation/RC_GIT_PROVENANCE.json), E12 [suite gốc](validation/RC_FULL_REGRESSION_RESULTS.json), E13 [suite sau bản vá fixture](validation/RC_POST_FIX_RESULTS.json), E14 [smoke fixture](validation/RC_SMOKE_TEST_REPORT.md). Các đường dẫn E02–E05 đến hiện vật local được giải quyết ở checkout gốc nếu RC thiếu. Không dùng receipt engineering để thay Gate, OP hoặc metrics khoa học.
+E11 [provenance CI](validation/RC_GIT_PROVENANCE.json), E12 [suite gốc](validation/RC_FULL_REGRESSION_RESULTS.json), E13 [suite sau bản vá fixture](validation/RC_POST_FIX_RESULTS.json), E14 [smoke fixture](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/8f66b2fa24265a4bd31d9cac1802459843f4b099/deliverables/week8/validation/RC_SMOKE_TEST_REPORT.md). Các đường dẫn E02–E05 đến hiện vật local được giải quyết ở checkout gốc nếu RC thiếu. Không dùng receipt engineering để thay Gate, OP hoặc metrics khoa học.
 
 ## V5 — bằng chứng quản trị, riêng với khoa học
 
-E15 [trạng thái sự cố](validation/SECURITY_INCIDENT_CLOSURE_REPORT.md), E16 [checksum và custody sáu tệp](validation/APPROVED_STORAGE_MANIFEST.csv), E17 [checklist MT5](validation/DEPLOYMENT_ACCEPTANCE_CHECKLIST.md). Tất cả chờ duyệt riêng. Không thay Gate, OP, dataset hoặc GT.
+E15 [trạng thái sự cố](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/8f66b2fa24265a4bd31d9cac1802459843f4b099/deliverables/week8/validation/SECURITY_INCIDENT_CLOSURE_REPORT.md), E16 [checksum và custody sáu tệp](validation/APPROVED_STORAGE_MANIFEST.csv), E17 [checklist MT5](validation/DEPLOYMENT_ACCEPTANCE_CHECKLIST.md). Tất cả chờ duyệt riêng. Không thay Gate, OP, dataset hoặc GT.
 
 ## V6
 

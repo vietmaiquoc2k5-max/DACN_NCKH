@@ -52,7 +52,7 @@ này trong cleanup hiện tại khi chưa có xác nhận của người dùng h
 Kiểm tra bản local hoặc bản sao byte-identical trên ổ khác:
 
 ```powershell
-python scripts/restore_cleanup_archive.py --archive .tools/repository_cleanup_20261113/audit_v2_complete.zip --manifest docs/artifact_storage_manifest.json
+python scripts/restore_cleanup_archive.py --archive .tools/repository_cleanup_20261113/audit_v2_complete.zip --manifest docs/storage/artifact_storage_manifest.json
 ```
 
 Mặc định dry-run. Sau kiểm tra, thêm `--apply` để phục hồi file còn thiếu; không ghi
@@ -63,7 +63,7 @@ Kiểm tra checksum không thay thế việc xác minh archive thật vẫn truy
 Khôi phục preview/cache từ bản supplementary copy nếu cần:
 
 ```powershell
-python scripts/restore_cleanup_archive.py --archive .tools/repository_cleanup_20261113/regenerable_files.zip --manifest docs/cleanup_regenerable_storage_manifest.json
+python scripts/restore_cleanup_archive.py --archive .tools/repository_cleanup_20261113/regenerable_files.zip --manifest docs/storage/cleanup_regenerable_storage_manifest.json
 ```
 
 Không rewrite history, force push hoặc chạy gc/prune để tuyên bố giảm dung lượng.

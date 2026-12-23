@@ -2,9 +2,9 @@
 
 Local Streamlit tool for independent dual-reviewer verification of the 39 FireWatch near-duplicate candidate cases (`firewatch-final-human-review.local.csv`) and dataset usage rights registration.
 
-- **Tool Entrypoint:** [tools/human_data_review_app.py](../tools/human_data_review_app.py)
-- **Core Store & Validation:** [src/human_data_review.py](../src/human_data_review.py)
-- **Tests:** [tests/test_human_data_review.py](../tests/test_human_data_review.py)
+- **Tool Entrypoint:** [tools/human_data_review_app.py](../../tools/human_data_review_app.py)
+- **Core Store & Validation:** [src/human_data_review.py](../../src/human_data_review.py)
+- **Tests:** [tests/test_human_data_review.py](../../tests/test_human_data_review.py)
 
 ## Run Command (Local Only)
 

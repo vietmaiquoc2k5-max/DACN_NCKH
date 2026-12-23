@@ -58,7 +58,7 @@ After it restarts, run `docker info`, `docker system df` and
    mounts it read-only as `/models/firewatch.pt` by default. For the approved
    ONNX CPU export set `FIREWATCH_MODEL_FILENAME=firewatch-best-416.onnx`.
 2. Use a staging-only `.env` and project name. See the
-   [Docker commands and readiness checks](../README.md#kiểm-checkpoint-và-chạy-docker-staging).
+   [Docker commands and readiness checks](../../README.md#kiểm-checkpoint-và-chạy-docker-staging).
    Open the dashboard before checking the embedded API. For the ONNX smoke run,
    require `status=ok`, `model.loaded=true` and `model.backend=onnx-cpu`.
 3. The dashboard listens on 8501 and embedded API on 8000. MediaMTX listens on
@@ -87,7 +87,7 @@ ffmpeg -re -f lavfi -i testsrc2=size=320x240:rate=12 -c:v libx264 -threads 1 -pr
 ```
 
 The Docker acceptance receipt records the executed synthetic RTSP checks and
-the observed container and worker counters. [Docker ONNX staging receipt](../deliverables/week8/validation/DOCKER_ONNX_STAGING_RECEIPT.json)
+the observed container and worker counters. [Docker ONNX staging receipt](../../deliverables/week8/validation/DOCKER_ONNX_STAGING_RECEIPT.json)
 
 ## CPU and GPU
 

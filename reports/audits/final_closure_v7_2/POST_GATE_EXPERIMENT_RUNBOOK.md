@@ -24,7 +24,7 @@ CPU có thể chọn --device cpu với build torch CPU tương thích. Chưa ki
 ## Sau phê duyệt riêng cho từng thí nghiệm
 
 1. Đối chiếu manifest đã ký, nhóm video/nguồn, quyền, raw/pixel và quyết định near-duplicate, nhãn, Test niêm phong và hash input. Ghi SHA nguồn sạch, môi trường, GPU, run ID, đầu ra mới. Operator cấp FIREWATCH_TRAINING_PERMIT và FIREWATCH_TRAINING_PERMIT_SHA256 theo src/training_guard.py. Mỗi thao tác và seed cần đúng scope. Không tự tạo permit.
-2. Chạy từng detector ở 640 với seed 42, 123, 456. Xem [baseline](BASELINE_READINESS.md). R18 cần thư mục train và val có images/labels YOLO. Ví dụ lệnh cho một permit, với biến đường dẫn lấy từ hồ sơ đã ký.
+2. Chạy từng detector ở 640 với seed 42, 123, 456. Xem [baseline](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/8f66b2fa24265a4bd31d9cac1802459843f4b099/reports/audits/final_closure_v7_2/BASELINE_READINESS.md). R18 cần thư mục train và val có images/labels YOLO. Ví dụ lệnh cho một permit, với biến đường dẫn lấy từ hồ sơ đã ký.
 ```powershell
 & $p -m scripts.rtdetr_r18 train --weights $w --data $approvedRoot --seed 42 --output $run
 & $p -m scripts.rtdetr_r18 eval --weights $w --data $approvedRoot --seed 42 --checkpoint $selected --output $evaluation

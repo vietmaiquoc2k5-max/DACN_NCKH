@@ -1,8 +1,8 @@
 # FireWatch
 
-**[Điều phối thoát nạn V1](docs/VOICE_EVACUATION_V1.md)** · Tổng quan → Điều phối thoát nạn. Giọng tiếng Việt ngoại tuyến tắt mặc định. Admin nhập tầng và sơ đồ đã duyệt. [Báo cáo kiểm thử kỹ thuật](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/22b04818ce70c1990c3ec1a74b6f3bd82169c439/reports/audits/voice_evacuation_v1/FINAL_REPORT.md).
+**[Điều phối thoát nạn V1](docs/operations/VOICE_EVACUATION_V1.md)** · Tổng quan → Điều phối thoát nạn. Giọng tiếng Việt ngoại tuyến tắt mặc định. Admin nhập tầng và sơ đồ đã duyệt. [Báo cáo kiểm thử kỹ thuật](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/22b04818ce70c1990c3ec1a74b6f3bd82169c439/reports/audits/voice_evacuation_v1/FINAL_REPORT.md).
 
-**Bàn giao V7.2** · [Báo cáo và cập nhật tài liệu bảo vệ](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/22b04818ce70c1990c3ec1a74b6f3bd82169c439/reports/audits/final_closure_v7_2/FINAL_V7_2_REPORT.md) · [Cài đặt và tái lập](reports/audits/final_closure_v7_2/POST_GATE_EXPERIMENT_RUNBOOK.md) · [Demo 03:10 với RTSP tổng hợp và box giả lập](reports/audits/final_closure_v7_2/DEMO_READINESS.md) · [Điều kiện còn thiếu](reports/audits/final_closure_v7_2/REMAINING_BLOCKERS.md). Scientific Gate BLOCKED, OP PROVISIONAL.
+**Bàn giao V7.2** · [Báo cáo và cập nhật tài liệu bảo vệ](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/22b04818ce70c1990c3ec1a74b6f3bd82169c439/reports/audits/final_closure_v7_2/FINAL_V7_2_REPORT.md) · [Cài đặt và tái lập](reports/audits/final_closure_v7_2/POST_GATE_EXPERIMENT_RUNBOOK.md) · [Demo 03:10 với RTSP tổng hợp và box giả lập](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/8f66b2fa24265a4bd31d9cac1802459843f4b099/reports/audits/final_closure_v7_2/DEMO_READINESS.md) · [Điều kiện còn thiếu](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/8f66b2fa24265a4bd31d9cac1802459843f4b099/reports/audits/final_closure_v7_2/REMAINING_BLOCKERS.md). Scientific Gate BLOCKED, OP PROVISIONAL.
 
 FireWatch xem camera trực tiếp, phát hiện lửa/khói bằng mô hình AI, ghi sự kiện vào SQLite và hỗ trợ gửi cảnh báo Telegram. Ứng dụng web chính dùng Streamlit (`web_app.py`); giao diện desktop riêng dùng CustomTkinter (`app.py`). Hai giao diện dùng chung một số module nhưng có cách chạy riêng.
 
@@ -20,7 +20,7 @@ Nhấp đúp **`chay_firewatch.bat`** hoặc chạy `python firewatch.py`. Trìn
 |---|---|---|
 | `python firewatch.py web` | Giám sát camera và API nhúng sau khi mở trang | 127.0.0.1:8501 và 127.0.0.1:8000 |
 | `python firewatch.py studio` | [Ground Truth Studio](ground_truth_studio/README.md) với tài khoản người duyệt | 127.0.0.1:8514 |
-| `python firewatch.py review` | [Duyệt dữ liệu và quyền sử dụng](docs/HUMAN_DATA_REVIEW_TOOL.md) | 127.0.0.1:8515 |
+| `python firewatch.py review` | [Duyệt dữ liệu và quyền sử dụng](docs/research/HUMAN_DATA_REVIEW_TOOL.md) | 127.0.0.1:8515 |
 | `python firewatch.py desktop` | Ứng dụng desktop | Cửa sổ riêng |
 
 Để đồng bộ sau khi pull, dừng phiên FireWatch cũ, chạy `cai_dat_moi_truong.bat` rồi mở `chay_firewatch.bat`. Bộ cài dùng Python 3.11+ và Streamlit 1.67.0. Nếu `.venv` dùng Python cũ, bộ cài giữ nguyên môi trường đó và tạo `.venv-firewatch`. Bảng giám sát vẫn hỗ trợ Streamlit 1.50.0 trên môi trường cũ. Thêm `--headless` để chạy máy chủ mà không bật trình duyệt.
@@ -67,7 +67,7 @@ Streamlit mở ứng dụng trong trình duyệt tại `http://localhost:8501` (
 
 Nếu dùng DroidCam như webcam ảo của Windows, giữ loại nguồn **Webcam máy tính** và chọn đúng chỉ số webcam đã được Windows nhận diện.
 
-Giao diện có thêm các trang **Kết nối Telegram** và **Cài đặt hệ thống**. Hướng dẫn cấu hình Telegram nằm tại [docs/telegram-setup.md](docs/telegram-setup.md) và [docs/TELEGRAM_RECONNECT.md](docs/TELEGRAM_RECONNECT.md). Chỉ bật gửi cảnh báo sau khi đã cấu hình và kiểm tra thông tin bot.
+Giao diện có thêm các trang **Kết nối Telegram** và **Cài đặt hệ thống**. Hướng dẫn cấu hình Telegram nằm tại [docs/telegram-setup.md](docs/operations/telegram-setup.md) và [docs/TELEGRAM_RECONNECT.md](docs/operations/TELEGRAM_RECONNECT.md). Chỉ bật gửi cảnh báo sau khi đã cấu hình và kiểm tra thông tin bot.
 
 ## Kiểm checkpoint và chạy Docker staging
 
@@ -88,7 +88,7 @@ Get-FileHash .\best.pt -Algorithm SHA256
 
 Docker Compose cần tệp `.env` cục bộ dành riêng cho staging. Đặt `FIREWATCH_MODEL_HOST_PATH` tới tệp đã xác minh. Với PyTorch dùng tên mount mặc định `firewatch.pt`. Với ONNX đặt `FIREWATCH_MODEL_FILENAME=firewatch-best-416.onnx` để chọn đúng backend. Image nhận model qua mount chỉ đọc. SQLite và ảnh sự kiện dùng volumes riêng.
 
-Docker mặc định cài wheel PyTorch và torchvision CPU, giữ hỗ trợ checkpoint `.pt` trên CPU và kiểm tra dependency bằng `pip check`. Nếu dùng Docker Desktop với WSL 2, kiểm tra dung lượng trống trên ổ chứa disk image trước khi build. Xem [hướng dẫn Docker và MediaMTX](docs/WEEK7_DEPLOYMENT.md#docker-and-mediamtx-simulation).
+Docker mặc định cài wheel PyTorch và torchvision CPU, giữ hỗ trợ checkpoint `.pt` trên CPU và kiểm tra dependency bằng `pip check`. Nếu dùng Docker Desktop với WSL 2, kiểm tra dung lượng trống trên ổ chứa disk image trước khi build. Xem [hướng dẫn Docker và MediaMTX](docs/deployment/WEEK7_DEPLOYMENT.md#docker-and-mediamtx-simulation).
 
 ```powershell
 docker compose -p firewatch-week8-smoke config --quiet
@@ -140,7 +140,7 @@ Kết quả nằm tại `dist\FireWatch\FireWatch.exe`. Script cài PyInstaller 
   Copy-Item .env.example .env
   ```
 
-- Đặt token quản trị dài, riêng tư vào `FIREWATCH_API_TOKEN`; chỉ đưa các hostname camera được phép vào `FIREWATCH_RTSP_HOSTS`. Xem [docs/WEEK7_API.md](docs/WEEK7_API.md) và [docs/WEEK7_DEPLOYMENT.md](docs/WEEK7_DEPLOYMENT.md) để cấu hình API.
+- Đặt token quản trị dài, riêng tư vào `FIREWATCH_API_TOKEN`; chỉ đưa các hostname camera được phép vào `FIREWATCH_RTSP_HOSTS`. Xem [docs/WEEK7_API.md](docs/deployment/WEEK7_API.md) và [docs/WEEK7_DEPLOYMENT.md](docs/deployment/WEEK7_DEPLOYMENT.md) để cấu hình API.
 - Telegram cần `TELEGRAM_BOT_TOKEN` và `TELEGRAM_CHAT_ID`. Không commit `.env`, token, mật khẩu camera hoặc dữ liệu nhận diện lên Git.
 - `FIREWATCH_DB_PATH` và `FIREWATCH_MODEL_PATH` lần lượt đổi vị trí database và model; mặc định là `alerts.db` và `best.pt` trong thư mục chạy.
 - `alerts.db`, thư mục `alerts/`, `uploads/`, model và video có thể chứa dữ liệu vận hành. Không xóa chúng khi chỉ muốn dọn file build/cache.
@@ -156,7 +156,7 @@ Mỗi requirements phục vụ một mục đích; không cài gộp tất cả 
 | `requirements-build.txt` | Đóng gói EXE bằng PyInstaller; cài bổ sung vào `.venv` khi build. |
 | `requirements-training.txt` | Huấn luyện/nghiên cứu GPU Week 5; dùng môi trường riêng và cài PyTorch CUDA theo hướng dẫn trong tệp. |
 
-Script dựng môi trường GPU nghiên cứu là `scripts/setup_cuda_env.ps1`; không cần chạy script này để mở ứng dụng FireWatch. Tài liệu Docker/API chuyên biệt ở [docs/WEEK7_DEPLOYMENT.md](docs/WEEK7_DEPLOYMENT.md).
+Script dựng môi trường GPU nghiên cứu là `scripts/setup_cuda_env.ps1`; không cần chạy script này để mở ứng dụng FireWatch. Tài liệu Docker/API chuyên biệt ở [docs/WEEK7_DEPLOYMENT.md](docs/deployment/WEEK7_DEPLOYMENT.md).
 
 ## Lỗi thường gặp
 
@@ -198,4 +198,4 @@ Chạy benchmark 4 camera (30 giây warm-up + 60 giây đo × 3 lần):
 .venv\Scripts\python.exe scripts\profile_firewatch_v2.py --mode full-4cam --output deliverables\week8\validation\PERFORMANCE_BENCHMARK_RECEIPT.json
 ```
 
-Xem báo cáo chi tiết tại [deliverables/week8/validation/PERFORMANCE_OPTIMIZATION_REPORT.md](deliverables/week8/validation/PERFORMANCE_OPTIMIZATION_REPORT.md).
+Xem báo cáo chi tiết tại [deliverables/week8/validation/PERFORMANCE_OPTIMIZATION_REPORT.md](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/8f66b2fa24265a4bd31d9cac1802459843f4b099/deliverables/week8/validation/PERFORMANCE_OPTIMIZATION_REPORT.md).

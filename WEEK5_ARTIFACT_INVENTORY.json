@@ -250,7 +250,7 @@
       "description": "Pinned dependencies for GPU training"
     },
     {
-      "path": "docs/WEEK5_DOMAIN_ADAPTATION_REPORT.md",
+      "path": "docs/research/WEEK5_DOMAIN_ADAPTATION_REPORT.md",
       "category": "REPORT",
       "status": "EXISTS",
       "size_bytes": 12230,
@@ -258,7 +258,7 @@
       "description": "Official Week 5 Domain Adaptation Scientific Report"
     },
     {
-      "path": "WEEK5_AUDIT_REPORT.md",
+      "path": "docs/research/WEEK5_AUDIT_REPORT.md",
       "category": "REPORT",
       "status": "EXISTS",
       "size_bytes": 18476,

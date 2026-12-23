@@ -3,7 +3,7 @@ Tạo các file theo đúng tiêu chuẩn đề cương NCKH và yêu cầu nghi
 - docs/WEEK4_INITIAL_AUDIT.md
 - docs/WEEK4_DATA_AUDIT.md
 - docs/WEEK4_GROUND_TRUTH_AUDIT.md
-- docs/WEEK4_OFFICIAL_OPERATING_POINT.md
+- docs/research/WEEK4_OFFICIAL_OPERATING_POINT.md
 - docs/WEEK4_ACCEPTANCE_REPORT.md
 - docs/WEEK4_FINAL_SCIENTIFIC_VALIDATION.md
 - runs/benchmarks/week4_final/ground_truth/ground_truth_master.csv

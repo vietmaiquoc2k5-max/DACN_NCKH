@@ -7,7 +7,7 @@ Mục đích:
 - Đo đạc tốc độ thực tế khi chạy đồng thời 4 luồng Camera giám sát (3 luồng có cháy/khói + 1 luồng giao thông nhiễu âm tính)
   cùng kiểm thử kết nối Webcam / RTSP cô lập lỗi.
 - Lưu ảnh bằng chứng có vẽ Bounding Box, Tên Camera, Độ tin cậy, Trạng thái Cảnh báo và FPS tại `docs/deployment_evidence/`.
-- Xuất báo cáo kiểm thử triển khai tại `docs/deployment_verification_report.md` và `docs/deployment_verification_results.json`.
+- Xuất báo cáo kiểm thử triển khai tại `docs/deployment_verification_report.md` và `docs/deployment_evidence/deployment_verification_results.json`.
 """
 import os
 import sys
@@ -33,7 +33,7 @@ from src.config import get_available_model_choices
 
 EVIDENCE_DIR = PROJECT_ROOT / "docs" / "deployment_evidence"
 REPORT_MD_PATH = PROJECT_ROOT / "docs" / "deployment_verification_report.md"
-REPORT_JSON_PATH = PROJECT_ROOT / "docs" / "deployment_verification_results.json"
+REPORT_JSON_PATH = EVIDENCE_DIR / "deployment_verification_results.json"
 
 
 def compute_md5(file_path: Path) -> str:
