@@ -57,6 +57,8 @@ def get_available_model_choices(active_path: Optional[str] = None) -> Dict[str, 
     benchmark_root = PROJECT_ROOT / "runs" / "detect" / "runs" / "benchmarks"
     presets = [
         ("best.pt (Mô hình gốc)", PROJECT_ROOT / "best.pt"),
+        ("YOLO11s D-Fire · mới train · cần kiểm thử",
+         PROJECT_ROOT / "artifacts" / "imported_training" / "dfire_20261222_025042" / "weights" / "best.pt"),
         (
             "yolov8n_seed123 (Khuyến nghị · mAP cao nhất)",
             benchmark_root / "yolov8n_seed123" / "weights" / "best.pt",

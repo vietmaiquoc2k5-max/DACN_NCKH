@@ -136,29 +136,25 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
     route = event.get("evacuation_route")
     guidance = ""
     if area or floor:
-        camera_str = (f"{cam_id}\n📍 Tầng phát hiện: {floor or 'Chưa gán tầng'}"
-                      f"\nKhu vực: {str(area or 'Chưa đặt tên')[:100]}")
+        camera_str = f"{cam_id}\n📍 Tầng phát hiện: {floor or 'Chưa gán tầng'}"
+        if area and str(area).strip().casefold() != str(floor).strip().casefold():
+            camera_str += f"\nKhu vực: {str(area)[:100]}"
         guidance = route_text(floor, route) + "\n"
 
     conf = float(event.get("confidence", 0.0))
     if event.get("alert_level") == "SUSPECT" and event.get("escalation_source") != "HUMAN":
         event_label = "NGHI NGỜ · " + event_label
     confirmed_at = str(event.get("event_confirmed_at") or event.get("timestamp") or "Chưa rõ")
-    def with_summary(text):
-        extra = event.get("building_summary")
-        if extra and len(text) + len(extra) + 1 <= max_length:
-            return text + "\n" + extra
-        return text[:max_length]
-
     if event.get("is_demo"):
         source = {"AUTO": "AI tự nâng cấp", "HUMAN": "Người trực xác nhận cháy"}.get(
             event.get("escalation_source"), "Video kiểm thử")
-        return with_summary(
-            f"[DIỄN TẬP] FIREWATCH · VIDEO KIỂM THỬ #{event_id} · {source}\n"
+        level = " · CẤP 2" if event.get("escalation_source") in ("AUTO", "HUMAN") else ""
+        return (
+            f"[DIỄN TẬP] FIREWATCH · VIDEO KIỂM THỬ #{event_id}{level} · {source}\n"
             f"{label_icon} {event_label}\n📷 Camera: {camera_str}\n"
             f"🎯 Độ tin cậy: {conf:.1%}\n⏰ {confirmed_at}\n"
             f"Đây là cảnh báo mô phỏng.\nDiễn tập · {EXIT_GUIDE}\n{guidance}"
-        )
+        ).rstrip()[:max_length]
     status_str = str(event.get("status") or "ĐÃ XÁC NHẬN").upper()
     if status_str in ("CONFIRMED", "UNREAD"):
         status_str = "AI phát hiện · Chờ người trực tiếp nhận"
@@ -245,7 +241,7 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
             if address and remaining > 12:
                 line = "🏠 " + address
                 essential += line if len(line) <= remaining else line[:remaining-3] + "..."
-            return with_summary(essential.strip())
+            return essential.strip()[:max_length]
 
     # Safeguard against Telegram caption limit (1024 characters for sendPhoto)
     if len(full_message) > max_length:
@@ -275,7 +271,7 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
         else:
             full_message = full_message[:max_length - 3] + "..."
 
-    return with_summary(full_message.strip())
+    return full_message.strip()[:max_length]
 
 
 class TelegramAlertDispatcher:
@@ -593,7 +589,6 @@ class TelegramAlertDispatcher:
             "camera_name": str(event.get("camera_name", "unknown")),
             "camera_display_name": str(event.get("camera_display_name") or event.get("zone_name") or ""),
             "detection_floor": event.get("detection_floor"),
-            "building_summary": event.get("building_summary"),
             "two_level": bool(event.get("escalation_source")),
             "escalation_source": event.get("escalation_source"),
             "detection_area": event.get("detection_area"),

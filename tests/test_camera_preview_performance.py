@@ -1,11 +1,80 @@
 import threading
 import time
+from unittest.mock import Mock
 
 import numpy as np
+import pytest
+from src.ui_state import preview_send_fps
 
-from src.camera_manager import MultiCameraManager, prepare_display_frame
-from src.config import CameraConfig
+from src.camera_manager import (CameraStreamWorker, FramePacket, InferenceStatus,
+                                MultiCameraManager, focused_camera_id, prepare_display_frame)
+from src.config import CameraConfig, SystemSettings
 from src.temporal_verifier import DetectionBox
+
+
+def test_preview_rate_counts_distinct_images_and_resets_on_reconnect():
+    history = {}
+    snap = dict(cam_id="CAM-01", capture_generation=1, jpeg_b64="jpg", display_frame_id=1)
+    assert preview_send_fps(history, snap, 0) is None
+    assert preview_send_fps(history, snap, .025) is None
+    snap["display_frame_id"] = 2
+    assert preview_send_fps(history, snap, .05) == 20
+    snap["capture_generation"] = 2
+    assert preview_send_fps(history, snap, .1) is None
+
+
+def test_webcam_preview_budget_ignores_stopped_tiles():
+    workers = {"a": Mock(running=True), "b": Mock(running=False)}
+    workers["a"].config.source_type = "WEBCAM"
+    assert focused_camera_id(workers, workers) == "a"
+    workers["a"].config.source_type = "DROIDCAM"
+    assert focused_camera_id(workers, workers) == "a"
+    workers["b"].running = True
+    assert focused_camera_id(workers, workers) is None
+    workers["a"].config.source_type = "VIDEO_TEST"
+    assert focused_camera_id(workers, ["a"]) is None
+
+
+@pytest.mark.parametrize("source", ["WEBCAM", "DROIDCAM"])
+def test_webcam_preview_30hz_capture_with_slower_ai(monkeypatch, source):
+    import src.camera_manager as cm
+    config = CameraConfig(cam_id="CAM-02", name="Test", source="0", source_type=source)
+    worker = CameraStreamWorker(config, Mock(), Mock(), SystemSettings(display_fps_cap=8))
+    worker.running = worker.focused_preview = True
+    cap = Mock()
+    frames = []
+    clock = Mock(wraps=time)
+    clock.perf_counter.side_effect = lambda: 100 + worker.frame_count / 30
+    monkeypatch.setattr(cm, "time", clock)
+    monkeypatch.setattr(cm, "open_opencv_capture", lambda **kw: (cap, False, ""))
+
+    def read():
+        i = worker.frame_count
+        if i == 60:
+            worker.running = False
+        if i >= 30 and i % 6 == 0:
+            worker._annotated_packet = FramePacket(np.zeros((120, 160, 3), np.uint8),
+                                                   i, time.monotonic())
+            worker._result_generation = worker._inference_generation()
+            worker._last_inference_status = InferenceStatus.COMPLETED
+        worker.last_boxes = [] if i < 30 else [DetectionBox(
+            cls_id=0, label="FIRE", confidence=.9, xyxy=(1, 1, 20, 20),
+            norm_xywh=(.1, .1, .1, .1))]
+        return True, np.full((120, 160, 3), i + 1, np.uint8)
+
+    cap.read.side_effect = read
+    def encode(frame, quality):
+        frames.append((worker.frame_count, int(frame[-1, -1, 0])))
+        return "jpeg"
+
+    monkeypatch.setattr(cm, "encode_bgr_to_jpeg_b64", encode)
+    worker._run_loop()
+    assert worker.frame_count == 60, worker.error_detail
+    preview = [(i, pixel) for i, pixel in frames if i <= 30]
+    assert 19 <= len(preview) <= 21
+    assert all(i == pixel for i, pixel in preview)
+    overlays = [pixel for i, pixel in frames if i > 30]
+    assert overlays == [0] * 5
 
 
 def test_portrait_preview_keeps_source_detail_and_scales_ai_boxes():

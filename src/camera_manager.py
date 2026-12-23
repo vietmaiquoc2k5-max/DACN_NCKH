@@ -91,6 +91,18 @@ def encode_rgb_to_jpeg_b64(rgb_img: np.ndarray, quality: int = 72) -> str:
     return encode_bgr_to_jpeg_b64(bgr, quality=quality)
 
 
+FOCUSED_PREVIEW_FPS = 20.0
+FAST_PREVIEW_SOURCES = ("WEBCAM", "DROIDCAM")
+
+
+def focused_camera_id(workers, visible_ids):
+    """Ignore stopped tiles when budgeting for a single active camera."""
+    active = [cid for cid in visible_ids if cid in workers and workers[cid].running]
+    if len(active) == 1 and workers[active[0]].config.source_type in FAST_PREVIEW_SOURCES:
+        return active[0]
+    return None
+
+
 def prepare_display_frame(
     source_frame: np.ndarray,
     inference_shape: Tuple[int, int],
@@ -598,6 +610,7 @@ class CameraStreamWorker:
         self._displayed_by_client: Dict[str, int] = {}
         self.displayed_frames = 0
         self.is_displayed: bool = True
+        self.focused_preview = False
         self._last_display_encode_monotonic: float = 0.0
         self._latency_samples: deque = deque(maxlen=120)
         self.latency_p50_ms: float = 0.0
@@ -1583,6 +1596,7 @@ class CameraStreamWorker:
                     valid_boxes = list(self.last_boxes) if show_detection else []
                     curr_alert_level = self.alert_level if show_detection else "UNKNOWN"
                     is_displayed_now = bool(self.is_displayed)
+                    focused = self.focused_preview and self.config.source_type in FAST_PREVIEW_SOURCES
 
                 if should_infer:
                     self.infer_event.set()
@@ -1597,12 +1611,19 @@ class CameraStreamWorker:
 
                 now_str = time.strftime("%H:%M:%S")
                 display_cap = float(getattr(self.settings, "display_fps_cap", 8.0) or 0.0)
+                if focused and display_cap > 0:
+                    display_cap = max(display_cap, FOCUSED_PREVIEW_FPS)
                 should_encode_display = is_displayed_now and (
                     display_cap <= 0.0
                     or self._last_display_encode_monotonic <= 0.0
                     or (now_perf - self._last_display_encode_monotonic) >= (1.0 / display_cap)
                 )
 
+                # Box overlays belong to their original frame. Reuse the encoded
+                # image until the detector publishes another result or it expires.
+                if (focused and show_detection and self._encoded_frame_id == analyzed.frame_id
+                        and self._encoded_ai_at == analyzed.captured_monotonic):
+                    should_encode_display = False
                 if should_encode_display:
                     # Keep the original capture resolution for viewing; AI still uses proc_frame.
                     display_frame, display_boxes = prepare_display_frame(
@@ -1623,7 +1644,14 @@ class CameraStreamWorker:
 
                     jpeg_b64 = encode_bgr_to_jpeg_b64(annotated_bgr, quality=self.settings.jpeg_quality)
                     rgb_img = cv2.cvtColor(annotated_bgr, cv2.COLOR_BGR2RGB)
-                    self._last_display_encode_monotonic = now_perf
+                    # Carry fractional frame time forward (e.g. 30 Hz input at 20 Hz).
+                    if focused and display_cap > 0 and self._last_display_encode_monotonic > 0:
+                        period = 1.0 / display_cap
+                        self._last_display_encode_monotonic = max(
+                            now_perf - period, self._last_display_encode_monotonic + period
+                        )
+                    else:
+                        self._last_display_encode_monotonic = now_perf
 
                     with self.lock:
                         if self.paused or not self.running:
@@ -2448,6 +2476,13 @@ class MultiCameraManager:
         except Exception:
             pass
 
+    def _apply_preview_visibility(self, union_visible):
+        focused = focused_camera_id(self.workers, union_visible)
+        for cid, worker in self.workers.items():
+            with worker.lock:
+                worker.is_displayed = cid in union_visible
+                worker.focused_preview = cid == focused
+
     def set_displayed_cameras(
         self,
         visible_cam_ids: Any,
@@ -2466,9 +2501,7 @@ class MultiCameraManager:
             union_visible: set[str] = set()
             for cams, _ in self._display_clients.values():
                 union_visible.update(cams)
-            for cid, worker in self.workers.items():
-                with worker.lock:
-                    worker.is_displayed = cid in union_visible
+            self._apply_preview_visibility(union_visible)
         return union_visible
 
     def prune_expired_display_clients(self, ttl_sec: float = 30.0) -> set[str]:
@@ -2488,9 +2521,7 @@ class MultiCameraManager:
             union_visible = set()
             for cams, _ in self._display_clients.values():
                 union_visible.update(cams)
-            for cid, worker in self.workers.items():
-                with worker.lock:
-                    worker.is_displayed = cid in union_visible
+            self._apply_preview_visibility(union_visible)
         return union_visible
 
     def clear_display_client(self, client_id: str) -> set[str]:
@@ -2501,9 +2532,7 @@ class MultiCameraManager:
             union_visible: set[str] = set()
             for cams, _ in self._display_clients.values():
                 union_visible.update(cams)
-            for cid, worker in self.workers.items():
-                with worker.lock:
-                    worker.is_displayed = cid in union_visible
+            self._apply_preview_visibility(union_visible)
         return union_visible
 
     def apply_performance_preset(self, preset: str, *, persist: bool = True):

@@ -248,7 +248,8 @@ class TwoLevel:
             rows = [dict(r) for r in db.execute(query + where + " LIMIT 64", (audio,))]
             batch = []
             for row in rows:
-                if batch and (not audio or row["mode"] != batch[0]["mode"]):
+                # Each test video gets its own announcement, even when queued together.
+                if batch and (not audio or row["mode"] == "VIDEO" or row["mode"] != batch[0]["mode"]):
                     break
                 age = self.clock() - row["deadline"]
                 state = "EXPIRED" if age > 60 or age < -11 else "SENDING"
@@ -284,9 +285,6 @@ class TwoLevel:
         if event["mode"] == "DRILL" or (event["mode"] != "LIVE" and event["channel"] != "telegram"):
             return "SIMULATED", ""
         camera = event["camera_name"]
-        floors = dict.fromkeys(r["detection_floor"] or "Chưa xác định tầng" for r in self.active()
-                               if r["mode"] == event["mode"] and r["state"] == "ESCALATED")
-        event["building_summary"] = "Cấp 2 · " + ", ".join(floors)
         if event["channel"] == "telegram":
             worker = self.manager.workers.get(camera)
             if not event["telegram"] or not worker or not worker.config.telegram_enabled:
@@ -321,7 +319,8 @@ class TwoLevel:
                 active = [dict(r) for r in db.execute(SELECT + """
                     JOIN fw_outbox o ON o.incident=c.incident AND o.channel='audio'
                     WHERE c.closed IS NULL AND s.state='ESCALATED' AND c.mode=?
-                    AND o.status!='READY' ORDER BY a.id""", (rows[0]["mode"],))]
+                    AND o.status!='READY' AND (c.mode!='VIDEO' OR c.incident=?)
+                    ORDER BY a.id""", (rows[0]["mode"], rows[0]["id"]))]
             with self.audio_lock:
                 active = [r for r in active if self._audible(r)]
                 ids = {r["id"] for r in rows}

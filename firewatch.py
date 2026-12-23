@@ -1,6 +1,7 @@
 """Local entry point for the FireWatch dashboard and independent review tools."""
 import argparse
 from importlib.metadata import PackageNotFoundError, version
+from importlib.util import find_spec
 import os
 from pathlib import Path
 import socket
@@ -51,6 +52,10 @@ def run(mode, headless):
     names = list(APPS) if mode == "all" else [mode]
     env = dict(os.environ, FIREWATCH_SUITE="1" if mode == "all" else "0")
     if "web" in names:
+        if find_spec("argon2") is None:
+            raise RuntimeError(
+                f'Missing argon2. Run: "{sys.executable}" -m pip install "argon2-cffi>=23.1,<26"'
+            )
         env["FIREWATCH_API_HOST"] = "127.0.0.1"
     children = {}
     restarts = []
@@ -67,6 +72,10 @@ def run(mode, headless):
                 "--server.address=127.0.0.1", f"--server.port={port}",
                 "--server.headless=true", "--browser.gatherUsageStats=false",
             ]
+            if name == "web":
+                # A full GC after each preview fragment stalls capture and inference
+                # threads. Keep Python's automatic generational GC enabled.
+                commands[name].append("--runner.postScriptGC=false")
             children[name] = subprocess.Popen(commands[name], cwd=ROOT, env=env)
         pending = set(names)
         deadline = time.monotonic() + 60

@@ -1,0 +1,23 @@
+{
+  "schema": "firewatch-training-permit-v1",
+  "operation": "dfire_portable",
+  "output": "D:\\DACN_NCKH\\FireWatch_Training\\runs\\dfire_20261222_025042",
+  "input_sha256": {
+    "dataset_config": "094b4e3ac421dd7a800f4d7b47da38c3d463d569741d35dd7667886ba47454f1",
+    "initial": "b33a4c138002a5e82504187b706ce26e9b9273ab66ae16f8b3b4f147f91bd5f8"
+  },
+  "parameters": {
+    "epochs": 100,
+    "imgsz": 640,
+    "batch": 4,
+    "device": 0,
+    "workers": 2,
+    "amp": true,
+    "patience": 30,
+    "project": "D:\\DACN_NCKH\\FireWatch_Training\\runs",
+    "name": "dfire_20261222_025042"
+  },
+  "resume": true,
+  "dataset_fingerprint": "7e53482953202c6a1e60d95396612661c491c4fa58516f2c82673f4a1e4a76c1",
+  "expires_utc": "2026-12-22T12:10:52.931692+00:00"
+}

@@ -9,6 +9,24 @@ PREVIEW_LAYOUTS = (1, 4, 9)
 _VIETNAM_TIMEZONE = ZoneInfo("Asia/Ho_Chi_Minh")
 
 
+def preview_send_fps(history, snap, now, *, record=True):
+    """Per-session rate of distinct JPEGs submitted to Streamlit, not browser ACKs."""
+    cid = snap["cam_id"]
+    generation = snap.get("capture_generation")
+    frame = snap.get("display_frame_id")
+    previous, last, ticks = history.get(cid, (None, None, []))
+    if generation != previous:
+        last, ticks = None, []
+    ticks = [t for t in ticks if now - t <= 3.0]
+    if record and frame is not None and frame != last and snap.get("jpeg_b64"):
+        ticks.append(now)
+        last = frame
+    history[cid] = (generation, last, ticks)
+    if len(ticks) >= 2 and now > ticks[0]:
+        return round((len(ticks) - 1) / (now - ticks[0]), 1)
+    return None
+
+
 def normalize_preview_layout_count(value, default: int = 4) -> int:
     """Return a supported preview layout even when Streamlit supplies a cleared value."""
     try:

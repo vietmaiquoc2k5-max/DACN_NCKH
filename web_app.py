@@ -43,7 +43,7 @@ from src.config import (
     mask_rtsp_credentials,
     normalize_droidcam_source,
 )
-from src.camera_manager import MultiCameraManager
+from src.camera_manager import FAST_PREVIEW_SOURCES, FOCUSED_PREVIEW_FPS, MultiCameraManager, focused_camera_id
 from src.ui_state import zone_status
 from src.evacuation import EXIT_GUIDE, EMERGENCY, TRAPPED, alert_mode, validate_plan, detection_text, route_text
 from src.incident_monitor import group_events
@@ -58,13 +58,15 @@ from src.ui_state import (
     format_display_timestamp,
     normalize_preview_layout_count,
     visible_preview_ids,
+    preview_send_fps,
 )
 
 from src.video_upload import persist_test_video_upload as _persist_test_video_upload
+from src.camera_devices import discover_devices, resolve_device
 
 SOURCE_TYPE_LABELS = {
     "VIDEO_TEST": "Video kiểm thử",
-    "WEBCAM": "Webcam máy tính",
+    "WEBCAM": "Webcam máy tính · nhập chỉ số thủ công",
     "DROIDCAM": "DroidCam qua Wi-Fi",
     "IP_CAMERA": "Camera RTSP",
     "UNASSIGNED": "Chưa gán nguồn",
@@ -1947,14 +1949,25 @@ def render_camera_frame(
         """
     )
 
+    if lifecycle == "RUNNING":
+        rates = st.session_state.setdefault("_preview_rates", {})
+        preview_send_fps(rates, snap, time.monotonic())
     if compact or not show_controls:
         return
 
+    render_camera_controls(snap, key_prefix)
+
+
+def render_camera_controls(snap, key_prefix):
+    cid = snap["cam_id"]
+    lifecycle, lifecycle_label, _ = get_camera_lifecycle_info(snap, st.session_state.is_monitoring)
+    last_inference_age = snap.get("last_successful_inference_age_seconds")
     status_line = lifecycle_label
     if lifecycle == "RUNNING":
         capture_fps = format_camera_metric(snap.get("actual_capture_fps"))
         inference_fps = format_camera_metric(snap.get("actual_inference_fps"))
-        display_fps = format_camera_metric(snap.get("actual_display_fps"))
+        rates = st.session_state.setdefault("_preview_rates", {})
+        display_fps = format_camera_metric(preview_send_fps(rates, snap, time.monotonic(), record=False))
         scheduler = snap.get("gpu_scheduler") or {}
         batch = format_camera_metric(snap.get("batch_size"), ".0f")
         coverage = format_camera_metric(snap.get("frame_coverage"), ".1%")
@@ -1973,9 +1986,9 @@ def render_camera_frame(
             f"{last_inference_age:.1f}s trước" if last_inference_age is not None else "chưa có lượt chạy AI"
         )
         status_line += (
-            f" · Đọc {capture_fps} FPS · AI {inference_fps}/{target_inf_fps} FPS · Hiển thị {display_fps} FPS"
+            f" · Đọc {capture_fps} FPS · AI {inference_fps}/{target_inf_fps} FPS · Gửi ảnh {display_fps} FPS"
             f" · {infer_ms} ms (p50 {p50_ms}/p95 {p95_ms} ms)"
-            f" · imgsz {imgsz_val} · queue {q_depth} · drop {dropped}"
+            f" · imgsz {imgsz_val} · queue {q_depth} · Khung chưa qua AI {dropped}"
             f" · AI lần cuối {inference_age_text}"
             f" · Gap tối đa {max_gap} s · Tranh chấp {busy_ratio:.0%} · Coverage {coverage}"
             f" · GPU queue {format_camera_metric(scheduler.get('queue_depth'), '.0f')} · Batch {batch}"
@@ -2013,6 +2026,26 @@ def render_camera_frame(
             else:
                 # Recompute run_every after the worker lifecycle transition.
                 st.rerun()
+
+@st.fragment(run_every=1.0)
+def render_preview_controls_fragment(cid, key_prefix):
+    check_access("admin")
+    render_camera_controls(cam_system.workers[cid].get_snapshot(), key_prefix)
+
+
+@st.fragment(run_every=1.0 / FOCUSED_PREVIEW_FPS)
+def render_focused_image(cid):
+    check_access("admin", "manager")
+    render_camera_frame(cam_system.workers[cid].get_snapshot(), compact=True)
+
+
+@st.fragment(run_every=1.0)
+def refresh_preview_subscription():
+    check_access("admin", "manager")
+    cam_system.set_displayed_cameras(_visible_preview_ids, client_id=_display_client_id)
+    if focused_camera_id(cam_system.workers, _visible_preview_ids) != _focused_id:
+        st.rerun()
+
 
 all_cam_ids = [c.cam_id for c in cam_system.camera_configs]
 total_configured_cams = len(all_cam_ids)
@@ -2189,8 +2222,26 @@ if is_admin and st.session_state.inspect_cam_id:
 
         z_vid, z_info = st.columns([2.35, 1.25])
         with z_vid:
-            render_camera_frame(insp_snap, key_prefix="zoom_view", compact=False)
-        with z_info:
+            zoom_interval = (1.0 / FOCUSED_PREVIEW_FPS if cfg_obj.source_type in FAST_PREVIEW_SOURCES
+                             else max(0.1, float(cam_system.settings.ui_refresh_sec)))
+
+            @st.fragment(run_every=zoom_interval if cam_system.workers[insp_id].running else None)
+            def render_zoom_preview():
+                check_access("admin")
+                client_id = st.session_state.setdefault(
+                    "display_client_id", __import__("uuid").uuid4().hex[:12]
+                )
+                cam_system.set_displayed_cameras([insp_id], client_id=client_id)
+                render_camera_frame(cam_system.workers[insp_id].get_snapshot(),
+                                    key_prefix="zoom_view", compact=True)
+
+            render_zoom_preview()
+            render_preview_controls_fragment(insp_id, "zoom_view")
+
+        @st.fragment(run_every=1.0)
+        def render_zoom_metrics():
+            check_access("admin")
+            insp_snap = cam_system.workers[insp_id].get_snapshot()
             _, lc_vn, _ = get_camera_lifecycle_info(insp_snap, st.session_state.is_monitoring)
             render_html(
                 f"""
@@ -2232,6 +2283,8 @@ if is_admin and st.session_state.inspect_cam_id:
                     hide_index=True,
                 )
 
+        with z_info:
+            render_zoom_metrics()
             st.markdown("**Cấu hình vùng loại trừ cảnh báo (ROI chuẩn hóa 0..1):**")
             roi_init = "\n".join(
                 [f"{z[0]:.2f}, {z[1]:.2f}, {z[2]:.2f}, {z[3]:.2f}" for z in cfg_obj.exclusion_zones]
@@ -2255,8 +2308,6 @@ if is_admin and st.session_state.inspect_cam_id:
                 st.success(f"Đã cập nhật {len(parsed)} vùng loại trừ ROI cho {insp_id}.")
                 st.rerun()
 
-        if st.session_state.is_monitoring and insp_snap["status"] in ("CONNECTED", "RECONNECTING"):
-            pass
         st.stop()
 
 
@@ -2559,6 +2610,7 @@ def render_right_start_stop_bar() -> None:
 def render_camera_workspace_grid(
     snaps: List[Dict[str, Any]],
     show_controls: bool = False,
+    focused_id=None,
 ) -> None:
     """Render only the camera previews selected for this view."""
     if not snaps:
@@ -2572,6 +2624,11 @@ def render_camera_workspace_grid(
         columns = st.columns(columns_count, gap="small")
         for column, snap in zip(columns, visible_snaps[row_start:row_start + columns_count]):
             with column:
+                if snap["cam_id"] == focused_id:
+                    render_focused_image(focused_id)
+                    if show_controls:
+                        render_preview_controls_fragment(focused_id, "monitor")
+                    continue
                 render_camera_frame(
                     snap,
                     key_prefix="monitor" if show_controls else "preview",
@@ -3725,7 +3782,12 @@ def render_monitoring_page() -> None:
     render_operational_controls("monitor")
     render_preview_controls()
     st.caption("Bố cục và lựa chọn này chỉ thay đổi phần hiển thị. Camera bị ẩn vẫn tiếp tục suy luận nếu đang chạy.")
-    render_live_camera_feed_fragment()
+    if _focused_id is not None:
+        refresh_preview_subscription()
+        render_camera_workspace_grid(cam_system.get_selected_snapshots(_visible_preview_ids),
+                                     show_controls=is_admin, focused_id=_focused_id)
+    else:
+        render_live_camera_feed_fragment()
     if is_admin:
         render_test_video_tools()
 
@@ -4045,8 +4107,53 @@ def render_plan_admin():
             st.error(str(exc))
 
 
+@st.fragment(run_every=2.0)
+def watch_camera_devices(baseline, started):
+    # On a full page render the caller has already refreshed the list.
+    if time.monotonic() - started < 1.0:
+        return
+    check_access("admin")
+    devices = discover_devices()
+    if baseline != devices:
+        previous = {d.key for d in baseline or ()}
+        added = [d.name for d in devices or () if d.key not in previous]
+        if added:
+            st.toast("Đã nhận camera · " + ", ".join(added))
+        st.rerun()
+
+
+def camera_source_picker(key, types, default, devices):
+    labels = dict(SOURCE_TYPE_LABELS)
+    options = list(types)
+    for device in devices or ():
+        options.append(device.key)
+        labels[device.key] = f"{device.name} · Webcam #{device.index}"
+    selected = st.session_state.get(key, default)
+    if selected.startswith("device:") and selected not in options:
+        options.append(selected)
+        labels[selected] = "Camera đã rút · chọn lại thiết bị"
+    # Changing the option list resets selectboxes on older Streamlit versions.
+    # Preserve the selection by device identity, not the old numeric position.
+    choice = st.selectbox("Loại nguồn", options, index=options.index(selected),
+                          format_func=labels.get, key=key)
+    if choice.startswith("device:"):
+        if not any(d.key == choice for d in devices or ()):
+            st.warning("Thiết bị đã ngắt kết nối. Cắm lại hoặc chọn camera khác trước khi lưu.")
+        return "WEBCAM", choice
+    return choice, None
+
+
 def render_camera_management_page() -> None:
     check_access("admin")
+    devices = discover_devices()
+    watch_camera_devices(devices, time.monotonic())
+    if devices is None:
+        st.caption("Không đọc được danh sách camera. Bạn vẫn có thể nhập chỉ số webcam thủ công.")
+    elif devices:
+        st.caption("Camera trên máy · " + " · ".join(d.name for d in devices)
+                   + ". Chọn thiết bị trong mục Loại nguồn.")
+    else:
+        st.caption("Chưa tìm thấy webcam. Danh sách tự cập nhật sau mỗi 2 giây.")
     missing = [cfg.cam_id for cfg in cam_system.camera_configs if not cfg.floor]
     if missing:
         st.warning("Camera chưa gán tầng · " + ", ".join(missing))
@@ -4206,11 +4313,8 @@ def render_camera_management_page() -> None:
 
     with st.expander("＋ Thêm camera", expanded=False):
         new_name = st.text_input("Tên camera", value="Khu vực mới", key="v3_new_camera_name")
-        new_type = st.selectbox(
-            "Loại nguồn", SOURCE_TYPES,
-            format_func=lambda value: SOURCE_TYPE_LABELS.get(value, value),
-            key="v3_new_camera_type",
-        )
+        new_type, new_device = camera_source_picker(
+            "v3_new_camera_type", SOURCE_TYPES, SOURCE_TYPES[0], devices)
         droidcam_port = 4747
         if new_type == "IP_CAMERA":
             new_source = st.text_input(
@@ -4235,7 +4339,7 @@ def render_camera_management_page() -> None:
                 ))
             st.caption("Ứng dụng sẽ nhận luồng trực tiếp tại http://IP:port/video (mặc định cổng 4747).")
         elif new_type == "WEBCAM":
-            new_source = str(webcam_index_input("v3_new_camera_webcam_index"))
+            new_source = "" if new_device else str(webcam_index_input("v3_new_camera_webcam_index"))
         elif new_type == "VIDEO_TEST":
             video_path_key = "v3_new_camera_source_video"
             video_upload_key = "v3_new_camera_video_upload"
@@ -4264,6 +4368,8 @@ def render_camera_management_page() -> None:
         create = st.button("Thêm camera ở trạng thái chờ", type="primary", key="v3_create_camera")
         if create:
             try:
+                if new_device:
+                    new_source = resolve_device(new_device)
                 if new_type == "DROIDCAM":
                     new_source = normalize_droidcam_source(new_source, droidcam_port)
                 camera_id = cam_system.add_camera(
@@ -4325,12 +4431,8 @@ def render_camera_management_page() -> None:
         name = st.text_input("Tên camera", value=config.name, key=f"v3_name_{edit_id}")
         source_types = ["UNASSIGNED"] + SOURCE_TYPES
         current_type = config.source_type if config.source_type in source_types else "VIDEO_TEST"
-        source_type = st.selectbox(
-            "Loại nguồn", source_types,
-            index=source_types.index(current_type),
-            format_func=lambda value: SOURCE_TYPE_LABELS.get(value, value),
-            key=f"v3_source_type_{edit_id}",
-        )
+        source_type, selected_device = camera_source_picker(
+            f"v3_source_type_{edit_id}", source_types, current_type, devices)
         source_reference = getattr(config, "source_reference", "") or config.source
         droidcam_port = 4747
         if source_type == "IP_CAMERA":
@@ -4366,7 +4468,7 @@ def render_camera_management_page() -> None:
             st.caption("Luồng video trực tiếp dùng đường dẫn /video; cổng mặc định là 4747.")
         elif source_type == "WEBCAM":
             default_index = config.webcam_index if config.source_type == "WEBCAM" else 0
-            source = str(webcam_index_input(f"v3_webcam_index_{edit_id}", default_index))
+            source = "" if selected_device else str(webcam_index_input(f"v3_webcam_index_{edit_id}", default_index))
         elif source_type == "VIDEO_TEST":
             video_path_key = f"v3_video_source_{edit_id}"
             video_upload_key = f"v3_video_upload_{edit_id}"
@@ -4401,6 +4503,8 @@ def render_camera_management_page() -> None:
             st.warning("Lưu nguồn hoặc tên camera sẽ ngắt camera này. Hãy kết nối lại thủ công sau khi lưu.")
         if st.button("Lưu thông tin cơ bản", type="primary", key=f"v3_save_basic_{edit_id}"):
             try:
+                if selected_device:
+                    source = resolve_device(selected_device)
                 if source_type == "DROIDCAM":
                     source = normalize_droidcam_source(source, droidcam_port)
                 if source_type == "UNASSIGNED":
@@ -4942,6 +5046,7 @@ _live_interval = (
     max(_refresh_floor, float(cam_system.settings.ui_refresh_sec))
     if _selected_camera_running else None
 )
+_focused_id = focused_camera_id(cam_system.workers, _visible_preview_ids)
 _live_alert_interval = 1.0
 
 

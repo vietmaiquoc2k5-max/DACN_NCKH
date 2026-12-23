@@ -49,7 +49,7 @@ echo.
 echo Dang cai cac goi trong requirements.txt...
 "%ENV_DIR%\Scripts\python.exe" -m pip install -r requirements.txt -r ground_truth_studio/requirements.txt
 if errorlevel 1 goto :failed
-"%ENV_DIR%\Scripts\python.exe" -c "import streamlit, fastapi, uvicorn, src.week7_api; print('Streamlit',streamlit.__version__)"
+"%ENV_DIR%\Scripts\python.exe" -c "import streamlit, fastapi, uvicorn, src.week7_api, src.web_access; print('Streamlit',streamlit.__version__)"
 if errorlevel 1 goto :failed
 
 echo.

@@ -361,6 +361,22 @@ def test_real_queues_isolated_from_network(station, service, users, monkeypatch)
     assert tg._claim_next() is None
 
 
+def test_video_audio_excludes_previous_open_video(station, service, users):
+    for camera, floor in [("CAM-01", "Tầng 6"), ("CAM-02", "TẦNG 2")]:
+        station.set_camera_floors([camera], floor)
+        station.workers[camera].config.source_type = "VIDEO_TEST"
+        detect(station, camera)
+        station.incidents.events.join()
+        event = next(r for r in service.active() if r["camera_name"] == camera)
+        assert event["mode"] == "VIDEO"
+        wait(lambda: any(r["incident"] == event["id"] and r["channel"] == "audio"
+                         and r["status"] == "COMPLETED" for r in service.outcomes()))
+        result = next(r for r in service.outcomes()
+                      if r["incident"] == event["id"] and r["channel"] == "audio")
+        assert result["detail"] == two_level_message([floor], True).text
+    assert len(service.active()) == 2
+
+
 def test_video_timeout_sends_one_marked_photo_and_keeps_camera_separate(station, service, users, monkeypatch):
     from unittest.mock import MagicMock
     from src.telegram_alerts import TelegramAlertDispatcher

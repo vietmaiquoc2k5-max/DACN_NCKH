@@ -266,6 +266,28 @@ def test_navigation_and_preview_layout_keep_camera_workers_unchanged(tmp_path, m
                 camera_section.set_value(section)
                 app.run()
                 assert not app.exception, [exception.message for exception in app.exception]
+            from src.camera_devices import CameraDevice
+            usb = CameraDevice("device:usb-test", "USB Test", 7)
+            inputs = [usb]
+            monkeypatch.setattr("src.camera_devices.discover_devices", lambda: tuple(inputs))
+            app.run()
+            assert not app.exception
+            picker = "v3_source_type_CAM-01"
+            for key in ("v3_new_camera_type", picker):
+                assert "USB Test · Webcam #7" in app.selectbox(key=key).options
+            app.selectbox(key=picker).set_value(usb.key).run()
+            assert not app.exception and app.selectbox(key=picker).value == usb.key
+            inputs.clear()
+            app.run()
+            assert not app.exception and app.selectbox(key=picker).value == usb.key
+            app.button(key="v3_save_basic_CAM-01").click().run()
+            assert any("Không còn tìm thấy camera" in e.value for e in app.error)
+            inputs.append(CameraDevice(usb.key, usb.name, 8))
+            app.run()
+            app.button(key="v3_save_basic_CAM-01").click().run()
+            assert not app.exception
+            assert manager.workers["CAM-01"].config.webcam_index == 8
+            capture_open.assert_not_called()
             app.selectbox(key="v3_source_type_CAM-01").set_value("WEBCAM").run()
             assert not app.exception, [exception.message for exception in app.exception]
             capture_open.assert_not_called()

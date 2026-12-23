@@ -5,6 +5,13 @@ import pytest
 import firewatch
 
 
+def test_web_missing_argon2(monkeypatch):
+    monkeypatch.setattr(firewatch, "find_spec", lambda name: None)
+    with pytest.raises(RuntimeError, match="argon2-cffi") as error:
+        firewatch.run("web", True)
+    assert firewatch.sys.executable in str(error.value)
+
+
 def test_suite_starts_separate_local_apps_and_cleans_up(monkeypatch):
     monkeypatch.setattr(firewatch, "version", lambda name: "1.66.1")
     monkeypatch.setattr(firewatch.socket, "socket", MagicMock())
@@ -25,6 +32,7 @@ def test_suite_starts_separate_local_apps_and_cleans_up(monkeypatch):
     for call, child, (script, port) in zip(launch.call_args_list, children, firewatch.APPS.values()):
         assert (firewatch.ROOT / script).is_file()
         assert script in call.args[0]
+        assert ("--runner.postScriptGC=false" in call.args[0]) == (script == "web_app.py")
         assert "--server.address=127.0.0.1" in call.args[0]
         assert f"--server.port={port}" in call.args[0]
         assert call.kwargs["env"]["FIREWATCH_SUITE"] == "1"
