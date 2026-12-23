@@ -1,9 +1,0 @@
-# Kiểm tra Compose trong môi trường cô lập
-
-Docker Engine 29.10.1, Compose 5.8.1. [Lần đầu](COMPOSE_INITIAL.json) kiểm chứng Dashboard, API và SQLite. Khi thêm phép đo browser, [lần trước sửa](DISPLAY_BEFORE.json) trả exit 1. Hết hạn đăng ký hiển thị sau 30 giây làm encoder ngừng cập nhật khi camera được kết nối qua API sau khi trang đã mở. Capture vẫn tiếp tục. Gửi ACK cho JPEG cũ không kích hoạt encoder của camera chưa có ảnh.
-
-Commit 3c62c037 cho phép client WebSocket đã xác thực gửi visible là danh sách ID có thật. Phiên gia hạn theo tin nhắn và được xóa khi đóng socket. Việc báo đã hiển thị vẫn đối chiếu đúng ID frame đã gửi. Kiểm thử unit bảo vệ trường hợp không có JPEG ban đầu. Client cũ không gửi danh sách này vẫn cần phiên Dashboard cập nhật lựa chọn. Không bật giám sát khi mở trang.
-
-[Lần sau sửa](COMPOSE_FINAL.json) exit 0. Ảnh Docker 118a5a9f5b4f chạy FireWatch API và Dashboard, broker MediaMTX riêng trong mạng Compose. Kiểm tra trình duyệt Chrome headless, HTTP 401 nếu thiếu token, healthcheck healthy, model chỉ đọc đúng SHA, CPUExecutionProvider, 0 frame trước Connect, một rồi bốn RTSP, truy vấn sự kiện, ngắt và kết nối lại. SQLite khôi phục 4 camera ở trạng thái dừng sau restart và tạo lại container. quick_check trả ok. Sau teardown không còn container, volume hay mạng của dự án thử.
-
-Probe trong trang Chrome dùng ticket một lần, giải mã JPEG từ WebSocket và vẽ canvas. Trong 12 giây, số ID mới của CAM-01 đến CAM-04 lần lượt 67, 69, 67 và 66, tương ứng 5,58 / 5,75 / 5,58 / 5,50 FPS. Trong 128 phản hồi có ảnh mới, từ nhận tin đến callback requestAnimationFrame lần hai có trung vị 25,05 ms và p95 37,30 ms. Từ timestamp gửi ở server đến cùng mốc là 43,53 và 63,72 ms, phụ thuộc đồng hồ máy chủ và container. Không cộng hai đại lượng. Đây là phép đo client thử trong trình duyệt, không đo photon trên màn hình, tuổi ảnh từ cảm biến hay độ trễ nhận tin trên điện thoại.

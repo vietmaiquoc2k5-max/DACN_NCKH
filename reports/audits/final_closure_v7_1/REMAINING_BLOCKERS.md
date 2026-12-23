@@ -9,6 +9,6 @@
 
 ## Điều kiện kỹ thuật và giới hạn bằng chứng
 
-- [Parity](PARITY_REPORT.md) chưa tái tạo đúng V3 do thiếu hai AVI gốc và khác môi trường. Cần runtime TensorRT native để kiểm tra engine FP16. Không chuyển sang cấu hình CUDA chẩn đoán trong production.
+- [Parity](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/22b04818ce70c1990c3ec1a74b6f3bd82169c439/reports/audits/final_closure_v7_1/PARITY_REPORT.md) chưa tái tạo đúng V3 do thiếu hai AVI gốc và khác môi trường. Cần runtime TensorRT native để kiểm tra engine FP16. Không chuyển sang cấu hình CUDA chẩn đoán trong production.
 - [Ma trận huấn luyện](TRAINING_EXECUTION_MATRIX.csv) chưa có runner và trọng số R18 được duyệt. Không thay bằng L. Chưa đủ provenance để công nhận run chính thức. Thiếu liên kết nguồn phải lấy từ nhật ký gốc, không suy từ tên tệp.
 - Soak dùng publisher tổng hợp. Nghiệm thu hiện trường cần camera thực và quyền thử kênh nhận cảnh báo. Không có kết luận về giao nhận trên điện thoại hoặc độ ổn định dài ngày.

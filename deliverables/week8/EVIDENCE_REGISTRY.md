@@ -9,11 +9,11 @@ Ngày đối chiếu 30/11/2026. “Đọc” nghĩa là đã xem artifact hoặ
 | E01 | [Đề cương](../../DeCuong_NCKH_PhatHienChay_Camera.docx) | Chuẩn nghiệm thu MT1–MT5. Đã đọc đoạn mục tiêu từ DOCX. |
 | E02 | [Biên nhận gate](../../runs/audits/week6/validation_gate_result.json), [protocol](../../configs/experiments/week6_protocol.yaml) | Artifact cục bộ ghi `BLOCKED` và `phase_3_eligible=false`. Không chạy lại gate. |
 | E03 | [Operating Point](../../runs/benchmarks/week4_final/operating_point.json) | `PROVISIONAL`. Validation + negative exposure lịch sử. Có test provisional trong JSON, chưa phải test khóa. |
-| E04 | [Báo cáo Tuần 6](../../FIREWATCH_WEEK6_FINAL_ACCEPTANCE_REPORT.md) | Nguồn thứ cấp nội bộ, run `run_20261129_cbb0ad36` ở HEAD cũ. Đường dẫn raw run trong báo cáo không có ở checkout hiện tại. |
+| E04 | [Báo cáo Tuần 6](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/22b04818ce70c1990c3ec1a74b6f3bd82169c439/FIREWATCH_WEEK6_FINAL_ACCEPTANCE_REPORT.md) | Nguồn thứ cấp nội bộ, run `run_20261129_cbb0ad36` ở HEAD cũ. Đường dẫn raw run trong báo cáo không có ở checkout hiện tại. |
 | E05 | [So sánh pilot](../../runs/benchmarks/week5_domain_adaptation/final_gpu_handoff/comparison.csv) | Kết quả pilot, cần giữ run identity khi trích. Không suy ra khả năng tổng quát hóa test. |
-| E06 | [Readiness Tuần 7](../../FIREWATCH_WEEK7_READINESS_REPORT.md) | Danh sách phụ thuộc và kịch bản soak, không phải biên nhận chạy. |
+| E06 | [Readiness Tuần 7](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/22b04818ce70c1990c3ec1a74b6f3bd82169c439/FIREWATCH_WEEK7_READINESS_REPORT.md) | Danh sách phụ thuộc và kịch bản soak, không phải biên nhận chạy. |
 | E07 | [Mã dashboard](../../web_app.py), [camera manager](../../src/camera_manager.py), [event evaluator](../../src/event_eval.py) | Bằng chứng về triển khai tại HEAD hiện tại. |
-| E08 | [Benchmark detector D-Fire](../../docs/benchmark_detectors_dfire.md), [baseline B1](../../docs/baseline_b1_report.md) | Báo cáo lịch sử MT2. Đọc cùng split, số seed và checkpoint tương ứng. |
+| E08 | [Benchmark detector D-Fire](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/22b04818ce70c1990c3ec1a74b6f3bd82169c439/docs/benchmark_detectors_dfire.md), [baseline B1](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/22b04818ce70c1990c3ec1a74b6f3bd82169c439/docs/baseline_b1_report.md) | Báo cáo lịch sử MT2. Đọc cùng split, số seed và checkpoint tương ứng. |
 | E09 | [Readiness Tuần 8](validation/SKILL_READINESS_REPORT.md) | Kiểm tra mới về Git, công cụ, môi trường và graph. |
 
 Khi nhận raw bundle, lưu ở kho nội bộ bằng manifest gồm artifact ID, đường dẫn tương đối, SHA-256, commit nguồn, split, checkpoint, lệnh, exit code và người xác nhận. Số liệu trên slide và paper phải truy ngược được đến ID trong bảng. FAR chính thức và CI ở gate hiện tại để trống.

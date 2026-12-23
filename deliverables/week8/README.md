@@ -1,4 +1,4 @@
-> **V7.1** · [Kết luận và bằng chứng](../../reports/audits/final_closure_v7_1/FINAL_V7_1_REPORT.md) · [Tổng kết](FINAL_SCIENTIFIC_REPORT.pdf) · [IEEE](IEEE_MANUSCRIPT.pdf) · [Slide](DEFENSE_PRESENTATION.pptx). Gate khoa học BLOCKED. WEEK8_COMPLETION_REPORT, IEEE_PAPER_DRAFT và manifest phát hành cũ thuộc các mốc lịch sử. Dùng checksum trong thư mục V7.1 cho các tệp cập nhật.
+> **V7.1** · [Kết luận và bằng chứng](https://github.com/vietmaiquoc2k5-max/DACN_NCKH/blob/22b04818ce70c1990c3ec1a74b6f3bd82169c439/reports/audits/final_closure_v7_1/FINAL_V7_1_REPORT.md) · [Tổng kết](FINAL_SCIENTIFIC_REPORT.pdf) · [IEEE](IEEE_MANUSCRIPT.pdf) · [Slide](DEFENSE_PRESENTATION.pptx). Gate khoa học BLOCKED. WEEK8_COMPLETION_REPORT, IEEE_PAPER_DRAFT và manifest phát hành cũ thuộc các mốc lịch sử. Dùng checksum trong thư mục V7.1 cho các tệp cập nhật.
 
 # FireWatch — Bàn giao Tuần 8
 
