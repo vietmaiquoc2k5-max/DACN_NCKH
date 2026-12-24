@@ -414,3 +414,49 @@ def test_provenance_never_reports_valid_when_trust_unprovisioned(gate_env):
     assert prov["trust_verification_status"] == "TRUST_VERIFIER_NOT_PROVISIONED"
     assert prov["status"] == "UNVERIFIED_TRUST"
     assert prov["status"] != "VALID"
+
+
+def test_strict_decode_receipts_separate_technical_pass_from_scientific_admissibility(gate_env, tmp_path):
+    """V25 regression: valid strict decode receipts update technical_pass_count without bypassing Gate BLOCKED."""
+    import json
+    rows = _read_rows(gate_env)
+    receipts_videos = []
+    for row in rows:
+        vid = row["video_id"]
+        is_trunc = (vid == "VN_NEG_48")
+        receipts_videos.append({
+            "video_id": vid,
+            "sha256": row["sha256_actual"],
+            "eof_classification": "TRUNCATED_STREAM" if is_trunc else "NORMAL_EOF",
+        })
+    receipts_path = tmp_path / "strict_decode_receipts.json"
+    receipts_path.write_text(json.dumps({"videos": receipts_videos}), encoding="utf-8")
+
+    auditor = ValidationGateAuditor(
+        gt_worksheet_path=gate_env["gt_worksheet"],
+        events_jsonl_path=gate_env["events_jsonl"],
+        neg_manifest_path=gate_env["neg_manifest"],
+        split_manifest_path=gate_env["split_manifest"],
+        far_reconciliation_path=gate_env["far_recon"],
+        output_dir=gate_env["output_dir"],
+        decode_receipts_path=receipts_path,
+    )
+    res = auditor.run_full_validation_gate()
+    neg = res["negative_videos_gate"]
+    assert neg["decode_receipts_bound"] is True
+    assert neg["technical_pass_count"] == len(rows) - 1
+    assert neg["technical_fail_count"] == 1
+    assert neg["verified_count"] == 0
+    assert neg["verified_exposure_sec"] == 0.0
+    assert res["validation_gate_status"] == "BLOCKED"
+    assert res["phase_3_eligible"] is False
+    rec_48 = next(r for r in neg["records"] if r["video_id"] == "VN_NEG_48")
+    assert rec_48["technical_decode_status"] == "TRUNCATED_STREAM"
+    assert rec_48["admissible_far"] is False
+
+    # Tampered SHA in decode receipt must fail closed
+    receipts_videos[0]["sha256"] = "f" * 64
+    receipts_path.write_text(json.dumps({"videos": receipts_videos}), encoding="utf-8")
+    res_bad = auditor.run_full_validation_gate()
+    assert res_bad["negative_videos_gate"]["technical_fail_count"] == 2
+    assert any("STRICT_DECODE_RECEIPT_SHA_MISMATCH" in e for e in res_bad["negative_videos_gate"]["errors"])

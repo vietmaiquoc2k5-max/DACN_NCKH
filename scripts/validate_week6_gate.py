@@ -569,6 +569,7 @@ class ValidationGateAuditor:
         far_reconciliation_path: Path,
         output_dir: Path,
         dataset_repo_root: Path | None = None,
+        decode_receipts_path: Path | None = None,
     ) -> None:
         self.gt_worksheet_path = gt_worksheet_path
         self.events_jsonl_path = events_jsonl_path
@@ -576,6 +577,7 @@ class ValidationGateAuditor:
         self.split_manifest_path = split_manifest_path
         self.far_reconciliation_path = far_reconciliation_path
         self.output_dir = output_dir
+        self.decode_receipts_path = Path(decode_receipts_path) if decode_receipts_path is not None else None
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
         env_dataset_root = os.environ.get("FIREWATCH_DATASET_ROOT", "").strip()
@@ -1363,9 +1365,29 @@ class ValidationGateAuditor:
         seen_shas: set[str] = set()
         pending_count = 0
         hazard_count = 0
+        technical_pass_count = 0
         technical_fail_count = 0
         errors: list[str] = []
         records: list[dict[str, Any]] = []
+
+        decode_receipts_map: dict[str, dict[str, Any]] = {}
+        decode_receipts_bound = False
+        if self.decode_receipts_path is not None:
+            if not self.decode_receipts_path.exists():
+                errors.append(f"DECODE_RECEIPTS_MISSING: {self.decode_receipts_path}")
+            else:
+                try:
+                    raw_rec = json.loads(self.decode_receipts_path.read_text(encoding="utf-8"))
+                    vid_list = raw_rec.get("videos") if isinstance(raw_rec, dict) else None
+                    if not isinstance(vid_list, list):
+                        errors.append("DECODE_RECEIPTS_INVALID_SCHEMA: missing 'videos' list")
+                    else:
+                        for item in vid_list:
+                            if isinstance(item, dict) and item.get("video_id"):
+                                decode_receipts_map[str(item["video_id"]).strip()] = item
+                        decode_receipts_bound = True
+                except Exception as exc:
+                    errors.append(f"DECODE_RECEIPTS_UNREADABLE: {exc}")
 
         total_exposure_sec = 0.0
 
@@ -1462,25 +1484,51 @@ class ValidationGateAuditor:
             tech_verdict = row.get("technical_verdict", "").strip()
             decode_status = row.get("decode_status", "").strip().upper()
             pair = (decode_status, tech_verdict)
-            # Historical spellings are diagnostic only in the legacy CSV adapter.
-            # It cannot authenticate any EOF receipt, including a strict producer's claim.
-            if pair == ("NORMAL_EOF", "PASS"):
-                technical_status = "TRUST_VERIFIER_NOT_PROVISIONED"
-            elif pair in {
-                ("NORMAL_EOF", "PASS_NORMAL_EOF"),
-                ("PASS_NORMAL_EOF", "PASS_NORMAL_EOF"),
-                ("NORMAL_EOF", "PASS_FFMPEG_VERIFIED"),
-            }:
-                technical_status = "STRICT_EOF_RECEIPT_NOT_BOUND"
-            elif pair == ("PROBED_OPENCV_OK_UNVERIFIED_EOF", "PASS_OPENCV_PROBE_UNVERIFIED_EOF"):
-                technical_status = "PROBE_OK_EOF_UNVERIFIED"
-            elif decode_status in {"TRUNCATED_STREAM", "DECODE_ERROR", "UNKNOWN_EOF"}:
-                technical_status = f"FAIL_STATUS_{decode_status}"
-            else:
-                technical_status = "INVALID_STATUS_VERDICT_COMBINATION"
+            receipt_item = decode_receipts_map.get(vid) if decode_receipts_bound else None
 
-            technical_fail_count += 1
-            errors.append(f"{technical_status}: Video {vid} ({decode_status}/{tech_verdict})")
+            if receipt_item is not None:
+                rec_sha = str(receipt_item.get("sha256") or "").strip().lower()
+                rec_eof = str(receipt_item.get("eof_classification") or "").strip().upper()
+                if not is_valid_sha256_hex(rec_sha) or not sha_match or rec_sha != sha_actual:
+                    technical_decode_status = "RECEIPT_SHA_MISMATCH"
+                    technical_status = "STRICT_DECODE_RECEIPT_SHA_MISMATCH"
+                    technical_fail_count += 1
+                    errors.append(f"STRICT_DECODE_RECEIPT_SHA_MISMATCH: Video {vid}")
+                elif rec_eof == "NORMAL_EOF" and decode_status != "TRUNCATED_STREAM":
+                    technical_decode_status = "NORMAL_EOF"
+                    technical_status = "STRICT_DECODE_VERIFIED_AWAITING_TRUST_AND_HUMAN"
+                    technical_pass_count += 1
+                elif rec_eof in {"TRUNCATED_STREAM", "DECODE_ERROR", "UNKNOWN_EOF"}:
+                    technical_decode_status = rec_eof
+                    technical_status = f"FAIL_STATUS_{rec_eof}"
+                    technical_fail_count += 1
+                    errors.append(f"{technical_status}: Video {vid} (strict decode receipt)")
+                else:
+                    technical_decode_status = "INVALID_RECEIPT_EOF"
+                    technical_status = "INVALID_STRICT_DECODE_RECEIPT"
+                    technical_fail_count += 1
+                    errors.append(f"INVALID_STRICT_DECODE_RECEIPT: Video {vid} ({rec_eof})")
+            else:
+                # Historical spellings are diagnostic only in the legacy CSV adapter.
+                # It cannot authenticate any EOF receipt, including a strict producer's claim.
+                if pair == ("NORMAL_EOF", "PASS"):
+                    technical_status = "TRUST_VERIFIER_NOT_PROVISIONED"
+                elif pair in {
+                    ("NORMAL_EOF", "PASS_NORMAL_EOF"),
+                    ("PASS_NORMAL_EOF", "PASS_NORMAL_EOF"),
+                    ("NORMAL_EOF", "PASS_FFMPEG_VERIFIED"),
+                }:
+                    technical_status = "STRICT_EOF_RECEIPT_NOT_BOUND"
+                elif pair == ("PROBED_OPENCV_OK_UNVERIFIED_EOF", "PASS_OPENCV_PROBE_UNVERIFIED_EOF"):
+                    technical_status = "PROBE_OK_EOF_UNVERIFIED"
+                elif decode_status in {"TRUNCATED_STREAM", "DECODE_ERROR", "UNKNOWN_EOF"}:
+                    technical_status = f"FAIL_STATUS_{decode_status}"
+                else:
+                    technical_status = "INVALID_STATUS_VERDICT_COMBINATION"
+
+                technical_decode_status = decode_status or "UNVERIFIED"
+                technical_fail_count += 1
+                errors.append(f"{technical_status}: Video {vid} ({decode_status}/{tech_verdict})")
 
             if decision == "PENDING_HUMAN_REVIEW" or not decision:
                 pending_count += 1
@@ -1511,6 +1559,7 @@ class ValidationGateAuditor:
                 "sha_verification_status": sha_verification_status,
                 "verified_media_sha256": media_result["sha256"] if media_result and sha_match else None,
                 "technical_verdict": tech_verdict,
+                "technical_decode_status": technical_decode_status,
                 "technical_evidence_status": technical_status,
                 "content_decision": decision,
                 "admissible_far": False,
@@ -1527,12 +1576,15 @@ class ValidationGateAuditor:
 
         return {
             "status": "BLOCKED",
-            "receipt_adapter": "LEGACY_NEGATIVE_CSV_V1",
+            "receipt_adapter": "LEGACY_NEGATIVE_CSV_WITH_STRICT_DECODE_RECEIPTS" if decode_receipts_bound else "LEGACY_NEGATIVE_CSV_V1",
+            "decode_receipts_bound": decode_receipts_bound,
+            "decode_receipts_path": str(self.decode_receipts_path) if self.decode_receipts_path else None,
             "expected_count": len(EXPECTED_VAL_NEG_VIDEOS),
             "audited_count": len(rows),
             "verified_count": 0,
             "pending_count": pending_count,
             "hazard_count": hazard_count,
+            "technical_pass_count": technical_pass_count,
             "technical_fail_count": technical_fail_count,
             "total_exposure_sec": round(total_exposure_sec, 2),
             "verified_exposure_sec": 0.0,
@@ -1863,6 +1915,12 @@ def main() -> int:
         default=None,
         help="Optional repository root containing datasets/negative_videos (or set FIREWATCH_DATASET_ROOT)",
     )
+    parser.add_argument(
+        "--decode-receipts",
+        type=Path,
+        default=None,
+        help="Optional STRICT_VIDEO_DECODE_RECEIPTS.json binding FFmpeg/ffprobe EOF verification by SHA-256",
+    )
     parser.add_argument("--trust-root", type=Path, default=None, help="Provisioned Ed25519 trust root JSON")
     parser.add_argument("--signed-bundle", type=Path, default=None, help="Signed scientific evidence bundle JSON")
     parser.add_argument("--scientific-scope", type=Path, help="Separately owner-signed scientific scope JSON")
@@ -1911,6 +1969,7 @@ def main() -> int:
             far_reconciliation_path=args.far_recon,
             output_dir=args.output_dir,
             dataset_repo_root=args.dataset_root,
+            decode_receipts_path=args.decode_receipts,
         )
         res = auditor.run_full_validation_gate()
         print(f"Validation Gate status: {res['validation_gate_status']}")
