@@ -1,0 +1,150 @@
+{
+  "generated_utc": "2026-12-24T12:22:23.743373+00:00",
+  "workspace": "D:\\DACN_NCKH",
+  "git": {
+    "active_branch": "main",
+    "local_head": "a47d2070",
+    "origin_main_head": "862c2b74",
+    "week6_branch": "week6/technical-closure-20261208",
+    "week6_head": "6bde974f",
+    "integration_v72_head": "cc4ca38e",
+    "fix4_head": "ac2ad282"
+  },
+  "scientific_gate": {
+    "status": "BLOCKED",
+    "phase_3_eligible": false,
+    "operating_point": "PROVISIONAL",
+    "positive_gt_eligible": "0/5",
+    "negative_exposure_eligible_sec": 0,
+    "negative_exposure_target_sec": 18000,
+    "error_catalog_verified": "0/50",
+    "m0_pts_r2": "CLOSED_TECHNICALLY (34/34 released, 4 held)"
+  },
+  "mt_status": {
+    "MT1": "BLOCKED",
+    "MT2": "PARTIAL",
+    "MT3": "BLOCKED",
+    "MT4": "BLOCKED",
+    "MT5": "PARTIAL (PASS_STAGING for GPU/ONNX synthetic RTSP & Docker; field UNVERIFIED)"
+  },
+  "verified_checkpoints": {
+    "root_best_pt": {
+      "path": "best.pt",
+      "sha256": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f",
+      "matches_readme_pin": true
+    },
+    "portable_yolo11s_dfire_clean_v1": {
+      "path": "FireWatch_Training/runs/dfire_20261222_025042/weights/best.pt",
+      "sha256": "e2f4c75d6cdb02d3866f468b1f6842316a695279d4cb78170396ce703575c559",
+      "dataset_split_fingerprint": "7e53482953202c6a1e60d95396612661c491c4fa58516f2c82673f4a1e4a76c1",
+      "scope": "PROVISIONAL (single-seed, 100 epochs, Val-only mAP50=0.732, smoke=0.810, fire=0.655; Test untouched)",
+      "cpu_gpu_smoke_exit_code": 0
+    }
+  },
+  "tests_executed_this_session": [
+    {
+      "name": "pip_check",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "name": "full_non_hardware_pytest_main_a47d2070",
+      "exit_code": 1,
+      "passed": 1657,
+      "failed": 3,
+      "skipped": 14,
+      "deselected": 4,
+      "subtests_passed": 92,
+      "log": "reports/audits/antigravity_continuation_20261224/logs/pytest_main.log"
+    },
+    {
+      "name": "targeted_rerun_test_atomic_batch_preserves_drafts_and_rolls_back",
+      "exit_code": 0,
+      "passed": 1,
+      "result": "PASS"
+    },
+    {
+      "name": "portable_yolo11s_cpu_gpu_smoke",
+      "exit_code": 0,
+      "result": "PASS"
+    }
+  ],
+  "secret_scan_hits": [],
+  "deliverables": [
+    {
+      "path": "reports/audits/antigravity_continuation_20261224/BENCHMARK_RESULTS.md",
+      "size_bytes": 3944,
+      "sha256": "299ebad7a36b0c35a886d6b4d9c067eb71ca45079344f8d969d4feff5b2db1f5"
+    },
+    {
+      "path": "reports/audits/antigravity_continuation_20261224/COMMIT_CANDIDATES.md",
+      "size_bytes": 2193,
+      "sha256": "a90f77c4f45b71134efa31fb68fce01cbc773b39d74afc42506f1d810bf19584"
+    },
+    {
+      "path": "reports/audits/antigravity_continuation_20261224/EXECUTION_REPORT.md",
+      "size_bytes": 3199,
+      "sha256": "2a33f98ca41e9c6a526adc37b5ff45bb28186386b0f9e5cec7a685408fe434c1"
+    },
+    {
+      "path": "reports/audits/antigravity_continuation_20261224/HUMAN_ACTION_REQUIRED.md",
+      "size_bytes": 2813,
+      "sha256": "9e487030d4cc758425cbf156e95cab4f71d0a739c36577faf33d44a57b24d82e"
+    },
+    {
+      "path": "reports/audits/antigravity_continuation_20261224/logs/memory_error_investigation.log",
+      "size_bytes": 4138,
+      "sha256": "dfccec79fcd253e2511c3213f8d2b56c48ac177ce3f9f49eb54dbb22dbb32310"
+    },
+    {
+      "path": "reports/audits/antigravity_continuation_20261224/logs/pytest_main.log",
+      "size_bytes": 13106,
+      "sha256": "1a4ef9d0f2f56955be135cd29e082da9dedf22997159b7cb77af9abfbca919d4"
+    },
+    {
+      "path": "reports/audits/antigravity_continuation_20261224/MT1_MT5_TRACEABILITY.md",
+      "size_bytes": 5549,
+      "sha256": "4eaa42dc99efc1108f117d41c8b6246ba5a479752f754cf3103f7f482ac5b859"
+    },
+    {
+      "path": "reports/audits/antigravity_continuation_20261224/PROJECT_STATUS.md",
+      "size_bytes": 5021,
+      "sha256": "08d18bd1482603507f46ed292c6dca447329fe9a8d0a952afc6a34763718ffdb"
+    },
+    {
+      "path": "reports/audits/antigravity_continuation_20261224/REMAINING_BLOCKERS.md",
+      "size_bytes": 3448,
+      "sha256": "7367f46a636a6299bc55be20c3cd8223899b388834060ca64eb0f0be9c3256b2"
+    },
+    {
+      "path": "reports/audits/antigravity_continuation_20261224/TEST_RESULTS.md",
+      "size_bytes": 5046,
+      "sha256": "56f2b412402b1df91b1c892d63efc243edfa77ce08dfddec358e7b9bd92435f6"
+    }
+  ],
+  "memory_error_verification": {
+    "win_commit_limit_gb": 24.88,
+    "free_commit_gb": 3.56,
+    "free_physical_gb": 3.95,
+    "isolated_5x_passed": true,
+    "isolated_5x_rss_mib": [
+      376.1,
+      376.2,
+      376.5,
+      376.5,
+      376.7
+    ],
+    "isolated_5x_private_mib": [
+      826.0,
+      825.7,
+      826.6,
+      826.6,
+      826.6
+    ],
+    "isolated_5x_handles": 459,
+    "isolated_5x_threads": 15,
+    "combined_dashboard_and_dfire_exit_code": 0,
+    "combined_dashboard_and_dfire_summary": "31 passed, 6 skipped in 34.81s",
+    "log": "reports/audits/antigravity_continuation_20261224/logs/memory_error_investigation.log"
+  }
+}
