@@ -81,6 +81,7 @@ def run(
     config: Path = ROOT / ".tools/mediamtx/mediamtx.yml",
     video: Path = ROOT / "videovietnam/VN_POS_01.mp4",
     checkpoint: Path = ROOT / "best.pt",
+    inference_fps: int = 8,
 ) -> tuple[int, Path]:
     run_id = datetime.now().strftime("%Y%m%d_%H%M%S_") + uuid.uuid4().hex[:8]
     artifact_dir = output_root / f"rtsp_metrics_{run_id}"
@@ -134,7 +135,7 @@ def run(
             raise RuntimeError(f"Detector checkpoint failed to load: {model_info.get('error')}")
         camera_ids = []
         for index, url in enumerate(urls, 1):
-            camera_id = manager.add_camera(f"SIMULATED_RTSP_{index}", url, source_type="IP_CAMERA", source_reference=url, auto_start=False, inference_fps=8)
+            camera_id = manager.add_camera(f"SIMULATED_RTSP_{index}", url, source_type="IP_CAMERA", source_reference=url, auto_start=False, inference_fps=inference_fps)
             camera_ids.append(camera_id)
             manager.start_camera(camera_id)
 
@@ -203,12 +204,16 @@ def main() -> int:
     parser.add_argument("--config", type=Path, default=ROOT / ".tools/mediamtx/mediamtx.yml")
     parser.add_argument("--video", type=Path, default=ROOT / "videovietnam/VN_POS_01.mp4")
     parser.add_argument("--checkpoint", type=Path, default=ROOT / "best.pt")
+    parser.add_argument("--inference-fps", type=int, default=8)
     args = parser.parse_args()
     if args.duration_seconds <= 0 or args.duration_seconds > 3600:
         parser.error("duration must be greater than zero and at most one hour")
+    if args.inference_fps <= 0 or args.inference_fps > 120:
+        parser.error("inference-fps must be between 1 and 120")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     code, path = run(args.duration_seconds, args.output_root, server=args.server.resolve(),
-                     config=args.config.resolve(), video=args.video.resolve(), checkpoint=args.checkpoint.resolve())
+                     config=args.config.resolve(), video=args.video.resolve(), checkpoint=args.checkpoint.resolve(),
+                     inference_fps=args.inference_fps)
     print(f"status={'PASS_METRICS' if code == 0 else 'FAIL_METRICS'} artifact={path / 'camera_metrics.json'} exit_code={code}")
     return code
 
