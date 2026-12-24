@@ -24,3 +24,7 @@ data/negative_videos_manifest.json text eol=crlf
 # D-Fire training configuration pins the SHA-256 of the Windows checkout.
 handoff/week5/manifests/clean_dfire_manifest_option_b_plus.json text eol=crlf
 handoff/week5/manifests/dfire_reserved_test_manifest.json text eol=crlf
+
+# Runtime provisional baseline and M0 error catalog report pin LF SHA-256 across Windows/Linux.
+configs/runtime/week7_baseline_provisional.json text eol=lf
+reports/audits/week6/WEEK6_M0_ERROR_CATALOG_REBUILD.md text eol=lf

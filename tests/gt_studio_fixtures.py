@@ -42,7 +42,8 @@ class StudioCase(unittest.TestCase):
             writer = csv.DictWriter(stream, fieldnames=["video_id", "relative_path", "file_name"])
             writer.writeheader()
             writer.writerows({"video_id": f"POS_{i:02}", "relative_path": "datasets/missing/source.avi", "file_name": "source.avi"} for i in range(1, 25))
-        entries = [{"video_id": f"NEG_{i:02}", "relative_path": "datasets/negative_videos/negative.avi" if i == 1 else f"datasets/missing/{i}.avi", "sha256": sha256(self.negative)} for i in range(1, 80)]
+        neg_sha = sha256(self.negative)
+        entries = [{"video_id": f"NEG_{i:02}", "relative_path": "datasets/negative_videos/negative.avi" if i == 1 else f"datasets/missing/{i}.avi", "sha256": neg_sha} for i in range(1, 80)]
         (self.root / "data/negative_videos_manifest.json").write_text(json.dumps({"videos": entries}))
         events = [{"video_id": f"POS_{i % 24 + 1:02}", "label": "FIRE" if i % 2 == 0 else "SMOKE", "start_sec": .2, "end_sec": .8,
                    "verification_status": "cross_verified" if i < 11 else "pending_verification"} for i in range(35)]

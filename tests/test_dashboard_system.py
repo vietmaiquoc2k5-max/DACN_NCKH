@@ -45,33 +45,48 @@ from src.camera_manager import MultiCameraManager
 class TestDashboardSystem(unittest.TestCase):
     def test_01_detector_and_model_validation(self):
         """[TEST 1] Kiểm tra SharedFireSmokeDetector & xác thực lớp FIRE/SMOKE."""
+        import gc
         detector = SharedFireSmokeDetector(model_path="best.pt", conf_threshold=0.25)
-        info = detector.get_model_info()
-        self.assertTrue(info["loaded"], f"Không nạp được best.pt: {info['error']}")
-        self.assertEqual(info["names"].get(0), "SMOKE", f"Class 0 phải là SMOKE, nhận được: {info['names']}")
-        self.assertEqual(info["names"].get(1), "FIRE", f"Class 1 phải là FIRE, nhận được: {info['names']}")
+        bad_det = None
+        try:
+            info = detector.get_model_info()
+            self.assertTrue(info["loaded"], f"Không nạp được best.pt: {info['error']}")
+            self.assertEqual(info["names"].get(0), "SMOKE", f"Class 0 phải là SMOKE, nhận được: {info['names']}")
+            self.assertEqual(info["names"].get(1), "FIRE", f"Class 1 phải là FIRE, nhận được: {info['names']}")
 
-        # Kiểm tra từ chối model COCO yolov8n.pt (không giả lập kết quả)
-        if (PROJECT_ROOT / "yolov8n.pt").exists():
-            bad_det = SharedFireSmokeDetector(model_path="yolov8n.pt")
-            self.assertFalse(bad_det.model_loaded, "Phải từ chối model COCO không có lớp fire/smoke!")
+            # Kiểm tra từ chối model COCO yolov8n.pt (không giả lập kết quả)
+            if (PROJECT_ROOT / "yolov8n.pt").exists():
+                bad_det = SharedFireSmokeDetector(model_path="yolov8n.pt")
+                self.assertFalse(bad_det.model_loaded, "Phải từ chối model COCO không có lớp fire/smoke!")
 
-        # Kiểm tra chạy thực tế trên video có sẵn trong dự án
-        sample_videos = [
-            PROJECT_ROOT / "videovietnam" / "VN_POS_01.mp4",
-            PROJECT_ROOT / "FireSmokeLabeler" / "videos" / "testpos01.817.avi",
-        ]
-        vid_path = next((p for p in sample_videos if p.exists()), None)
-        if vid_path is not None:
-            cap = cv2.VideoCapture(str(vid_path))
-            ret, frame = cap.read()
-            cap.release()
-            self.assertTrue(ret and frame is not None, f"Không đọc được frame từ {vid_path}")
+            # Kiểm tra chạy thực tế trên video có sẵn trong dự án
+            sample_videos = [
+                PROJECT_ROOT / "videovietnam" / "VN_POS_01.mp4",
+                PROJECT_ROOT / "FireSmokeLabeler" / "videos" / "testpos01.817.avi",
+            ]
+            vid_path = next((p for p in sample_videos if p.exists()), None)
+            if vid_path is not None:
+                cap = cv2.VideoCapture(str(vid_path))
+                ret, frame = cap.read()
+                cap.release()
+                self.assertTrue(ret and frame is not None, f"Không đọc được frame từ {vid_path}")
 
-            boxes, infer_ms = detector.detect_frame(frame, conf_threshold=0.25)
-            annotated = SharedFireSmokeDetector.draw_annotations(frame, boxes, cam_name="CAM-01", alert_level="FIRE", fps=25.0)
-            self.assertEqual(annotated.shape, frame.shape, "Kích thước ảnh sau khi vẽ bounding box bị sai")
-            self.assertGreater(infer_ms, 0.0, "Thời gian suy luận phải > 0 ms")
+                boxes, infer_ms = detector.detect_frame(frame, conf_threshold=0.25)
+                annotated = SharedFireSmokeDetector.draw_annotations(frame, boxes, cam_name="CAM-01", alert_level="FIRE", fps=25.0)
+                self.assertEqual(annotated.shape, frame.shape, "Kích thước ảnh sau khi vẽ bounding box bị sai")
+                self.assertGreater(infer_ms, 0.0, "Thời gian suy luận phải > 0 ms")
+        finally:
+            detector.model = None
+            if bad_det is not None:
+                bad_det.model = None
+            del detector, bad_det
+            gc.collect()
+            try:
+                import torch
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+            except Exception:
+                pass
 
     def test_02_temporal_verifier(self):
         """[TEST 2] Kiểm tra TemporalVerifier (cửa sổ k/N, ROI masking & Cooldown)."""

@@ -1,0 +1,29 @@
+{
+  "generated_utc": "2026-12-24T12:55:00+00:00",
+  "branch": "audit/continuation-20261224",
+  "base_commit": "0806f343d0d1fd4d4c6cd6fb0aa5f9431c7f9b4b",
+  "commands": [
+    {
+      "id": "cmd_01_targeted_task1_initial",
+      "description": "Restore exact LF blobs (WEEK6_M0_ERROR_CATALOG_REBUILD.md from e44d85e4, week7_baseline_provisional.json from HEAD) and run 4 targeted suites",
+      "command": ".venv\\Scripts\\python.exe -m pytest -q tests/test_byte_integrity_gitattributes.py tests/test_voice_v1.py tests/test_week6_m0_catalog_rebuild.py tests/test_dashboard_system.py",
+      "exit_code": 1,
+      "summary": "49 passed, 1 failed (caught real origin/main regression test_voice_v1.py::test_tc34_multi_caption)"
+    },
+    {
+      "id": "cmd_02_targeted_after_telegram_fix",
+      "description": "Re-run all 6 targeted suites after restoring scoped with_summary() in src/telegram_alerts.py",
+      "command": ".venv\\Scripts\\python.exe -m pytest -q tests/test_voice_v1.py tests/test_telegram_event_floor.py tests/test_two_level_integration.py tests/test_byte_integrity_gitattributes.py tests/test_week6_m0_catalog_rebuild.py tests/test_dashboard_system.py",
+      "exit_code": 0,
+      "summary": "77 passed, 1 skipped in 83.53s"
+    },
+    {
+      "id": "cmd_03_full_non_hardware_regression_v2",
+      "description": "Full non-hardware pytest regression suite on final V2 source",
+      "command": "$env:PYTHONPATH='D:\\DACN_NCKH;D:\\DACN_NCKH\\tests'; .venv\\Scripts\\python.exe -m pytest -q -ra --tb=short tests -m \"not hardware and not external_service and not stability\" --basetemp=\"D:\\DACN_NCKH\\.tools\\pytest_tmp_v2_full\"",
+      "exit_code": 0,
+      "summary": "1690 passed, 0 failed, 0 errors, 15 skipped, 4 deselected, 1 warning, 92 subtests passed in 662.47s",
+      "log": "reports/audits/antigravity_v2_technical_closure/logs/full_regression_v2.log"
+    }
+  ]
+}

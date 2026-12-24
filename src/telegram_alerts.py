@@ -153,16 +153,26 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
     if event.get("alert_level") == "SUSPECT" and event.get("escalation_source") != "HUMAN":
         event_label = "NGHI NGỜ · " + event_label
     confirmed_at = str(event.get("event_confirmed_at") or event.get("timestamp") or "Chưa rõ")
+
+    def with_summary(text: str) -> str:
+        # Level-2 alerts (AUTO/HUMAN escalation) stay scoped to the event's own floor.
+        if event.get("escalation_source") in ("AUTO", "HUMAN"):
+            return text[:max_length]
+        extra = event.get("building_summary")
+        if extra and len(text) + len(extra) + 1 <= max_length:
+            return text + "\n" + extra
+        return text[:max_length]
+
     if event.get("is_demo"):
         source = {"AUTO": "AI tự nâng cấp", "HUMAN": "Người trực xác nhận cháy"}.get(
             event.get("escalation_source"), "Video kiểm thử")
         level = " · CẤP 2" if event.get("escalation_source") in ("AUTO", "HUMAN") else ""
-        return (
+        return with_summary((
             f"[DIỄN TẬP] FIREWATCH · VIDEO KIỂM THỬ #{event_id}{level} · {source}\n"
             f"{label_icon} {event_label}\n📷 Camera: {camera_str}\n"
             f"🎯 Độ tin cậy: {conf:.1%}\n⏰ {confirmed_at}\n"
             f"Đây là cảnh báo mô phỏng.\nDiễn tập · {EXIT_GUIDE}\n{guidance}"
-        ).rstrip()[:max_length]
+        ).rstrip())
     status_str = str(event.get("status") or "ĐÃ XÁC NHẬN").upper()
     if status_str in ("CONFIRMED", "UNREAD"):
         status_str = "AI phát hiện · Chờ người trực tiếp nhận"
@@ -249,7 +259,7 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
             if address and remaining > 12:
                 line = "🏠 " + address
                 essential += line if len(line) <= remaining else line[:remaining-3] + "..."
-            return essential.strip()[:max_length]
+            return with_summary(essential.strip())
 
     # Safeguard against Telegram caption limit (1024 characters for sendPhoto)
     if len(full_message) > max_length:
@@ -279,7 +289,7 @@ def format_telegram_alert(event: dict, max_length: int = 1024) -> str:
         else:
             full_message = full_message[:max_length - 3] + "..."
 
-    return full_message.strip()[:max_length]
+    return with_summary(full_message.strip())
 
 
 class TelegramAlertDispatcher:

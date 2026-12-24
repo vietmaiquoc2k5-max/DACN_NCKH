@@ -1,0 +1,116 @@
+{
+  "generated_utc": "2026-12-24T12:55:41.043734+00:00",
+  "branch": "audit/continuation-20261224",
+  "base_commit": "0806f343d0d1fd4d4c6cd6fb0aa5f9431c7f9b4b",
+  "origin_main_head": "862c2b74e744d3eba0a9c101213fcc2a5c7e58bc",
+  "week6_head": "6bde974f56cf591384fc8453d2889477d436f830",
+  "scientific_gate": {
+    "status": "BLOCKED",
+    "phase_3_eligible": false,
+    "operating_point": "PROVISIONAL"
+  },
+  "regression_v2": {
+    "passed": 1690,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 15,
+    "deselected": 4,
+    "subtests_passed": 92,
+    "duration_sec": 662.47,
+    "exit_code": 0
+  },
+  "checkpoints": {
+    "root_best_pt": "b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f",
+    "portable_yolo11s_dfire_clean_v1": "e2f4c75d6cdb02d3866f468b1f6842316a695279d4cb78170396ce703575c559"
+  },
+  "secret_scan_hits": [],
+  "changed_source_and_tests": [
+    {
+      "path": ".gitattributes",
+      "size_bytes": 1892,
+      "sha256": "f853408a6efa024f87325971b646de2d42ea60830bf8bf7aea2b05f42ca1af92"
+    },
+    {
+      "path": "src/telegram_alerts.py",
+      "size_bytes": 50246,
+      "sha256": "5f2464098cbf696c7b4c96f7499ca54f6d6ea6e3a075f7f1b21b4f30fe8f9c79"
+    },
+    {
+      "path": "tests/gt_studio_fixtures.py",
+      "size_bytes": 4547,
+      "sha256": "fe6edbd3f4aa6937cd51fa847b61793b285ee20a18f1f509268a9fd696bab7ce"
+    },
+    {
+      "path": "tests/test_dashboard_system.py",
+      "size_bytes": 15097,
+      "sha256": "f895dc9ccb2108fbcb3b15b0cc702f8d81c0091918b7d3fc177f3c3c87b96989"
+    },
+    {
+      "path": "tests/test_byte_integrity_gitattributes.py",
+      "size_bytes": 1582,
+      "sha256": "a71afd8aaa65c8cb4406348efbfdefb2d70f23db1c4aa7d833bad7d9a4942039"
+    },
+    {
+      "path": "reports/audits/week6/WEEK6_M0_ERROR_CATALOG_REBUILD.md",
+      "size_bytes": 7704,
+      "sha256": "534b9a5796b972f751d11bdd7000fa830388fe0a2c373ff478a5fb54b4e3bf5c"
+    }
+  ],
+  "deliverables": [
+    {
+      "path": "reports/audits/antigravity_v2_technical_closure/ALERT_DELIVERY_REPORT.md",
+      "size_bytes": 1959,
+      "sha256": "d688fc52ef5d17b5a6d1cbdb77a944cee79ae54f0a8b8c3e565868e90b8862e8"
+    },
+    {
+      "path": "reports/audits/antigravity_v2_technical_closure/BACKEND_PARITY_REPORT.md",
+      "size_bytes": 2538,
+      "sha256": "2c29767b1ed9b1cc177c115d41d69c2de11be197af8f1036fe215f0b466eca44"
+    },
+    {
+      "path": "reports/audits/antigravity_v2_technical_closure/COMMANDS_AND_EXIT_CODES.json",
+      "size_bytes": 1894,
+      "sha256": "40d0ba92bb918b2ed6bd8ca6a58ec008350e7a25c290cfa0cfbacb7f835f7e0e"
+    },
+    {
+      "path": "reports/audits/antigravity_v2_technical_closure/FOUR_CAMERA_BENCHMARK.csv",
+      "size_bytes": 1706,
+      "sha256": "6e687594557eb56dd0640cb03e6837d48b0db932dd52df91560e0845f8ffaf44"
+    },
+    {
+      "path": "reports/audits/antigravity_v2_technical_closure/INTEGRATION_REPORT.md",
+      "size_bytes": 2273,
+      "sha256": "9ed2f9679f24b492073bcb9d21397b4f7302475b2d27d298ed38ae5efe68de50"
+    },
+    {
+      "path": "reports/audits/antigravity_v2_technical_closure/logs/full_regression_v2.log",
+      "size_bytes": 4339,
+      "sha256": "beb035d99bf8c06f9fadef2d22f3136e1b430543296e269241324121b6f2d29b"
+    },
+    {
+      "path": "reports/audits/antigravity_v2_technical_closure/MT1_MT5_STATUS.csv",
+      "size_bytes": 1913,
+      "sha256": "6c01f492d43bf8d547ccae4c391dc16ba0a5a2e49dd17d93aff3ed99944b691c"
+    },
+    {
+      "path": "reports/audits/antigravity_v2_technical_closure/REGRESSION_CLOSURE.md",
+      "size_bytes": 3010,
+      "sha256": "d4152aafa2280dae7efdc48f3848bee80b3c8d19a8ed20a29d1e1df1e38d7550"
+    },
+    {
+      "path": "reports/audits/antigravity_v2_technical_closure/SCIENTIFIC_BLOCKER_HANDOFF.md",
+      "size_bytes": 3074,
+      "sha256": "c96bb65c1db6146213e2316eebbbd33fecb8e3415726cd4376a40cba1f26d8ae"
+    },
+    {
+      "path": "reports/audits/antigravity_v2_technical_closure/SOAK_TEST_REPORT.md",
+      "size_bytes": 1965,
+      "sha256": "d0bba4227a549fff79a4eac8dec6313a3705fa3f73df6279de29c369e54e982d"
+    },
+    {
+      "path": "reports/audits/antigravity_v2_technical_closure/V2_EXECUTION_REPORT.md",
+      "size_bytes": 3971,
+      "sha256": "8fbc784693e2762ae3e3a5016ce86d3ab36dd1a94338a3a4bc58df9ed56968fa"
+    }
+  ]
+}

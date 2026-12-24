@@ -1,0 +1,10 @@
+objective,requirement,status,verified_evidence,blocking_condition
+MT1,D-Fire clean + >=20 pos videos + >=18000s neg + >=1000 VN frames + 10% cross-check,BLOCKED,DFIRE_CLEAN_V1 + 3121 VN frames verified; 6bde974f:EVIDENCE.json,0/5 eligible positive GT; 0/18000s eligible negative exposure; 10% VN cross-check & 257 D-Fire group rights pending
+MT2,>=4 detectors + B1/B2 + 3 seeds mean+-std + D-Fire Test mAP50>=0.75,PARTIAL,All architectures + dynamic freeze tested; portable YOLO11s Val mAP50=0.732 (PROVISIONAL),Official 3-seed & Test eval NOT_RUN (Gate BLOCKED); M0/Strategy C lineage pending
+MT3,ByteTrack + TemporalVerifier + FAR -50% + Recall drop<=5pp + Delay<=10s + Ablations,BLOCKED,Code & unit tests PASS (1690/1690); OP PROVISIONAL,Gate BLOCKED; 0s eligible negative exposure; official ablations & Test NOT_RUN
+MT4,3 DA strategies (full/freeze/replay 20%) + VN +5pp + D-Fire drop<=2pp,BLOCKED,All 3 strategies & dynamic freeze implemented & tested,Gate BLOCKED; official 3-strategy runs & video comparison NOT_RUN
+MT5_GPU,4 concurrent RTSP >=15 FPS/stream + 2h soak,PASS_STAGING,SOAK_V71.json: 7200.14s 4-RTSP slowest 22.876 FPS VRAM 1027 MiB 0 leaks,Live field camera & new 2h soak on V2 revision NOT_RUN
+MT5_CPU,CPU >=5 FPS/stream (ONNX/OpenVINO),PASS_STAGING,Docker ONNX 4-RTSP 9.727-10.044 FPS; OpenVINO 4-AVI 7.599 FPS,Integrated OpenVINO/TRT 4-RTSP full-pipeline benchmark NOT_RUN
+MT5_ALERT,Telegram/Email photo on phone <=5s + Dashboard + SQLite + GPS + Docker,PARTIAL,Pipeline & Telegram fix PASS in 1690-test suite; Docker ONNX PASS_STAGING,Live phone delivery <=5s BLOCKED (missing owner credentials & device receipt)
+ERROR_50,>=50 verified FP/FN errors,BLOCKED,M0 PTS R2 technically CLOSED (34/34 released; 4 held),0/50 errors independently verified & adjudicated
+REGRESSION,Full non-hardware regression exit 0,PASS,full_regression_v2.log: 1690 passed 0 failed 0 errors 15 skipped exit 0,None

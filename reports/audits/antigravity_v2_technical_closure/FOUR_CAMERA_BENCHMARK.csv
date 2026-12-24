@@ -1,0 +1,8 @@
+run_id,scope,backend,hardware,source_commit,streams,duration_sec,slowest_stream_fps,aggregate_fps,latency_p50_ms,latency_p95_ms,vram_or_ram_peak_mib,target_fps,status,evidence_ref
+soak_v71_gpu_4rtsp,4_synthetic_rtsp_2h_soak,pytorch_fp16_imgsz416,RTX_3060_Laptop_MediaMTX_loopback,cd404ea4,4,7200.14,22.876,92.248,47.0,63.75,1027_vram_1900_rss,15.0,PASS_STAGING,reports/audits/final_closure_v7_1/SOAK_V71.json
+docker_onnx_cpu_4rtsp,4_synthetic_rtsp_docker_3x60s,onnx_cpu_CPUExecutionProvider_imgsz416,Docker_29.10.1_12vCPU_8GB,1805836e,4,180.0,9.727,39.024,58.53,104.71,636.3_ram,5.0,PASS_STAGING,deliverables/week8/validation/DOCKER_ONNX_CPU_BENCHMARK_RECEIPT.json
+local_onnx_cpu_4rtsp,4_synthetic_rtsp_local,onnx_cpu_imgsz416,Windows_MediaMTX_loopback,b8309c89,4,180.0,10.65,42.80,NA,NA,NA,5.0,PASS_STAGING,deliverables/week8/validation/CLOSURE_BENCHMARK_RESULTS.csv
+week6_openvino_cpu_4avi,4_local_avi_detector_scheduler_3x60s,openvino_cpu_fp32_shared_b4,Windows_CPU,c144fe52,4,180.0,7.599,NA,NA,NA,NA,5.0,VERIFIED_AVI_ONLY,6bde974f:docs/week6/execution-20261224/EVIDENCE.json
+week6_trt_fp32_4avi,4_local_avi_detector_scheduler_3x60s,tensorrt_gpu_fp32_native_b4,RTX_4050_Laptop,c144fe52,4,180.0,15.693,NA,NA,NA,NA,15.0,VERIFIED_AVI_ONLY,6bde974f:docs/week6/execution-20261224/EVIDENCE.json
+week6_trt_fp16_4avi,4_local_avi_detector_scheduler_3x60s,tensorrt_gpu_fp16_strongly_typed_b4,RTX_4050_Laptop,c144fe52,4,180.0,41.733,NA,NA,NA,NA,15.0,VERIFIED_AVI_ONLY,6bde974f:docs/week6/execution-20261224/EVIDENCE.json
+v2_candidate_live_rtsp_2h_soak,4_rtsp_2h_soak_on_v2_candidate,pytorch_or_onnx,RTX_4050_Laptop,audit/continuation-20261224,4,0,NA,NA,NA,NA,NA,15.0,NOT_RUN_DEFERRED_2H_WINDOW,SOAK_TEST_REPORT.md

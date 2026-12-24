@@ -1,0 +1,47 @@
+.................................................................. [  3%]
+...................................................ssssss............................................... [  9%]
+........................................................................ [ 14%]
+s............................................................. [ 17%]
+....................s.................sss...................... [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+...........s............................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+................................................................... [ 67%]
+.................................................. [ 70%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+.........s.............................................................. [ 83%]
+........................................................................ [ 87%]
+.....................................................s.................. [ 91%]
+...................................................s.................... [ 95%]
+.....................................................................    [100%]
+============================== warnings summary ===============================
+src\week7_api.py:72
+  D:\DACN_NCKH\src\week7_api.py:72: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    @validator("latitude", "longitude", pre=True)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_dfire_v9_2_review.py:491: Run the Studio browser acceptance job to enable D-Fire browser tests
+SKIPPED [1] tests\test_dfire_v9_2_review.py:277: Run the Studio browser acceptance job to enable D-Fire browser tests
+SKIPPED [1] tests\test_dfire_v9_2_review.py:433: Run the Studio browser acceptance job to enable D-Fire browser tests
+SKIPPED [1] tests\test_dfire_v9_2_review.py:665: Run the Studio browser acceptance job to enable D-Fire browser tests
+SKIPPED [1] tests\test_dfire_v9_2_review.py:385: Run the Studio browser acceptance job to enable D-Fire browser tests
+SKIPPED [1] tests\test_dfire_v9_2_review.py:749: Run the Studio browser acceptance job to enable D-Fire browser tests
+SKIPPED [1] tests\test_firewatch_v2_optimization.py:232: ONNX model not provided via FIREWATCH_ONNX_MODEL_PATH or local path
+SKIPPED [1] tests\test_gt_studio_review_statement.py:115: Set GT_STUDIO_BROWSER for real browser download
+SKIPPED [1] tests\test_gt_studio_v61_browser.py:170: Set GT_STUDIO_BROWSER to run browser acceptance
+SKIPPED [1] tests\test_gt_studio_v61_browser.py:29: Set GT_STUDIO_BROWSER to run browser acceptance
+SKIPPED [1] tests\test_gt_studio_v61_browser.py:208: Set GT_STUDIO_BROWSER to run browser acceptance
+SKIPPED [1] tests\test_two_level_integration.py:225: Requires isolated dummy audio
+SKIPPED [1] tests\test_week6_detector_backends.py:458: could not import 'openvino': No module named 'openvino'
+SKIPPED [1] tests\test_week6_official_event_workflow.py:281: Set GT_STUDIO_BROWSER for real event export
+SKIPPED [1] tests\test_week6_v7_browser.py:16: Set GT_STUDIO_BROWSER to run browser acceptance
+1690 passed, 15 skipped, 4 deselected, 1 warning, 92 subtests passed in 662.47s (0:11:02)
