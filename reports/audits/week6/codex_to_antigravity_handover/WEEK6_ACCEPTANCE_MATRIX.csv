@@ -1,0 +1,10 @@
+criterion,target,status,verified_evidence,remaining_gap
+W6_PTS_R2,M0 PTS timestamp reconciliation,COMPLETED_VERIFIED,34/34 released + 4 held (ERR_038/040/044/052) + SQLite ok (6bde974f),Retain 4 holds until resolved
+W6_STUDIO_QUEUE,Linked Train/Val error-review queue,COMPLETED_LOCAL,m0_page.py + test_gt_studio_m0_reviews.py (9/9 + 70/70 PASS exit 0),Pending owner commit/push approval
+W6_CI,GitHub Actions CI on Week 6 branch,COMPLETED_VERIFIED,runs/51554955357: studio-browser + windows-week6 + test 3/3 SUCCESS,Re-verify after publishing new commit
+W6_EXPORT_PARITY,ONNX + OpenVINO + TensorRT export and parity,COMPLETED_VERIFIED,11/11 SHA-256 match; OpenVINO 7.599 / TRT FP32 15.693 / TRT FP16 41.733 FPS (4-AVI),Integrated 4-RTSP benchmark for OpenVINO/TRT NOT_STARTED
+W6_POS_GT,Eligible positive video GT,HUMAN_ACTION_REQUIRED,0/5 eligible; POS_07/08/17/18 canonical receipts 4/4 verified,Complete V1 independence for POS_08_SMOKE + V2 native intervals for 4 events
+W6_NEG_EXPOSURE,>=18000s eligible negative exposure,HUMAN_ACTION_REQUIRED,0/18000s eligible; 58-row owner queue ready; VN_NEG_46 Audit #284 preserved,Owner rights/privacy/source/split sign-off for >=18000s
+W6_ERROR_50,>=50 independently verified FP/FN errors,HUMAN_ACTION_REQUIRED,0/50 verified; 30-case linked queue + 2 locked reuse + 7 context + 14 leads ready,Human independent review & adjudication >=50 non-Test cases
+W6_PROVENANCE,M0 & Strategy C training lineage,HUMAN_ACTION_REQUIRED,33140/33140 preflight paths verified; delta ledger complete,Owner disposition on M0/Strategy C or new traceable run permit
+W6_GATE_PHASE3,Scientific Gate PASS + Ablations + Val OP lock + Test + FAR-Delay plot,BLOCKED,phase_3_eligible=false; signed_scope_present=false,Strictly locked until human blockers close and Gate passes

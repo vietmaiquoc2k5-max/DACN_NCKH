@@ -1,0 +1,11 @@
+item_id,workstream,classification,owner,source_ref,evidence_summary
+CW-01,Rounding95 + Geometry149 + Test27 PA1 + DFIRE_CLEAN_V1,COMPLETED_VERIFIED,Codex/Owner,6bde974f,95/95 Rounding + 149/149 Geometry + 27/27 Test27 PA1 locked; 0 Test labels exported
+CW-02,M0 PTS R2 technical closure,COMPLETED_VERIFIED,Codex/Owner,6bde974f:docs/week6/execution-20261224/CLOSURE.md,34/34 decisions released; 4 held (ERR_038/040/044/052); revoked key rejected; SQLite integrity ok
+CW-03,Positive supplement remediation & canonical trust root,COMPLETED_VERIFIED,Codex,6bde974f,POS_07/08/17/18 canonical receipts 4/4 verified; positive supplement per-assignee draft + validation fixed
+CW-04,GitHub Actions CI on 6bde974f,COMPLETED_VERIFIED,Codex,.tools/week6-scientific-blocker-20261224/CI_6BDE974F_CURRENT.json,runs/51554955357: studio-browser + windows-week6 + test 3/3 SUCCESS
+CW-05,ONNX / OpenVINO / TensorRT export & 4-AVI parity,COMPLETED_VERIFIED,Codex/Anti,.tools/week6-scientific-blocker-20261224/EXPORT_ENGINE_PARITY_READBACK.json,11/11 export/engine SHA-256 match; OpenVINO 7.599 / TRT FP32 15.693 / TRT FP16 41.733 FPS slowest
+CW-06,Linked Train/Val error-review queue in Studio,COMPLETED_LOCAL,Codex,D:\DACN_NCKH_WEEK6 (uncommitted: m0_page.py + test_gt_studio_m0_reviews.py),9/9 M0 tests + 70/70 targeted Week 6 tests PASS (exit 0); diff SHA-256 97909739...
+CW-07,Actionable human error & negative intake queues,COMPLETED_LOCAL,Codex,.tools/week6-scientific-blocker-20261224/{ERROR_REVIEW_30.csv,NEGATIVE_OWNER_SOURCE_QUEUE.csv,NEXT_ACTIONS.md},30-case review URL + 58-row negative owner queue + 33140-path training preflight prepared
+CW-08,4-RTSP instrumented loopback staging (60s @ 8 FPS cap),COMPLETED_LOCAL,Codex,.tools/week6-scientific-blocker-20261224/STAGING_4RTSP_INSTRUMENTED_METRICS.json,4 streams 7.80-7.817 FPS, p95 94-109ms, 0 reconnects, 0 memory warnings
+CW-09,Main/V2 regression closure (MemoryError + CRLF + M0 report + Telegram),COMPLETED_VERIFIED,Antigravity,audit/continuation-20261224@2ba6ce3d,1690 passed 0 failed 0 errors 15 skipped exit 0
+CW-10,Portable YOLO11s training on dfire_clean_v1 (Val-only),COMPLETED_LOCAL,Antigravity/Owner,D:\DACN_NCKH\FireWatch_Training\runs\dfire_20261222_025042,100 epochs Val mAP50=0.732 (smoke 0.810 fire 0.655); PROVISIONAL single-seed; Test untouched

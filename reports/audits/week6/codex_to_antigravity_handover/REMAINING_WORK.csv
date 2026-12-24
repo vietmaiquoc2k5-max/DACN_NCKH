@@ -1,0 +1,9 @@
+item_id,workstream,classification,blocking_reason,next_step
+RW-01,Publish Codex uncommitted M0 queue diff + handover package,COMPLETED_LOCAL,Awaiting owner commit/push approval on week6/technical-closure-20261208,Commit and push after owner approval
+RW-02,Positive Ground Truth V1/V2 completion (0/5 -> 5/5),HUMAN_ACTION_REQUIRED,VAL_POS_08_SMOKE needs independence confirmation; POS_07/08/17/18 need admissible V2 native intervals,Owner/Reviewer/Adjudicator complete via Studio per NEXT_ACTIONS.md
+RW-03,Negative exposure intake (0/18000s -> >=18000s),HUMAN_ACTION_REQUIRED,58 owner queue rows (priority 46->03->51) lack rights/privacy/physical source/split approval,Owner completes NEGATIVE_OWNER_SOURCE_QUEUE.csv & Studio intake
+RW-04,Error catalog human verification (0/50 -> >=50),HUMAN_ACTION_REQUIRED,PTS release establishes timestamp eligibility only; 0 non-Test paired reviews completed,Reviewers open ERROR_REVIEW_30.url; Coordinator reuses ERR_004/006; Owner resolves 14 source leads
+RW-05,Checkpoint provenance (M0 & Strategy C),HUMAN_ACTION_REQUIRED,M0 missing training checkout commit; Strategy C missing clean-tree evidence,Owner signs disposition or approves new traceable training run using preflighted training-lineage
+RW-06,Scientific Gate sign-off & Phase 3 permit,BLOCKED,Blocked by RW-02..RW-05; signed_scope_present=false,Owner signs scope & permit once preflight passes
+RW-07,Official ablations (imgsz/conf/k-N/day-night) + Val OP lock + Test + FAR-Delay plot,NOT_STARTED,Strictly locked while phase_3_eligible=false,Execute immediately after RW-06 passes
+RW-08,Full-pipeline OpenVINO/TensorRT 4-RTSP benchmark,NOT_STARTED,Archived OpenVINO/TRT numbers are 4-AVI detector/scheduler scope only,Run after selective Week 6 -> main backend integration

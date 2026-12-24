@@ -151,3 +151,30 @@ def test_pinned_m0_ledger_uses_application_root_only_when_media_copy_is_absent(t
     (media_root / "ledger.csv").write_bytes(b"tampered")
     with pytest.raises(ValueError, match="Ledger checksum mismatch"):
         m0_catalog._verified_ledger_bytes(media_root, "ledger.csv", pin)
+
+def test_linked_error_queue_preserves_order_and_excludes_test_and_hold(setup_reviews, monkeypatch):
+    reviewer, _, fixture = setup_reviews
+    cases = {
+        "ERR_011": {**fixture, "case_id": "ERR_011", "split_at_archive": "train"},
+        "ERR_013": {**fixture, "case_id": "ERR_013", "split_at_archive": "val"},
+        "ERR_034": fixture,
+        "ERR_038": {**fixture, "case_id": "ERR_038", "split_at_archive": "train", "pts_hold": True},
+    }
+    monkeypatch.setattr(m0_page, "load_catalog", lambda _: cases)
+    monkeypatch.setattr(m0_page, "effective_cases", lambda repository, rows: rows)
+    app = AppTest.from_string(
+        "import streamlit as st\n"
+        "from ground_truth_studio.m0_page import m0_review_page\n"
+        "m0_review_page(st.session_state.repo, 'one', lambda: None)\n",
+        default_timeout=20,
+    )
+    app.session_state.repo = reviewer.repository
+    app.query_params["view"] = "error-catalog"
+    app.query_params["queue"] = "ERR_034,ERR_013,ERR_038,ERR_011,ERR_013,UNKNOWN"
+    app.run()
+
+    assert not app.exception
+    selector = app.selectbox(key="m0_selected")
+    assert selector.options == ["ERR_013", "ERR_011"]
+    assert selector.value == "ERR_013"
+    assert reviewer.own() == {}

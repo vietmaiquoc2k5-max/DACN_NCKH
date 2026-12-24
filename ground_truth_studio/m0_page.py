@@ -26,6 +26,23 @@ def m0_review_page(repository, token: str, media_server) -> None:
     except FileNotFoundError:
         st.warning("M0 archive unavailable. Restore the pinned local manifest and evidence.")
         return
+
+    requested_queue = st.query_params.get("queue") if st.query_params.get("view") == "error-catalog" else None
+    if requested_queue:
+        if len(requested_queue) > 1024:
+            st.warning("The error-review queue link is too long.")
+            return
+        cases = {
+            case_id: cases[case_id]
+            for case_id in dict.fromkeys(requested_queue.split(","))
+            if case_id in cases and not cases[case_id]["pts_hold"]
+            and cases[case_id]["split_at_archive"] in {"train", "val"}
+        }
+        if not cases:
+            st.warning("The linked queue contains no eligible Train or Validation cases.")
+            return
+        st.caption("Linked Train/Validation review queue")
+
     def status(case_id: str) -> str:
         review = own.get(case_id, {})
         return review.get("status", "HOLD" if cases[case_id]["pts_hold"] else "PENDING_REVIEW")

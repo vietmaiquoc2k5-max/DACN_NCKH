@@ -1,0 +1,85 @@
+{
+  "generated_utc": "2026-12-24T13:09:29.493973+00:00",
+  "week6_worktree": "D:\\DACN_NCKH_WEEK6",
+  "week6_branch": "week6/technical-closure-20261208",
+  "week6_base_head": "6bde974f56cf591384fc8453d2889477d436f830",
+  "antigravity_v2_ref": "2ba6ce3d6a045667bbae16181f31d37ed7ebb84e",
+  "github_ci_6bde974f": {
+    "run_url": "https://github.com/vietmaiquoc2k5-max/DACN_NCKH/actions/runs/51554955357",
+    "conclusion": "success",
+    "jobs": [
+      "studio-browser",
+      "windows-week6",
+      "test"
+    ]
+  },
+  "scientific_gate": {
+    "status": "BLOCKED",
+    "phase_3_eligible": false,
+    "signed_scope_present": false
+  },
+  "handover_verification": {
+    "m0_tests": {
+      "passed": 9,
+      "failed": 0,
+      "exit_code": 0
+    },
+    "week6_targeted_6_suites": {
+      "passed": 70,
+      "subtests_passed": 7,
+      "failed": 0,
+      "exit_code": 0,
+      "log": "reports/audits/week6/codex_to_antigravity_handover/logs/week6_handover_targeted_regression.log"
+    }
+  },
+  "secret_scan_hits": [],
+  "codex_uncommitted_files_preserved": [
+    {
+      "path": "ground_truth_studio/m0_page.py",
+      "size_bytes": 11336,
+      "sha256": "dd3b93830ac9d41d3d0e5105d24d687b1a960c46d85a89a240cd9196fc9cab89"
+    },
+    {
+      "path": "tests/test_gt_studio_m0_reviews.py",
+      "size_bytes": 8290,
+      "sha256": "3af75108d3b86e13b0a633389c0accd6ec43ed70d04a30006c678a392d1f8cdc"
+    }
+  ],
+  "deliverables": [
+    {
+      "path": "reports/audits/week6/codex_to_antigravity_handover/CODEX_HANDOVER_STATUS.md",
+      "size_bytes": 4521,
+      "sha256": "0ad929fc38253918d3aa943434e610e0e80965cf3851026e7bfe3e15d09309f1"
+    },
+    {
+      "path": "reports/audits/week6/codex_to_antigravity_handover/COMPLETED_WORK.csv",
+      "size_bytes": 2308,
+      "sha256": "3b2cd37537f2a65f68cee399d8ea51a12b1034169b4d8477781a661136f74b3a"
+    },
+    {
+      "path": "reports/audits/week6/codex_to_antigravity_handover/EXECUTION_RESULTS.md",
+      "size_bytes": 1831,
+      "sha256": "c74c36da3045ac2abe43eb72c31aef0f927e9b1cfe5169824bce16b79560c775"
+    },
+    {
+      "path": "reports/audits/week6/codex_to_antigravity_handover/HUMAN_ACTION_REQUIRED.csv",
+      "size_bytes": 1953,
+      "sha256": "2bc23edc9fa24d2741002122b540206fa61c94e67deb60a74464f34d72c46100"
+    },
+    {
+      "path": "reports/audits/week6/codex_to_antigravity_handover/logs/week6_handover_targeted_regression.log",
+      "size_bytes": 195,
+      "sha256": "64853294d29cf8d81eb7f3cda2fb42967399b75c08afac07ef19cd896f2add3a"
+    },
+    {
+      "path": "reports/audits/week6/codex_to_antigravity_handover/REMAINING_WORK.csv",
+      "size_bytes": 1772,
+      "sha256": "0813b5a1f28f717b0aad15ad6e4bff563aa3ca77b99227c124a9e22be6bf8261"
+    },
+    {
+      "path": "reports/audits/week6/codex_to_antigravity_handover/WEEK6_ACCEPTANCE_MATRIX.csv",
+      "size_bytes": 1792,
+      "sha256": "208a68b732df1cd9140fb3276bb5677e66c68a68a33c4ee3629721a0adb04937"
+    }
+  ]
+}
