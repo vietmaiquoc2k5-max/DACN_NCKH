@@ -331,3 +331,26 @@ def test_zero_exposure_far_is_undefined_never_zero():
     )
     assert scored["metrics"]["negative_observation_sec"] == 0.0
     assert scored["metrics"]["far_per_hour"] is None
+
+
+def test_markdown_report_never_claims_technical_pass_when_audited_count_is_zero(tmp_path):
+    """V22 regression: missing CSVs (audited_count=0) must never render '13 / 13' technical pass."""
+    out_dir = tmp_path / "gate_out"
+    auditor = ValidationGateAuditor(
+        gt_worksheet_path=tmp_path / "missing_gt.csv",
+        events_jsonl_path=tmp_path / "missing_events.jsonl",
+        neg_manifest_path=tmp_path / "missing_neg.csv",
+        split_manifest_path=tmp_path / "missing_split.csv",
+        far_reconciliation_path=tmp_path / "missing_far.json",
+        output_dir=out_dir,
+    )
+    result = auditor.run_full_validation_gate()
+    assert result["negative_videos_gate"]["audited_count"] == 0
+    assert result["exposure_reconciliation_gate"]["admissible_exposure_sec"] == 0.0
+
+    md_text = (out_dir / "validation_gate_final_report.md").read_text(encoding="utf-8")
+    assert "Số video đạt kỹ thuật:** 13 / 13" not in md_text
+    assert "**0 / 13** (đạt kỹ thuật: **0**, lỗi kỹ thuật: **0**)" in md_text
+    assert "Video được con người review xác nhận âm tính:** **0 / 13**" in md_text
+    assert "Video đủ điều kiện khoa học (admissible FAR):** **0 / 13**" in md_text
+    assert "FAR không xác định khi exposure = 0s" in md_text

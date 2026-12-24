@@ -1685,6 +1685,22 @@ class ValidationGateAuditor:
         exp = data["exposure_reconciliation_gate"]
         prov = data["provenance_gate"]
 
+        audited_count = int(neg.get("audited_count", 0))
+        technical_fail_count = int(neg.get("technical_fail_count", 0))
+        technical_pass_count = max(0, audited_count - technical_fail_count)
+        admissible_video_count = sum(1 for r in neg.get("records", []) if r.get("admissible_far"))
+        admissible_exp_sec = float(exp.get("admissible_exposure_sec", 0.0) or 0.0)
+        far_denominator_note = (
+            "FAR không xác định khi exposure = 0s (không báo FAR = 0)"
+            if admissible_exp_sec <= 0.0
+            else f"Mẫu số FAR khả dụng ({admissible_exp_sec:.1f}s)"
+        )
+        neg_summary_note = (
+            f"Kiểm tra KT: {audited_count}/{neg['expected_count']} (đạt KT: {technical_pass_count}); "
+            f"con người review: {neg['verified_count']}; đủ ĐK khoa học: {admissible_video_count}."
+        )
+        prov_summary_note = f"Trạng thái trust/provenance: `{prov.get('trust_verification_status', prov['status'])}`."
+
         lines = [
             "# BÁO CÁO NGHIỆM THU VÀ ĐÁNH GIÁ CỔNG VALIDATION GATE (TUẦN 6)",
             "## FireWatch – Scientific Verification, Dual Consensus & FAR Exposure Certification",
@@ -1700,10 +1716,10 @@ class ValidationGateAuditor:
             "",
             "| Trụ cột kiểm định | Tiêu chí đạt chuẩn | Hiện trạng thực tế | Trạng thái cổng | Đánh giá khoa học |",
             "| :--- | :--- | :---: | :---: | :--- |",
-            f"| **1. Positive Ground Truth** | 5/5 sự kiện đồng thuận hai mắt (<= 0.5s) | **{metrics['positive_events_agreed']}/5 sự kiện** | **`{pos['status']}`** | {pos['pending_count']} sự kiện đang chờ Annotator 2 độc lập. |",
-            f"| **2. Negative Content Review** | >= 10/13 video được con người xác nhận sạch | **{metrics['negative_videos_verified']}/13 video** | **`{neg['status']}`** | 100% video đang ở `PENDING_HUMAN_REVIEW`. |",
-            f"| **3. FAR Exposure Reconciliation** | Phơi nhiễm hợp lệ >= 5.0 giờ (18.000s) | **{metrics['admissible_far_exposure_hours']} giờ** | **`{exp['status']}`** | Thiếu hụt **{metrics['shortfall_exposure_hours']} giờ** (18.000s). |",
-            f"| **4. Provenance & Lineage** | Checksum khớp $100\\%$, không rò rỉ split | **{prov['status']}** | **`{prov['status']}`** | Đầy đủ mã băm SHA-256 và HEAD commit. |",
+            f"| **1. Positive Ground Truth** | 5/5 sự kiện đồng thuận hai mắt (<= 0.5s) | **{metrics['positive_events_agreed']}/5 sự kiện** | **`{pos['status']}`** | {pos['pending_count']} sự kiện đang chờ hoàn thiện đồng thuận độc lập. |",
+            f"| **2. Negative Content Review** | >= 10/13 video được con người xác nhận sạch | **{metrics['negative_videos_verified']}/13 video** | **`{neg['status']}`** | {neg_summary_note} |",
+            f"| **3. FAR Exposure Reconciliation** | Phơi nhiễm hợp lệ >= 5.0 giờ (18.000s) | **{metrics['admissible_far_exposure_hours']} giờ** | **`{exp['status']}`** | Thiếu hụt **{metrics['shortfall_exposure_hours']} giờ** ({exp['shortfall_sec']:.1f}s). {far_denominator_note}. |",
+            f"| **4. Provenance & Lineage** | Checksum khớp $100\\%$, không rò rỉ split | **{prov['status']}** | **`{prov['status']}`** | {prov_summary_note} |",
             "",
             "---",
             "",
@@ -1735,10 +1751,10 @@ class ValidationGateAuditor:
             "## 3. CHI TIẾT 13 VIDEO VALIDATION ÂM TÍNH",
             "",
             f"- **Tổng số video phân bổ Validation:** {neg['expected_count']} video ({neg['total_exposure_hours']:.2f} giờ)",
-            f"- **Số video đạt kỹ thuật:** {neg['expected_count'] - neg['technical_fail_count']} / {neg['expected_count']}",
-            f"- **Video lỗi kỹ thuật:** {neg['technical_fail_count']} video (`VN_NEG_48` - `TRUNCATED_STREAM`, loại trừ)",
-            f"- **Số video con người đã xác nhận âm tính:** **{neg['verified_count']} video**",
-            f"- **Thời lượng phơi nhiễm hợp lệ đưa vào mẫu số FAR:** **{neg['verified_exposure_hours']} giờ**",
+            f"- **Video được kiểm tra kỹ thuật (audited):** **{audited_count} / {neg['expected_count']}** (đạt kỹ thuật: **{technical_pass_count}**, lỗi kỹ thuật: **{technical_fail_count}**)",
+            f"- **Video được con người review xác nhận âm tính:** **{neg['verified_count']} / {neg['expected_count']}**",
+            f"- **Video đủ điều kiện khoa học (admissible FAR):** **{admissible_video_count} / {neg['expected_count']}**",
+            f"- **Thời lượng phơi nhiễm thực sự admissible đưa vào mẫu số FAR:** **{exp['admissible_exposure_hours']} giờ** ({exp['admissible_exposure_sec']} s) — {far_denominator_note}",
             "",
             "| Video ID | Tên tệp tin | Thời lượng | Kỹ thuật | Thẩm định nội dung | Mẫu số FAR? | Ghi chú |",
             "| :--- | :--- | :---: | :---: | :---: | :---: | :--- |",

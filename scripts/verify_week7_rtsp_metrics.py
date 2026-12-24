@@ -75,24 +75,28 @@ def git_provenance(repo_root: Path) -> dict[str, Any]:
 
 
 def collect_dependency_provenance() -> dict[str, str | None]:
-    """Record installed versions of key runtime/backend packages."""
-    packages = (
-        "torch",
-        "torchvision",
-        "ultralytics",
-        "opencv-python",
-        "numpy",
-        "psutil",
-        "onnxruntime",
-        "openvino",
-        "tensorrt",
+    """Record installed versions of key runtime/backend packages (including CUDA wheel aliases)."""
+    package_aliases: tuple[tuple[str, tuple[str, ...]], ...] = (
+        ("torch", ("torch",)),
+        ("torchvision", ("torchvision",)),
+        ("ultralytics", ("ultralytics",)),
+        ("opencv-python", ("opencv-python", "opencv-python-headless")),
+        ("numpy", ("numpy",)),
+        ("psutil", ("psutil",)),
+        ("onnxruntime", ("onnxruntime", "onnxruntime-gpu")),
+        ("openvino", ("openvino",)),
+        ("tensorrt", ("tensorrt", "tensorrt-cu12", "tensorrt-cu11", "tensorrt-cu13")),
     )
     versions: dict[str, str | None] = {}
-    for pkg in packages:
-        try:
-            versions[pkg] = importlib.metadata.version(pkg)
-        except importlib.metadata.PackageNotFoundError:
-            versions[pkg] = None
+    for canonical, candidates in package_aliases:
+        found: str | None = None
+        for dist_name in candidates:
+            try:
+                found = importlib.metadata.version(dist_name)
+                break
+            except importlib.metadata.PackageNotFoundError:
+                continue
+        versions[canonical] = found
     return versions
 
 
