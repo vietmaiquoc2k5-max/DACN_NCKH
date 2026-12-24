@@ -131,3 +131,23 @@ def test_studio_m0_page_saves_draft_and_keeps_hold_locked(setup_reviews, monkeyp
     app.run()
     assert app.text_area[0].value == "fixture observation"
     assert reviewer.own()["ERR_034"]["status"] == "DRAFT"
+
+
+def test_pinned_m0_ledger_uses_application_root_only_when_media_copy_is_absent(tmp_path, monkeypatch):
+    from hashlib import sha256
+    import pytest
+    from ground_truth_studio import m0_catalog
+
+    app_root = tmp_path / "app"
+    media_root = tmp_path / "media"
+    app_root.mkdir()
+    media_root.mkdir()
+    trusted = b"case_id,split\nfixture,val\n"
+    (app_root / "ledger.csv").write_bytes(trusted)
+    monkeypatch.setattr(m0_catalog, "ROOT", app_root)
+    pin = sha256(trusted).hexdigest()
+
+    assert m0_catalog._verified_ledger_bytes(media_root, "ledger.csv", pin) == trusted
+    (media_root / "ledger.csv").write_bytes(b"tampered")
+    with pytest.raises(ValueError, match="Ledger checksum mismatch"):
+        m0_catalog._verified_ledger_bytes(media_root, "ledger.csv", pin)

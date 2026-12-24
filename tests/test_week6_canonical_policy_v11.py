@@ -112,3 +112,30 @@ def test_v11_test_trust_root_rejected_and_gate_remains_fail_closed(tmp_path: Pat
     gate = evaluate_scientific_gate_bundle(tmp_path / "missing_prod_root.json", None, production_mode=True)
     assert gate["status"] == "BLOCKED"
     assert gate["phase_3_eligible"] is False
+
+
+def test_canonical_page_uses_application_dossier_with_separate_media_root(tmp_path, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+    from ground_truth_studio import canonical_page
+
+    app_root = tmp_path / "application"
+    media_root = tmp_path / "media"
+    media_root.mkdir()
+    dossier = app_root / canonical_page.DOSSIER
+    dossier.parent.mkdir(parents=True)
+    dossier.write_text(json.dumps([
+        {"video_id": vid, "path": f"{vid}.avi", "source_sha256": "0" * 64, "metadata": {}}
+        for vid in canonical_page.VIDEO_IDS
+    ]), encoding="utf-8")
+    monkeypatch.setattr(canonical_page, "ROOT", app_root)
+    monkeypatch.delenv("GT_CANONICAL_REVIEW_POLICY", raising=False)
+    monkeypatch.delenv("GT_CANONICAL_REVIEW_POLICY_SHA256", raising=False)
+    app = AppTest.from_string(f"""
+from pathlib import Path
+from types import SimpleNamespace
+from ground_truth_studio.canonical_page import canonical_source_page
+repo = SimpleNamespace(settings=SimpleNamespace(repo=Path({str(media_root)!r})), actor=lambda *_: None)
+canonical_source_page(repo, 'fixture-only')
+""").run()
+    assert list(app.selectbox[0].options) == list(canonical_page.VIDEO_IDS)
+    assert not app.error and not app.exception

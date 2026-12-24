@@ -1,0 +1,190 @@
+{
+  "branch": "week6/technical-closure-20261208",
+  "base_head": "c9841b4770c57ba2bddc75aab21bf812ab3b440a",
+  "m0_pts": {
+    "technical_status": "CLOSED",
+    "released": 34,
+    "held": [
+      "ERR_038",
+      "ERR_040",
+      "ERR_044",
+      "ERR_052"
+    ],
+    "audits": 34,
+    "receipt_sha256": "a0551df586186bfc507de018d2c88899930267d2ab67386b6641df33fe388b15",
+    "ledger_sha256": "5e14ce5dcf7959d65643ef9ea213625725ebfe11dd9051af772f20bb98100513",
+    "policy_sha256": "b1b44b582e1ec293dd793eac23e1d316b95b29ed9c180f492a67d8f832bc63d4",
+    "decision_snapshot_sha256": "c99eb2af3559a74f88cf834e4666bb2466d6e82518b39032736ad23ea055befa",
+    "root_sha256": "163e34a48730264fe0238118eb447259b1a9441e235c8888f82a9c9ff0e665d6",
+    "old_key_result": "KEY_REVOKED",
+    "sqlite_integrity": {
+      "studio": "ok",
+      "pts_approvals": "ok",
+      "m0_reviews": "ok"
+    },
+    "signed_receipt_reference_only": true
+  },
+  "catalog": {
+    "verified": 0,
+    "target": 50,
+    "validator_status": "BLOCKED",
+    "manifest_sha256": "f90ff33a6213c18e0bd84b1a457ad19ff38bc3e38331c17eac3ff4d49c66682d",
+    "submitted_heads": 22,
+    "non_test_submitted_heads": 3,
+    "non_test_reviewer_pairs": 0,
+    "next_actions": {
+      "RESOLVE_CONTEXT_OR_AUTHORIZATION": 7,
+      "REUSE_LOCKED_SUBMISSION_CHECK_INDEPENDENT_VERIFICATION": 2,
+      "HUMAN_ERROR_REVIEW": 30,
+      "RETAIN_HOLD": 4,
+      "OWNER_VALIDATE_RIGHTS_AND_PIN_LEAD": 14
+    }
+  },
+  "positive_gt": {
+    "eligible": 0,
+    "target": 5,
+    "v2_official_approved": 0,
+    "v2_native_intervals_pending": [
+      "VAL_POS_07_FIRE",
+      "VAL_POS_08_FIRE",
+      "VAL_POS_17_SMOKE",
+      "VAL_POS_18_SMOKE"
+    ],
+    "v1_locked_review_pair_pending_independence": [
+      "VAL_POS_08_SMOKE"
+    ],
+    "preserved_audit_ids": [
+      235,
+      289,
+      296,
+      298
+    ]
+  },
+  "negative_exposure": {
+    "eligible_seconds": 0,
+    "target_seconds": 18000,
+    "shortfall_seconds": 18000,
+    "preserved_accept_audit_id": 284,
+    "priority_sources_missing_owner_references": 3
+  },
+  "checkpoint_provenance": {
+    "M0": {
+      "checkpoint_sha256": "f3631798de1cbc5742add6d81eadec055821ee59d7dec431fd9e71a377662eb6",
+      "training_checkout": null,
+      "status": "HOLD_NO_TRAINING_SOURCE_COMMIT"
+    },
+    "Strategy C": {
+      "checkpoint_sha256": "356a288f045dcc3dfe4f9984e86dffc8b854627327370198edc015672265e5df",
+      "training_checkout": "c10c07e725fa7b6940849154feccc2df03d59234",
+      "status": "OWNER_REVIEW_EMBEDDED_HEAD_CLEAN_TREE_EVIDENCE_MISSING"
+    }
+  },
+  "scientific_gate": {
+    "status": "BLOCKED",
+    "phase_3_eligible": false,
+    "signed_scope_present": false,
+    "official_experiment": "NOT_RUN",
+    "scientific_root_sha256": "9c0dc0cac6e70475c59890921599c6b42eaee2a8fb7cd0eeb30779906047eae6",
+    "event_policy_sha256": "57952fcf9d2c050e0a14f68a8b3ec36ffc429ed458d2645d62941b6755da9138"
+  },
+  "ablation": {
+    "OPERATING_POINT": "NOT_RUN",
+    "IMAGE_SIZE": "NOT_RUN",
+    "CONFIDENCE": "NOT_RUN",
+    "TEMPORAL_K_N": "NOT_RUN",
+    "DAY_NIGHT": "NOT_RUN",
+    "INDEPENDENT_TEST": "NOT_RUN",
+    "FAR_DELAY_PLOT": "NOT_RUN"
+  },
+  "export_and_benchmark": {
+    "reference_scope": "archived local AVI detector and scheduler",
+    "parity_pass": {
+      "tensorrt_fp32_static_b4": true,
+      "tensorrt_fp32_dynamic_b1_4": true,
+      "tensorrt_fp16_strongly_typed_b4": true,
+      "openvino_cpu_fp32_shared_b4": true
+    },
+    "local_export_pins_match": true,
+    "full_pipeline_rtsp": "NOT_RUN",
+    "four_stream": {
+      "openvino_cpu_fp32_shared_b4": {
+        "source_commit": "c144fe52e77b1a5a15c632a528cab17dcc218738",
+        "benchmark_artifact_sha256": "059334564a62178bf35c93e35af805685ccca7b0add7f35cfae2a7a80e71f972",
+        "repetitions": 3,
+        "minimum_slowest_stream_fps": 7.599
+      },
+      "tensorrt_gpu_fp32_native_b4": {
+        "source_commit": "c144fe52e77b1a5a15c632a528cab17dcc218738",
+        "benchmark_artifact_sha256": "340beda33e010e74f598d76569b02e822f73b4ad73553ad3846424dea32160c6",
+        "repetitions": 3,
+        "minimum_slowest_stream_fps": 15.693
+      },
+      "tensorrt_gpu_fp16_strongly_typed_native_b4": {
+        "source_commit": "c144fe52e77b1a5a15c632a528cab17dcc218738",
+        "benchmark_artifact_sha256": "6479ee6c3e25ed767d4dd537ad8d43199a7c31d8a2373b3f1e8e63888d792e84",
+        "repetitions": 3,
+        "minimum_slowest_stream_fps": 41.733
+      }
+    }
+  },
+  "regression": {
+    "WEEK6_POST_IMPORT_REGRESSION.log": {
+      "result": "PASS",
+      "exit_code": 0,
+      "sha256": "59e1fd75a7fe7e60605525cf12c73f1c84609a358efa35fb5307feecd0e80235"
+    },
+    "WEEK6_PTS_REPLAY_FIXTURE.log": {
+      "result": "PASS",
+      "exit_code": 0,
+      "sha256": "f4f8080d20a186e4dfbed877b1042038f63dda4a5b88776b7ceeac48f1cc69ac"
+    },
+    "WEEK6_REVIEW_ROUTE_APPTEST.log": {
+      "result": "PASS",
+      "exit_code": 0,
+      "sha256": "43edabb76973e3efa009efbfcfa5e44f278777f0f120c9b8848acbfde98931e3"
+    },
+    "historical_positive_supplement_full_regression": {
+      "result": "PASS",
+      "passed": 1393,
+      "skipped": 20,
+      "scope": "earlier worktree snapshot",
+      "sha256": "6504ea0d86a8ae9c16d45f1bdd79686dd64422e62ae506bfbbd4d378c88e1343"
+    }
+  },
+  "local_evidence_references": [
+    {
+      "artifact": "M0_PTS_R2_IMPORT_VERIFICATION.json",
+      "sha256": "f4bf38f6033e8a9e842da383c34aec6b506e0475ed1f07d56fbaf2856d513829"
+    },
+    {
+      "artifact": "WEEK6_FAILURE_CATALOG_VALIDATION_SUMMARY.json",
+      "sha256": "ba8b7c11052e71bb369005e7284cda0fd4e525fd95724e92be617d3b780096b7"
+    },
+    {
+      "artifact": "WEEK6_REMAINING_EVIDENCE_STATUS.json",
+      "sha256": "f2479fbea14504c45ab0026e94c41c0996af04318100869165f3f9e7377a5543"
+    },
+    {
+      "artifact": "WEEK6_POST_PTS_R2_ARTIFACT_MANIFEST.json",
+      "sha256": "6ba466c604588f68db2d169191f3070e9f617cc1dac2cb56c95171b1d02a4356"
+    }
+  ],
+  "tracked_evidence_references": [
+    {
+      "path": "reports/audits/week6/v19_final_completion/ABLATION_RESULTS.csv",
+      "git_blob_content_sha256": "68ad3499f245590028e604794358881f726d65f563e1b83ba0cce3b509834ca9"
+    },
+    {
+      "path": "reports/audits/week6/v19_final_completion/BACKEND_BENCHMARK_RESULTS.csv",
+      "git_blob_content_sha256": "56129c954d18ace736ab07b4b165aa0c782690a4cdc9d75db7895844bc950867"
+    },
+    {
+      "path": "reports/audits/week6/v19_final_completion/BACKEND_PROVENANCE.json",
+      "git_blob_content_sha256": "b2b295d22d77c9eae63a3f0ef8a792697cc8da773a16a18036f9f97438ebb199"
+    },
+    {
+      "path": "reports/audits/week6/v19_final_completion/WEEK6_FINAL_ACCEPTANCE_REPORT.md",
+      "git_blob_content_sha256": "d2c0465390cfe7278e69ba5d1e3347d588120bb261217e498e0f574a5d010211"
+    }
+  ]
+}

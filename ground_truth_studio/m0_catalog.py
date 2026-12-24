@@ -8,7 +8,7 @@ import io
 import math
 from pathlib import Path
 
-from ground_truth_studio.config import confined
+from ground_truth_studio.config import ROOT, confined
 from ground_truth_studio.integrity_service import sha256
 
 MANIFEST = "runs/week6_m0_error_catalog_20261206_ebf22804/human_review_manifest.csv"
@@ -33,7 +33,12 @@ def verified_file(repo: Path, relative: str, expected: str) -> Path:
 
 
 def _verified_ledger_bytes(repo: Path, relative: str, expected: str) -> bytes:
-    raw = confined(repo, relative).read_bytes().replace(b"\r\n", b"\n")
+    try:
+        raw = confined(repo, relative).read_bytes()
+    except FileNotFoundError:
+        # The application checkout owns these pinned ledgers when the data root is separate.
+        raw = confined(ROOT, relative).read_bytes()
+    raw = raw.replace(b"\r\n", b"\n")
     if hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError(f"Ledger checksum mismatch: {relative}")
     return raw

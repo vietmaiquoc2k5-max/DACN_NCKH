@@ -235,6 +235,30 @@ class PositiveRemediation:
             raise ConflictError("Nguồn hoặc timeline thay đổi sau khi giao.")
         return task["video_id"], source, sorted(clock[0])
 
+    def load_draft(self, token, task_id):
+        actor = self.repo.actor(token, REVIEW_ROLES)
+        with self.repo.connection() as db:
+            self._own_task(db, actor, task_id)
+            row = db.execute(
+                "SELECT observed_label, first_frame, last_frame, evidence_ref "
+                "FROM positive_supplement_drafts WHERE task_id=? AND assignee=?",
+                (task_id, actor["id"]),
+            ).fetchone()
+        return tuple(row) if row is not None else None
+
+    def save_draft(self, token, task_id, label, first, last, evidence_ref):
+        actor = self.repo.actor(token, REVIEW_ROLES)
+        with self.repo.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            self._own_task(db, actor, task_id)
+            db.execute(
+                "INSERT INTO positive_supplement_drafts VALUES(?,?,?,?,?,?) "
+                "ON CONFLICT(task_id) DO UPDATE SET observed_label=excluded.observed_label, "
+                "first_frame=excluded.first_frame, last_frame=excluded.last_frame, "
+                "evidence_ref=excluded.evidence_ref WHERE assignee=excluded.assignee",
+                (task_id, actor["id"], label, first, last, evidence_ref),
+            )
+
     def submit(self, token, task_id, label, first, last, evidence_ref, *, full_view, independent):
         actor = self.repo.actor(token, REVIEW_ROLES)
         if full_view is not True or independent is not True:
@@ -259,6 +283,8 @@ class PositiveRemediation:
                 timeline_sha256=task["timeline_sha256"], base_lock=lock, evidence_ref=ref,
                 full_view_attested=True, independence_attested=True, official=False,
             ))
+            db.execute("DELETE FROM positive_supplement_drafts WHERE task_id=? AND assignee=?",
+                       (task_id, actor["id"]))
 
     def review_supplement(self, token, task_id, disposition, evidence_ref):
         actor = self.repo.actor(token, {"adjudicator"})

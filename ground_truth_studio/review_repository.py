@@ -71,6 +71,9 @@ class ReviewRepository:
               sha256 TEXT NOT NULL, content TEXT NOT NULL, imported_at TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS audit_log(id INTEGER PRIMARY KEY, actor TEXT NOT NULL,
               action TEXT NOT NULL, ref TEXT NOT NULL, data TEXT NOT NULL, created_at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS positive_supplement_drafts(task_id TEXT PRIMARY KEY,
+              assignee TEXT NOT NULL, observed_label TEXT NOT NULL, first_frame INTEGER NOT NULL,
+              last_frame INTEGER NOT NULL, evidence_ref TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS exports(id TEXT PRIMARY KEY, data TEXT NOT NULL, created_at TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS blind_review_links(review_id TEXT PRIMARY KEY, original_review_id TEXT NOT NULL,
               person_id TEXT NOT NULL, round_index INTEGER NOT NULL);
@@ -89,9 +92,9 @@ class ReviewRepository:
         """Use WAL, bounded busy waiting and a transaction per write operation."""
         db = sqlite3.connect(self.path, timeout=10)
         db.row_factory = sqlite3.Row
-        db.execute("PRAGMA journal_mode=WAL")
-        db.execute("PRAGMA busy_timeout=10000")
         try:
+            db.execute("PRAGMA journal_mode=WAL")
+            db.execute("PRAGMA busy_timeout=10000")
             with db:
                 yield db
         finally:

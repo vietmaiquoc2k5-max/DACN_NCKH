@@ -5,7 +5,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from ground_truth_studio.config import confined
+from ground_truth_studio.config import ROOT, confined
 from src.scientific_gate_scope import digest_file, pinned_json, timeline
 from src.trust_verifier import TrustVerifier
 
@@ -41,7 +41,7 @@ def canonical_source_page(repository, token):
     st.subheader(CANONICAL_PAGE)
     st.caption("Đối chiếu AVI và receipt ký bởi chủ dự án hoặc quản trị trust. Giao diện chỉ kiểm tra và tải hồ sơ.")
     try:
-        raw = json.loads(confined(repository.settings.repo, DOSSIER).read_text(encoding="utf-8-sig"))
+        raw = json.loads(confined(ROOT, DOSSIER).read_text(encoding="utf-8-sig"))
         candidates = {item["video_id"]: item for item in raw}
         if len(raw) != len(VIDEO_IDS) or set(candidates) != set(VIDEO_IDS):
             raise ValueError("Danh sách hồ sơ canonical không khớp bốn video.")

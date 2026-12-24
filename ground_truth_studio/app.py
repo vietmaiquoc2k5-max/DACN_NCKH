@@ -619,7 +619,13 @@ def main() -> None:
             pages += ["Tiếp nhận video âm tính", "Điều phối PTS M0"]
         if actor["role"] in {"adjudicator", "admin"}:
             pages += ["Export Report", "Theo dõi chỉnh lý POS_08", CANONICAL_SOURCE_PAGE]
-        page = st.radio("Điều hướng", pages)
+        requested_view = st.query_params.get("view")
+        requested_page = {"m0-pts": "Điều phối PTS M0", "error-catalog": "Error Catalog Review"}.get(requested_view)
+        initial_page = pages.index(requested_page) if requested_page in pages else 0
+        if requested_page is not None and requested_page not in pages:
+            required_role = "Admin" if requested_view == "m0-pts" else "Reviewer"
+            st.info(f"Trang này yêu cầu tài khoản {required_role}.")
+        page = st.radio("Điều hướng", pages, index=initial_page)
         if st.button("Đăng xuất", disabled=editor_dirty()):
             repository.logout(token)
             videos.close()

@@ -1,6 +1,8 @@
 """Isolated regression for event-scoped supplements and historical review evidence."""
 import copy
 import json
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
@@ -164,7 +166,52 @@ class TestPositiveRemediation(StudioCase):
         tampered["payload"]["blind_attestation"] = False
         with self.assertRaisesRegex(ValueError, "TAMPERED_PAYLOAD"):
             self.service.verify_external(self.judge, "VAL_POS_08_FIRE", tampered, config)
+        app = AppTest.from_string(f"""
+from pathlib import Path
+from ground_truth_studio.config import Settings
+from ground_truth_studio.review_repository import ReviewRepository
+from ground_truth_studio.positive_remediation import PositiveRemediation
+from ground_truth_studio.positive_remediation_page import _coordination
+repository = ReviewRepository(Settings(Path({str(self.root)!r}), Path({str(self.private)!r})))
+_coordination(PositiveRemediation(repository, {self.service.policy!r}), {self.judge!r})
+""", default_timeout=20)
+        env = {f"GT_REMEDIATION_{name.upper()}": str(value) for name, value in config.items()}
+        with patch.dict("os.environ", env | {"GT_REMEDIATION_SCOPE_PATH": "", "GT_REMEDIATION_SCOPE_SHA256": ""}):
+            app.run()
+            self.assertFalse(app.exception)
+            self.assertIn("GT_REMEDIATION_SCOPE_PATH, GT_REMEDIATION_SCOPE_SHA256", app.warning[-1].value)
+            self.assertFalse(app.file_uploader)
+        with patch.dict("os.environ", env):
+            app.selectbox[0].set_value("VAL_POS_08_FIRE").run()
+            app.file_uploader[0].set_value(("receipt.json", b"", "application/json")).run()
+            next(button for button in app.button if button.label == "Xác minh chữ ký và provenance").click().run()
+            self.assertIn("tệp JSON hợp lệ có nội dung", app.error[-1].value)
+            app.file_uploader[0].set_value(("receipt.json", json.dumps(signed(payload)).encode(),
+                                            "application/json")).run()
+            next(button for button in app.button if button.label == "Xác minh chữ ký và provenance").click().run()
+            self.assertFalse(app.exception)
+            self.assertFalse(app.error)
+            self.assertTrue(any("Chữ ký và provenance khớp" in message.value for message in app.info))
+            self.assertIn("SIGNATURE_AND_PROVENANCE_ONLY", app.json[-1].value)
         self.assertEqual(original, self.protected_state())
+
+    def test_official_form_explains_blank_invalid_and_empty_intervals(self):
+        app = AppTest.from_string("""
+from ground_truth_studio.positive_remediation_page import _official_adjudication
+class Official:
+    def available_exports(self, token):
+        return []
+    def approve_event(self, *args, **kwargs):
+        raise AssertionError("Invalid intervals reached the approval service")
+_official_adjudication(Official(), "synthetic", "VAL_POS_07_FIRE", [])
+""").run()
+        for text, hint in ((" ", "Hãy nhập Khoảng native PTS"), ("[[", "phải là JSON hợp lệ"),
+                           ("[]", "Hãy nhập ít nhất một khoảng")):
+            with self.subTest(text=text):
+                app.text_input[0].set_value(text)
+                app.button[0].click().run()
+                self.assertFalse(app.exception)
+                self.assertIn(hint, app.error[-1].value)
 
     def test_studio_views_hide_target_label_and_other_review_from_blind_task(self):
         old, smoke_a, smoke_b = self.pos08()
@@ -193,3 +240,122 @@ positive_remediation_page(ReviewRepository(settings), {token!r}, None, None)
             judge.selectbox[0].set_value("VAL_POS_08_FIRE").run()
             self.assertFalse(judge.exception)
             self.assertIn(old["id"], "\n".join(str(widget.proto) for widget in judge.get("json")))
+
+
+    def test_pos07_final_frame_and_concurrent_submit(self):
+        self.locked(self.a, "POS_07", [])
+        self.tick_path.write_text(json.dumps({
+            "source_sha256": self.source, "frame_pts": [n * 3 + 7 for n in range(2406)],
+            "end_pts": 7225, "time_base": [1, 30],
+        }))
+        self.service.policy["timelines"]["POS_07"]["sha256"] = sha256(self.tick_path)
+        task = self.service.assign(self.judge, "VAL_POS_07_FIRE", "synthetic")
+        before = self.protected_state()
+        args = dict(full_view=True, independent=True)
+        with self.assertRaisesRegex(ValueError, "Frame"):
+            self.service.submit(self.a, task, "FIRE", 2, 2406, "fixture", **args)
+        with self.assertRaises(PermissionError):
+            self.service.submit(self.b, task, "FIRE", 2, 2405, "fixture", **args)
+        self.assertEqual(len(self.service.inspect(self.judge, "VAL_POS_07_FIRE")["workflow_records"]), 1)
+
+        start = Barrier(2)
+
+        def submit():
+            start.wait(timeout=5)
+            try:
+                self.service.submit(self.a, task, "FIRE", 2, 2405, "fixture", **args)
+            except ConflictError:
+                return "duplicate"
+            return "saved"
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = list(pool.map(lambda _: submit(), range(2)))
+        self.assertCountEqual(outcomes, ["saved", "duplicate"])
+        records = self.service.inspect(self.judge, "VAL_POS_07_FIRE")["workflow_records"]
+        self.assertEqual(len(records), 2)
+        self.assertEqual(records[-1]["intervals_pts"], [[13, 7222]])
+        self.assertFalse(records[-1]["official"])
+        self.assertEqual(before, self.protected_state())
+
+    def test_studio_submit_retry_rollback_and_reconnect(self):
+        self.locked(self.a, "POS_07", [])
+        task = self.service.assign(self.judge, "VAL_POS_07_FIRE", "synthetic")
+        before = self.protected_state()
+        policy = self.private / "canonical-policy.json"
+        policy.write_text(json.dumps(self.service.policy))
+        app = f"""
+from pathlib import Path
+import streamlit as st
+from ground_truth_studio.config import Settings
+from ground_truth_studio.review_repository import ReviewRepository
+from ground_truth_studio.positive_remediation_page import positive_remediation_page
+settings = Settings(Path({str(self.root)!r}), Path({str(self.private)!r}))
+positive_remediation_page(ReviewRepository(settings), st.session_state.token, None, None)
+"""
+
+        def render(token):
+            session = AppTest.from_string(app, default_timeout=20)
+            session.session_state["token"] = token
+            session.run()
+            self.assertFalse(session.exception)
+            return session
+
+        def button(session, label):
+            return next(widget for widget in session.button if widget.label == label)
+
+        with patch.dict("os.environ", {"GT_CANONICAL_REVIEW_POLICY": str(policy),
+                                        "GT_CANONICAL_REVIEW_POLICY_SHA256": sha256(policy)}):
+            reviewer = render(self.a)
+            reviewer.radio[0].set_value("FIRE")
+            reviewer.number_input[0].set_value(2)
+            reviewer.number_input[1].set_value(19)
+            reviewer.text_input[0].set_value("synthetic observation")
+            reviewer.checkbox[0].check()
+            button(reviewer, "Gửi bằng chứng bổ sung").click().run()
+            self.assertFalse(reviewer.exception)
+            self.assertIn("Chưa gửi được", reviewer.error[0].value)
+            self.assertIn("Đã lưu bản nháp", reviewer.error[0].value)
+            self.assertEqual(reviewer.text_input[0].value, "synthetic observation")
+            reviewer.run()
+            self.assertEqual(reviewer.number_input[1].value, 19)
+            self.assertFalse(reviewer.checkbox[1].value)
+            self.assertEqual(len(self.service.inspect(self.judge, "VAL_POS_07_FIRE")["workflow_records"]), 1)
+            with self.assertRaises(PermissionError):
+                self.service.load_draft(self.b, task)
+
+            reviewer = render(self.a)
+            self.assertEqual(reviewer.radio[0].value, "FIRE")
+            self.assertEqual(reviewer.number_input[0].value, 2)
+            self.assertEqual(reviewer.number_input[1].value, 19)
+            self.assertEqual(reviewer.text_input[0].value, "synthetic observation")
+            self.assertTrue(all(not value.value for value in reviewer.checkbox))
+            reviewer.text_input[0].set_value("synthetic modified draft")
+            button(reviewer, "Lưu bản nháp").click().run()
+            self.assertEqual(reviewer.success[0].value, "Đã lưu bản nháp.")
+
+            with self.repository.connection() as db:
+                db.execute("""
+                    CREATE TRIGGER verify_supplement_rollback BEFORE DELETE ON positive_supplement_drafts
+                    BEGIN SELECT RAISE(ABORT, 'Synthetic rollback after audit insert'); END
+                """)
+            for checkbox in reviewer.checkbox:
+                checkbox.check()
+            button(reviewer, "Gửi bằng chứng bổ sung").click().run()
+            self.assertFalse(reviewer.exception)
+            self.assertIn("SQLite chưa ghi được", reviewer.error[0].value)
+            self.assertEqual(len(self.service.inspect(self.judge, "VAL_POS_07_FIRE")["workflow_records"]), 1)
+            self.assertEqual(self.service.load_draft(self.a, task), ("FIRE", 2, 19, "synthetic modified draft"))
+            with self.repository.connection() as db:
+                db.execute("DROP TRIGGER verify_supplement_rollback")
+
+            button(reviewer, "Gửi bằng chứng bổ sung").click().run()
+            self.assertFalse(reviewer.exception)
+            self.assertIn("Đã gửi bằng chứng bổ sung: POS_07", reviewer.success[0].value)
+            self.assertEqual(reviewer.number_input, [])
+            self.assertIn("POS_07", render(self.a).success[0].value)
+            judge = render(self.judge)
+            self.assertIn("POSITIVE_SUPPLEMENT_SUBMITTED", "\n".join(str(widget.proto) for widget in judge.get("json")))
+            self.assertIn(task, judge.get("json")[-1].value)
+            with self.repository.connection() as db:
+                self.assertIsNone(db.execute("SELECT 1 FROM positive_supplement_drafts WHERE task_id=?", (task,)).fetchone())
+            self.assertEqual(before, self.protected_state())
