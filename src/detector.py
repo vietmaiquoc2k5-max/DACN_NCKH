@@ -27,6 +27,15 @@ from src.config import CANDIDATE_MODEL_PATHS, CLASS_COLORS_BGR, PROJECT_ROOT
 from src.runtime_config import sha256_file
 from src.temporal_verifier import DetectionBox
 
+
+def _fp16_options() -> Dict[str, Any]:
+    """Use the precision key supported by the installed Ultralytics release."""
+    try:
+        from ultralytics.utils import DEFAULT_CFG_DICT
+    except ImportError:
+        return {"half": True}
+    return {"quantize": 16} if "quantize" in DEFAULT_CFG_DICT else {"half": True}
+
 if TYPE_CHECKING:
     from src.onnx_cpu_model import OnnxCpuModel
 
@@ -253,12 +262,13 @@ class SharedFireSmokeDetector:
                     if self.iou_threshold is not None:
                         predict_kwargs["iou"] = self.iou_threshold
                     if self.use_half:
-                        predict_kwargs["half"] = True
+                        predict_kwargs.update(_fp16_options())
                     loaded_model.predict(dummy, **predict_kwargs)
                 except Exception as warmup_error:
                     if self.use_half:
                         retry_kwargs = dict(predict_kwargs)
                         retry_kwargs.pop("half", None)
+                        retry_kwargs.pop("quantize", None)
                         try:
                             loaded_model.predict(dummy, **retry_kwargs)
                         except Exception as retry_error:
@@ -466,7 +476,7 @@ class SharedFireSmokeDetector:
             if iou_threshold is not None:
                 predict_kwargs["iou"] = iou_threshold
             if self.use_half:
-                predict_kwargs["half"] = True
+                predict_kwargs.update(_fp16_options())
             with torch.inference_mode():
                 results = self.model.predict(frame, **predict_kwargs)
             infer_ms = (time.perf_counter() - t0) * 1000.0
