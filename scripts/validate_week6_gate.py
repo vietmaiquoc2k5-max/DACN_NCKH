@@ -568,6 +568,7 @@ class ValidationGateAuditor:
         split_manifest_path: Path,
         far_reconciliation_path: Path,
         output_dir: Path,
+        dataset_repo_root: Path | None = None,
     ) -> None:
         self.gt_worksheet_path = gt_worksheet_path
         self.events_jsonl_path = events_jsonl_path
@@ -577,10 +578,18 @@ class ValidationGateAuditor:
         self.output_dir = output_dir
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
+        env_dataset_root = os.environ.get("FIREWATCH_DATASET_ROOT", "").strip()
+        if dataset_repo_root is not None:
+            self.dataset_repo_root = Path(dataset_repo_root)
+        elif env_dataset_root:
+            self.dataset_repo_root = Path(env_dataset_root)
+        else:
+            self.dataset_repo_root = ROOT
+
         self.dataset_root: Path | None = None
         self.dataset_root_issue: ValidationInputError | None = None
         try:
-            self.dataset_root = load_approved_dataset_root(ROOT)
+            self.dataset_root = load_approved_dataset_root(self.dataset_repo_root)
         except ValidationInputError as exc:
             self.dataset_root_issue = exc
 
@@ -1399,7 +1408,11 @@ class ValidationGateAuditor:
                     errors.append(f"SHA256_MISMATCH: Video {vid} sha256_match flagged as FALSE")
                 else:
                     media_result = verify_media_sha256(
-                        fpath_str or fname, self.dataset_root, sha_actual, sha_expected
+                        fpath_str or fname,
+                        self.dataset_root,
+                        sha_actual,
+                        sha_expected,
+                        repo_root=self.dataset_repo_root,
                     )
                     sha_verification_status = media_result["status"]
                     sha_match = sha_verification_status == "HASH_MATCH"
@@ -1577,11 +1590,22 @@ class ValidationGateAuditor:
         except Exception:
             pass
 
+        trust_status = "TRUST_VERIFIER_NOT_PROVISIONED"
+        if len(errors) > 0:
+            prov_status = "INVALID"
+        elif trust_status != "VERIFIED":
+            prov_status = "UNVERIFIED_TRUST"
+        else:
+            prov_status = "VALID"
+
         return {
-            "status": "VALID" if len(errors) == 0 else "INVALID",
-            "trust_verification_status": "TRUST_VERIFIER_NOT_PROVISIONED",
+            "status": prov_status,
+            "file_lineage_complete": len(errors) == 0,
+            "trust_verification_status": trust_status,
+            "dataset_repo_root": str(self.dataset_repo_root),
+            "dataset_root": str(self.dataset_root) if self.dataset_root else None,
             "git_commit_head": git_head,
-            "script_version": "v1.0.0-scientific-audit",
+            "script_version": "v1.1.0-scientific-audit",
             "audit_engine": "ValidationGateAuditor",
             "artifacts": provenance_records,
             "errors": errors,
@@ -1833,6 +1857,12 @@ def main() -> int:
     parser.add_argument("--split-manifest", type=Path, default=ROOT / "datasets/vn_dataset/split_manifest.csv")
     parser.add_argument("--far-recon", type=Path, default=ROOT / "runs/audits/week6/far_exposure_reconciliation.json")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "runs/audits/week6")
+    parser.add_argument(
+        "--dataset-root",
+        type=Path,
+        default=None,
+        help="Optional repository root containing datasets/negative_videos (or set FIREWATCH_DATASET_ROOT)",
+    )
     parser.add_argument("--trust-root", type=Path, default=None, help="Provisioned Ed25519 trust root JSON")
     parser.add_argument("--signed-bundle", type=Path, default=None, help="Signed scientific evidence bundle JSON")
     parser.add_argument("--scientific-scope", type=Path, help="Separately owner-signed scientific scope JSON")
@@ -1879,7 +1909,8 @@ def main() -> int:
             neg_manifest_path=args.neg_manifest,
             split_manifest_path=args.split_manifest,
             far_reconciliation_path=args.far_recon,
-            output_dir=args.output_dir
+            output_dir=args.output_dir,
+            dataset_repo_root=args.dataset_root,
         )
         res = auditor.run_full_validation_gate()
         print(f"Validation Gate status: {res['validation_gate_status']}")

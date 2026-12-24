@@ -354,3 +354,63 @@ def test_markdown_report_never_claims_technical_pass_when_audited_count_is_zero(
     assert "Video được con người review xác nhận âm tính:** **0 / 13**" in md_text
     assert "Video đủ điều kiện khoa học (admissible FAR):** **0 / 13**" in md_text
     assert "FAR không xác định khi exposure = 0s" in md_text
+
+
+def test_dataset_root_env_and_arg_resolve_cross_worktree_media(tmp_path, monkeypatch):
+    """V24 regression: dataset_repo_root / FIREWATCH_DATASET_ROOT resolves media without MISSING_FILE."""
+    import hashlib
+    from scripts.validate_week6_gate import verify_media_sha256
+
+    alt_repo = tmp_path / "alt_repo"
+    neg_dir = alt_repo / "datasets" / "negative_videos"
+    neg_dir.mkdir(parents=True)
+    cfg_dir = alt_repo / "configs"
+    cfg_dir.mkdir(parents=True)
+    (cfg_dir / "negative_video_ingestion.yaml").write_text(
+        "storage:\n  negative_videos_dir: datasets/negative_videos\n",
+        encoding="utf-8",
+    )
+    video_file = neg_dir / "VN_NEG_42.mp4"
+    payload = b"synthetic-mp4-bytes-for-hash-check"
+    video_file.write_bytes(payload)
+    digest = hashlib.sha256(payload).hexdigest()
+
+    monkeypatch.setenv("FIREWATCH_DATASET_ROOT", str(alt_repo))
+    auditor = ValidationGateAuditor(
+        gt_worksheet_path=tmp_path / "missing_gt.csv",
+        events_jsonl_path=tmp_path / "missing_events.jsonl",
+        neg_manifest_path=tmp_path / "missing_neg.csv",
+        split_manifest_path=tmp_path / "missing_split.csv",
+        far_reconciliation_path=tmp_path / "missing_far.json",
+        output_dir=tmp_path / "gate_out",
+    )
+    assert auditor.dataset_repo_root == alt_repo
+    assert auditor.dataset_root == neg_dir.resolve()
+    res = verify_media_sha256(
+        "datasets/negative_videos/VN_NEG_42.mp4",
+        auditor.dataset_root,
+        digest,
+        digest,
+        repo_root=auditor.dataset_repo_root,
+    )
+    assert res["status"] == "HASH_MATCH"
+    assert res["error"] is None
+
+    # SHA mismatch still fails closed
+    bad = verify_media_sha256(
+        "datasets/negative_videos/VN_NEG_42.mp4",
+        auditor.dataset_root,
+        "0" * 64,
+        "0" * 64,
+        repo_root=auditor.dataset_repo_root,
+    )
+    assert bad["status"] == "HASH_MISMATCH"
+
+
+def test_provenance_never_reports_valid_when_trust_unprovisioned(gate_env):
+    """V24 regression: audit_provenance must return UNVERIFIED_TRUST (never VALID) without trust verifier."""
+    prov = _auditor(gate_env).audit_provenance()
+    assert prov["file_lineage_complete"] is True
+    assert prov["trust_verification_status"] == "TRUST_VERIFIER_NOT_PROVISIONED"
+    assert prov["status"] == "UNVERIFIED_TRUST"
+    assert prov["status"] != "VALID"
