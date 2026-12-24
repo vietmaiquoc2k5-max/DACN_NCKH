@@ -1695,8 +1695,13 @@ class ValidationGateAuditor:
                 f"{exp_report['shortfall_hours']}h ({exp_report['shortfall_sec']}s)."
             )
 
-        if prov_report["status"] != "VALID":
+        if prov_report["status"] == "INVALID":
             blockers.append(f"PROVENANCE_INTEGRITY_BROKEN: {len(prov_report['errors'])} provenance defects detected.")
+        elif prov_report["status"] == "UNVERIFIED_TRUST":
+            blockers.append(
+                f"TRUST_VERIFIER_UNPROVISIONED: {prov_report.get('trust_verification_status', 'TRUST_VERIFIER_NOT_PROVISIONED')} "
+                f"(file_lineage_complete={prov_report.get('file_lineage_complete', False)}, file_defects=0)."
+            )
 
         # Hashing caller-supplied files alone does not verify these scientific links.
         blockers.extend([
@@ -1837,10 +1842,16 @@ class ValidationGateAuditor:
         ])
 
         for r in neg["records"]:
-            admiss = "ĐỦ ĐIỀU KIỆN" if r["admissible_far"] else "CHƯA ĐỦ ĐIỀU KIỆN"
+            tech_display = r.get("technical_decode_status") or r["technical_verdict"]
+            if tech_display == "TRUNCATED_STREAM":
+                admiss = "LOẠI TRỪ (TRUNCATED_STREAM)"
+                row_notes = "Loại trừ khỏi exposure âm tính (lỗi TRUNCATED_STREAM; không yêu cầu xác nhận sạch)"
+            else:
+                admiss = "ĐỦ ĐIỀU KIỆN" if r["admissible_far"] else "CHƯA ĐỦ ĐIỀU KIỆN"
+                row_notes = r["notes"]
             lines.append(
                 f"| **{r['video_id']}** | `{r['filename']}` | {r['duration_seconds']}s | "
-                f"`{r['technical_verdict']}` | `{r['content_decision']}` | **{admiss}** | {r['notes']} |"
+                f"`{tech_display}` | `{r['content_decision']}` | **{admiss}** | {row_notes} |"
             )
 
         lines.extend([
@@ -1893,9 +1904,9 @@ class ValidationGateAuditor:
             "   - Mẫu số FAR Validation chưa có giây nào được chứng thực sạch bởi con người (`0.0h / 5.0h`).",
             "   - Video `VN_NEG_48` bị hỏng luồng $70\\%$ và phải tiếp tục loại bỏ.",
             "4. **Hành động bắt buộc để unblock:**",
-            "   - Hoàn thành nộp kết quả độc lập của Annotator 2 vào `runs/audits/week6/validation_gt_review_worksheet.csv`.",
-            "   - Chuyên viên thẩm định xem đủ $100\\%$ thời lượng 13 video âm tính và cập nhật `runs/audits/week6/validation_negative_review_manifest.csv`.",
-            "   - Thu thập bổ sung video âm tính cảnh gây nhiễu để bù đắp lượng thời lượng thâm hụt."
+            "   - Hoàn thành đồng thuận độc lập 5 sự kiện dương tính (V1 `POS_08_SMOKE` + V2 native PTS) trên Ground Truth Studio.",
+            "   - Hoàn thiện thẩm định nội dung đối với các video âm tính đạt `NORMAL_EOF` (loại trừ vĩnh viễn video lỗi `TRUNCATED_STREAM` như `VN_NEG_48`, không yêu cầu xác nhận sạch).",
+            "   - Thu thập bổ sung video âm tính cảnh gây nhiễu để đạt đủ `>= 18.000s` (5.0 giờ) phơi nhiễm hợp lệ và hoàn thiện provisioning Ed25519 Trust Root."
         ])
 
         path.write_text("\n".join(lines), encoding="utf-8")

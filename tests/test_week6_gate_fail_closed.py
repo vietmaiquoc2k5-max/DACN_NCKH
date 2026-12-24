@@ -454,6 +454,14 @@ def test_strict_decode_receipts_separate_technical_pass_from_scientific_admissib
     assert rec_48["technical_decode_status"] == "TRUNCATED_STREAM"
     assert rec_48["admissible_far"] is False
 
+    # V27 regression: no PROVENANCE_INTEGRITY_BROKEN with 0 defects; Markdown shows NORMAL_EOF & excludes VN_NEG_48
+    assert not any("PROVENANCE_INTEGRITY_BROKEN" in b for b in res["active_blockers"])
+    assert any("TRUST_VERIFIER_UNPROVISIONED" in b for b in res["active_blockers"])
+    md_text = (gate_env["output_dir"] / "validation_gate_final_report.md").read_text(encoding="utf-8")
+    assert "`NORMAL_EOF`" in md_text
+    assert "`PASS_OPENCV_PROBE_UNVERIFIED_EOF`" not in md_text
+    assert "LOẠI TRỪ (TRUNCATED_STREAM)" in md_text
+
     # Tampered SHA in decode receipt must fail closed
     receipts_videos[0]["sha256"] = "f" * 64
     receipts_path.write_text(json.dumps({"videos": receipts_videos}), encoding="utf-8")
