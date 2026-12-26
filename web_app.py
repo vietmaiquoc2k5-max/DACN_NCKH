@@ -43,7 +43,10 @@ from src.config import (
     mask_rtsp_credentials,
     normalize_droidcam_source,
 )
-from src.camera_manager import FAST_PREVIEW_SOURCES, FOCUSED_PREVIEW_FPS, MultiCameraManager, focused_camera_id
+from src.camera_manager import (
+    FAST_PREVIEW_SOURCES, FOCUSED_PREVIEW_FPS, MultiCameraManager,
+    active_preview_ids, focused_camera_id,
+)
 from src.ui_state import zone_status
 from src.evacuation import EXIT_GUIDE, EMERGENCY, TRAPPED, alert_mode, validate_plan, detection_text, route_text
 from src.incident_monitor import group_events
@@ -2047,7 +2050,8 @@ def render_focused_image(cid):
 def refresh_preview_subscription():
     check_access("admin", "manager")
     cam_system.set_displayed_cameras(_visible_preview_ids, client_id=_display_client_id)
-    if focused_camera_id(cam_system.workers, _visible_preview_ids) != _focused_id:
+    if (active_preview_ids(cam_system.workers, _visible_preview_ids) != _active_preview_ids
+            or focused_camera_id(cam_system.workers, _visible_preview_ids) != _focused_id):
         st.rerun()
 
 
@@ -2624,10 +2628,17 @@ def render_camera_workspace_grid(
     count = min(len(snaps), normalize_preview_layout_count(st.session_state.get("preview_layout_count")))
     visible_snaps = snaps[:count]
     columns_count = 1 if count <= 1 else (2 if count <= 4 else 3)
+    image_slots = {}
     for row_start in range(0, count, columns_count):
         columns = st.columns(columns_count, gap="small")
         for column, snap in zip(columns, visible_snaps[row_start:row_start + columns_count]):
             with column:
+                if _fast_grid:
+                    cid = snap["cam_id"]
+                    image_slots[cid] = st.empty()
+                    if show_controls:
+                        render_preview_controls_fragment(cid, "monitor")
+                    continue
                 if snap["cam_id"] == focused_id:
                     render_focused_image(focused_id)
                     if show_controls:
@@ -2639,6 +2650,8 @@ def render_camera_workspace_grid(
                     compact=not show_controls,
                     show_controls=show_controls,
                 )
+    if image_slots:
+        render_grid_images(image_slots)
 
 
 # ==============================================================================
@@ -3786,7 +3799,7 @@ def render_monitoring_page() -> None:
     render_operational_controls("monitor")
     render_preview_controls()
     st.caption("Bố cục và lựa chọn này chỉ thay đổi phần hiển thị. Camera bị ẩn vẫn tiếp tục suy luận nếu đang chạy.")
-    if _focused_id is not None:
+    if _focused_id is not None or _fast_grid:
         refresh_preview_subscription()
         render_camera_workspace_grid(cam_system.get_selected_snapshots(_visible_preview_ids),
                                      show_controls=is_admin, focused_id=_focused_id)
@@ -5054,19 +5067,27 @@ _visible_preview_ids = visible_preview_ids(
 ) if st.session_state.nav_page == "Giám sát camera" else []
 cam_system.set_displayed_cameras(_visible_preview_ids, client_id=_display_client_id)
 _selected_camera_count = len(_visible_preview_ids)
+_active_preview_ids = active_preview_ids(cam_system.workers, _visible_preview_ids)
+_fast_grid = 2 <= len(_active_preview_ids) <= 4 and _selected_camera_count <= 4
 _refresh_floor = {1: 0.10, 2: 0.15, 4: 0.30, 6: 0.40, 9: 0.50}.get(
     _selected_camera_count, 0.15
 )
-_selected_camera_running = any(
-    cid in cam_system.workers and cam_system.workers[cid].running
-    for cid in _visible_preview_ids
-)
+_selected_camera_running = bool(_active_preview_ids)
 _live_interval = (
     max(_refresh_floor, float(cam_system.settings.ui_refresh_sec))
     if _selected_camera_running else None
 )
 _focused_id = focused_camera_id(cam_system.workers, _visible_preview_ids)
 _live_alert_interval = 1.0
+
+
+@st.fragment(run_every=1.0 / min(12.0, float(cam_system.settings.display_fps_cap) or 12.0))
+def render_grid_images(image_slots):
+    """Replace only the images, sharing one access check per grid refresh."""
+    check_access("admin", "manager")
+    for cid, slot in image_slots.items():
+        with slot.container():
+            render_camera_frame(cam_system.workers[cid].get_snapshot(), compact=True)
 
 
 @st.fragment(run_every=_live_interval)

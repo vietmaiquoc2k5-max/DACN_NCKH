@@ -95,11 +95,17 @@ FOCUSED_PREVIEW_FPS = 20.0
 FAST_PREVIEW_SOURCES = ("WEBCAM", "DROIDCAM")
 
 
+def active_preview_ids(workers, visible_ids):
+    return frozenset(cid for cid in visible_ids if cid in workers and workers[cid].running)
+
+
 def focused_camera_id(workers, visible_ids):
     """Ignore stopped tiles when budgeting for a single active camera."""
-    active = [cid for cid in visible_ids if cid in workers and workers[cid].running]
-    if len(active) == 1 and workers[active[0]].config.source_type in FAST_PREVIEW_SOURCES:
-        return active[0]
+    active = active_preview_ids(workers, visible_ids)
+    if len(active) == 1:
+        cid = next(iter(active))
+        if workers[cid].config.source_type in FAST_PREVIEW_SOURCES:
+            return cid
     return None
 
 
@@ -622,6 +628,7 @@ class CameraStreamWorker:
         self.displayed_frames = 0
         self.is_displayed: bool = True
         self.focused_preview = False
+        self.grid_preview = False
         self._last_display_encode_monotonic: float = 0.0
         self._latency_samples: deque = deque(maxlen=120)
         self.latency_p50_ms: float = 0.0
@@ -1608,6 +1615,7 @@ class CameraStreamWorker:
                     curr_alert_level = self.alert_level if show_detection else "UNKNOWN"
                     is_displayed_now = bool(self.is_displayed)
                     focused = self.focused_preview and self.config.source_type in FAST_PREVIEW_SOURCES
+                    grid = self.grid_preview
 
                 if should_infer:
                     self.infer_event.set()
@@ -1632,16 +1640,17 @@ class CameraStreamWorker:
 
                 # Box overlays belong to their original frame. Reuse the encoded
                 # image until the detector publishes another result or it expires.
-                if (focused and show_detection and self._encoded_frame_id == analyzed.frame_id
+                if ((focused or grid) and show_detection and self._encoded_frame_id == analyzed.frame_id
                         and self._encoded_ai_at == analyzed.captured_monotonic):
                     should_encode_display = False
                 if should_encode_display:
-                    # Keep the original capture resolution for viewing; AI still uses proc_frame.
+                    # Grid tiles can reuse the already resized capture. AI input stays unchanged.
+                    display_source = proc_frame if grid else frame
                     display_frame, display_boxes = prepare_display_frame(
-                        analyzed.frame if show_detection else frame,
+                        analyzed.frame if show_detection else display_source,
                         analyzed.frame.shape[:2] if show_detection else proc_frame.shape[:2],
                         valid_boxes,
-                        max_side=self.settings.display_width,
+                        max_side=min(640, self.settings.display_width) if grid else self.settings.display_width,
                     )
                     annotated_bgr = SharedFireSmokeDetector.draw_annotations(
                         frame=display_frame,
@@ -1653,10 +1662,11 @@ class CameraStreamWorker:
                         inplace=True,
                     )
 
-                    jpeg_b64 = encode_bgr_to_jpeg_b64(annotated_bgr, quality=self.settings.jpeg_quality)
+                    quality = min(75, self.settings.jpeg_quality) if grid else self.settings.jpeg_quality
+                    jpeg_b64 = encode_bgr_to_jpeg_b64(annotated_bgr, quality=quality)
                     rgb_img = cv2.cvtColor(annotated_bgr, cv2.COLOR_BGR2RGB)
                     # Carry fractional frame time forward (e.g. 30 Hz input at 20 Hz).
-                    if focused and display_cap > 0 and self._last_display_encode_monotonic > 0:
+                    if (focused or grid) and display_cap > 0 and self._last_display_encode_monotonic > 0:
                         period = 1.0 / display_cap
                         self._last_display_encode_monotonic = max(
                             now_perf - period, self._last_display_encode_monotonic + period
@@ -2489,10 +2499,12 @@ class MultiCameraManager:
 
     def _apply_preview_visibility(self, union_visible):
         focused = focused_camera_id(self.workers, union_visible)
+        grid = len(active_preview_ids(self.workers, union_visible)) >= 2
         for cid, worker in self.workers.items():
             with worker.lock:
                 worker.is_displayed = cid in union_visible
                 worker.focused_preview = cid == focused
+                worker.grid_preview = grid and worker.is_displayed
 
     def set_displayed_cameras(
         self,

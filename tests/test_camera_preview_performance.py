@@ -35,6 +35,47 @@ def test_webcam_preview_budget_ignores_stopped_tiles():
     assert focused_camera_id(workers, ["a"]) is None
 
 
+def test_three_camera_grid_keeps_ai_resolution_and_restores_focus(monkeypatch):
+    import src.camera_manager as cm
+
+    manager = MultiCameraManager.__new__(MultiCameraManager)
+    settings = SystemSettings(capture_width=800, display_width=960, display_fps_cap=8)
+    manager.workers = {}
+    for index in range(3):
+        cid = f"CAM-0{index + 1}"
+        config = CameraConfig(cam_id=cid, name=cid, source=str(index), source_type="WEBCAM")
+        worker = CameraStreamWorker(config, Mock(), Mock(), settings)
+        worker.running = True
+        manager.workers[cid] = worker
+    manager._apply_preview_visibility(set(manager.workers))
+    source = np.zeros((540, 960, 3), np.uint8)
+    clock = Mock(wraps=time)
+    monkeypatch.setattr(cm, "time", clock)
+    for worker in manager.workers.values():
+        assert worker.grid_preview and not worker.focused_preview
+        cap = Mock()
+        clock.perf_counter.side_effect = lambda: 100 + worker.frame_count / 30
+
+        def read():
+            if worker.frame_count >= 30:
+                worker.running = False
+            return True, source
+
+        cap.read.side_effect = read
+        monkeypatch.setattr(cm, "open_opencv_capture", lambda **kw: (cap, False, ""))
+        encode = Mock(return_value="jpeg")
+        monkeypatch.setattr(cm, "encode_bgr_to_jpeg_b64", encode)
+        worker._run_loop()
+        assert encode.call_count == 8, worker.error_detail
+        assert encode.call_args.args[0].shape == (360, 640, 3)
+        assert encode.call_args.kwargs["quality"] == 75
+        assert worker.latest_raw_bgr.shape == (450, 800, 3)
+
+    worker.running = True
+    manager._apply_preview_visibility(set(manager.workers))
+    assert worker.focused_preview and not worker.grid_preview
+
+
 @pytest.mark.parametrize("source", ["WEBCAM", "DROIDCAM"])
 def test_webcam_preview_30hz_capture_with_slower_ai(monkeypatch, source):
     import src.camera_manager as cm
